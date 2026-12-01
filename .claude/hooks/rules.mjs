@@ -289,6 +289,7 @@ export function transcriptModel(entries) {
 /** SendMessage 가 바로 위 세션(또는 이 세션이 띄운 아래 세션 · 세션이 아닌 서브에이전트)이 아닌 세션으로 가면 막을 이유. */
 export function judgeSendMessage({ to, self, metas, isSubagent = false }) {
     if (isSubagent || !self) return null;
+    if (self.lineageDetached) return null;
     const parent = self.spawnedFrom?.sessionId;
     if (!parent) return null;
     const target = typeof to === "string" ? to.trim() : "";
@@ -314,7 +315,8 @@ export function judgeSendMessage({ to, self, metas, isSubagent = false }) {
 }
 
 const ARTIFACT_URL = /claude\.ai\/(?:code\/)?artifact\/([A-Za-z0-9_-]+)/g;
-const VERSION_ID = /\b\d{9,}-[0-9a-f]{3,}\b/g;
+// 도구 결과의 「version」 표지 바로 뒤 id 만 읽는다(파일 이름의 숫자-해시를 version 으로 읽지 않는다).
+const VERSION_ID = /\bversion(?: id)?\W{0,8}(\d{9,}-[0-9a-f]{3,})\b/gi;
 
 export function artifactSlugs(text) {
     return [
@@ -341,9 +343,9 @@ export function currentArtifactVersion(entries, slug) {
                 const text = JSON.stringify(block.content ?? "");
                 if (!text.includes(slug) && !use?.input.includes(slug))
                     continue;
-                const ids = text.match(VERSION_ID);
-                if (!ids) continue;
-                version = ids[ids.length - 1];
+                const ids = [...text.matchAll(VERSION_ID)];
+                if (!ids.length) continue;
+                version = ids[ids.length - 1][1];
                 published =
                     /publish|edit_version|^Artifact$/.test(use?.name ?? "") &&
                     /Published|published/.test(text);

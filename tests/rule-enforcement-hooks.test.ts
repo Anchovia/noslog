@@ -14,6 +14,7 @@ import {
     judgeCallerLayer,
     descendantSessionIds,
     judgeReviewGate,
+    currentArtifactVersion,
     judgeSendMessage,
     judgeSessionBrief,
     parseReviewRecords,
@@ -586,6 +587,16 @@ describe("SendMessage 대상", () => {
         expect(judgeSendMessage({ to: "x", self: null, metas })).toBeNull();
     });
 
+    it("최상위로 떼어 낸 세션(lineageDetached)은 위 세션이 없는 것으로 보고 기존 하위 세션에도 보낼 수 있다", () => {
+        const detached = { ...mid, lineageDetached: true };
+        expect(
+            judgeSendMessage({ to: "local_top", self: detached, metas })
+        ).toBeNull();
+        expect(
+            judgeSendMessage({ to: "local_other", self: detached, metas })
+        ).toBeNull();
+    });
+
     it("메타 파일에서 cliSessionId 로 자기 세션을 찾는다", () => {
         const dir = mkdtempSync(join(tmpdir(), "sessions-"));
         mkdirSync(join(dir, "a", "b"), { recursive: true });
@@ -712,6 +723,36 @@ describe("검수 기록 Stop 게이트", () => {
                 model: "claude-opus-5-5",
             })
         ).toContain("1792852303-06a7");
+    });
+
+    it("version 은 그 아티팩트 결과의 version 표지 뒤 id 만 읽고 파일 이름의 숫자-해시는 무시한다", () => {
+        const entries = publishEntries(
+            "mcp__claude-artifacts__get_artifact",
+            "1792852303-06a7",
+            "Live REVIEW-GHTp-1795606662-f20c.md"
+        );
+        expect(currentArtifactVersion(entries, slug).version).toBe(
+            "1792852303-06a7"
+        );
+        const json = publishEntries(
+            "mcp__claude-artifacts__get_artifact",
+            "x",
+            ""
+        );
+        json[1].message.content = [
+            {
+                type: "tool_result",
+                tool_use_id: "t1",
+                content: JSON.stringify({
+                    slug,
+                    version: "1792852303-06a7",
+                    file: "REVIEW-GHTp-1795606662-f20c.md",
+                }),
+            },
+        ];
+        expect(currentArtifactVersion(json, slug).version).toBe(
+            "1792852303-06a7"
+        );
     });
 
     it("검수 세션이 쓴 세션과 같으면 막는다", () => {
