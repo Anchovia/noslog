@@ -36,7 +36,12 @@ export interface ChartCommentItem {
     resolved: boolean;
     createdAt: string;
     own: boolean;
-    user: { id: number; username: string | null; label: NameLabel | null };
+    user: {
+        id: number;
+        username: string | null;
+        avatar: string | null;
+        label: NameLabel | null;
+    };
 }
 
 /**
@@ -78,7 +83,7 @@ export async function listChartComments(
             body: true,
             resolved: true,
             createdAt: true,
-            user: { select: { id: true, username: true } },
+            user: { select: { id: true, username: true, avatar: true } },
         },
     });
     const labels = await getNameLabels(rows.map((row) => row.user.id));

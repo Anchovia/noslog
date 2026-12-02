@@ -44,7 +44,16 @@ const colors = {
     pianoKeyLine: hexToNumber(PIANO_COLORS.keyLine),
 };
 
+// 화면 설정 「왼손 · 오른손 안내」 — 끈 손의 노트는 손 구분 없는 기본 노트색으로 그린다
+const handGuide: Record<ChartHand, boolean> = { left: true, right: true };
+
+export function setHandGuide(next: Record<ChartHand, boolean>) {
+    handGuide.left = next.left;
+    handGuide.right = next.right;
+}
+
 function colorForHand(hand: ChartHand) {
+    if (!handGuide[hand]) return colors.noteFace;
     return hand === "left" ? colors.left : colors.right;
 }
 

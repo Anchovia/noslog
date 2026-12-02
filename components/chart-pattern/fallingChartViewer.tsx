@@ -14,6 +14,7 @@ import {
 import {
     type ChangeEvent,
     type CSSProperties,
+    type ReactNode,
     useCallback,
     useEffect,
     useEffectEvent,
@@ -26,6 +27,7 @@ import type { Application, Graphics } from "pixi.js";
 import { useTranslations } from "@/components/i18n/locale-provider";
 import { Checkbox } from "@/components/ui/checkbox";
 import CompactSelect from "@/components/ui/compact-select";
+import { useViewerDefaults } from "@/components/chart-pattern/useViewerDefaults";
 import { overlayPosition } from "@/components/ui/overlay-position";
 import { StatusMessage } from "@/components/ui/status-message";
 import { loadPixi } from "@/lib/chart-pattern/loadPixi";
@@ -45,7 +47,7 @@ import {
     getMeasureMarkers,
 } from "@/lib/chart-pattern/timing";
 
-import { renderPlaybackFrame } from "./fallingChartDraw";
+import { renderPlaybackFrame, setHandGuide } from "./fallingChartDraw";
 import { useFullscreen } from "./useFullscreen";
 import { useMetronomeVolume } from "./useMetronomeVolume";
 import { useStrictPerformance } from "./useStrictPerformance";
@@ -56,6 +58,10 @@ interface FallingChartViewerProps {
     /** 진행 막대 눈금(채보 의견 시각, 2026-09-24 D1) */
     markers?: readonly number[];
     onTimeChange?: (timeMs: number) => void;
+    /** 무대 안 오른쪽 위에 겹치는 자리(보기 전환 · 의견 말풍선) — 전체화면에서도 같이 보인다 */
+    overlay?: ReactNode;
+    /** 값이 바뀔 때마다 재생을 멈춘다(의견 쓰기 상자를 열 때) */
+    pauseRequest?: number;
 }
 
 interface PlaybackClockAnchor {
@@ -88,6 +94,8 @@ export default function FallingChartViewer({
     seekRequest,
     markers,
     onTimeChange,
+    overlay,
+    pauseRequest,
 }: FallingChartViewerProps) {
     const t = useTranslations();
     const hostRef = useRef<HTMLDivElement | null>(null);
@@ -132,8 +140,26 @@ export default function FallingChartViewer({
     const [currentTimeMs, setCurrentTimeMs] = useState(0);
     const [audioDurationMs, setAudioDurationMs] = useState(0);
     const [isPlaying, setIsPlaying] = useState(false);
-    const [noteSpeed, setNoteSpeed] = useState(2);
-    const [metronomeEnabled, setMetronomeEnabled] = useState(false);
+    // 화면 설정 「채보 뷰어 기본값」 — 이 방문에서 바꾸기 전에는 기본값을 그대로 쓴다
+    const [viewerDefaults] = useViewerDefaults();
+    const [noteSpeedChoice, setNoteSpeedChoice] = useState<number | null>(null);
+    const [metronomeChoice, setMetronomeEnabled] = useState<boolean | null>(
+        null
+    );
+    useEffect(() => {
+        setHandGuide({
+            left: viewerDefaults.leftHand,
+            right: viewerDefaults.rightHand,
+        });
+    }, [viewerDefaults.leftHand, viewerDefaults.rightHand]);
+    const noteSpeed = noteSpeedChoice ?? viewerDefaults.noteSpeed;
+    const metronomeEnabled = metronomeChoice ?? viewerDefaults.metronome;
+    const setNoteSpeed = (next: number | ((speed: number) => number)) =>
+        setNoteSpeedChoice((choice) =>
+            typeof next === "function"
+                ? next(choice ?? viewerDefaults.noteSpeed)
+                : next
+        );
     const [metronomeVolume, setMetronomeVolume] = useMetronomeVolume();
     const [strictPerformance, setStrictPerformance] = useStrictPerformance();
     const [fileName, setFileName] = useState<string | null>(null);
@@ -194,6 +220,13 @@ export default function FallingChartViewer({
             )
         );
     }
+
+    const applyPauseRequest = useEffectEvent(() => {
+        if (isPlayingRef.current) pausePlayback();
+    });
+    useEffect(() => {
+        if (pauseRequest) applyPauseRequest();
+    }, [pauseRequest]);
 
     const applySeekRequest = useEffectEvent((timeMs: number) => seek(timeMs));
     useEffect(() => {
@@ -682,6 +715,9 @@ export default function FallingChartViewer({
                         className="nl-chart-stage__host"
                     />
                 </div>
+                {overlay ? (
+                    <div className="nl-chart-stage__corner">{overlay}</div>
+                ) : null}
                 {/* 조작 줄(2026-09-26 A, 유튜브 시청 페이지와 같게) — 무대 아래쪽에 겹친다. 인라인 · 전체화면 같은 줄.
                     재생 막대 한 줄 → 재생 · 처음으로 · 시각 / 길이 … 노트 속도 · 설정 · 전체화면 */}
                 <div

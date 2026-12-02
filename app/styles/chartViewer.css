@@ -21,28 +21,94 @@
     gap: var(--nl-spacing-8);
     margin-inline-start: auto;
 }
-/* 정보 상자 = Spectrum 2 secondary 카드(누르지 않는 묶음) — layer-1 면 · 모서리 box · emphasized 그림자 · 안쪽 = 상자 안쪽, 줄 사이 8 */
-.noslog-ui .nl-chart-viewer__info {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-8);
-    padding: var(--nl-box-padding);
-    border-radius: var(--nl-box-radius);
-    background: var(--nl-surface-surface);
-    box-shadow: var(--nl-box-shadow);
-}
-.noslog-ui .nl-chart-viewer__info > p {
-    margin: 0;
-}
 /* 작성자 = 동그란 프로필 이미지 32 · 이름 · 기여 라벨(2026-09-26, 사용자) */
 .noslog-ui .nl-chart-viewer__byline > .nl-avatar {
     flex-shrink: 0;
 }
-/* 머리 두 벌 — 넓은 화면(1056+)은 제목 묶음 · 채보 줄 · 정보 상자, 그 아래는 유튜브 폰 시청 화면(Y1) */
-/* 두 머리 모두 무대 바로 아래 12(유튜브 — 영상 → 제목), 컨테이너 간격 24 를 여기서만 당긴다 */
-.noslog-ui .nl-chart-viewer__head--wide,
 .noslog-ui .nl-chart-viewer__head--compact {
     margin-top: calc(var(--nl-spacing-12) - var(--nl-spacing-24));
+}
+.noslog-ui .nl-chart-viewer__head--wide {
+    margin-bottom: calc(var(--nl-spacing-12) - var(--nl-spacing-40));
+}
+.noslog-ui .nl-chart-viewer__band {
+    position: relative;
+    height: 220px;
+    overflow: hidden;
+    border-radius: var(--nl-radius-control);
+    background: var(--nl-surface-surface);
+}
+.noslog-ui .nl-chart-viewer__band-image,
+.noslog-ui .nl-chart-viewer__band-image > .nl-jacket {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.noslog-ui .nl-chart-viewer__band-actions {
+    position: absolute;
+    right: var(--nl-spacing-16);
+    bottom: var(--nl-spacing-16);
+}
+.noslog-ui .nl-chart-viewer__headline {
+    display: flex;
+    align-items: stretch;
+    gap: var(--nl-spacing-32);
+    height: 200px;
+    margin-top: calc(
+        (var(--nl-spacing-64) + var(--nl-spacing-48) - var(--nl-spacing-2)) * -1
+    );
+    padding-inline: var(--nl-spacing-16);
+}
+.noslog-ui .nl-chart-viewer__jacket {
+    position: relative;
+    flex: none;
+    width: 200px;
+    height: 200px;
+    border-radius: var(--nl-radius-control);
+    box-shadow: 0 0 0 var(--nl-spacing-4) var(--nl-surface-canvas);
+}
+.noslog-ui .nl-chart-viewer__headline > .nl-chart-viewer__titles {
+    flex: 1;
+    justify-content: flex-end;
+    padding-bottom: var(--nl-spacing-4);
+}
+.noslog-ui .nl-chart-viewer__author {
+    display: flex;
+    flex: none;
+    align-items: flex-end;
+    gap: var(--nl-spacing-12);
+}
+.noslog-ui .nl-chart-viewer__author-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding-bottom: var(--nl-spacing-4);
+}
+.noslog-ui .nl-chart-viewer__author-name {
+    display: flex;
+    align-items: center;
+    gap: var(--nl-spacing-8);
+}
+.noslog-ui .nl-chart-viewer__author-avatar {
+    width: calc(var(--nl-spacing-48) + var(--nl-spacing-8));
+    height: calc(var(--nl-spacing-48) + var(--nl-spacing-8));
+}
+.noslog-ui .nl-chart-info__title {
+    display: flex;
+    align-items: center;
+    gap: var(--nl-spacing-12);
+}
+.noslog-ui .nl-chart-info__jacket {
+    flex: none;
+    width: var(--nl-spacing-48);
+    height: var(--nl-spacing-48);
+    border-radius: var(--nl-radius-control);
+}
+.noslog-ui .nl-chart-info__heading {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
 }
 .noslog-ui .nl-chart-viewer__head--compact {
     gap: var(--nl-spacing-4);
@@ -102,10 +168,6 @@
     flex-wrap: nowrap;
     gap: 0;
 }
-/* 「더보기」 창 — 제목 묶음 →16→ 정보 상자 →16→ 출처 */
-.noslog-ui .nl-chart-viewer__info-sheet p {
-    margin: 0;
-}
 /* 출처 표기(2026-09-24 C2) — 아티스트 아래 「채보 · 이름 [운영자]」, 메타 아래 「노트 배치 · 영상에서 추출 … 출처 보기 ›」.
    태그(20)는 글자 줄(20)과 높이가 같다 */
 .noslog-ui .nl-chart-viewer__byline {
@@ -118,34 +180,6 @@
 .noslog-ui .nl-chart-viewer__stage {
     min-width: 0;
 }
-/* 출처 창 목록 — 항목 사이 16 · 제목 → 내용 8, 항목 사이 구분선(2026-09-26 I1 — 정보 창 줄 목록과 같은 선) */
-.noslog-ui .nl-chart-viewer__sources {
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-}
-.noslog-ui .nl-chart-viewer__sources > div {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-8);
-    padding-block: var(--nl-spacing-16);
-}
-.noslog-ui .nl-chart-viewer__sources > div:first-child {
-    padding-top: 0;
-}
-.noslog-ui .nl-chart-viewer__sources > div:last-child {
-    padding-bottom: 0;
-}
-.noslog-ui .nl-chart-viewer__sources > div:not(:last-child) {
-    box-shadow: inset 0 calc(var(--nl-stroke-default) * -1)
-        var(--nl-border-divider);
-}
-.noslog-ui .nl-chart-viewer__sources dd {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-4);
-    margin: 0;
-}
 .noslog-ui .nl-chart-viewer__title-row {
     display: flex;
     flex-wrap: wrap;
@@ -157,29 +191,6 @@
     min-width: 0;
     overflow-wrap: anywhere;
 }
-.noslog-ui .nl-chart-viewer__legend {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--nl-spacing-16);
-}
-.noslog-ui .nl-chart-viewer__legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--nl-spacing-8);
-}
-.noslog-ui .nl-chart-viewer__legend-dot {
-    width: var(--nl-spacing-12);
-    height: var(--nl-spacing-12);
-    border-radius: var(--nl-radius-full);
-    flex-shrink: 0;
-}
-.noslog-ui .nl-chart-viewer__legend-dot[data-hand="left"] {
-    background: var(--nl-hand-left);
-}
-.noslog-ui .nl-chart-viewer__legend-dot[data-hand="right"] {
-    background: var(--nl-hand-right);
-}
 .noslog-ui .nl-chart-viewer__placeholder {
     display: flex;
     align-items: center;
@@ -190,24 +201,10 @@
     margin: 0;
 }
 
-/* 무대 폭 = 폭 가득, 단 첫 화면 안에 들어오도록 높이에서 유도한 폭까지(유튜브 플레이어처럼).
-   빼는 높이 = 헤더 높이 + 머리 띠 → 첫 내용 32 + 세그먼트(컨트롤 높이) + 간격 12 + 아래 숨 16 */
 .noslog-ui .nl-chart-stage {
     display: flex;
     flex-direction: column;
-    width: min(
-        100%,
-        calc(
-            (
-                    100dvh - var(--nl-header-height) -
-                        var(--nl-space-header-title) -
-                        var(--nl-segments-height) - var(--nl-spacing-12) -
-                        var(--nl-spacing-16)
-                ) *
-                16 / 9
-        )
-    );
-    margin-inline: auto;
+    width: 100%;
     overflow: hidden;
     border-radius: var(--nl-radius-control);
     background: var(--nl-surface-surface);
@@ -475,6 +472,15 @@
 /* 읽기 한 줄 — 현재 시각(보이는 영역 아래 끝) / 전체 길이 */
 .noslog-ui .nl-chart-strip__position {
     margin: 0;
+    padding-inline: var(--nl-spacing-12);
+    border-radius: var(--nl-radius-control);
+    background: var(--nl-surface-control);
+    line-height: var(--nl-control-height-small);
+}
+.noslog-ui .nl-chart-strip__tools {
+    display: flex;
+    align-items: center;
+    gap: var(--nl-spacing-8);
 }
 /* 읽기 줄 + 오른쪽 끝 전체화면 버튼(2026-09-25 B1) */
 .noslog-ui .nl-chart-strip__head {
@@ -598,16 +604,17 @@
     position: absolute;
     left: 0;
     right: 0;
-    border: var(--nl-stroke-strong) solid var(--nl-border-input);
-    background: var(--nl-press-row);
+    border: var(--nl-stroke-strong) solid var(--nl-feedback-warning-marker);
+    background: color-mix(
+        in srgb,
+        var(--nl-feedback-warning-marker) 16%,
+        transparent
+    );
     border-radius: var(--nl-radius-small);
     pointer-events: none;
 }
 .noslog-ui .nl-chart-strip[data-layout="wide"] .nl-chart-strip__frame {
-    height: max(
-        560px,
-        calc(100dvh - var(--nl-header-height) - var(--nl-spacing-48))
-    );
+    height: 788px;
     padding: var(--nl-spacing-16);
 }
 .noslog-ui .nl-chart-strip[data-layout="wide"] .nl-chart-strip__mini {
@@ -633,12 +640,56 @@
     }
 }
 
-/* 채보 의견 — 악곡 상세 의견 구역과 같은 문법: 제목 줄 →16→ 쓰기 칸 →8→ 목록(줄 사이 16 · 상자 없음 · 아바타 없음).
-   쓰기 칸 = 시각(링크색 · 고정폭 숫자) · 한 줄 입력, 사이 8 → 누르면 아래 8 에 종류 세그먼트(왼쪽) · 「취소 · 남기기」(오른쪽).
-   자리 = 1056 이상은 무대 바로 아래(보기 묶음 안, 무대 →12→), 1055 이하는 의견 구역 제목 줄 아래 */
-.noslog-ui .nl-chart-comments__composer {
+.noslog-ui .nl-chart-stage__corner {
+    position: absolute;
+    top: var(--nl-spacing-16);
+    right: var(--nl-spacing-16);
+    z-index: var(--nl-layer-above);
     display: flex;
     flex-direction: column;
+    align-items: flex-end;
+    gap: var(--nl-spacing-8);
+}
+.noslog-ui .nl-chart-viewer__placeholder {
+    position: relative;
+}
+.noslog-ui .nl-chart-stage__corner .nl-segments__item,
+.noslog-ui .nl-chart-strip__tools .nl-segments__item {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+.noslog-ui .nl-comment-box {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-8);
+    width: min(480px, calc(100vw - var(--nl-spacing-32)));
+    padding: var(--nl-spacing-12);
+    border-radius: var(--nl-radius-large);
+    background: var(--nl-surface-elevated);
+    box-shadow: var(--nl-floating-shadow);
+}
+.noslog-ui .nl-comment-box[data-placement="sheet"] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: var(--nl-layer-above);
+    width: min(600px, calc(100vw - var(--nl-spacing-32)));
+}
+.noslog-ui .nl-comment-box__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nl-spacing-8);
+}
+.noslog-ui .nl-comment-box__time {
+    display: flex;
+    align-items: baseline;
+    gap: var(--nl-spacing-4);
+    margin: 0;
+}
+.noslog-ui .nl-comment-box__row {
+    display: flex;
+    align-items: center;
     gap: var(--nl-spacing-8);
 }
 .noslog-ui .nl-chart-comments__input {
@@ -649,60 +700,41 @@
     flex-shrink: 0;
     white-space: nowrap;
 }
-.noslog-ui .nl-chart-comments__composer-row > .nl-chart-comments__time {
-    min-height: var(--nl-input-height);
-}
-/* 펼친 줄 — 세그먼트 칸은 균등 분할 그대로(제목 줄 필터 세그먼트와 같은 묶음 폭), 좁으면 버튼이 다음 줄 오른쪽으로 */
-.noslog-ui .nl-chart-comments__composer-actions {
+.noslog-ui .nl-chart-comments__list {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: var(--nl-space-box-gap);
+}
+.noslog-ui .nl-chart-comment {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-8);
+    padding: var(--nl-box-padding);
+    border-radius: var(--nl-radius-box);
+    background: var(--nl-surface-surface);
+}
+.noslog-ui .nl-chart-comment__head {
+    display: flex;
     align-items: center;
     gap: var(--nl-spacing-8);
     min-width: 0;
 }
-.noslog-ui .nl-chart-comments__composer-buttons {
-    display: flex;
-    gap: var(--nl-spacing-8);
-    margin-left: auto;
+.noslog-ui .nl-chart-comment__head > :last-child:is(.nl-action-menu, button) {
+    margin-inline-start: auto;
 }
-/* 무대 아래 쓰기 줄 — 무대와 같은 폭 · 가운데. 로그아웃 링크도 컨트롤 높이 줄에 세워 무대 크기가 로그인 여부로 바뀌지 않게 */
-.noslog-ui .nl-chart-viewer__comment-entry {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: var(--nl-input-height);
+.noslog-ui .nl-chart-comment__body {
+    margin: 0;
 }
-@media (max-width: 1055px) {
-    .noslog-ui .nl-chart-viewer__comment-entry {
-        display: none;
-    }
-}
-@media (min-width: 1056px) {
-    .noslog-ui .nl-chart-comments__composer-slot,
-    .noslog-ui .nl-chart-comments__login {
-        display: none;
-    }
-    /* 무대 아래 쓰기 줄(컨트롤 높이 + 간격 12)만큼 무대를 줄여 쓰기 줄까지 첫 화면에 들어오게. 낙하형이면 쓰기 줄도 무대 폭 · 가운데 */
-    .noslog-ui .nl-chart-viewer[data-comment-entry] .nl-chart-stage,
-    .noslog-ui
-        .nl-chart-viewer[data-comment-entry]
-        .nl-chart-viewer__stage[data-view="falling"]
-        + .nl-chart-viewer__comment-entry {
-        width: min(
-            100%,
-            calc(
-                (
-                        100dvh - var(--nl-header-height) -
-                            var(--nl-space-header-title) -
-                            var(--nl-segments-height) - var(--nl-spacing-12) -
-                            var(--nl-input-height) - var(--nl-spacing-12) -
-                            var(--nl-spacing-16)
-                    ) *
-                    16 / 9
-            )
-        );
-        margin-inline: auto;
-    }
+.noslog-ui .nl-chart-comment__time {
+    display: inline-block;
+    margin-inline-end: var(--nl-spacing-8);
+    padding: 0 var(--nl-spacing-6);
+    border-radius: var(--nl-radius-small);
+    background: var(--nl-surface-control);
+    color: var(--nl-feedback-warning-marker);
+    font-size: var(--nl-type-size-12);
+    line-height: var(--nl-spacing-20);
+    cursor: pointer;
 }
 /* 이름 줄의 태그 · 용어는 줄이 좁아도 줄지 않는다 */
 .noslog-ui .nl-chart-comments .nl-opinion-row__header > .nl-tag,

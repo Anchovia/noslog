@@ -13,7 +13,9 @@ import {
 import { chartDocumentSchema } from "@/lib/chart-pattern/schema";
 import { PUBLIC_DATA_REVALIDATE_SECONDS } from "@/lib/cache-policy";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { getCachedUnlockTranslations } from "@/features/music/server/music-detail-data";
 import { parseChartDifficulty } from "@/lib/music/difficulty";
+import { unlockStepsFor } from "@/lib/music/unlock-condition";
 import {
     getLocalizedMusicTitle,
     getMusicTitleDisplayPreference,
@@ -89,13 +91,20 @@ export default async function PublicChartPatternPage({
               avatar: pattern.author.avatar ?? null,
           }
         : null;
-    const [showLocalizedTitle, labels, viewer, initialComments] =
+    const unlockSources = unlockStepsFor(
+        chart.unlockCondition,
+        chart.difficulty
+    );
+    const [showLocalizedTitle, labels, viewer, initialComments, unlockNames] =
         await Promise.all([
             getMusicTitleDisplayPreference(session.id),
             author ? getNameLabels([author.id]) : null,
             // 레이아웃이 이미 읽은 로그인 사용자 행(React cache)
             getUser(),
             listChartComments({ chartId: chart.id }),
+            unlockSources.length && locale !== "ja"
+                ? getCachedUnlockTranslations(locale)
+                : Promise.resolve({} as Record<string, string>),
         ]);
     const musicPath = `/music/${encodeURIComponent(chart.music.index)}/${chart.difficulty.toLowerCase()}`;
     const draftHref = localizePath(`${musicPath}/pattern/draft`, locale);
@@ -113,7 +122,20 @@ export default async function PublicChartPatternPage({
             artist={chart.music.artist}
             difficulty={chart.difficulty}
             level={chart.level}
+            jacket={{
+                index: chart.music.index,
+                background: chart.music.background,
+            }}
             revision={chart.pattern.publishedRevision}
+            releasedAt={
+                chart.releasedAt
+                    ? new Date(chart.releasedAt).toISOString().slice(0, 10)
+                    : null
+            }
+            unlockSteps={unlockSources.map((step) => ({
+                ...step,
+                name: unlockNames[step.name] ?? step.name,
+            }))}
             source={{
                 author: author
                     ? {

@@ -8,7 +8,11 @@ import {
     useRef,
     useState,
 } from "react";
-import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
+import type {
+    KeyboardEvent,
+    PointerEvent as ReactPointerEvent,
+    ReactNode,
+} from "react";
 import { Maximize, Minimize } from "lucide-react";
 
 import { useTranslations } from "@/components/i18n/locale-provider";
@@ -40,7 +44,6 @@ import { useFullscreen } from "./useFullscreen";
  * 열 그리기(drawPanel)는 문서 07에 따라 손대지 않고 배치·스크롤·탐색만 담당한다.
  *
  * - 본문: 보이는 열 ±1만 캔버스로 그린다(가상화). 배율은 폭에서 유도(안쪽 폭 / 276, 상한 2.0) — 전 폭 공통.
- *   프레임 높이는 Compact 560, 672+ 는 뷰포트에서 유도(CSS).
  * - 이음새: 열 그림의 위 30·아래 34 여백(시각 라벨 자리)은 안쪽 이음새에서 잘라 마디선이 이어지게 한다.
  *   첫 열 아래(BPM·박자 띠)와 마지막 열 위(끝 시각 띠)도 자른다 — 전체 길이는 읽기 줄에 있고,
  *   시작 BPM·박자는 뷰어가 첫 마디선 아래에 라벨로 얹는다. 경계 시각도 같은 방식.
@@ -59,11 +62,14 @@ export default function ChartSheetStrip({
     document,
     measureMarkers,
     durationMs,
+    toolsEnd,
 }: {
     panels: SheetPanel[];
     document: ChartDocument;
     measureMarkers: MeasureMarker[];
     durationMs: number;
+    /** 도구 줄 오른쪽(전체화면 단추 바로 앞) — 보기 전환 · 의견 말풍선. 전체화면에서도 같이 보인다 */
+    toolsEnd?: ReactNode;
 }) {
     const t = useTranslations();
     // 레일 배치는 Intermediate(672+)부터 — 본문 414 + 레일 96 + 여백이 624 안에 들어온다
@@ -315,22 +321,25 @@ export default function ChartSheetStrip({
                         {formatEditorTime(durationMs)}
                     </span>
                 </p>
-                <Button
-                    variant="secondary"
-                    size="icon"
-                    onClick={() => void fullscreen.toggle()}
-                    aria-label={t(
-                        fullscreen.active
-                            ? "chart.exitFullscreen"
-                            : "chart.fullscreen"
-                    )}
-                >
-                    {fullscreen.active ? (
-                        <Minimize className="nl-icon" />
-                    ) : (
-                        <Maximize className="nl-icon" />
-                    )}
-                </Button>
+                <div className="nl-chart-strip__tools">
+                    {toolsEnd}
+                    <Button
+                        variant="secondary"
+                        size="icon"
+                        onClick={() => void fullscreen.toggle()}
+                        aria-label={t(
+                            fullscreen.active
+                                ? "chart.exitFullscreen"
+                                : "chart.fullscreen"
+                        )}
+                    >
+                        {fullscreen.active ? (
+                            <Minimize className="nl-icon" />
+                        ) : (
+                            <Maximize className="nl-icon" />
+                        )}
+                    </Button>
+                </div>
             </div>
             <div className="nl-chart-strip__frame">
                 <div

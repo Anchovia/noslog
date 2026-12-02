@@ -44,7 +44,6 @@ function QueueStatus({ open }: { open: boolean }) {
     const count = status.pending.toLocaleString(locale);
     return (
         <>
-            {" · "}
             {status.oldestDays
                 ? t("contribution.proposal.queue", {
                       count,
@@ -288,7 +287,6 @@ export default function ChartFieldProposalDialog({
                     />
                 </FormField>
                 <p className="nl-control nl-muted">
-                    {t("contribution.proposal.notice")}
                     <QueueStatus open={open} />
                 </p>
             </form>

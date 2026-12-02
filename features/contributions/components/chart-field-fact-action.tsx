@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { useTranslations } from "@/components/i18n/locale-provider";
@@ -22,6 +23,7 @@ export default function ChartFieldFactAction({
     signedIn,
     loginHref,
     queryKey,
+    plus = false,
 }: {
     chartId: number;
     field: ChartFieldProposalField;
@@ -31,6 +33,7 @@ export default function ChartFieldFactAction({
     signedIn: boolean;
     loginHref: string;
     queryKey: readonly unknown[];
+    plus?: boolean;
 }) {
     const t = useTranslations();
     const [open, setOpen] = useState(false);
@@ -42,6 +45,9 @@ export default function ChartFieldFactAction({
     };
     const trigger = useRef<HTMLButtonElement>(null);
     const empty = currentValue === null;
+    const addClass = plus
+        ? "nl-facts__add"
+        : "nl-link nl-text-link--underlined";
 
     return (
         <>
@@ -53,23 +59,25 @@ export default function ChartFieldFactAction({
             {empty && !signedIn ? (
                 <IntentLink
                     href={loginHref}
-                    className="nl-link nl-text-link--underlined"
+                    className={addClass}
                     aria-label={t("contribution.addLabel", {
                         field: fieldLabel,
                     })}
                 >
+                    {plus ? <Plus aria-hidden /> : null}
                     {t("contribution.add")}
                 </IntentLink>
             ) : empty ? (
                 <button
                     ref={trigger}
                     type="button"
-                    className="nl-link nl-text-link--underlined"
+                    className={addClass}
                     aria-label={t("contribution.addLabel", {
                         field: fieldLabel,
                     })}
                     onClick={show}
                 >
+                    {plus ? <Plus aria-hidden /> : null}
                     {t("contribution.add")}
                 </button>
             ) : signedIn ? (
