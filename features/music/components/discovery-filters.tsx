@@ -76,22 +76,6 @@ export function DiscoverySortMenu({
                   },
               ]
             : []),
-        ...(query.scope === "chart"
-            ? [
-                  {
-                      key: "published-desc",
-                      sort: "published" as const,
-                      order: "desc" as const,
-                      label: t("discovery.sort.published"),
-                  },
-                  {
-                      key: "published-asc",
-                      sort: "published" as const,
-                      order: "asc" as const,
-                      label: t("discovery.sort.publishedAsc"),
-                  },
-              ]
-            : []),
         {
             key: "name-asc",
             sort: "name",
@@ -347,6 +331,7 @@ export default function DiscoveryFilters({
     return (
         <>
             <FilterGroup
+                collapsible={rail}
                 label={t("music.category")}
                 aside={aside(query.categories.length, () =>
                     onChange({ ...query, categories: [] })
@@ -359,6 +344,7 @@ export default function DiscoveryFilters({
                 )}
             </FilterGroup>
             <FilterGroup
+                collapsible={rail}
                 label={t("music.difficulty")}
                 aside={aside(selectedDifficulties.length, () =>
                     onChange({ ...query, difficulties: [] })
@@ -395,6 +381,7 @@ export default function DiscoveryFilters({
             </FilterGroup>
             {/* 로그아웃이면 고를 수 없는 선택지를 숨기고 제목 줄 오른쪽에 로그인 링크만 둔다 */}
             <FilterGroup
+                collapsible={rail}
                 label={t("discovery.personalRecords")}
                 aside={
                     signedIn ? (
@@ -438,6 +425,7 @@ export default function DiscoveryFilters({
             {/* MISS 수는 「내 기록」 과 다른 조건이라 제 구역으로(2026-10-01 사용자) — 카테고리 · 난이도와 같은 제목 · 간격 */}
             {signedIn && !query.records.includes("unplayed") ? (
                 <FilterGroup
+                    collapsible={rail}
                     label={t("discovery.missCount")}
                     aside={aside(
                         (query.missMin !== undefined ? 1 : 0) +

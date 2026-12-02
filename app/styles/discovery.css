@@ -91,6 +91,9 @@
     padding-top: var(--nl-space-header-title);
     padding-bottom: var(--nl-page-bottom);
 }
+.noslog-ui .nl-discovery[data-layout="wide"] > .nl-discovery__heading {
+    margin-bottom: calc(-1 * var(--nl-space-section));
+}
 /* 검색 → 결과 줄 12 · 결과 줄 → 목록 12 (조작 줄 사이 12). 컨테이너 간격(구역 사이)에서 당긴다 */
 .noslog-ui .nl-discovery > .nl-discovery__heading {
     margin-bottom: calc(var(--nl-space-group) - var(--nl-space-section));
@@ -99,11 +102,9 @@
     min-height: var(--nl-control-height-xsmall);
 }
 /* 좁은 폭(320 · en)에서는 정렬 라벨이 말줄임되고 보기 전환은 줄지 않는다 */
-/* 고스트 정렬은 줄 첫 자식 — 올림 면 안쪽 12 만큼 왼쪽으로 당겨 아이콘 잉크를 목록 왼쪽 선에 맞춘다(아이콘 버튼과 같은 규칙) */
 .noslog-ui .nl-discovery__summary-row--compact > .nl-filter-trigger {
     flex: 0 1 auto;
     min-width: 0;
-    margin-left: calc(-1 * var(--nl-spacing-12));
 }
 .noslog-ui .nl-discovery__summary-row--compact > .nl-segments {
     flex: none;
@@ -120,6 +121,31 @@
     flex-direction: column;
     gap: var(--nl-space-box-gap);
 }
+.noslog-ui .nl-discovery .nl-discovery__rail {
+    gap: var(--nl-space-box-gap);
+}
+.noslog-ui .nl-discovery__rail > .nl-filter-group {
+    gap: var(--nl-spacing-6);
+    padding: 0 var(--nl-box-padding) var(--nl-spacing-8);
+    border-radius: var(--nl-box-radius);
+    background: var(--nl-surface-surface);
+    box-shadow: var(--nl-box-shadow);
+}
+.noslog-ui
+    .nl-discovery__rail
+    > .nl-filter-group:has(
+        > .nl-filter-group__head:last-child,
+        > .nl-filter-group__body:empty
+    ) {
+    padding-bottom: 0;
+}
+.noslog-ui .nl-discovery__rail > .nl-filter-group + .nl-filter-group {
+    padding-top: 0;
+    border-top: 0;
+}
+.noslog-ui .nl-discovery__rail > .nl-filter-group > .nl-filter-group__head {
+    min-height: calc(var(--nl-spacing-40));
+}
 .noslog-ui .nl-discovery__results {
     display: flex;
     flex: 1;
@@ -129,6 +155,7 @@
 }
 .noslog-ui .nl-discovery__toolbar {
     display: flex;
+    min-height: calc(var(--nl-spacing-40) + var(--nl-spacing-4));
     align-items: center;
     justify-content: space-between;
     gap: var(--nl-spacing-8);
@@ -158,7 +185,7 @@
 .noslog-ui .nl-discovery__items {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--nl-space-grid-gap);
+    gap: var(--nl-space-box-gap);
 }
 .noslog-ui .nl-discovery__items > div {
     min-width: 0;
@@ -167,52 +194,35 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 /* 목록 보기 줄 = 줄무늬 · 줄 사이 0 · 줄 위 1px 선 · 자켓 56(랭킹 줄과 같은 줄무늬 칸) */
-.noslog-ui
-    .nl-discovery__items:not(
-        .nl-discovery__items--grid,
-        .nl-discovery__items--chart
-    ) {
+.noslog-ui .nl-discovery__items:not(.nl-discovery__items--grid) {
     gap: var(--nl-spacing-0);
 }
 .noslog-ui
-    .nl-discovery__items:not(
-        .nl-discovery__items--grid,
-        .nl-discovery__items--chart
-    )
+    .nl-discovery__items:not(.nl-discovery__items--grid)
     .nl-music-card--list {
     box-sizing: border-box;
     min-height: calc(
         var(--nl-spacing-64) + var(--nl-spacing-12) - var(--nl-stroke-default)
     );
     padding-left: var(--nl-spacing-12);
-    border-top: var(--nl-stroke-default) solid var(--nl-border-divider);
     border-radius: 0;
     background: transparent;
     box-shadow: none;
 }
 .noslog-ui
-    .nl-discovery__items:not(
-        .nl-discovery__items--grid,
-        .nl-discovery__items--chart
-    )
-    > div:nth-child(even)
+    .nl-discovery__items:not(.nl-discovery__items--grid)
+    > div:nth-child(odd)
     .nl-music-card--list {
-    background: var(--nl-surface-elevated);
+    background: var(--nl-surface-surface);
 }
 .noslog-ui
-    .nl-discovery__items:not(
-        .nl-discovery__items--grid,
-        .nl-discovery__items--chart
-    )
+    .nl-discovery__items:not(.nl-discovery__items--grid)
     .nl-music-card--list
     .nl-music-card__body {
     padding-block: var(--nl-spacing-0);
 }
 .noslog-ui
-    .nl-discovery__items:not(
-        .nl-discovery__items--grid,
-        .nl-discovery__items--chart
-    )
+    .nl-discovery__items:not(.nl-discovery__items--grid)
     .nl-music-card--list
     > .nl-jacket {
     width: calc(var(--nl-spacing-48) + var(--nl-spacing-8));
@@ -222,28 +232,19 @@
 /* 올림 · 눌림 = 투명 줄은 interaction/row, 줄무늬 줄은 surface/control(랭킹 줄과 같다) */
 @media (hover: hover) {
     .noslog-ui
-        .nl-discovery__items:not(
-            .nl-discovery__items--grid,
-            .nl-discovery__items--chart
-        )
+        .nl-discovery__items:not(.nl-discovery__items--grid)
         a.nl-music-card--list:not([aria-disabled="true"]):hover {
         background: var(--nl-press-row);
     }
     .noslog-ui
-        .nl-discovery__items:not(
-            .nl-discovery__items--grid,
-            .nl-discovery__items--chart
-        )
-        > div:nth-child(even)
+        .nl-discovery__items:not(.nl-discovery__items--grid)
+        > div:nth-child(odd)
         a.nl-music-card--list:not([aria-disabled="true"]):hover {
-        background: var(--nl-surface-control);
+        background: var(--nl-surface-elevated);
     }
 }
 .noslog-ui
-    .nl-discovery__items:not(
-        .nl-discovery__items--grid,
-        .nl-discovery__items--chart
-    )
+    .nl-discovery__items:not(.nl-discovery__items--grid)
     a.nl-music-card--list:not([aria-disabled="true"]):is(
         :active,
         :focus-visible
@@ -251,20 +252,13 @@
     background: var(--nl-press-row);
 }
 .noslog-ui
-    .nl-discovery__items:not(
-        .nl-discovery__items--grid,
-        .nl-discovery__items--chart
-    )
-    > div:nth-child(even)
+    .nl-discovery__items:not(.nl-discovery__items--grid)
+    > div:nth-child(odd)
     a.nl-music-card--list:not([aria-disabled="true"]):is(
         :active,
         :focus-visible
     ) {
-    background: var(--nl-surface-control);
-}
-.noslog-ui .nl-discovery__items--chart > div {
-    display: grid;
-    gap: var(--nl-spacing-8);
+    background: var(--nl-surface-elevated);
 }
 .noslog-ui .nl-discovery__progress {
     display: flex;
@@ -272,27 +266,6 @@
     gap: var(--nl-spacing-8);
     align-items: center;
     text-align: center;
-}
-/* 난이도 칩 「Real 3」 — 악곡 목록 레벨 판(nl-level)을 이름까지 넓힌 것: 꼬리표 꼴(높이 20 · 모서리 4) · 카드 위 판(surface/control) · 난이도 글자색 */
-.noslog-ui .nl-chart-chip {
-    display: inline-flex;
-    flex-shrink: 0;
-    gap: var(--nl-spacing-4);
-    align-items: center;
-    height: var(--nl-tag-height);
-    padding-inline: var(--nl-spacing-6);
-    border-radius: var(--nl-tag-radius);
-    background: var(--nl-surface-control);
-    white-space: nowrap;
-}
-.noslog-ui .nl-chart-chip.nl-skeleton {
-    width: var(--nl-spacing-64);
-}
-.noslog-ui
-    [aria-busy="true"]
-    .nl-chart-row[aria-disabled="true"]
-    :is(.nl-metadata, .nl-chart-chip) {
-    color: var(--nl-content-subdued);
 }
 @container results (min-width: 536px) {
     .noslog-ui .nl-discovery__items--grid {

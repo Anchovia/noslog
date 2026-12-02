@@ -30,9 +30,6 @@ import {
     discoveryOptions,
     discoveryPreviewOptions,
 } from "@/features/music/api/discovery";
-import ChartResultRows, {
-    ChartResultRowSkeleton,
-} from "@/features/music/components/chart-result-group";
 import DiscoveryFilters, {
     categoryTone,
     DiscoverySortMenu,
@@ -143,7 +140,6 @@ export default function DiscoveryPage({
     });
     const items = collection.data?.pages.flatMap((page) => page.items) ?? [];
     const total = collection.data?.pages[0]?.total ?? 0;
-    const chartTotal = collection.data?.pages[0]?.chartTotal ?? 0;
     const replacing = collection.isFetching && !collection.isFetchingNextPage;
     // 화면 안 다시 불러오기 — 스켈레톤 지연 토큰 한 번만 기다린다(스켈레톤에 nl-loading-delay 를 겹치지 않는다)
     const pending = useDelayedFlag(replacing, queryKey);
@@ -157,12 +153,7 @@ export default function DiscoveryPage({
         collection.hasNextPage &&
         !collection.isFetching &&
         !collection.isFetchNextPageError;
-    const summary = t(
-        query.scope === "music"
-            ? "discovery.musicCount"
-            : "discovery.chartCount",
-        { count: query.scope === "music" ? total : chartTotal }
-    );
+    const summary = t("discovery.musicCount", { count: total });
 
     useEffect(() => {
         reset({ search: query.q });
@@ -276,60 +267,58 @@ export default function DiscoveryPage({
             missMin: undefined,
             missMax: undefined,
         });
-    const viewSwitch =
-        query.scope === "music" ? (
-            <SegmentedControl
-                label={t("discovery.view")}
-                value={query.view}
-                onValueChange={(view) => commit({ ...query, view }, true)}
-                iconOnly
-                options={[
-                    {
-                        value: "list",
-                        label: t("discovery.list"),
-                        icon: <List aria-hidden />,
-                    },
-                    {
-                        value: "grid",
-                        label: t("discovery.grid"),
-                        icon: <LayoutGrid aria-hidden />,
-                    },
-                    {
-                        value: "dense",
-                        label: t("discovery.denseGrid"),
-                        icon: <Grid3x3 aria-hidden />,
-                    },
-                ]}
-            />
-        ) : null;
+    const viewSwitch = (
+        <SegmentedControl
+            label={t("discovery.view")}
+            value={query.view}
+            onValueChange={(view) => commit({ ...query, view }, true)}
+            iconOnly
+            options={[
+                {
+                    value: "list",
+                    label: t("discovery.list"),
+                    icon: <List aria-hidden />,
+                },
+                {
+                    value: "grid",
+                    label: t("discovery.grid"),
+                    icon: <LayoutGrid aria-hidden />,
+                },
+                {
+                    value: "dense",
+                    label: t("discovery.denseGrid"),
+                    icon: <Grid3x3 aria-hidden />,
+                },
+            ]}
+        />
+    );
     // 폰 필터 트리거 — 검색줄 오른쪽 아이콘 버튼(컨트롤 높이 정사각), 적용 개수는 오른쪽 위 배지(오락실과 같은 부품)
-    const viewSwitchCompact =
-        query.scope === "music" ? (
-            <SegmentedControl
-                label={t("discovery.view")}
-                value={query.view}
-                onValueChange={(view) => commit({ ...query, view }, true)}
-                iconOnly
-                size="sm"
-                options={[
-                    {
-                        value: "list",
-                        label: t("discovery.list"),
-                        icon: <List aria-hidden />,
-                    },
-                    {
-                        value: "grid",
-                        label: t("discovery.grid"),
-                        icon: <LayoutGrid aria-hidden />,
-                    },
-                    {
-                        value: "dense",
-                        label: t("discovery.denseGrid"),
-                        icon: <Grid3x3 aria-hidden />,
-                    },
-                ]}
-            />
-        ) : null;
+    const viewSwitchCompact = (
+        <SegmentedControl
+            label={t("discovery.view")}
+            value={query.view}
+            onValueChange={(view) => commit({ ...query, view }, true)}
+            iconOnly
+            size="sm"
+            options={[
+                {
+                    value: "list",
+                    label: t("discovery.list"),
+                    icon: <List aria-hidden />,
+                },
+                {
+                    value: "grid",
+                    label: t("discovery.grid"),
+                    icon: <LayoutGrid aria-hidden />,
+                },
+                {
+                    value: "dense",
+                    label: t("discovery.denseGrid"),
+                    icon: <Grid3x3 aria-hidden />,
+                },
+            ]}
+        />
+    );
     const summaryLine = (
         <div className="nl-discovery__summary-row">
             <p
@@ -393,11 +382,7 @@ export default function DiscoveryPage({
                     {validDraft
                         ? count.data && delayedDraft === draft
                             ? t("discovery.apply", {
-                                  // 채보 보기는 줄이 채보라 채보 수로 센다(2026-09-25 A2)
-                                  count:
-                                      draft.scope === "chart"
-                                          ? count.data.chartTotal
-                                          : count.data.total,
+                                  count: count.data.total,
                               })
                             : t("discovery.applyWithoutCount")
                         : t("discovery.invalidRange")}
@@ -412,104 +397,79 @@ export default function DiscoveryPage({
             />
         </FullScreenDialog>
     );
+    const searchRow = (
+        <div className="nl-discovery__search-row">
+            <form
+                role="search"
+                noValidate
+                onSubmit={(event) => {
+                    if (composing.current) {
+                        event.preventDefault();
+                        return;
+                    }
+                    if (searchTimer.current) clearTimeout(searchTimer.current);
+                    void handleSubmit(({ search }) =>
+                        commit({ ...query, q: search?.trim() ?? "" })
+                    )(event);
+                }}
+            >
+                <SearchField
+                    {...input}
+                    disabled={!isReady}
+                    value={search}
+                    maxLength={100}
+                    aria-label={t("discovery.musicPlaceholder")}
+                    placeholder={t("discovery.musicPlaceholder")}
+                    clearLabel={t("discovery.clearQuery")}
+                    onClear={() => {
+                        if (searchTimer.current)
+                            clearTimeout(searchTimer.current);
+                        reset({ search: "" });
+                        commit({ ...query, q: "" });
+                    }}
+                    onChange={(event) => {
+                        void input.onChange(event);
+                        if (!composing.current)
+                            scheduleSearch(event.target.value);
+                    }}
+                    onCompositionStart={() => {
+                        composing.current = true;
+                        if (searchTimer.current)
+                            clearTimeout(searchTimer.current);
+                    }}
+                    onCompositionEnd={(event) => {
+                        composing.current = false;
+                        scheduleSearch(event.currentTarget.value);
+                    }}
+                    leading={
+                        <CompactSelect
+                            label={t("discovery.scope")}
+                            value="music"
+                            onValueChange={() => undefined}
+                            options={[
+                                {
+                                    value: "music",
+                                    label: t("discovery.musicSearch"),
+                                    shortLabel: t("discovery.music"),
+                                },
+                            ]}
+                        />
+                    }
+                />
+            </form>
+            {!wide ? filterDialog : null}
+        </div>
+    );
     return (
         <PageContainer
             className="nl-discovery"
             data-layout={wide ? "wide" : "compact"}
         >
             <header className="nl-discovery__heading">
-                <h1 className="nl-page-title">
-                    {t(
-                        query.scope === "music"
-                            ? "discovery.music"
-                            : "discovery.chart"
-                    )}
+                <h1 className={wide ? "sr-only" : "nl-page-title"}>
+                    {t("discovery.music")}
                 </h1>
-                <div className="nl-discovery__search-row">
-                    <form
-                        role="search"
-                        noValidate
-                        onSubmit={(event) => {
-                            if (composing.current) {
-                                event.preventDefault();
-                                return;
-                            }
-                            if (searchTimer.current)
-                                clearTimeout(searchTimer.current);
-                            void handleSubmit(({ search }) =>
-                                commit({ ...query, q: search?.trim() ?? "" })
-                            )(event);
-                        }}
-                    >
-                        <SearchField
-                            {...input}
-                            disabled={!isReady}
-                            value={search}
-                            maxLength={100}
-                            aria-label={t(
-                                query.scope === "music"
-                                    ? "discovery.musicPlaceholder"
-                                    : "discovery.chartPlaceholder"
-                            )}
-                            placeholder={t(
-                                query.scope === "music"
-                                    ? "discovery.musicPlaceholder"
-                                    : "discovery.chartPlaceholder"
-                            )}
-                            clearLabel={t("discovery.clearQuery")}
-                            onClear={() => {
-                                if (searchTimer.current)
-                                    clearTimeout(searchTimer.current);
-                                reset({ search: "" });
-                                commit({ ...query, q: "" });
-                            }}
-                            onChange={(event) => {
-                                void input.onChange(event);
-                                if (!composing.current)
-                                    scheduleSearch(event.target.value);
-                            }}
-                            onCompositionStart={() => {
-                                composing.current = true;
-                                if (searchTimer.current)
-                                    clearTimeout(searchTimer.current);
-                            }}
-                            onCompositionEnd={(event) => {
-                                composing.current = false;
-                                scheduleSearch(event.currentTarget.value);
-                            }}
-                            leading={
-                                <CompactSelect
-                                    label={t("discovery.scope")}
-                                    value={query.scope}
-                                    onValueChange={(scope) => {
-                                        if (searchTimer.current)
-                                            clearTimeout(searchTimer.current);
-                                        commit({
-                                            ...query,
-                                            q: search.trim(),
-                                            scope,
-                                            sort: undefined,
-                                            order: undefined,
-                                        });
-                                    }}
-                                    options={[
-                                        {
-                                            value: "music",
-                                            label: t("discovery.musicSearch"),
-                                            shortLabel: t("discovery.music"),
-                                        },
-                                        {
-                                            value: "chart",
-                                            label: t("discovery.chartSearch"),
-                                            shortLabel: t("discovery.chart"),
-                                        },
-                                    ]}
-                                />
-                            }
-                        />
-                    </form>
-                    {!wide ? filterDialog : null}
-                </div>
+                {wide ? null : searchRow}
             </header>
             <div className="nl-discovery__layout">
                 {wide ? (
@@ -532,19 +492,17 @@ export default function DiscoveryPage({
                 <div className="nl-discovery__results">
                     {wide ? (
                         <>
-                            {/* Wide: 정렬(L) 왼쪽 · 보기 전환 오른쪽 → 결과 수 → 목록 (컨트롤 묶음 안 12) */}
-                            <div className="nl-filter-control-block">
-                                <div className="nl-discovery__toolbar">
-                                    <div className="nl-discovery__controls">
-                                        <DiscoverySortMenu
-                                            query={query}
-                                            signedIn={Boolean(accountId)}
-                                            onChange={(next) => commit(next)}
-                                        />
-                                    </div>
+                            {searchRow}
+                            <div className="nl-discovery__toolbar">
+                                {summaryLine}
+                                <div className="nl-discovery__controls">
+                                    <DiscoverySortMenu
+                                        query={query}
+                                        signedIn={Boolean(accountId)}
+                                        onChange={(next) => commit(next)}
+                                    />
                                     {viewSwitch}
                                 </div>
-                                {summaryLine}
                             </div>
                         </>
                     ) : (
@@ -685,48 +643,30 @@ export default function DiscoveryPage({
                             <div
                                 className={cn(
                                     "nl-discovery__items",
-                                    query.scope === "chart" &&
-                                        "nl-discovery__items--chart",
-                                    query.scope !== "chart" &&
-                                        query.view !== "list" &&
+                                    query.view !== "list" &&
                                         "nl-discovery__items--grid",
-                                    query.scope !== "chart" &&
-                                        query.view === "dense" &&
+                                    query.view === "dense" &&
                                         "nl-discovery__items--dense"
                                 )}
                                 aria-hidden="true"
                             >
-                                {Array.from({ length: 8 }, (_, index) =>
-                                    query.scope === "chart" ? (
-                                        <ChartResultRowSkeleton key={index} />
-                                    ) : (
-                                        <MusicResultCardSkeleton
-                                            key={index}
-                                            view={query.view}
-                                        />
-                                    )
-                                )}
+                                {Array.from({ length: 8 }, (_, index) => (
+                                    <MusicResultCardSkeleton
+                                        key={index}
+                                        view={query.view}
+                                    />
+                                ))}
                             </div>
                         ) : !collection.isPending && !items.length ? (
-                            <ResultState
-                                message={t(
-                                    query.scope === "music"
-                                        ? "discovery.emptyMusic"
-                                        : "discovery.emptyChart"
-                                )}
-                            />
+                            <ResultState message={t("discovery.emptyMusic")} />
                         ) : null}
                         <div
                             ref={results}
                             className={cn(
                                 "nl-discovery__items",
-                                query.scope === "chart" &&
-                                    "nl-discovery__items--chart",
-                                query.scope !== "chart" &&
-                                    query.view !== "list" &&
+                                query.view !== "list" &&
                                     "nl-discovery__items--grid",
-                                query.scope !== "chart" &&
-                                    query.view === "dense" &&
+                                query.view === "dense" &&
                                     "nl-discovery__items--dense"
                             )}
                         >
@@ -735,18 +675,11 @@ export default function DiscoveryPage({
                                     key={`${music.index}:${music.targets.map((target) => target.difficulty).join(",")}`}
                                     data-result
                                 >
-                                    {query.scope === "chart" ? (
-                                        <ChartResultRows
-                                            music={music}
-                                            pending={pending}
-                                        />
-                                    ) : (
-                                        <MusicResultCard
-                                            music={music}
-                                            view={query.view}
-                                            pending={pending}
-                                        />
-                                    )}
+                                    <MusicResultCard
+                                        music={music}
+                                        view={query.view}
+                                        pending={pending}
+                                    />
                                 </div>
                             ))}
                         </div>

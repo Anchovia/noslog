@@ -101,9 +101,9 @@ export default function MusicResultCard({
                     ) : null}
                     <span
                         className={
-                            view === "list"
-                                ? "nl-entity-title"
-                                : "nl-emphasis-label"
+                            view === "dense"
+                                ? "nl-emphasis-label"
+                                : "nl-entity-title"
                         }
                         lang={
                             /[\u3040-\u30ff\u3400-\u9fff]/u.test(music.title)
@@ -114,12 +114,7 @@ export default function MusicResultCard({
                         {music.title}
                     </span>
                     {view === "dense" ? null : (
-                        <span
-                            className={cn(
-                                view === "list" ? "nl-control" : "nl-metadata",
-                                "nl-muted"
-                            )}
-                        >
+                        <span className={cn("nl-control", "nl-muted")}>
                             {music.artist || t("music.unknownArtist")}
                         </span>
                     )}
@@ -155,21 +150,14 @@ export function MusicResultCardSkeleton({
                 <span className="nl-music-card__identity">
                     <SkeletonText
                         className={
-                            view === "list"
-                                ? "nl-entity-title"
-                                : "nl-emphasis-label"
+                            view === "dense"
+                                ? "nl-emphasis-label"
+                                : "nl-entity-title"
                         }
                         width="l"
                     />
                     {view === "dense" ? null : (
-                        <SkeletonText
-                            className={
-                                view === "list"
-                                    ? "nl-body-secondary"
-                                    : "nl-metadata"
-                            }
-                            width="m"
-                        />
+                        <SkeletonText className={"nl-control"} width="m" />
                     )}
                 </span>
                 {showLevels ? (

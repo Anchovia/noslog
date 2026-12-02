@@ -44,11 +44,6 @@ export function publicDiscoveryQuery(
 
 function chartConditions(query: DiscoveryQuery, userId: number | null) {
     const conditions: Prisma.Sql[] = [];
-    // 공개 채보 — 공개 버전 번호로 판단한다(2026-10-15 S13). 공개본 JSON 은 늘 번호와 함께 써져 큰 값을 비교하지 않는다
-    if (query.scope === "chart")
-        conditions.push(
-            Prisma.sql`pattern."published_revision" IS NOT NULL AND pattern."published_content" IS NOT NULL`
-        );
     if (query.difficulties.length)
         conditions.push(
             Prisma.sql`(${Prisma.join(
@@ -233,41 +228,12 @@ async function queryDiscoveryPage(
             ? Prisma.sql`reading`
             : sort === "level"
               ? Prisma.sql`sort_level`
-              : sort === "published"
-                ? Prisma.sql`published`
-                : sort === "recent"
-                  ? Prisma.sql`recent`
-                  : Prisma.sql`relevance`;
+              : sort === "recent"
+                ? Prisma.sql`recent`
+                : Prisma.sql`relevance`;
     const direction =
         getDiscoveryOrder(query) === "asc" ? Prisma.sql`ASC` : Prisma.sql`DESC`;
-    // 채보 보기는 채보마다 한 줄(2026-09-25 A2) — 정렬 · 페이지 · 개수가 모두 채보 단위. 악곡 보기는 곡 묶음 그대로
-    const chartScope = query.scope === "chart";
-    const catalog = chartScope
-        ? Prisma.sql`
-            SELECT music."index", music."title", music."artist", music."category_short", music."background",
-                NULL::text AS "localizedTitle",
-                COALESCE(NULLIF(TRIM(music."title_kana"), ''), music."title") AS reading,
-                (SELECT MAX(chart."level") FROM music_charts chart WHERE chart."music_idx" = music."index" AND chart."difficulty" = 'Normal') AS normal,
-                (SELECT MAX(chart."level") FROM music_charts chart WHERE chart."music_idx" = music."index" AND chart."difficulty" = 'Hard') AS hard,
-                (SELECT MAX(chart."level") FROM music_charts chart WHERE chart."music_idx" = music."index" AND chart."difficulty" = 'Expert') AS expert,
-                (SELECT MAX(chart."level") FROM music_charts chart WHERE chart."music_idx" = music."index" AND chart."difficulty" = 'Real') AS real,
-                CASE WHEN eligible."difficulty" = ${query.sortDifficulty ?? null}::chart_difficulty THEN eligible."level" END AS sort_level,
-                eligible."published_at" AS published,
-                ${sort === "recent" ? Prisma.sql`(SELECT MAX(history."played_at") FROM chart_play_histories AS history WHERE history."user_id" = ${userId} AND history."chart_id" = eligible."id")` : Prisma.sql`NULL::timestamptz`} AS recent,
-                CASE WHEN LOWER(music."index") = LOWER(${query.q}) OR LOWER(music."title") = LOWER(${query.q}) OR LOWER(music."title_kana") = LOWER(${query.q})
-                    OR EXISTS (SELECT 1 FROM music_translations t WHERE t."music_index" = music."index" AND t."status" = 'approved' AND LOWER(t."title") = LOWER(${query.q})) THEN 4
-                    WHEN music."title" ILIKE ${prefix} OR music."title_kana" ILIKE ${prefix} THEN 3
-                    WHEN music."title" ILIKE ${contains} OR music."title_kana" ILIKE ${contains} THEN 2
-                    WHEN LOWER(music."artist") = LOWER(${query.q}) THEN 2 ELSE 1 END AS relevance,
-                1 AS target_count,
-                CASE eligible."difficulty" WHEN 'Normal' THEN 0 WHEN 'Hard' THEN 1 WHEN 'Expert' THEN 2 ELSE 3 END AS difficulty_order,
-                jsonb_build_array(jsonb_build_object('difficulty', eligible."difficulty", 'level', eligible."level")) AS targets
-            FROM music AS music JOIN eligible ON eligible."music_idx" = music."index"
-            ${musicWhere}
-            GROUP BY music."index", music."title", music."title_kana", music."artist", music."category_short", music."background",
-                eligible."id", eligible."difficulty", eligible."level", eligible."published_at"
-        `
-        : Prisma.sql`
+    const catalog = Prisma.sql`
             SELECT music."index", music."title", music."artist", music."category_short", music."background",
                 NULL::text AS "localizedTitle",
                 COALESCE(NULLIF(TRIM(music."title_kana"), ''), music."title") AS reading,
@@ -298,7 +264,7 @@ async function queryDiscoveryPage(
         }[]
     >(Prisma.sql`
         WITH eligible AS (${eligible}), catalog AS (${catalog}), page AS (
-            SELECT * FROM catalog ORDER BY ${sortColumn} ${direction} NULLS LAST, reading ASC, "index" ASC${chartScope ? Prisma.sql`, difficulty_order ASC` : Prisma.empty} LIMIT 20 OFFSET ${safeOffset}
+            SELECT * FROM catalog ORDER BY ${sortColumn} ${direction} NULLS LAST, reading ASC, "index" ASC LIMIT 20 OFFSET ${safeOffset}
         )
         SELECT COUNT(*)::int AS total, COALESCE(SUM(target_count), 0)::int AS "chartTotal",
             COALESCE((SELECT jsonb_agg(to_jsonb(page)) FROM page), '[]'::jsonb) AS items FROM catalog

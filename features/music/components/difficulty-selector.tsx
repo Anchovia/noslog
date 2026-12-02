@@ -12,10 +12,6 @@ const short: Record<Difficulty, string> = {
     Real: "R",
 };
 
-/**
- * 난이도 선택 — 공용 세그먼트 한 줄(컨트롤 높이), 1056+ 는 세로(공용 wide-vertical). 항목 = 이름 + 난이도 색 레벨 숫자.
- * 공식 레벨(상수)은 여기 두지 않고 머리 수치 띠에(선택한 난이도 것만). 375 미만은 약칭 N · H · EX · R (2026-09-16)
- */
 export default function DifficultySelector({
     music,
     value,
@@ -34,7 +30,7 @@ export default function DifficultySelector({
     ];
     return (
         <SegmentedControl
-            className="nl-difficulty-selector nl-segments--dense nl-segments--wide-vertical"
+            className="nl-difficulty-selector nl-segments--dense"
             label={t("music.difficulty")}
             value={value}
             onValueChange={onValueChange}
