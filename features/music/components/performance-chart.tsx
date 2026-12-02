@@ -17,8 +17,10 @@ import {
 type Metric = "sjust" | "miss" | "timing";
 
 export default function PerformanceChart({
+    title,
     points,
 }: {
+    title: string;
     points: PerformanceTrendPoint[];
 }) {
     const t = useTranslations();
@@ -72,17 +74,20 @@ export default function PerformanceChart({
     return (
         // 선 색 = 판정 색(◆JUST 분홍 · MISS 빨강 · FAST 판정 NEAR 파랑 · SLOW 주황) (2026-09-17 B)
         <div className="nl-stack nl-performance-chart" data-metric={metric}>
-            <SegmentedControl<Metric>
-                className="nl-segments--dense"
-                label={t("music.trend.selector")}
-                value={metric}
-                onValueChange={setMetric}
-                options={[
-                    { value: "sjust", label: judgementLabels.sjust },
-                    { value: "miss", label: judgementLabels.miss },
-                    { value: "timing", label: "FAST/SLOW" },
-                ]}
-            />
+            <div className="nl-heading-row">
+                <h3 className="nl-component-title">{title}</h3>
+                <SegmentedControl<Metric>
+                    className="nl-segments--dense nl-performance-chart__metric"
+                    label={t("music.trend.selector")}
+                    value={metric}
+                    onValueChange={setMetric}
+                    options={[
+                        { value: "sjust", label: judgementLabels.sjust },
+                        { value: "miss", label: judgementLabels.miss },
+                        { value: "timing", label: "FAST/SLOW" },
+                    ]}
+                />
+            </div>
             <LineChart
                 key={metric}
                 points={chartPoints}

@@ -25,6 +25,7 @@ import {
     type OpinionPage,
     type OpinionReply,
 } from "@/features/music/schemas/community-schema";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 
 import DeleteContributionDialog from "./delete-contribution-dialog";
 import OpinionLike from "./opinion-like";
@@ -252,11 +253,18 @@ function ReplyRow({
                             dateTime={reply.createdAt}
                             title={writtenAt.toLocaleString(locale)}
                         >
-                            {writtenAt.toLocaleDateString(locale, {
-                                month: "numeric",
-                                day: "numeric",
-                                timeZone: "Asia/Seoul",
-                            })}
+                            {locale === "ko"
+                                ? formatProfileDate(
+                                      reply.createdAt,
+                                      "ko",
+                                      "",
+                                      "Asia/Seoul"
+                                  ).slice(5)
+                                : writtenAt.toLocaleDateString(locale, {
+                                      month: "numeric",
+                                      day: "numeric",
+                                      timeZone: "Asia/Seoul",
+                                  })}
                         </time>
                         {reply.edited ? ` · ${t("community.edited")}` : ""}
                     </span>

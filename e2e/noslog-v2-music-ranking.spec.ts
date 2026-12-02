@@ -210,11 +210,11 @@ test("My row is marked in the table itself, with no rank text around it", async 
     page,
 }) => {
     await openRanking(page, { signedIn: true });
-    // 제목 줄도 요약 상자도 없다 — 순위표가 스스로 말한다 (2026-09-18)
+    // 요약 상자는 없다 — 순위표가 스스로 말한다. 구역 상자 머리에는 제목 「순위」 만 둔다(6단계 결정 5번)
     await expect(page.locator(".nl-my-rank-summary")).toHaveCount(0);
     await expect(
         page.locator(".nl-ranking-section .nl-heading-row")
-    ).toHaveCount(0);
+    ).toHaveText("순위");
     await expect(page.getByText("37 / 53")).toHaveCount(0);
     await page
         .getByRole("button", { name: "다음 페이지", exact: true })
@@ -294,17 +294,19 @@ for (const locale of ["ko", "ja", "en"]) {
         await openRanking(page, { locale, signedIn: true, ownRank: 3 });
         for (const width of [320, 390, 768, 1024, 1280]) {
             await page.setViewportSize({ width, height: 900 });
-            // 머리글 「플레이어」 는 이름 첫 글자에 맞는다 (2026-09-18)
+            // 머리글 「플레이어」 는 줄의 아바타 왼쪽 끝(같은 열)에 맞는다(결정본 1648:2431 · 1648:2433)
             const headingBounds = await page
                 .locator(".nl-chart-leaderboard .nl-ranking-head__player")
                 .boundingBox();
-            const nameBounds = await page
-                .locator(".nl-chart-leaderboard .nl-player-row__link")
+            const avatarBounds = await page
+                .locator(".nl-chart-leaderboard .nl-player-row .nl-avatar")
                 .first()
                 .boundingBox();
             expect(headingBounds).not.toBeNull();
-            expect(nameBounds).not.toBeNull();
-            expect(Math.abs(headingBounds!.x - nameBounds!.x)).toBeLessThan(1);
+            expect(avatarBounds).not.toBeNull();
+            expect(Math.abs(headingBounds!.x - avatarBounds!.x)).toBeLessThan(
+                1
+            );
             await expect
                 .poll(() =>
                     page.evaluate(

@@ -210,10 +210,12 @@ export async function loadMusicDetail(
                               : undefined
                       )
                     : null,
-                activeTab === "detail" || activeTab === "ranking"
+                activeTab === "detail" ||
+                activeTab === "ranking" ||
+                activeTab === "record"
                     ? getCachedChartDetailStats(chart.id, includeSelf)
                     : { scores: [] },
-                activeTab === "ranking"
+                activeTab === "ranking" || activeTab === "detail"
                     ? loadRanking(
                           chart.id,
                           rankingPage,
@@ -229,7 +231,9 @@ export async function loadMusicDetail(
                           players: [],
                       },
                 userPlayData &&
-                (activeTab === "ranking" || activeTab === "detail")
+                (activeTab === "ranking" ||
+                    activeTab === "detail" ||
+                    activeTab === "record")
                     ? db.playData.count({
                           where: {
                               chartId: chart.id,
@@ -241,7 +245,7 @@ export async function loadMusicDetail(
             ]);
             if (higherCount !== null) {
                 ranking.userRank = higherCount + 1;
-                if (activeTab === "detail")
+                if (activeTab === "detail" || activeTab === "record")
                     ranking.totalCount = stats.scores.length;
             }
             return {

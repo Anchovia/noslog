@@ -12,7 +12,6 @@ import {
 import ActionButton from "@/components/ui/action-button";
 import ButtonLink from "@/components/ui/button-link";
 import { FormField, TextArea } from "@/components/ui/form-field";
-import LoginPrompt from "@/components/ui/login-prompt";
 import ModalDialog from "@/components/ui/modal-dialog";
 import RadioGroup from "@/components/ui/radio-group";
 import { StatusMessage } from "@/components/ui/status-message";
@@ -109,12 +108,7 @@ export default function ReportOpinionDialog({
                 )
             }
         >
-            {!accountId ? (
-                <LoginPrompt
-                    title={t("community.loginPromptTitle")}
-                    description={t("community.loginPromptBody")}
-                />
-            ) : (
+            {!accountId ? null : (
                 <form
                     id={id}
                     className="nl-stack"

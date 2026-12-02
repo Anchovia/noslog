@@ -1,9 +1,15 @@
 "use client";
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
-import LineChart from "@/components/ui/line-chart";
+import LineChart, { type LineChartGuide } from "@/components/ui/line-chart";
 import type { ScoreTrendPoint } from "@/features/music/types/music-detail";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 import { formatDaysAgo } from "@/lib/music/score-trend";
+
+const GOALS = [880_000, 920_000, 950_000, 990_000, 1_000_000];
+const S_SCORE = 950_000;
+const DOMAIN_STEP = 10_000;
+const PLOT_HEIGHT = 212;
 
 export default function ScoreImprovementChart({
     points,
@@ -13,15 +19,30 @@ export default function ScoreImprovementChart({
     const t = useTranslations();
     const locale = useLocale();
     const values = points.map((point) => point.score);
-    const minimum = Math.floor(Math.min(...values) / 10_000) * 10_000;
-    const maximum = Math.ceil(Math.max(...values) / 10_000) * 10_000;
-    // 날짜 글자는 프로필 성장 추이와 같은 「2026. 09. 10.」 (플레이 날짜 그대로 — 시간대 이동 없이)
-    const dateFormat = new Intl.DateTimeFormat(locale, {
-        timeZone: "UTC",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-    });
+    const lowest = values.length
+        ? Math.floor(Math.min(...values) / DOMAIN_STEP) * DOMAIN_STEP
+        : GOALS[0];
+    const knots = lowest < GOALS[0] ? [lowest, ...GOALS] : GOALS;
+    const guides: LineChartGuide[] = knots.map((value) => ({
+        value,
+        label: `${value / 1000}k`,
+        tone:
+            value === S_SCORE
+                ? "goal-s"
+                : value === 990_000
+                  ? "goal-990k"
+                  : value === 1_000_000
+                    ? "goal-pianist"
+                    : undefined,
+    }));
+    const last = points.length - 1;
+    const ticks = [
+        ...new Set(
+            points.length < 4
+                ? points.map((_, index) => index)
+                : [0, Math.round(last / 3), Math.round((last * 2) / 3), last]
+        ),
+    ];
     return (
         <LineChart
             points={points.map((point) => {
@@ -29,9 +50,7 @@ export default function ScoreImprovementChart({
                     .split(/[T ]/)[0]
                     .replaceAll("/", "-")
                     .replaceAll(".", "-");
-                const date = dateFormat.format(
-                    new Date(`${dimension}T00:00:00Z`)
-                );
+                const date = formatProfileDate(dimension, locale, "", "UTC");
                 return {
                     id: point.id,
                     dimension: date,
@@ -49,24 +68,15 @@ export default function ScoreImprovementChart({
                 })
             }
             formatAxis={(value) => `${value / 1000}k`}
-            domain={
-                values.length
-                    ? [minimum, maximum > minimum ? maximum : minimum + 10_000]
-                    : [0, 1]
-            }
-            // 점이 없으면 빈 틀(위 · 아래 선) + 가운데 「기록 없음」 (선 그래프 규칙)
+            domain={[knots[0], GOALS.at(-1)!]}
             emptyMessage={t("music.record.noRecord")}
             keepPlotGeometry
-            // 바닥선만 · 주황 선 — 프로필 성장 추이와 같은 모양 (2026-09-19 G1 · C1)
-            baselineOnly
-            tone="growth"
-            // 프로필 성장 추이와 같은 모양 — 세로축 숫자 없음 · 점은 가리킨 자리만 · 날짜는 처음과 끝 (2026-09-19)
-            showValueAxis={false}
+            plotHeight={PLOT_HEIGHT}
+            guides={guides}
+            lineSplit={S_SCORE}
             showPoints={false}
-            dimensionTickIndices={[...new Set([0, points.length - 1])]}
-            // 툴팁 = 「956,666점」 위 · 「N일 전」 아래 — osu! 방식 (2026-09-17)
+            dimensionTickIndices={ticks}
             tooltipValueLabel={false}
-            // 점마다 날짜 · 점수는 툴팁이 말하므로 표는 화면 읽기용으로만 (2026-09-16)
             tableVisibility="screen-reader"
         />
     );

@@ -1,7 +1,20 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeftRight, ChevronRight } from "lucide-react";
+import {
+    Activity,
+    ArrowLeftRight,
+    AudioWaveform,
+    Calendar,
+    ChevronRight,
+    LockKeyholeOpen,
+    type LucideIcon,
+    Metronome,
+    Minus,
+    Music2,
+    Spline,
+    Timer,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Fragment, type ReactNode, useId, useState } from "react";
 
@@ -23,9 +36,11 @@ import {
 } from "@/features/contributions/schemas/chart-field-proposal-schema";
 import type { PatternStrengths } from "@/features/music/lib/pattern-tendency";
 import type { MusicDetailProps } from "@/features/music/types/music-detail";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 import { PATTERN_STRENGTH_AXES } from "@/lib/chart-pattern/patternMetrics";
 import { rankTone, scoreTone } from "@/lib/music/score-tone";
 
+import ChartLeaderboard from "./chart-leaderboard";
 import PatternCriteriaDialog from "./pattern-criteria-dialog";
 import TierHistory from "./tier-history";
 
@@ -74,9 +89,13 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
         value: ReactNode;
         numeric: boolean;
         field?: ChartFieldProposalField;
+        band: "notes" | "values" | "list";
+        icon: LucideIcon;
     } | null)[] = [
         {
             label: "BPM",
+            band: "values",
+            icon: Metronome,
             numeric: true,
             field: "bpm",
             value:
@@ -89,6 +108,8 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
         // 공개 채보로 세는 값이라 채보가 없으면 「—」
         {
             label: t("music.info.tempoChanges"),
+            band: "values",
+            icon: Activity,
             numeric: true,
             value: tendency
                 ? t("music.info.tempoChangesCount", {
@@ -98,27 +119,37 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
         },
         {
             label: t("music.info.noteCount"),
+            band: "notes",
+            icon: Music2,
             numeric: true,
             field: "note_count",
             value: chart.note_count?.toLocaleString(locale) ?? null,
         },
         {
             label: t("music.info.tenutoCount"),
+            band: "notes",
+            icon: Minus,
             numeric: true,
             value: tendency?.tenutoCount.toLocaleString(locale) ?? null,
         },
         {
             label: t("music.info.glissandoCount"),
+            band: "notes",
+            icon: Spline,
             numeric: true,
             value: tendency?.glissandoCount.toLocaleString(locale) ?? null,
         },
         {
             label: t("music.info.trillCount"),
+            band: "notes",
+            icon: AudioWaveform,
             numeric: true,
             value: tendency?.trillCount.toLocaleString(locale) ?? null,
         },
         {
             label: t("detail.duration"),
+            band: "values",
+            icon: Timer,
             numeric: true,
             field: "duration",
             value:
@@ -128,13 +159,21 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
         },
         {
             label: t("music.info.releaseDate"),
-            numeric: false,
+            band: "list",
+            icon: Calendar,
+            numeric: true,
             field: "released_at",
-            value: chart.released_at?.slice(0, 10) ?? null,
+            value: chart.released_at
+                ? locale === "ko"
+                    ? formatProfileDate(chart.released_at, "ko", "", "UTC")
+                    : chart.released_at.slice(0, 10)
+                : null,
         },
         chart.unlockSteps.length
             ? {
                   label: t("music.info.unlock"),
+                  band: "list" as const,
+                  icon: LockKeyholeOpen,
                   numeric: false,
                   // 한 단계 = 한 줄: 「→」 옮겨 간 이벤트 · 이 난이도의 별가루 수 (2026-09-18)
                   value: chart.unlockSteps.map((step, index) => (
@@ -161,17 +200,62 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
     ];
     const shownFacts = facts.filter((fact) => fact !== null);
     const sourced = new Set(chart.sourced_fields ?? []);
+    const factValue = (fact: NonNullable<(typeof facts)[number]>) => {
+        const plusOnly =
+            fact.band !== "list" &&
+            fact.field !== undefined &&
+            fact.value === null &&
+            pending?.[fact.field] === undefined;
+        return (
+            <>
+                {fact.field ? (
+                    <span
+                        className="nl-facts__value"
+                        data-verified={
+                            fact.value === null || sourced.has(fact.field)
+                                ? undefined
+                                : "false"
+                        }
+                    >
+                        {fact.value ??
+                            (plusOnly ? null : (
+                                <span className="nl-facts__empty">—</span>
+                            ))}
+                        {fact.value !== null && !sourced.has(fact.field) ? (
+                            <span className="nl-tag">
+                                {t("contribution.unverified")}
+                            </span>
+                        ) : null}
+                        <ChartFieldFactAction
+                            chartId={chart.id}
+                            field={fact.field}
+                            fieldLabel={fact.label}
+                            currentValue={chartFieldValue(chart, fact.field)}
+                            pendingValue={pending?.[fact.field]}
+                            signedIn={Boolean(data.accountId)}
+                            loginHref={loginHref}
+                            queryKey={pendingOptions.queryKey}
+                            plus={plusOnly}
+                        />
+                    </span>
+                ) : (
+                    (fact.value ?? <span className="nl-facts__empty">—</span>)
+                )}
+            </>
+        );
+    };
+
     return (
         <div className="nl-overview">
             <section
-                className="nl-overview__section"
+                className="nl-overview__section nl-overview__card"
                 aria-labelledby={`${id}-pattern`}
             >
                 <div className="nl-heading-row">
                     <h2 id={`${id}-pattern`} className="nl-section-title">
                         {t("pattern.title")}
                     </h2>
-                    <PatternCriteriaDialog variant="computed" />
+                    <PatternCriteriaDialog />
                     {tendency ? (
                         // 지금 기준을 글자로, 누르면 다른 기준 — max-scouter 패턴 경향 기준 단추와 같다
                         <ActionButton
@@ -219,7 +303,6 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
                         data-locked={!strengths || undefined}
                     >
                         <div
-                            className="nl-overview__card"
                             aria-hidden={!strengths || undefined}
                             inert={!strengths || undefined}
                         >
@@ -277,7 +360,7 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
             </section>
 
             <section
-                className="nl-overview__section"
+                className="nl-overview__section nl-overview__card"
                 aria-labelledby={`${id}-record`}
             >
                 {/* 로그아웃이면 구역 행동을 제목 줄 오른쪽 끝 제목 링크로 권한다(가이드 2절 · 2026-09-18) */}
@@ -291,7 +374,6 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
                             href={href(
                                 `/login?returnTo=${encodeURIComponent(href(`/music/${data.music.index}/${data.difficulty.toLowerCase()}`))}`
                             )}
-                            aria-label={t("record.summaryGuest")}
                         >
                             {t("detail.myBestLogin")}
                             <ChevronRight aria-hidden />
@@ -338,81 +420,88 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
 
             {shownFacts.length ? (
                 <section
-                    className="nl-overview__section"
+                    className="nl-overview__section nl-overview__card nl-overview__facts"
                     aria-labelledby={`${id}-facts`}
                 >
                     <h2 id={`${id}-facts`} className="nl-section-title">
                         {t("detail.chartInfo")}
                     </h2>
-                    {/* 면 없는 구분선 줄 목록(2026-09-28 인상 점검 A6 — 구역 제목이 이미 묶음, 줄 글자가 제목과 같은 선) */}
-                    <dl className="nl-facts nl-facts--chart nl-control">
-                        {shownFacts.map((fact) => (
-                            <div key={fact.label}>
-                                <dt>{fact.label}</dt>
-                                <dd
-                                    className={
-                                        fact.numeric
-                                            ? "nl-metric-value"
-                                            : undefined
-                                    }
-                                >
-                                    {fact.field ? (
-                                        <span
-                                            className="nl-facts__value"
-                                            data-verified={
-                                                fact.value === null ||
-                                                sourced.has(fact.field)
-                                                    ? undefined
-                                                    : "false"
-                                            }
+                    <div className="nl-facts-bands">
+                        {(["notes", "values"] as const).map((band) => (
+                            <dl key={band} className="nl-facts-band">
+                                {shownFacts
+                                    .filter((fact) => fact.band === band)
+                                    .map((fact) => (
+                                        <div
+                                            key={fact.label}
+                                            className="nl-facts-band__cell"
                                         >
-                                            {fact.value ?? (
-                                                <span className="nl-facts__empty">
-                                                    —
-                                                </span>
-                                            )}
-                                            {/* 출처가 없는 값은 「확인 전」(2026-10-01 E2) — 추정값과 확인된 값을 구분한다 */}
-                                            {fact.value !== null &&
-                                            !sourced.has(fact.field) ? (
-                                                <span className="nl-tag">
-                                                    {t(
-                                                        "contribution.unverified"
-                                                    )}
-                                                </span>
-                                            ) : null}
-                                            <ChartFieldFactAction
-                                                chartId={chart.id}
-                                                field={fact.field}
-                                                fieldLabel={fact.label}
-                                                currentValue={chartFieldValue(
-                                                    chart,
-                                                    fact.field
-                                                )}
-                                                pendingValue={
-                                                    pending?.[fact.field]
+                                            <dt className="nl-caption">
+                                                <fact.icon aria-hidden />
+                                                {fact.label}
+                                            </dt>
+                                            <dd
+                                                className={
+                                                    fact.numeric
+                                                        ? "nl-metric-value"
+                                                        : undefined
                                                 }
-                                                signedIn={Boolean(
-                                                    data.accountId
-                                                )}
-                                                loginHref={loginHref}
-                                                queryKey={
-                                                    pendingOptions.queryKey
-                                                }
-                                            />
-                                        </span>
-                                    ) : (
-                                        (fact.value ?? (
-                                            <span className="nl-facts__empty">
-                                                —
-                                            </span>
-                                        ))
-                                    )}
-                                </dd>
-                            </div>
+                                            >
+                                                {factValue(fact)}
+                                            </dd>
+                                        </div>
+                                    ))}
+                            </dl>
                         ))}
+                    </div>
+                    <dl className="nl-facts nl-facts--chart nl-control">
+                        {shownFacts
+                            .filter((fact) => fact.band === "list")
+                            .map((fact) => (
+                                <div key={fact.label}>
+                                    <dt>
+                                        <fact.icon aria-hidden />
+                                        {fact.label}
+                                    </dt>
+                                    <dd
+                                        className={
+                                            fact.numeric
+                                                ? "nl-metric-value"
+                                                : undefined
+                                        }
+                                    >
+                                        {factValue(fact)}
+                                    </dd>
+                                </div>
+                            ))}
                     </dl>
                 </section>
             ) : null}
+
+            <section
+                className="nl-overview__section nl-overview__card nl-overview__ranking"
+                aria-labelledby={`${id}-ranking`}
+            >
+                <div className="nl-heading-row">
+                    <h2 id={`${id}-ranking`} className="nl-section-title">
+                        {t("rankings.column.rank")}
+                    </h2>
+                    {!data.isLoggedIn ? (
+                        <IntentLink
+                            className="nl-heading-link nl-control"
+                            href={loginHref}
+                        >
+                            {t("ranking.signIn")}
+                            <ChevronRight aria-hidden />
+                        </IntentLink>
+                    ) : null}
+                </div>
+                <ChartLeaderboard
+                    rows={data.ranking.rows.slice(0, 10)}
+                    currentUserId={record?.user_id}
+                    emptyMessage={t("music.ranking.empty")}
+                />
+            </section>
 
             <TierHistory history={chart.tierHistory} />
         </div>

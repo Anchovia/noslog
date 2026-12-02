@@ -1,63 +1,70 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useId, useRef } from "react";
-import { Controller, useForm } from "react-hook-form";
+import * as Slider from "@radix-ui/react-slider";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useRef, useState } from "react";
 
 import { useTranslations } from "@/components/i18n/locale-provider";
 import ActionButton from "@/components/ui/action-button";
-import { Select } from "@/components/ui/select";
+import { foundationButtonClass } from "@/components/ui/button";
 import { StatusMessage } from "@/components/ui/status-message";
 import useCommunityMutation from "@/features/music/hooks/use-community-mutation";
-import type {
-    CommunityData,
-    GoalVoteInput,
-} from "@/features/music/schemas/community-schema";
-import { goalVoteInputSchema } from "@/features/music/schemas/community-schema";
+import type { CommunityData } from "@/features/music/schemas/community-schema";
 
 import DeleteContributionDialog from "./delete-contribution-dialog";
+
+const SLIDER_MIN = 10;
+const SLIDER_MAX = 145;
 
 export default function TierVoteContribution({
     chartId,
     scope,
     accountId,
     hasRecord,
+    start,
 }: {
     chartId: number;
     scope: CommunityData["scopes"][number];
     accountId?: number;
     hasRecord: boolean;
+    start: number;
 }) {
     const t = useTranslations();
-    const id = useId();
     const region = useRef<HTMLElement>(null);
     const mutation = useCommunityMutation(chartId);
+    const [error, setError] = useState<string | null>(null);
+    const saved =
+        scope.ownVote === null ? null : Math.round(scope.ownVote * 10);
+    const [picked, setPicked] = useState<number | null>(saved);
     const name =
         scope.mode === "basic"
             ? `Basic ${t(`community.goal.${scope.goal}`)}`
             : "Recital";
-    const form = useForm<GoalVoteInput>({
-        resolver: zodResolver(goalVoteInputSchema),
-        defaultValues: {
-            chartId,
-            mode: scope.mode,
-            goal: scope.goal,
-            value: scope.ownVote ?? Number.NaN,
-        },
-    });
-    const handleSubmit = async (input: GoalVoteInput) => {
+    const thumb = picked ?? Math.round(start * 10);
+    const save = async (value: number) => {
+        setPicked(value);
+        setError(null);
         try {
-            await mutation.mutateAsync({ action: "save-vote", input });
-            form.reset(input);
-        } catch (error) {
-            form.setError("root", {
-                message:
-                    error instanceof Error
-                        ? error.message
-                        : t("community.action.failed"),
+            await mutation.mutateAsync({
+                action: "save-vote",
+                input: {
+                    chartId,
+                    mode: scope.mode,
+                    goal: scope.goal,
+                    value: value / 10,
+                },
             });
+        } catch (failure) {
+            setPicked(saved);
+            setError(
+                failure instanceof Error
+                    ? failure.message
+                    : t("community.action.failed")
+            );
         }
     };
+    const step = (delta: number) =>
+        void save(Math.min(SLIDER_MAX, Math.max(SLIDER_MIN, thumb + delta)));
     const deleteAction = (
         <DeleteContributionDialog
             kind="vote"
@@ -74,16 +81,16 @@ export default function TierVoteContribution({
                 })
             }
             onDeleted={() => {
-                form.reset({
-                    chartId,
-                    mode: scope.mode,
-                    goal: scope.goal,
-                    value: Number.NaN,
-                });
+                setPicked(null);
                 region.current?.focus();
             }}
         />
     );
+    const ratio = (thumb - SLIDER_MIN) / (SLIDER_MAX - SLIDER_MIN);
+    const iconClass = foundationButtonClass({
+        variant: "ghost",
+        size: "icon-sm",
+    });
     return (
         <section
             ref={region}
@@ -107,77 +114,68 @@ export default function TierVoteContribution({
                     </div>
                 ) : null
             ) : (
-                // 펼치면 바로 「값 선택 + 투표 저장」 한 줄 — 내 투표가 있으면 그 값이 기본 (가이드 4절 · 2026-09-18)
-                <form
-                    className="nl-vote-form"
-                    noValidate
-                    onSubmit={form.handleSubmit(handleSubmit)}
-                >
-                    <div className="nl-vote-form__row nl-inline">
-                        <Controller
-                            control={form.control}
-                            name="value"
-                            render={({ field }) => (
-                                <Select
-                                    id={id}
-                                    aria-label={t("community.voteValue")}
-                                    invalid={Boolean(
-                                        form.formState.errors.value
-                                    )}
-                                    value={
-                                        Number.isFinite(field.value)
-                                            ? String(field.value)
-                                            : ""
-                                    }
-                                    onValueChange={(next) =>
-                                        field.onChange(
-                                            next === ""
-                                                ? Number.NaN
-                                                : Number(next)
-                                        )
-                                    }
-                                    onBlur={field.onBlur}
-                                    triggerRef={field.ref}
-                                    options={[
-                                        {
-                                            value: "",
-                                            label: t(
-                                                "community.valuePlaceholder"
-                                            ),
-                                        },
-                                        ...Array.from(
-                                            { length: 136 },
-                                            (_, index) => (index + 10) / 10
-                                        ).map((value) => ({
-                                            value: String(value),
-                                            label: value.toFixed(1),
-                                        })),
-                                    ]}
-                                />
-                            )}
-                        />
-                        {scope.ownVote !== null ? deleteAction : null}
-                        <ActionButton
-                            variant="primary"
-                            type="submit"
-                            busy={mutation.isPending}
-                            busyLabel={t("community.saving")}
+                <div className="nl-tier-slider">
+                    <p className="nl-control nl-tier-slider__label">
+                        {t("community.myOpinion")}
+                    </p>
+                    <div className="nl-tier-slider__row">
+                        <button
+                            type="button"
+                            className={iconClass}
+                            aria-label={t("community.voteDown")}
+                            onClick={() => step(-1)}
                         >
-                            {t("community.saveVote")}
-                        </ActionButton>
+                            <ChevronLeft className="nl-icon" aria-hidden />
+                        </button>
+                        <div className="nl-range nl-tier-slider__track">
+                            <Slider.Root
+                                className="nl-range__slider"
+                                min={SLIDER_MIN}
+                                max={SLIDER_MAX}
+                                step={1}
+                                value={[thumb]}
+                                onValueChange={([value]) => setPicked(value)}
+                                onValueCommit={([value]) => void save(value)}
+                            >
+                                <Slider.Track className="nl-range__track">
+                                    <Slider.Range className="nl-range__selection" />
+                                </Slider.Track>
+                                <Slider.Thumb
+                                    className="nl-range__thumb"
+                                    aria-label={t("community.voteValue")}
+                                />
+                            </Slider.Root>
+                            <span
+                                className="nl-tier-slider__pin nl-metric-value"
+                                style={{ ["--nl-pin-ratio" as string]: ratio }}
+                            >
+                                {picked === null
+                                    ? "?"
+                                    : (picked / 10).toFixed(1)}
+                            </span>
+                        </div>
+                        <button
+                            type="button"
+                            className={iconClass}
+                            aria-label={t("community.voteUp")}
+                            onClick={() => step(1)}
+                        >
+                            <ChevronRight className="nl-icon" aria-hidden />
+                        </button>
                     </div>
-                    {form.formState.errors.root ||
-                    form.formState.errors.value ? (
+                    {scope.ownVote !== null ? (
+                        <div className="nl-tier-slider__delete">
+                            {deleteAction}
+                        </div>
+                    ) : null}
+                    {error ? (
                         <StatusMessage
                             severity="danger"
                             role="alert"
-                            title={
-                                form.formState.errors.root?.message ??
-                                t("community.selectValue")
-                            }
+                            title={error}
                         />
                     ) : null}
-                </form>
+                </div>
             )}
         </section>
     );

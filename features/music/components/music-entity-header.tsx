@@ -346,7 +346,7 @@ export default function MusicEntityHeader({
             </div>
             {children}
             <StatStrip
-                className="nl-music-entity__stats nl-stat-strip--wide-list"
+                className="nl-music-entity__stats"
                 label={t("music.difficulty")}
                 pending={pending}
                 items={[

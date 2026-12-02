@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import ActionButton from "@/components/ui/action-button";
 import Disclosure from "@/components/ui/disclosure";
 import type { ChartDetail } from "@/features/music/types/music-detail";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 
 /** 서열 변경 이력 — 개요 탭 맨 아래 구역 펼침(요약 줄 48 · 구역 제목).
  * 날짜 묶음 하나 = 카드 하나(기본 접힘) — 구역 · 날짜 · 항목 세 단계를 상자로 가른다 (2026-09-16 개요로 이동 · 09-18 C1) */
@@ -19,12 +20,7 @@ export default function TierHistory({
     const [visible, setVisible] = useState(5);
     if (!history.length) return null;
     const date = (value: string) =>
-        new Date(value).toLocaleDateString(locale, {
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            timeZone: "Asia/Seoul",
-        });
+        formatProfileDate(value, locale, "", "Asia/Seoul");
     const events = history.slice(0, visible);
     const dates = [...new Set(events.map((event) => date(event.effectiveAt)))];
     return (

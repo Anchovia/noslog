@@ -52,10 +52,16 @@ export function ScoreGrade({
 
 function FullComboMark({ fcType }: { fcType: number }) {
     return (
-        <span className="nl-full-combo-slot">
-            {hasFullComboLamp(fcType) ? (
-                <span className="nl-full-combo nl-tag-label">FC</span>
-            ) : null}
+        <span
+            className="nl-full-combo-slot"
+            aria-hidden={!hasFullComboLamp(fcType) || undefined}
+        >
+            <span
+                className="nl-full-combo nl-tag-label"
+                data-empty={!hasFullComboLamp(fcType) || undefined}
+            >
+                FC
+            </span>
         </span>
     );
 }
@@ -176,7 +182,7 @@ export default function ChartLeaderboard({
     const t = useTranslations();
     return (
         <div className="nl-chart-leaderboard">
-            <div className="nl-ranking-head nl-metadata nl-muted" aria-hidden>
+            <div className="nl-ranking-head nl-muted" aria-hidden>
                 <span className="nl-ranking-head__rank">
                     {t("rankings.column.rank")}
                 </span>
@@ -186,6 +192,7 @@ export default function ChartLeaderboard({
                 <span className="nl-ranking-head__value">
                     <span>{t("music.trend.score")}</span>
                 </span>
+                <FullComboMark fcType={0} />
             </div>
             {skeletonRows ? (
                 <ol className="nl-global-ranking-list" aria-hidden="true">

@@ -69,7 +69,26 @@ export default function MusicRankingPanel({
         `/music/${data.music.index}/${data.difficulty.toLowerCase()}?tab=ranking${page > 1 ? `&page=${page}` : ""}`
     );
     return (
-        <div className="nl-stack nl-stack--section">
+        <section
+            className="nl-ranking-section nl-detail-box nl-stack nl-stack--12"
+            aria-labelledby={`${sectionId}-title`}
+        >
+            <div className="nl-heading-row">
+                <h2 id={`${sectionId}-title`} className="nl-section-title">
+                    {t("rankings.column.rank")}
+                </h2>
+                {!data.isLoggedIn ? (
+                    <IntentLink
+                        className="nl-heading-link nl-control"
+                        href={href(
+                            `/login?returnTo=${encodeURIComponent(returnPath)}`
+                        )}
+                    >
+                        {t("ranking.signIn")}
+                        <ChevronRight aria-hidden />
+                    </IntentLink>
+                ) : null}
+            </div>
             {empty ? null : (
                 <ScoreScatter
                     scores={data.chartDetail.scoreSeries}
@@ -79,72 +98,48 @@ export default function MusicRankingPanel({
                     onShowPlayer={showPlayer}
                 />
             )}
-            <section
-                className="nl-ranking-section nl-stack nl-stack--12"
-                aria-labelledby={`${sectionId}-title`}
+            <div
+                className="nl-ranking-list nl-stack"
+                ref={list}
+                tabIndex={-1}
+                aria-label={t("detail.ranking")}
             >
-                {/* 제목 · 내 순위 글자는 두지 않는다 — 순위표가 스스로 말한다 (2026-09-18 사용자 결정).
-                    구역 이름은 낭독용으로만 남기고, 로그아웃 때만 로그인 링크 한 줄 */}
-                <h2 id={`${sectionId}-title`} className="sr-only">
-                    {t("rankings.column.rank")}
-                </h2>
-                {!data.isLoggedIn ? (
-                    <div className="nl-heading-row">
-                        <IntentLink
-                            className="nl-heading-link nl-control"
-                            href={href(
-                                `/login?returnTo=${encodeURIComponent(returnPath)}`
-                            )}
-                        >
-                            {t("ranking.signIn")}
-                            <ChevronRight aria-hidden />
-                        </IntentLink>
-                    </div>
-                ) : null}
-                <div
-                    className="nl-ranking-list nl-stack"
-                    ref={list}
-                    tabIndex={-1}
-                    aria-label={t("detail.ranking")}
-                >
-                    {empty ? null : (
-                        <span className="sr-only" role="status">
-                            {t("ranking.range", {
-                                first: (
-                                    (page - 1) * pageSize +
-                                    1
-                                ).toLocaleString(locale),
-                                last: Math.min(
-                                    page * pageSize,
-                                    totalCount
-                                ).toLocaleString(locale),
-                                total: totalCount.toLocaleString(locale),
-                            })}
-                        </span>
-                    )}
-                    <ChartLeaderboard
-                        rows={rows}
-                        currentUserId={user?.user_id}
-                        emptyMessage={t("music.ranking.empty")}
+                {empty ? null : (
+                    <span className="sr-only" role="status">
+                        {t("ranking.range", {
+                            first: ((page - 1) * pageSize + 1).toLocaleString(
+                                locale
+                            ),
+                            last: Math.min(
+                                page * pageSize,
+                                totalCount
+                            ).toLocaleString(locale),
+                            total: totalCount.toLocaleString(locale),
+                        })}
+                    </span>
+                )}
+                <ChartLeaderboard
+                    rows={rows}
+                    currentUserId={user?.user_id}
+                    emptyMessage={t("music.ranking.empty")}
+                />
+                {empty ? null : (
+                    <Pagination
+                        page={page}
+                        totalPages={Math.ceil(totalCount / pageSize)}
+                        onPageChange={onPageChange}
+                        label={t("music.ranking.pagination")}
+                        pageLabel={(value) =>
+                            t("ranking.page", {
+                                page: value.toLocaleString(locale),
+                            })
+                        }
+                        previousLabel={t("common.previousPage")}
+                        nextLabel={t("common.nextPage")}
+                        busy={busy}
                     />
-                    {empty ? null : (
-                        <Pagination
-                            page={page}
-                            totalPages={Math.ceil(totalCount / pageSize)}
-                            onPageChange={onPageChange}
-                            label={t("music.ranking.pagination")}
-                            pageLabel={(value) =>
-                                t("ranking.page", {
-                                    page: value.toLocaleString(locale),
-                                })
-                            }
-                            previousLabel={t("common.previousPage")}
-                            nextLabel={t("common.nextPage")}
-                            busy={busy}
-                        />
-                    )}
-                </div>
-            </section>
-        </div>
+                )}
+            </div>
+        </section>
     );
 }

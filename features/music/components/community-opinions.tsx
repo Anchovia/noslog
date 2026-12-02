@@ -6,8 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { useTranslations } from "@/components/i18n/locale-provider";
 import ActionButton from "@/components/ui/action-button";
-import Disclosure from "@/components/ui/disclosure";
-import SortMenu from "@/components/ui/sort-menu";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StatusMessage } from "@/components/ui/status-message";
 import { communityOpinionOptions } from "@/features/music/api/community";
 import type { OpinionPage } from "@/features/music/schemas/community-schema";
@@ -75,28 +74,27 @@ export default function CommunityOpinions({
         const result = await query.fetchNextPage();
         if (result.isError) appendFocus.current = null;
     };
+    const total = query.data?.pages[0].total ?? initialData.total;
     return (
-        <Disclosure
-            className="nl-opinions"
-            heading="section"
-            open
+        <section
+            className="nl-opinions nl-detail-box"
             aria-busy={query.isFetching}
-            title={t("community.opinions", {
-                count: query.data?.pages[0].total ?? initialData.total,
-            })}
-            titleId={id}
-            titleRef={heading}
+            aria-labelledby={id}
         >
-            {/* 제목 줄이 펼침 줄이 되면서 로그인 링크는 내용 첫 줄로 (2026-09-18 아코디언) */}
-            {headerAction ? (
-                <div className="nl-heading-row">{headerAction}</div>
-            ) : null}
-            <div className="nl-opinions__body nl-stack nl-stack--8">
-                {composer}
-                {/* 정렬은 의견이 둘 이상일 때만 — 목록 위 왼쪽 고스트(악곡 · 서열 결과 줄과 같은 자리) */}
-                {(query.data?.pages[0].total ?? initialData.total) > 1 ? (
+            <div className="nl-heading-row nl-opinions__head">
+                <h2
+                    id={id}
+                    ref={heading}
+                    tabIndex={-1}
+                    className="nl-section-title"
+                >
+                    {t("community.opinionLabel")}
+                </h2>
+                <span className="nl-filter-count nl-metadata">{total}</span>
+                {headerAction}
+                {total > 1 ? (
                     <div className="nl-opinions__sort">
-                        <SortMenu
+                        <SegmentedControl
                             size="sm"
                             label={t("discovery.sortLabel")}
                             value={sort}
@@ -114,6 +112,9 @@ export default function CommunityOpinions({
                         />
                     </div>
                 ) : null}
+            </div>
+            <div className="nl-opinions__body nl-stack nl-stack--8">
+                {composer}
                 {items.length ? (
                     <div className="nl-opinions__list" ref={list}>
                         {items.map((item) => (
@@ -180,6 +181,6 @@ export default function CommunityOpinions({
                     </ActionButton>
                 ) : null}
             </div>
-        </Disclosure>
+        </section>
     );
 }

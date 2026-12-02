@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import Disclosure from "@/components/ui/disclosure";
 import { judgementLabels as marks } from "@/components/ui/judgement-marker";
 import StackedBar from "@/components/ui/stacked-bar";
+import StatStrip from "@/components/ui/stat-strip";
 import type { MusicDetailProps } from "@/features/music/types/music-detail";
 import {
     peerJudgementKeys,
@@ -65,150 +66,150 @@ export default function JudgementAnalysis({
             ? "—"
             : `${(value / 100).toLocaleString(locale, { maximumFractionDigits: 2 })}%`;
     return (
-        <Disclosure
-            title={t("record.analysis")}
-            heading="section"
-            className="nl-record-analysis"
-            // 기록 탭에서 가장 먼저 보는 구역이라 기본으로 펼친다 (2026-09-17)
-            open
-        >
-            <div className="nl-analysis-content">
-                {/* 요약 = 나 · 평균 누적 막대 두 줄. 값이 없는 줄은 비활성 회색으로 채운 한 줄 (2026-09-16) */}
-                <section className="nl-detail-panel">
-                    <div className="nl-heading-row">
-                        <h3 className="nl-component-title">
-                            {t("music.judgement.summary")}
-                        </h3>
-                        {peer?.judgement ? (
-                            <span className="nl-metadata nl-muted nl-heading-row__end">
-                                {t("music.judgement.peerBasis", {
-                                    count: count(peer.judgement.sampleCount),
-                                })}
-                            </span>
-                        ) : null}
-                    </div>
-                    <StackedBar
-                        rows={[
-                            {
-                                key: "me",
-                                label: t("music.judgement.meLabel"),
-                                segments: complete
-                                    ? shownKeys.map((key) => ({
-                                          key,
-                                          value: value(key)!,
-                                          color: judgementColors[key],
-                                      }))
-                                    : emptySegments,
-                            },
-                            {
-                                key: "average",
-                                label: t("community.mean"),
-                                segments: peer?.judgement
-                                    ? shownKeys.map((key) => ({
-                                          key,
-                                          value: peer.judgement!.averages[key],
-                                          color: judgementColors[key],
-                                      }))
-                                    : emptySegments,
-                            },
-                        ]}
+        <>
+            <section className="nl-detail-box">
+                <Disclosure
+                    title={t("music.judgement.noteSuccess")}
+                    heading="section"
+                    open
+                >
+                    <StatStrip
+                        label={t("music.judgement.noteSuccess")}
+                        items={peerNoteRateKeys.map((key, index) => ({
+                            key,
+                            label: t(noteLabels[index]),
+                            value: noteRate(value(key)),
+                        }))}
                     />
-                </section>
-                <div className="nl-detail-columns">
-                    <section className="nl-detail-panel">
-                        <h3 className="nl-component-title">
-                            {t("music.recent.judgement")}
-                        </h3>
-                        <dl className="nl-facts nl-analysis-values nl-control">
-                            {shownKeys.map((key) => (
-                                <div key={key}>
-                                    <dt>
-                                        <span
-                                            className="nl-judgement-label"
-                                            data-judgement={key}
-                                        >
-                                            {judgementLabels[key]}
-                                        </span>
-                                    </dt>
-                                    <dd>
-                                        <span className="nl-inline">
-                                            <span className="nl-metric-value">
-                                                {value(key)?.toLocaleString(
-                                                    locale
-                                                ) ?? "—"}
-                                            </span>
-                                            {/* 기록이 없으면 「—」 하나 — 비율 자리까지 겹쳐 쓰지 않는다 */}
-                                            {record ? (
-                                                <span className="nl-metric-value nl-muted">
-                                                    {percentage(
-                                                        total &&
-                                                            value(key) !== null
-                                                            ? (value(key)! /
-                                                                  total) *
-                                                                  100
-                                                            : null
-                                                    )}
+                </Disclosure>
+            </section>
+            <section className="nl-detail-box">
+                <Disclosure
+                    title={t("record.analysis")}
+                    heading="section"
+                    className="nl-record-analysis"
+                    // 기록 탭에서 가장 먼저 보는 구역이라 기본으로 펼친다 (2026-09-17)
+                    open
+                >
+                    <div className="nl-analysis-content">
+                        {/* 요약 = 나 · 평균 누적 막대 두 줄. 값이 없는 줄은 비활성 회색으로 채운 한 줄 (2026-09-16) */}
+                        <section className="nl-detail-panel">
+                            <div className="nl-heading-row">
+                                <h3 className="nl-component-title">
+                                    {t("music.judgement.summary")}
+                                </h3>
+                                {peer?.judgement ? (
+                                    <span className="nl-metadata nl-muted nl-heading-row__end">
+                                        {t("music.judgement.peerBasis", {
+                                            count: count(
+                                                peer.judgement.sampleCount
+                                            ),
+                                        })}
+                                    </span>
+                                ) : null}
+                            </div>
+                            <StackedBar
+                                rows={[
+                                    {
+                                        key: "me",
+                                        label: t("music.judgement.meLabel"),
+                                        segments: complete
+                                            ? shownKeys.map((key) => ({
+                                                  key,
+                                                  value: value(key)!,
+                                                  color: judgementColors[key],
+                                              }))
+                                            : emptySegments,
+                                    },
+                                    {
+                                        key: "average",
+                                        label: t("community.mean"),
+                                        segments: peer?.judgement
+                                            ? shownKeys.map((key) => ({
+                                                  key,
+                                                  value: peer.judgement!
+                                                      .averages[key],
+                                                  color: judgementColors[key],
+                                              }))
+                                            : emptySegments,
+                                    },
+                                ]}
+                            />
+                        </section>
+                        <div className="nl-detail-columns">
+                            <section className="nl-detail-panel">
+                                <h3 className="nl-component-title">
+                                    {t("music.recent.judgement")}
+                                </h3>
+                                <dl className="nl-facts nl-analysis-values nl-control">
+                                    {shownKeys.map((key) => (
+                                        <div key={key}>
+                                            <dt>
+                                                <span
+                                                    className="nl-judgement-label nl-caption"
+                                                    data-judgement={key}
+                                                >
+                                                    {judgementLabels[key]}
                                                 </span>
-                                            ) : null}
-                                        </span>
-                                        {peer?.judgement ? (
-                                            <span className="nl-metadata nl-muted">
-                                                {t("music.judgement.average", {
-                                                    value: percentage(
-                                                        peer.judgement.averages[
+                                            </dt>
+                                            <dd>
+                                                <span className="nl-inline">
+                                                    <span className="nl-metric-value">
+                                                        {value(
                                                             key
-                                                        ]
-                                                    ),
-                                                })}
-                                            </span>
-                                        ) : null}
-                                    </dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </section>
-                    <section className="nl-detail-panel">
-                        <h3 className="nl-component-title">
-                            {t("music.judgement.noteSuccess")}
-                        </h3>
-                        <dl className="nl-facts nl-analysis-values nl-control">
-                            {peerNoteRateKeys.map((key, index) => {
-                                const average =
-                                    peer?.noteRates.averages[key] ?? null;
-                                return (
-                                    <div key={key}>
-                                        <dt>{t(noteLabels[index])}</dt>
-                                        <dd>
-                                            <span className="nl-metric-value">
-                                                {noteRate(value(key))}
-                                            </span>
-                                            {peer && average !== null ? (
-                                                <span className="nl-metadata nl-muted">
-                                                    {t(
-                                                        "music.judgement.average",
-                                                        {
-                                                            value: noteRate(
-                                                                average
-                                                            ),
-                                                        }
-                                                    )}
-                                                    {` · ${t("music.info.players", { count: count(peer.noteRates.sampleCounts[key]) })}`}
+                                                        )?.toLocaleString(
+                                                            locale
+                                                        ) ?? "—"}
+                                                    </span>
+                                                    {/* 기록이 없으면 「—」 하나 — 비율 자리까지 겹쳐 쓰지 않는다 */}
+                                                    {record ? (
+                                                        <span className="nl-metric-value nl-muted">
+                                                            {percentage(
+                                                                total &&
+                                                                    value(
+                                                                        key
+                                                                    ) !== null
+                                                                    ? (value(
+                                                                          key
+                                                                      )! /
+                                                                          total) *
+                                                                          100
+                                                                    : null
+                                                            )}
+                                                        </span>
+                                                    ) : null}
                                                 </span>
-                                            ) : null}
-                                        </dd>
-                                    </div>
-                                );
-                            })}
-                        </dl>
-                    </section>
-                </div>
-                <section className="nl-detail-panel">
-                    <h3 className="nl-component-title">
-                        {t("music.judgement.recentTrend")}
-                    </h3>
-                    <PerformanceChart points={data.performanceTrend} />
-                </section>
-            </div>
-        </Disclosure>
+                                                {peer?.judgement ? (
+                                                    <span className="nl-metadata nl-muted">
+                                                        {t(
+                                                            "music.judgement.average",
+                                                            {
+                                                                value: percentage(
+                                                                    peer
+                                                                        .judgement
+                                                                        .averages[
+                                                                        key
+                                                                    ]
+                                                                ),
+                                                            }
+                                                        )}
+                                                    </span>
+                                                ) : null}
+                                            </dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                            </section>
+                            <section className="nl-detail-panel">
+                                <PerformanceChart
+                                    title={t("music.judgement.recentTrend")}
+                                    points={data.performanceTrend}
+                                />
+                            </section>
+                        </div>
+                    </div>
+                </Disclosure>
+            </section>
+        </>
     );
 }
