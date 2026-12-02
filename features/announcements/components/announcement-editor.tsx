@@ -35,6 +35,7 @@ import {
 } from "@/features/announcements/lib/attach-tier-change-image";
 import { tierRebalanceImageAlt } from "@/features/announcements/lib/tier-rebalance-image";
 import {
+    ANNOUNCEMENT_BANNER_REQUIRED,
     ANNOUNCEMENT_CATEGORY_LABELS,
     ANNOUNCEMENT_CONTENT_MAX_LENGTH,
     ANNOUNCEMENT_LOCALE_LABELS,
@@ -664,6 +665,13 @@ export default function AnnouncementEditor({
                         });
                 }}
             />
+            {ANNOUNCEMENT_LOCALES.some(
+                (item) => errors.translations?.[item]?.bannerUrl
+            ) ? (
+                <p className="nl-field__help nl-field__error" role="alert">
+                    {ANNOUNCEMENT_BANNER_REQUIRED}
+                </p>
+            ) : null}
 
             <TierChangeImageBuilder
                 locale={locale}

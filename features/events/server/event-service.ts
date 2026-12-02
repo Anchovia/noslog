@@ -12,6 +12,7 @@ import {
     eventInputFromFormData,
     type EventStatus,
     groupPublicEvents,
+    isEventBannerMissing,
     publicEvent,
 } from "@/features/events/schemas/event-schema";
 import {
@@ -255,6 +256,12 @@ export async function saveEvent(
     }
 
     const bannerUrl = parsed.data.bannerUrl || null;
+    if (isEventBannerMissing(parsed.data.bannerUrl, submit))
+        return {
+            success: false,
+            message: t("events.bannerRequired"),
+            fieldErrors: { bannerUrl: [t("events.bannerRequired")] },
+        };
     if (
         bannerUrl &&
         bannerUrl !== existing?.bannerUrl &&

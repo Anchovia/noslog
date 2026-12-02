@@ -5,11 +5,13 @@ import { revalidatePath, updateTag } from "next/cache";
 import type { ZodError } from "zod";
 
 import {
+    ANNOUNCEMENT_BANNER_REQUIRED,
     ANNOUNCEMENT_LOCALES,
     announcementDeleteInputFromFormData,
     announcementDeleteSchema,
     announcementFormInputFromFormData,
     announcementFormSchema,
+    announcementMissingBannerLocales,
     announcementUpdateInputFromFormData,
     announcementUpdateSchema,
     type AnnouncementValues,
@@ -39,7 +41,8 @@ type AnnouncementFieldName =
     | "expiresAt"
     | "isPublished"
     | `translations.${AnnouncementLocale}.title`
-    | `translations.${AnnouncementLocale}.content`;
+    | `translations.${AnnouncementLocale}.content`
+    | `translations.${AnnouncementLocale}.bannerUrl`;
 export type AnnouncementActionResult = ActionResult<
     { id: number },
     AnnouncementFieldName
@@ -56,6 +59,24 @@ function invalidAnnouncementInput(error: ZodError): AnnouncementFailure {
         fieldPath: "full",
         alwaysIncludeFieldErrors: true,
     });
+}
+
+function missingBannerFailure(
+    input: AnnouncementValues,
+    previous?: { locale: string; bannerUrl: string | null }[]
+): AnnouncementFailure | null {
+    const missing = announcementMissingBannerLocales(input, previous);
+    if (!missing.length) return null;
+    return {
+        success: false,
+        message: ANNOUNCEMENT_BANNER_REQUIRED,
+        fieldErrors: Object.fromEntries(
+            missing.map((locale) => [
+                `translations.${locale}.bannerUrl`,
+                [ANNOUNCEMENT_BANNER_REQUIRED],
+            ])
+        ),
+    };
 }
 
 function refreshAnnouncements() {
@@ -152,6 +173,8 @@ export async function createAnnouncement(
     if (!result.success) return invalidAnnouncementInput(result.error);
     const input = result.data;
     const publishedAt = input.isPublished ? new Date() : null;
+    const noBanner = missingBannerFailure(input);
+    if (noBanner) return noBanner;
 
     try {
         if (await hasInvalidAnnouncementImage(input)) return INVALID_BODY_IMAGE;
@@ -234,6 +257,8 @@ export async function updateAnnouncement(
                 message: "공지사항을 찾을 수 없습니다.",
             };
         }
+        const noBanner = missingBannerFailure(input, current.translations);
+        if (noBanner) return noBanner;
         if (await hasInvalidAnnouncementImage(input, current.translations))
             return INVALID_BODY_IMAGE;
         const publishedAt = input.isPublished

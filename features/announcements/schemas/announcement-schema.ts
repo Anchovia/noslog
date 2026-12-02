@@ -167,6 +167,23 @@ export const announcementFormSchema = z
         }
     });
 
+export const ANNOUNCEMENT_BANNER_REQUIRED =
+    "배너 이미지를 넣어야 게시할 수 있습니다.";
+
+// 칸이 없으면 저장된 배너를 그대로 두므로 이전 값까지 본다
+export function announcementMissingBannerLocales(
+    input: Pick<AnnouncementValues, "isPublished" | "translations">,
+    previous: { locale: string; bannerUrl: string | null }[] = []
+) {
+    if (!input.isPublished) return [];
+    return ANNOUNCEMENT_LOCALES.filter((locale) => {
+        const next = input.translations[locale].bannerUrl;
+        if (next === undefined)
+            return !previous.find((item) => item.locale === locale)?.bannerUrl;
+        return !next;
+    });
+}
+
 export const announcementIdSchema = z.coerce
     .number({ error: "잘못된 공지사항입니다." })
     .int("잘못된 공지사항입니다.")

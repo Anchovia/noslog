@@ -106,6 +106,12 @@ export async function reviewEvent(
             success: false,
             message: "검토 대기인 글만 처리할 수 있습니다. 새로고침해 주세요.",
         };
+    if (parsed.data.decision === "approve" && !event.bannerUrl)
+        return {
+            success: false,
+            message:
+                "대표 이미지가 없는 글은 승인할 수 없습니다. 수정을 요청해 주세요.",
+        };
     try {
         const update = reviewUpdate(
             parsed.data.decision,

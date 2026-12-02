@@ -49,6 +49,10 @@ function validDate(value: string) {
     return DATE.test(value) && !Number.isNaN(eventDateStart(value).getTime());
 }
 
+export function isEventBannerMissing(bannerUrl: string, submit: boolean) {
+    return submit && !bannerUrl.trim();
+}
+
 export function createEventFormSchema(t: Translate) {
     return z
         .object({
