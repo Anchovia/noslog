@@ -6,38 +6,6 @@
         "detailLabel": "자세히 보기",
         "settingsLogin": "로그인 후 설정에서 관리",
         "historyLink": "이전 버전 보기",
-        "summary": [
-            {
-                "title": "수집하는 정보",
-                "text": "Discord 기본 정보, 프로필 설정, 직접 동기화한 NOSTALGIA 기록, 직접 쓴 글과 제출물, 필수 서비스 로그",
-                "target": "data"
-            },
-            {
-                "title": "처리 목적",
-                "text": "로그인, 기록 · 랭킹 · 프로필 제공, 커뮤니티와 기여 운영, 서비스 보안",
-                "target": "data"
-            },
-            {
-                "title": "보유 기간",
-                "text": "탈퇴할 때까지. 가입을 끝내지 않은 계정은 7일, 처리한 제출 · 문의 · 신고는 6개월, 방문 합계는 90일 뒤 지웁니다",
-                "target": "data"
-            },
-            {
-                "title": "제3자 제공",
-                "text": "동의한 경우에만 뮤즈캣(기록 보내기 · 오락실 기능)과 Google(번역)에 제공하며, 판매하지 않습니다. 법령에 따른 요청은 예외입니다",
-                "target": "third-party"
-            },
-            {
-                "title": "처리 위탁",
-                "text": "Vercel · PlanetScale에 맡기며, 서비스 데이터는 대한민국 서울 리전에 저장합니다",
-                "target": "providers"
-            },
-            {
-                "title": "고충 처리",
-                "text": "로그인한 뒤 문의로 요청하거나 개인정보 보호책임자에게 이메일로 문의할 수 있고, 설정에서 직접 고치고 탈퇴할 수 있습니다",
-                "target": "contact"
-            }
-        ],
         "sections": [
             {
                 "id": "operator",
@@ -662,38 +630,6 @@
         "detailLabel": "詳しく見る",
         "settingsLogin": "ログインして設定で管理",
         "historyLink": "過去のバージョンを見る",
-        "summary": [
-            {
-                "title": "取得する情報",
-                "text": "Discordの基本情報、プロフィール設定、自分で同期したNOSTALGIAの記録、自分で書いた文章と提出物、必須のサービスログ",
-                "target": "data"
-            },
-            {
-                "title": "利用目的",
-                "text": "ログイン、記録・ランキング・プロフィールの提供、コミュニティと貢献の運営、サービスの安全確保",
-                "target": "data"
-            },
-            {
-                "title": "保有期間",
-                "text": "退会まで。登録を終えていないアカウントは7日、処理済みの提出・お問い合わせ・通報は6か月、訪問集計は90日で削除します",
-                "target": "data"
-            },
-            {
-                "title": "第三者提供",
-                "text": "同意した場合のみ、ミューズキャット（記録の送信・ゲームセンター機能）とGoogle（翻訳）に提供します。販売はしません。法令に基づく請求は例外です",
-                "target": "third-party"
-            },
-            {
-                "title": "取扱いの委託",
-                "text": "Vercel・PlanetScaleに委託し、サービスデータは韓国ソウルのリージョンに保存します",
-                "target": "providers"
-            },
-            {
-                "title": "苦情・相談",
-                "text": "ログインしてお問い合わせから請求するか、個人情報保護責任者にメールで問い合わせられ、設定で直接修正・退会できます",
-                "target": "contact"
-            }
-        ],
         "sections": [
             {
                 "id": "operator",
@@ -1317,38 +1253,6 @@
         "detailLabel": "See details",
         "settingsLogin": "Manage in Settings after logging in",
         "historyLink": "View previous versions",
-        "summary": [
-            {
-                "title": "What we collect",
-                "text": "Basic Discord information, profile settings, the NOSTALGIA records you sync, what you write and submit, and essential service logs",
-                "target": "data"
-            },
-            {
-                "title": "Why we use it",
-                "text": "Login, records, rankings and profiles, running the community and contributions, and keeping the service secure",
-                "target": "data"
-            },
-            {
-                "title": "How long we keep it",
-                "text": "Until you delete your account. Accounts that never finished sign-up go after 7 days, processed submissions, inquiries and reports after 6 months, and visit totals after 90 days",
-                "target": "data"
-            },
-            {
-                "title": "Sharing",
-                "text": "Only with your consent, to Musecat (sending records and arcade features) and Google (translation). We never sell it. Requests made under the law are an exception",
-                "target": "third-party"
-            },
-            {
-                "title": "Processors",
-                "text": "Vercel and PlanetScale, storing service data in the Seoul, South Korea region",
-                "target": "providers"
-            },
-            {
-                "title": "Questions and complaints",
-                "text": "Send a request as an inquiry after logging in or email the privacy officer. You can also edit your data and delete your account in Settings",
-                "target": "contact"
-            }
-        ],
         "sections": [
             {
                 "id": "operator",

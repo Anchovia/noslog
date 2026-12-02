@@ -53,7 +53,6 @@ describe("개인정보 처리방침 이전 버전", () => {
         for (const locale of ["ko", "ja", "en"] as const) {
             const copy = getPrivacyCopy(locale);
             expect(copy.sections.map((section) => section.id)).toEqual(ids);
-            expect(copy.summary).toHaveLength(6);
             const text = (id: string) =>
                 JSON.stringify(
                     copy.sections.find((section) => section.id === id)

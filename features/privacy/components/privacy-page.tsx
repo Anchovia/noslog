@@ -137,32 +137,24 @@ export default function PrivacyPage({
     const t = createTranslator(getMessages(locale));
     const settingsPath = localizePath("/settings", locale);
     return (
-        <div className="nl-privacy">
+        <div className="nl-privacy nl-privacy--menu">
             <header className="nl-privacy-identity">
                 <h1 className="nl-page-title">{copy.title}</h1>
-                <p className="nl-metadata nl-muted">{copy.dates}</p>
+                <p className="nl-privacy-identity__dates">
+                    {copy.dates}
+                    {archivedCopy ? null : (
+                        <IntentLink
+                            className="nl-link nl-text-link--underlined nl-privacy-identity__history"
+                            href={localizePath("/privacy/history", locale)}
+                        >
+                            {copy.historyLink}
+                        </IntentLink>
+                    )}
+                </p>
                 {period ? (
                     <p className="nl-body-secondary nl-muted">{period}</p>
                 ) : null}
             </header>
-            <div className="nl-privacy-summary">
-                {copy.summary.map((group) => (
-                    <section
-                        key={group.title}
-                        className="nl-privacy-summary__group"
-                    >
-                        <h2 className="nl-component-title">{group.title}</h2>
-                        <p className="nl-body-secondary">{group.text}</p>
-                        <a
-                            className="nl-control nl-link nl-text-link--underlined"
-                            href={`#privacy-${group.target}`}
-                            aria-label={`${copy.detailLabel}: ${group.title}`}
-                        >
-                            {copy.detailLabel}
-                        </a>
-                    </section>
-                ))}
-            </div>
             <PrivacyContents
                 title={copy.contents}
                 sections={copy.sections.map(({ id, title }) => ({ id, title }))}

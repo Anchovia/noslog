@@ -8,6 +8,7 @@ import type { Locale } from "@/lib/i18n/routing";
 interface DeveloperDocs {
     title: string;
     description: string;
+    contents: string;
     body: string;
 }
 
@@ -23,11 +24,13 @@ const ko = `NosLog 는 이용자가 동의한 NOSTALGIA 기록을 협약한 파�
 
 ## 메타데이터
 
-\`GET /.well-known/oauth-authorization-server\` (RFC 8414). 엔드포인트 주소는 이 응답에서 읽고 손으로 박아 두지 않습니다.
+\`GET /.well-known/oauth-authorization-server\`
+
+(RFC 8414). 엔드포인트 주소는 이 응답에서 읽고 손으로 박아 두지 않습니다.
 
 ## 1. 인가 요청
 
-\`\`\`
+\`\`\`http
 GET /oauth/authorize
   ?response_type=code
   &client_id=…
@@ -47,7 +50,9 @@ GET /oauth/authorize
 
 ## 2. 토큰
 
-\`POST /oauth/token\` · \`application/x-www-form-urlencoded\` · 클라이언트 인증은 \`client_secret_basic\`.
+\`POST /oauth/token\`
+
+\`application/x-www-form-urlencoded\` · 클라이언트 인증은 \`client_secret_basic\`.
 
 | grant_type | 보낼 값 |
 | --- | --- |
@@ -71,7 +76,9 @@ GET /oauth/authorize
 
 ## 3. 기본 프로필
 
-\`GET /oauth/userinfo\` (Bearer, \`profile\`)
+\`GET /oauth/userinfo\`
+
+(Bearer, \`profile\`)
 
 \`\`\`json
 { "sub": "nl_…", "name": "닉네임", "services": ["nostalgia"] }
@@ -81,7 +88,9 @@ GET /oauth/authorize
 
 ## 4. NOSTALGIA 기록
 
-\`GET /api/partner/v1/records/nostalgia\` (Bearer, \`nostalgia:read\`) — \`musecat-records/v1\` 봉투, \`game_schema\` 는 \`musecat-game/nostalgia/v1\`.
+\`GET /api/partner/v1/records/nostalgia\`
+
+(Bearer, \`nostalgia:read\`) — \`musecat-records/v1\` 봉투, \`game_schema\` 는 \`musecat-game/nostalgia/v1\`.
 
 | 이용자 동의 항목 | 봉투에 들어가는 곳 |
 | --- | --- |
@@ -127,11 +136,13 @@ const en = `NosLog shares NOSTALGIA records that a user has agreed to share with
 
 ## Metadata
 
-\`GET /.well-known/oauth-authorization-server\` (RFC 8414). Read endpoint URLs from this document instead of hard-coding them.
+\`GET /.well-known/oauth-authorization-server\`
+
+(RFC 8414). Read endpoint URLs from this document instead of hard-coding them.
 
 ## 1. Authorization request
 
-\`\`\`
+\`\`\`http
 GET /oauth/authorize
   ?response_type=code
   &client_id=…
@@ -151,7 +162,9 @@ GET /oauth/authorize
 
 ## 2. Tokens
 
-\`POST /oauth/token\` · \`application/x-www-form-urlencoded\` · client authentication \`client_secret_basic\`.
+\`POST /oauth/token\`
+
+\`application/x-www-form-urlencoded\` · client authentication \`client_secret_basic\`.
 
 | grant_type | Parameters |
 | --- | --- |
@@ -175,7 +188,9 @@ GET /oauth/authorize
 
 ## 3. Basic profile
 
-\`GET /oauth/userinfo\` (Bearer, \`profile\`)
+\`GET /oauth/userinfo\`
+
+(Bearer, \`profile\`)
 
 \`\`\`json
 { "sub": "nl_…", "name": "nickname", "services": ["nostalgia"] }
@@ -185,7 +200,9 @@ GET /oauth/authorize
 
 ## 4. NOSTALGIA records
 
-\`GET /api/partner/v1/records/nostalgia\` (Bearer, \`nostalgia:read\`) — a \`musecat-records/v1\` envelope with \`game_schema\` \`musecat-game/nostalgia/v1\`.
+\`GET /api/partner/v1/records/nostalgia\`
+
+(Bearer, \`nostalgia:read\`) — a \`musecat-records/v1\` envelope with \`game_schema\` \`musecat-game/nostalgia/v1\`.
 
 | User consent item | Where it goes |
 | --- | --- |
@@ -231,11 +248,13 @@ const ja = `NosLog は、利用者が同意した NOSTALGIA の記録を、契�
 
 ## メタデータ
 
-\`GET /.well-known/oauth-authorization-server\`（RFC 8414）。エンドポイントの URL はこの応答から読み、固定で書き込まないでください。
+\`GET /.well-known/oauth-authorization-server\`
+
+（RFC 8414）。エンドポイントの URL はこの応答から読み、固定で書き込まないでください。
 
 ## 1. 認可リクエスト
 
-\`\`\`
+\`\`\`http
 GET /oauth/authorize
   ?response_type=code
   &client_id=…
@@ -255,7 +274,9 @@ GET /oauth/authorize
 
 ## 2. トークン
 
-\`POST /oauth/token\`・\`application/x-www-form-urlencoded\`・クライアント認証は \`client_secret_basic\`。
+\`POST /oauth/token\`
+
+\`application/x-www-form-urlencoded\`・クライアント認証は \`client_secret_basic\`。
 
 | grant_type | 送る値 |
 | --- | --- |
@@ -279,7 +300,9 @@ GET /oauth/authorize
 
 ## 3. 基本プロフィール
 
-\`GET /oauth/userinfo\`（Bearer、\`profile\`）
+\`GET /oauth/userinfo\`
+
+（Bearer、\`profile\`）
 
 \`\`\`json
 { "sub": "nl_…", "name": "ニックネーム", "services": ["nostalgia"] }
@@ -289,7 +312,9 @@ GET /oauth/authorize
 
 ## 4. NOSTALGIA の記録
 
-\`GET /api/partner/v1/records/nostalgia\`（Bearer、\`nostalgia:read\`）— \`musecat-records/v1\` 形式、\`game_schema\` は \`musecat-game/nostalgia/v1\`。
+\`GET /api/partner/v1/records/nostalgia\`
+
+（Bearer、\`nostalgia:read\`）— \`musecat-records/v1\` 形式、\`game_schema\` は \`musecat-game/nostalgia/v1\`。
 
 | 利用者の同意項目 | 入る場所 |
 | --- | --- |
@@ -328,22 +353,35 @@ const DOCS: Record<Locale, DeveloperDocs> = {
         title: "파트너 연동 문서",
         description:
             "NosLog 이용자가 동의한 NOSTALGIA 기록을 협약 파트너가 OAuth 로 읽는 방법",
+        contents: "목차",
         body: ko,
     },
     en: {
         title: "Partner Integration",
         description:
             "How contracted partners read NOSTALGIA records that NosLog users agreed to share, over OAuth",
+        contents: "Contents",
         body: en,
     },
     ja: {
         title: "パートナー連携ドキュメント",
         description:
             "NosLog 利用者が同意した NOSTALGIA の記録を、契約パートナーが OAuth で読む方法",
+        contents: "目次",
         body: ja,
     },
 };
 
 export function getDeveloperDocs(locale: Locale) {
     return DOCS[locale];
+}
+
+/** 쪽 목차 — 본문 절 제목(##) 순서 그대로, 아이디는 본문 절 제목과 같은 순번 */
+export function getDeveloperSections(locale: Locale) {
+    return [...DOCS[locale].body.matchAll(/^## (.+)$/gm)].map(
+        (match, index) => ({
+            id: String(index),
+            title: match[1],
+        })
+    );
 }

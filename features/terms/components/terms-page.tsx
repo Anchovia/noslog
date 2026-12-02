@@ -21,10 +21,10 @@ export default function TermsPage({
 }) {
     const t = createTranslator(getMessages(locale));
     return (
-        <div className="nl-privacy">
+        <div className="nl-privacy nl-privacy--menu">
             <header className="nl-privacy-identity">
                 <h1 className="nl-page-title">{copy.title}</h1>
-                <p className="nl-metadata nl-muted">{copy.dates}</p>
+                <p className="nl-privacy-identity__dates">{copy.dates}</p>
                 {period ? (
                     <p className="nl-body-secondary nl-muted">{period}</p>
                 ) : null}

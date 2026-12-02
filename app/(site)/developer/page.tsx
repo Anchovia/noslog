@@ -1,6 +1,9 @@
-import PageContainer from "@/components/layout/page-container";
 import AnnouncementBody from "@/features/announcements/components/announcement-body";
-import { getDeveloperDocs } from "@/features/partner/content/developer-docs";
+import {
+    getDeveloperDocs,
+    getDeveloperSections,
+} from "@/features/partner/content/developer-docs";
+import PrivacyContents from "@/features/privacy/components/privacy-contents";
 import { localizePath } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
 import { createPageMetadata, SITE_URL } from "@/lib/metadata/site";
@@ -20,19 +23,24 @@ export default async function DeveloperPage() {
     const { locale, t } = await getServerI18n();
     const docs = getDeveloperDocs(locale);
     return (
-        <PageContainer width="reading" className="nl-announcements">
-            <article className="nl-announcements__detail">
-                <header className="nl-announcements__heading">
-                    <p className="nl-metadata nl-muted">{docs.description}</p>
-                    <h1 className="nl-page-title">{docs.title}</h1>
-                </header>
+        <div className="nl-privacy nl-privacy--menu">
+            <header className="nl-privacy-identity">
+                <h1 className="nl-page-title">{docs.title}</h1>
+            </header>
+            <PrivacyContents
+                title={docs.contents}
+                idPrefix="developer"
+                sections={getDeveloperSections(locale)}
+            />
+            <div className="nl-privacy-prose">
                 <AnnouncementBody
                     content={docs.body}
                     locale={locale}
                     siteUrl={SITE_URL}
                     externalLabel={t("shell.externalLink")}
+                    headingIdPrefix="developer"
                 />
-            </article>
-        </PageContainer>
+            </div>
+        </div>
     );
 }
