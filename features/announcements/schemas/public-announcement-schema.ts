@@ -28,12 +28,20 @@ export function announcementCategoryFromQuery(
         (category) => category.toLowerCase() === value
     );
 }
+export const ANNOUNCEMENT_SEARCH_MAX_LENGTH = 100;
+export function announcementSearchFromQuery(value: string | undefined) {
+    return Array.from((value ?? "").trim())
+        .slice(0, ANNOUNCEMENT_SEARCH_MAX_LENGTH)
+        .join("");
+}
 export function announcementsQuery(
     category: AnnouncementCategory | null,
-    page: number
+    page: number,
+    search = ""
 ) {
     const params = new URLSearchParams();
     if (category) params.set("category", category.toLowerCase());
+    if (search) params.set("q", search);
     if (page > 1) params.set("page", String(page));
     const query = params.toString();
     return query ? `?${query}` : "";
@@ -76,6 +84,19 @@ export const publicAnnouncementSchema = announcementMetadataSchema
             .refine(completeLocales),
     })
     .refine(validSchedule);
+const SUMMARY_MAX_LENGTH = 120;
+export function announcementSummaryText(markdown: string) {
+    const plain = markdown
+        .replace(/```[\s\S]*?(```|$)/g, " ")
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/<[^>]*>/g, " ")
+        .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
+        .replace(/[*_~`]+/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    return Array.from(plain).slice(0, SUMMARY_MAX_LENGTH).join("");
+}
 // 목록은 본문 대신 DB에서 계산한 검증 결과만 받는다. 공개 조건은 상세와 동일하다.
 const publicAnnouncementSummarySchema = announcementMetadataSchema
     .extend({
@@ -85,12 +106,24 @@ const publicAnnouncementSummarySchema = announcementMetadataSchema
                     .extend({
                         contentLength: z.number().int().min(1).max(5000),
                         hasContent: z.literal(true),
+                        bannerUrl: z.string().nullable().default(null),
+                        excerpt: z.string(),
                     })
-                    .transform(({ locale, title, modifiedAt }) => ({
-                        locale,
-                        title,
-                        modifiedAt,
-                    }))
+                    .transform(
+                        ({
+                            locale,
+                            title,
+                            modifiedAt,
+                            bannerUrl,
+                            excerpt,
+                        }) => ({
+                            locale,
+                            title,
+                            modifiedAt,
+                            bannerUrl,
+                            summary: announcementSummaryText(excerpt),
+                        })
+                    )
             )
             .refine(completeLocales),
     })
@@ -101,8 +134,15 @@ export type PublicAnnouncementSummaryRecord = z.infer<
 >;
 export const ANNOUNCEMENTS_PAGE_SIZE = 20;
 
+type SummaryBase = Omit<PublicAnnouncementSummaryRecord, "translations"> & {
+    translations: {
+        locale: Locale;
+        title: string;
+        modifiedAt: Date | null;
+    }[];
+};
 export function localizeAnnouncementSummary(
-    record: PublicAnnouncementSummaryRecord,
+    record: SummaryBase,
     locale: Locale
 ) {
     const translation = record.translations.find(
@@ -121,8 +161,37 @@ export function localizeAnnouncementSummary(
                 : null,
     };
 }
+export function matchesAnnouncementTitle(
+    record: SummaryBase,
+    locale: Locale,
+    search: string
+) {
+    if (!search) return true;
+    const title = record.translations.find(
+        (item) => item.locale === locale
+    )!.title;
+    return title
+        .toLocaleLowerCase(locale)
+        .includes(search.toLocaleLowerCase(locale));
+}
 export type PublicAnnouncementSummary = ReturnType<
     typeof localizeAnnouncementSummary
+>;
+export function localizeHomeAnnouncement(
+    record: PublicAnnouncementSummaryRecord,
+    locale: Locale
+) {
+    const translation = record.translations.find(
+        (item) => item.locale === locale
+    )!;
+    return {
+        ...localizeAnnouncementSummary(record, locale),
+        bannerUrl: translation.bannerUrl,
+        summary: translation.summary,
+    };
+}
+export type HomeAnnouncementSummary = ReturnType<
+    typeof localizeHomeAnnouncement
 >;
 export function localizeAnnouncement(
     record: PublicAnnouncementRecord,
@@ -146,7 +215,7 @@ export function eligibleAnnouncements(records: unknown[], now: Date) {
 export function eligibleAnnouncementSummaries(records: unknown[], now: Date) {
     return eligibleRecords(records, now, publicAnnouncementSummarySchema);
 }
-function eligibleRecords<T extends PublicAnnouncementSummaryRecord>(
+function eligibleRecords<T extends SummaryBase>(
     records: unknown[],
     now: Date,
     schema: z.ZodType<T>
@@ -165,7 +234,7 @@ function eligibleRecords<T extends PublicAnnouncementSummaryRecord>(
 }
 
 // 활성 중대 공지 — 목록 맨 위에 고정되는 항목(홈 배너는 2026-09-28 인상 점검 A2 에서 뺌 — 같은 글이 두 번 나와서)
-function activeCriticalAnnouncements<T extends PublicAnnouncementSummaryRecord>(
+function activeCriticalAnnouncements<T extends SummaryBase>(
     records: T[],
     now: Date
 ) {
@@ -185,9 +254,10 @@ function activeCriticalAnnouncements<T extends PublicAnnouncementSummaryRecord>(
         );
 }
 
-export function selectHomeAnnouncements<
-    T extends PublicAnnouncementSummaryRecord,
->(records: T[], now: Date) {
+export function selectHomeAnnouncements<T extends SummaryBase>(
+    records: T[],
+    now: Date
+) {
     const active = activeCriticalAnnouncements(records, now);
     const activeIds = new Set(active.map((record) => record.id));
     return {
@@ -202,7 +272,7 @@ export function selectHomeAnnouncements<
 
 // 전체 공지 한 페이지 (2026-09-18 B1) — 고른 분류 안에서, 활성 중대 공지는 1페이지 맨 위에 고정하고
 // 날짜 목록에서는 빼서 두 번 보이지 않게 한다. 쪽수는 고정을 뺀 목록으로 센다.
-export function selectArchivePage<T extends PublicAnnouncementSummaryRecord>(
+export function selectArchivePage<T extends SummaryBase>(
     records: T[],
     now: Date,
     category: AnnouncementCategory | null,
@@ -231,9 +301,10 @@ export function selectArchivePage<T extends PublicAnnouncementSummaryRecord>(
 }
 
 // 상세 끝 이전 · 다음 글 (2026-09-18) — 분류와 관계없이 게시 순서. 이전 = 더 오래된 글, 다음 = 더 새 글
-export function adjacentAnnouncements<
-    T extends PublicAnnouncementSummaryRecord,
->(records: T[], id: number) {
+export function adjacentAnnouncements<T extends SummaryBase>(
+    records: T[],
+    id: number
+) {
     const index = records.findIndex((record) => record.id === id);
     if (index < 0) return { older: null, newer: null };
     return {

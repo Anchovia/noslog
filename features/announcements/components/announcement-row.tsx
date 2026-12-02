@@ -2,12 +2,14 @@ import { Pin } from "lucide-react";
 import Link from "next/link";
 
 import type { PublicAnnouncementSummary } from "@/features/announcements/schemas/public-announcement-schema";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 import type { Locale } from "@/lib/i18n/routing";
 import { localizePath } from "@/lib/i18n/routing";
 
 import AnnouncementCategoryTag from "./announcement-category-tag";
 
 export function announcementDate(date: string, locale: Locale) {
+    if (locale === "ko") return formatProfileDate(date, "ko", "", "Asia/Seoul");
     return new Intl.DateTimeFormat(locale, {
         year: "numeric",
         month: locale === "en" ? "short" : locale === "ja" ? "long" : "numeric",
@@ -53,7 +55,7 @@ export default function AnnouncementRow({
                     {announcement.title}
                 </Link>
             </p>
-            <span className="nl-announcement-row__date nl-metadata nl-muted">
+            <span className="nl-announcement-row__date nl-metadata">
                 {pinnedLabel ? (
                     <>
                         <Pin className="nl-icon-small" aria-hidden />

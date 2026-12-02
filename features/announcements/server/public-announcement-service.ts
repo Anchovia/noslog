@@ -9,6 +9,8 @@ import {
     eligibleAnnouncementSummaries,
     localizeAnnouncement,
     localizeAnnouncementSummary,
+    localizeHomeAnnouncement,
+    matchesAnnouncementTitle,
     selectArchivePage,
     selectHomeAnnouncements,
 } from "@/features/announcements/schemas/public-announcement-schema";
@@ -34,13 +36,15 @@ const queryCandidates = unstable_cache(
                     'locale', t.locale, 'title', t.title,
                     'modifiedAt', to_char(t.modified_at, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
                     'contentLength', char_length(t.content),
+                    'bannerUrl', t.banner_url,
+                    'excerpt', left(t.content, 400),
                     'hasContent', length(btrim(t.content, ${CONTENT_WHITESPACE})) > 0
                 )) FROM announcement_translations t WHERE t.announcement_id = a.id
             ), '[]'::jsonb) AS translations
         FROM announcements a
         WHERE a.is_published = true AND a.public_slug IS NOT NULL
     `,
-    ["public-announcement-summaries-v1"],
+    ["public-announcement-summaries-v2"],
     cacheOptions
 );
 const queryDetail = unstable_cache(
@@ -79,10 +83,13 @@ export async function getPublicAnnouncements() {
 export async function getAnnouncementArchive(
     locale: Locale,
     category: AnnouncementCategory | null,
-    page: number
+    page: number,
+    search = ""
 ) {
     const selected = selectArchivePage(
-        await getPublicAnnouncements(),
+        (await getPublicAnnouncements()).filter((record) =>
+            matchesAnnouncementTitle(record, locale, search)
+        ),
         new Date(),
         category,
         page
@@ -90,6 +97,7 @@ export async function getAnnouncementArchive(
     if (!selected) return null;
     return {
         category,
+        search,
         page: selected.page,
         totalPages: selected.totalPages,
         pinned: selected.pinned.map((item) =>
@@ -123,7 +131,7 @@ export async function getHomeAnnouncements(locale: Locale) {
     );
     return {
         list: selected.list.map(({ record, pinned }) => ({
-            announcement: localizeAnnouncementSummary(record, locale),
+            announcement: localizeHomeAnnouncement(record, locale),
             pinned,
         })),
     };

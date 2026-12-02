@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+    announcementSummaryText,
     eligibleAnnouncements,
     eligibleAnnouncementSummaries,
     localizeAnnouncement,
@@ -55,6 +56,8 @@ const summary = (item: ReturnType<typeof record>) => ({
         ...translation,
         contentLength: Array.from(content).length,
         hasContent: content.trim().length > 0,
+        bannerUrl: null as string | null,
+        excerpt: Array.from(content).slice(0, 400).join(""),
     })),
 });
 
@@ -89,6 +92,8 @@ describe("announcement summary and detail reads", () => {
             mocks.summaries.mock.calls[0][0] as TemplateStringsArray
         ).join("?");
         expect(query).toContain("char_length(t.content)");
+        expect(query).toContain("left(t.content, 400)");
+        expect(query).toContain("t.banner_url");
         expect(query).not.toContain("'content',");
     });
 
@@ -175,5 +180,46 @@ describe("공지 배너", () => {
             "https://blob.example/announcements/1/ja.png"
         );
         expect(localizeAnnouncement(full, "ko").bannerUrl).toBeNull();
+    });
+
+    it("builds the home card summary from the body start without markdown syntax", () => {
+        expect(
+            announcementSummaryText(
+                "## 제목\n**굵게** [링크](https://a.example) ![그림](https://b.example/x.png)\n- 항목"
+            )
+        ).toBe("제목 굵게 링크 항목");
+        expect(
+            Array.from(announcementSummaryText("가".repeat(500)))
+        ).toHaveLength(120);
+    });
+
+    it("carries the banner address and summary only for the home card", async () => {
+        const item = summary(record(3));
+        item.translations[0].bannerUrl =
+            "https://blob.example/announcements/1/ko.png";
+        mocks.summaries.mockResolvedValue([item]);
+        mocks.cache.clear();
+        const home = await getHomeAnnouncements("ko");
+        expect(home.list[0].announcement).toMatchObject({
+            bannerUrl: "https://blob.example/announcements/1/ko.png",
+            summary: expect.any(String),
+        });
+        const archive = await getAnnouncementArchive("ko", null, 1);
+        expect(archive?.announcements[0]).not.toHaveProperty("bannerUrl");
+        expect(archive?.announcements[0]).not.toHaveProperty("summary");
+    });
+
+    it("filters the archive by title for the viewing locale and keeps it case-insensitive", async () => {
+        mocks.summaries.mockResolvedValue([
+            summary(record(1)),
+            summary(record(2)),
+        ]);
+        mocks.cache.clear();
+        const hit = await getAnnouncementArchive("ko", null, 1, "KO 2");
+        expect(hit?.announcements.map((item) => item.id)).toEqual([2]);
+        expect(hit?.search).toBe("KO 2");
+        const miss = await getAnnouncementArchive("ko", null, 1, "없는 제목");
+        expect(miss?.announcements).toEqual([]);
+        expect(miss?.pinned).toEqual([]);
     });
 });

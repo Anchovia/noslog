@@ -1,8 +1,11 @@
 import type { Element, ElementContent, Root } from "hast";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Link2 } from "lucide-react";
+import type { ReactNode } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import AnnouncementCodeBlock from "@/features/announcements/components/announcement-code-block";
+import { createTranslator, getMessages } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/routing";
 import { getLocalizedHref } from "@/lib/i18n/routing";
 
@@ -137,17 +140,30 @@ function rehypeLabelItems() {
     };
 }
 
+function nodeText(node: ReactNode): string {
+    if (typeof node === "string" || typeof node === "number") return `${node}`;
+    if (Array.isArray(node)) return node.map(nodeText).join("");
+    if (node && typeof node === "object" && "props" in node)
+        return nodeText((node.props as { children?: ReactNode }).children);
+    return "";
+}
+
 export default function AnnouncementBody({
     content,
     locale,
     siteUrl,
     externalLabel,
+    headingIdPrefix,
 }: {
     content: string;
     locale: Locale;
     siteUrl: string;
     externalLabel: string;
+    /** 주면 절 제목(h2)에 `${접두}-${순번}` 아이디를 달아 쪽 목차가 찾아가게 한다 */
+    headingIdPrefix?: string;
 }) {
+    let headingIndex = 0;
+    const t = createTranslator(getMessages(locale));
     return (
         <div className="nl-announcement-body nl-body-reading">
             <Markdown
@@ -190,12 +206,87 @@ export default function AnnouncementBody({
                         : (announcementLink(url, locale, siteUrl)?.href ?? "")
                 }
                 components={{
-                    h2: ({ children }) => (
-                        <h2 className="nl-section-title">{children}</h2>
-                    ),
+                    h2: ({ children }) => {
+                        const id = headingIdPrefix
+                            ? `${headingIdPrefix}-${headingIndex++}`
+                            : undefined;
+                        return (
+                            <h2
+                                className={
+                                    id
+                                        ? "nl-section-title nl-section-heading"
+                                        : "nl-section-title"
+                                }
+                                id={id}
+                                tabIndex={id ? -1 : undefined}
+                            >
+                                {children}
+                                {id ? (
+                                    <a
+                                        className="nl-section-heading__anchor"
+                                        href={`#${id}`}
+                                        aria-label={t("common.sectionLink", {
+                                            title: nodeText(children),
+                                        })}
+                                    >
+                                        <Link2 aria-hidden />
+                                    </a>
+                                ) : null}
+                            </h2>
+                        );
+                    },
+                    // 한 줄짜리 `GET /경로` 글은 메서드 배지 + 경로
+                    code: ({ children, className }) => {
+                        const endpoint =
+                            !className && typeof children === "string"
+                                ? /^(GET|POST|PUT|PATCH|DELETE) (\S+)$/.exec(
+                                      children
+                                  )
+                                : null;
+                        return endpoint ? (
+                            <span className="nl-endpoint">
+                                <span className="nl-tag">{endpoint[1]}</span>
+                                <code>{endpoint[2]}</code>
+                            </span>
+                        ) : (
+                            <code className={className}>{children}</code>
+                        );
+                    },
                     h3: ({ children }) => (
                         <h3 className="nl-entity-title">{children}</h3>
                     ),
+                    pre: ({ children }) => {
+                        const code = Array.isArray(children)
+                            ? children[0]
+                            : children;
+                        const props =
+                            code && typeof code === "object" && "props" in code
+                                ? (code.props as {
+                                      className?: string;
+                                      children?: unknown;
+                                  })
+                                : null;
+                        const text =
+                            typeof props?.children === "string"
+                                ? props.children.replace(/\n$/, "")
+                                : null;
+                        if (text === null) return <pre>{children}</pre>;
+                        return (
+                            <AnnouncementCodeBlock
+                                language={
+                                    /language-(\S+)/.exec(
+                                        props?.className ?? ""
+                                    )?.[1] ?? null
+                                }
+                                code={text}
+                                labels={{
+                                    copy: t("common.copy"),
+                                    copied: t("common.copied"),
+                                    failed: t("common.copyFailed"),
+                                }}
+                            />
+                        );
+                    },
                     // 표는 열을 줄이면 뜻이 망가지므로 접지 않고 표만 가로로 민다(TB1, 2026-09-23)
                     table: ({ children }) => (
                         <div className="nl-announcement-body__table">
