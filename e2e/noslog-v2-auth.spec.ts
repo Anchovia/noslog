@@ -73,7 +73,8 @@ for (const locale of ["ko", "ja", "en"] as const) {
             ).toBe(true);
         }
         await page.goto(`/${locale}/login?returnTo=/bookmarklet`);
-        await expect(page.locator(".nl-auth-actions")).toContainText(
+        // 「로그인하면 {화면} 화면으로 돌아갑니다」 줄은 없앴다(6단계 결정 52번, 화면이 이미 말하는 것을 되풀이하지 않는다)
+        await expect(page.locator(".nl-auth-actions")).not.toContainText(
             t["header.dataSync"]
         );
         await expect(page.locator(".nl-auth-discord")).toHaveAttribute(

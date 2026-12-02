@@ -42,8 +42,6 @@ import type { MessageKey } from "@/lib/i18n/messages";
 export interface OnboardingFormViewProps {
     /** 이미 인증된 계정의 표시 정보. 인증 여부를 판단하거나 로그인하지 않는다. */
     account: { avatar: string | null; displayName: string };
-    /** 안전한 원래 이동 목적지를 설명하는 문구. 없으면 설명을 표시하지 않는다. */
-    destination?: string | null;
     /** 검증된 FormData를 저장한다. 성공 시 실제 어댑터가 redirect하고, 실패는 입력을 보존한다. */
     submitAction: typeof completeOnboarding;
     /** 정규화 전 닉네임과 현재 언어를 확인한다. 최종 고유성 검사는 저장 서버의 책임이다. */
@@ -52,7 +50,6 @@ export interface OnboardingFormViewProps {
 
 export default function OnboardingFormView({
     account,
-    destination,
     submitAction,
     checkAction,
 }: OnboardingFormViewProps) {
@@ -249,11 +246,6 @@ export default function OnboardingFormView({
                     })}
                 </p>
             </div>
-            {step === 1 && destination ? (
-                <p className="nl-body-secondary nl-muted nl-auth-reason">
-                    {destination}
-                </p>
-            ) : null}
             {step === 1 ? (
                 <section
                     className="nl-auth-account"
@@ -346,12 +338,6 @@ export default function OnboardingFormView({
                             <legend className="nl-field__label">
                                 {t("onboarding.country")}
                             </legend>
-                            <p
-                                id="onboarding-region-help"
-                                className="nl-control nl-muted"
-                            >
-                                {t("onboarding.regionDescription")}
-                            </p>
                             <div>
                                 {PROFILE_COUNTRIES.map((country) => (
                                     <label
@@ -361,7 +347,11 @@ export default function OnboardingFormView({
                                         <input
                                             type="radio"
                                             value={country.value}
-                                            aria-describedby={`onboarding-region-help${errors.country ? " onboarding-region-error" : ""}`}
+                                            aria-describedby={
+                                                errors.country
+                                                    ? "onboarding-region-error"
+                                                    : undefined
+                                            }
                                             {...register("country")}
                                         />
                                         <span>{t(labels[country.value])}</span>
@@ -445,10 +435,7 @@ export default function OnboardingFormView({
                         <legend className="sr-only">
                             {t("settings.privacy")}
                         </legend>
-                        <p
-                            id="onboarding-privacy-help"
-                            className="nl-control nl-muted"
-                        >
+                        <p id="onboarding-privacy-help" className="nl-control">
                             {t("onboarding.privacyDescription")}
                         </p>
                         {/* 줄 간격은 지역 라디오와 같게(간격 0 · 행 높이만) — 2026-09-12 사용자 결정 */}
@@ -467,7 +454,7 @@ export default function OnboardingFormView({
                                     {PRIVACY_HELP[key] ? (
                                         <p
                                             id={`onboarding-${key}-help`}
-                                            className="nl-control nl-muted nl-settings__control-help"
+                                            className="nl-caption nl-settings__control-help"
                                         >
                                             {t(PRIVACY_HELP[key])}
                                         </p>

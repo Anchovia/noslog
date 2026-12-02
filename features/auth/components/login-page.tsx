@@ -65,14 +65,9 @@ export default async function LoginPage({
                         NosLog
                     </Link>
                 </h1>
-                <p className="nl-metadata nl-muted">{t("home.tagline")}</p>
+                <p className="nl-metadata">{t("home.tagline")}</p>
             </div>
             <div className="nl-auth-actions">
-                {destination && !errorKey ? (
-                    <p className="nl-body-secondary nl-muted">
-                        {t("auth.destination", { destination: t(destination) })}
-                    </p>
-                ) : null}
                 <DiscordAction returnPath={returnPath} />
                 {/* 오류는 누른 버튼 바로 아래(2026-10-01 D5) */}
                 {errorKey ? (

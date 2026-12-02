@@ -87,7 +87,7 @@
 .noslog-ui .nl-auth-privacy {
     display: flex;
     flex-direction: column;
-    gap: var(--nl-spacing-0);
+    gap: var(--nl-spacing-12);
 }
 .noslog-ui .nl-auth-submit {
     width: 100%;
@@ -96,9 +96,6 @@
 .noslog-ui .nl-auth-logout {
     margin-top: var(--nl-spacing-16);
     text-align: center;
-}
-.noslog-ui .nl-auth-reason {
-    margin-top: var(--nl-spacing-16);
 }
 /* 발 버튼 — 주 버튼 아래 「이전」 · 「취소」, 사이 12. 폼 묶음 사이 24 를 그대로 쓴다 */
 .noslog-ui .nl-auth-steps {
