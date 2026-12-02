@@ -216,6 +216,8 @@ export function fromMusecatArcade(
         coinCount: null,
         creditLabel: null,
         facilities: [],
+        facilitiesAbsent: [],
+        facilityNotes: {},
         notes: null,
         preferredCount: null,
         cabinets: [],

@@ -445,9 +445,6 @@ function FlagDetail({
                                     </span>
                                 ) : null}
                             </div>
-                            <p className="nl-metadata nl-muted">
-                                {t("musecat.fault.resolveNote")}
-                            </p>
                         </>
                     ) : null}
                 </>

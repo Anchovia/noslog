@@ -41,6 +41,7 @@ import ArcadeHours from "@/features/arcades/components/arcade-hours";
 import ArcadePhotos from "@/features/arcades/components/arcade-photos";
 import LazyLocationMap from "@/features/arcades/components/lazy-location-map";
 import type { MusecatArcade } from "@/features/musecat/musecat-arcade";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 
 import {
     type MusecatAction,
@@ -124,10 +125,12 @@ export default function MusecatArcadeDetailPage({
         connectHref: `/api/musecat/connect?returnTo=${encodeURIComponent(pagePath)}`,
     };
     const shortDate = (iso: string) =>
-        new Intl.DateTimeFormat(locale, {
-            month: "long",
-            day: "numeric",
-        }).format(new Date(iso));
+        locale === "ko"
+            ? formatProfileDate(iso, "ko").replace(/^\d{4}\./, "")
+            : new Intl.DateTimeFormat(locale, {
+                  month: "long",
+                  day: "numeric",
+              }).format(new Date(iso));
     const country =
         new Intl.DisplayNames([locale], { type: "region" }).of(
             arcade.countryCode
@@ -231,7 +234,7 @@ export default function MusecatArcadeDetailPage({
     );
 
     const actions = (
-        <div className="nl-arcade-detail__actions">
+        <div className="nl-arcade-detail__actions nl-arcade-detail__actions--row">
             <MusecatDirections
                 arcade={arcade}
                 closed={data.closed}
@@ -537,6 +540,9 @@ export default function MusecatArcadeDetailPage({
                                                 />
                                             ))}
                                     </ul>
+                                    <p className="nl-control">
+                                        {t("arcades.cabinetNote")}
+                                    </p>
                                     {/* 4개 뒤 가운데 보조 버튼 「게임 더보기 (n)」(남은 수를 버튼에) */}
                                     {!allGames && games.length > GAMES_SHOWN ? (
                                         <Button

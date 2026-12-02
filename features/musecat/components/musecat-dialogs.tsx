@@ -15,7 +15,6 @@ import ButtonLink from "@/components/ui/button-link";
 import FileRow from "@/components/ui/file-row";
 import { FormField, Input, TextArea } from "@/components/ui/form-field";
 import IconButton from "@/components/ui/icon-button";
-import LoginPrompt from "@/components/ui/login-prompt";
 import ModalDialog from "@/components/ui/modal-dialog";
 import RadioGroup from "@/components/ui/radio-group";
 import ResponsiveDialog from "@/components/ui/responsive-dialog";
@@ -89,10 +88,6 @@ const ACTION_TITLE = {
     campaign: "musecat.campaign.title",
 } as const;
 
-/**
- * 연결 안내(2026-10-21 전면 대조 ⑧ — 가이드 로그인 안내 LoginPrompt 그대로): 머리 = 동작 이름,
- * 본문 = 「로그인하면 / 뮤즈캣을 연결하면 ○○를 쓸 수 있어요」 →4→ 한 줄 설명, 발 = 취소 · 로그인(또는 연결)
- */
 export function MusecatConnectPrompt({
     open,
     onOpenChange,
@@ -105,7 +100,6 @@ export function MusecatConnectPrompt({
     action: MusecatAction;
 }) {
     const t = useTranslations();
-    const target = t(`musecat.prompt.action.${action}`);
     return (
         <ModalDialog
             open={open}
@@ -131,21 +125,7 @@ export function MusecatConnectPrompt({
                     )}
                 </>
             }
-        >
-            <LoginPrompt
-                title={t(
-                    links.loggedIn
-                        ? "musecat.prompt.connectTitle"
-                        : "musecat.prompt.loginTitle",
-                    { action: target }
-                )}
-                description={t(
-                    links.loggedIn
-                        ? "musecat.prompt.connectBody"
-                        : "musecat.prompt.loginBody"
-                )}
-            />
-        </ModalDialog>
+        />
     );
 }
 

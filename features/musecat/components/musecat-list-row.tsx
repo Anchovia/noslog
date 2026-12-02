@@ -1,6 +1,5 @@
 "use client";
 
-import { MapPin } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 
@@ -12,13 +11,12 @@ import {
 } from "@/features/arcades/arcade-discovery";
 import type { PublicArcade } from "@/features/arcades/schemas/public-arcade-schema";
 
-/** 썸네일 그림의 원본 크기 힌트(next/image) — 그리는 크기는 CSS(64 + 32) */
-const THUMB_HINT = 96;
+/** 썸네일 그림의 원본 크기 힌트(next/image) — 그리는 크기는 CSS(64 + 24) */
+const THUMB_HINT = 88;
 
 /**
- * 뮤즈캣 오락실 목록 줄(2026-10-22 목록 시안 안 A — 지도 · 장소 찾기 23곳 실측, 왼쪽 썸네일 = MapQuest · 올리브영 · 다이소 · 여기어때 · Trip.com · Booking).
- * 왼쪽 썸네일(사진이 없으면 회색 칸 + 핀 — MapQuest) → 이름 + 뮤즈캣 로고 + 거리(버거킹 · 다이소) →
- * 이름 오른쪽에 정보를 준 회사 로고 → 상태 태그(폐업 · 고장) 하나 + 대수 → 주소 → 영업 상태(「영업 중」 초록 · 「영업 종료」 빨강 + 시각 — Google · Yahoo · Bing)
+ * 뮤즈캣 오락실 목록 줄 — 글 왼쪽(이름 + 거리 / 태그 · 대수 / 주소 / 영업 상태) · 사진 오른쪽 88(없으면 면 칸).
+ * 상태 태그(폐업 · 고장)는 하나만, 영업 상태는 「영업 중」 초록 · 「영업 종료」 빨강 + 시각.
  */
 export default function MusecatListRow({
     arcade,
@@ -51,30 +49,9 @@ export default function MusecatListRow({
             data-selected={selected || undefined}
             href={href}
         >
-            <span className="nl-musecat-result__thumb" aria-hidden>
-                {photo && !failed ? (
-                    <Image
-                        src={photo.url}
-                        width={THUMB_HINT}
-                        height={THUMB_HINT}
-                        alt=""
-                        loading="lazy"
-                        onError={() => setFailed(true)}
-                    />
-                ) : (
-                    <MapPin className="nl-icon nl-icon--large" />
-                )}
-            </span>
             <span className="nl-stack nl-stack--4">
                 <span className="nl-musecat-result__name">
                     <span className="nl-entity-title">{arcade.name}</span>
-                    <span
-                        className="nl-musecat-logo nl-tag-label"
-                        role="img"
-                        aria-label={t("partner.settings.musecat")}
-                    >
-                        M
-                    </span>
                     {distance ? (
                         <span className="nl-control nl-muted">{distance}</span>
                     ) : null}
@@ -129,6 +106,18 @@ export default function MusecatListRow({
                         {t("musecat.list.hoursUnknown")}
                     </span>
                 )}
+            </span>
+            <span className="nl-musecat-result__thumb" aria-hidden>
+                {photo && !failed ? (
+                    <Image
+                        src={photo.url}
+                        width={THUMB_HINT}
+                        height={THUMB_HINT}
+                        alt=""
+                        loading="lazy"
+                        onError={() => setFailed(true)}
+                    />
+                ) : null}
             </span>
         </IntentLink>
     );
