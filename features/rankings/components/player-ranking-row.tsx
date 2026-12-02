@@ -94,10 +94,17 @@ export default function PlayerRankingRow({
     row,
     query,
     current,
+    rankLink,
 }: {
     row: GlobalRankingRow;
     query: GlobalRankingQuery;
     current: boolean;
+    rankLink?: {
+        href: string;
+        label: string;
+        busy: boolean;
+        onSelect: () => void;
+    };
 }) {
     const locale = useLocale();
     const t = useTranslations();
@@ -120,7 +127,34 @@ export default function PlayerRankingRow({
                 className="nl-player-row__rank nl-metric-value"
                 data-podium={row.rank <= 3 ? row.rank : undefined}
             >
-                {row.rank.toLocaleString(locale)}
+                {rankLink ? (
+                    <a
+                        className="nl-link nl-text-link--underlined"
+                        href={rankLink.href}
+                        aria-label={rankLink.label}
+                        aria-disabled={rankLink.busy || undefined}
+                        onClick={(event) => {
+                            if (rankLink.busy) {
+                                event.preventDefault();
+                                return;
+                            }
+                            if (
+                                event.button !== 0 ||
+                                event.metaKey ||
+                                event.ctrlKey ||
+                                event.shiftKey ||
+                                event.altKey
+                            )
+                                return;
+                            event.preventDefault();
+                            rankLink.onSelect();
+                        }}
+                    >
+                        #{row.rank.toLocaleString(locale)}
+                    </a>
+                ) : (
+                    `#${row.rank.toLocaleString(locale)}`
+                )}
             </span>
             <Avatar
                 className="nl-avatar--compact"

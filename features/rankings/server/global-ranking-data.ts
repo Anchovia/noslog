@@ -150,25 +150,37 @@ export async function getGlobalRankingPage(
                 right.rawValue - left.rawValue ||
                 left.id - right.id
         );
-    const totalCount = rows.length;
-    const page = Math.min(
-        query.page,
-        Math.max(1, Math.ceil(totalCount / GLOBAL_RANKING_PAGE_SIZE))
-    );
     let rank = 0;
     const rankedRows = rows.map((row, index) => {
         if (!index || row.value !== rows[index - 1].value) rank = index + 1;
         return { ...row, rank };
     });
-    const myIndex = rankedRows.findIndex((row) => row.id === viewerId);
-    const pageRows = rankedRows.slice(
+    // 순위는 전체 줄 기준 그대로 두고 맞는 줄만 거른다
+    const needle = (query.q ?? "").normalize("NFKC").toLocaleLowerCase();
+    const shownRows = needle
+        ? rankedRows.filter((row) =>
+              (row.username ?? "")
+                  .normalize("NFKC")
+                  .toLocaleLowerCase()
+                  .includes(needle)
+          )
+        : rankedRows;
+    const totalCount = shownRows.length;
+    const page = Math.min(
+        query.page,
+        Math.max(1, Math.ceil(totalCount / GLOBAL_RANKING_PAGE_SIZE))
+    );
+    const myIndex = needle
+        ? -1
+        : shownRows.findIndex((row) => row.id === viewerId);
+    const pageRows = shownRows.slice(
         (page - 1) * GLOBAL_RANKING_PAGE_SIZE,
         page * GLOBAL_RANKING_PAGE_SIZE
     );
     // 기여 라벨은 캐시 밖에서 보이는 줄만 — 적립되면 바로 바뀐다
     const labels = await getNameLabels([
         ...pageRows.map((row) => row.id),
-        ...(myIndex < 0 ? [] : [rankedRows[myIndex].id]),
+        ...(myIndex < 0 ? [] : [shownRows[myIndex].id]),
     ]);
     return globalRankingPayloadSchema.parse({
         query: { ...query, page },
@@ -185,8 +197,8 @@ export async function getGlobalRankingPage(
             myIndex < 0
                 ? null
                 : {
-                      ...rankedRows[myIndex],
-                      label: labels.get(rankedRows[myIndex].id) ?? null,
+                      ...shownRows[myIndex],
+                      label: labels.get(shownRows[myIndex].id) ?? null,
                       page: Math.floor(myIndex / GLOBAL_RANKING_PAGE_SIZE) + 1,
                   },
     });

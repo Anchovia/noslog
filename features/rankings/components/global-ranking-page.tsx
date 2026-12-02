@@ -4,11 +4,12 @@ import { useTranslations } from "@/components/i18n/locale-provider";
 import PageContainer from "@/components/layout/page-container";
 import Button from "@/components/ui/button";
 import CompactSelect from "@/components/ui/compact-select";
-import MetricSwitch from "@/components/ui/metric-switch";
 import Pagination from "@/components/ui/pagination";
 import ResultState from "@/components/ui/result-state";
+import SearchField from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { LoadingStatus } from "@/components/ui/skeleton";
+import SortMenu from "@/components/ui/sort-menu";
 import useGlobalRankings from "@/features/rankings/hooks/use-global-rankings";
 import type {
     GlobalRankingPayload,
@@ -16,6 +17,7 @@ import type {
 } from "@/features/rankings/schemas/global-ranking-schema";
 import { GLOBAL_RANKING_PAGE_SIZE } from "@/features/rankings/schemas/global-ranking-schema";
 import useDelayedFlag from "@/lib/hooks/use-delayed-flag";
+import useUrlSearchField from "@/lib/hooks/use-url-search-field";
 
 import PlayerRankingRow, {
     PlayerRankingRowSkeleton,
@@ -57,6 +59,10 @@ export default function GlobalRankingPage({
         1,
         Math.ceil((data?.totalCount ?? 0) / GLOBAL_RANKING_PAGE_SIZE)
     );
+    const search = useUrlSearchField({
+        query: controls.q ?? "",
+        onCommit: (q) => navigate({ ...controls, q, page: 1 }),
+    });
     const retry = (
         <Button variant="secondary" onClick={() => retryRequest()}>
             {t("common.retry")}
@@ -65,22 +71,24 @@ export default function GlobalRankingPage({
     return (
         <PageContainer className="nl-global-rankings">
             <div className="nl-global-rankings__measure">
-                <h1 id="global-ranking-title" className="nl-page-title">
-                    {t("rankings.title")}
-                </h1>
-                <SegmentedControl
-                    label={t("rankings.modeNav")}
-                    value={controls.mode}
-                    onValueChange={(mode) =>
-                        navigate({ ...controls, mode, page: 1 })
-                    }
-                    options={[
-                        { value: "basic", label: "Basic" },
-                        { value: "recital", label: "Recital" },
-                    ]}
-                />
+                <div className="nl-global-rankings__title-row">
+                    <h1 id="global-ranking-title" className="nl-page-title">
+                        {t("rankings.title")}
+                    </h1>
+                    <SegmentedControl
+                        label={t("rankings.modeNav")}
+                        value={controls.mode}
+                        onValueChange={(mode) =>
+                            navigate({ ...controls, mode, page: 1 })
+                        }
+                        options={[
+                            { value: "basic", label: "Basic" },
+                            { value: "recital", label: "Recital" },
+                        ]}
+                    />
+                </div>
                 <div className="nl-global-ranking-controls">
-                    <MetricSwitch
+                    <SortMenu
                         label={t("rankings.metricNav")}
                         value={controls.metric}
                         onValueChange={(metric) =>
@@ -90,16 +98,15 @@ export default function GlobalRankingPage({
                             {
                                 value: "grade",
                                 label: t("rankings.metric.grade"),
-                                shortLabel: "Grd",
                             },
                             {
                                 value: "rating",
                                 label: t("rankings.metric.rating"),
-                                shortLabel: "Rating",
                             },
                         ]}
                     />
                     <CompactSelect
+                        pill
                         label={t("rankings.regionNav")}
                         value={controls.region}
                         onValueChange={(region) =>
@@ -114,6 +121,15 @@ export default function GlobalRankingPage({
                                 label: t("rankings.region.other"),
                             },
                         ]}
+                    />
+                    <SearchField
+                        {...search.inputProps}
+                        inline
+                        maxLength={50}
+                        aria-label={t("rankings.search")}
+                        placeholder={t("rankings.search")}
+                        clearLabel={t("discovery.clearQuery")}
+                        onClear={search.clear}
                     />
                 </div>
                 <section
@@ -142,7 +158,7 @@ export default function GlobalRankingPage({
                                 />
                             )}
                             <div
-                                className="nl-ranking-head nl-metadata nl-muted"
+                                className="nl-ranking-head nl-muted"
                                 aria-hidden
                             >
                                 <span className="nl-ranking-head__rank">
@@ -190,22 +206,9 @@ export default function GlobalRankingPage({
                         <ResultState message={t("rankings.empty")} />
                     ) : (
                         <>
-                            <RankingPersonalPosition
-                                data={data}
-                                pageHref={(page) =>
-                                    href({ ...data.query, page })
-                                }
-                                busy={busy}
-                                onMyPosition={(page, id) =>
-                                    navigate(
-                                        { ...data.query, page },
-                                        `ranking-player-${id}`
-                                    )
-                                }
-                            />
                             <div>
                                 <div
-                                    className="nl-ranking-head nl-metadata nl-muted"
+                                    className="nl-ranking-head nl-muted"
                                     aria-hidden
                                 >
                                     <span className="nl-ranking-head__rank">
@@ -239,6 +242,19 @@ export default function GlobalRankingPage({
                                         />
                                     ))}
                                 </ol>
+                                <RankingPersonalPosition
+                                    data={data}
+                                    pageHref={(page) =>
+                                        href({ ...data.query, page })
+                                    }
+                                    busy={busy}
+                                    onMyPosition={(page, id) =>
+                                        navigate(
+                                            { ...data.query, page },
+                                            `ranking-player-${id}`
+                                        )
+                                    }
+                                />
                             </div>
                         </>
                     )}

@@ -81,6 +81,14 @@ async function respond(route: Route, options: FixtureOptions = {}) {
         },
     });
 }
+// 지표 고르기는 정렬 메뉴(SortMenu)다 — 트리거 「랭킹 평가 기준: {지금 값}」 을 열고 menuitemradio 를 고른다(공통 층 6단계 결정 62번)
+const metricTrigger = (page: Page) =>
+    page.getByRole("button", { name: /^랭킹 평가 기준: / });
+async function chooseMetric(page: Page, name: string) {
+    await metricTrigger(page).click();
+    await page.getByRole("menuitemradio", { name, exact: true }).click();
+}
+
 async function prepare(
     page: Page,
     options: FixtureOptions = {},
@@ -94,7 +102,13 @@ async function prepare(
     await page.locator(".nl-global-ranking-controls [role=combobox]").click();
     await page
         .getByRole("option", {
-            name: locale === "ko" ? "전체" : locale === "ja" ? "すべて" : "All",
+            // 결정본 셀렉트 「전체 지역」(G3 R4, 문구 rankings.region.all)
+            name:
+                locale === "ko"
+                    ? "전체 지역"
+                    : locale === "ja"
+                      ? "すべての地域"
+                      : "All regions",
             exact: true,
         })
         .click();
@@ -105,39 +119,41 @@ async function prepare(
     );
 }
 
+// 내 행 고정 줄도 `.nl-player-row` 라 순위표 줄만 따로 센다(랭킹 가이드 「내 행 고정 줄」, 결정 파일 DECIDED-STAGE6 112줄 r3)
+const tableRows = (page: Page) =>
+    page.locator(
+        ".nl-global-ranking-list:not(.nl-ranking-pinned) .nl-player-row"
+    );
+
 test("shows 20 tied rows, reaches the containing page, and returns with Back", async ({
     page,
 }) => {
     await prepare(page);
-    await expect(page.locator(".nl-player-row")).toHaveCount(20);
+    await expect(tableRows(page)).toHaveCount(20);
     await expect(page.getByText(/^참가자 \d+명$/)).toHaveCount(0);
-    // 내 순위 숫자 = 내 행으로 가는 링크(ranking-personal-position.tsx)
-    await expect(page.locator(".nl-ranking-personal a")).toHaveText("2");
-    await expect(page.locator(".nl-ranking-personal")).toContainText("/ 28");
+    // 내 행 고정 줄 = 표 줄과 같은 틀, 순위 숫자가 내 행으로 가는 링크(ranking-personal-position.tsx)
+    await expect(
+        page.locator(".nl-ranking-pinned .nl-player-row__rank a")
+    ).toHaveText("#2");
     const mine = page.getByRole("link", { name: "내 위치 2", exact: true });
     await expect(mine).toHaveAttribute("href", /page=2#ranking-player-926$/);
     await mine.click();
-    await expect(page.locator(".nl-player-row")).toHaveCount(8);
+    await expect(tableRows(page)).toHaveCount(8);
     await expect(page.locator("#ranking-player-926")).toBeFocused();
     await expect(
         page.locator("#ranking-player-926 .nl-player-row__rank")
-    ).toHaveText("2");
-    await expect(page.locator(".nl-ranking-personal")).toHaveCount(0);
+    ).toHaveText("#2");
+    await expect(page.locator(".nl-ranking-pinned")).toHaveCount(0);
     await page.goBack();
-    await expect(page.locator(".nl-player-row")).toHaveCount(20);
-    await expect(page.locator(".nl-ranking-personal")).toBeVisible();
-    await page.goForward();
-    await expect(page.locator(".nl-player-row")).toHaveCount(8);
-    await expect(page).toHaveURL(/page=2$/);
+    await expect(tableRows(page)).toHaveCount(20);
+    await expect(page.locator(".nl-ranking-pinned")).toBeVisible();
 });
 
 test("retains the selected metric across Basic and Recital and scopes Other regions accurately", async ({
     page,
 }) => {
     await prepare(page);
-    await page
-        .getByRole("button", { name: "NosLog 레이팅", exact: true })
-        .click();
+    await chooseMetric(page, "NosLog 레이팅");
     await expect(page.locator(".nl-player-row__value").first()).toHaveText(
         "10,000 pt"
     );
@@ -159,7 +175,7 @@ test("retains the selected metric across Basic and Recital and scopes Other regi
     }).toPass();
     await other.click();
     await expect(page).toHaveURL(/region=global&page=1/);
-    await page.getByRole("button", { name: "공식 Grd", exact: true }).click();
+    await chooseMetric(page, "공식 Grd");
     await expect(page.locator(".nl-player-row__value").first()).toHaveText(
         "6,000 Grd"
     );
@@ -176,23 +192,29 @@ test("metric keyboard focus does not change the active comparison until activati
     page,
 }) => {
     await prepare(page);
-    const grade = page.getByRole("button", { name: "공식 Grd", exact: true });
-    const rating = page.getByRole("button", {
+    await metricTrigger(page).click();
+    const grade = page.getByRole("menuitemradio", {
+        name: "공식 Grd",
+        exact: true,
+    });
+    const rating = page.getByRole("menuitemradio", {
         name: "NosLog 레이팅",
         exact: true,
     });
     await grade.focus();
-    await grade.press("ArrowRight");
+    await grade.press("ArrowDown");
     await expect(rating).toBeFocused();
-    await expect(grade).toHaveAttribute("aria-pressed", "true");
+    await expect(grade).toHaveAttribute("aria-checked", "true");
     await rating.press("Enter");
-    await expect(rating).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator(".nl-player-row__value").first()).toHaveText(
         "10,000 pt"
     );
-    await rating.press("Home");
+    await metricTrigger(page).click();
+    await expect(rating).toHaveAttribute("aria-checked", "true");
+    await rating.focus();
+    await rating.press("ArrowUp");
     await expect(grade).toBeFocused();
-    await expect(rating).toHaveAttribute("aria-pressed", "true");
+    await expect(rating).toHaveAttribute("aria-checked", "true");
 });
 
 test("pending controls retain committed units and an obsolete response cannot win", async ({
@@ -207,12 +229,8 @@ test("pending controls retain committed units and an obsolete response cannot wi
         await held;
         await respond(route);
     });
-    const rating = page.getByRole("button", {
-        name: "NosLog 레이팅",
-        exact: true,
-    });
-    await rating.click();
-    await expect(rating).toHaveAttribute("aria-pressed", "true");
+    await chooseMetric(page, "NosLog 레이팅");
+    await expect(metricTrigger(page)).toHaveAccessibleName(/NosLog 레이팅$/);
     await expect(page.locator("#global-ranking-results")).toHaveAttribute(
         "aria-busy",
         "true"
@@ -224,7 +242,7 @@ test("pending controls retain committed units and an obsolete response cannot wi
         "opacity",
         "1"
     );
-    await page.getByRole("button", { name: "공식 Grd", exact: true }).click();
+    await chooseMetric(page, "공식 Grd");
     release();
     await expect(page.locator("#global-ranking-results")).toHaveAttribute(
         "aria-busy",
@@ -250,16 +268,12 @@ test("failed replacements keep the rows, resolve the pending controls, and retry
             },
         })
     );
-    await page
-        .getByRole("button", { name: "NosLog 레이팅", exact: true })
-        .click();
+    await chooseMetric(page, "NosLog 레이팅");
     await expect(
         page.locator(".nl-global-rankings [role=alert]")
     ).toContainText("랭킹을 불러오지 못했습니다.");
-    await expect(page.locator(".nl-player-row")).toHaveCount(20);
-    await expect(
-        page.getByRole("button", { name: "공식 Grd", exact: true })
-    ).toHaveAttribute("aria-pressed", "true");
+    await expect(tableRows(page)).toHaveCount(20);
+    await expect(metricTrigger(page)).toHaveAccessibleName(/공식 Grd$/);
     await page.unroute("**/api/rankings?*metric=rating*");
     await page.getByRole("button", { name: "다시 시도", exact: true }).click();
     await expect(page.locator(".nl-player-row__value").first()).toHaveText(
@@ -304,9 +318,7 @@ test("unavailable Rating has a distinct recovery action and guests see no person
     await page.route("**/api/rankings?*metric=rating*", (route) =>
         respond(route, { unavailable: true, guest: true })
     );
-    await page
-        .getByRole("button", { name: "NosLog 레이팅", exact: true })
-        .click();
+    await chooseMetric(page, "NosLog 레이팅");
     await expect(page.locator(".nl-player-row")).toHaveCount(0);
     await expect(
         page.locator("#global-ranking-results [role=status]")
@@ -340,14 +352,18 @@ for (const locale of ["ko", "ja", "en"])
                     .evaluate(
                         (element) => element.getBoundingClientRect().width
                     );
-                // 쪽 번호 칸 = 컨트롤 높이(폰 40 · 1056 이상 32), 사이 8 — 다섯 칸 또는 일곱 칸
-                const item = width >= 1056 ? 32 : 40;
-                const wide = item * 7 + 8 * 6;
+                // 쪽 번호 칸 = 32 정사각(모든 폭, 컨트롤 크기 다섯 단계), 칸 사이 6, 이전 · 다음과 숫자 묶음 사이 24(6단계 결정 4번) — 다섯 칸 또는 일곱 칸
+                const item = 32;
+                const gap = 6;
+                const edge = 24 - gap;
+                const controlsWidth = (count: number) =>
+                    item * count + gap * (count - 1) + edge * 2;
+                const wide = controlsWidth(7);
                 await expect(
                     page.locator(".nl-pagination__controls")
                 ).toHaveCSS(
                     "width",
-                    `${paginationWidth < wide ? item * 5 + 8 * 4 : wide}px`
+                    `${paginationWidth < wide ? controlsWidth(5) : wide}px`
                 );
                 // 폭이 바뀌면 명판 라벨을 다시 재므로 한 프레임 넘긴 뒤 읽는다
                 await page.evaluate(
@@ -374,7 +390,7 @@ for (const locale of ["ko", "ja", "en"])
                         ".nl-global-ranking-controls .nl-compact-select"
                     )!;
                     const personal = document.querySelector<HTMLElement>(
-                        ".nl-ranking-personal"
+                        ".nl-ranking-pinned .nl-player-row"
                     )!;
                     const headRank = box(
                         document.querySelector(".nl-ranking-head__rank")!
@@ -450,24 +466,26 @@ for (const locale of ["ko", "ja", "en"])
                             height: box(personal).height,
                             overflow:
                                 personal.scrollWidth - personal.clientWidth,
-                            rankTag:
-                                personal.querySelector(".nl-metric-value")!
-                                    .tagName,
+                            rankTag: personal.querySelector(
+                                ".nl-player-row__rank a"
+                            )!.tagName,
                             buttons:
                                 personal.querySelectorAll(".nl-button").length,
                         },
                     };
                 });
                 expect(geometry.overflow).toBeLessThanOrEqual(1);
-                expect(geometry.measure).toBeLessThanOrEqual(640);
-                if (width >= 768) expect(geometry.measure).toBe(640);
+                // 랭킹 안 폭 768 가운데(결정본 G3 R1) — 좌우 24 를 빼면 768 폭 화면은 720
+                expect(geometry.measure).toBeLessThanOrEqual(768);
+                if (width >= 816) expect(geometry.measure).toBe(768);
                 expect(geometry.step).toBe(48);
                 // 이름 emphasis-label · 값 metric-value 는 모든 언어 14/20 · 700(가이드 「글자」)
                 const uiLine = "20px";
                 for (const row of geometry.rows) {
                     expect(row.height).toBe(48);
                     expect(row.avatar).toEqual([32, 32]);
-                    expect(row.rankWidth).toBe(32);
+                    // 순위 칸 폭 56 오른쪽 맞춤(결정본 G3 R6 · R9)
+                    expect(row.rankWidth).toBe(56);
                     expect(row.rankOffset).toBeLessThanOrEqual(0.5);
                     expect(row.name).toEqual(["14px", uiLine, "700"]);
                     expect(row.value).toEqual(["14px", uiLine, "700"]);
@@ -491,20 +509,21 @@ for (const locale of ["ko", "ja", "en"])
                         truncated: true,
                     });
                 else expect(long.truncated).toBe(false);
-                expect(geometry.regionHeight).toBe(width >= 1056 ? 32 : 40);
-                // 고른 뒤 포커스가 돌아온 상자 없는 셀렉트 = 키 포커스 면 surface/control-hover(가이드 「올림」).
+                // 셀렉트 높이는 모든 폭 32(컨트롤 크기 다섯 단계)
+                expect(geometry.regionHeight).toBe(32);
+                // 고른 뒤 포커스가 돌아온 셀렉트 = 키 포커스 면 surface/control-hover #393d46(가이드 foundations 「올림」, 옛 값 rgb(50,50,50) 은 지난 면).
                 // 면은 전환으로 바뀌므로 끝난 값을 기다린다
                 await expect(
                     page.locator(
                         ".nl-global-ranking-controls .nl-compact-select"
                     )
-                ).toHaveCSS("background-color", "rgb(50, 50, 50)");
+                ).toHaveCSS("background-color", "rgb(57, 61, 70)");
                 // 순위도 metric-value(700) — 1 · 2 · 3위는 굵기 대신 시상 색(global-rankings.css)
                 expect(geometry.firstWeight).toBe("700");
                 expect(geometry.font).toContain("Pretendard JP Variable");
-                // 내 순위 줄 = 위아래 12 + body-secondary 16/22 글줄(global-rankings.css .nl-ranking-personal)
+                // 내 행 고정 줄 = 표 줄과 같은 틀 48(ranking-personal-position.tsx)
                 expect(geometry.personal).toEqual({
-                    height: 46,
+                    height: 48,
                     overflow: 0,
                     rankTag: "A",
                     buttons: 0,

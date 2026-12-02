@@ -12,24 +12,42 @@
     /* 조작 줄 → 조작 줄 → 순위표 12 */
     gap: var(--nl-space-group);
     width: 100%;
-    max-width: var(--nl-container-compact);
+    max-width: var(--nl-container-reading);
     margin-inline: auto;
 }
 /* 페이지 제목 → 첫 내용(세그먼트) 16 — 폭 · 가운데 정렬은 이 줄이 아니라 위 묶음이 맡는다(2026-09-23:
    2026-09-16 간격 통일 때 폭 선언이 제목으로 옮겨 가 목록만 폭을 채우고 제목만 640 가운데에 남았다) */
-.noslog-ui .nl-global-rankings__measure > .nl-page-title {
-    margin-bottom: calc(var(--nl-spacing-16) - var(--nl-space-group));
+.noslog-ui .nl-global-rankings__measure > .nl-global-rankings__title-row {
+    margin-bottom: 0;
+}
+.noslog-ui .nl-global-rankings__title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nl-spacing-16);
+    min-height: calc(var(--nl-spacing-32) + var(--nl-spacing-12));
+}
+.noslog-ui .nl-global-rankings__title-row > .nl-segments {
+    width: auto;
+    flex: 0 0 auto;
+}
+.noslog-ui .nl-global-rankings__title-row > .nl-segments > * {
+    flex: 0 0 auto;
 }
 /* 순위표 → 쪽 번호 24 */
 .noslog-ui .nl-global-rankings__measure > .nl-pagination {
     margin-top: calc(var(--nl-spacing-24) - var(--nl-space-group));
 }
 .noslog-ui .nl-global-ranking-controls {
-    container: metric-controls / inline-size;
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--nl-spacing-8);
+    gap: var(--nl-spacing-12);
+}
+.noslog-ui .nl-global-ranking-controls .nl-search {
+    width: 272px;
+    max-width: 100%;
+    margin-left: auto;
 }
 .noslog-ui .nl-global-ranking-content {
     display: flex;
@@ -42,18 +60,29 @@
 .noslog-ui .nl-player-row {
     display: flex;
     align-items: center;
-    gap: var(--nl-spacing-12);
+    gap: var(--nl-spacing-24);
     padding-inline: var(--nl-ranking-inset);
 }
 .noslog-ui .nl-ranking-head {
-    padding-bottom: var(--nl-spacing-8);
+    box-sizing: border-box;
+    min-height: var(--nl-spacing-32);
+    font-size: var(--nl-type-size-14);
+    line-height: var(--nl-type-line-height-20);
     border-bottom: var(--nl-stroke-default) solid var(--nl-border-divider);
+    font-weight: var(--nl-type-weight-medium);
+    color: var(--nl-content-default);
 }
 .noslog-ui .nl-ranking-head__rank,
 .noslog-ui .nl-player-row__rank {
-    width: var(--nl-spacing-32);
+    width: calc(var(--nl-spacing-48) + var(--nl-spacing-8));
     flex-shrink: 0;
-    text-align: center;
+    text-align: right;
+}
+@media (max-width: 671px) {
+    .noslog-ui .nl-ranking-head__rank,
+    .noslog-ui .nl-player-row__rank {
+        width: var(--nl-spacing-32);
+    }
 }
 .noslog-ui .nl-ranking-head__value {
     margin-left: auto;
@@ -64,17 +93,37 @@
     margin: 0;
 }
 .noslog-ui .nl-player-row {
-    height: var(--nl-control-height-medium);
+    height: var(--nl-control-height-large);
 }
 .noslog-ui .nl-player-row__rank {
     white-space: nowrap;
-    color: var(--nl-content-subdued);
+    color: var(--nl-content-default);
+    font-weight: var(--nl-type-weight-medium);
+}
+.noslog-ui .nl-player-row__rank[data-podium] {
+    font-weight: var(--nl-type-weight-bold);
+}
+.noslog-ui .nl-player-row__rank[data-podium="1"] {
+    color: var(--nl-exam-tier-high);
+}
+.noslog-ui .nl-player-row__rank[data-podium="2"] {
+    color: var(--nl-exam-tier-mid);
+}
+.noslog-ui .nl-player-row__rank[data-podium="3"] {
+    color: var(--nl-exam-tier-low);
 }
 .noslog-ui .nl-player-row .nl-avatar {
     width: var(--nl-spacing-32);
     height: var(--nl-spacing-32);
     flex-shrink: 0;
-    box-shadow: inset 0 0 0 var(--nl-stroke-default) var(--nl-border-divider);
+    border-radius: var(--nl-radius-control);
+}
+.noslog-ui .nl-player-row .nl-avatar {
+    margin-right: calc(var(--nl-spacing-8) - var(--nl-spacing-24));
+}
+.noslog-ui .nl-player-row__link {
+    font-weight: var(--nl-type-weight-medium);
+    text-decoration: none;
 }
 .noslog-ui .nl-player-row__identity {
     display: flex;
@@ -122,13 +171,16 @@
     position: absolute;
     inset: 0;
 }
+.noslog-ui .nl-player-row__rank > a {
+    position: relative;
+    z-index: var(--nl-layer-above);
+}
 .noslog-ui .nl-player-row__identity > .nl-term {
     position: relative;
     z-index: var(--nl-layer-above);
 }
-/* 올림 · 눌림 = 평소 면에 따라 한 단계. 투명 줄은 interaction/row, 줄무늬 줄은 surface/control, 내 줄은 surface/elevated */
 @media (hover: hover) {
-    .noslog-ui .nl-player-row:has(.nl-player-row__link:hover) {
+    .noslog-ui .nl-player-row:nth-child(odd):has(.nl-player-row__link:hover) {
         background: var(--nl-press-row);
     }
     .noslog-ui .nl-player-row:nth-child(even):has(.nl-player-row__link:hover) {
@@ -136,11 +188,13 @@
     }
     .noslog-ui
         .nl-player-row[data-current="true"]:has(.nl-player-row__link:hover) {
-        background: var(--nl-surface-elevated);
+        background: var(--nl-surface-control-hover);
     }
 }
 .noslog-ui
-    .nl-player-row:has(.nl-player-row__link:is(:active, :focus-visible)) {
+    .nl-player-row:nth-child(odd):has(
+        .nl-player-row__link:is(:active, :focus-visible)
+    ) {
     background: var(--nl-press-row);
 }
 .noslog-ui
@@ -153,7 +207,7 @@
     .nl-player-row[data-current="true"]:has(
         .nl-player-row__link:is(:active, :focus-visible)
     ) {
-    background: var(--nl-surface-elevated);
+    background: var(--nl-surface-control-hover);
 }
 .noslog-ui .nl-player-row__link {
     min-width: 0;
@@ -167,7 +221,9 @@
     text-align: right;
     white-space: nowrap;
 }
-/* 줄 사이 선 대신 짝수 줄에 줄무늬 칸 */
+.noslog-ui .nl-player-row:nth-child(odd) {
+    background: transparent;
+}
 .noslog-ui .nl-player-row:nth-child(even) {
     background: var(--nl-surface-elevated);
 }
@@ -181,18 +237,22 @@
     :is(.nl-player-row__rank, .nl-player-row__link, .nl-player-row__value) {
     color: var(--nl-content-subdued);
 }
-/* 내 행은 면이 한 단계 밝아 Recital 명판의 파인 모서리도 같은 면으로 칠한다 */
+/* Recital 명판의 파인 모서리는 줄 면과 같은 색으로 칠한다(홀수 줄은 쪽 바탕이라 기본값 그대로) */
+.noslog-ui
+    .nl-global-ranking-content
+    .nl-player-row:nth-child(even)
+    .nl-exam-badge {
+    --nl-exam-badge-ground: var(--nl-surface-elevated);
+}
 .noslog-ui .nl-player-row[data-current="true"] .nl-exam-badge {
     --nl-exam-badge-ground: var(--nl-surface-surface);
 }
-/* 내 행이 이 페이지에 없을 때만 나오는 한 줄 — 「내 순위 127 / 1,284」, 순위 숫자가 내 행으로 가는 링크 */
+.noslog-ui .nl-ranking-pinned {
+    margin-top: var(--nl-spacing-20);
+}
 .noslog-ui .nl-ranking-personal {
-    display: flex;
-    align-items: center;
-    gap: var(--nl-spacing-12);
-    padding: var(--nl-spacing-12) var(--nl-spacing-16);
-    background: var(--nl-surface-surface);
-    border-radius: var(--nl-radius-control);
+    margin-top: var(--nl-spacing-20);
+    padding: var(--nl-spacing-12);
 }
 .noslog-ui .nl-global-ranking-content .nl-result-state {
     align-items: center;

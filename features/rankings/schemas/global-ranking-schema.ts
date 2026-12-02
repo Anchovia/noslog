@@ -14,6 +14,7 @@ const globalRankingQuerySchema = z.object({
         .positive()
         .max(Number.MAX_SAFE_INTEGER)
         .catch(1),
+    q: z.string().trim().max(50).optional().catch(undefined),
 });
 export type GlobalRankingQuery = z.infer<typeof globalRankingQuerySchema>;
 
@@ -25,6 +26,7 @@ export function parseGlobalRankingQuery(
         metric: params.get("metric"),
         region: params.get("region"),
         page: params.get("page"),
+        q: params.get("q") ?? undefined,
     });
 }
 
@@ -32,6 +34,7 @@ export function serializeGlobalRankingQuery(query: GlobalRankingQuery) {
     const params = new URLSearchParams({ mode: query.mode });
     if (query.metric === "rating") params.set("metric", query.metric);
     params.set("region", query.region);
+    if (query.q) params.set("q", query.q);
     params.set("page", String(query.page));
     return params;
 }
