@@ -7,8 +7,12 @@ import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import { LoadingStatus, SkeletonText } from "@/components/ui/skeleton";
 import { StatusMessage } from "@/components/ui/status-message";
 import type { MyFeedbackItem } from "@/features/feedback/server/my-feedback-service";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 
 function formatDate(value: string, locale: string) {
+    if (locale === "ko") {
+        return formatProfileDate(value, "ko", undefined, "Asia/Seoul");
+    }
     return new Intl.DateTimeFormat(locale, {
         year: "numeric",
         month: locale === "en" ? "short" : "numeric",

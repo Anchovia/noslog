@@ -21,7 +21,6 @@ import {
     FormField,
     TextArea,
 } from "@/components/ui/form-field";
-import LoginPrompt from "@/components/ui/login-prompt";
 import ModalDialog from "@/components/ui/modal-dialog";
 import ResponsiveDialog from "@/components/ui/responsive-dialog";
 import { Select } from "@/components/ui/select";
@@ -229,15 +228,9 @@ export default function FeedbackDialogView({
             {panel}
         </AreaTabs>
     );
-    const body = !isAuthenticated ? (
-        <LoginPrompt
-            title={t("feedback.loginPromptTitle")}
-            description={t("feedback.loginPromptBody")}
-        />
-    ) : submitted ? (
+    const body = !isAuthenticated ? null : submitted ? (
         <div className="nl-feedback-done" role="status">
             <p className="nl-emphasis-label">{t("feedback.doneTitle")}</p>
-            <p className="nl-control nl-muted">{t("feedback.doneBody")}</p>
         </div>
     ) : view === "mine" ? (
         viewTabs(feedbackList)
