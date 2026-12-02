@@ -157,12 +157,10 @@ export default function ExamProofUpload({
                         onChange={changeFile}
                     />
                     {/* 찍을 것을 사진 고르기 전부터 보여 준다 */}
-                    <div className="nl-exam-proof__guidance">
-                        <p className="nl-body-secondary nl-muted">
-                            {t("exams.proof.intro")}
-                        </p>
-                        <ol className="nl-exam-proof__checklist nl-body-secondary">
-                            {(
+                    <p className="nl-exam-proof__guidance nl-body-secondary nl-muted">
+                        {[
+                            t("exams.proof.checklist"),
+                            ...(
                                 [
                                     "finalResult",
                                     "mode",
@@ -170,11 +168,9 @@ export default function ExamProofUpload({
                                     "passLabel",
                                     "playerName",
                                 ] as const
-                            ).map((key) => (
-                                <li key={key}>{t(`exams.proof.${key}`)}</li>
-                            ))}
-                        </ol>
-                    </div>
+                            ).map((key) => t(`exams.proof.${key}`)),
+                        ].join(" · ")}
+                    </p>
                     {exam.submissionStatus === "rejected" ? (
                         <StatusMessage
                             severity="danger"
@@ -216,6 +212,7 @@ export default function ExamProofUpload({
                             <ActionButton
                                 type="submit"
                                 variant="primary"
+                                size="sm"
                                 busy={isSubmitting}
                                 busyLabel={t("exams.proof.uploading")}
                             >
@@ -224,6 +221,7 @@ export default function ExamProofUpload({
                             <div className="nl-exam-proof__secondary">
                                 <Button
                                     variant="secondary"
+                                    size="sm"
                                     type="button"
                                     disabled={isSubmitting}
                                     onClick={() => inputRef.current?.click()}
@@ -232,6 +230,7 @@ export default function ExamProofUpload({
                                 </Button>
                                 <Button
                                     variant="secondary"
+                                    size="sm"
                                     type="button"
                                     disabled={isSubmitting}
                                     onClick={clearFile}
@@ -244,6 +243,7 @@ export default function ExamProofUpload({
                         <Button
                             type="button"
                             variant="primary"
+                            size="sm"
                             onClick={() => inputRef.current?.click()}
                         >
                             <Camera className="nl-icon" aria-hidden />

@@ -142,7 +142,7 @@ export default function ExamPractice({ exam }: { exam: ExamDashboardItem }) {
             </ol>
             <ul className="nl-exam-progress__legend">
                 {exam.stages.map((stage, index) => (
-                    <li key={stage.id} className="nl-metadata nl-muted">
+                    <li key={stage.id} className="nl-caption nl-muted">
                         <span
                             className="nl-exam-progress__swatch"
                             data-series={(index % 3) + 1}
@@ -176,9 +176,6 @@ export default function ExamPractice({ exam }: { exam: ExamDashboardItem }) {
                     })}
                 </p>
             ) : null}
-            <p className="nl-metadata nl-muted">
-                {t("exams.practice.limitation")}
-            </p>
         </section>
     );
 }

@@ -34,7 +34,7 @@ export interface ExamStageItem {
 export interface ExamDashboardItem {
     id: number;
     slug: string;
-    mode: string;
+    mode: ExamMode;
     scoringType: string;
     grade: number | null;
     shortLabel: string;

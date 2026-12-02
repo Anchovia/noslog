@@ -7,27 +7,19 @@ import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useTranslations } from "@/components/i18n/locale-provider";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SelectFrame } from "@/components/ui/select-frame";
-import type {
-    ExamDashboardItem,
-    ExamMode,
-} from "@/features/exams/types/exam-dashboard";
+import type { ExamDashboardItem } from "@/features/exams/types/exam-dashboard";
 import { cn } from "@/lib/cn";
 
 export default function ExamNavigation({
-    mode,
     exams,
     selected,
-    onModeChange,
     onSelect,
     getLabel,
     getState,
 }: {
-    mode: ExamMode;
     exams: ExamDashboardItem[];
     selected: ExamDashboardItem | null;
-    onModeChange: (mode: ExamMode) => void;
     onSelect: (exam: ExamDashboardItem) => void;
     getLabel: (exam: ExamDashboardItem) => string;
     /** 급 상태(2026-09-22 G1-a) — 셀렉트 목록 · 레일이 같은 모양 */
@@ -36,22 +28,6 @@ export default function ExamNavigation({
     const t = useTranslations();
     return (
         <div className="nl-exam-navigation">
-            <SegmentedControl
-                className="nl-segments--dense"
-                label={t("exams.title")}
-                value={mode}
-                onValueChange={onModeChange}
-                options={[
-                    { value: "basic", label: "Basic" },
-                    { value: "recital", label: "Recital" },
-                    { value: "event", label: "Event" },
-                ]}
-            />
-            {mode === "event" ? (
-                <p className="nl-body-secondary nl-muted">
-                    {t("exams.event.reference")}
-                </p>
-            ) : null}
             {selected ? (
                 <div className="nl-exam-select">
                     <label
@@ -79,7 +55,7 @@ export default function ExamNavigation({
                                 <Select.Value />
                                 <Select.Icon>
                                     <ChevronDown
-                                        className="nl-icon"
+                                        className="nl-icon-small"
                                         aria-hidden
                                     />
                                 </Select.Icon>
@@ -108,7 +84,7 @@ export default function ExamNavigation({
                         type="button"
                         key={exam.id}
                         className={cn(
-                            "nl-control",
+                            "nl-chip nl-control",
                             exam.id === selected?.id && "nl-selected--inverse"
                         )}
                         aria-current={
@@ -116,7 +92,12 @@ export default function ExamNavigation({
                         }
                         onClick={() => onSelect(exam)}
                     >
-                        <span>{getLabel(exam)}</span>
+                        <span>
+                            {exam.grade !== null &&
+                            (exam.mode === "basic" || exam.mode === "recital")
+                                ? exam.grade
+                                : getLabel(exam)}
+                        </span>
                         {getState(exam)}
                     </button>
                 ))}

@@ -1,5 +1,6 @@
 "use server";
 
+import { getExamPassers } from "@/features/exams/server/exam-passers-service";
 import {
     discardExamProofUpload as discardExamProofUploadService,
     requestExamProofUpload as requestExamProofUploadService,
@@ -24,4 +25,8 @@ export async function discardExamProofUpload(
     proofImageUrl: string
 ) {
     return discardExamProofUploadService(examId, proofImageUrl);
+}
+
+export async function loadExamPassers(examId: number) {
+    return getExamPassers(examId);
 }
