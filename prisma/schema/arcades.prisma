@@ -42,6 +42,8 @@ model ArcadePublicDetails {
   creditLabel        String?   @map("credit_label")
   // 시설(주차 · 흡연실 …) — lib/arcadeDetails ARCADE_FACILITIES 의 값
   facilities         String[]  @default([])
+  facilitiesAbsent   String[]  @default([]) @map("facilities_absent")
+  facilityNotes      Json?     @map("facility_notes")
   hours              Json?
   hoursVerifiedAt    DateTime? @map("hours_verified_at")
   hoursValidUntil    DateTime? @map("hours_valid_until")

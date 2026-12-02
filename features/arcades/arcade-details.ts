@@ -103,7 +103,10 @@ export const ARCADE_FACILITIES = [
     { value: "wifi", label: "와이파이" },
     { value: "restroom", label: "화장실" },
     { value: "card_sales", label: "카드 판매" },
-    { value: "locker", label: "보관함" },
+    { value: "locker", label: "사물함" },
+    { value: "basket", label: "바구니" },
+    { value: "air_conditioner", label: "에어컨" },
+    { value: "gloves", label: "장갑" },
 ] as const;
 
 export const ARCADE_CABINET_FEATURES = [

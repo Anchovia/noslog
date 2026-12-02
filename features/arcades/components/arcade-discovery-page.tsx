@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronDown, ListFilter } from "lucide-react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
@@ -24,7 +24,6 @@ import { Select } from "@/components/ui/select";
 import SortMenu from "@/components/ui/sort-menu";
 import { StatusMessage } from "@/components/ui/status-message";
 import {
-    arcadeCabinetSummary,
     arcadeDistance,
     selectArcades,
 } from "@/features/arcades/arcade-discovery";
@@ -62,6 +61,7 @@ export default function ArcadeDiscoveryPage({
     const t = useTranslations();
     const href = useLocalizedHref();
     const params = useSearchParams();
+    const router = useRouter();
     const values = useMemo(() => {
         const parsed = arcadeDiscoverySchema.safeParse({
             q: params.get("q") ?? "",
@@ -73,6 +73,7 @@ export default function ArcadeDiscoveryPage({
         });
         return parsed.success ? parsed.data : arcadeDiscoverySchema.parse({});
     }, [params]);
+    const saveQuery = useArcadeSession((state) => state.setDiscoveryQuery);
     const {
         origin,
         bounds,
@@ -131,13 +132,6 @@ export default function ArcadeDiscoveryPage({
                   )
                 : result,
         [filterOpen, arcades, draft, locale, origin, bounds, now, result]
-    );
-    const runningCount = useMemo(
-        () =>
-            result.filter(
-                (arcade) => arcadeCabinetSummary(arcade).available > 0
-            ).length,
-        [result]
     );
     const regions = useMemo(
         () =>
@@ -228,6 +222,15 @@ export default function ArcadeDiscoveryPage({
         apply();
     }
     function selectFromMap(id: number) {
+        if (sideBySide) {
+            const target = arcades.find((arcade) => arcade.id === id);
+            if (target) {
+                select(id);
+                saveQuery(params.toString());
+                router.push(href(`/gamecenter/${target.slug}`));
+                return;
+            }
+        }
         select(id);
         expand(id);
         if (sheetLayout) setSheet("expanded");
@@ -354,10 +357,6 @@ export default function ArcadeDiscoveryPage({
                                         className="nl-filter-trigger"
                                         aria-label={t("arcades.filters")}
                                     >
-                                        <ListFilter
-                                            className="nl-icon-small"
-                                            aria-hidden
-                                        />
                                         {t("arcades.filters")}
                                         {filterCount ? (
                                             <span className="nl-filter-count nl-metadata">
@@ -559,23 +558,15 @@ export default function ArcadeDiscoveryPage({
                         focusRequest={focusRequest}
                         // 지도 전용 영역 — 휠·두 손가락으로 확대·축소(버튼 없음). 상세 위치 지도는 페이지 스크롤이 걸려 휠을 끔
                         wheelZoom
+                        labels
                         onSelect={selectFromMap}
                         onSearchArea={setBounds}
                         onStateChange={setMapState}
                     />
                 }
                 head={
-                    <div className="nl-arcades__summary-row">
-                        <p
-                            className="nl-arcades__summary nl-body-secondary nl-muted"
-                            role="status"
-                        >
-                            {t("arcades.resultsSummary", {
-                                count: result.length,
-                                verified: runningCount,
-                            })}
-                        </p>
-                        {popover ? null : (
+                    popover ? null : (
+                        <div className="nl-arcades__summary-row">
                             <SortMenu
                                 size="sm"
                                 className="nl-arcades__sort"
@@ -584,8 +575,8 @@ export default function ArcadeDiscoveryPage({
                                 options={sorts}
                                 onValueChange={changeSort}
                             />
-                        )}
-                    </div>
+                        </div>
+                    )
                 }
             >
                 <AppliedTokens
@@ -623,6 +614,7 @@ export default function ArcadeDiscoveryPage({
                                     onShowOnMap={
                                         sheetLayout ? showOnMap : undefined
                                     }
+                                    row={sideBySide}
                                 />
                             </li>
                         ))}

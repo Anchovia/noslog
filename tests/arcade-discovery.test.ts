@@ -39,6 +39,8 @@ const base: PublicArcade = {
     coinCount: 1,
     creditLabel: null,
     facilities: [],
+    facilitiesAbsent: [],
+    facilityNotes: {},
     notes: null,
     preferredCount: null,
     cabinets: [],

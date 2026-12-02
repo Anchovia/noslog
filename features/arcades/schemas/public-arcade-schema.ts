@@ -105,8 +105,13 @@ export const publicArcadeSchema = z.object({
             "restroom",
             "card_sales",
             "locker",
+            "basket",
+            "air_conditioner",
+            "gloves",
         ])
     ),
+    facilitiesAbsent: z.array(z.enum(["parking", "smoking"])),
+    facilityNotes: z.record(z.string(), z.string()),
     notes: z.string().nullable(),
     preferredCount: z.number().int().min(3).nullable(),
     cabinets: z.array(arcadeCabinetSchema),

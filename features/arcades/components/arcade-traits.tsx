@@ -3,17 +3,20 @@ import {
     Armchair,
     Cigarette,
     CreditCard,
+    Hand,
     Headphones,
-    IdCard,
     Lock,
     type LucideIcon,
     Radio,
+    ShoppingBasket,
     SquareParking,
-    Toilet,
     Wifi,
 } from "lucide-react";
+import type { ComponentType } from "react";
 
 import { useTranslations } from "@/components/i18n/locale-provider";
+import AirConditionerIcon from "@/components/ui/air-conditioner-icon";
+import RestroomIcon from "@/components/ui/restroom-icon";
 import { ARCADE_CABINET_FEATURES } from "@/features/arcades/arcade-details";
 import type {
     ArcadeCabinet,
@@ -25,13 +28,19 @@ import type { MessageKey } from "@/lib/i18n/messages";
  * 오락실 시설 · 기체 태그 · 기체 특징(2026-09-22 사용자 결정 B2 · S1 · V2 · L1).
  * 있다 / 없다 = 아이콘 + 글자(시설 · 태그), 정도 = 정해진 보기 키-값(특징). 입력한 것만, 없으면 자리 없음
  */
-const FACILITY_ICONS: Record<PublicArcade["facilities"][number], LucideIcon> = {
+const FACILITY_ICONS: Record<
+    PublicArcade["facilities"][number],
+    ComponentType<{ className?: string; "aria-hidden"?: boolean }>
+> = {
     parking: SquareParking,
     smoking: Cigarette,
     wifi: Wifi,
-    restroom: Toilet,
-    card_sales: IdCard,
+    restroom: RestroomIcon,
+    card_sales: CreditCard,
     locker: Lock,
+    basket: ShoppingBasket,
+    air_conditioner: AirConditionerIcon,
+    gloves: Hand,
 };
 
 const CABINET_TAG_ICONS: Record<ArcadeCabinet["tags"][number], LucideIcon> = {
@@ -42,6 +51,8 @@ const CABINET_TAG_ICONS: Record<ArcadeCabinet["tags"][number], LucideIcon> = {
 };
 
 // 특징 보기의 번역 키 — 항목마다 보기가 달라 조합 대신 표로 둔다(없는 조합을 타입으로 막음)
+export const FACILITY_ICON_MAP = FACILITY_ICONS;
+
 export const FEATURE_VALUE_KEYS = {
     keyWeight: {
         light: "arcades.feature.keyWeight.light",
@@ -109,13 +120,14 @@ export function CabinetTags({ tags }: { tags: ArcadeCabinet["tags"] }) {
     );
 }
 
-/** 기체 카드 안 특징 — 한 단 낮은 판 안 키-값(모르는 항목은 줄 없음) + 맨 아래 기타 글 */
 export function CabinetFeatures({
     features,
     note,
+    heading = false,
 }: {
     features: ArcadeCabinet["features"];
     note: string | null;
+    heading?: boolean;
 }) {
     const t = useTranslations();
     const valueKey = {
@@ -135,29 +147,34 @@ export function CabinetFeatures({
     });
     if (!rows.length && !note) return null;
     return (
-        <div
-            className="nl-arcade-cabinet__features nl-control"
-            role="group"
-            aria-label={t("arcades.cabinetFeatures")}
-        >
-            {rows.length ? (
-                <dl>
-                    {rows.map((row) => (
-                        <div key={row.key}>
-                            <dt>{t(`arcades.feature.${row.key}`)}</dt>
-                            <dd>{t(row.message)}</dd>
-                        </div>
-                    ))}
-                </dl>
+        <>
+            {heading ? (
+                <h2 className="nl-section-title">
+                    {t("arcades.cabinetFeatures")}
+                </h2>
             ) : null}
-            {note ? (
-                <p className="nl-arcade-cabinet__feature-note">
-                    <span className="sr-only">
-                        {t("arcades.featureNote")} ·{" "}
-                    </span>
-                    {note}
-                </p>
-            ) : null}
-        </div>
+            <div
+                className="nl-arcade-cabinet__features nl-control"
+                role="group"
+                aria-label={t("arcades.cabinetFeatures")}
+            >
+                {rows.map((row) => (
+                    <div key={row.key} className="nl-arcade-cabinet__feature">
+                        <span>{t(`arcades.feature.${row.key}`)}</span>
+                        <span className="nl-caption nl-arcade-cabinet__feature-value">
+                            {t(row.message)}
+                        </span>
+                    </div>
+                ))}
+                {note ? (
+                    <p className="nl-arcade-cabinet__feature-note">
+                        <span className="sr-only">
+                            {t("arcades.featureNote")} ·{" "}
+                        </span>
+                        {note}
+                    </p>
+                ) : null}
+            </div>
+        </>
     );
 }

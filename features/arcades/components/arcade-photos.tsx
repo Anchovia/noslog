@@ -18,7 +18,9 @@ export default function ArcadePhotos({
     photos,
     credits,
     strip = false,
+    panel = false,
 }: {
+    panel?: boolean;
     photos: PublicArcade["photos"];
     /**
      * 제목 아래 사진 줄(2026-10-22 사용자 — 네이버 지도 장소 화면 그대로): 둥근 정사각 사진을 가로로 늘어놓고 옆으로 밀어 본다.
@@ -111,7 +113,7 @@ export default function ArcadePhotos({
                 {viewer}
             </>
         );
-    const mosaic = wide && visible.length > 1;
+    const mosaic = wide && !panel && visible.length > 1;
     // 모자이크는 순서 고정(첫 장이 큰 사진) — 넘기지 않으니 같은 사진이 두 번 보이지 않는다
     const lead = mosaic ? visible[0] : visible[active];
     const advance = (direction: number) =>

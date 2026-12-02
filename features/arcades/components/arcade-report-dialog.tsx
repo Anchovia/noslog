@@ -28,7 +28,6 @@ import {
     FormField,
     TextArea,
 } from "@/components/ui/form-field";
-import LoginPrompt from "@/components/ui/login-prompt";
 import RadioGroup from "@/components/ui/radio-group";
 import ResponsiveDialog from "@/components/ui/responsive-dialog";
 import { StatusMessage } from "@/components/ui/status-message";
@@ -163,12 +162,6 @@ export default function ArcadeReportDialog({
             {title}
             {triggerSuffix}
         </Button>
-    );
-    const loginRequired = (
-        <LoginPrompt
-            title={t("arcades.loginPromptTitle")}
-            description={t("feedback.loginPromptBody")}
-        />
     );
     const loginLink = (
         <ButtonLink href={loginHref}>{t("common.login")}</ButtonLink>
@@ -376,9 +369,7 @@ export default function ArcadeReportDialog({
                 )
             }
         >
-            {!isAuthenticated ? (
-                loginRequired
-            ) : success ? (
+            {!isAuthenticated ? null : success ? (
                 successMessage
             ) : (
                 <form

@@ -4,9 +4,14 @@ import { Check, Wrench } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import { confirmCabinetRunning } from "@/app/(site)/gamecenter/actions";
-import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
+import {
+    useLocale,
+    useLocalizedHref,
+    useTranslations,
+} from "@/components/i18n/locale-provider";
 import ActionButton from "@/components/ui/action-button";
 import Button from "@/components/ui/button";
+import IntentLink from "@/components/ui/intent-link";
 import StatusDot, { type StatusDotTone } from "@/components/ui/status-dot";
 import { StatusMessage } from "@/components/ui/status-message";
 import TermHelp from "@/components/ui/term-help";
@@ -73,6 +78,7 @@ export function CabinetStateText({ cabinet }: { cabinet: ArcadeCabinet }) {
     return (
         <TermHelp
             icon={false}
+            help
             title={stateLabel}
             description={cabinet.conditionNote}
             ariaLabel={t("arcades.conditionReasonAria", {
@@ -108,6 +114,7 @@ export default function ArcadeCabinetRow({
 }) {
     const t = useTranslations();
     const locale = useLocale();
+    const href = useLocalizedHref();
     const [busy, startTransition] = useTransition();
     const [error, setError] = useState<string | null>(null);
     // 로그아웃 상태에서 잠긴 「가동 확인」 을 탭했을 때 — 터치에는 hover(title)가 없어 행 안에 같은 안내를 띄운다
@@ -164,7 +171,14 @@ export default function ArcadeCabinetRow({
             {/* 두 열 — 왼쪽 이름 / 위치 메모, 오른쪽 상태 / 확인 시각(상태의 근거라 상태 밑) · 2026-09-16 */}
             <div className="nl-arcade-cabinet__row">
                 <span className="nl-stack nl-stack--4">
-                    <span className="nl-entity-title">{label}</span>
+                    <IntentLink
+                        className="nl-entity-title"
+                        href={href(
+                            `/gamecenter/${arcade.slug}/cabinets/${cabinet.id}`
+                        )}
+                    >
+                        {label}
+                    </IntentLink>
                     {cabinet.note ? (
                         <span className="nl-metadata nl-muted">
                             {cabinet.note}

@@ -2,6 +2,7 @@
 
 import { MapPin, Play } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useId, useState } from "react";
 
 import {
@@ -65,7 +66,15 @@ function ArcadeCabinetLine({ arcade }: { arcade: PublicArcade }) {
  * 영업시간을 모르면 「미확인」 한 단어 — 옆 정보가 오락실이라 무엇이 미확인인지는 읽힌다(스크린 리더에는 「영업시간」 을 붙인다).
  * 확인 신선도(「N일 전 확인」)는 목록에서 뺐다 — 기체 줄마다 상세에 있다
  */
-function ArcadeOpenLine({ arcade, now }: { arcade: PublicArcade; now: Date }) {
+function ArcadeOpenLine({
+    arcade,
+    now,
+    plain = false,
+}: {
+    arcade: PublicArcade;
+    now: Date;
+    plain?: boolean;
+}) {
     const t = useTranslations();
     const open = arcadeOpenState(arcade, now);
     const hint = arcadeScheduleHint(arcade, now);
@@ -76,6 +85,32 @@ function ArcadeOpenLine({ arcade, now }: { arcade: PublicArcade; now: Date }) {
                 : t("arcades.opensAt", { time: hint.time })
             : null,
     ].filter(Boolean);
+    const state = (
+        <>
+            {t(
+                open === "open"
+                    ? "arcades.open"
+                    : open === "closed"
+                      ? "arcades.closed"
+                      : "arcades.unknown"
+            )}
+        </>
+    );
+    if (plain)
+        return (
+            <span>
+                {open === "unknown" ? (
+                    <span className="sr-only">{t("arcades.hours")} </span>
+                ) : null}
+                <span
+                    className="nl-arcade-detail__open"
+                    data-open={open === "open" || undefined}
+                >
+                    {state}
+                </span>
+                {rest.length ? ` · ${rest.join(" · ")}` : ""}
+            </span>
+        );
     return (
         <>
             <StatusDot
@@ -91,13 +126,7 @@ function ArcadeOpenLine({ arcade, now }: { arcade: PublicArcade; now: Date }) {
                 {open === "unknown" ? (
                     <span className="sr-only">{t("arcades.hours")} </span>
                 ) : null}
-                {t(
-                    open === "open"
-                        ? "arcades.open"
-                        : open === "closed"
-                          ? "arcades.closed"
-                          : "arcades.unknown"
-                )}
+                {state}
                 {rest.length ? ` · ${rest.join(" · ")}` : ""}
             </span>
         </>
@@ -119,6 +148,7 @@ export default function ArcadeResultCard({
     onHighlight,
     onToggle,
     onShowOnMap,
+    row = false,
 }: {
     arcade: PublicArcade;
     distance: number | null;
@@ -131,6 +161,7 @@ export default function ArcadeResultCard({
     onToggle: (id: number) => void;
     /** 지도가 시트에 가려질 수 있는 폭에서만 넘긴다 — 없으면 버튼을 그리지 않는다 */
     onShowOnMap?: (id: number) => void;
+    row?: boolean;
 }) {
     const t = useTranslations();
     const locale = useLocale();
@@ -140,6 +171,7 @@ export default function ArcadeResultCard({
     const photo = arcade.photos[0];
     const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
     const saveQuery = useArcadeSession((state) => state.setDiscoveryQuery);
+    const selectInSession = useArcadeSession((state) => state.select);
     const summary = (
         <>
             <span className="nl-arcade-result__photo" aria-hidden>
@@ -186,6 +218,65 @@ export default function ArcadeResultCard({
             </span>
         </>
     );
+    if (row) {
+        const rowPhoto = photo && failedPhoto !== photo.url ? photo : null;
+        return (
+            <Link
+                href={href(`/gamecenter/${arcade.slug}`)}
+                prefetch={false}
+                className="nl-arcade-row"
+                data-arcade-id={arcade.id}
+                onPointerEnter={() => onHighlight(arcade.id)}
+                onPointerLeave={() => onHighlight(null)}
+                onFocus={() => onHighlight(arcade.id)}
+                onBlur={() => onHighlight(null)}
+                onClick={() => {
+                    selectInSession(arcade.id);
+                    const current = new URLSearchParams(window.location.search);
+                    const query = new URLSearchParams();
+                    for (const key of DISCOVERY_KEYS) {
+                        const value = current.get(key);
+                        if (value !== null) query.set(key, value);
+                    }
+                    saveQuery(query.toString());
+                }}
+            >
+                <span className="nl-arcade-row__copy">
+                    <span
+                        className="nl-entity-title"
+                        lang={arcade.nativeLanguage ?? undefined}
+                    >
+                        {arcade.name}
+                    </span>
+                    <span className="nl-control nl-arcade-row__line">
+                        {arcade.address ?? (
+                            <>
+                                <ArcadeCabinetLine arcade={arcade} />
+                                {arcade.region
+                                    ? ` · ${[arcade.region, arcade.locality].filter(Boolean).join(" ")}`
+                                    : null}
+                            </>
+                        )}
+                    </span>
+                    <span className="nl-control nl-arcade-row__line">
+                        <ArcadeOpenLine arcade={arcade} now={now} plain />
+                    </span>
+                </span>
+                <span className="nl-arcade-row__photo" aria-hidden>
+                    {rowPhoto ? (
+                        <Image
+                            src={rowPhoto.url}
+                            width={88}
+                            height={88}
+                            alt=""
+                            loading={eagerPhoto ? "eager" : "lazy"}
+                            onError={() => setFailedPhoto(rowPhoto.url)}
+                        />
+                    ) : null}
+                </span>
+            </Link>
+        );
+    }
     return (
         <div
             className="nl-arcade-result"

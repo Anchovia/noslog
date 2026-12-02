@@ -25,6 +25,7 @@ export const PAGE_ROUTES: readonly AnalyticsRoute[] = [
     { pattern: "/exams/[slug]", label: "검정 상세" },
     { pattern: "/gamecenter", label: "오락실" },
     { pattern: "/gamecenter/[slug]", label: "오락실 상세" },
+    { pattern: "/gamecenter/[slug]/cabinets/[id]", label: "기체 화면" },
     { pattern: "/announcements", label: "공지" },
     { pattern: "/announcements/[slug]", label: "공지 상세" },
     { pattern: "/events", label: "이벤트" },

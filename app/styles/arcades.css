@@ -89,12 +89,9 @@
 .noslog-ui .nl-arcades__summary-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: var(--nl-spacing-8);
     padding-inline: var(--nl-spacing-12);
-}
-.noslog-ui .nl-arcades__summary {
-    min-width: 0;
 }
 /* 요약 줄의 정렬 — 손잡이 줄을 덮는 투명 버튼 위에 있어야 눌린다 */
 .noslog-ui .nl-arcades__sort {
@@ -485,6 +482,40 @@
     bottom: var(--nl-spacing-24);
     left: calc(50% + var(--nl-spacing-16));
 }
+.noslog-ui .nl-arcade-marker__label--name {
+    top: 100%;
+    bottom: auto;
+    left: 50%;
+    max-width: calc(var(--nl-spacing-64) * 2);
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--nl-primary-on-primary);
+    text-align: center;
+    transform: translateX(-50%);
+    -webkit-text-stroke: var(--nl-stroke-strong) var(--nl-primary-default);
+    paint-order: stroke fill;
+}
+.noslog-ui
+    .nl-arcade-marker--pin[aria-pressed="true"]
+    .nl-arcade-marker__label--name {
+    top: 100%;
+    bottom: auto;
+    left: 50%;
+    font-weight: var(--nl-type-weight-bold);
+}
+.noslog-ui .nl-arcade-marker--pin[data-dot] .nl-arcade-marker__pin {
+    display: none;
+}
+.noslog-ui .nl-arcade-marker--pin[data-dot]::after {
+    content: "";
+    width: calc(var(--nl-spacing-8) + var(--nl-spacing-2) / 2);
+    height: calc(var(--nl-spacing-8) + var(--nl-spacing-2) / 2);
+    border-radius: var(--nl-radius-full);
+    background: var(--nl-map-pin);
+    box-shadow: 0 0 0 var(--nl-stroke-default) var(--nl-content-on-media);
+}
 /* 올림 · 키 포커스 때만 뜨는 이름 판 — 핀은 이름, 묶음은 이름 목록(네이버 지도). 핀 크기는 그대로 */
 .noslog-ui .nl-arcade-marker--bubble {
     position: relative;
@@ -654,36 +685,292 @@
     }
 }
 @media (min-width: 1056px) {
-    .noslog-ui .nl-arcades__results {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--nl-space-column);
-        align-items: start;
+    .noslog-ui:has(.nl-arcades, .nl-arcade-frame) .nl-main {
+        max-width: none;
     }
-    .noslog-ui .nl-arcades__catalog {
-        grid-column: 1;
-        grid-row: 1;
+    .noslog-ui:has(.nl-arcades, .nl-arcade-frame) .nl-main__content {
+        padding-block: 0;
+        padding-inline: 0;
+    }
+    .noslog-ui .nl-arcade-frame {
+        position: relative;
+        height: max(
+            calc(100dvh - var(--nl-header-height)),
+            calc(var(--nl-spacing-64) * 5)
+        );
+    }
+    .noslog-ui .nl-arcade-frame__map {
+        position: absolute;
+        inset: 0;
+    }
+    .noslog-ui .nl-arcade-frame .nl-arcade-map {
+        height: 100%;
+        min-height: 0;
+        border-radius: 0;
+    }
+    .noslog-ui .nl-arcade-frame .nl-arcade-map__legend,
+    .noslog-ui .nl-arcade-frame .nl-arcade-map__controls {
+        bottom: var(--nl-spacing-8);
+    }
+    .noslog-ui .nl-arcade-frame__panel {
+        position: relative;
+        z-index: var(--nl-layer-above);
+        width: var(--nl-arcade-panel-width);
+        height: 100%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: var(--nl-surface-elevated);
+        box-shadow: inset calc(var(--nl-stroke-default) * -1) 0 0
+            var(--nl-border-default);
+    }
+    .noslog-ui .nl-arcade-frame__panel .nl-container {
+        max-width: none;
+        gap: 0;
+        padding: 0;
+    }
+    .noslog-ui .nl-arcade-frame__panel .nl-arcade-cabinet-screen .nl-area {
+        gap: 0;
+    }
+    .noslog-ui .nl-arcade-frame__panel .nl-arcade-cabinet-screen__body--flush {
         margin-top: 0;
         padding-top: 0;
+    }
+    .noslog-ui
+        .nl-arcade-frame__panel
+        :is(.nl-arcade-cabinet-screen__head, .nl-arcade-cabinet-screen__body) {
+        padding-inline: var(--nl-spacing-16);
+    }
+    .noslog-ui .nl-arcade-panel__photo {
+        position: relative;
+        height: calc(var(--nl-spacing-64) * 4 - var(--nl-spacing-16));
+        background: var(--nl-surface-control);
+    }
+    .noslog-ui .nl-arcade-panel__photo .nl-arcade-photos {
+        height: 100%;
+    }
+    .noslog-ui
+        .nl-arcade-panel__photo
+        :is(.nl-arcade-photos__stage, .nl-arcade-photos__main) {
+        height: 100%;
+        aspect-ratio: auto;
         border-radius: 0;
-        background: none;
+    }
+    .noslog-ui .nl-arcade-panel__search {
+        position: absolute;
+        inset: var(--nl-spacing-8) var(--nl-spacing-16) auto;
+        z-index: var(--nl-layer-above);
+        display: flex;
+        align-items: center;
+        gap: var(--nl-spacing-8);
+        height: calc(var(--nl-spacing-32) + var(--nl-spacing-16));
+        padding-inline: var(--nl-spacing-16);
+        border-radius: var(--nl-radius-full);
+        background: var(--nl-surface-elevated);
+        box-shadow: var(--nl-card-shadow);
+    }
+    .noslog-ui .nl-arcade-panel__search-name {
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        align-items: center;
+        gap: var(--nl-spacing-8);
+        color: var(--nl-content-strong);
+    }
+    .noslog-ui .nl-arcade-panel__search-name > .nl-entity-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .noslog-ui .nl-arcade-panel__search-close {
+        display: flex;
+        color: var(--nl-content-strong);
+    }
+    .noslog-ui .nl-arcade-panel__name {
+        padding: var(--nl-spacing-16) var(--nl-spacing-16) var(--nl-spacing-12);
+    }
+    .noslog-ui .nl-arcade-panel .nl-area {
+        gap: 0;
+    }
+    .noslog-ui .nl-arcade-panel__actions {
+        padding: var(--nl-spacing-20);
+    }
+    .noslog-ui
+        .nl-arcade-panel
+        .nl-arcade-action:not(:first-child)
+        .nl-arcade-action__circle {
+        background: var(--nl-surface-control);
+        color: var(--nl-content-strong);
+    }
+    .noslog-ui .nl-arcade-panel__section {
+        display: flex;
+        flex-direction: column;
+        gap: var(--nl-space-group);
+        padding: var(--nl-spacing-16);
+    }
+    .noslog-ui .nl-arcade-panel__band {
+        height: var(--nl-spacing-8);
+        background: var(--nl-surface-canvas);
+    }
+    .noslog-ui .nl-arcade-facility-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--nl-spacing-12) 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .noslog-ui .nl-arcade-facility-grid > li {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--nl-spacing-6);
+        text-align: center;
+    }
+    .noslog-ui .nl-arcade-facility-grid .nl-icon.nl-icon--large {
+        width: calc(var(--nl-spacing-24) + var(--nl-spacing-6));
+        height: calc(var(--nl-spacing-24) + var(--nl-spacing-6));
+    }
+    .noslog-ui .nl-arcade-facility-more {
+        display: flex;
+        justify-content: center;
+    }
+    .noslog-ui .nl-arcade-facility-absent {
+        display: flex;
+        align-items: center;
+        gap: var(--nl-spacing-12);
+    }
+    .noslog-ui .nl-arcade-panel .nl-arcade-facts {
+        gap: var(--nl-spacing-12);
+    }
+    .noslog-ui .nl-arcade-panel .nl-arcade-fact {
+        min-height: var(--nl-spacing-24);
+    }
+    .noslog-ui .nl-arcades {
+        position: relative;
+        display: grid;
+        grid-template-columns: var(--nl-arcade-panel-width) minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        max-width: none;
+        height: max(
+            calc(100dvh - var(--nl-header-height)),
+            calc(var(--nl-spacing-64) * 5)
+        );
+        gap: 0;
+        padding: 0;
+    }
+    .noslog-ui .nl-arcades__results {
+        display: contents;
+    }
+    .noslog-ui .nl-arcades__map-region {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+    }
+    .noslog-ui .nl-arcade-map {
+        height: 100%;
+        min-height: 0;
+        border-radius: 0;
+    }
+    .noslog-ui .nl-arcades__head {
+        position: relative;
+        z-index: var(--nl-layer-above);
+        grid-column: 1;
+        grid-row: 1;
+        gap: var(--nl-spacing-12);
+        padding: var(--nl-spacing-12) var(--nl-spacing-16);
+        background: var(--nl-surface-elevated);
+        box-shadow:
+            inset calc(var(--nl-stroke-default) * -1) 0 0
+                var(--nl-border-default),
+            inset 0 calc(var(--nl-stroke-default) * -1) 0
+                var(--nl-border-default);
+    }
+    .noslog-ui .nl-arcades__head .nl-page-heading {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .noslog-ui .nl-arcades__catalog {
+        position: relative;
+        z-index: var(--nl-layer-above);
+        grid-column: 1;
+        grid-row: 2;
+        margin-top: 0;
+        padding: 0;
+        gap: 0;
+        min-height: 0;
+        overflow: hidden;
+        border-radius: 0;
+        background: var(--nl-surface-elevated);
+        box-shadow: inset calc(var(--nl-stroke-default) * -1) 0 0
+            var(--nl-border-default);
     }
     .noslog-ui .nl-arcades__handle {
         display: none;
     }
-    .noslog-ui .nl-arcades__map-region {
-        grid-column: 2;
-        grid-row: 1;
-        position: sticky;
-        top: calc(var(--nl-header-height) + var(--nl-spacing-24));
+    .noslog-ui .nl-arcades__sheet-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        gap: 0;
     }
-    /* 헤더 + 위 24 + 아래 24 를 뺀 화면 높이 */
-    .noslog-ui .nl-arcade-map {
-        height: min(
-            680px,
-            calc(100dvh - var(--nl-header-height) - 2 * var(--nl-spacing-24))
-        );
-        min-height: 320px;
+    .noslog-ui .nl-arcade-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--nl-spacing-16);
+        min-height: calc(var(--nl-spacing-64) * 2 - var(--nl-spacing-8));
+        padding: var(--nl-spacing-16);
+        color: inherit;
+        text-decoration: none;
+    }
+    .noslog-ui .nl-arcade-row:is(:active, :focus-visible) {
+        background: var(--nl-interaction-row);
+    }
+    @media (hover: hover) {
+        .noslog-ui .nl-arcade-row:hover {
+            background: var(--nl-interaction-row);
+        }
+    }
+    .noslog-ui .nl-arcades__list {
+        gap: 0;
+    }
+    .noslog-ui .nl-arcades__list > li + li {
+        box-shadow: inset 0 var(--nl-stroke-default) 0 var(--nl-border-default);
+    }
+    .noslog-ui .nl-arcade-row__copy {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: var(--nl-spacing-4);
+    }
+    .noslog-ui .nl-arcade-row__copy > .nl-entity-title,
+    .noslog-ui .nl-arcade-row__line {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .noslog-ui .nl-arcade-row__photo {
+        display: block;
+        flex-shrink: 0;
+        width: calc(var(--nl-spacing-64) + var(--nl-spacing-24));
+        height: calc(var(--nl-spacing-64) + var(--nl-spacing-24));
+        border-radius: var(--nl-radius-control);
+        background: var(--nl-surface-control);
+        overflow: hidden;
+    }
+    .noslog-ui .nl-arcade-row__photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .noslog-ui .nl-arcades .nl-arcade-map__area {
+        top: var(--nl-spacing-16);
+        left: calc((100% + var(--nl-arcade-panel-width)) / 2);
     }
     .noslog-ui .nl-arcade-map__legend,
     .noslog-ui .nl-arcade-map__controls {
@@ -707,18 +994,37 @@
     min-width: 0;
     gap: var(--nl-spacing-16);
 }
-/* 액션 한 줄 — 길찾기가 남는 폭, 선호(인원이 있으면 하트 + 숫자로 폭이 내용만큼)·제보는 그 옆.
-   같은 줄은 컨트롤 높이 하나 */
 .noslog-ui .nl-arcade-detail__actions {
     display: flex;
-    gap: var(--nl-spacing-8);
 }
-.noslog-ui .nl-arcade-detail__actions > .nl-arcade-detail__directions {
+.noslog-ui .nl-arcade-action {
+    display: flex;
     flex: 1 1 0;
     min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--nl-spacing-8);
+    text-align: center;
 }
-.noslog-ui .nl-arcade-detail__actions > .nl-arcade-detail__prefer {
-    flex-shrink: 0;
+.noslog-ui .nl-arcade-action__circle {
+    width: var(--nl-spacing-40);
+    height: var(--nl-spacing-40);
+}
+.noslog-ui .nl-arcade-action__circle .nl-icon,
+.noslog-ui .nl-arcade-action .nl-button--icon .nl-icon:not(.nl-icon--large) {
+    width: var(--nl-icon-medium);
+    height: var(--nl-icon-medium);
+}
+.noslog-ui .nl-arcade-action .nl-button--icon {
+    width: var(--nl-spacing-40);
+    height: var(--nl-spacing-40);
+}
+.noslog-ui .nl-arcade-detail__actions--row {
+    gap: var(--nl-spacing-8);
+}
+.noslog-ui .nl-arcade-detail__actions--row > .nl-arcade-detail__directions {
+    flex: 1 1 0;
+    min-width: 0;
 }
 /* 선호 지정됨 — 채운 하트. 다시 누르면 해제 */
 .noslog-ui .nl-arcade-detail__actions [data-active] svg {
@@ -830,33 +1136,101 @@
     align-items: center;
     gap: var(--nl-spacing-4);
 }
-/* 기체 특징 — 카드 안 판(surface/control · 모서리 4 · 안쪽 8/12), 키 흐림 · 값 기본색 본문 보조, 기타 글은 구분선 아래 (L1) */
+.noslog-ui .nl-arcade-detail__game {
+    display: flex;
+    flex-direction: column;
+}
+.noslog-ui .nl-arcade-detail__game .nl-control {
+    color: var(--nl-content-default);
+}
+.noslog-ui .nl-arcade-detail__running {
+    color: var(--nl-content-strong);
+}
+.noslog-ui .nl-arcade-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--nl-spacing-8);
+    padding-top: var(--nl-space-group);
+}
+.noslog-ui .nl-arcade-tile {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--nl-spacing-8);
+    min-height: calc(var(--nl-spacing-64) + var(--nl-spacing-16));
+    padding: var(--nl-spacing-12);
+    border: var(--nl-stroke-default) solid var(--nl-content-subdued);
+    border-radius: var(--nl-radius-control);
+}
+@media (min-width: 672px) {
+    .noslog-ui .nl-arcade-tile {
+        height: calc(var(--nl-spacing-64) + var(--nl-spacing-16));
+    }
+}
+.noslog-ui .nl-arcade-tile[data-state="unknown"] {
+    border-color: var(--nl-border-default);
+}
+.noslog-ui .nl-arcade-tile__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-2);
+    min-width: 0;
+}
+.noslog-ui .nl-arcade-tile__text .nl-metadata {
+    color: var(--nl-content-default);
+}
+.noslog-ui .nl-arcade-tile__text > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.noslog-ui .nl-arcade-tile__state {
+    color: var(--nl-content-strong);
+}
+.noslog-ui .nl-arcade-tile__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--nl-spacing-32);
+    height: var(--nl-spacing-32);
+    border-radius: var(--nl-radius-full);
+    border: var(--nl-stroke-strong) solid var(--nl-border-default);
+}
+.noslog-ui .nl-arcade-tile__mark[data-running] {
+    border: 0;
+    background: var(--nl-primary-default);
+    color: var(--nl-primary-on-primary);
+}
 .noslog-ui .nl-arcade-cabinet__features {
     display: flex;
     flex-direction: column;
-    gap: var(--nl-spacing-8);
-    padding: var(--nl-spacing-8) var(--nl-spacing-12);
-    border-radius: var(--nl-radius-small);
+    border-radius: var(--nl-box-radius);
+    overflow: hidden;
     background: var(--nl-surface-control);
+    color: var(--nl-content-strong);
 }
-.noslog-ui .nl-arcade-cabinet__features dl {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
-    gap: var(--nl-spacing-4) var(--nl-spacing-16);
-    margin: 0;
+.noslog-ui .nl-arcade-cabinet__feature {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--nl-spacing-12) var(--nl-spacing-16);
 }
-.noslog-ui .nl-arcade-cabinet__features dl > div {
-    display: contents;
+.noslog-ui .nl-arcade-cabinet__feature + .nl-arcade-cabinet__feature,
+.noslog-ui .nl-arcade-cabinet__feature + .nl-arcade-cabinet__feature-note {
+    border-top: var(--nl-stroke-default) solid var(--nl-border-default);
 }
-.noslog-ui .nl-arcade-cabinet__features dt {
-    color: var(--nl-content-subdued);
+.noslog-ui .nl-arcade-cabinet__feature-value {
+    display: inline-flex;
+    align-items: center;
+    height: var(--nl-spacing-24);
+    padding-inline: var(--nl-spacing-8);
+    border-radius: var(--nl-radius-full);
+    background: var(--nl-surface-control);
+    color: var(--nl-content-strong);
 }
-.noslog-ui .nl-arcade-cabinet__features dd {
-    margin: 0;
-}
-.noslog-ui .nl-arcade-cabinet__features dl + .nl-arcade-cabinet__feature-note {
-    padding-top: var(--nl-spacing-8);
-    border-top: var(--nl-stroke-default) solid var(--nl-border-divider);
+.noslog-ui .nl-arcade-cabinet__feature-note {
+    padding: var(--nl-spacing-12) var(--nl-spacing-16);
 }
 /* 한 줄에 같은 폭 둘 — 보조 버튼 32 둘(가동 확인 · 고장 신고) */
 .noslog-ui .nl-arcade-cabinet__actions {
@@ -891,6 +1265,10 @@
 }
 .noslog-ui .nl-arcade-fact > svg {
     color: var(--nl-content-subdued);
+}
+.noslog-ui .nl-arcade-fact svg {
+    width: var(--nl-icon-small);
+    height: var(--nl-icon-small);
 }
 .noslog-ui .nl-arcade-fact__action {
     display: flex;
@@ -1069,7 +1447,7 @@
     .noslog-ui .nl-arcade-detail__layout {
         display: grid;
         grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-        gap: var(--nl-space-column);
+        gap: var(--nl-space-box-gap);
         align-items: start;
     }
     .noslog-ui .nl-arcade-detail__main {
@@ -1137,7 +1515,7 @@
     margin-inline: 0;
     border-radius: var(--nl-radius-control);
 }
-/* 1056 미만 하단 고정 바 — 위아래 12 + 컨트롤 높이. 헤더 · 메뉴 가림막 · 대화상자보다 아래 층 */
+/* 헤더 · 메뉴 가림막 · 대화상자보다 아래 층 */
 .noslog-ui .nl-arcade-detail__bar {
     position: fixed;
     right: 0;
@@ -1154,7 +1532,7 @@
 /* 바가 푸터를 가리지 않게 페이지 끝에 바 높이만큼 */
 .noslog-ui.nl-app:has(.nl-arcade-detail__bar) {
     padding-bottom: calc(
-        var(--nl-button-height) + var(--nl-spacing-12) * 2 +
+        var(--nl-spacing-64) + var(--nl-spacing-12) * 2 +
             env(safe-area-inset-bottom)
     );
 }
@@ -1163,11 +1541,11 @@
 @media (max-width: 1055px) {
     html:has(.noslog-ui .nl-arcade-detail__bar) [data-sonner-toaster] {
         --offset-bottom: calc(
-            var(--nl-button-height) + var(--nl-spacing-12) * 2 +
+            var(--nl-spacing-64) + var(--nl-spacing-12) * 2 +
                 var(--nl-spacing-16) + env(safe-area-inset-bottom)
         ) !important;
         --mobile-offset-bottom: calc(
-            var(--nl-button-height) + var(--nl-spacing-12) * 2 +
+            var(--nl-spacing-64) + var(--nl-spacing-12) * 2 +
                 var(--nl-spacing-16) + env(safe-area-inset-bottom)
         ) !important;
     }
@@ -1186,4 +1564,95 @@
     position: absolute;
     left: var(--nl-spacing-12);
     bottom: var(--nl-spacing-12);
+}
+
+.noslog-ui .nl-arcade-cabinet-screen {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--nl-page-bottom);
+    overflow-wrap: anywhere;
+}
+.noslog-ui .nl-arcade-cabinet-screen .nl-tabs--primary .nl-tabs__item {
+    min-height: var(--nl-control-height-large);
+}
+.noslog-ui .nl-arcade-cabinet-screen__head {
+    display: flex;
+    align-items: center;
+    gap: var(--nl-spacing-16);
+    min-height: var(--nl-spacing-64);
+}
+.noslog-ui .nl-arcade-cabinet-screen__back {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--nl-content-strong);
+}
+.noslog-ui .nl-arcade-cabinet-screen__back svg {
+    width: var(--nl-icon-large);
+    height: var(--nl-icon-large);
+}
+.noslog-ui .nl-arcade-cabinet-screen__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-space-box-gap);
+    padding-top: var(--nl-spacing-24);
+}
+/* 버튼 줄을 탭 줄에 붙이려고 탭 아래 간격을 되돌린다 */
+.noslog-ui .nl-arcade-cabinet-screen__body--flush {
+    margin-top: calc(var(--nl-spacing-24) * -1);
+    padding-top: 0;
+    gap: 0;
+}
+.noslog-ui .nl-arcade-cabinet-screen__box {
+    display: flex;
+    flex-direction: column;
+    padding: var(--nl-box-padding);
+    border-radius: var(--nl-box-radius);
+    background: var(--nl-surface-control);
+    color: var(--nl-content-strong);
+}
+.noslog-ui .nl-arcade-cabinet-screen__box .nl-metadata {
+    color: var(--nl-content-default);
+}
+.noslog-ui .nl-arcade-cabinet-screen__line {
+    display: flex;
+    align-items: center;
+    gap: var(--nl-spacing-8);
+}
+.noslog-ui .nl-arcade-cabinet-screen__line svg {
+    flex-shrink: 0;
+}
+.noslog-ui .nl-arcade-cabinet-screen__divider {
+    width: 100%;
+    height: var(--nl-stroke-default);
+    margin: var(--nl-spacing-12) 0;
+    border: 0;
+    background: var(--nl-border-divider);
+}
+.noslog-ui .nl-arcade-cabinet-screen__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--nl-spacing-8);
+}
+.noslog-ui .nl-arcade-cabinet-screen__checks {
+    display: flex;
+    flex-direction: column;
+}
+.noslog-ui .nl-arcade-cabinet-screen__checks li {
+    display: grid;
+    grid-template-columns: var(--nl-spacing-32) 1fr;
+    column-gap: var(--nl-spacing-24);
+    row-gap: var(--nl-spacing-6);
+    align-items: center;
+    padding-block: var(--nl-spacing-16);
+}
+.noslog-ui .nl-arcade-cabinet-screen__checks li > svg {
+    justify-self: center;
+    grid-row: 1 / span 2;
+}
+.noslog-ui .nl-arcade-cabinet-screen__checks time {
+    grid-column: 2;
+}
+.noslog-ui .nl-arcade-cabinet-screen__count {
+    display: inline-flex;
+    margin-inline-start: var(--nl-spacing-4);
 }

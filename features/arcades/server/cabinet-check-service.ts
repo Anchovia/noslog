@@ -180,3 +180,29 @@ export async function getRecentCabinetChecks(
     }
     return result;
 }
+
+export type CabinetCheckHistory = {
+    total: number;
+    /** 이름은 내보내지 않는다 — 기체 화면 「최근 확인」 은 시각만 보인다 */
+    checkedAt: string[];
+};
+
+export async function getCabinetCheckHistory(
+    cabinetId: number,
+    limit = 20
+): Promise<CabinetCheckHistory> {
+    const where = {
+        cabinetId,
+        checkedAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
+    };
+    const [total, rows] = await Promise.all([
+        db.arcadeCabinetCheck.count({ where }),
+        db.arcadeCabinetCheck.findMany({
+            where,
+            orderBy: { checkedAt: "desc" },
+            take: limit,
+            select: { checkedAt: true },
+        }),
+    ]);
+    return { total, checkedAt: rows.map((row) => row.checkedAt.toISOString()) };
+}

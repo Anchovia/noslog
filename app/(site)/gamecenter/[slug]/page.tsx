@@ -1,11 +1,11 @@
 import { notFound, permanentRedirect } from "next/navigation";
 
 import ArcadeDetailPage from "@/features/arcades/components/arcade-detail-page";
+import { getRecentCabinetChecks } from "@/features/arcades/server/cabinet-check-service";
 import {
-    getRecentCabinetChecks,
-    getUserCheckedCabinetIds,
-} from "@/features/arcades/server/cabinet-check-service";
-import { getPublicArcade } from "@/features/arcades/server/public-arcade-service";
+    getPublicArcade,
+    getPublicArcades,
+} from "@/features/arcades/server/public-arcade-service";
 import MusecatArcadeDetailPage from "@/features/musecat/components/musecat-arcade-detail-page";
 import { getMusecatArcadePage } from "@/features/musecat/server/musecat-arcade-service";
 import { getMusecatMode } from "@/features/musecat/server/musecat-mode";
@@ -39,10 +39,9 @@ export default async function ArcadeDetailRoute({ params }: Props) {
         permanentRedirect(
             getLocalizedHref(`/gamecenter/${arcade.slug}`, locale)
         );
-    const cabinetIds = arcade.cabinets.map((cabinet) => cabinet.id);
-    const [checkedCabinetIds, recentChecks] = await Promise.all([
-        user ? getUserCheckedCabinetIds(user.id, cabinetIds) : [],
+    const [recentChecks, all] = await Promise.all([
         getRecentCabinetChecks(arcade.id),
+        getPublicArcades(),
     ]);
     // 뮤즈캣 연동(2026-10-20 안 1) — MUSECAT_MODE 가 켜져 있고 뮤즈캣 문서를 받았을 때만 새 상세. 못 받으면 지금 상세 그대로
     const musecat =
@@ -68,10 +67,10 @@ export default async function ArcadeDetailRoute({ params }: Props) {
         <ArcadeDetailPage
             key={arcade.id}
             arcade={arcade}
+            all={all}
             appKey={clientEnv.NEXT_PUBLIC_KAKAO_MAP_APP_KEY ?? ""}
             isAuthenticated={Boolean(user)}
             preferredArcadeId={user?.preferredArcadeId ?? null}
-            checkedCabinetIds={checkedCabinetIds}
             recentChecks={recentChecks}
         />
     );

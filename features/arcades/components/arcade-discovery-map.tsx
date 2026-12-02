@@ -287,7 +287,7 @@ export default function ArcadeDiscoveryMap({
                             // 이름 판을 켜지 않은 지도는 올림 · 키 포커스 때만 띄운다
                             const label = document.createElement("span");
                             label.className = showLabels()
-                                ? "nl-floating-panel nl-arcade-marker__label nl-metadata"
+                                ? "nl-arcade-marker__label nl-arcade-marker__label--name nl-caption nl-caption--medium"
                                 : "nl-floating-panel nl-arcade-marker__label nl-arcade-marker__label--hover nl-metadata";
                             label.setAttribute("aria-hidden", "true");
                             label.textContent = arcade.name;
@@ -382,8 +382,14 @@ export default function ArcadeDiscoveryMap({
                                         box.top < other.bottom &&
                                         box.bottom > other.top
                                 );
-                                if (hit) label.hidden = true;
-                                else kept.push(box);
+                                const pin = label.parentElement;
+                                if (hit) {
+                                    label.hidden = true;
+                                    if (pin) pin.dataset.dot = "true";
+                                } else {
+                                    kept.push(box);
+                                    if (pin) delete pin.dataset.dot;
+                                }
                             }
                         });
                 };

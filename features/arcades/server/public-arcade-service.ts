@@ -3,6 +3,7 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
+import { z } from "zod";
 
 import {
     ARCADE_CABINET_TAGS,
@@ -75,6 +76,11 @@ function publicWebsite(value: string | null | undefined) {
     }
 }
 
+function facilityNotes(value: unknown) {
+    const parsed = z.record(z.string(), z.string()).safeParse(value);
+    return parsed.success ? parsed.data : {};
+}
+
 function toPublicArcade(record: ArcadeRecord, now: Date) {
     const details = record.publicDetails;
     const hours = arcadeHoursSchema.safeParse(details?.hours);
@@ -101,6 +107,11 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
             record.coinCount && record.coinCount > 0 ? record.coinCount : null,
         creditLabel: details?.creditLabel ?? null,
         facilities: knownArcadeValues(ARCADE_FACILITIES, details?.facilities),
+        facilitiesAbsent: (details?.facilitiesAbsent ?? []).filter(
+            (key): key is "parking" | "smoking" =>
+                key === "parking" || key === "smoking"
+        ),
+        facilityNotes: facilityNotes(details?.facilityNotes),
         notes: record.notes,
         preferredCount: record._count.users >= 3 ? record._count.users : null,
         cabinets: record.cabinets.map((cabinet) => {
