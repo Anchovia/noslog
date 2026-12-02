@@ -1,4 +1,4 @@
-/* 쪽 번호 — 칸 = xsmall 32 정사각 · 숫자 사이 6 */
+/* 쪽 번호 — 칸 = xsmall 32 정사각 · 숫자 사이 6 · 이전 · 다음과 숫자 묶음 사이 24 */
 .noslog-ui .nl-pagination {
     width: 100%;
     min-width: 0;
@@ -19,7 +19,7 @@
     justify-content: center;
     /* 따로 누르는 상자 — 높이 32, 끝까지 둥긂 */
     border-radius: var(--nl-radius-full);
-    color: var(--nl-content-default);
+    color: var(--nl-content-subdued);
 }
 /* 올림 · 누름 · 키 포커스 = 면 없는 누르는 것 — interaction/row 면 · 글자 content/strong */
 @media (hover: hover) {
@@ -52,4 +52,24 @@
 .noslog-ui .nl-pagination__item[aria-disabled="true"] {
     background: transparent;
     color: var(--nl-content-disabled);
+}
+/* 이전 · 다음 칸 — 숫자 묶음과 24, 꺾쇠 16. 누를 수 있으면 면 surface + 그림자, 못 누르면 면 control */
+.noslog-ui .nl-pagination__item:has(> .nl-icon) {
+    background: var(--nl-surface-surface);
+    box-shadow: var(--nl-card-shadow);
+}
+.noslog-ui .nl-pagination__item:has(> .nl-icon):first-child {
+    margin-inline-end: calc(var(--nl-spacing-24) - var(--nl-pagination-gap));
+}
+.noslog-ui .nl-pagination__item:has(> .nl-icon):last-child {
+    margin-inline-start: calc(var(--nl-spacing-24) - var(--nl-pagination-gap));
+}
+.noslog-ui .nl-pagination__item > .nl-icon {
+    width: var(--nl-icon-small);
+    height: var(--nl-icon-small);
+}
+.noslog-ui
+    .nl-pagination__item:has(> .nl-icon):is(:disabled, [aria-disabled="true"]) {
+    background: var(--nl-surface-control);
+    box-shadow: none;
 }

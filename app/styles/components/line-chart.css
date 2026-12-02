@@ -50,7 +50,7 @@
 }
 /* 선 색 = 선이 하나인 그래프(성장 추이 · 레이팅 곡선 · 점수 향상)는 series-single. 판정 추이는 지표마다 --nl-line-color 로 덮는다 */
 .noslog-ui .nl-line-chart__grid {
-    stroke: var(--nl-border-divider);
+    stroke: var(--nl-border-default);
     stroke-width: var(--nl-stroke-default);
 }
 .noslog-ui .nl-line-chart__line {
@@ -177,4 +177,34 @@
 .noslog-ui .nl-line-chart__tooltip[data-state="closed"] {
     animation: nl-fade-out var(--nl-motion-duration-d4) var(--nl-ease-easing)
         forwards;
+}
+.noslog-ui .nl-line-chart__y[data-guides] {
+    width: calc(var(--nl-spacing-48) + var(--nl-spacing-2));
+}
+.noslog-ui .nl-line-chart__y[data-guides] > span {
+    white-space: nowrap;
+}
+.noslog-ui .nl-line-chart__y [data-tone="goal-s"] {
+    color: var(--nl-score-goal-s);
+}
+.noslog-ui .nl-line-chart__y [data-tone="goal-990k"] {
+    color: var(--nl-score-goal-990k);
+}
+.noslog-ui .nl-line-chart__y [data-tone="goal-pianist"] {
+    background: var(--nl-score-goal-pianist);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.noslog-ui .nl-line-chart__line[data-split="low"] {
+    stroke: var(--nl-content-strong);
+}
+.noslog-ui .nl-line-chart__line[data-split="high"] {
+    stroke: var(--nl-score-goal-s);
+}
+.noslog-ui .nl-line-chart__point[data-split="low"] {
+    fill: var(--nl-content-strong);
+}
+.noslog-ui .nl-line-chart__point[data-split="high"] {
+    fill: var(--nl-score-goal-s);
 }

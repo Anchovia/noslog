@@ -3,7 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
-import { useId } from "react";
+import { Children, useId } from "react";
 
 import { useTranslations } from "@/components/i18n/locale-provider";
 import IconButton from "@/components/ui/icon-button";
@@ -95,17 +95,20 @@ export default function ModalDialog({
                                 </Dialog.Close>
                             ) : null}
                         </div>
-                        <div className="nl-dialog__body">
-                            {description ? (
-                                <Dialog.Description
-                                    id={descriptionId}
-                                    className="nl-control nl-muted"
-                                >
-                                    {description}
-                                </Dialog.Description>
-                            ) : null}
-                            {children}
-                        </div>
+                        {description ||
+                        Children.toArray(children).length > 0 ? (
+                            <div className="nl-dialog__body">
+                                {description ? (
+                                    <Dialog.Description
+                                        id={descriptionId}
+                                        className="nl-control nl-muted"
+                                    >
+                                        {description}
+                                    </Dialog.Description>
+                                ) : null}
+                                {children}
+                            </div>
+                        ) : null}
                         {footer ? (
                             <div className="nl-dialog__footer nl-dialog__actions">
                                 {footer}

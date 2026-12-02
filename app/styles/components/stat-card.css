@@ -1,12 +1,24 @@
-/* 수치 상자 + 아래 칸 — 수치 띠와 동작 묶음을 한 상자(모서리 control)로. 사이 선은 gap 1 + divider 바탕(수치 띠와 같은 방식) */
+/* 칸 선은 상자 바탕 + gap 1 로 보이므로 칸 면은 모두 surface/surface */
 .noslog-ui .nl-stat-card {
     display: flex;
     flex-direction: column;
     gap: var(--nl-stroke-default);
     overflow: hidden;
     border-radius: var(--nl-radius-control);
-    background: var(--nl-border-divider);
+    background: var(--nl-border-default);
 }
 .noslog-ui .nl-stat-card > .nl-stat-strip {
     border-radius: 0;
+    background: var(--nl-border-default);
+}
+.noslog-ui .nl-stat-card .nl-stat-strip__cell {
+    justify-content: center;
+    gap: 0;
+    min-height: var(--nl-spacing-56);
+    padding: var(--nl-spacing-8) var(--nl-spacing-4);
+    background: var(--nl-surface-surface);
+}
+.noslog-ui .nl-stat-card .nl-action-group__item {
+    min-height: var(--nl-control-height-small);
+    color: var(--nl-content-strong);
 }

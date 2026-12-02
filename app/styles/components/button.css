@@ -78,8 +78,8 @@
 }
 /* 보조 = Spectrum 2 secondary fill(gray-100), 고스트 = ActionButton quiet(면 없음 · 모서리 8 · 좌우 12 · medium) */
 .noslog-ui .nl-button--secondary {
-    background: var(--nl-surface-control);
-    color: var(--nl-content-default);
+    background: var(--nl-inner-control-face);
+    color: var(--nl-content-strong);
 }
 .noslog-ui .nl-button--ghost {
     background: transparent;
@@ -135,6 +135,10 @@
         :focus-visible
     ) {
     background: var(--nl-feedback-destructive-hover);
+}
+.noslog-ui .nl-button:not(.nl-button--icon, .nl-button--large) .nl-icon-small {
+    width: calc(var(--nl-icon-small) - var(--nl-spacing-2));
+    height: calc(var(--nl-icon-small) - var(--nl-spacing-2));
 }
 /* 아이콘 버튼 = small 36(xsmall 32) 정사각 · 아이콘 16 */
 .noslog-ui .nl-button--icon {

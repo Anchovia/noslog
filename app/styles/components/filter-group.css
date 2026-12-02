@@ -19,10 +19,9 @@
     gap: var(--nl-spacing-8);
     min-height: var(--nl-type-line-height-22);
 }
-/* 필터 창 묶음 제목 16/22 · 700 */
 .noslog-ui .nl-filter-group__head .nl-component-title {
-    font-size: var(--nl-type-size-16);
-    line-height: var(--nl-type-line-height-22);
+    font-size: var(--nl-type-size-14);
+    line-height: var(--nl-type-line-height-ui);
     font-weight: var(--nl-type-weight-bold);
 }
 .noslog-ui .nl-filter-group__aside {
@@ -60,4 +59,39 @@
         color: var(--nl-content-strong);
         text-decoration: underline;
     }
+}
+/* 접는 그룹 — 제목 줄 전체가 접기 단추(누르는 자리), 오른쪽 끝에 접기 아이콘. 「초기화」 는 그 위에서 따로 눌린다 */
+.noslog-ui .nl-filter-group__head:has(.nl-filter-group__toggle) {
+    position: relative;
+}
+.noslog-ui .nl-filter-group__toggle {
+    text-align: start;
+}
+.noslog-ui .nl-filter-group__toggle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+.noslog-ui
+    .nl-filter-group__head:has(.nl-filter-group__toggle)
+    > .nl-filter-group__aside {
+    position: relative;
+    z-index: var(--nl-layer-above);
+    margin-inline-start: auto;
+}
+.noslog-ui .nl-filter-group__chevron {
+    width: var(--nl-icon-medium);
+    height: var(--nl-icon-medium);
+    flex-shrink: 0;
+    color: var(--nl-content-subdued);
+    transition: transform var(--nl-motion-duration-d6) var(--nl-ease-easing);
+}
+.noslog-ui .nl-filter-group__chevron[data-open="true"] {
+    transform: rotate(180deg);
+}
+.noslog-ui .nl-filter-group__body {
+    display: contents;
+}
+.noslog-ui .nl-filter-group__body[hidden] {
+    display: none;
 }

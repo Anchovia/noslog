@@ -20,7 +20,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    "결과 줄의 짧은 선택. 전체 라벨과 축약 표시를 구분하고 outlined·컴팩트·비활성 상태를 비교합니다.",
+                    "결과 줄의 짧은 선택. 전체 라벨과 축약 표시를 구분하고 outlined·알약(pill)·컴팩트·비활성 상태를 비교합니다.",
             },
         },
     },
@@ -94,5 +94,6 @@ export const PressTriggerCloses: Story = {
     },
 };
 export const Outlined: Story = { args: { outlined: true } };
+export const Pill: Story = { args: { pill: true } };
 export const Compact: Story = { args: { size: "sm" } };
 export const Disabled: Story = { args: { disabled: true } };

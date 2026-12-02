@@ -26,10 +26,9 @@
     content: "";
     position: absolute;
     inset-inline-start: calc(var(--nl-spacing-8) * -1);
-    top: 50%;
+    top: var(--nl-radius-control);
+    bottom: var(--nl-radius-control);
     width: var(--nl-nav-indicator-width);
-    height: var(--nl-nav-indicator-height);
-    translate: 0 -50%;
     border-radius: var(--nl-radius-full);
     background: var(--nl-primary-default);
 }

@@ -27,19 +27,39 @@
     display: inline-flex;
     text-decoration: none;
 }
-/* 툴팁 = Spotify 웹 툴팁(어두운 회색 면 · 모서리 4 · 안쪽 4 8 · 그림자). 투명 선은 고대비 모드에서 창 둘레를 그린다 */
+.noslog-ui .nl-term__trigger--icon-button {
+    justify-content: center;
+    width: var(--nl-icon-button-size);
+    height: var(--nl-icon-button-size);
+    border-radius: var(--nl-radius-full);
+    background: var(--nl-surface-control);
+    color: var(--nl-content-default);
+}
+.noslog-ui .nl-term__trigger--icon-button .nl-icon {
+    width: var(--nl-icon-button-icon);
+    height: var(--nl-icon-button-icon);
+}
+@media (hover: hover) {
+    .noslog-ui .nl-term__trigger--icon-button:hover {
+        background: var(--nl-surface-control-hover);
+    }
+}
 .noslog-ui.nl-term__popover {
     display: flex;
     flex-direction: column;
     gap: var(--nl-spacing-4);
     z-index: var(--nl-floating-layer);
     max-width: min(280px, calc(100vw - var(--nl-spacing-32)));
-    background: var(--nl-surface-inverse);
-    color: var(--nl-content-on-inverse);
+    background: var(--nl-floating-surface);
+    color: var(--nl-content-default);
     border: var(--nl-stroke-default) solid transparent;
     border-radius: var(--nl-radius-small);
     box-shadow: var(--nl-floating-shadow);
     padding: var(--nl-spacing-4) var(--nl-spacing-8);
+}
+.noslog-ui.nl-term__popover--help {
+    background: var(--nl-surface-inverse);
+    color: var(--nl-content-on-inverse);
 }
 /* ⑧ 용어 도움말 = 툴팁 — 나타날 때 .9 에서 커지며 페이드(원점은 단추 쪽), 사라질 때 페이드만(당근 help-bubble).
    업적 배지 카드는 같은 부품이지만 떠 있는 메뉴 값(③, achievements.css) */
@@ -62,7 +82,6 @@
 }
 /* 반전 면 창의 제목도 창 글자색(content/on-inverse) — 부품 제목의 content/strong 은 일반 면 위 값이다.
    업적 배지 카드는 떠 있는 창 면으로 바꾼 변형이라 제목 색을 그대로 둔다 */
-.noslog-ui.nl-term__popover:not(.nl-achievement-card-popover)
-    .nl-component-title {
+.noslog-ui.nl-term__popover--help .nl-component-title {
     color: inherit;
 }

@@ -41,7 +41,7 @@ export default function SortMenu<Value extends string>({
     onOpenChange?: (open: boolean) => void;
     children?: ReactNode;
     className?: string;
-    /** 정렬 트리거는 모든 폭에서 고스트(2026-09-23 T2) — 높이만 줄 단계를 따른다(폰 M · 1056 이상 L) */
+    /** 정렬 트리거는 모든 폭에서 같은 면 · 모서리 full — 높이만 줄 단계를 따른다(폰 M · 1056 이상 L) */
     size?: "sm";
 }) {
     const t = useTranslations();

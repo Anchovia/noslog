@@ -54,12 +54,12 @@ Props·상태·ref 계약은 [계약 문서](./contracts.md)를 따른다.
 | 묶음        | 나머지 부품과 주요 검증                                                                                                                                                                                |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 비동기·메뉴 | `ActionButton` 중복 실행 차단 · `ActionMenu` 항목 이동/선택/포커스 복귀 · `SortMenu` 비활성/종속 옵션                                                                                                  |
-| 필터·선택   | `CompactSelect` 키보드/크기 · `FilterChips` 다중/배타 선택 · `SelectionList` radio/checkbox · `RadioGroup` 오류/disabled · `RangeSlider` 손잡이 값/확정 · `ScalePicker` 선택 해제/방향키               |
+| 필터·선택   | `CompactSelect` 키보드/크기 · `FilterChips` 다중/배타 선택 · `SelectionList` radio/checkbox · `RadioGroup` 오류/disabled · `RangeSlider` 손잡이 값/확정                                                |
 | 검색·이동   | `SearchField` 지우기/대기 · 떠 있는 변형 · `Pagination` 앞뒤/마지막/한 페이지/링크 · `MetricSwitch` 포커스와 적용 분리 · `BackLink`·`AreaTabLinks`·`FilterChipLinks` 주소/현재 위치                    |
 | 조합·레이어 | `AppliedTokens` 개별/전체 해제 · `FilterGroup` 제목/보조 정보 · `FilterSurface` 팝오버/전체 화면 · `FullScreenDialog`·`ResponsiveDialog` 닫기/포커스 복귀 · `Disclosure` 펼침 · `TermHelp` 포커스/닫기 |
 | 편집·미디어 | `MarkdownEditor` 서식/미리보기/읽기 전용 · `FileRow` 임시 파일/삭제/긴 이름 · `PhotoViewer` 넘김/순환/한 장/빈 목록                                                                                    |
 | 데이터 표시 | `LineChart` 한 점/빈 상태/두 계열/정확한 표/키보드 · `BarList`·`StackedBar`·`StatStrip` 값 없음/로딩/수치 텍스트                                                                                       |
-| 이름·표식   | `Avatar` 사진/대체 표시/장식 · `CountryMarker` 국가/크기 · `JudgementMarker` 판정 · `DiscordIcon` 장식 심볼                                                                                            |
+| 이름·표식   | `Avatar` 사진/대체 표시/장식 · `CountryMarker` 국가/크기 · `JudgementMarker` 판정 · `DiscordIcon` 장식 심볼 · `DirectionsIcon` 길찾기 장식 아이콘                                                      |
 | 안내·로딩   | `LoginPrompt` · `ResultState` 상태/오류 · `StatusMessage` 지원 형태 · `SkeletonText`·`LoadingStatus` · `AppToaster` 로컬 알림                                                                          |
 
 공용 부품을 추가하거나 바꾸면 스토리도 함께 유지한다. 사용하지 않는 부품을 미리

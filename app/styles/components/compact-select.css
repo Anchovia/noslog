@@ -51,3 +51,18 @@
     width: var(--nl-icon-medium);
     height: var(--nl-icon-medium);
 }
+.noslog-ui .nl-compact-select--pill {
+    background: var(--nl-surface-elevated);
+}
+@media (hover: hover) {
+    .noslog-ui .nl-compact-select.nl-compact-select--pill:not(:disabled):hover {
+        background: var(--nl-surface-control-hover);
+    }
+}
+.noslog-ui
+    .nl-compact-select.nl-compact-select--pill:not(:disabled):is(
+        :focus-visible,
+        :active
+    ) {
+    background: var(--nl-surface-control-hover);
+}

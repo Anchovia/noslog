@@ -4,10 +4,10 @@
 
 ## 모양
 
-- 칸 = 라벨(`nl-caption` 흐림) 위, 값(`nl-entity-title` 16/22 · 700) 아래. 값 · 라벨 짝은 어디서나 라벨이 위다(프로필 머리 수치 상자도 같다). 값 뒤 보조 단위(`unit`, 순위 「/ 1,234」 · 「판」)는 `nl-body-secondary` 흐림 · 사이 4 · 기준선 맞춤.
-- 칸 면 `surface/surface` · 칸 안쪽 위아래 12 · 좌우 8 · 칸 최소 64 · 칸 사이 1px `border/divider`(gap + divider 바탕이라 좁아서 줄바꿈해도 선이 맞음) · 상자 모서리 `radius/control`.
+- 칸 = 라벨(`nl-caption` `content/default`) 위, 값(`nl-entity-title` 16/22 · 700 · `content/strong`) 아래. 값 · 라벨 짝은 어디서나 라벨이 위다(프로필 머리 수치 상자도 같다). 값 뒤 보조 단위(`unit`, 순위 「/ 1,234」 · 「판」)는 `nl-body-secondary` 흐림 · 사이 4 · 기준선 맞춤.
+- 칸 면 `surface/control` · 가운데 정렬.
+- 칸 안쪽 위아래 12 · 좌우 8 · 칸 최소 64 · 칸 사이 1px `border/divider`(gap + divider 바탕이라 좁아서 줄바꿈해도 선이 맞음) · 상자 모서리 `radius/control`.
 - 큰 숫자(32) 대신 이것을 쓴다. 새 글자 단계를 만들지 않는다.
-- 넓은 폭 세로 목록 변형 `nl-stat-strip--wide-list` — 칸 = 컨트롤 높이 · 라벨 왼쪽 · 값 오른쪽 · 안쪽 12.
 
 ## 값이 없을 때
 
@@ -31,14 +31,14 @@
 
 ## 위 칸
 
-`StatStrip header` — 이 수치를 보는 사람의 값 한 줄(악곡 머리 「내 최고 기록」)을 같은 상자 위 칸에 둔다. 위 칸 · 수치 띠 · 아래 칸 사이는 수치 띠와 같은 gap 1 + divider 선, 상자 전체 모서리 `radius/control`(`nl-stat-card`). 위 칸 안 모양은 그 화면 문서가 정한다.
+`StatStrip header` — 이 수치를 보는 사람의 값 한 줄(악곡 머리 「내 최고 기록」)을 같은 상자 위 칸에 둔다. 상자(`nl-stat-card`)는 모서리 `radius/control` 이고 상자 바탕을 `border/default` 로 칠해 위 칸 · 수치 띠 · 아래 칸 · 칸 사이를 gap 1 로 가른다(칸 면은 모두 `surface/surface`). 상자 안 수치 띠 칸은 높이 56 · 안쪽 위아래 8 · 좌우 4 · 가운데 · 라벨 → 값 0 이다. 위 칸 안 모양은 그 화면 문서가 정한다.
 
 ## 아래 동작 줄
 
 `StatStrip footer` + `nl-action-group` — 수치 띠에 딸린 이동 링크 2–3개를 같은 상자 아래 칸에 둔다.
 
-- 칸 = 같은 폭 · 사이 1px 선(수치 띠와 같은 gap + divider) · `--nl-control-height` 높이 · `surface/surface` 면.
-- 글자 `nl-emphasis-label` `content/default` + 끝 › 16 `content/subdued`(사이 4) — › 가 누를 곳 표시.
+- 칸 = 같은 폭 · 사이 1px 선(수치 띠와 같은 gap + 상자 바탕 `border/default`) · 높이 32 · 안쪽 좌우 12 · 가운데 · `surface/surface` 면.
+- 글자 14/20 · 500 `content/strong` + 끝 › 16 `content/subdued`(사이 4) — › 가 누를 곳 표시.
 - 올림 `interaction/row`.
 - 없는 동작도 칸은 두고 글자 · › 를 `content/disabled` 로 둔다. 반응은 없다.
 

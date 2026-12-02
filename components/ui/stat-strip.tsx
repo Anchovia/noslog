@@ -8,19 +8,11 @@ export interface StatStripItem {
     key: string;
     label: ReactNode;
     value: ReactNode;
-    /** 값 옆 보조(예: 「/ 7」) — body-secondary muted */
     unit?: ReactNode;
-    /** 값 색 — rank-1 · rank-2 · rank-3 · rank · s · 990k · pianist · fc (app/styles/components/stat-strip.css) */
     tone?: StatTone;
-    /** 값 글자 색을 직접 줄 때(서열 값 그라데이션처럼 단계가 연속인 값) */
     color?: string;
-    /** 값이 없으면 칸 자체를 두지 않는다. value 를 null 로 주면 건너뛴다 — 칸을 남겨야 하는 값(악곡 머리 공식 레벨)은 흐린 「—」 를 value 로 준다 */
 }
 
-/**
- * 수치 띠 — 핵심 숫자 몇 개를 한 줄에. 라벨 caption 위, 값 16/22 · 700 아래, 칸 사이 1px divider.
- * 칸 면 surface · 상자 모서리 control · 칸 안쪽 위아래 12 · 좌우 8. 최대 5칸, 넘치면 줄바꿈. 악곡 상세 머리 · 내 기록 요약
- */
 export default function StatStrip({
     items,
     label,
@@ -32,11 +24,8 @@ export default function StatStrip({
     items: (StatStripItem | null | false | undefined)[];
     label?: string;
     className?: string;
-    /** 같은 상자 위 칸(아래 선 1px) — 이 수치를 보는 사람의 값 한 줄(예: 내 최고 기록) */
     header?: ReactNode;
-    /** 같은 상자 아래 칸(구분선 1px 위) — 이 수치에 딸린 이동 링크 줄(`nl-action-group`) */
     footer?: ReactNode;
-    /** 새 값을 받는 중 — 이전 값을 그대로 두고 content/subdued 색으로(느린 교체 규칙) */
     pending?: boolean;
 }) {
     const visible = items.filter((item): item is StatStripItem =>
@@ -52,7 +41,7 @@ export default function StatStrip({
         >
             {visible.map((item) => (
                 <div key={item.key} className="nl-stat-strip__cell">
-                    <dt className="nl-caption nl-muted">{item.label}</dt>
+                    <dt className="nl-caption">{item.label}</dt>
                     <dd
                         className="nl-stat-strip__value nl-entity-title nl-entity-title--numeric"
                         data-tone={item.tone}
@@ -83,9 +72,6 @@ export default function StatStrip({
     );
 }
 
-/**
- * 수치 띠 스켈레톤 —같은 칸 틀에 라벨은 실제 글자, 값 자리만 스켈레톤
- */
 export function StatStripSkeleton({
     labels,
     className,
@@ -97,7 +83,7 @@ export function StatStripSkeleton({
         <dl className={cn("nl-stat-strip", className)} aria-hidden="true">
             {labels.map((label, index) => (
                 <div key={index} className="nl-stat-strip__cell">
-                    <dt className="nl-caption nl-muted">{label}</dt>
+                    <dt className="nl-caption">{label}</dt>
                     <dd className="nl-stat-strip__value nl-entity-title nl-entity-title--numeric">
                         <SkeletonText
                             className="nl-stat-strip__value"

@@ -12,7 +12,7 @@ const IMAGE_SIZE_HINT = {
     compact: 32,
     medium: 40,
     large: 64,
-    profile: 108,
+    profile: 100,
 } as const;
 const DEFAULT_IMAGE_SIZE_HINT = 44;
 

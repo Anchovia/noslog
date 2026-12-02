@@ -5,6 +5,7 @@ import { CircleHelp } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { overlayPosition } from "@/components/ui/overlay-position";
+import { cn } from "@/lib/cn";
 
 /** 닫은 직후 같은 손짓이 다시 여는 것을 무시하는 시간 — 셀렉트(useSelectOpen)와 같은 규칙 */
 const REOPEN_GUARD_MS = 200;
@@ -16,6 +17,7 @@ let closeOpenTerm: (() => void) | null = null;
  * 빙고 용어(테누토 등) · 오락실 기체 상태 이유에 쓴다.
  * 행 끝에 붙어 줄끼리 끝이 맞아야 하는 자리(기체 상태)는 물음표 아이콘을 끈다.
  * plain = 점선 밑줄 · 물음표 없이 내용(태그 등)을 그대로 누르는 자리로 — 기여 라벨(2026-09-24)
+ * help = 용어 · 상태 이유 도움말만 반전 면, 나머지 창은 떠 있는 창 면
  * content = 제목 · 설명 두 줄 대신 창 안을 통째로(업적 배지 정보 카드, 2026-09-25 M1). popoverClassName 으로 창 폭 · 안쪽 여백만 바꾼다
  */
 export default function TermHelp({
@@ -25,6 +27,8 @@ export default function TermHelp({
     ariaLabel,
     icon = true,
     plain = false,
+    iconButton = false,
+    help = false,
     content,
     popoverClassName,
 }: {
@@ -34,6 +38,8 @@ export default function TermHelp({
     ariaLabel: string;
     icon?: boolean;
     plain?: boolean;
+    iconButton?: boolean;
+    help?: boolean;
     content?: ReactNode;
     popoverClassName?: string;
 }) {
@@ -87,7 +93,11 @@ export default function TermHelp({
             }}
         >
             <span
-                className={plain ? "nl-term nl-term--plain" : "nl-term"}
+                className={cn(
+                    "nl-term",
+                    plain && "nl-term--plain",
+                    iconButton && "nl-term--icon-button"
+                )}
                 onMouseEnter={openNow}
                 onMouseLeave={scheduleClose}
             >
@@ -98,7 +108,11 @@ export default function TermHelp({
                         aria-label={ariaLabel}
                         className={
                             plain
-                                ? "nl-term__trigger nl-term__trigger--plain"
+                                ? cn(
+                                      "nl-term__trigger nl-term__trigger--plain",
+                                      iconButton &&
+                                          "nl-term__trigger--icon-button"
+                                  )
                                 : "nl-term__trigger"
                         }
                         onFocus={openNow}
@@ -140,11 +154,11 @@ export default function TermHelp({
                     onCloseAutoFocus={(event) => event.preventDefault()}
                     onMouseEnter={cancelClose}
                     onMouseLeave={scheduleClose}
-                    className={
+                    className={cn(
+                        "noslog-ui nl-term__popover",
+                        help && "nl-term__popover--help",
                         popoverClassName
-                            ? `noslog-ui nl-term__popover ${popoverClassName}`
-                            : "noslog-ui nl-term__popover"
-                    }
+                    )}
                 >
                     {content ?? (
                         <>

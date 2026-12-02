@@ -287,7 +287,7 @@ html:has(.noslog-ui .nl-header) {
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: var(--nl-spacing-16);
+    gap: var(--nl-spacing-12);
     flex-shrink: 0;
 }
 .noslog-ui .nl-footer__links a {
@@ -341,8 +341,17 @@ html:has(.noslog-ui .nl-header) {
         height: var(--nl-control-height-large);
         padding-inline: var(--nl-spacing-12);
         border-radius: var(--nl-radius-control);
-        color: var(--nl-content-subdued);
+        color: var(--nl-content-default);
         white-space: nowrap;
+    }
+    /* 1056 이상 머리 오른쪽 = 로그인 · ≡ 높이 48, 로그인 글자 strong */
+    .noslog-ui .nl-login {
+        height: var(--nl-control-height-large);
+        color: var(--nl-content-strong);
+    }
+    .noslog-ui .nl-nav-trigger {
+        width: var(--nl-control-height-large);
+        height: var(--nl-control-height-large);
     }
     /* :where — 지금 위치도 올림 · 포커스 · 누름 때는 위 규칙의 gray-900 을 받게 */
     .noslog-ui .nl-header__nav-item:where([aria-current="page"]) {

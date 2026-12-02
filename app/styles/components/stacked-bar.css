@@ -3,14 +3,14 @@
 .noslog-ui .nl-stacked-bar {
     display: grid;
     grid-template-columns:
-        minmax(calc(var(--nl-spacing-32) + var(--nl-spacing-8)), max-content)
+        calc(var(--nl-spacing-32) + var(--nl-spacing-8))
         minmax(0, 1fr);
     align-items: center;
     gap: var(--nl-spacing-8) var(--nl-spacing-12);
 }
 .noslog-ui .nl-stacked-bar[data-valued] {
     grid-template-columns:
-        minmax(calc(var(--nl-spacing-32) + var(--nl-spacing-8)), max-content)
+        calc(var(--nl-spacing-32) + var(--nl-spacing-8))
         minmax(0, 1fr) max-content;
 }
 /* 라벨 없는 누적 막대(프로필 판정 요약 한 줄) — 라벨 열 없이 막대(+ 값) */

@@ -9,6 +9,7 @@ export default function SearchField({
     leading,
     floating = false,
     inline = false,
+    submit = true,
     clearLabel,
     busyLabel,
     busy = false,
@@ -22,6 +23,8 @@ export default function SearchField({
     floating?: boolean;
     /** 같은 줄에 셀렉트와 놓일 때 — 혼자 놓일 때와 같은 40 */
     inline?: boolean;
+    /** false 면 칸 안 돋보기 단추를 두지 않는다 */
+    submit?: boolean;
     /** 제어된 문자열. 입력 onChange는 네이티브 input 이벤트다. */
     value: string;
     /** 지우기 버튼의 번역된 접근성 이름. */
@@ -48,7 +51,6 @@ export default function SearchField({
                     <span className="nl-search__divider" aria-hidden />
                 </>
             ) : null}
-            <Search className="nl-icon" aria-hidden />
             <input
                 {...props}
                 type="search"
@@ -72,6 +74,22 @@ export default function SearchField({
                     <X className="nl-icon" aria-hidden />
                 </button>
             ) : null}
+            {!submit ? null : inline ? (
+                <Search className="nl-icon-small nl-search__mark" aria-hidden />
+            ) : (
+                <button
+                    type="button"
+                    className="nl-search__submit"
+                    aria-label={props["aria-label"]}
+                    onClick={(event) =>
+                        event.currentTarget.parentElement
+                            ?.querySelector("input")
+                            ?.focus()
+                    }
+                >
+                    <Search className="nl-icon" aria-hidden />
+                </button>
+            )}
         </div>
     );
 }

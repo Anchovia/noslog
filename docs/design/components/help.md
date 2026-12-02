@@ -9,6 +9,7 @@
 `TermHelp` = 점선 밑줄 글자 + ? 16(간격 4) → 위쪽 작은 창(면 `surface/inverse` · 글자 `content/on-inverse` · `radius/small` · 그림자 `--nl-overlay-shadow` · 최대 280 · 안쪽 4 8 · 제목 `nl-component-title` + 설명 `nl-body-secondary`).
 
 - 오락실 기체 상태 이유만 줄 끝을 맞추려고 ? 없이 점선.
+- `plain` + `iconButton` 은 아이콘 하나를 원 면 32(`surface/control` · 올림 `surface/control-hover`) 가운데 16 으로 담은 단추다(이벤트 작성 위 막대 도움말). plain 규칙은 그대로.
 - `plain` 변형은 창 안 내용을 자유롭게 둔다(기여 라벨 · 업적 배지 정보 카드). 업적 배지 정보 카드는 카드라 떠 있는 창 규격이다.
 
 ## 기준 설명

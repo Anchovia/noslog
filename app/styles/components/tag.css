@@ -13,6 +13,9 @@
     /* 글자 = 태그 글자 12/16 · 700(typography.css nl-tag-label) — 부모 글자 크기를 물려받지 않는다(2026-10-01 V1) */
     white-space: nowrap;
 }
+.noslog-ui .nl-tag:has(> svg) {
+    gap: var(--nl-spacing-4);
+}
 /* 하나만 세게 — 반전(주 버튼과 같은 면 · 글자). 한 줄에 하나까지만 쓴다 */
 .noslog-ui .nl-tag--strong {
     border-color: var(--nl-primary-default);

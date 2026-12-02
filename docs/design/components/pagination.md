@@ -4,7 +4,7 @@
 
 ## 모양
 
-- 항목 = 32 정사각(xsmall) · 숫자 사이 6 · `radius/full` · 글자 14/20 · 400 · `content/default`. 줄 안쪽은 위아래 24 · 좌우 16. 올림 · 누름 · 키 포커스에 면 `interaction/row` · 글자 `content/strong`(Spectrum 2 ActionButton quiet). 비활성 항목은 면 없이 글자 `content/disabled`.
+- 항목 = 32 정사각(xsmall) · 숫자 사이 6 · `radius/full` · 글자 14/20 · 400 · `content/subdued`. 줄 안쪽은 위아래 24 · 좌우 16. 올림 · 누름 · 키 포커스에 면 `interaction/row` · 글자 `content/strong`(Spectrum 2 ActionButton quiet). 비활성 항목은 면 없이 글자 `content/disabled`.
 - 지금 쪽 = 반전 면 `primary/default` + `primary/on-primary` 글자 + 700 · 선 없음(고른 칩과 같은 규칙). 지금 쪽은 올림 반응이 없다.
 
 ## 동작

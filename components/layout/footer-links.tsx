@@ -33,7 +33,7 @@ export default function FooterLinks({
                     <ExternalLink aria-hidden />
                 </a>
             </div>
-            <p className="nl-footer__notice nl-metadata nl-muted">{notice}</p>
+            <p className="nl-footer__notice nl-metadata">{notice}</p>
         </>
     );
 }

@@ -81,7 +81,7 @@
 .noslog-ui .nl-photo-viewer__thumbnails button {
     position: relative;
     display: block;
-    height: var(--nl-control-height-medium);
+    height: var(--nl-control-height-small);
     aspect-ratio: 4 / 3;
     border-radius: var(--nl-radius-small);
     overflow: hidden;

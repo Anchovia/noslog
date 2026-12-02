@@ -2,7 +2,7 @@
 .noslog-ui .nl-radio-group {
     display: flex;
     flex-direction: column;
-    gap: var(--nl-spacing-12);
+    gap: 0;
     min-width: 0;
 }
 .noslog-ui .nl-radio-group legend {

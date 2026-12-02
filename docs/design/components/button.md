@@ -14,12 +14,12 @@
 
 ## 변형
 
-| 변형   | 면 · 글자                                                                               | 쓰는 곳                                   |
-| ------ | --------------------------------------------------------------------------------------- | ----------------------------------------- |
-| 주     | `primary/default` · `on-primary`                                                        | 한 영역의 주 동작                         |
-| 보조   | `surface/control` 면 · 선 없음 · `content/default`                                      | 나머지 동작                               |
-| 고스트 | 면 없음 · `content/strong` · medium                                                     | 줄 안 보조 · 제목 줄의 동작 · 정렬 트리거 |
-| 위험   | `variant="danger"` · `feedback/destructive-surface` · `on-destructive` (채운 빨강 하나) | 되돌릴 수 없는 일을 확정하는 버튼         |
+| 변형   | 면 · 글자                                                                               | 쓰는 곳                           |
+| ------ | --------------------------------------------------------------------------------------- | --------------------------------- |
+| 주     | `primary/default` · `on-primary`                                                        | 한 영역의 주 동작                 |
+| 보조   | 바탕 위 `surface/elevated`, 상자 안 `surface/control` 면 · 선 없음 · `content/strong`   | 나머지 동작                       |
+| 고스트 | 면 없음 · `content/strong` · medium                                                     | 줄 안 보조 · 제목 줄의 동작       |
+| 위험   | `variant="danger"` · `feedback/destructive-surface` · `on-destructive` (채운 빨강 하나) | 되돌릴 수 없는 일을 확정하는 버튼 |
 
 - 누르는 것은 면으로 구분한다. 밝은 면(주) › 어두운 면(보조) › 글자만(고스트).
 - 모양은 Spectrum 2 Button(주 = primary fill · 보조 = secondary fill · 위험 = negative)과 ActionButton quiet(고스트)이다. 모서리는 small 이 `radius/control`, large 가 `radius/field` 이고, 글자는 모든 변형 14/20 · 500 이다([기초값 — 글자](../foundations.md#글자)의 버튼).

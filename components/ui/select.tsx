@@ -76,7 +76,7 @@ export function Select({
                 >
                     <SelectPrimitive.Value placeholder={placeholder} />
                     <SelectPrimitive.Icon asChild>
-                        <ChevronDown className="nl-icon" aria-hidden />
+                        <ChevronDown className="nl-icon-small" aria-hidden />
                     </SelectPrimitive.Icon>
                 </SelectPrimitive.Trigger>
             }

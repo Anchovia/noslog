@@ -16,6 +16,35 @@
 .noslog-ui .nl-chips--row > .nl-chip {
     flex-shrink: 0;
 }
+/* 그릇이 칸을 감싸는 묶음 — 고르는 칸(nl-segments)과 같은 변수: 안쪽 · 칸 사이 · 칸 높이. 칸은 면 없이 그릇 면 위에 놓이고 고른 칸만 반전 면.
+   넘치면 가로로 넘긴다. 결정본이 그릇을 그린 분류 · 상태 칩 줄에만 쓴다 */
+.noslog-ui .nl-chips--wrapped {
+    flex-wrap: nowrap;
+    gap: var(--nl-segments-gap);
+    width: fit-content;
+    max-width: 100%;
+    padding: var(--nl-segments-padding);
+    overflow-x: auto;
+    border-radius: var(--nl-radius-full);
+    background: var(--nl-surface-segment);
+    scrollbar-width: none;
+}
+.noslog-ui .nl-chips--wrapped::-webkit-scrollbar {
+    display: none;
+}
+.noslog-ui .nl-chips--wrapped > .nl-chip {
+    flex-shrink: 0;
+    min-height: var(--nl-segments-item-height);
+    padding: var(--nl-segments-item-padding);
+}
+.noslog-ui
+    .nl-chips--wrapped
+    > .nl-chip:not([aria-pressed="true"], [aria-current="page"]) {
+    background: transparent;
+}
+.noslog-ui .nl-chips--wrapped > .nl-chip > .nl-icon-small {
+    display: none;
+}
 .noslog-ui .nl-chip {
     display: inline-flex;
     align-items: center;

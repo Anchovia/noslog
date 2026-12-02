@@ -110,6 +110,13 @@
     letter-spacing: var(--nl-type-tracking-title);
     font-variant-numeric: tabular-nums;
 }
+/* 악곡 상세 「내 기록」 큰 랭크 글자 — 아이콘으로 보고 글자 계층 밖(기초값 — 글자). 96/96 · 900 */
+.noslog-ui .nl-rank-display {
+    font-size: 96px;
+    line-height: 96px;
+    font-weight: 900;
+    letter-spacing: 0;
+}
 .noslog-ui .nl-metric-value {
     font-size: var(--nl-type-size-14);
     line-height: var(--nl-type-line-height-ui);

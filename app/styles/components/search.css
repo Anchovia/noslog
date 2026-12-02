@@ -22,9 +22,12 @@
     --nl-search-height: var(--nl-control-height-medium);
 }
 /* 입력 아이콘(돋보기 · 지우기 ×)은 자리표시자와 같은 흐린 색 */
-.noslog-ui .nl-search > .nl-icon,
 .noslog-ui .nl-search__clear {
     color: var(--nl-content-tertiary);
+}
+.noslog-ui .nl-search__mark,
+.noslog-ui .nl-search__submit {
+    color: var(--nl-content-strong);
 }
 /* 떠 있는 검색(지도 위)도 SearchField 라 원 끝 · 그림자(card-shadow)는 검색칸 그대로 */
 .noslog-ui .nl-search--floating {
@@ -58,17 +61,23 @@
 .noslog-ui .nl-search:has(> .nl-compact-select:first-child) {
     padding-left: calc(var(--nl-spacing-4) + var(--nl-stroke-default));
 }
-/* 지우기: 면 = 검색창 높이 − 위아래 4 의 정사각 · 누르는 높이는 검색창 그대로.
-   오른쪽 바깥 여백 = 12 − (면 − 아이콘 20) / 2 → 아이콘 오른쪽 끝이 12, 중심 22 = 셀렉트 꺾쇠와 같은 자리 */
-.noslog-ui .nl-search:has(> .nl-search__clear) {
+.noslog-ui .nl-search:has(> .nl-search__submit) {
     padding-right: calc(
-        var(--nl-spacing-12) + var(--nl-stroke-default) -
+        var(--nl-search-padding-end) -
             (
-                var(--nl-search-height) - var(--nl-spacing-4) * 2 -
+                var(--nl-spacing-32) + var(--nl-spacing-2) -
                     var(--nl-icon-medium)
             ) /
             2
     );
+}
+.noslog-ui .nl-search__submit {
+    display: flex;
+    width: calc(var(--nl-spacing-32) + var(--nl-spacing-2));
+    height: var(--nl-search-height);
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
 }
 .noslog-ui .nl-search__clear {
     display: flex;
@@ -93,11 +102,13 @@
     }
 }
 /* 지우기 — 누르는 영역은 검색창 높이 그대로, 올림 면은 위아래 4 를 비우고 그린다. 면을 그대로 칠하면 검색창 경계를 덮는다. 모서리 = small */
-.noslog-ui .nl-search__clear {
+.noslog-ui .nl-search__clear,
+.noslog-ui .nl-search__submit {
     position: relative;
     isolation: isolate;
 }
-.noslog-ui .nl-search__clear::before {
+.noslog-ui .nl-search__clear::before,
+.noslog-ui .nl-search__submit::before {
     content: "";
     position: absolute;
     inset: var(--nl-spacing-4) 0;
@@ -105,18 +116,22 @@
     border-radius: var(--nl-radius-small);
 }
 /* 필드 안 버튼 = 면 없는 누르는 것 — 올림 · 키 포커스 · 누름 = interaction/row 면(안쪽 층) · 잉크 content/strong */
-.noslog-ui .nl-search__clear:is(:focus-visible, :active)::before {
+.noslog-ui .nl-search__clear:is(:focus-visible, :active)::before,
+.noslog-ui .nl-search__submit:is(:focus-visible, :active)::before {
     background: var(--nl-press-row);
 }
-.noslog-ui .nl-search__clear:is(:focus-visible, :active) {
+.noslog-ui .nl-search__clear:is(:focus-visible, :active),
+.noslog-ui .nl-search__submit:is(:focus-visible, :active) {
     background: transparent;
     color: var(--nl-content-strong);
 }
 @media (hover: hover) {
-    .noslog-ui .nl-search__clear:hover::before {
+    .noslog-ui .nl-search__clear:hover::before,
+    .noslog-ui .nl-search__submit:hover::before {
         background: var(--nl-press-row);
     }
-    .noslog-ui .nl-search__clear:hover {
+    .noslog-ui .nl-search__clear:hover,
+    .noslog-ui .nl-search__submit:hover {
         background: transparent;
         color: var(--nl-content-strong);
     }

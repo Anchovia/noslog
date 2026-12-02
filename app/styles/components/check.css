@@ -3,13 +3,13 @@
     outline: var(--nl-stroke-strong) solid var(--nl-focus-ring);
     outline-offset: var(--nl-stroke-strong);
 }
-/* 상자 ↔ 라벨 = Spectrum 2 text-to-control 10 */
 .noslog-ui .nl-check {
     display: flex;
     min-height: var(--nl-check-row-height);
     align-items: center;
-    gap: calc(var(--nl-spacing-8) + var(--nl-spacing-2));
+    gap: var(--nl-spacing-16);
     position: relative;
+    color: var(--nl-content-strong);
 }
 .noslog-ui .nl-check input {
     position: absolute;

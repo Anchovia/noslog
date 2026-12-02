@@ -15,18 +15,34 @@ export function pointFraction(
           : index / Math.max(1, points.length - 1);
 }
 
+export function valueHeight(
+    value: number,
+    domain: readonly [number, number],
+    knots?: readonly number[]
+) {
+    if (!knots || knots.length < 2)
+        return (value - domain[0]) / (domain[1] - domain[0] || 1);
+    const clamped = Math.min(knots.at(-1)!, Math.max(knots[0], value));
+    const index = knots.findIndex(
+        (_, i) => i === knots.length - 2 || clamped <= knots[i + 1]
+    );
+    const span = knots[index + 1] - knots[index] || 1;
+    return (index + (clamped - knots[index]) / span) / (knots.length - 1);
+}
+
 /** 값의 높이 비율(0 = 바닥 · 1 = 위) */
 export function valueHeights(
     points: readonly { value: number; secondaryValue?: number }[],
     domain: readonly [number, number],
-    secondary: boolean
+    secondary: boolean,
+    knots?: readonly number[]
 ) {
-    const range = domain[1] - domain[0] || 1;
-    return points.map(
-        (point) =>
-            ((secondary ? (point.secondaryValue ?? 0) : point.value) -
-                domain[0]) /
-            range
+    return points.map((point) =>
+        valueHeight(
+            secondary ? (point.secondaryValue ?? 0) : point.value,
+            domain,
+            knots
+        )
     );
 }
 
@@ -81,4 +97,35 @@ export function nearestPointIndex(
             Math.round(((x - 4) / Math.max(1, width - 8)) * (count - 1))
         )
     );
+}
+
+export function splitLineRuns(
+    marks: readonly { x: number; y: number; value: number }[],
+    threshold: number,
+    splitY: number
+) {
+    const runs: { high: boolean; path: [number, number][] }[] = [];
+    const push = (
+        high: boolean,
+        from: [number, number],
+        to: [number, number]
+    ) => {
+        const last = runs.at(-1);
+        if (last && last.high === high) last.path.push(to);
+        else runs.push({ high, path: [from, to] });
+    };
+    for (let index = 1; index < marks.length; index++) {
+        const a = marks[index - 1];
+        const b = marks[index];
+        const aHigh = a.value >= threshold;
+        const bHigh = b.value >= threshold;
+        if (aHigh === bHigh) push(aHigh, [a.x, a.y], [b.x, b.y]);
+        else {
+            const share = (splitY - a.y) / (b.y - a.y);
+            const cross: [number, number] = [a.x + (b.x - a.x) * share, splitY];
+            push(aHigh, [a.x, a.y], cross);
+            push(bHigh, cross, [b.x, b.y]);
+        }
+    }
+    return runs;
 }

@@ -12,6 +12,8 @@ import {
     dimensionLabelIndices,
     nearestPointIndex,
     pointFraction,
+    splitLineRuns,
+    valueHeight,
     valueHeights,
     valueTicks,
 } from "./line-chart-geometry";
@@ -29,6 +31,13 @@ export interface LineChartPoint {
 
 /** 플롯 높이 — 프로필 성장 추이와 같은 200(2026-10-01 C2, 가이드 「선 그래프」) */
 const PLOT_HEIGHT = 200;
+const GUIDE_LABEL_LINE = 16;
+
+export interface LineChartGuide {
+    value: number;
+    label: string;
+    tone?: "goal-s" | "goal-990k" | "goal-pianist";
+}
 
 export default function LineChart({
     points,
@@ -50,6 +59,9 @@ export default function LineChart({
     baselineOnly = false,
     tone,
     tooltipValueLabel = true,
+    plotHeight = PLOT_HEIGHT,
+    guides,
+    lineSplit,
 }: {
     points: LineChartPoint[];
     label: string;
@@ -74,6 +86,9 @@ export default function LineChart({
     tone?: "growth";
     /** false 면 툴팁 값 앞 「라벨 ·」 을 뺀다 — 값 하나뿐인 그래프(성장 추이) */
     tooltipValueLabel?: boolean;
+    plotHeight?: number;
+    guides?: LineChartGuide[];
+    lineSplit?: number;
 }) {
     const { ref, width } = useElementWidth<HTMLDivElement>();
     // 툴팁은 안쪽 여백까지 재야 오른쪽 끝에서 플롯 밖으로 삐져나가지 않는다 (2026-09-17)
@@ -94,14 +109,14 @@ export default function LineChart({
     };
     const buttons = useRef<(HTMLButtonElement | null)[]>([]);
     const tooltipId = useId();
-    const plotHeight = PLOT_HEIGHT;
+    const knots = guides?.map((guide) => guide.value);
     const frameHeight = plotHeight + verticalInset * 2;
     const frameStyle = { height: frameHeight };
     const fraction = (index: number) => pointFraction(points, index);
     // 움직임 중이면 이전 높이 비율에서 이 비율로 옮겨 간다
     // 렌더마다 한 번만 계산해 점 위치마다 다시 만들지 않는다(2026-10-15 S14 — 예전에는 점 수의 제곱)
-    const primaryHeights = valueHeights(points, domain, false);
-    const secondaryHeights = valueHeights(points, domain, true);
+    const primaryHeights = valueHeights(points, domain, false, knots);
+    const secondaryHeights = valueHeights(points, domain, true, knots);
     const signature = points.map((point) => point.id).join("|");
     const heightKey = [...primaryHeights, ...secondaryHeights].join(",");
     const figure = useRef<HTMLElement>(null);
@@ -120,7 +135,22 @@ export default function LineChart({
     };
     const pointLabel = (point: LineChartPoint) =>
         `${point.dimension} · ${valueLabel} · ${formatValue(point.value)}${secondaryLabel && point.secondaryValue !== undefined ? ` · ${secondaryLabel} · ${formatValue(point.secondaryValue)}` : ""}`;
-    const ticks = valueTicks(domain, valueTickCount);
+    const ticks = knots
+        ? [...knots].reverse()
+        : valueTicks(domain, valueTickCount);
+    const splitRuns =
+        lineSplit !== undefined && points.length > 1
+            ? splitLineRuns(
+                  points.map((point, index) => ({
+                      ...position(index),
+                      value: point.value,
+                  })),
+                  lineSplit,
+                  plotHeight +
+                      verticalInset -
+                      valueHeight(lineSplit, domain, knots) * plotHeight
+              )
+            : null;
     const labelIndices = dimensionLabelIndices(
         points,
         dimensionTickIndices,
@@ -223,12 +253,28 @@ export default function LineChart({
                     {showValueAxis ? (
                         <div
                             className="nl-line-chart__y nl-caption nl-muted"
-                            style={frameStyle}
+                            data-guides={guides ? "" : undefined}
+                            style={
+                                guides
+                                    ? { height: frameHeight + GUIDE_LABEL_LINE }
+                                    : frameStyle
+                            }
                             aria-hidden
                         >
-                            {ticks.map((tick, index) => (
-                                <span key={index}>{formatAxis(tick)}</span>
-                            ))}
+                            {guides
+                                ? [...guides].reverse().map((guide) => (
+                                      <span
+                                          key={guide.value}
+                                          data-tone={guide.tone}
+                                      >
+                                          {guide.label}
+                                      </span>
+                                  ))
+                                : ticks.map((tick, index) => (
+                                      <span key={index}>
+                                          {formatAxis(tick)}
+                                      </span>
+                                  ))}
                         </div>
                     ) : null}
                     <div className="nl-line-chart__area">
@@ -295,7 +341,23 @@ export default function LineChart({
                                     key={signature}
                                     className="nl-line-chart__marks nl-chart-reveal"
                                 >
-                                    {points.length > 1 ? (
+                                    {splitRuns ? (
+                                        splitRuns.map((run, index) => (
+                                            <polyline
+                                                key={index}
+                                                points={run.path
+                                                    .map(
+                                                        ([x, y]) => `${x},${y}`
+                                                    )
+                                                    .join(" ")}
+                                                className="nl-line-chart__line"
+                                                data-series="personal"
+                                                data-split={
+                                                    run.high ? "high" : "low"
+                                                }
+                                            />
+                                        ))
+                                    ) : points.length > 1 ? (
                                         <polyline
                                             points={points
                                                 .map((_, index) => {
@@ -369,6 +431,17 @@ export default function LineChart({
                                             r="4"
                                             className="nl-line-chart__point"
                                             data-series="personal"
+                                            data-split={
+                                                lineSplit === undefined
+                                                    ? undefined
+                                                    : points[
+                                                            points.length === 1
+                                                                ? 0
+                                                                : active!
+                                                        ].value >= lineSplit
+                                                      ? "high"
+                                                      : "low"
+                                            }
                                             data-active=""
                                         />
                                     ) : null}

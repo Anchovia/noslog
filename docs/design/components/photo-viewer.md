@@ -6,9 +6,9 @@
 
 - 바탕 `surface/canvas`(새 색 없음) · 사진 `contain` · 시스템 영역은 safe-area 로 피한다. 층은 창 층(`--nl-window-layer`)이다.
 - 조작부는 사진 위 어두운 판(카운터와 같은 문법, `surface/media-scrim` · `content/on-media`).
-    - 닫기 24 오른쪽 위 8.
+    - 닫기 48 정사각 오른쪽 위 8.
     - ‹ › 48 정사각 · 좌우 8 · 세로 가운데(폰 포함).
-    - 아래 칸 「N / M」 `nl-metadata` →8→ 썸네일 줄(컨트롤 높이 · 4 : 3 · `radius/small` · 사이 8 · 지금 것은 선 없이 불투명 1 · 안 고른 것은 `--nl-disabled-opacity`, 넘치면 가로 스크롤).
+    - 아래 칸 「N / M」 `nl-metadata` →8→ 썸네일 줄(높이 32 · 4 : 3 · `radius/small` · 사이 8 · 지금 것은 선 없이 불투명 1 · 안 고른 것은 `--nl-disabled-opacity`, 넘치면 가로 스크롤).
 - 격자 단계는 두지 않는다.
 
 ## 동작

@@ -1,5 +1,4 @@
-/* 수치 띠 StatStrip — 라벨 nl-caption 12/16 subdued 위, 값 nl-entity-title--numeric 16/22 · 700 고정폭(큰 수치 2단계) 아래. 상자 모서리 control · 칸 면 surface · 칸 안쪽 12/8.
-   칸 사이 1px 선은 gap 1 + divider 바탕 — 좁아서 줄이 바뀌어도 선이 맞는다. 칸 최소 64, 값 없는 칸은 만들지 않는다 */
+/* 칸 사이 1px 선은 gap 1 + divider 바탕이라 줄이 바뀌어도 선이 맞는다 */
 .noslog-ui .nl-stat-strip {
     display: flex;
     flex-wrap: wrap;
@@ -9,7 +8,6 @@
     border-radius: var(--nl-radius-control);
     background: var(--nl-border-divider);
 }
-/* 칸 안쪽 위아래 12 · 좌우 8 */
 .noslog-ui .nl-stat-strip__cell {
     display: flex;
     flex: 1 1 var(--nl-spacing-64);
@@ -18,7 +16,7 @@
     align-items: center;
     gap: 0;
     padding: var(--nl-spacing-12) var(--nl-spacing-8);
-    background: var(--nl-surface-surface);
+    background: var(--nl-surface-control);
     text-align: center;
 }
 .noslog-ui .nl-stat-strip__value {
@@ -26,28 +24,13 @@
     align-items: baseline;
     gap: var(--nl-spacing-4);
     margin: 0;
-    color: var(--nl-content-default);
+    color: var(--nl-content-strong);
     white-space: nowrap;
 }
 /* 새 값을 받는 중 — 이전 값을 두고 글자 · 채움을 content/subdued 로(값 색 · 인라인 색보다 먼저) */
 .noslog-ui [data-pending] .nl-stat-strip__value,
 .noslog-ui .nl-stat-strip[data-pending] .nl-stat-strip__value {
     color: var(--nl-content-subdued) !important;
-}
-/* 1056 이상에서 세로 목록으로 — 칸 = 컨트롤 높이 · 라벨 왼쪽 · 값 오른쪽 · 안쪽 12 (악곡 상세 머리 왼쪽 열) */
-@media (min-width: 1056px) {
-    .noslog-ui .nl-stat-strip--wide-list {
-        flex-direction: column;
-    }
-    .noslog-ui .nl-stat-strip--wide-list .nl-stat-strip__cell {
-        flex: none;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        min-height: var(--nl-control-height-medium);
-        padding: var(--nl-spacing-8) var(--nl-spacing-12);
-        text-align: start;
-    }
 }
 /* 값 색 — 순위(1·2·3위 포함) = subdued · 점수 · 등급 = 점수 목표 색 · 최대 콤보 FC = FC 색 */
 .noslog-ui

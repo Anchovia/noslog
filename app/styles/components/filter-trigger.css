@@ -18,3 +18,24 @@
 .noslog-ui .nl-filter-trigger .nl-filter-count {
     box-shadow: none;
 }
+.noslog-ui .nl-filter-trigger.nl-button--ghost {
+    border-radius: var(--nl-radius-full);
+    background: var(--nl-inner-control-face);
+}
+@media (hover: hover) {
+    .noslog-ui
+        .nl-filter-trigger.nl-button--ghost:not(
+            :disabled,
+            [data-locked],
+            [aria-busy="true"]
+        ):hover {
+        background: var(--nl-surface-control-hover);
+    }
+}
+.noslog-ui
+    .nl-filter-trigger.nl-button--ghost:not(:disabled, [data-locked]):is(
+        :not([aria-busy="true"]):active,
+        :focus-visible
+    ) {
+    background: var(--nl-surface-control-hover);
+}
