@@ -82,6 +82,11 @@ const allowedEffects: Allowed[] = [
         selector: ".nl-pattern-lock",
         reason: "패턴 투표 잠금 흐림",
     },
+    {
+        file: "profile.css",
+        selector: ".nl-profile-pinned__bg",
+        reason: "고정 기록 카드의 자켓 흐린 바탕(사용자 직접 지시, profile.md 고정 기록)",
+    },
 ];
 
 function collect(test: (prop: string, value: string) => boolean) {
