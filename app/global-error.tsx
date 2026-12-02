@@ -4,9 +4,7 @@ import "./globals.css";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { foundationButtonClass } from "@/components/ui/button";
 import LegacyGlobalError from "@/features/recovery/components/legacy-global-error";
-import RecoveryAction from "@/features/recovery/components/recovery-action";
 import type { Messages } from "@/lib/i18n/message-types";
 import {
     DEFAULT_LOCALE,
@@ -106,30 +104,21 @@ export default function GlobalError({
             <body className="noslog-ui nl-recovery-minimal">
                 <main id="main-content">
                     <div className="nl-recovery-minimal__content">
-                        <p className="nl-page-title">NosLog</p>
                         {t !== null ? (
                             <>
                                 <h1 className="nl-page-title">
                                     {t("recovery.fatalTitle")}
                                 </h1>
-                                <p className="nl-metadata nl-muted">
+                                <p className="nl-metadata">
                                     {t("common.retryLater")}
                                 </p>
-                                <div className="nl-recovery__actions">
-                                    <RecoveryAction
-                                        label={t("common.retry")}
-                                        busyLabel={t("recovery.retrying")}
-                                    />
-                                    {/* Full-document navigation remains independent of a failed router. */}
-                                    <a
-                                        href={localizePath("/", locale)}
-                                        className={foundationButtonClass({
-                                            variant: "secondary",
-                                        })}
-                                    >
-                                        {t("common.goHome")}
-                                    </a>
-                                </div>
+                                {/* Full-document navigation remains independent of a failed router. */}
+                                <a
+                                    href={localizePath("/", locale)}
+                                    className="nl-link nl-text-link--underlined nl-control"
+                                >
+                                    {t("common.goHome")}
+                                </a>
                             </>
                         ) : null}
                     </div>

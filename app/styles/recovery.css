@@ -1,12 +1,26 @@
-/* 머리 띠 → 제목 · 쪽 아래 끝은 컨테이너 그대로, 제목 → 설명 8 · 설명 → 버튼 16 */
-.noslog-ui .nl-recovery {
-    margin-inline: 0;
-    align-items: flex-start;
+/* 머리와 푸터 사이 상하 가운데 · 글 묶음은 가운데 맞춤, 제목 한 줄. 창이 낮으면 위아래 32 */
+.noslog-ui .nl-main:has(.nl-recovery) {
+    display: flex;
 }
-/* 공용 규칙이 제목 아래를 16 으로 당겨 두었으니(layout.css) 거기서 8 을 더 당긴다 */
-.noslog-ui .nl-recovery > .nl-page-title + p {
-    margin-top: calc(var(--nl-spacing-8) - var(--nl-spacing-16));
-    margin-bottom: calc(var(--nl-spacing-16) - var(--nl-space-section));
+.noslog-ui .nl-main__content:has(> .nl-recovery) {
+    display: flex;
+    flex: 1;
+}
+.noslog-ui .nl-recovery {
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: var(--nl-spacing-16);
+    max-width: none;
+    padding-block: var(--nl-space-header-title);
+    text-align: center;
+}
+.noslog-ui .nl-recovery > .nl-page-title {
+    margin-bottom: 0;
+    white-space: nowrap;
+}
+.noslog-ui .nl-recovery > .nl-control {
+    font-weight: var(--nl-type-weight-medium);
 }
 .noslog-ui .nl-recovery__actions {
     display: flex;
@@ -19,27 +33,22 @@
     background: var(--nl-surface-canvas);
 }
 .noslog-ui.nl-recovery-minimal main {
+    display: flex;
+    min-height: 100dvh;
     width: 100%;
-    max-width: var(--nl-container-page);
-    margin-inline: auto;
-    padding: var(--nl-space-header-title) var(--nl-page-margin)
-        var(--nl-spacing-64);
+    align-items: center;
+    justify-content: center;
+    padding: var(--nl-space-header-title) var(--nl-page-margin);
 }
 .noslog-ui .nl-recovery-minimal__content {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    max-width: var(--nl-container-reading);
-    gap: var(--nl-spacing-32);
+    align-items: center;
+    gap: var(--nl-spacing-16);
+    text-align: center;
 }
-/* 제목 → 설명 8(가이드 역할값 — 2026-10-01 규칙 맞춤) */
-.noslog-ui .nl-recovery-minimal__content > h1 + p {
-    margin-top: calc(var(--nl-spacing-8) - var(--nl-spacing-32));
-}
-/* 설명 끝(점검 시각이 있으면 그 끝) → 버튼 16 */
-.noslog-ui .nl-recovery-minimal__content > h1 + p,
-.noslog-ui .nl-recovery-minimal__content > .nl-recovery__timing {
-    margin-bottom: calc(var(--nl-spacing-16) - var(--nl-spacing-32));
+.noslog-ui .nl-recovery-minimal__content > h1 {
+    white-space: nowrap;
 }
 .noslog-ui .nl-recovery__timing {
     display: flex;
@@ -49,5 +58,6 @@
 .noslog-ui .nl-recovery__timing > div {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: var(--nl-spacing-8);
 }
