@@ -1,9 +1,8 @@
 .noslog-ui .nl-tiers {
     padding-block: var(--nl-space-header-title) var(--nl-page-bottom);
 }
-/* Wide 검색 → 레일 | 결과 = 조작 줄 → 내용 12 (컨테이너 간격에서 당긴다) */
-.noslog-ui .nl-tiers > .nl-tier-search {
-    margin-bottom: calc(var(--nl-space-group) - var(--nl-space-section));
+.noslog-ui .nl-tiers > .nl-page-heading {
+    margin-bottom: calc(var(--nl-spacing-24) - var(--nl-space-section));
 }
 .noslog-ui .nl-tier-layout {
     display: flex;
@@ -12,7 +11,7 @@
 }
 /* 제목 = 서열표 스위처(2026-09-22 ④) — 글자는 페이지 제목 그대로 + 꺾쇠 24 흐림.
    올림 · 열림 = Spectrum 2 ActionButton quiet(면 control-hover · 꺾쇠 content-strong). 키 포커스 · 누름도 같은 면.
-   누르는 영역은 컨트롤 높이(줄 높이는 늘리지 않게 위아래로 당김), 올림 면이 칠해질 좌우 8 은 잉크가 제목 선에 서게 왼쪽으로 당긴다.
+   누르는 영역은 컨트롤 높이(제목 줄 높이 40), 올림 면이 칠해질 좌우 8 은 잉크가 제목 선에 서게 왼쪽으로 당긴다.
    테두리 없는 컨트롤이라 포커스에서만 흰 선(stroke-strong) */
 .noslog-ui .nl-tier-heading {
     display: flex;
@@ -25,7 +24,6 @@
     gap: var(--nl-spacing-4);
     min-width: 0;
     min-height: var(--nl-control-height-medium);
-    margin-block: calc((1lh - var(--nl-control-height-medium)) / 2);
     margin-inline-start: calc(var(--nl-spacing-8) * -1);
     padding-inline: var(--nl-spacing-8);
     border: 0;
@@ -97,6 +95,18 @@
     gap: var(--nl-spacing-8);
     min-width: 0;
 }
+.noslog-ui .nl-tier-search--title {
+    flex: none;
+    width: calc(
+        var(--nl-spacing-64) * 4 + var(--nl-spacing-32) + var(--nl-spacing-12)
+    );
+    margin-inline-start: auto;
+}
+.noslog-ui .nl-tier-actions {
+    display: flex;
+    gap: var(--nl-spacing-8);
+    flex: none;
+}
 .noslog-ui .nl-tier-search__form {
     flex: 1;
     min-width: 0;
@@ -109,15 +119,13 @@
     gap: var(--nl-spacing-8);
     min-width: 0;
 }
-/* 폰 결과 줄 = 악곡 목록과 같은 규칙 — 고스트 정렬은 안쪽 12 만큼 당겨 아이콘을 목록 왼쪽 선에 맞추고,
-   좁은 폭에서는 정렬 라벨이 말줄임되며 보기 전환은 줄지 않는다 */
+/* 폰 결과 줄 = 악곡 목록과 같은 규칙 — 좁은 폭에서는 정렬 라벨이 말줄임되며 보기 전환은 줄지 않는다 */
 .noslog-ui .nl-tier-scope {
     min-height: var(--nl-control-height-xsmall);
 }
 .noslog-ui .nl-tier-scope > .nl-filter-trigger {
     flex: 0 1 auto;
     min-width: 0;
-    margin-left: calc(-1 * var(--nl-spacing-12));
 }
 .noslog-ui .nl-tier-scope > .nl-segments {
     flex: none;
@@ -134,6 +142,52 @@
     /* 필터 그룹 사이 16 — 그룹 padding 16 과 합쳐 선 위아래가 같다(악곡 레일과 같은 값) */
     gap: var(--nl-space-box-gap);
 }
+.noslog-ui .nl-tier-rail .nl-filter-group {
+    gap: 0;
+    padding: 0;
+    border-top: 0;
+    border-radius: var(--nl-box-radius);
+    background: var(--nl-surface-surface);
+    box-shadow: var(--nl-box-shadow);
+}
+.noslog-ui
+    .nl-tier-rail
+    .nl-filter-group:has(.nl-tier-group-toggle[aria-expanded="true"]) {
+    padding-bottom: var(--nl-box-padding);
+}
+.noslog-ui .nl-tier-rail .nl-filter-group__head {
+    min-height: var(--nl-control-height-medium);
+    padding-inline: var(--nl-box-padding);
+}
+.noslog-ui .nl-tier-rail .nl-filter-group__aside {
+    color: var(--nl-content-default);
+}
+.noslog-ui
+    .nl-tier-rail
+    .nl-filter-group__aside
+    :is(button, a:not(.nl-heading-link)) {
+    font-size: var(--nl-type-size-12);
+    line-height: var(--nl-type-line-height-16);
+    font-weight: var(--nl-type-weight-regular);
+}
+.noslog-ui .nl-tier-rail .nl-filter-group > :not(.nl-filter-group__head) {
+    margin-inline: var(--nl-box-padding);
+}
+.noslog-ui .nl-tier-rail .nl-filter-group > .nl-filter-group__head + * {
+    margin-top: var(--nl-spacing-6);
+}
+.noslog-ui .nl-tier-check-rows {
+    display: flex;
+    flex-direction: column;
+}
+.noslog-ui .nl-tier-check-row {
+    width: 100%;
+    gap: var(--nl-spacing-16);
+    border-radius: var(--nl-radius-control);
+}
+.noslog-ui .nl-tier-rail .nl-tier-band-option > span:last-child > .nl-muted {
+    color: var(--nl-content-default);
+}
 .noslog-ui .nl-tier-results {
     flex: 1;
     min-width: 0;
@@ -143,9 +197,23 @@
 }
 .noslog-ui .nl-tier-toolbar {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
     gap: var(--nl-spacing-12);
+    padding: var(--nl-spacing-8) var(--nl-box-padding);
+    border-radius: var(--nl-box-radius);
+    background: var(--nl-surface-surface);
+    box-shadow: var(--nl-box-shadow);
+}
+.noslog-ui .nl-tier-card__name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font-size: var(--nl-type-size-14);
+    font-weight: var(--nl-type-weight-bold);
+    color: var(--nl-content-strong);
+    text-align: center;
 }
 .noslog-ui .nl-tier-filter-body {
     display: flex;
@@ -162,7 +230,8 @@
 }
 @media (min-width: 1056px) {
     .noslog-ui .nl-tier-band-options {
-        height: calc(var(--nl-control-height-medium) * 11);
+        height: auto;
+        overflow-y: visible;
     }
 }
 .noslog-ui .nl-tier-band-option {
@@ -192,33 +261,33 @@
     container: tier-results / inline-size;
     display: flex;
     flex-direction: column;
-    gap: var(--nl-space-section);
+    gap: var(--nl-spacing-4);
 }
-/* 구간 머리 아래 선 → 첫 카드 = 구역 제목 → 내용 12. 선이 있어 선에서 잰다 */
 .noslog-ui .nl-tier-band {
     display: flex;
     flex-direction: column;
-    gap: var(--nl-space-group);
+    gap: var(--nl-spacing-8);
+    padding-bottom: var(--nl-space-group);
 }
 .noslog-ui .nl-tier-band__header {
-    position: sticky;
-    top: var(--nl-header-height);
-    z-index: var(--nl-attached-layer);
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: var(--nl-spacing-8);
-    min-height: var(--nl-control-height-medium);
-    padding-block: var(--nl-spacing-8);
-    background: var(--nl-surface-canvas);
+    /* 면 · 선 색은 구간 색이라 tsx 에서 지정한다 */
+    padding: var(--nl-spacing-4) var(--nl-spacing-8);
+    border-left: calc(var(--nl-spacing-4) + var(--nl-stroke-default)) solid
+        transparent;
     box-shadow: inset 0 calc(var(--nl-stroke-default) * -1)
         var(--nl-border-divider);
 }
-/* 폰 격자 4열(2026-09-22 B안) — 672 이상은 아래 auto-fill 규칙, 카드 사이 12 */
+.noslog-ui .nl-tier-band__header :is(.nl-section-title, .nl-control) {
+    color: var(--nl-content-strong);
+}
 .noslog-ui .nl-tier-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--nl-space-grid-gap);
+    gap: var(--nl-space-box-gap);
     align-items: start;
 }
 .noslog-ui .nl-tier-card {
@@ -245,7 +314,7 @@
     inset: 0;
     z-index: calc(var(--nl-layer-above) + 1);
     border-radius: inherit;
-    box-shadow: inset 0 0 0 var(--nl-stroke-default) var(--nl-border-divider);
+    box-shadow: inset 0 0 0 var(--nl-stroke-default) var(--nl-border-default);
     pointer-events: none;
 }
 /* 그림 없는 재킷은 재킷 자체에 같은 선이 있어, 틀 선을 끄지 않으면 두 겹이 된다 */
@@ -310,7 +379,7 @@
     display: flex;
     align-items: center;
     height: var(--nl-tag-height);
-    padding-inline: var(--nl-spacing-6);
+    padding-inline: var(--nl-spacing-4);
     border-radius: var(--nl-tag-radius);
     background: var(--nl-surface-surface);
     white-space: nowrap;
@@ -510,15 +579,9 @@
     .noslog-ui .nl-tier-grid {
         grid-template-columns: repeat(
             auto-fill,
-            minmax(
-                calc(
-                    (
-                            var(--nl-spacing-64) * 5 + var(--nl-spacing-12) +
-                                var(--nl-spacing-2)
-                        ) /
-                        3
-                ),
-                1fr
+            calc(
+                var(--nl-spacing-64) + var(--nl-spacing-24) +
+                    var(--nl-spacing-2)
             )
         );
     }

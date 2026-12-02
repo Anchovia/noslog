@@ -204,7 +204,9 @@ test("stages all three filter groups, cancels ranges, and commits once", async (
     await page.getByRole("button", { name: "필터", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "서열표 조건" });
     // 0곡 구간은 목록에서 뺀다(2026-09-22) — 곡이 있는 14.5 · 14.4 · 14.3 만
-    await expect(dialog.getByRole("checkbox")).toHaveCount(3);
+    await expect(
+        dialog.locator(".nl-tier-band-options").getByRole("checkbox")
+    ).toHaveCount(3);
     // 목록 높이는 줄 수로 — 폰은 컨트롤 높이 40 × 8줄이라 맨 아래 줄이 반만 보이지 않는다
     await expect(dialog.locator(".nl-tier-band-options")).toHaveCSS(
         "height",
@@ -230,8 +232,8 @@ test("stages all three filter groups, cancels ranges, and commits once", async (
         dialog.getByRole("checkbox", { name: /^14\.5 / })
     ).not.toBeChecked();
     await dialog.getByRole("checkbox", { name: /^14\.3 / }).check();
-    await dialog.getByRole("button", { name: "Expert", exact: true }).click();
-    await dialog.getByRole("button", { name: "12", exact: true }).click();
+    await dialog.getByRole("checkbox", { name: "Expert", exact: true }).check();
+    await dialog.getByRole("checkbox", { name: "12", exact: true }).check();
     await expect(
         dialog.getByRole("button", { name: "결과 14개 보기", exact: true })
     ).toBeEnabled();
@@ -266,7 +268,7 @@ test("Intermediate filters commit explicitly and clearing a constraint restores 
     ).toBeVisible();
     await page.getByRole("button", { name: "필터", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "서열표 조건" });
-    await dialog.getByRole("button", { name: "Real", exact: true }).click();
+    await dialog.getByRole("checkbox", { name: "Real", exact: true }).check();
     await expect(page).not.toHaveURL(/difficulty=Real/);
     await dialog
         .getByRole("button", { name: "결과 1개 보기", exact: true })
@@ -327,7 +329,7 @@ test("list rows keep 48 jackets, the goal outline and the contribution", async (
         rowOutline: "none",
         faceOutline: ["solid", "2px", "-2px"],
         faceRadius: "8px",
-        faceFill: true,
+        faceFill: false,
         faceInset: ["-12px", "-12px"],
     });
     await expect(fc).toContainText("공식 Grd +0.42");
@@ -424,11 +426,12 @@ test("wide band list keeps whole rows and the footless guide closes at 32", asyn
 }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await prepare(page);
-    // 넓은 폭은 필터가 왼쪽 판에 바로 놓인다
-    await expect(page.locator(".nl-tier-band-options")).toHaveCSS(
-        "height",
-        "352px"
-    );
+    // 넓은 폭은 필터가 왼쪽 판에 바로 놓이고 구간 목록은 스크롤 없이 줄 수 × 32 로 전부 보인다(G3 T12, 결정본 1646:913)
+    const bandOptions = page.locator(".nl-tier-band-options");
+    await expect(bandOptions.getByRole("checkbox").first()).toBeVisible();
+    const optionCount = await bandOptions.getByRole("checkbox").count();
+    expect(optionCount).toBeGreaterThan(0);
+    await expect(bandOptions).toHaveCSS("height", `${optionCount * 32}px`);
     await page
         .getByRole("button", { name: "S 서열표 안내", exact: true })
         .click();
@@ -582,7 +585,7 @@ test("sorts songs inside each band and offers the score order only when signed i
     ]);
 });
 
-test("unachieved jackets turn grey and the jacket strip follows the select in the address", async ({
+test("unachieved jackets turn grey and the jacket strip shows the official Grd", async ({
     page,
 }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -601,39 +604,7 @@ test("unachieved jackets turn grey and the jacket strip follows the select in th
     await expect(band.locator(".nl-tier-card__strip").first()).toHaveText(
         "+0.42"
     );
-    const select = page.getByRole("combobox", {
-        name: "자켓 위 값",
-        exact: true,
-    });
-    await expect(select).toHaveText("Grd");
-    await select.click();
-    await page
-        .getByRole("option", { name: "NosLog 레이팅", exact: true })
-        .click();
-    await expect(page).toHaveURL(/strip=rating/);
-    await expect(band.locator(".nl-tier-card__strip").first()).toHaveText(
-        "+36.5"
-    );
-    // 레이팅이 없는 곡(4번째) · 기록 없는 곡은 띠 없음 — 다른 값으로 채우지 않는다
-    await expect(band.locator(".nl-tier-card__strip")).toHaveCount(13);
-    // 닫힌 직후 200ms 는 다시 열기를 받지 않는다(use-select-open.ts) — 열릴 때까지 다시 누른다
-    const off = page.getByRole("option", { name: "표시 안 함", exact: true });
-    await expect(async () => {
-        await select.click();
-        await expect(off).toBeVisible({ timeout: 1_000 });
-    }).toPass();
-    await off.click();
-    await expect(page).toHaveURL(/strip=off/);
-    await expect(page.locator(".nl-tier-card__strip")).toHaveCount(0);
-    // 목록 보기에는 띠가 없어 셀렉트도 없다
-    await page
-        .locator(".nl-tier-scope")
-        .getByRole("radio", { name: "목록", exact: true })
-        .click();
-    await expect(select).toHaveCount(0);
-
     await prepare(page, { guest: true });
-    await expect(select).toHaveCount(0);
     await expect(page.locator("[data-unachieved]")).toHaveCount(0);
     await expect(page.locator(".nl-tier-card__strip")).toHaveCount(0);
 });
@@ -713,10 +684,18 @@ for (const width of [800, 1280]) {
     test(`export window keeps its own insets at ${width}`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await prepare(page);
-        await page
-            .getByRole("button", { name: "서열표 더보기", exact: true })
-            .click();
-        await page.getByRole("menuitem", { name: "이미지로 내보내기" }).click();
+        if (width < 1056) {
+            await page
+                .getByRole("button", { name: "서열표 더보기", exact: true })
+                .click();
+            await page
+                .getByRole("menuitem", { name: "이미지로 내보내기" })
+                .click();
+        } else {
+            await page
+                .getByRole("button", { name: "이미지로 내보내기", exact: true })
+                .click();
+        }
         const dialog = page.getByRole("dialog", { name: "서열표 내보내기" });
         const header = dialog.locator(".nl-dialog__header");
         const body = dialog.locator(".nl-dialog__body");
@@ -727,7 +706,8 @@ for (const width of [800, 1280]) {
         );
         await expect(body).toHaveCSS("padding-left", "0px");
         await expect(body).toHaveCSS("padding-top", "0px");
-        await expect(close).toHaveCSS("border-top-left-radius", "8px");
+        // 아이콘 버튼 모서리는 radius/full(공용 부품 4단계 판 승인 · 커밋 2cbe0ccd)
+        await expect(close).toHaveCSS("border-top-left-radius", "9999px");
         const closeBox = (await close.boundingBox())!;
         expect(closeBox.width).toBe(closeBox.height);
         if (width < 1056) {
@@ -886,15 +866,15 @@ for (const locale of ["ko", "ja", "en"])
                             : {
                                   320: 4,
                                   390: 4,
-                                  768: 5,
-                                  1024: 8,
-                                  1280: 7,
-                                  1600: 7,
+                                  768: 6,
+                                  1024: 9,
+                                  1280: 8,
+                                  1600: 8,
                               };
                     expect(size.columns).toBe(
                         expected[width as keyof typeof expected]
                     );
-                    // 구간 머리 아래 선 → 첫 카드 · 행 = 구역 제목 → 내용 12(모든 폭). 머리가 붙기 전인 맨 위에서 잰다
+                    // 구간 머리 아래 선 → 첫 카드 · 행 = 8(모든 폭). 머리가 붙기 전인 맨 위에서 잰다
                     const bandGap = await page.evaluate(() => {
                         scrollTo(0, 0);
                         const band = document.querySelector(
@@ -909,7 +889,7 @@ for (const locale of ["ko", "ja", "en"])
                                 .getBoundingClientRect().bottom
                         );
                     });
-                    expect(bandGap).toBeCloseTo(12, 1);
+                    expect(bandGap).toBeCloseTo(8, 1);
                 }
             }
             await page.setViewportSize({ width: 390, height: 900 });

@@ -139,7 +139,6 @@ describe("Tier browser request and data contract", () => {
             view: "list",
             q: "",
             sort: "position",
-            strip: "grade",
         });
         expect(serializeTierBrowserQuery(parsed).get("view")).toBe("list");
         expect(
@@ -167,16 +166,6 @@ describe("Tier browser request and data contract", () => {
         expect(
             parseTierBrowserQuery(new URLSearchParams("sort=other")).sort
         ).toBe("position");
-        // 자켓 위 띠는 기본 공식 Grd 면 주소에 남기지 않는다(2026-09-22 A)
-        expect(serializeTierBrowserQuery(query()).has("strip")).toBe(false);
-        const rating = parseTierBrowserQuery(
-            new URLSearchParams("strip=rating")
-        );
-        expect(rating.strip).toBe("rating");
-        expect(serializeTierBrowserQuery(rating).get("strip")).toBe("rating");
-        expect(
-            parseTierBrowserQuery(new URLSearchParams("strip=other")).strip
-        ).toBe("grade");
     });
     it("sorts within a band and breaks ties by tier list order", () => {
         const entry = (
@@ -289,14 +278,10 @@ describe("Tier browser request and data contract", () => {
             grade: 41.256,
             rating: 36.54,
         };
-        expect(tierStripValue(record, "grade", "ko")).toBe("+41.26");
-        expect(tierStripValue(record, "rating", "ko")).toBe("+36.5");
-        expect(tierStripValue(record, "off", "ko")).toBeNull();
+        expect(tierStripValue(record, "ko")).toBe("+41.26");
         // 고른 값이 없으면 다른 값으로 채우지 않는다
-        expect(
-            tierStripValue({ ...record, grade: null }, "grade", "ko")
-        ).toBeNull();
-        expect(tierStripValue(null, "grade", "ko")).toBeNull();
+        expect(tierStripValue({ ...record, grade: null }, "ko")).toBeNull();
+        expect(tierStripValue(null, "ko")).toBeNull();
     });
     it("sends the Japanese reading, falling back to the original title", async () => {
         mocks.band.mockResolvedValue({

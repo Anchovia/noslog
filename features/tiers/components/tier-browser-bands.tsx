@@ -84,6 +84,7 @@ function TierBrowserBandSection({
     band,
     eager,
     pending,
+    showNames,
 }: {
     seenKey: string;
     summary: TierBrowserBandSummary;
@@ -92,6 +93,7 @@ function TierBrowserBandSection({
     band: TierBrowserBand | undefined;
     eager: boolean;
     pending: boolean;
+    showNames: boolean;
 }) {
     const t = useTranslations();
     const ref = useRef<HTMLElement>(null);
@@ -160,16 +162,18 @@ function TierBrowserBandSection({
             aria-label={formatTierValue(summary.value)}
             aria-busy={pending || (visible && !data)}
         >
-            <header className="nl-tier-band__header">
-                {/* 서열 값 = 악곡 상세 머리와 같은 구간 색 그라데이션 (2026-09-17 G1) */}
-                <h2
-                    className="nl-section-title"
-                    style={{ color: tierValueColor(summary.value) }}
-                >
+            <header
+                className="nl-tier-band__header"
+                style={{
+                    backgroundColor: tierValueColor(summary.value),
+                    borderLeftColor: tierValueColor(summary.value),
+                }}
+            >
+                <h2 className="nl-section-title">
                     {formatTierValue(summary.value)}
                 </h2>
                 {signedIn ? (
-                    <span className="nl-control nl-muted">
+                    <span className="nl-control">
                         {t("tiers.achieved", {
                             count: summary.achievedCount ?? "—",
                             total: summary.totalCount,
@@ -195,6 +199,7 @@ function TierBrowserBandSection({
                                   query={query}
                                   signedIn={signedIn}
                                   pending={pending}
+                                  showName={showNames}
                               />
                           )
                       )
@@ -252,12 +257,14 @@ export default function TierBrowserBands({
     content,
     eagerBandId,
     pending,
+    showNames,
 }: {
     query: TierBrowserQuery;
     overview: TierBrowserOverview;
     content: ReadonlyMap<number, TierBrowserBand> | null;
     eagerBandId: number | null;
     pending: boolean;
+    showNames: boolean;
 }) {
     const t = useTranslations();
     const bands =
@@ -280,6 +287,7 @@ export default function TierBrowserBands({
                         band={content?.get(summary.id)}
                         eager={eagerBandId === summary.id}
                         pending={pending}
+                        showNames={showNames}
                     />
                 );
             })}

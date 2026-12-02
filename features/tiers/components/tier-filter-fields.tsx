@@ -1,22 +1,91 @@
 "use client";
 
-import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { type ReactNode, useState } from "react";
 
 import { useTranslations } from "@/components/i18n/locale-provider";
 import { Checkbox } from "@/components/ui/checkbox";
-import FilterChips from "@/components/ui/filter-chips";
 import FilterGroup from "@/components/ui/filter-group";
 import type {
     TierBrowserBandSummary,
     TierBrowserQuery,
 } from "@/features/tiers/schemas/tier-browser-schema";
-import { difficultyKey } from "@/lib/music/difficulty";
 import {
     formatTierValue,
     TIER_DIFFICULTIES,
     TIER_REAL_LEVELS,
     TIER_REGULAR_LEVELS,
 } from "@/lib/tiers/tier-scope";
+
+function CollapsibleGroup({
+    label,
+    aside,
+    children,
+}: {
+    label: string;
+    aside?: ReactNode;
+    children: ReactNode;
+}) {
+    const t = useTranslations();
+    const [collapsed, setCollapsed] = useState(false);
+    return (
+        <FilterGroup
+            label={label}
+            aside={
+                <>
+                    {aside}
+                    <button
+                        type="button"
+                        className="nl-tier-group-toggle"
+                        aria-expanded={!collapsed}
+                        aria-label={`${label} ${t(collapsed ? "tiers.groupExpand" : "tiers.groupCollapse")}`}
+                        onClick={() => setCollapsed((value) => !value)}
+                    >
+                        <ChevronDown
+                            className="nl-filter-group__chevron"
+                            data-open={!collapsed}
+                            aria-hidden
+                        />
+                    </button>
+                </>
+            }
+        >
+            {collapsed ? null : children}
+        </FilterGroup>
+    );
+}
+
+function CheckRows<Value extends string>({
+    label,
+    options,
+    value,
+    onValueChange,
+}: {
+    label: string;
+    options: { value: Value; label: string }[];
+    value: readonly Value[];
+    onValueChange: (value: Value[]) => void;
+}) {
+    return (
+        <div className="nl-tier-check-rows" role="group" aria-label={label}>
+            {options.map((option) => (
+                <Checkbox
+                    key={option.value}
+                    className="nl-tier-check-row nl-focus-inset"
+                    checked={value.includes(option.value)}
+                    onChange={() =>
+                        onValueChange(
+                            value.includes(option.value)
+                                ? value.filter((item) => item !== option.value)
+                                : [...value, option.value]
+                        )
+                    }
+                    label={option.label}
+                />
+            ))}
+        </div>
+    );
+}
 
 export default function TierFilterFields({
     query,
@@ -71,7 +140,7 @@ export default function TierFilterFields({
         ) : null;
     return (
         <>
-            <FilterGroup
+            <CollapsibleGroup
                 label={t("tiers.bands")}
                 aside={
                     <>
@@ -145,17 +214,16 @@ export default function TierFilterFields({
                         )}
                     </p>
                 ) : null}
-            </FilterGroup>
-            <FilterGroup
+            </CollapsibleGroup>
+            <CollapsibleGroup
                 label={t("tiers.difficulty")}
                 aside={clearAction("difficulties")}
             >
-                <FilterChips
+                <CheckRows
                     label={t("tiers.difficulty")}
                     options={TIER_DIFFICULTIES.map((value) => ({
                         value,
                         label: value,
-                        tone: difficultyKey(value),
                     }))}
                     value={query.difficulties}
                     onValueChange={(values) =>
@@ -167,13 +235,13 @@ export default function TierFilterFields({
                         })
                     }
                 />
-            </FilterGroup>
-            <FilterGroup
+            </CollapsibleGroup>
+            <CollapsibleGroup
                 label={t("tiers.officialLevel")}
                 aside={clearAction("levels")}
             >
                 <p className="nl-metadata nl-muted">Normal / Hard / Expert</p>
-                <FilterChips
+                <CheckRows
                     label="Normal / Hard / Expert"
                     options={TIER_REGULAR_LEVELS.map((value) => ({
                         value,
@@ -185,7 +253,7 @@ export default function TierFilterFields({
                     }
                 />
                 <p className="nl-metadata nl-muted">Real</p>
-                <FilterChips
+                <CheckRows
                     label="Real"
                     options={TIER_REAL_LEVELS.map((value) => ({
                         value,
@@ -196,7 +264,7 @@ export default function TierFilterFields({
                         onChange({ ...query, levels: values })
                     }
                 />
-            </FilterGroup>
+            </CollapsibleGroup>
         </>
     );
 }

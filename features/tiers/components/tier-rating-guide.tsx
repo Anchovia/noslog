@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import LineChart from "@/components/ui/line-chart";
 import ModalDialog from "@/components/ui/modal-dialog";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 import type {
     TierBrowserOverview,
     TierBrowserQuery,
@@ -101,20 +102,26 @@ export default function TierRatingGuide({
                                     {t("tiers.guideUpdated")}
                                 </dt>
                                 <dd className="nl-control">
-                                    {new Intl.DateTimeFormat(locale, {
-                                        year: "numeric",
-                                        month: "2-digit",
-                                        day: "2-digit",
-                                        timeZone: "Asia/Seoul",
-                                    }).format(
-                                        new Date(overview.list.updatedAt)
-                                    )}
+                                    {locale === "ko"
+                                        ? formatProfileDate(
+                                              overview.list.updatedAt,
+                                              "ko",
+                                              "",
+                                              "Asia/Seoul"
+                                          )
+                                        : new Intl.DateTimeFormat(locale, {
+                                              year: "numeric",
+                                              month: "2-digit",
+                                              day: "2-digit",
+                                              timeZone: "Asia/Seoul",
+                                          }).format(
+                                              new Date(overview.list.updatedAt)
+                                          )}
                                 </dd>
                             </div>
                         ) : null}
                     </dl>
                 ) : null}
-                <p className="nl-control nl-muted">{t("tiers.filterHelp")}</p>
                 {query.goal === "pianist" && max ? (
                     <section className="nl-tier-weight">
                         <div className="nl-tier-weight__heading">

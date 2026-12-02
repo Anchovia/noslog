@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { LayoutGrid, List, ListFilter } from "lucide-react";
+import { ImageDown, LayoutGrid, Link2, List, ListFilter } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -16,7 +16,7 @@ import ActionButton from "@/components/ui/action-button";
 import ActionMenu from "@/components/ui/action-menu";
 import AppliedTokens from "@/components/ui/applied-tokens";
 import Button from "@/components/ui/button";
-import CompactSelect from "@/components/ui/compact-select";
+import { Checkbox } from "@/components/ui/checkbox";
 import FullScreenDialog from "@/components/ui/full-screen-dialog";
 import ResultState from "@/components/ui/result-state";
 import SearchField from "@/components/ui/search-field";
@@ -41,7 +41,6 @@ import {
     parseTierBrowserQuery,
     serializeTierBrowserQuery,
     TIER_BROWSER_SORTS,
-    TIER_BROWSER_STRIPS,
 } from "@/features/tiers/schemas/tier-browser-schema";
 import useWideLayout from "@/lib/hooks/use-wide-layout";
 import { difficultyKey } from "@/lib/music/difficulty";
@@ -79,6 +78,7 @@ export default function TierBrowserPage({
     // 제목 줄 ⋯ 메뉴(2026-09-22 S7-a) — 이미지 내보내기 · 링크 복사 · 서열표 안내. 메뉴가 연 창을 닫으면 포커스는 ⋯ 로
     const [exportOpen, setExportOpen] = useState(false);
     const [guideOpen, setGuideOpen] = useState(false);
+    const [showNames, setShowNames] = useState(false);
     const moreRef = useRef<HTMLButtonElement>(null);
     const guideFromMenu = useRef(false);
     // 검색어는 받아 둔 목록에서 거른다 — 개요 · 목록 · 내 기록은 검색어 없이 한 번만 받는다
@@ -326,7 +326,7 @@ export default function TierBrowserPage({
             : []),
     ];
     const meta = (
-        <div className="nl-tier-meta nl-metadata nl-muted">
+        <div className="nl-tier-meta nl-metadata">
             {!wide ? <span role="status">{countText}</span> : null}
             {metaParts.map((part, index) => (
                 <span key={part.key} className="nl-tier-meta__item">
@@ -382,28 +382,6 @@ export default function TierBrowserPage({
             onValueChange={(sort) => commit({ ...query, sort })}
         />
     );
-    // 자켓 위 띠 값(2026-09-22 A) — V-ARCHIVE 식 셀렉트, 기존 CompactSelect(폰 결과 줄 M · Wide 툴바 L).
-    // 기록이 있어야 뜻이 있어 로그인 · 격자 보기에서만. 값은 보기 · 정렬처럼 주소(strip=, 기본 Grd 는 생략)
-    const stripSelect =
-        signedIn && query.view === "grid" ? (
-            <CompactSelect
-                size={wide ? undefined : "sm"}
-                label={t("tiers.strip.label")}
-                value={query.strip}
-                onValueChange={(strip) => commit({ ...query, strip })}
-                options={TIER_BROWSER_STRIPS.map((value) => ({
-                    value,
-                    label: t(
-                        value === "grade"
-                            ? "rankings.metric.grade"
-                            : value === "rating"
-                              ? "rankings.metric.rating"
-                              : "tiers.strip.off"
-                    ),
-                    shortLabel: t(`tiers.strip.short.${value}`),
-                }))}
-            />
-        ) : null;
     async function copyLink() {
         try {
             await navigator.clipboard.writeText(window.location.href);
@@ -413,30 +391,56 @@ export default function TierBrowserPage({
         }
     }
     const moreMenu = data?.list ? (
-        <div className="nl-tier-more nl-page-title">
-            <ActionMenu
-                label={t("tiers.more")}
-                triggerRef={moreRef}
-                items={[
-                    {
-                        label: t("tiers.export.menu"),
-                        onSelect: () => setExportOpen(true),
-                    },
-                    {
-                        label: t("tiers.copyLink"),
-                        onSelect: () => void copyLink(),
-                    },
-                    {
-                        label: t("tiers.guide", {
-                            goal: tierListLabel(query.mode, query.goal),
-                        }),
-                        onSelect: () => {
-                            guideFromMenu.current = true;
-                            setGuideOpen(true);
+        <div
+            className={wide ? "nl-tier-actions" : "nl-tier-more nl-page-title"}
+        >
+            {wide ? (
+                <>
+                    <ActionButton
+                        variant="secondary"
+                        size="icon"
+                        ref={moreRef}
+                        aria-label={t("tiers.export.menu")}
+                        title={t("tiers.export.menu")}
+                        onClick={() => setExportOpen(true)}
+                    >
+                        <ImageDown className="nl-icon" aria-hidden />
+                    </ActionButton>
+                    <ActionButton
+                        variant="secondary"
+                        size="icon"
+                        aria-label={t("tiers.copyLink")}
+                        title={t("tiers.copyLink")}
+                        onClick={() => void copyLink()}
+                    >
+                        <Link2 className="nl-icon" aria-hidden />
+                    </ActionButton>
+                </>
+            ) : (
+                <ActionMenu
+                    label={t("tiers.more")}
+                    triggerRef={moreRef}
+                    items={[
+                        {
+                            label: t("tiers.export.menu"),
+                            onSelect: () => setExportOpen(true),
                         },
-                    },
-                ]}
-            />
+                        {
+                            label: t("tiers.copyLink"),
+                            onSelect: () => void copyLink(),
+                        },
+                        {
+                            label: t("tiers.guide", {
+                                goal: tierListLabel(query.mode, query.goal),
+                            }),
+                            onSelect: () => {
+                                guideFromMenu.current = true;
+                                setGuideOpen(true);
+                            },
+                        },
+                    ]}
+                />
+            )}
             <TierExportDialog
                 open={exportOpen}
                 onOpenChange={setExportOpen}
@@ -488,10 +492,13 @@ export default function TierBrowserPage({
                     </div>
                     {meta}
                 </div>
+                {wide ? (
+                    <div className="nl-tier-search nl-tier-search--title">
+                        {searchField}
+                    </div>
+                ) : null}
                 {moreMenu}
             </div>
-            {/* Wide 는 악곡 목록처럼 제목 아래 검색 전체 폭 → 레일 | 결과 */}
-            {wide ? <div className="nl-tier-search">{searchField}</div> : null}
             <div className="nl-tier-layout">
                 {wide ? (
                     <aside
@@ -517,7 +524,15 @@ export default function TierBrowserPage({
                             }
                         >
                             {wide ? sortMenu : searchField}
-                            {wide ? stripSelect : null}
+                            {wide && query.view === "grid" ? (
+                                <Checkbox
+                                    checked={showNames}
+                                    onChange={(event) =>
+                                        setShowNames(event.target.checked)
+                                    }
+                                    label={t("tiers.showNames")}
+                                />
+                            ) : null}
                             {!wide ? (
                                 <FullScreenDialog
                                     open={open}
@@ -601,7 +616,6 @@ export default function TierBrowserPage({
                         {!wide ? (
                             <div className="nl-tier-scope">
                                 {sortMenu}
-                                {stripSelect}
                                 {viewSwitch}
                             </div>
                         ) : null}
@@ -780,6 +794,7 @@ export default function TierBrowserPage({
                                             : null
                                     }
                                     pending={pending}
+                                    showNames={showNames}
                                 />
                             )}
                         </div>

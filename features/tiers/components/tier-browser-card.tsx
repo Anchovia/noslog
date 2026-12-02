@@ -11,7 +11,6 @@ import { SkeletonText } from "@/components/ui/skeleton";
 import type {
     TierBrowserEntry,
     TierBrowserQuery,
-    TierBrowserStrip,
 } from "@/features/tiers/schemas/tier-browser-schema";
 import { serializeTierBrowserQuery } from "@/features/tiers/schemas/tier-browser-schema";
 import { hasFullComboLamp, isPianist } from "@/lib/music/clear-mark";
@@ -26,25 +25,18 @@ const shortDifficulty: Record<string, string> = {
 };
 
 /**
- * 자켓 위 띠 값(2026-09-22 A) — 목록 보기 기여와 같은 형식(Grd 소수 둘째 · 레이팅 첫째 자리).
+ * 자켓 위 띠 값(2026-09-22 A) — 목록 보기 기여와 같은 형식(공식 Grd 소수 둘째 자리).
  * 고른 값이 없는 곡(미플레이 · 공식 Grd 미수집 · 상수 없음)은 띠 없음 — 다른 값으로 채우지 않는다
  */
 export function tierStripValue(
     record: TierBrowserEntry["record"],
-    strip: TierBrowserStrip,
     locale: string
 ) {
-    const value =
-        strip === "grade"
-            ? record?.grade
-            : strip === "rating"
-              ? record?.rating
-              : null;
+    const value = record?.grade;
     if (value === null || value === undefined) return null;
-    const digits = strip === "grade" ? 2 : 1;
     return `+${value.toLocaleString(locale, {
-        minimumFractionDigits: digits,
-        maximumFractionDigits: digits,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
     })}`;
 }
 
@@ -67,11 +59,8 @@ function useTierEntry(
     // 테두리: 달성 + FC = 초록 → 기준 색 그라데이션 · 달성 = 기준 색(Pianist 는 퍼펙트라 FC 여도 기준 색 하나).
     // 달성 못 한 FC 는 테두리 없음(2026-09-17 사용자 결정)
     const achievement = goalAchieved ? (fc ? "goal-fc" : "goal") : undefined;
-    const strip = signedIn ? tierStripValue(record, query.strip, locale) : null;
-    const stripLabel =
-        strip && query.strip !== "off"
-            ? ` · ${t(query.strip === "grade" ? "rankings.metric.grade" : "rankings.metric.rating")} ${strip}`
-            : "";
+    const strip = signedIn ? tierStripValue(record, locale) : null;
+    const stripLabel = strip ? ` · ${t("rankings.metric.grade")} ${strip}` : "";
     const params = new URLSearchParams({
         tab: "tier",
         source: "tiers",
@@ -105,11 +94,13 @@ export default function TierBrowserCard({
     query,
     signedIn,
     pending,
+    showName,
 }: {
     entry: TierBrowserEntry;
     query: TierBrowserQuery;
     signedIn: boolean;
     pending: boolean;
+    showName?: boolean;
 }) {
     const {
         chart,
@@ -167,6 +158,11 @@ export default function TierBrowserCard({
                     {chart.level}
                 </span>
             </MusicJacket>
+            {showName ? (
+                <span className="nl-tier-card__name" aria-hidden>
+                    {chart.music.title}
+                </span>
+            ) : null}
             {signedIn ? (
                 <span
                     className="nl-tier-card__score nl-metric-value"

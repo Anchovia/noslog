@@ -1,7 +1,4 @@
-import type {
-    TierBrowserEntry,
-    TierBrowserStrip,
-} from "@/features/tiers/schemas/tier-browser-schema";
+import type { TierBrowserEntry } from "@/features/tiers/schemas/tier-browser-schema";
 import { hasFullComboLamp, isPianist } from "@/lib/music/clear-mark";
 import { getJacketCandidates } from "@/lib/music/jackets";
 import { tierValueColor } from "@/lib/music/tier-value-color";
@@ -53,7 +50,6 @@ export interface TierExportInput {
     url: string;
     bands: TierExportBand[];
     goal: TierGoal;
-    strip: TierBrowserStrip;
     stripValue: (entry: TierBrowserEntry) => string | null;
     achievedLabel: (count: number, total: number) => string;
     showNames: boolean;
@@ -434,7 +430,7 @@ export async function drawTierImage(input: TierExportInput) {
                 const stripText = input.showAchievement
                     ? input.stripValue(entry)
                     : null;
-                if (stripText && input.strip !== "off") {
+                if (stripText) {
                     const stripHeight = space(2) * 2 + line(16);
                     context.save();
                     roundedRect(context, x, top, cell, cell, radius);

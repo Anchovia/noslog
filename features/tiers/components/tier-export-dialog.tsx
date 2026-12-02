@@ -226,9 +226,7 @@ function TierExportPreview({
                     url: window.location.href,
                     bands: exportBands,
                     goal: query.goal,
-                    strip: query.strip,
-                    stripValue: (entry) =>
-                        tierStripValue(entry.record, query.strip, locale),
+                    stripValue: (entry) => tierStripValue(entry.record, locale),
                     achievedLabel: (count, all) =>
                         t("tiers.achieved", { count, total: all }),
                     showNames: options.names,

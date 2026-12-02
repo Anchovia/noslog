@@ -25,7 +25,6 @@ export function tierBrowserOverviewOptions(
                     bands: [],
                     view: "grid",
                     sort: "position",
-                    strip: "grade",
                 })}`,
                 { signal }
             );
@@ -47,7 +46,6 @@ function tierBrowserFilterParams(
         bands: [],
         view: "grid",
         sort: "position",
-        strip: "grade",
     });
 }
 
