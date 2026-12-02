@@ -58,6 +58,7 @@
 @import "./styles/components/unread-dot.css";
 @import "./styles/components/image-share.css";
 @import "./styles/components/chart-reveal.css";
+@import "./styles/components/scrollbar.css";
 @import "./styles/components/file-row.css";
 @import "./styles/components/surface-card.css";
 @import "./styles/components/stepper.css";

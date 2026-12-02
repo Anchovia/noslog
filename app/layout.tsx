@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import Script from "next/script";
 
 import { LocaleProvider } from "@/components/i18n/locale-provider";
+import ScrollbarReveal from "@/components/layout/scrollbar-reveal";
 import { AppProviders } from "@/components/providers/app-providers";
 import AppToaster from "@/components/ui/app-toaster";
 import { serverEnv } from "@/lib/env/server";
@@ -101,6 +102,7 @@ export default async function RootLayout({
             <body className="font-sans">
                 <LocaleProvider locale={locale} messages={getMessages(locale)}>
                     <AppProviders>
+                        <ScrollbarReveal />
                         {children}
                         <AccountResultNotice>
                             <AppToaster />

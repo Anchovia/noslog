@@ -1,0 +1,14 @@
+html:has(.noslog-ui),
+.noslog-ui * {
+    scrollbar-color: transparent transparent;
+}
+html:has(.noslog-ui)[data-scrolling],
+.noslog-ui [data-scrolling],
+.noslog-ui :focus-within {
+    scrollbar-color: auto;
+}
+@media (hover: hover) {
+    .noslog-ui *:hover {
+        scrollbar-color: auto;
+    }
+}
