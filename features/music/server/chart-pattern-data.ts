@@ -107,6 +107,8 @@ export function getPublicChartPattern(
             id: true,
             difficulty: true,
             level: true,
+            releasedAt: true,
+            unlockCondition: true,
             music: {
                 select: {
                     index: true,

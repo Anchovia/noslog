@@ -9,22 +9,25 @@ import {
 import ActionButton from "@/components/ui/action-button";
 import ButtonLink from "@/components/ui/button-link";
 import Disclosure from "@/components/ui/disclosure";
-import ScalePicker from "@/components/ui/scale-picker";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import useCommunityMutation from "@/features/music/hooks/use-community-mutation";
 import type { CommunityData } from "@/features/music/schemas/community-schema";
 import {
     EMPTY_PATTERN_RATINGS,
     PATTERN_AXES,
+    PATTERN_STEPS,
 } from "@/features/music/schemas/community-schema";
 
 import DeleteContributionDialog from "./delete-contribution-dialog";
-import PatternCriteriaDialog from "./pattern-criteria-dialog";
 
 type Ratings = typeof EMPTY_PATTERN_RATINGS;
 type Status = "idle" | "saving" | "saved" | "failed";
 
 /** 연달아 누를 때 잠깐 모았다가 한 번에 저장 */
 const SAVE_DELAY = 400;
+
+const percent = (part: number, total: number) =>
+    total ? Math.round((part / total) * 100) : 0;
 
 const ratingsOf = (data: CommunityData): Ratings =>
     Object.fromEntries(
@@ -136,142 +139,205 @@ export default function PatternEvaluationForm({
     const hasAny = PATTERN_AXES.some((axis) => ratings[axis] !== null);
 
     return (
-        <Disclosure
-            className="nl-pattern-form"
-            heading="section"
-            open
-            title={t("community.patternVote")}
-            titleId={`${id}-title`}
-            titleRef={heading}
-        >
-            {/* 제목 줄이 펼침 줄이 되면서 저장 상태 · 동작은 내용 첫 줄로 (2026-09-18 아코디언).
-                같은 줄 왼쪽에 평가 기준 한 줄 + ⓘ(개요와 같은 기준 창) — 잠겨 있어도 보인다 (2026-09-23 B2) */}
-            <div className="nl-heading-row nl-pattern-form__status">
-                <p className="nl-pattern-form__basis nl-metadata nl-muted">
-                    <span>
-                        {t("pattern.basisShort")} · <strong>0</strong>{" "}
-                        {t("pattern.basisLow")} – <strong>4</strong>{" "}
-                        {t("pattern.basisHigh")}
-                    </span>
-                    <PatternCriteriaDialog />
-                </p>
+        <section className="nl-detail-box">
+            <Disclosure
+                className="nl-pattern-form"
+                heading="section"
+                open
+                title={t("community.patternVote")}
+                titleId={`${id}-title`}
+                titleRef={heading}
+            >
                 {!disabled ? (
-                    <div
-                        className="nl-pattern-form__state"
-                        role="status"
-                        aria-live="polite"
-                    >
-                        {status === "saving" ? (
-                            <span className="nl-metadata nl-muted">
-                                {t("community.saving")}
-                            </span>
-                        ) : status === "saved" ? (
-                            <span className="nl-metadata nl-muted">
-                                {t("community.savedShort")}
-                            </span>
-                        ) : status === "failed" ? (
-                            <>
-                                <span className="nl-metadata nl-pattern-form__error">
-                                    {t("community.saveFailed")}
+                    <div className="nl-heading-row nl-pattern-form__status">
+                        <div
+                            className="nl-pattern-form__state"
+                            role="status"
+                            aria-live="polite"
+                        >
+                            {status === "saving" ? (
+                                <span className="nl-metadata nl-muted">
+                                    {t("community.saving")}
                                 </span>
+                            ) : status === "saved" ? (
+                                <span className="nl-metadata nl-muted">
+                                    {t("community.savedShort")}
+                                </span>
+                            ) : status === "failed" ? (
+                                <>
+                                    <span className="nl-metadata nl-pattern-form__error">
+                                        {t("community.saveFailed")}
+                                    </span>
+                                    <ActionButton
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => void persist(ratings)}
+                                    >
+                                        {t("common.retry")}
+                                    </ActionButton>
+                                </>
+                            ) : hasAny ? (
                                 <ActionButton
                                     variant="ghost"
                                     size="sm"
-                                    onClick={() => void persist(ratings)}
+                                    onClick={() => setClearing(true)}
                                 >
-                                    {t("common.retry")}
+                                    {t("community.clearRating")}
                                 </ActionButton>
-                            </>
-                        ) : hasAny ? (
-                            <ActionButton
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setClearing(true)}
-                            >
-                                {t("community.clearRating")}
-                            </ActionButton>
-                        ) : null}
-                    </div>
-                ) : null}
-            </div>
-            {/* 평가할 수 없으면 목록을 흐리고(5px) 가운데 떠 있는 카드로 이유 · 로그인 (2026-09-17 L2).
-                흐린 목록은 누를 수도 읽을 수도 없고, 카드만 읽힌다 */}
-            <div
-                className="nl-pattern-lock"
-                data-locked={disabled || undefined}
-            >
-                <div
-                    className="nl-pattern-axes"
-                    aria-hidden={disabled || undefined}
-                    inert={disabled || undefined}
-                >
-                    {PATTERN_AXES.map((axis) => (
-                        <div key={axis} className="nl-pattern-axis">
-                            <span id={`${id}-${axis}`} className="nl-control">
-                                {t(`pattern.axis.${axis}`)}
-                            </span>
-                            <ScalePicker
-                                labelId={`${id}-${axis}`}
-                                value={ratings[axis]}
-                                onChange={(value) => change(axis, value)}
-                                disabled={disabled}
-                            />
-                        </div>
-                    ))}
-                </div>
-                {disabled ? (
-                    <div className="nl-pattern-lock__overlay">
-                        <div className="nl-floating-panel nl-pattern-lock__card">
-                            <p className="nl-emphasis-label">
-                                {t(
-                                    !accountId
-                                        ? "community.evaluationLogin"
-                                        : data.currentEvaluation?.excluded
-                                          ? "community.action.unavailable"
-                                          : "community.evaluationRecord"
-                                )}
-                            </p>
-                            {!accountId ? (
-                                <ButtonLink
-                                    href={href(
-                                        `/login?returnTo=${encodeURIComponent(returnTo)}`
-                                    )}
-                                    variant="primary"
-                                    size="sm"
-                                >
-                                    {t("common.login")}
-                                </ButtonLink>
                             ) : null}
                         </div>
                     </div>
                 ) : null}
-            </div>
-            <DeleteContributionDialog
-                kind="evaluation"
-                open={clearing}
-                onOpenChange={setClearing}
-                onConfirm={async () => {
-                    if (timer.current !== null) {
-                        window.clearTimeout(timer.current);
-                        timer.current = null;
-                        pending.current = null;
-                    }
-                    const empty = { ...EMPTY_PATTERN_RATINGS };
-                    if (savedOpinion)
-                        await mutation.mutateAsync({
-                            action: "save-evaluation",
-                            input: { chartId, ...empty, opinion: savedOpinion },
-                        });
-                    else if (hasSaved)
-                        await mutation.mutateAsync({
-                            action: "delete-evaluation",
-                            chartId,
-                        });
-                    setRatings(empty);
-                    setStatus("idle");
-                }}
-                onDeleted={() => heading.current?.focus()}
-            />
-        </Disclosure>
+                <div
+                    className="nl-pattern-lock"
+                    data-locked={disabled || undefined}
+                >
+                    <div
+                        className="nl-pattern-axes"
+                        aria-hidden={disabled || undefined}
+                        inert={disabled || undefined}
+                    >
+                        {PATTERN_AXES.map((axis) => {
+                            const summary = data.pattern[axis];
+                            const axisName = t(`pattern.axis.${axis}`);
+                            const value = ratings[axis];
+                            return (
+                                <div key={axis} className="nl-pattern-axis">
+                                    <span className="nl-pattern-axis__name">
+                                        {axisName}
+                                    </span>
+                                    <span className="nl-pattern-axis__share nl-pattern-axis__share--weak">
+                                        {t("pattern.vote.weak")}{" "}
+                                        <strong>
+                                            {percent(
+                                                summary.weak,
+                                                summary.count
+                                            )}
+                                            %
+                                        </strong>
+                                    </span>
+                                    <span
+                                        className="nl-pattern-axis__track"
+                                        aria-hidden
+                                        style={{
+                                            ["--nl-weak" as string]:
+                                                summary.count
+                                                    ? summary.weak /
+                                                      summary.count
+                                                    : 0,
+                                            ["--nl-strong" as string]:
+                                                summary.count
+                                                    ? summary.strong /
+                                                      summary.count
+                                                    : 0,
+                                        }}
+                                    >
+                                        <span className="nl-pattern-axis__weak" />
+                                        <span className="nl-pattern-axis__strong" />
+                                        <span className="nl-pattern-axis__mid" />
+                                    </span>
+                                    <span className="nl-pattern-axis__share nl-pattern-axis__share--strong">
+                                        <strong>
+                                            {percent(
+                                                summary.strong,
+                                                summary.count
+                                            )}
+                                            %
+                                        </strong>{" "}
+                                        {t("pattern.vote.strong")}
+                                    </span>
+                                    <SegmentedControl
+                                        className="nl-pattern-axis__vote"
+                                        size="sm"
+                                        label={t("pattern.vote.label", {
+                                            axis: axisName,
+                                        })}
+                                        value={
+                                            value === null
+                                                ? null
+                                                : PATTERN_STEPS[value]
+                                        }
+                                        onValueChange={(step) => {
+                                            const next =
+                                                PATTERN_STEPS.indexOf(step);
+                                            change(
+                                                axis,
+                                                next === value ? null : next
+                                            );
+                                        }}
+                                        options={PATTERN_STEPS.map((step) => ({
+                                            value: step,
+                                            label: t(`pattern.vote.${step}`),
+                                            disabled,
+                                        }))}
+                                    />
+                                    <span className="nl-pattern-axis__count nl-metadata">
+                                        {t("music.info.players", {
+                                            count: summary.count,
+                                        })}
+                                    </span>
+                                </div>
+                            );
+                        })}
+                    </div>
+                    {disabled ? (
+                        <div className="nl-pattern-lock__overlay">
+                            <div className="nl-floating-panel nl-pattern-lock__card">
+                                <p className="nl-emphasis-label">
+                                    {t(
+                                        !accountId
+                                            ? "community.evaluationLogin"
+                                            : data.currentEvaluation?.excluded
+                                              ? "community.action.unavailable"
+                                              : "community.evaluationRecord"
+                                    )}
+                                </p>
+                                {!accountId ? (
+                                    <ButtonLink
+                                        href={href(
+                                            `/login?returnTo=${encodeURIComponent(returnTo)}`
+                                        )}
+                                        variant="primary"
+                                        size="sm"
+                                    >
+                                        {t("common.login")}
+                                    </ButtonLink>
+                                ) : null}
+                            </div>
+                        </div>
+                    ) : null}
+                </div>
+                <DeleteContributionDialog
+                    kind="evaluation"
+                    open={clearing}
+                    onOpenChange={setClearing}
+                    onConfirm={async () => {
+                        if (timer.current !== null) {
+                            window.clearTimeout(timer.current);
+                            timer.current = null;
+                            pending.current = null;
+                        }
+                        const empty = { ...EMPTY_PATTERN_RATINGS };
+                        if (savedOpinion)
+                            await mutation.mutateAsync({
+                                action: "save-evaluation",
+                                input: {
+                                    chartId,
+                                    ...empty,
+                                    opinion: savedOpinion,
+                                },
+                            });
+                        else if (hasSaved)
+                            await mutation.mutateAsync({
+                                action: "delete-evaluation",
+                                chartId,
+                            });
+                        setRatings(empty);
+                        setStatus("idle");
+                    }}
+                    onDeleted={() => heading.current?.focus()}
+                />
+            </Disclosure>
+        </section>
     );
 }

@@ -5,8 +5,8 @@ import { unstable_cache } from "next/cache";
 
 import { getNameLabels } from "@/features/contributions/server/contribution-point-service";
 import {
+    aggregatePatternRatings,
     canContributeGoalVote,
-    MIN_PATTERN_RATINGS,
     summarizeGoalVotes,
 } from "@/features/music/lib/community";
 import type {
@@ -18,7 +18,6 @@ import {
     communityDataSchema,
     opinionPageSchema,
     opinionReplyListSchema,
-    PATTERN_AXES,
     patternSummarySchema,
 } from "@/features/music/schemas/community-schema";
 import {
@@ -39,16 +38,9 @@ import {
 } from "@/lib/tiers/tier-scope";
 
 export async function getCommunityPattern(chartId: number) {
-    const result = await db.communityChartEvaluation.aggregate({
+    const evaluations = await db.communityChartEvaluation.findMany({
         where: { chartId, excluded: false },
-        _avg: {
-            stairs: true,
-            repetition: true,
-            polyrhythm: true,
-            offset: true,
-            chords: true,
-        },
-        _count: {
+        select: {
             stairs: true,
             repetition: true,
             polyrhythm: true,
@@ -56,27 +48,14 @@ export async function getCommunityPattern(chartId: number) {
             chords: true,
         },
     });
-    return patternSummarySchema.parse(
-        Object.fromEntries(
-            PATTERN_AXES.map((axis) => [
-                axis,
-                {
-                    count: result._count[axis],
-                    average:
-                        result._count[axis] >= MIN_PATTERN_RATINGS
-                            ? result._avg[axis]
-                            : null,
-                },
-            ])
-        )
-    );
+    return patternSummarySchema.parse(aggregatePatternRatings(evaluations));
 }
 
 // 패턴 평가 요약은 모두에게 같다 — 그 채보의 평가를 저장 · 정리할 때 채보 태그로 비운다(2026-10-15 S7, 채보별 2026-10-16)
 export const getCachedCommunityPattern = (chartId: number) =>
     unstable_cache(
         () => getCommunityPattern(chartId),
-        ["community-pattern-v2", String(chartId)],
+        ["community-pattern-v3", String(chartId)],
         {
             tags: [CACHE_TAGS.chartEvaluations, getChartEvaluationTag(chartId)],
             revalidate: PUBLIC_DATA_REVALIDATE_SECONDS,

@@ -65,7 +65,7 @@ async function getPatternMetricRows() {
 }
 
 // 원점수 표는 모두에게 같고 100% 기준이 공개 채보 전체에 걸린다 — 채보를 공개할 때 태그로 통째로 비운다
-const getCachedPatternMetricRows = unstable_cache(
+export const getCachedPatternMetricRows = unstable_cache(
     getPatternMetricRows,
     [`pattern-metrics-v${PATTERN_METRICS_VERSION}`],
     {

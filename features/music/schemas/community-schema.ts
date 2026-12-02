@@ -19,11 +19,12 @@ const TIER_SCOPE_COUNT = TIER_MODES.reduce(
 export const PATTERN_AXES = [
     "stairs",
     "repetition",
-    "polyrhythm",
     "offset",
+    "polyrhythm",
     "chords",
 ] as const;
-const ratingSchema = z.number().int().min(0).max(4).nullable();
+export const PATTERN_STEPS = ["weak", "normal", "strong"] as const;
+const ratingSchema = z.number().int().min(0).max(2).nullable();
 const patternRatingsSchema = z.object({
     stairs: ratingSchema,
     repetition: ratingSchema,
@@ -132,7 +133,8 @@ export const communityMutationSchema = z.discriminatedUnion("action", [
 
 const aggregateSchema = z.object({
     count: z.number().int().min(0),
-    average: z.number().min(0).max(4).nullable(),
+    weak: z.number().int().min(0),
+    strong: z.number().int().min(0),
 });
 export const patternSummarySchema = z.object({
     stairs: aggregateSchema,

@@ -1,6 +1,7 @@
 // 채보 커뮤니티 — 평가 · 의견 · 답글 · 신고
 
 // 2.0 패턴 평가는 기존 ChartEvaluation의 서로 다른 축 값을 재해석하지 않음.
+// 체감 패턴 투표는 축마다 0 약함 · 1 보통 · 2 강함(2026-12-01, 옛 0-4 투표는 지움).
 model CommunityChartEvaluation {
   id                  Int                       @id @default(autoincrement())
   chartId             Int                       @map("chart_id")

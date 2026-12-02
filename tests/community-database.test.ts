@@ -168,15 +168,15 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                     input: {
                         ...EMPTY_PATTERN_RATINGS,
                         chartId,
-                        stairs: 3,
+                        stairs: 2,
                         opinion: "",
                     },
                 },
                 userIds[2]
             );
             const data = await getCommunityPattern(chartId);
-            expect(data.stairs).toEqual({ count: 3, average: 1 });
-            expect(data.polyrhythm).toEqual({ count: 0, average: null });
+            expect(data.stairs).toEqual({ count: 3, weak: 2, strong: 1 });
+            expect(data.polyrhythm).toEqual({ count: 0, weak: 0, strong: 0 });
         });
 
         it("enforces positive-only, idempotent Helpful and deduplicates private reports", async () => {
