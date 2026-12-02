@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import TermHelp from "@/components/ui/term-help";
 import {
@@ -22,6 +24,7 @@ export default function AchievementInfoBadge({
     achievedAt,
     recipients,
     size,
+    cell,
 }: {
     achievementKey: string;
     /** 0 = 아직 없음 */
@@ -29,6 +32,7 @@ export default function AchievementInfoBadge({
     achievedAt?: string;
     recipients?: number;
     size: "inline" | "row";
+    cell?: ReactNode;
 }) {
     const t = useTranslations();
     const locale = useLocale();
@@ -86,11 +90,13 @@ export default function AchievementInfoBadge({
             content={card}
             popoverClassName="nl-floating-panel nl-achievement-card-popover"
         >
-            <AchievementHex
-                achievementKey={achievementKey}
-                tier={tier}
-                size={size}
-            />
+            {cell ?? (
+                <AchievementHex
+                    achievementKey={achievementKey}
+                    tier={tier}
+                    size={size}
+                />
+            )}
         </TermHelp>
     );
 }

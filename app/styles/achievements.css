@@ -48,7 +48,8 @@
 }
 .noslog-ui .nl-achievement-hex:not([data-tier]),
 .noslog-ui .nl-achievement-hex[data-locked] {
-    opacity: var(--nl-disabled-opacity);
+    --nl-achievement-metal: var(--nl-content-tertiary);
+    color: var(--nl-content-strong);
 }
 .noslog-ui .nl-achievement-hex::before,
 .noslog-ui .nl-achievement-hex::after {
@@ -125,10 +126,6 @@
     gap: var(--nl-spacing-12);
     padding-block: var(--nl-spacing-8);
 }
-.noslog-ui .nl-achievement-row:first-child {
-    border-top: 0;
-    padding-top: 0;
-}
 /* 머리 줄 전체가 펼침 단추 — 올림 · 포커스는 펼침 줄(nl-disclosure > summary)과 같다 */
 .noslog-ui .nl-achievement-row__main {
     display: flex;
@@ -154,6 +151,9 @@
     align-items: baseline;
     gap: var(--nl-spacing-4) var(--nl-spacing-8);
 }
+.noslog-ui .nl-achievement-row__name {
+    color: var(--nl-content-default);
+}
 .noslog-ui .nl-achievement-row[data-earned="false"] .nl-achievement-row__name {
     color: var(--nl-content-subdued);
 }
@@ -178,7 +178,6 @@
     min-width: 0;
 }
 
-/* 업적 페이지 — 머리 →12→ 분류 칩 →12→ 정렬 · 보기 전환 →12→ 목록(조작 줄 사이 = 상자 안 세로) */
 .noslog-ui .nl-achievements-page {
     display: flex;
     flex-direction: column;
@@ -186,8 +185,16 @@
 }
 .noslog-ui .nl-achievements-page__head {
     display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-8);
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nl-spacing-8) var(--nl-spacing-12);
+}
+.noslog-ui .nl-achievements-page__head > .nl-chips {
+    margin-left: auto;
+}
+.noslog-ui .nl-achievements-page__head > .nl-metadata {
+    flex-basis: 100%;
 }
 
 /* 동기화 결과(E1) — 새 업적 한 줄 */
@@ -301,6 +308,7 @@
 /* 머리 배지 정보 창(M1, osu! 메달 창 순서) — 분류 → 큰 육각 → 제목 → 조건 →구분선→ 달성 인원 · 달성일, 가운데 정렬 · 폭 240 · 안쪽 16 */
 /* 업적 카드 팝오버는 툴팁이 아니라 카드 — 떠 있는 면 그대로(툴팁 면 · 그림자를 쓰지 않는다) */
 .noslog-ui.nl-term__popover.nl-achievement-card-popover {
+    background: var(--nl-floating-surface);
     width: 240px;
     padding: var(--nl-spacing-16);
     border-radius: var(--nl-radius-large);
@@ -336,21 +344,88 @@
 }
 
 /* 결과 줄(2026-09-25) — 왼쪽 정렬 · 오른쪽 보기 전환(악곡 · 서열표와 같은 문법) */
+/* 공용 고르는 칸 안쪽 값이 바뀌어도 이 자리는 그대로 둔다 */
+.noslog-ui .nl-achievements-view {
+    --nl-segments-padding: var(--nl-spacing-0);
+    --nl-segments-gap: var(--nl-spacing-4);
+    border-radius: var(--nl-radius-control);
+}
+.noslog-ui .nl-achievements-view .nl-segments__item {
+    border-radius: var(--nl-radius-small);
+}
 .noslog-ui .nl-achievements-page__results {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--nl-spacing-8);
 }
-/* 촘촘한 격자 — 육각 44 × 48 만 빽빽하게(osu! 메달 벽), 줄 사이 12 · 칸 사이 8. 칸 = 육각 폭이라 사이가 늘 8 */
+.noslog-ui .nl-achievement-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--nl-space-box-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+@media (max-width: 1055px) {
+    .noslog-ui .nl-achievement-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+.noslog-ui .nl-achievement-grid > li,
+.noslog-ui .nl-achievement-grid .nl-term {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+}
+.noslog-ui .nl-achievement-grid .nl-term__trigger {
+    flex: 1;
+    align-items: stretch;
+    min-width: 0;
+    text-align: start;
+}
+.noslog-ui .nl-achievement-grid .nl-term__trigger > span {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+}
+.noslog-ui .nl-achievement-cell {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: var(--nl-spacing-12);
+    min-width: 0;
+    padding: var(--nl-box-padding);
+    border-radius: var(--nl-box-radius);
+    background: var(--nl-surface-surface);
+    box-shadow: var(--nl-box-shadow);
+}
+.noslog-ui .nl-achievement-cell__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--nl-spacing-4);
+    min-width: 0;
+}
+.noslog-ui
+    .nl-achievement-cell[data-earned="false"]
+    .nl-achievement-cell__name {
+    color: var(--nl-content-subdued);
+}
 .noslog-ui .nl-achievement-dense {
     display: grid;
     grid-template-columns: repeat(
         auto-fill,
-        var(--nl-achievement-hex-row-width)
+        minmax(var(--nl-achievement-hex-row-width), 1fr)
     );
-    gap: var(--nl-spacing-12) var(--nl-spacing-8);
+    gap: var(--nl-spacing-12) 0;
+    justify-items: center;
     margin: 0;
     padding: 0;
     list-style: none;
+}
+@media (min-width: 1056px) {
+    .noslog-ui .nl-achievement-dense {
+        grid-template-columns: repeat(20, minmax(0, 1fr));
+    }
 }
