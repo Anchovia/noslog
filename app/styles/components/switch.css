@@ -1,44 +1,25 @@
-/* 스위치 = Spectrum 2 — 트랙 34 × 24 · 2px 경계(고대비 모드에서도 보이게 실제 선), 손잡이 꺼짐 8 · 켜짐 10.
-   꺼짐 면 gray-25 + 경계 gray-800 · 손잡이 gray-800, 켜짐 면 gray-800 · 손잡이 gray-25.
-   ⑨ 손잡이는 자리 · 크기가 옮겨 가고, 바탕색은 손잡이보다 조금 늦게 바뀐다(당근 SEED 스위치) */
 .noslog-ui .nl-switch {
-    --nl-switch-height: var(--nl-spacing-24);
+    --nl-switch-height: var(--nl-spacing-20);
+    --nl-switch-thumb-off: calc(var(--nl-spacing-8) + var(--nl-spacing-2));
+    --nl-switch-thumb-on: var(--nl-spacing-12);
     position: relative;
     flex-shrink: 0;
-    width: calc(
-        var(--nl-switch-height) + var(--nl-spacing-8) + var(--nl-spacing-2)
-    );
+    width: var(--nl-spacing-32);
     height: var(--nl-switch-height);
     padding: 0;
-    border: var(--nl-stroke-strong) solid transparent;
+    border: 0;
     border-radius: var(--nl-radius-full);
     background: var(--nl-switch-track-off);
-    transition:
-        background-color var(--nl-motion-duration-d1) var(--nl-ease-easing)
-            var(--nl-motion-delay-switch),
-        border-color var(--nl-motion-duration-d1) var(--nl-ease-easing)
-            var(--nl-motion-delay-switch);
+    transition: background-color var(--nl-motion-duration-d1)
+        var(--nl-ease-easing) var(--nl-motion-delay-switch);
 }
-/* 손잡이는 선 안쪽 상자 가운데 — 꺼짐은 안쪽 2, 켜짐은 안쪽 1 */
 .noslog-ui .nl-switch::after {
     content: "";
     position: absolute;
-    top: calc(
-        (
-                var(--nl-switch-height) - var(--nl-stroke-strong) * 2 -
-                    var(--nl-spacing-8)
-            ) /
-            2
-    );
-    left: calc(
-        (
-                var(--nl-switch-height) - var(--nl-stroke-strong) * 2 -
-                    var(--nl-spacing-8)
-            ) /
-            2
-    );
-    width: var(--nl-spacing-8);
-    height: var(--nl-spacing-8);
+    top: calc((var(--nl-switch-height) - var(--nl-switch-thumb-off)) / 2);
+    left: var(--nl-spacing-4);
+    width: var(--nl-switch-thumb-off);
+    height: var(--nl-switch-thumb-off);
     border-radius: var(--nl-radius-full);
     background: var(--nl-switch-thumb);
     transition:
@@ -48,73 +29,38 @@
         height var(--nl-motion-duration-d3) var(--nl-ease-easing);
 }
 .noslog-ui .nl-switch[aria-checked="true"] {
-    border-color: transparent;
     background: var(--nl-primary-default);
 }
 .noslog-ui .nl-switch[aria-checked="true"]::after {
-    top: calc(
-        (
-                var(--nl-switch-height) - var(--nl-stroke-strong) * 2 -
-                    var(--nl-spacing-8) - var(--nl-spacing-2)
-            ) /
-            2
-    );
-    left: calc(
-        100% - var(--nl-spacing-8) - var(--nl-spacing-2) -
-            (
-                var(--nl-switch-height) - var(--nl-stroke-strong) * 2 -
-                    var(--nl-spacing-8) - var(--nl-spacing-2)
-            ) /
-            2
-    );
-    width: calc(var(--nl-spacing-8) + var(--nl-spacing-2));
-    height: calc(var(--nl-spacing-8) + var(--nl-spacing-2));
+    top: calc((var(--nl-switch-height) - var(--nl-switch-thumb-on)) / 2);
+    left: calc(100% - var(--nl-switch-thumb-on) - var(--nl-spacing-4));
+    width: var(--nl-switch-thumb-on);
+    height: var(--nl-switch-thumb-on);
     background: var(--nl-primary-on-primary);
 }
 .noslog-ui .nl-switch:disabled {
-    border-color: var(--nl-content-disabled);
-}
-.noslog-ui .nl-switch:disabled::after {
-    background: var(--nl-content-disabled);
-}
-.noslog-ui .nl-switch[aria-checked="true"]:disabled {
-    border-color: transparent;
-    background: var(--nl-content-disabled);
-}
-.noslog-ui .nl-switch[aria-checked="true"]:disabled::after {
-    background: var(--nl-primary-on-primary);
+    --nl-switch-disabled-opacity: 0.38;
+    opacity: var(--nl-switch-disabled-opacity);
 }
 @media (forced-colors: active) {
-    /* 스위치는 면 색으로 상태를 보여 시스템 색을 직접 준다 */
     .noslog-ui .nl-switch,
     .noslog-ui .nl-switch::after {
         forced-color-adjust: none;
     }
     .noslog-ui .nl-switch {
-        border-color: ButtonText;
-        background: Canvas;
-    }
-    .noslog-ui .nl-switch::after {
         background: ButtonText;
     }
+    .noslog-ui .nl-switch::after {
+        background: Canvas;
+    }
     .noslog-ui .nl-switch[aria-checked="true"] {
-        border-color: Highlight;
         background: Highlight;
     }
     .noslog-ui .nl-switch[aria-checked="true"]::after {
         background: HighlightText;
     }
-    .noslog-ui .nl-switch:disabled,
-    .noslog-ui .nl-switch[aria-checked="true"]:disabled {
-        border-color: GrayText;
-    }
-    .noslog-ui .nl-switch:disabled::after {
+    .noslog-ui .nl-switch:disabled {
+        opacity: 1;
         background: GrayText;
-    }
-    .noslog-ui .nl-switch[aria-checked="true"]:disabled {
-        background: GrayText;
-    }
-    .noslog-ui .nl-switch[aria-checked="true"]:disabled::after {
-        background: Canvas;
     }
 }

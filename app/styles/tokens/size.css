@@ -26,11 +26,12 @@
     --nl-box-padding: var(--nl-spacing-20);
     --nl-space-group: var(--nl-spacing-12);
     --nl-page-bottom: var(--nl-spacing-56);
-    --nl-grid-gutter-wide: 16px;
     --nl-container-page: 1200px;
     --nl-container-reading: 768px;
     /* 사이드바 · 왼쪽 레일 폭 — 설정 · 처리방침 · 악곡 목록 · 서열표 · 검정이 한 값(관리자 216 · 오락실 패널 390 은 따로) */
     --nl-sidebar-width: 272px;
+    /* 오락실 지도 왼쪽 패널 폭(목록 · 상세 · 기체 화면 모두) — Figma 결정본 390, 2026-11-02 사용자 고름 */
+    --nl-arcade-panel-width: 390px;
     /* 좁은 그릇(2026-10-01) — 좁은 열 358(인증 · 미리보기 판) · 가운데 열 640(홈 검색 · 랭킹 · 설정 오른쪽 열) */
     --nl-container-narrow: 358px;
     --nl-container-compact: 640px;
@@ -109,7 +110,7 @@ html:has(.noslog-ui) {
     --nl-pagination-item-size: var(--nl-control-height-xsmall);
     --nl-pagination-gap: var(--nl-spacing-6);
     --nl-segments-height: var(--nl-control-height-small);
-    --nl-segments-padding: var(--nl-spacing-0);
+    --nl-segments-padding: var(--nl-spacing-6);
     --nl-segments-gap: var(--nl-spacing-2);
     --nl-segments-item-height: var(--nl-control-height-small);
     --nl-segments-item-padding: var(--nl-spacing-0) var(--nl-spacing-12);
@@ -127,7 +128,6 @@ html:has(.noslog-ui) {
     --nl-tab-indicator: var(--nl-stroke-strong);
     --nl-nav-selected-surface: var(--nl-border-default);
     --nl-nav-indicator-width: var(--nl-spacing-4);
-    --nl-nav-indicator-height: var(--nl-spacing-24);
     --nl-list-row-padding-block: 0px;
     --nl-list-row-prefix-gap: var(--nl-spacing-12);
     --nl-list-row-text-gap: var(--nl-spacing-2);
