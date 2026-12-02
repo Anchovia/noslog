@@ -46,7 +46,9 @@ export async function GET(request: Request) {
         async () =>
             apiSuccessResponse(
                 await getCachedSearchPreview(parsed.data.q, parsed.data.scope),
-                { "Cache-Control": "public, max-age=0, s-maxage=300" }
+                {
+                    "Cache-Control": "public, max-age=0, s-maxage=300",
+                }
             ),
         () =>
             apiFailureResponse({
