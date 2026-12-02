@@ -25,8 +25,18 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--nl-space-group);
+    gap: var(--nl-spacing-16);
     min-width: 0;
+}
+.noslog-ui .nl-sync-zone--divided {
+    width: 100%;
+    margin-top: calc(var(--nl-spacing-24) - var(--nl-space-section));
+    padding-top: var(--nl-spacing-16);
+    border-top: var(--nl-stroke-default) solid var(--nl-border-divider);
+}
+/* 단계 제목 → 본문 8 */
+.noslog-ui .nl-sync-setup {
+    gap: var(--nl-spacing-8);
 }
 .noslog-ui .nl-sync-install-card {
     display: flex;
@@ -51,15 +61,16 @@
 .noslog-ui .nl-sync-mobile-guide {
     width: 100%;
 }
+/* 번호 원 28(= 큰 아이콘 24 + 4) · 면 control · 글자 default. 원 아래로 다음 단계까지 세로선 */
 .noslog-ui .nl-sync-step__number {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--nl-icon-large);
-    height: var(--nl-icon-large);
+    width: calc(var(--nl-icon-large) + var(--nl-spacing-4));
+    height: calc(var(--nl-icon-large) + var(--nl-spacing-4));
     flex-shrink: 0;
-    background: var(--nl-primary-default);
-    color: var(--nl-primary-on-primary);
+    background: var(--nl-surface-control);
+    color: var(--nl-content-default);
     border-radius: var(--nl-radius-full);
 }
 .noslog-ui .nl-sync-pair {
@@ -168,23 +179,30 @@
     gap: var(--nl-spacing-8);
     margin-bottom: var(--nl-spacing-8);
 }
+/* 단계 = 면 없이 번호 원 칸 →16→ 내용, 원에서 다음 단계 원까지 세로선 */
 .noslog-ui .nl-sync-guide-step {
+    --nl-sync-step-number: calc(var(--nl-icon-large) + var(--nl-spacing-4));
+    position: relative;
     display: grid;
-    grid-template-columns: var(--nl-icon-large) minmax(0, 1fr);
+    grid-template-columns: var(--nl-sync-step-number) minmax(0, 1fr);
     align-items: start;
     gap: var(--nl-spacing-16);
-    /* 누르지 않는 묶음 상자 = Spectrum 2 secondary 카드 — 면 surface · 둘레 없음 · 카드 그림자 · 모서리 box */
-    padding: var(--nl-box-padding);
-    background: var(--nl-surface-surface);
-    border-radius: var(--nl-box-radius);
-    box-shadow: var(--nl-box-shadow);
+}
+.noslog-ui .nl-sync-guide-step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(var(--nl-sync-step-number) / 2);
+    top: calc(var(--nl-sync-step-number) + var(--nl-spacing-16));
+    bottom: calc(var(--nl-spacing-4) * -1);
+    width: var(--nl-stroke-default);
+    background: var(--nl-border-divider);
 }
 .noslog-ui .nl-sync-step-heading {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: var(--nl-spacing-8);
-    min-height: var(--nl-icon-large);
+    min-height: var(--nl-sync-step-number);
 }
 .noslog-ui .nl-sync-setup > :is(h2, h3) {
     display: flex;
@@ -200,25 +218,6 @@
 /* 페이지 폭 = 읽기 폭 768 · 가운데(2026-10-01 D8 → 사용자) — 컨테이너(nl-container--reading)가 맞춘다 */
 .noslog-ui .nl-sync-page .nl-sync-columns {
     width: 100%;
-}
-.noslog-ui .nl-sync-page--first .nl-sync-columns > .nl-sync-column:last-child {
-    border-top: var(--nl-stroke-default) solid var(--nl-border-divider);
-    padding-top: var(--nl-spacing-24);
-}
-@media (max-width: 671px) {
-    .noslog-ui .nl-sync-guide-step {
-        display: block;
-        position: relative;
-    }
-    .noslog-ui .nl-sync-guide-step > .nl-sync-step__number {
-        position: absolute;
-        top: var(--nl-box-padding);
-        left: var(--nl-box-padding);
-    }
-    .noslog-ui .nl-sync-step-heading,
-    .noslog-ui .nl-sync-setup > :is(h2, h3) {
-        padding-inline-start: calc(var(--nl-icon-large) + var(--nl-spacing-12));
-    }
 }
 
 /* 넓은 화면에서 주 버튼은 내용 폭 · 왼쪽 */

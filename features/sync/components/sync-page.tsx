@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import {
     useLocalizedHref,
@@ -13,6 +13,7 @@ import Button from "@/components/ui/button";
 import Disclosure from "@/components/ui/disclosure";
 import IntentLink from "@/components/ui/intent-link";
 import { StatusMessage } from "@/components/ui/status-message";
+import PrivacyContents from "@/features/privacy/components/privacy-contents";
 import { syncStatusOptions } from "@/features/sync/api/sync-status";
 import type { SyncStatus } from "@/features/sync/schemas/sync-status-schema";
 import { ApiError } from "@/lib/api/response";
@@ -21,6 +22,32 @@ import SyncAttemptSummary, { syncDateLabel } from "./sync-attempt-summary";
 import SyncInvalidation from "./sync-invalidation";
 import SyncSetup from "./sync-setup";
 import SyncStatusHeader from "./sync-status-header";
+
+// 첫 사용 · 로그아웃 화면 — 왼쪽 메뉴(레일 272) + 본문 768. 처리방침 · 개발자 문서와 같은 틀
+function SyncMenuLayout({
+    sections,
+    children,
+}: {
+    sections: { id: string; title: string }[];
+    children: ReactNode;
+}) {
+    const t = useTranslations();
+    return (
+        <div className="nl-privacy nl-privacy--menu">
+            <header className="nl-privacy-identity">
+                <h1 className="nl-page-title">{t("sync.title")}</h1>
+            </header>
+            <PrivacyContents
+                title={t("sync.title")}
+                idPrefix="sync"
+                sections={sections}
+            />
+            <div className="nl-privacy-prose nl-sync-page--first">
+                {children}
+            </div>
+        </div>
+    );
+}
 
 export default function SyncPage({
     bookmarklet,
@@ -144,18 +171,24 @@ export default function SyncPage({
         (result.error instanceof ApiError && result.error.status === 401)
     )
         return (
-            <PageContainer
-                width="reading"
-                className="nl-sync-page nl-sync-page--first"
+            <SyncMenuLayout
+                sections={[
+                    { id: "guide", title: t("sync.guideTitle") },
+                    { id: "limitations", title: t("sync.limitations") },
+                    { id: "sent", title: t("sync.whatSent") },
+                ]}
             >
-                <h1 className="nl-page-title">{t("sync.title")}</h1>
                 <div className="nl-sync-columns">
                     <div className="nl-sync-column">
                         <SyncSetup bookmarklet={null} />
                     </div>
                     <div className="nl-sync-column">
-                        <section className="nl-sync-zone">
-                            <h2 className="nl-section-title">
+                        <section className="nl-sync-zone nl-sync-zone--divided">
+                            <h2
+                                className="nl-section-title"
+                                id="sync-limitations"
+                                tabIndex={-1}
+                            >
                                 {t("sync.limitations")}
                             </h2>
                             <p className="nl-body-secondary nl-muted">
@@ -163,25 +196,32 @@ export default function SyncPage({
                             </p>
                         </section>
                         <section className="nl-sync-zone">
-                            <h2 className="nl-section-title">
+                            <h2
+                                className="nl-section-title"
+                                id="sync-sent"
+                                tabIndex={-1}
+                            >
                                 {t("sync.whatSent")}
                             </h2>
                             <p className="nl-body-secondary nl-muted">
                                 {t("sync.sentDescription")}
                             </p>
                         </section>
+                        <Disclosure
+                            row
+                            title={t("sync.help")}
+                            heading="section"
+                        >
+                            <p className="nl-body-secondary nl-muted">
+                                {t("sync.security")}
+                            </p>
+                        </Disclosure>
                     </div>
                 </div>
-            </PageContainer>
+            </SyncMenuLayout>
         );
-    return (
-        <PageContainer
-            width="reading"
-            className={
-                firstUse ? "nl-sync-page nl-sync-page--first" : "nl-sync-page"
-            }
-        >
-            <h1 className="nl-page-title">{t("sync.title")}</h1>
+    const content = (
+        <>
             {result.isError ? (
                 <StatusMessage
                     tone="quiet"
@@ -335,8 +375,12 @@ export default function SyncPage({
                         </div>
                     ) : null}
                     {firstUse ? (
-                        <section className="nl-sync-zone">
-                            <h2 className="nl-section-title">
+                        <section className="nl-sync-zone nl-sync-zone--divided">
+                            <h2
+                                className="nl-section-title"
+                                id="sync-limitations"
+                                tabIndex={-1}
+                            >
                                 {t("sync.limitations")}
                             </h2>
                             <p className="nl-body-secondary nl-muted">
@@ -347,6 +391,21 @@ export default function SyncPage({
                     {help}
                 </div>
             </div>
+        </>
+    );
+    return firstUse ? (
+        <SyncMenuLayout
+            sections={[
+                { id: "guide", title: t("sync.guideTitle") },
+                { id: "limitations", title: t("sync.limitations") },
+            ]}
+        >
+            {content}
+        </SyncMenuLayout>
+    ) : (
+        <PageContainer width="reading" className="nl-sync-page">
+            <h1 className="nl-page-title">{t("sync.title")}</h1>
+            {content}
         </PageContainer>
     );
 }

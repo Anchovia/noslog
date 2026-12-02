@@ -123,8 +123,16 @@ export default function SyncSetup({
         <div className="nl-stack">
             {showHeading ? (
                 <header className="nl-sync-guide-intro">
-                    <h2 className="nl-section-title">{t("sync.guideTitle")}</h2>
-                    <p className="nl-body nl-muted">{t("sync.guideIntro")}</p>
+                    <h2
+                        className="nl-section-title"
+                        id="sync-guide"
+                        tabIndex={-1}
+                    >
+                        {t("sync.guideTitle")}
+                    </h2>
+                    <p className="nl-body-secondary nl-muted">
+                        {t("sync.guideIntro")}
+                    </p>
                 </header>
             ) : null}
             <ol className="nl-stack">
@@ -168,18 +176,17 @@ export default function SyncSetup({
                                     </ButtonLink>
                                 )}
                             </div>
-                            <p className="nl-body-secondary nl-muted">
-                                {t(
-                                    bookmarklet
-                                        ? "sync.drag"
-                                        : "sync.loginToCreate"
-                                )}
-                            </p>
+                            {bookmarklet ? (
+                                <p className="nl-body-secondary nl-muted">
+                                    {t("sync.drag")}
+                                </p>
+                            ) : null}
                         </div>
                         <Disclosure
                             title={t("sync.desktopGuide")}
                             className="nl-sync-guide-detail"
                             compact
+                            row
                         >
                             <GuideMedia
                                 src="/images/guides/bookmarklet-install.gif"
@@ -192,16 +199,19 @@ export default function SyncSetup({
                             title={t("sync.mobileGuide")}
                             className="nl-sync-mobile-guide nl-sync-guide-detail"
                             compact
+                            row
                         >
                             <div className="nl-stack">
-                                <p className="nl-body">{t("sync.mobileAdd")}</p>
+                                <p className="nl-control">
+                                    {t("sync.mobileAdd")}
+                                </p>
                                 <GuideMedia
                                     src="/images/guides/mobile-bookmark-add.gif"
                                     label={t("sync.mobileAddAlt")}
                                     width={332}
                                     height={430}
                                 />
-                                <p className="nl-body">
+                                <p className="nl-control">
                                     {t("sync.mobileEdit")}
                                 </p>
                                 <Button
@@ -266,6 +276,7 @@ export default function SyncSetup({
                             title={t("sync.pegateLoginAlt")}
                             className="nl-sync-guide-detail"
                             compact
+                            row
                         >
                             <GuideMedia
                                 src="/images/guides/nostalgia-login.gif"
@@ -300,6 +311,7 @@ export default function SyncSetup({
                             title={t("sync.runBookmarkletAlt")}
                             className="nl-sync-guide-detail"
                             compact
+                            row
                         >
                             <GuideMedia
                                 src="/images/guides/noslog-sync.gif"

@@ -42,12 +42,18 @@ for (const locale of ["ko", "ja", "en"] as const) {
                 .getByRole("banner")
                 .getByRole("link", { name: "NosLog", exact: true })
                 .boundingBox();
-            // 페이지 = 읽기 폭 768 · 가운데(가이드 「데이터 동기화」, PageContainer width="reading") —
-            // 768 보다 좁으면 공용 여백에 붙고, 넓으면 가운데에 놓인다
+            // 첫 사용 · 로그아웃 화면은 처리방침과 같은 왼쪽 메뉴 틀이다(6단계 결정 12번). 1056 미만은 한 열이라
+            // 제목이 공용 여백에 붙거나 768 가운데 틀의 왼쪽 끝에 서고, 1056 이상은 사이드바 272 + 본문 768 이 가운데에 놓인다
             const container = (await main
-                .locator(".nl-container--reading")
+                .locator(".nl-privacy--menu")
                 .boundingBox())!;
-            if (container.width < 768)
+            if (width >= 1056) {
+                expect(container.x + container.width / 2).toBeCloseTo(
+                    width / 2,
+                    0
+                );
+                expect(heading!.x - container.x).toBeGreaterThanOrEqual(272);
+            } else if (container.width < 768)
                 expect(Math.abs(heading!.x - logo!.x)).toBeLessThan(1);
             else {
                 expect(container.x + container.width / 2).toBeCloseTo(

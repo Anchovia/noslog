@@ -99,9 +99,6 @@ export default function SyncStatusHeader({
                                 : "sync.processing"
                         )}
                     </p>
-                    <p className="nl-body-secondary nl-muted">
-                        {t("sync.processingHelp")}
-                    </p>
                 </div>
             ) : null}
         </div>
