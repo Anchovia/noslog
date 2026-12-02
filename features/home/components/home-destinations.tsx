@@ -15,11 +15,10 @@ import LazyFeedbackDialog, {
 
 const destinationOrder = [
     "/music",
-    "/music?scope=chart",
     "/tiers",
     "/rankings",
-    "/bingo",
     "/exams",
+    "/bingo",
     "/gamecenter",
     "/bookmarklet",
 ];
@@ -72,11 +71,10 @@ export default function HomeDestinations({
                         (entry) => entry.href === destination
                     )!;
                     const Icon = item.icon;
-                    const label = destination.includes("scope=chart")
-                        ? t("home.tileCharts")
-                        : destination === "/bookmarklet"
-                          ? t("home.tileSync")
-                          : t(item.labelKey);
+                    const label =
+                        destination === "/bookmarklet"
+                            ? t("home.tileSync")
+                            : t(item.labelKey);
                     return (
                         <li key={destination}>
                             <IntentLink
@@ -91,9 +89,7 @@ export default function HomeDestinations({
                         </li>
                     );
                 })}
-                {/* 3열(672 미만)에서만 — 8칸이면 마지막 줄 셋째 칸이 비어 3×3 을 채운다.
-                    4열에서는 8칸이 두 줄로 꽉 차므로 넣지 않는다. 헤더 메뉴의 「피드백 · 신고」 와 같은 창을 연다 */}
-                <li className="nl-home-destinations__compact-only">
+                <li>
                     <button
                         ref={feedbackTrigger}
                         type="button"

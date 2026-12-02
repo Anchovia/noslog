@@ -2,12 +2,22 @@ import { ExternalLink } from "lucide-react";
 
 import OfficialXPostArticle from "@/features/home/components/official-x-post-article";
 import type { OfficialXPost as OfficialXPostData } from "@/features/home/server/official-x-post-service";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 import type { Locale } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
 
 const OFFICIAL_X_URL = "https://x.com/NOSTALGIA_573";
 
 function postDateTime(value: string, locale: Locale) {
+    if (locale === "ko") {
+        const time = new Intl.DateTimeFormat("ko-KR", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+            timeZone: "Asia/Seoul",
+        }).format(new Date(value));
+        return `${formatProfileDate(value, "ko", undefined, "Asia/Seoul")} ${time}`;
+    }
     return new Intl.DateTimeFormat(locale, {
         year: "numeric",
         month: locale === "en" ? "short" : locale === "ja" ? "long" : "numeric",

@@ -127,14 +127,14 @@ export default function HomeSearch() {
     const items = data?.items.slice(0, capacity) ?? [];
     const allParams = new URLSearchParams();
     if (normalized) allParams.set("q", normalized);
-    if (scope === "chart") allParams.set("scope", scope);
     const allHref = href(`/music${allParams.size ? `?${allParams}` : ""}`);
     const destinations = items.map((item) =>
         href(
             `/music/${item.index}/${item.difficulty?.toLowerCase() ?? "normal"}${scope === "chart" ? "/pattern" : ""}`
         )
     );
-    const showHandoff = total > items.length;
+    // 채보 결과는 「모두 보기」 로 갈 목록이 없다
+    const showHandoff = scope === "music" && total > items.length;
     if (showHandoff) destinations.push(allHref);
     const showPopup =
         open && current && (Boolean(data) || query.isError || pending);
