@@ -43,7 +43,6 @@ export default function AppHeader({
     const fullPathname = usePathname();
     const searchParams = useSearchParams();
     const pathname = stripLocaleFromPath(fullPathname);
-    const chartScope = searchParams.get("scope") === "chart";
     const wide = useMediaQuery("(min-width: 672px)");
     const desktop = useMediaQuery("(min-width: 1056px)");
     const [open, setOpen] = useState(false);
@@ -163,7 +162,6 @@ export default function AppHeader({
                                         aria-current={
                                             isDestinationActive(
                                                 pathname,
-                                                chartScope,
                                                 destination
                                             )
                                                 ? "page"
@@ -268,7 +266,6 @@ export default function AppHeader({
                                                       "nl-destination nl-control nl-focus-inset nl-forced-press",
                                                       isDestinationActive(
                                                           pathname,
-                                                          chartScope,
                                                           destination
                                                       ) &&
                                                           "nl-selected--inverse"
@@ -276,7 +273,6 @@ export default function AppHeader({
                                                   aria-current={
                                                       isDestinationActive(
                                                           pathname,
-                                                          chartScope,
                                                           destination
                                                       )
                                                           ? "page"

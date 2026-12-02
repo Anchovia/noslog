@@ -3,7 +3,6 @@ import {
     GraduationCap,
     Grid3X3,
     Layers,
-    ListMusic,
     MapPin,
     Music,
     RefreshCw,
@@ -14,7 +13,6 @@ import type { MessageKey } from "@/lib/i18n/messages";
 
 export const productDestinations = [
     { href: "/music", labelKey: "shell.music", icon: Music },
-    { href: "/music?scope=chart", labelKey: "shell.charts", icon: ListMusic },
     { href: "/rankings", labelKey: "shell.rankings", icon: Trophy },
     { href: "/tiers", labelKey: "shell.tiers", icon: Layers },
     { href: "/bingo", labelKey: "shell.bingo", icon: Grid3X3 },
@@ -23,16 +21,6 @@ export const productDestinations = [
     { href: "/bookmarklet", labelKey: "shell.dataSync", icon: RefreshCw },
 ] satisfies { href: string; labelKey: MessageKey; icon: LucideIcon }[];
 
-export function isDestinationActive(
-    pathname: string,
-    chartScope: boolean,
-    href: string
-) {
-    if (href.startsWith("/music")) {
-        return (
-            (pathname === "/music" || pathname.startsWith("/music/")) &&
-            chartScope === href.includes("scope=chart")
-        );
-    }
+export function isDestinationActive(pathname: string, href: string) {
     return pathname === href || pathname.startsWith(`${href}/`);
 }
