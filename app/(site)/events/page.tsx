@@ -10,7 +10,7 @@ import { localizePath } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
 import { createPageMetadata } from "@/lib/metadata/site";
 
-type Search = Promise<{ tab?: string }>;
+type Search = Promise<{ tab?: string; q?: string }>;
 export async function generateMetadata() {
     const { locale, t } = await getServerI18n();
     return createPageMetadata({
@@ -35,5 +35,12 @@ export default async function EventsPage({
         getEventBoard(),
         getEventWriter(),
     ]);
-    return <EventBoard phase={phase} board={board} writer={writer} />;
+    return (
+        <EventBoard
+            phase={phase}
+            board={board}
+            writer={writer}
+            search={(query.q ?? "").trim().slice(0, 100)}
+        />
+    );
 }

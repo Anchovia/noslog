@@ -4,6 +4,7 @@ import type {
     EventPhase,
     EventStatus,
 } from "@/features/events/schemas/event-schema";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 import type { Locale } from "@/lib/i18n/routing";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -28,6 +29,13 @@ export function eventPeriod(startsAt: string, endsAt: string, locale: Locale) {
         year: "numeric",
     });
     const short = new Intl.DateTimeFormat(locale, options);
+    if (locale === "ko") {
+        const seoul = (value: string) =>
+            formatProfileDate(value, "ko", "", "Asia/Seoul");
+        const from = seoul(startsAt);
+        const to = seoul(end.toISOString());
+        return `${from} ~ ${year(start) === year(end) ? to.slice(5) : to}`;
+    }
     return `${full.format(start)} ~ ${(year(start) === year(end) ? short : full).format(end)}`;
 }
 

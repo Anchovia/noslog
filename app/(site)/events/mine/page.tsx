@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import MyEvents from "@/features/events/components/my-events";
+import type { EventStatus } from "@/features/events/schemas/event-schema";
 import {
     getEventWriter,
     getMyEvents,
@@ -8,13 +9,33 @@ import {
 import { localizePath } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
 
+const STATUSES: readonly EventStatus[] = [
+    "approved",
+    "pending",
+    "changes_requested",
+    "rejected",
+    "draft",
+];
+
 export const metadata = { robots: { index: false, follow: false } };
 
-export default async function MyEventsPage() {
+export default async function MyEventsPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ status?: string; q?: string }>;
+}) {
     const [{ locale }, writer] = await Promise.all([
         getServerI18n(),
         getEventWriter(),
     ]);
     if (!writer.userId) redirect(localizePath("/events", locale));
-    return <MyEvents events={await getMyEvents(writer.userId)} />;
+    const { status, q } = await searchParams;
+    const filter = STATUSES.find((item) => item === status) ?? null;
+    return (
+        <MyEvents
+            events={await getMyEvents(writer.userId)}
+            filter={filter}
+            search={(q ?? "").trim().slice(0, 100)}
+        />
+    );
 }

@@ -46,20 +46,41 @@ export default async function EventEditorPage({
     const showNote =
         event?.reviewNote &&
         (status === "changes_requested" || status === "rejected");
+    if (status !== "rejected" && eligible) {
+        return (
+            <div className="nl-events nl-event-shell">
+                {showNote ? (
+                    <div className="nl-event-shell__note">
+                        <StatusMessage
+                            severity="info"
+                            title={t("events.changes.title")}
+                            description={event?.reviewNote}
+                        />
+                    </div>
+                ) : null}
+                <EventEditor
+                    event={{
+                        id: event?.id,
+                        values,
+                        submittedBefore: Boolean(event?.submittedAt),
+                        isPublic: Boolean(event?.publishedAt),
+                        poll,
+                    }}
+                    siteUrl={SITE_URL}
+                />
+            </div>
+        );
+    }
     return (
         <PageContainer width="reading" className="nl-events">
             <PageHeading
                 title={event ? t("events.editor.edit") : t("events.editor.new")}
             />
-            {showNote ? (
+            {showNote && status === "rejected" ? (
                 <StatusMessage
-                    severity={status === "rejected" ? "danger" : "info"}
-                    title={
-                        status === "rejected"
-                            ? t("events.rejected.title")
-                            : t("events.changes.title")
-                    }
-                    description={event.reviewNote}
+                    severity="danger"
+                    title={t("events.rejected.title")}
+                    description={event?.reviewNote}
                 />
             ) : null}
             {status === "rejected" && event ? (
@@ -74,19 +95,8 @@ export default async function EventEditorPage({
                         isPublic={false}
                     />
                 </div>
-            ) : !eligible ? (
-                <p className="nl-body nl-muted">{t("events.lock.record")}</p>
             ) : (
-                <EventEditor
-                    event={{
-                        id: event?.id,
-                        values,
-                        submittedBefore: Boolean(event?.submittedAt),
-                        isPublic: Boolean(event?.publishedAt),
-                        poll,
-                    }}
-                    siteUrl={SITE_URL}
-                />
+                <p className="nl-body nl-muted">{t("events.lock.record")}</p>
             )}
         </PageContainer>
     );
