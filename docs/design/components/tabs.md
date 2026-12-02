@@ -6,8 +6,8 @@
 
 운영 NosLog(2026-10-27 이전 noslog.app) 탭 방식이다.
 
-- 안 고른 항목 `content/subdued`(올림 · 누름 · 키 포커스 `content/default`) · 고른 항목 `content/default`(올림 · 누름 · 키 포커스 `content/strong`). 글자는 14/20 이고 안 고른 항목 400 · 고른 항목 700 이다.
-- 고른 항목 표시선 = 항목 맨 아래 `--nl-stroke-strong` · `content/default` · 둥근 끝 · 항목 폭. 1단 탭 줄 아래에는 1px `border/divider` 선을 두고, 고른 표시선이 그 위에 겹친다.
+- 안 고른 항목 `content/default`(올림 · 누름 · 키 포커스 `content/strong`) · 고른 항목 `content/strong`. 글자는 14/20 이고 안 고른 항목 400 · 고른 항목 700 이다.
+- 고른 항목 표시선 = 항목 맨 아래 `--nl-stroke-strong` · `content/strong` · 직각 끝 · 항목 폭. 1단 탭 줄 아래에는 1px `border/divider` 선을 두고, 고른 표시선이 그 위에 겹친다.
 - 비활성 항목은 `content/disabled`.
 - 밑줄 이동은 [기초값 — 움직임 ⑥](../foundations.md#움직임).
 

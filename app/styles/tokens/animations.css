@@ -78,3 +78,19 @@ html:has(.noslog-ui) [data-sonner-toaster] {
         --nl-press-scale-compact: 1;
     }
 }
+/* 화면 설정 「움직임 줄이기」 — 위와 같은 값을 기기 설정으로 건다 */
+html[data-motion="reduce"] .noslog-ui,
+html[data-motion="reduce"]:has(.noslog-ui) [data-sonner-toaster] {
+    --nl-motion-duration-d1: 0ms;
+    --nl-motion-duration-d2: 0ms;
+    --nl-motion-duration-d3: 0ms;
+    --nl-motion-duration-d4: 0ms;
+    --nl-motion-duration-d6: 0ms;
+    --nl-motion-delay-switch: 0ms;
+    --nl-motion-duration-chart-in: 0ms;
+    --nl-motion-loop-shimmer: 0ms;
+    --nl-motion-duration-progress-out: 0ms;
+    --nl-motion-scale-card-media: 1;
+    --nl-press-scale: 1;
+    --nl-press-scale-compact: 1;
+}

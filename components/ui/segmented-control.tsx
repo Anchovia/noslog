@@ -1,9 +1,10 @@
 "use client";
 
-import type { KeyboardEvent, ReactNode } from "react";
+import { type KeyboardEvent, type ReactNode, useRef } from "react";
 
 import { rovingIndex } from "@/components/ui/roving-index";
 import { cn } from "@/lib/cn";
+import useSegmentPill from "@/lib/hooks/use-segment-pill";
 
 interface SegmentOption<Value extends string> {
     value: Value;
@@ -15,7 +16,8 @@ interface SegmentOption<Value extends string> {
 
 interface SegmentedControlProps<Value extends string> {
     label: string;
-    value: Value;
+    /** null = 고른 칸 없음 — 첫 칸이 탭 순서에 든다 */
+    value: Value | null;
     onValueChange: (value: Value) => void;
     options: readonly SegmentOption<Value>[];
     /** 세그먼트를 아이콘만으로 그린다 — 라벨은 aria-label·title 로 유지 (Material 3·HIG: 한 컨트롤 안에서 아이콘·텍스트 혼용 금지) */
@@ -34,6 +36,8 @@ export function SegmentedControl<Value extends string>({
     size,
     className,
 }: SegmentedControlProps<Value>) {
+    const list = useRef<HTMLDivElement>(null);
+    useSegmentPill(list, value);
     function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
         const enabled = options.filter((option) => !option.disabled);
         const index = enabled.findIndex((option) => option.value === value);
@@ -58,6 +62,7 @@ export function SegmentedControl<Value extends string>({
 
     return (
         <div
+            ref={list}
             role="radiogroup"
             aria-label={label}
             className={cn(
@@ -68,14 +73,22 @@ export function SegmentedControl<Value extends string>({
             )}
             onKeyDown={handleKeyDown}
         >
-            {options.map((option) => (
+            {options.map((option, position) => (
                 <button
                     key={option.value}
                     type="button"
                     role="radio"
                     aria-checked={option.value === value}
                     disabled={option.disabled}
-                    tabIndex={option.value === value ? 0 : -1}
+                    tabIndex={
+                        (
+                            value === null
+                                ? position === 0
+                                : option.value === value
+                        )
+                            ? 0
+                            : -1
+                    }
                     className="nl-segments__item"
                     aria-label={
                         iconOnly && typeof option.label === "string"

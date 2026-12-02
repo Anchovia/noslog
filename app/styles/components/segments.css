@@ -3,6 +3,8 @@
 .noslog-ui .nl-segments {
     display: flex;
     gap: var(--nl-segments-gap);
+    width: fit-content;
+    max-width: 100%;
     min-width: 0;
     min-height: var(--nl-segments-height);
     padding: var(--nl-segments-padding);
@@ -11,22 +13,22 @@
 }
 .noslog-ui .nl-segments__item {
     display: flex;
-    flex: 1 1 0;
+    flex: 0 1 auto;
     min-width: 0;
     min-height: var(--nl-segments-item-height);
     align-items: center;
     justify-content: center;
     padding: var(--nl-segments-item-padding);
     border-radius: var(--nl-radius-full);
-    color: var(--nl-content-subdued);
+    color: var(--nl-content-default);
     font-size: var(--nl-type-size-16);
     line-height: var(--nl-type-line-height-22);
     font-weight: var(--nl-type-weight-regular);
 }
-/* 올림 · 누름 · 키 포커스 = 글자 한 단계 밝게(Spectrum 2 neutral-subdued → neutral, 고른 칸 neutral → gray-900) */
+/* 올림 · 누름 · 키 포커스 = 글자 한 단계 밝게(안 고른 칸 default → strong, 고른 칸은 면만) */
 @media (hover: hover) {
     .noslog-ui .nl-segments__item:not([aria-checked="true"], :disabled):hover {
-        color: var(--nl-content-default);
+        color: var(--nl-content-strong);
     }
     .noslog-ui .nl-segments__item[aria-checked="true"]:not(:disabled):hover {
         background: var(--nl-press-inverse);
@@ -38,7 +40,7 @@
         :active,
         :focus-visible
     ) {
-    color: var(--nl-content-default);
+    color: var(--nl-content-strong);
 }
 .noslog-ui
     .nl-segments__item[aria-checked="true"]:not(:disabled):is(
@@ -54,6 +56,54 @@
     color: var(--nl-primary-on-primary);
     font-weight: var(--nl-type-weight-bold);
 }
+.noslog-ui .nl-segments[data-pill] {
+    --nl-segments-pill-x: 0px;
+    --nl-segments-pill-y: 0px;
+    --nl-segments-pill-width: 0px;
+    --nl-segments-pill-height: 0px;
+    position: relative;
+}
+.noslog-ui .nl-segments[data-pill] > .nl-segments__item {
+    position: relative;
+}
+.noslog-ui
+    .nl-segments[data-pill]
+    > .nl-segments__item[aria-checked="true"]:not(:disabled) {
+    background: transparent;
+}
+/* 고른 칸 면은 칸 뒤 알약 하나가 그려, 고른 칸이 바뀌면 미끄러진다 */
+.noslog-ui .nl-segments[data-pill]::before {
+    content: "";
+    position: absolute;
+    top: var(--nl-segments-pill-y);
+    left: 0;
+    width: var(--nl-segments-pill-width);
+    height: var(--nl-segments-pill-height);
+    border-radius: var(--nl-radius-full);
+    background: var(--nl-primary-default);
+    transform: translateX(var(--nl-segments-pill-x));
+    transition:
+        transform var(--nl-motion-duration-d4) var(--nl-ease-easing),
+        width var(--nl-motion-duration-d4) var(--nl-ease-easing);
+    pointer-events: none;
+}
+@media (hover: hover) {
+    .noslog-ui
+        .nl-segments[data-pill]:has(
+            > .nl-segments__item[aria-checked="true"]:not(:disabled):hover
+        )::before {
+        background: var(--nl-press-inverse);
+    }
+}
+.noslog-ui
+    .nl-segments[data-pill]:has(
+        > .nl-segments__item[aria-checked="true"]:not(:disabled):is(
+                :active,
+                :focus-visible
+            )
+    )::before {
+    background: var(--nl-press-inverse);
+}
 /* 고른 칸 안의 색 글자(난이도 레벨 숫자)는 기본 글자색으로 — 고른 칩과 같은 규칙. 고른 면 위에서는 색 글자 대비가 모자란다(2026-09-30 A) */
 .noslog-ui .nl-segments__item[aria-checked="true"] [class*="nl-level--"] {
     color: inherit;
@@ -61,9 +111,8 @@
 .noslog-ui .nl-segments__item:disabled {
     color: var(--nl-content-disabled);
 }
-/* 촘촘한 세그먼트 — 좁은 자리(검정 레일 · 악곡 상세 판정 추이)에서 칸 이름이 줄바꿈되지 않게 칸 좌우 안쪽 4 */
+/* 촘촘한 세그먼트 — 좁은 자리(검정 레일 · 악곡 상세 판정 추이)에서 칸 이름이 줄바꿈되지 않게 */
 .noslog-ui .nl-segments--dense .nl-segments__item {
-    padding-inline: var(--nl-spacing-4);
     white-space: nowrap;
 }
 /* 아이콘 전용 세그먼트 — 칸 = 컨트롤 높이 정사각 · 아이콘 20 · 폭은 내용만큼 */
@@ -78,20 +127,6 @@
 .noslog-ui .nl-segments--icons .nl-segments__item > svg {
     width: var(--nl-icon-medium);
     height: var(--nl-icon-medium);
-}
-/* 1056 이상에서 세로로 쌓는 세그먼트 — 행 = 컨트롤 높이 · 이름 왼쪽 · 값 오른쪽 · 안쪽 12 (악곡 상세 난이도) */
-@media (min-width: 1056px) {
-    .noslog-ui .nl-segments--wide-vertical {
-        flex-direction: column;
-        min-height: 0;
-    }
-    /* 잉크가 옆 칸(수치 띠 · 동작 칸)과 같은 12 에 선다 */
-    .noslog-ui .nl-segments--wide-vertical .nl-segments__item {
-        flex: none;
-        min-height: var(--nl-segments-item-height);
-        justify-content: space-between;
-        padding-inline: var(--nl-spacing-12);
-    }
 }
 /* 작은 세그먼트(size="sm") — 결과 줄 같은 인라인 자리. 높이는 기본과 같은 32, 칸 사이 4 · 글자 14/20 */
 .noslog-ui .nl-segments--compact {
@@ -114,6 +149,10 @@
         border-color: Highlight;
         background: Highlight;
         color: HighlightText;
+    }
+    .noslog-ui .nl-segments[data-pill]::before {
+        forced-color-adjust: none;
+        background: Highlight;
     }
     /* 고른 칸 면이 Highlight 라 그 안쪽 포커스 선은 글자와 같은 HighlightText 로 그어야 보인다 */
     .noslog-ui .nl-segments__item[aria-checked="true"]:focus-visible {

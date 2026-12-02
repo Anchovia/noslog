@@ -26,7 +26,7 @@
     min-height: var(--nl-tabs-height);
     padding-inline: var(--nl-spacing-16);
     white-space: nowrap;
-    color: var(--nl-content-subdued);
+    color: var(--nl-content-default);
     font-weight: var(--nl-type-weight-regular);
 }
 /* 1단 탭 항목 — 줄 폭을 똑같이 나눠 채우고(표시선 = 항목 폭) 글자가 길면 글자 폭까지 늘어난다. 높이 40 · 좌우 안쪽 8 */
@@ -56,7 +56,7 @@
 }
 @media (hover: hover) {
     .noslog-ui .nl-tabs__item:not(:disabled, [aria-disabled="true"]):hover {
-        color: var(--nl-content-default);
+        color: var(--nl-content-strong);
     }
 }
 .noslog-ui
@@ -64,7 +64,7 @@
         :active,
         :focus-visible
     ) {
-    color: var(--nl-content-default);
+    color: var(--nl-content-strong);
 }
 .noslog-ui
     .nl-tabs__item:is(
@@ -72,7 +72,7 @@
         [aria-pressed="true"],
         [aria-current="page"]
     ) {
-    color: var(--nl-content-default);
+    color: var(--nl-content-strong);
     font-weight: var(--nl-type-weight-bold);
 }
 @media (hover: hover) {
@@ -108,8 +108,7 @@
     inset-inline: 0;
     bottom: 0;
     height: var(--nl-tab-indicator);
-    border-radius: var(--nl-radius-full);
-    background: var(--nl-content-default);
+    background: var(--nl-content-strong);
 }
 /* ⑥ 탭 밑줄 — 고른 탭을 재는 탭 줄(useTabIndicator)은 표시선을 줄 하나로 그려 고른 탭 자리로 옮겨 간다(당근 SEED 탭).
    재기 전 · 재지 않는 탭 줄은 위 항목 표시선 그대로 */
@@ -133,8 +132,7 @@
     left: var(--nl-tabs-indicator-x);
     width: var(--nl-tabs-indicator-width);
     height: var(--nl-tab-indicator);
-    border-radius: var(--nl-radius-full);
-    background: var(--nl-content-default);
+    background: var(--nl-content-strong);
     pointer-events: none;
     transition:
         left var(--nl-motion-duration-d4) var(--nl-ease-easing),
