@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-    getBingoCatalog,
-    getRecentBingo,
-} from "@/features/bingos/bingo-catalog";
+import { getBingoCatalog } from "@/features/bingos/bingo-catalog";
 import {
     bingoCatalogQuerySchema,
     type BingoCatalogItem,
@@ -46,13 +43,6 @@ describe("Bingo catalog truth and restoration", () => {
             )
         ).toEqual([4]);
     });
-    it("drops a cleared board from recent records without hiding completed boards", () => {
-        const items = [
-            { ...board(1, 25, 12), lastModifiedAt: "2026-09-06T10:00:00Z" },
-            { ...board(2, 0, 0), lastModifiedAt: "2026-09-07T10:00:00Z" },
-        ];
-        expect(getRecentBingo(items)?.id).toBe(1);
-    });
     it("restores supported filters and stable ordering", () => {
         // 옛 공유 주소의 count 는 버린다 — 목록은 항상 전부 보인다
         expect(
@@ -61,14 +51,7 @@ describe("Bingo catalog truth and restoration", () => {
                 sort: "unknown",
                 count: 24,
             })
-        ).toEqual({ status: "all", sort: "release", q: "", view: "grid" });
-        // 보기는 격자가 기본, 주소 view=list 만 목록형(2026-09-22)
-        expect(bingoCatalogQuerySchema.parse({ view: "list" }).view).toBe(
-            "list"
-        );
-        expect(bingoCatalogQuerySchema.parse({ view: "table" }).view).toBe(
-            "grid"
-        );
+        ).toEqual({ status: "all", sort: "release", q: "" });
         expect(
             getBingoCatalog([board(1, 1, 0), board(2, 1, 0)], {
                 status: "all",

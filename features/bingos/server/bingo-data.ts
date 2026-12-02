@@ -74,6 +74,7 @@ export const getCachedBingoDetail = unstable_cache(
                     select: {
                         title: true,
                         titleKana: true,
+                        artist: true,
                         background: true,
                         description: true,
                         translations: approvedMusicTranslationsSelect,
@@ -109,7 +110,7 @@ export const getCachedBingoDetail = unstable_cache(
               }
             : null;
     },
-    ["bingo-detail", "public-v3"],
+    ["bingo-detail", "public-v4"],
     {
         revalidate: 3600,
         tags: [CACHE_TAGS.bingos],

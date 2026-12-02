@@ -33,6 +33,7 @@ function BingoTerm({ term }: { term: keyof typeof BINGO_TERMS }) {
             title={term}
             description={t(BINGO_TERMS[term])}
             ariaLabel={t("bingo.termAria", { term })}
+            help
         >
             {term}
         </TermHelp>

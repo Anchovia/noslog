@@ -87,6 +87,7 @@ export async function getPublicBingoDetail(id: number) {
     return bingoDetailSchema.parse({
         id: bingo.id,
         title: bingo.title || bingo.coverMusic.title,
+        artist: bingo.coverMusic.artist,
         musicIndex: bingo.coverMusicIndex,
         background: bingo.coverMusic.background,
         sourceVersion: bingo.sourceVersion,

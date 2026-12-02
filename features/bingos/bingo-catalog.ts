@@ -45,15 +45,3 @@ export function getBingoCatalog(
             return b.id - a.id;
         });
 }
-
-export function getRecentBingo(items: BingoCatalogItem[]) {
-    return [...items]
-        .filter(
-            (item) => item.completedPositions.length > 0 && item.lastModifiedAt
-        )
-        .sort(
-            (a, b) =>
-                b.lastModifiedAt!.localeCompare(a.lastModifiedAt!) ||
-                a.id - b.id
-        )[0];
-}

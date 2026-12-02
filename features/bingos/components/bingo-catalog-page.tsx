@@ -1,26 +1,34 @@
 "use client";
 
-import { LayoutGrid, List } from "lucide-react";
+import { Search } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useRef } from "react";
 
 import { useTranslations } from "@/components/i18n/locale-provider";
 import FilterChips from "@/components/ui/filter-chips";
+import IconButton from "@/components/ui/icon-button";
 import SearchField from "@/components/ui/search-field";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import SortMenu from "@/components/ui/sort-menu";
-import {
-    getBingoCatalog,
-    getRecentBingo,
-} from "@/features/bingos/bingo-catalog";
+import { getBingoCatalog } from "@/features/bingos/bingo-catalog";
 import BingoCatalogCard from "@/features/bingos/components/bingo-catalog-card";
 import {
     type BingoCatalogItem,
     type BingoCatalogQuery,
     bingoCatalogQuerySchema,
 } from "@/features/bingos/schemas/public-bingo-schema";
-import useMediaQuery from "@/lib/hooks/use-media-query";
 import useUrlSearchField from "@/lib/hooks/use-url-search-field";
 import useWideLayout from "@/lib/hooks/use-wide-layout";
+
+function versionGroups(items: BingoCatalogItem[]) {
+    const groups: { version: string; items: BingoCatalogItem[] }[] = [];
+    for (const item of items) {
+        const version = item.sourceVersion ?? "";
+        const last = groups.at(-1);
+        if (last && last.version === version) last.items.push(item);
+        else groups.push({ version, items: [item] });
+    }
+    return groups;
+}
 
 export default function BingoCatalogPage({
     items,
@@ -36,14 +44,10 @@ export default function BingoCatalogPage({
     const query = isAuthenticated
         ? parsed
         : { ...parsed, status: "all" as const, sort: "release" as const };
-    // 672 = 머리 개수 메타 글줄 경계, 정렬 · 보기 전환 크기는 셸 경계 1056(폰 M · 1056 이상 L — 같은 줄은 한 단계)
-    const wide = useMediaQuery("(min-width: 672px)");
     const wideLayout = useWideLayout();
     const visible = getBingoCatalog(items, query);
     const searching = query.q.trim() !== "";
-    // 검색 중에는 「최근 기록」 을 숨긴다 — 찾는 판과 상관없는 카드가 결과 앞에 끼지 않게
-    const recent =
-        isAuthenticated && !searching ? getRecentBingo(items) : undefined;
+    const searchInput = useRef<HTMLInputElement>(null);
     // 상태 칩(2026-09-22) — 필터 창 대신 늘 보이는 한 줄, 칩마다 지금 검색어 기준 개수. 게스트는 기록이 없어 칩 없음
     const statuses = (
         ["all", "progress", "unlocked", "full", "chance"] as const
@@ -56,14 +60,13 @@ export default function BingoCatalogPage({
         value,
         label: t(`bingo.catalog.sort.${value}`),
     }));
-    // 정렬 · 상태 · 보기는 한 걸음씩 뒤로가기에 남기고, 검색어 입력은 글자마다 쌓이지 않게 현재 기록을 바꾼다
+    // 정렬 · 상태는 한 걸음씩 뒤로가기에 남기고, 검색어 입력은 글자마다 쌓이지 않게 현재 기록을 바꾼다
     function commit(next: BingoCatalogQuery, replace = false) {
         const nextParams = new URLSearchParams({
             status: next.status,
             sort: next.sort,
         });
         if (next.q) nextParams.set("q", next.q);
-        if (next.view === "list") nextParams.set("view", "list");
         const url = `${pathname}?${nextParams}`;
         if (replace) window.history.replaceState({}, "", url);
         else window.history.pushState({}, "", url);
@@ -72,55 +75,15 @@ export default function BingoCatalogPage({
         query: query.q,
         onCommit: (q) => commit({ ...query, q }, true),
     });
-    // 보기 전환 — 악곡 목록과 같은 부품 · 문구(폰 M · 1056 이상 L)
-    const viewSwitch = (
-        <SegmentedControl
-            label={t("discovery.view")}
-            value={query.view}
-            onValueChange={(view) => commit({ ...query, view })}
-            iconOnly
-            size={wideLayout ? undefined : "sm"}
-            options={[
-                {
-                    value: "grid",
-                    label: t("discovery.grid"),
-                    icon: <LayoutGrid aria-hidden />,
-                },
-                {
-                    value: "list",
-                    label: t("discovery.list"),
-                    icon: <List aria-hidden />,
-                },
-            ]}
-        />
-    );
-    const listClass =
-        query.view === "list"
-            ? "nl-bingo-catalog__list"
-            : "nl-bingo-catalog__grid";
+    const grouped = query.sort === "release";
     return (
         <div className="nl-bingo-catalog">
-            {/* 머리(2026-09-22): 제목 → 검색(전체 폭) → 상태 칩(로그인) → 정렬 · 보기 전환 */}
-            <div
-                className="nl-bingo-catalog__head"
-                data-compact={wide ? undefined : ""}
-            >
-                <h1 className="nl-page-title">{t("bingo.title")}</h1>
-                <div className="nl-bingo-catalog__search-row">
-                    <SearchField
-                        {...search.inputProps}
-                        maxLength={200}
-                        aria-label={t("bingo.search")}
-                        placeholder={t("bingo.searchPlaceholder")}
-                        clearLabel={t("discovery.clearQuery")}
-                        onClear={search.clear}
-                    />
-                </div>
-            </div>
-            <div className="nl-filter-control-block nl-bingo-catalog__controls">
+            <h1 className="nl-page-title">{t("bingo.title")}</h1>
+            <div className="nl-bingo-catalog__controls">
                 {isAuthenticated ? (
                     <FilterChips
                         row
+                        className="nl-chips--wrapped"
                         label={t("bingo.catalog.status")}
                         multiple={false}
                         value={[query.status]}
@@ -130,7 +93,24 @@ export default function BingoCatalogPage({
                         options={statuses}
                     />
                 ) : null}
-                <div className="nl-bingo-catalog__summary-row">
+                <div className="nl-bingo-catalog__tools">
+                    <SearchField
+                        {...search.inputProps}
+                        ref={searchInput}
+                        submit={false}
+                        maxLength={200}
+                        aria-label={t("bingo.search")}
+                        placeholder={t("bingo.searchPlaceholder")}
+                        clearLabel={t("discovery.clearQuery")}
+                        onClear={search.clear}
+                    />
+                    <IconButton
+                        variant="secondary"
+                        label={t("bingo.search")}
+                        onClick={() => searchInput.current?.focus()}
+                    >
+                        <Search className="nl-icon" aria-hidden />
+                    </IconButton>
                     {isAuthenticated ? (
                         <SortMenu
                             label={t("discovery.sortLabel")}
@@ -140,44 +120,38 @@ export default function BingoCatalogPage({
                             size={wideLayout ? undefined : "sm"}
                         />
                     ) : null}
-                    {viewSwitch}
                 </div>
-                {/* 결과 수 — 좁은 폭은 제목 아래 메타 글줄, 그 밖은 결과 쪽(목록 화면 머리 규칙) */}
-                {wide ? (
-                    <p className="nl-body-secondary nl-muted" role="status">
-                        {t("bingo.countShort", { count: visible.length })}
-                    </p>
-                ) : null}
             </div>
-            {recent ? (
-                <section
-                    className="nl-bingo-recent"
-                    aria-labelledby="bingo-recent-title"
-                >
-                    <h2 id="bingo-recent-title" className="nl-component-title">
-                        {t("bingo.recent")}
-                    </h2>
-                    <div className={listClass}>
-                        <BingoCatalogCard
-                            item={recent}
-                            isAuthenticated
-                            view={query.view}
-                        />
-                    </div>
-                </section>
-            ) : null}
+            <p className="nl-control nl-bingo-catalog__count" role="status">
+                {t("bingo.countSorted", {
+                    count: visible.length,
+                    sort: t(`bingo.catalog.sort.${query.sort}`),
+                })}
+            </p>
             {visible.length ? (
-                <ul className={listClass}>
-                    {visible.map((item) => (
-                        <li key={item.id}>
-                            <BingoCatalogCard
-                                item={item}
+                grouped ? (
+                    versionGroups(visible).map((group) => (
+                        <section
+                            key={group.version}
+                            className="nl-bingo-catalog__group"
+                        >
+                            {group.version ? (
+                                <h2 className="nl-component-title">
+                                    {group.version}
+                                </h2>
+                            ) : null}
+                            <BingoGrid
+                                items={group.items}
                                 isAuthenticated={isAuthenticated}
-                                view={query.view}
                             />
-                        </li>
-                    ))}
-                </ul>
+                        </section>
+                    ))
+                ) : (
+                    <BingoGrid
+                        items={visible}
+                        isAuthenticated={isAuthenticated}
+                    />
+                )
             ) : (
                 <p className="nl-body-secondary nl-muted" role="status">
                     {t(
@@ -190,5 +164,26 @@ export default function BingoCatalogPage({
                 </p>
             )}
         </div>
+    );
+}
+
+function BingoGrid({
+    items,
+    isAuthenticated,
+}: {
+    items: BingoCatalogItem[];
+    isAuthenticated: boolean;
+}) {
+    return (
+        <ul className="nl-bingo-catalog__grid">
+            {items.map((item) => (
+                <li key={item.id}>
+                    <BingoCatalogCard
+                        item={item}
+                        isAuthenticated={isAuthenticated}
+                    />
+                </li>
+            ))}
+        </ul>
     );
 }

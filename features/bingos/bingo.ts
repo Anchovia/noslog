@@ -53,15 +53,6 @@ export function getBingoLinesCompletedBy(
         .map(describeBingoLine);
 }
 
-/** 12줄(가로 5 · 세로 5 · 대각 둘) 각각 채운 칸 수 — 넓은 화면 판 가장자리 줄 진행용 */
-export function getBingoLineProgress(completedPositions: ReadonlySet<number>) {
-    return BINGO_LINES.map((line: readonly number[]) => ({
-        positions: [...line],
-        done: line.filter((position) => completedPositions.has(position))
-            .length,
-    }));
-}
-
 // 빙고판의 완료 칸, 완성 줄, 빙고 찬스 칸을 한곳에서 계산함
 export function getBingoProgress(cells: BingoProgressCell[]) {
     const completedPositions = new Set(
