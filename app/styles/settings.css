@@ -15,6 +15,26 @@
 .noslog-ui .nl-settings__category:is(:active, :focus-visible) {
     background-color: var(--nl-press-row);
 }
+.noslog-ui .nl-settings__category .nl-settings__icon {
+    display: none;
+}
+.noslog-ui .nl-settings__logout {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--nl-feedback-destructive);
+    text-align: start;
+    cursor: pointer;
+}
+.noslog-ui .nl-settings__logout .nl-entity-title,
+.noslog-ui .nl-settings__logout .nl-control {
+    color: inherit;
+}
+.noslog-ui .nl-settings__nav-divider {
+    margin: var(--nl-spacing-8) 0 var(--nl-spacing-8) var(--nl-spacing-16);
+    border: 0;
+    border-top: var(--nl-stroke-default) solid var(--nl-border-divider);
+}
 .noslog-ui .nl-settings__category > span {
     display: flex;
     flex: 1;
@@ -67,6 +87,7 @@
 .noslog-ui .nl-settings__actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--nl-spacing-8);
 }
 .noslog-ui .nl-settings__control-help {
@@ -150,6 +171,8 @@
 }
 .noslog-ui .nl-settings__detail > .nl-page-heading {
     margin-bottom: calc(var(--nl-spacing-16) - var(--nl-spacing-24));
+    padding-bottom: var(--nl-spacing-8);
+    border-bottom: var(--nl-stroke-default) solid var(--nl-border-divider);
 }
 /* 1056 미만: 개요는 목록만, 상세는 상세만 */
 .noslog-ui .nl-settings--overview .nl-settings__detail,
@@ -165,6 +188,7 @@
         display: flex;
         flex-direction: column;
         gap: var(--nl-spacing-4);
+        padding-inline: var(--nl-spacing-8);
     }
     .noslog-ui .nl-settings__layout {
         display: grid;
@@ -175,7 +199,7 @@
         align-items: start;
     }
     .noslog-ui .nl-settings__overview-heading,
-    .noslog-ui .nl-settings__category svg,
+    .noslog-ui .nl-settings__category .nl-settings__chevron,
     .noslog-ui .nl-settings__category .nl-settings__summary {
         display: none;
     }
@@ -190,6 +214,10 @@
         padding: 0 var(--nl-spacing-16);
         border: 0;
         border-radius: var(--nl-radius-control);
+    }
+    .noslog-ui .nl-settings__category .nl-settings__icon {
+        display: block;
+        flex-shrink: 0;
     }
     .noslog-ui .nl-settings__category .nl-settings__name {
         display: none;
@@ -206,10 +234,9 @@
         content: "";
         position: absolute;
         inset-inline-start: calc(var(--nl-spacing-8) * -1);
-        top: 50%;
+        top: var(--nl-radius-control);
+        bottom: var(--nl-radius-control);
         width: var(--nl-nav-indicator-width);
-        height: var(--nl-nav-indicator-height);
-        translate: 0 -50%;
         border-radius: var(--nl-radius-full);
         background: var(--nl-primary-default);
     }
@@ -253,10 +280,24 @@
 }
 .noslog-ui .nl-settings__rows > * {
     padding: var(--nl-spacing-12) var(--nl-box-padding);
+    min-height: var(--nl-control-height-large);
     background: var(--nl-surface-surface);
 }
-.noslog-ui .nl-settings__rows .nl-field__label {
+.noslog-ui .nl-settings__rows > .nl-settings__row {
+    padding-block: 0;
+}
+.noslog-ui .nl-settings__rows > .nl-settings__row .nl-settings__row-copy {
+    padding-block: var(--nl-spacing-12);
+}
+.noslog-ui .nl-settings__rows .nl-field__label,
+.noslog-ui .nl-settings__rows > .nl-settings__row > label,
+.noslog-ui .nl-settings__rows .nl-settings__row-copy > label {
+    color: var(--nl-content-strong);
+}
+.noslog-ui .nl-settings__rows .nl-settings__row-copy > :is(p, .nl-metadata) {
     color: var(--nl-content-default);
+    font-size: var(--nl-type-size-14);
+    line-height: var(--nl-type-line-height-20);
 }
 .noslog-ui .nl-settings__row {
     display: grid;
@@ -327,9 +368,95 @@
 .noslog-ui .nl-settings__rows .nl-settings__arcade-row {
     display: contents;
 }
+@media (min-width: 672px) {
+    .noslog-ui
+        .nl-settings__rows
+        > .nl-settings__zone:has(.nl-settings__arcade-row) {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        column-gap: var(--nl-spacing-8);
+    }
+    .noslog-ui
+        .nl-settings__rows
+        > .nl-settings__zone:has(.nl-settings__arcade-row)
+        > * {
+        grid-row: 1;
+    }
+    .noslog-ui
+        .nl-settings__rows
+        > .nl-settings__zone:has(.nl-settings__arcade-row)
+        > :not(.nl-settings__arcade-row):not(:first-child) {
+        grid-column: 1 / -1;
+        grid-row: auto;
+    }
+    .noslog-ui
+        .nl-settings__rows
+        > .nl-settings__zone:has(> .nl-field__help:not(.nl-field__error))
+        > .nl-field__help:not(.nl-field__error) {
+        grid-column: 1;
+        grid-row: 2;
+    }
+    .noslog-ui
+        .nl-settings__rows
+        > .nl-settings__zone:has(> .nl-field__help:not(.nl-field__error))
+        .nl-settings__arcade-row
+        > p,
+    .noslog-ui
+        .nl-settings__rows
+        > .nl-settings__zone:has(> .nl-field__help:not(.nl-field__error))
+        .nl-settings__actions {
+        grid-row: 1 / span 2;
+    }
+    .noslog-ui
+        .nl-settings__rows
+        .nl-settings__zone
+        .nl-settings__arcade-row
+        > p {
+        grid-column: 2;
+        grid-row: 1;
+    }
+    .noslog-ui
+        .nl-settings__rows
+        .nl-settings__zone:has(.nl-settings__arcade-row)
+        .nl-settings__actions {
+        grid-column: 3;
+        grid-row: 1;
+    }
+}
 .noslog-ui .nl-settings__rows .nl-settings__zone .nl-settings__actions {
     grid-column: 2;
     grid-row: 1 / span 2;
+}
+@media (min-width: 672px) {
+    .noslog-ui .nl-settings__rows > .nl-field:has(.nl-settings__inline-save) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: var(--nl-spacing-16);
+        row-gap: var(--nl-spacing-4);
+        align-items: center;
+    }
+    .noslog-ui
+        .nl-settings__rows
+        > .nl-field:has(.nl-settings__inline-save)
+        > * {
+        grid-column: 1;
+    }
+    .noslog-ui
+        .nl-settings__rows
+        > .nl-field:has(.nl-settings__inline-save)
+        > .nl-settings__inline-save {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+    .noslog-ui
+        .nl-settings__rows
+        > .nl-field:has(.nl-settings__inline-save)
+        > .nl-field__error {
+        grid-column: 1 / -1;
+    }
+    .noslog-ui .nl-settings__inline-save > .nl-input {
+        flex: none;
+        width: 200px;
+    }
 }
 /* 닉네임 = 입력 칸 + 바꿨을 때만 옆에 「저장」(2026-10-01 B — Primer · Atlassian 인라인 편집: 저장은 입력칸 바로 옆) */
 .noslog-ui .nl-settings__inline-save {
@@ -367,6 +494,23 @@
 .noslog-ui .nl-settings__logo--mark {
     background: var(--nl-primary-default);
     color: var(--nl-primary-on-primary);
+}
+.noslog-ui .nl-settings__form > .nl-settings__zone {
+    gap: var(--nl-spacing-8);
+    padding-top: var(--nl-spacing-8);
+}
+.noslog-ui
+    .nl-settings__form
+    > .nl-settings__zone
+    > .nl-settings__rows
+    + .nl-link {
+    align-self: flex-start;
+    margin-top: var(--nl-spacing-12);
+}
+.noslog-ui .nl-settings__form > .nl-settings__zone > .nl-component-title {
+    font-size: var(--nl-type-size-14);
+    line-height: var(--nl-type-line-height-20);
+    color: var(--nl-content-strong);
 }
 /* 촘촘한 설정 구역(뮤즈캣 상세 시안) — 제목 · 내용 사이 8 */
 .noslog-ui .nl-settings__zone--compact {

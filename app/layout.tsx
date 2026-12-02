@@ -31,6 +31,12 @@ const themeScript =
 `
         : 'document.documentElement.dataset.theme = "dark";';
 
+const motionScript = `
+    try {
+        if (localStorage.getItem("noslog-motion") === "reduce") document.documentElement.dataset.motion = "reduce";
+    } catch (_) {}
+`;
+
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
     applicationName: SITE_NAME,
@@ -96,7 +102,9 @@ export default async function RootLayout({
                     id="noslog-theme"
                     strategy="beforeInteractive"
                     nonce={requestHeaders.get("x-nonce") ?? undefined}
-                    dangerouslySetInnerHTML={{ __html: themeScript }}
+                    dangerouslySetInnerHTML={{
+                        __html: themeScript + motionScript,
+                    }}
                 />
             </head>
             <body className="font-sans">

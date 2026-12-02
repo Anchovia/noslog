@@ -108,9 +108,6 @@ function AccountRows({ t }: { t: Translate }) {
     return (
         <>
             <div className="nl-settings__zone">
-                <ButtonSkeleton label={t("profile.logout")} />
-            </div>
-            <div className="nl-settings__zone">
                 <div className="nl-settings__rows">
                     <div className="nl-settings__row nl-focus-inset nl-forced-press">
                         <span className="nl-settings__row-copy">

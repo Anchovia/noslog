@@ -275,17 +275,9 @@ export default function ProfileSettings({
                 <div className="nl-settings__rows">
                     <div className="nl-settings__row nl-settings__row--stack nl-focus-inset nl-forced-press">
                         <div className="nl-settings__row-lead">
-                            <Avatar
-                                src={avatar || null}
-                                alt={t("settings.avatar")}
-                                size="large"
-                            />
                             <div className="nl-settings__row-copy">
                                 <p className="nl-control">
                                     {t("settings.avatar")}
-                                </p>
-                                <p className="nl-metadata nl-muted">
-                                    {t("settings.avatarFormat")}
                                 </p>
                                 {errors.avatar ? (
                                     <p
@@ -298,6 +290,11 @@ export default function ProfileSettings({
                             </div>
                         </div>
                         <div className="nl-settings__actions">
+                            <Avatar
+                                src={avatar || null}
+                                alt={t("settings.avatar")}
+                                size="compact"
+                            />
                             <Button
                                 ref={photoButton}
                                 variant="secondary"

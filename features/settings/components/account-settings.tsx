@@ -7,7 +7,6 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { deleteAccount } from "@/app/(site)/profile/settings/security-actions";
-import { logoutAccount } from "@/app/(site)/settings/account-actions";
 import {
     useLocale,
     useLocalizedHref,
@@ -28,7 +27,7 @@ import { createAccountDeletionSchema } from "@/features/settings/schemas/account
 import { announceSessionEnded } from "@/lib/session-broadcast";
 
 /**
- * 계정 설정 — 로그아웃 · 회원 탈퇴. 탈퇴 창은 입력 칸이 있는 폼 창(닫기 · 발 버튼, 2026-09-26 확인 창에서 옮김):
+ * 계정 설정 — 회원 탈퇴. 탈퇴 창은 입력 칸이 있는 폼 창(닫기 · 발 버튼, 2026-09-26 확인 창에서 옮김):
  * 지워지는 것 상자 → 1. Discord 다시 인증 → 2. 확인 글자 입력(인증 전엔 잠김)
  */
 export default function AccountSettings({
@@ -37,14 +36,12 @@ export default function AccountSettings({
     error,
     result,
     deleteAction = deleteAccount,
-    logoutAction = logoutAccount,
 }: {
     summary: AccountDeletionSummary;
     expiresAt: number | null;
     error?: string;
     result?: string;
     deleteAction?: typeof deleteAccount;
-    logoutAction?: typeof logoutAccount;
 }) {
     const t = useTranslations();
     const locale = useLocale();
@@ -56,8 +53,6 @@ export default function AccountSettings({
     const [verified, setVerified] = useState(() =>
         Boolean(expiresAt && expiresAt > Date.now())
     );
-    const [loggingOut, setLoggingOut] = useState(false);
-    const [logoutError, setLogoutError] = useState("");
     const [deleteError, setDeleteError] = useState(
         error ? t("settings.discordError") : ""
     );
@@ -80,7 +75,7 @@ export default function AccountSettings({
         );
         return () => window.clearTimeout(timer);
     }, [expiresAt]);
-    function finish(status: "logged-out" | "deleted") {
+    function finish(status: "deleted") {
         cache.clear();
         announceSessionEnded();
         // A new document also discards account-sensitive Next router and component caches.
@@ -90,20 +85,6 @@ export default function AccountSettings({
                 window.location.origin
             ).href
         );
-    }
-    async function logOut() {
-        if (busyRef.current) return;
-        busyRef.current = true;
-        setLoggingOut(true);
-        setLogoutError("");
-        try {
-            await logoutAction();
-            finish("logged-out");
-        } catch {
-            setLogoutError(t("settings.logoutError"));
-            busyRef.current = false;
-            setLoggingOut(false);
-        }
     }
     async function submit(values: AccountDeletionFormValues) {
         if (busyRef.current || !verified) return;
@@ -128,22 +109,6 @@ export default function AccountSettings({
     }
     return (
         <div className="nl-settings__form nl-stack nl-stack--24">
-            <div className="nl-settings__zone">
-                <ActionButton
-                    variant="secondary"
-                    busy={loggingOut}
-                    onClick={() => void logOut()}
-                >
-                    {t("profile.logout")}
-                </ActionButton>
-                {logoutError ? (
-                    <StatusMessage
-                        severity="danger"
-                        role="alert"
-                        title={logoutError}
-                    />
-                ) : null}
-            </div>
             {/* 회원 탈퇴(2026-10-01 E1) — 네이버 · 치지직 · note · 당근 식 보통 줄 + 꺾쇠. 빨간 채운 버튼은 확인 창의 확정 버튼에만 */}
             <section className="nl-settings__zone">
                 <div className="nl-settings__rows">
@@ -165,7 +130,6 @@ export default function AccountSettings({
                             <button
                                 type="button"
                                 className="nl-settings__row nl-focus-inset nl-forced-press"
-                                disabled={loggingOut}
                             >
                                 <span className="nl-settings__row-copy">
                                     <span className="nl-control">
@@ -336,7 +300,7 @@ export default function AccountSettings({
                 </div>
                 <IntentLink
                     href={href("/privacy")}
-                    className="nl-control nl-link"
+                    className="nl-control nl-link nl-text-link--underlined"
                 >
                     {t("footer.privacy")}
                 </IntentLink>
