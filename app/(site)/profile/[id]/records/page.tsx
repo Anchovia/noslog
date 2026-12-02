@@ -74,7 +74,7 @@ export default async function ProfileRecordsRoute({
         countPlayedRecords(id),
         getPublicProfileRecords(
             id,
-            { view: "best", mode, sort: "value", offset: 0 },
+            { view: "best", mode, sort: "value", q: "", offset: 0 },
             { owner: isOwner }
         ),
     ]);

@@ -75,7 +75,6 @@ export type ProfileProgressPayload = z.infer<
     typeof profileProgressPayloadSchema
 >;
 
-/** 「기록」 탭(2026-09-25 2단계) — 베스트 50 · 모든 기록, 정렬, 20개씩(검색 · 필터 없음 — 2026-09-26) */
 export const PROFILE_RECORDS_PAGE_SIZE = 20;
 export const PROFILE_RECORD_SORTS = [
     "value",
@@ -87,6 +86,7 @@ export const profileRecordsQuerySchema = z.object({
     view: z.enum(["best", "all"]).default("best"),
     mode: profileModeSchema.default("basic"),
     sort: z.enum(PROFILE_RECORD_SORTS).default("value"),
+    q: z.string().trim().max(100).default(""),
     offset: z.coerce.number().int().min(0).max(100000).default(0),
 });
 export const profileRecordsPayloadSchema = z.object({

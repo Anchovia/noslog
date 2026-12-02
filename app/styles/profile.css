@@ -1,47 +1,87 @@
 .noslog-ui .nl-profile-identity {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-12);
     min-width: 0;
     container: profile-identity / inline-size;
+    padding: var(--nl-box-padding);
+    border-radius: var(--nl-box-radius);
+    background: var(--nl-surface-surface);
+    box-shadow: var(--nl-box-shadow);
 }
-/* 머리 격자(2026-09-25 H3 · K2 · M2 · CM1) — 폰: 아바타 · 이름 → 정보 → 모드(폭 전체) → 수치 상자,
-   672 이상: 모드가 이름 줄 오른쪽 · 정보와 수치 상자는 아래로, 1056 이상: 수치 상자가 머리 오른쪽.
-   두 묶음(2026-09-28 인상 점검 B2 — 근접): 「누구인가」 이름 →8→ 정보, 「얼마나 잘하나」 모드 →12→ 수치, 두 묶음 사이 24 */
 .noslog-ui .nl-profile-identity__row {
     --nl-profile-avatar-size: var(--nl-spacing-64);
     display: grid;
     grid-template-columns: var(--nl-profile-avatar-size) minmax(0, 1fr);
     grid-template-areas:
         "avatar identity"
-        "meta meta"
-        "mode mode"
         "headline headline"
-        "tabs tabs";
+        "rule rule"
+        "accounts accounts"
+        "nav nav";
     align-items: center;
-    gap: var(--nl-spacing-8) var(--nl-spacing-16);
+    gap: var(--nl-spacing-12) var(--nl-spacing-16);
     min-width: 0;
 }
 .noslog-ui .nl-profile-identity__avatar {
     grid-area: avatar;
 }
-/* 구역 탭 — 머리 아래 끝 →구역 사이→ 탭(1056 미만) / 1056 이상은 머리 아래 줄에서 모드 칸과 한 줄 */
-.noslog-ui .nl-profile-identity__tabs {
-    grid-area: tabs;
-    min-width: 0;
-    margin-top: calc(var(--nl-space-section) - var(--nl-spacing-8));
-}
 .noslog-ui .nl-profile-identity__name-stack {
     grid-area: identity;
 }
-/* 정보 두 줄(2026-09-26 H1, osu! 정보 칸) — 활동 줄(아이콘 없이 라벨 subdued + 값 default) →4→ 계정 줄(Discord · 오락실만 아이콘 16),
-   항목 사이 16 · 줄바꿈 4. 12 굵게는 가이드 밖이라 값은 색으로만 구분 */
-.noslog-ui .nl-profile-identity__meta {
-    grid-area: meta;
+.noslog-ui .nl-profile-identity__rule {
+    grid-area: rule;
+    height: var(--nl-stroke-default);
+    margin: 0;
+    border: 0;
+    background: var(--nl-border-divider);
+}
+.noslog-ui .nl-profile-identity__nav {
+    grid-area: nav;
     display: flex;
     flex-direction: column;
-    gap: var(--nl-spacing-4);
+    gap: var(--nl-spacing-12);
     min-width: 0;
+}
+.noslog-ui .nl-profile-identity__tabs {
+    min-width: 0;
+    order: 2;
+}
+.noslog-ui .nl-profile-identity__mode {
+    min-width: 0;
+    order: 1;
+}
+.noslog-ui .nl-profile-identity__accounts {
+    grid-area: accounts;
+    display: flex;
+    gap: var(--nl-spacing-8);
+    min-width: 0;
+}
+.noslog-ui .nl-profile-identity__account {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--nl-control-height-xsmall);
+    height: var(--nl-control-height-xsmall);
+    border-radius: var(--nl-radius-control);
+    background: var(--nl-surface-control);
+    color: var(--nl-content-default);
+}
+.noslog-ui .nl-profile-identity__account svg {
+    width: var(--nl-icon-small);
+    height: var(--nl-icon-small);
+}
+@media (hover: hover) {
+    .noslog-ui button.nl-profile-identity__account:hover,
+    .noslog-ui .nl-term__trigger:hover > .nl-profile-identity__account {
+        background: var(--nl-surface-control-hover);
+    }
+}
+.noslog-ui .nl-profile-identity__more {
+    display: inline-flex;
+    align-items: center;
+    color: var(--nl-content-subdued);
+}
+.noslog-ui .nl-profile-identity__more svg {
+    width: var(--nl-icon-small);
+    height: var(--nl-icon-small);
 }
 .noslog-ui .nl-profile-identity__line {
     display: flex;
@@ -59,8 +99,20 @@
     min-width: 0;
     overflow-wrap: anywhere;
 }
-.noslog-ui .nl-profile-identity__value {
+.noslog-ui .nl-profile-identity__line svg {
+    flex-shrink: 0;
+    width: var(--nl-icon-small);
+    height: var(--nl-icon-small);
+    color: var(--nl-content-subdued);
+}
+.noslog-ui .nl-profile-identity__line .nl-caption {
     color: var(--nl-content-default);
+}
+.noslog-ui .nl-profile-identity__value {
+    color: var(--nl-content-strong);
+    font-size: var(--nl-type-size-14);
+    line-height: var(--nl-type-line-height-20);
+    font-weight: var(--nl-type-weight-medium);
 }
 /* 본인에게만 보이는 값(2026-09-26 P1) — 원래 아이콘 대신 자물쇠 16, 값은 흐린 채로 */
 .noslog-ui .nl-profile-identity__value[data-private] {
@@ -90,54 +142,27 @@
     width: var(--nl-icon-small);
     height: var(--nl-icon-small);
 }
-.noslog-ui .nl-profile-identity__meta svg {
-    flex-shrink: 0;
-    width: var(--nl-icon-small);
-    height: var(--nl-icon-small);
-    color: var(--nl-content-subdued);
-}
-.noslog-ui .nl-profile-identity__mode {
-    grid-area: mode;
-    min-width: 0;
-    /* 정보 →24→ 모드(줄 사이 8 + 16) */
-    margin-top: var(--nl-spacing-16);
-}
-/* 핵심 수치(2026-09-26 B1 · T1) — 칸 나눈 상자: 왼쪽 절반 Grade · Rating 고르기 + metric-display 32,
-   오른쪽 절반 위 세계 순위 · 아래 국가 순위(라벨 control 왼쪽 · 순위 component-title 오른쪽). 수치 띠와 같은 만듦새 —
-   면 surface · 칸 사이 1px(gap + divider 바탕) · 카드 모서리 */
 .noslog-ui .nl-profile-headline {
     grid-area: headline;
     min-width: 0;
-    /* 모드 →12→ 수치(줄 사이 8 + 4) */
-    margin-top: var(--nl-spacing-4);
 }
 .noslog-ui .nl-profile-headline__cells {
-    display: grid;
-    /* 절반씩 — 다만 공식 Grd 칸은 큰 숫자 폭보다 좁아지지 않는다(폰 320 · 영어에서 숫자가 꺾이지 않게) */
-    grid-template-columns: minmax(max-content, 1fr) minmax(0, 1fr);
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-    gap: var(--nl-stroke-default);
+    display: flex;
+    justify-content: flex-start;
+    gap: var(--nl-spacing-32);
     margin: 0;
-    overflow: hidden;
-    border-radius: var(--nl-radius-control);
-    background: var(--nl-border-divider);
 }
 .noslog-ui .nl-profile-headline__cells > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--nl-spacing-4);
     min-width: 0;
-    background: var(--nl-surface-surface);
 }
 .noslog-ui .nl-profile-headline dd {
     margin: 0;
+    white-space: nowrap;
 }
-.noslog-ui .nl-profile-headline__grade {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    grid-row: 1 / 3;
-    padding: var(--nl-spacing-12) var(--nl-spacing-16);
-}
-/* 라벨 자리 고르기(2026-09-26 T1) = 공용 CompactSelect 고스트 M — 줄 높이를 늘리지 않게 위아래로, 글자가 칸 안쪽 선에 서게 왼쪽으로 당긴다
-   (제목 줄 끝 고스트 동작과 같은 보정) */
 .noslog-ui .nl-profile-headline__grade > dt {
     display: flex;
 }
@@ -145,99 +170,47 @@
     margin-block: calc(
         (var(--nl-control-height-xsmall) - var(--nl-type-line-height-ui)) / -2
     );
-    margin-inline-start: calc(var(--nl-spacing-8) * -1);
+    margin-inline-end: calc(var(--nl-spacing-8) * -1);
 }
-.noslog-ui .nl-profile-headline__rank {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    padding: var(--nl-spacing-8) var(--nl-spacing-16);
-}
-.noslog-ui .nl-profile-headline__grade > dd,
-.noslog-ui .nl-profile-headline__rank > dd {
-    white-space: nowrap;
-}
-/* 아주 좁은 머리(칸 340 미만 — 폰 320): 공식 Grd 가 윗줄 전체, 세계 · 국가 순위는 아랫줄 두 칸 */
-@container profile-identity (max-width: 339px) {
-    .noslog-ui .nl-profile-headline__cells {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: auto auto;
-    }
-    .noslog-ui .nl-profile-headline__grade {
-        grid-row: auto;
-        grid-column: 1 / -1;
-    }
-}
-.noslog-ui .nl-profile-headline__rank > dt {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--nl-spacing-4);
-    min-width: 0;
-}
-.noslog-ui .nl-profile-headline__rank > dt > svg {
-    flex-shrink: 0;
-    width: var(--nl-icon-small);
-    height: var(--nl-icon-small);
-}
-/* 그 모드 기록이 없을 때 — 같은 상자에 문장 */
 .noslog-ui .nl-profile-headline > p {
     margin: 0;
-    padding: var(--nl-spacing-12) var(--nl-spacing-16);
-    border-radius: var(--nl-radius-control);
-    background: var(--nl-surface-surface);
-}
-@media (min-width: 672px) {
-    .noslog-ui .nl-profile-identity__row {
-        grid-template-columns: var(--nl-profile-avatar-size) minmax(0, 1fr) auto;
-        grid-template-areas:
-            "avatar identity mode"
-            "meta meta meta"
-            "headline headline headline"
-            "tabs tabs tabs";
-    }
-    .noslog-ui .nl-profile-identity__mode {
-        width: calc(var(--nl-spacing-64) * 3 + var(--nl-spacing-8));
-        align-self: start;
-        margin-top: 0;
-    }
-    /* 모드가 이름 줄로 올라가면 정보 →24→ 수치(줄 사이 8 + 16) */
-    .noslog-ui .nl-profile-headline {
-        margin-top: var(--nl-spacing-16);
-    }
 }
 @media (min-width: 1056px) {
     .noslog-ui .nl-profile-identity__row {
         --nl-profile-avatar-size: calc(
-            var(--nl-spacing-64) + var(--nl-spacing-32) + var(--nl-spacing-12)
+            var(--nl-spacing-64) + var(--nl-spacing-32) + var(--nl-spacing-4)
         );
+        grid-template-columns: var(--nl-profile-avatar-size) minmax(0, 1fr) auto;
         grid-template-areas:
             "avatar identity headline"
-            "avatar meta headline"
-            "tabs tabs mode";
+            "rule rule rule"
+            "accounts nav nav";
     }
-    /* 머리 아래 줄 — 탭(글자 폭)은 왼쪽에서 시작하고 모드 칸은 오른쪽 끝(계정 아이콘 자리는 비워 둔다) */
-    .noslog-ui .nl-profile-identity__mode {
-        width: fit-content;
-        justify-self: end;
+    .noslog-ui .nl-profile-identity__name-stack {
         align-self: center;
-        /* 탭과 같은 위 여백 — 둘이 같은 줄에서 세로 가운데가 맞는다 */
-        margin-top: calc(var(--nl-space-section) - var(--nl-spacing-8));
+    }
+    .noslog-ui .nl-profile-headline {
+        justify-self: end;
+    }
+    .noslog-ui .nl-profile-headline__cells {
+        justify-content: flex-end;
+    }
+    .noslog-ui .nl-profile-identity__nav {
+        flex-direction: row;
+        align-items: center;
+        justify-self: end;
+        gap: var(--nl-spacing-16);
+    }
+    .noslog-ui .nl-profile-identity__tabs {
+        order: 1;
+    }
+    .noslog-ui .nl-profile-identity__mode {
+        order: 2;
+        width: fit-content;
     }
     .noslog-ui .nl-profile-identity__mode .nl-segments__item {
         flex: 0 0 auto;
         white-space: nowrap;
-    }
-    .noslog-ui .nl-profile-identity__tabs {
-        align-self: center;
-    }
-    .noslog-ui .nl-profile-identity__meta {
-        align-self: start;
-    }
-    .noslog-ui .nl-profile-headline {
-        justify-self: end;
-        align-self: start;
-        margin-top: 0;
     }
 }
 .noslog-ui .nl-profile-identity__recovery {
@@ -249,6 +222,9 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
+    gap: var(--nl-spacing-4);
+}
+.noslog-ui .nl-profile-identity__name {
     gap: var(--nl-spacing-8);
 }
 .noslog-ui .nl-profile-identity__name h1 {
@@ -257,22 +233,14 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.noslog-ui .nl-profile-identity__exams,
-.noslog-ui .nl-profile-identity__actions {
+.noslog-ui .nl-profile-identity__exams {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: var(--nl-spacing-8);
 }
-.noslog-ui .nl-profile-identity__exams {
-    flex-wrap: wrap;
-}
-/* 공유 · 설정 = 이름 줄 오른쪽 끝(2026-09-25) — 머리 전체 높이를 차지하지 않아 명판 · 배지 줄이 끝까지 간다 */
-.noslog-ui .nl-profile-identity__actions {
-    flex-shrink: 0;
-    margin-inline-start: auto;
-}
 .noslog-ui .nl-profile-identity__avatar {
-    background: var(--nl-surface-canvas);
-    border: var(--nl-stroke-default) solid var(--nl-border-divider);
+    background: var(--nl-surface-control);
 }
 /* 프로필 머리 사진(Avatar size="profile")과 불러오는 동안의 사진 자리 — 같은 변수 크기 */
 .noslog-ui .nl-avatar--profile,
@@ -285,15 +253,13 @@
     /* 위 = 머리 띠 → 첫 요소 · 아래 = 쪽 아래 끝 */
     padding-block: var(--nl-space-header-title) var(--nl-page-bottom);
 }
-/* 머리(탭 포함) →24→ 내용(2026-09-28 인상 점검 B1 — 탭은 아래 내용에 붙인다: NN/g · 실제 서비스 13곳 탭 → 내용 약 20) */
 .noslog-ui .nl-profile > .nl-profile-identity + * {
-    margin-top: calc(var(--nl-spacing-24) - var(--nl-space-section));
+    margin-top: calc(var(--nl-space-box-gap) - var(--nl-space-section));
 }
-/* 개요 탭 — 구역 사이 = 구역 간격 토큰(모든 폭 40). 폰은 성장 추이 → 레벨별 달성 → 고정 기록 → 베스트 → 최근 → 업적 → 기여(2026-09-26, 사용자) */
 .noslog-ui .nl-profile-body {
     display: flex;
     flex-direction: column;
-    gap: var(--nl-space-section);
+    gap: var(--nl-spacing-16);
     min-width: 0;
 }
 .noslog-ui
@@ -308,7 +274,7 @@
     order: 2;
 }
 .noslog-ui .nl-profile-body .nl-profile-pinned {
-    order: 3;
+    order: 0;
 }
 .noslog-ui .nl-profile-plays[data-kind="best"] {
     order: 4;
@@ -337,41 +303,67 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         align-items: start;
-        gap: var(--nl-space-section) var(--nl-space-column);
+        gap: var(--nl-spacing-16);
         order: 4;
     }
-    /* 폰 순서(order)는 672 이상 옆 열 안에서 풀어 코드 순서(고정 기록 → 레벨별 달성 → 업적 → 기여)대로 */
+    /* 폰 순서(order)는 672 이상 옆 열 안에서 풀어 코드 순서(레벨별 달성 → 업적 → 기여)대로 */
     .noslog-ui .nl-profile-body .nl-profile-side > * {
         order: 0;
     }
     .noslog-ui .nl-profile-side .nl-profile-levels {
         grid-row: span 2;
     }
-    /* 고정 기록이 있으면 두 칸 두 줄 — 고정 기록 | 레벨별 달성, 업적 | 기여(v2 시안) */
-    .noslog-ui .nl-profile-side:has(.nl-profile-pinned) .nl-profile-levels {
-        grid-row: auto;
-    }
 }
-/* 넓은 화면 2 : 1 — 주 열(성장 추이 · 베스트 · 최근) | 옆 열(레벨별 달성 · 업적 · 기여) */
 @media (min-width: 1056px) {
     .noslog-ui .nl-profile-body:not(.nl-profile-body--single) {
         display: grid;
-        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        grid-template-columns:
+            minmax(0, 564fr) minmax(0, 156fr)
+            minmax(0, 384px);
         align-items: start;
-        column-gap: var(--nl-space-column);
+        gap: var(--nl-spacing-16);
+    }
+    .noslog-ui .nl-profile-body > .nl-profile-pinned,
+    .noslog-ui .nl-profile-body .nl-profile-plays {
+        grid-column: 1 / -1;
+    }
+    .noslog-ui .nl-profile-body .nl-profile-progress {
+        grid-column: 1 / 3;
+        order: 1;
+    }
+    .noslog-ui .nl-profile-body .nl-profile-levels {
+        grid-column: 3;
+        grid-row: auto;
+        order: 2;
+    }
+    .noslog-ui .nl-profile-body .nl-profile-plays[data-kind="best"] {
+        order: 3;
+    }
+    .noslog-ui .nl-profile-body .nl-profile-plays[data-kind="recent"] {
+        order: 4;
+    }
+    .noslog-ui
+        .nl-profile-body
+        :is(
+            .nl-profile-progress,
+            .nl-profile-levels,
+            .nl-profile-achievements,
+            .nl-profile-contribution
+        ) {
+        align-self: stretch;
+    }
+    .noslog-ui .nl-profile-body .nl-profile-achievements {
+        grid-column: 1;
+        order: 5;
+    }
+    .noslog-ui .nl-profile-body .nl-profile-contribution {
+        grid-column: 2 / 4;
+        order: 6;
     }
     .noslog-ui
         .nl-profile-body:not(.nl-profile-body--single)
         :is(.nl-profile-main, .nl-profile-side) {
-        display: flex;
-        flex-direction: column;
-        /* 태블릿 격자의 align-items: start 를 되돌린다 — 크기 컨테이너인 구역이 폭 0 으로 줄지 않게 */
-        align-items: stretch;
-        gap: var(--nl-space-section);
-        min-width: 0;
-    }
-    .noslog-ui .nl-profile-side .nl-profile-levels {
-        grid-row: auto;
+        display: contents;
     }
 }
 .noslog-ui .nl-profile-section {
@@ -379,6 +371,10 @@
     flex-direction: column;
     min-width: 0;
     gap: var(--nl-space-group);
+    padding: var(--nl-box-padding);
+    border-radius: var(--nl-box-radius);
+    background: var(--nl-surface-surface);
+    box-shadow: var(--nl-box-shadow);
     container: profile-section / inline-size;
 }
 .noslog-ui .nl-profile-section__header {
@@ -501,22 +497,15 @@
 .noslog-ui .nl-profile-play-head {
     display: none;
 }
-/* 표(칸 폭 560 이상, 2026-09-30) — 곡 칸 = 곡 이름 + 아랫줄 난이도(osu! · Spotify: 곡 정보는 곡 이름에 붙인다),
-   결과는 오른쪽에 모은다: 점수 72 · 등급 48(점수 바로 뒤) · 곡 순위 48 · 날짜 76 · 값 80(「119.74 Grd」).
-   결과 칸(점수 · 곡 순위 · 날짜 · 값 · New)은 머리 글자도 값도 칸 가운데(op.gg · Premier League · osu! 랭킹 · ScoreSaber) —
-   짧은 머리 글자를 긴 값의 한쪽 끝에 맞추면 밀려 보인다. 등급 아이콘만 점수 뒤 그 자리(FC 가 붙어도 세로 선 유지).
-   칸 폭은 가장 긴 내용 실측(1,000,000 = 69 · 등급 + FC = 45 · #1,234 = 47 · May 29, 2025 = 74 · 150.00 Grd = 74)에 맞춘 값 */
 @container profile-section (min-width: 560px) {
     .noslog-ui .nl-profile-play-head,
     .noslog-ui .nl-profile-play-row {
         grid-template-columns:
             calc(var(--nl-spacing-32) + var(--nl-spacing-4)) minmax(0, 1fr)
-            calc(var(--nl-spacing-64) + var(--nl-spacing-8)) var(
-                --nl-spacing-48
-            )
+            calc(var(--nl-spacing-64) + var(--nl-spacing-8))
+            calc(var(--nl-spacing-32) + var(--nl-spacing-20))
             var(--nl-spacing-64) calc(
-                var(--nl-spacing-64) + var(--nl-spacing-32) +
-                    var(--nl-spacing-8)
+                var(--nl-spacing-64) + var(--nl-spacing-32)
             );
         grid-template-areas:
             "jacket title score grade new time"
@@ -525,20 +514,21 @@
     }
     .noslog-ui .nl-profile-play-row__new {
         grid-area: new;
-        justify-self: center;
+        justify-self: start;
     }
     .noslog-ui
         :is(.nl-profile-plays, .nl-profile-records)[data-kind="best"]
         :is(.nl-profile-play-head, .nl-profile-play-row) {
         grid-template-columns:
-            calc(var(--nl-spacing-16) + var(--nl-spacing-4)) calc(
+            var(--nl-spacing-24) calc(
                 var(--nl-spacing-32) + var(--nl-spacing-4)
             )
             minmax(0, 1fr) calc(var(--nl-spacing-64) + var(--nl-spacing-8))
-            var(--nl-spacing-48) var(--nl-spacing-48) calc(
-                var(--nl-spacing-64) + var(--nl-spacing-12)
+            calc(var(--nl-spacing-32) + var(--nl-spacing-20)) var(
+                --nl-spacing-64
             )
-            calc(var(--nl-spacing-64) + var(--nl-spacing-16));
+            calc(var(--nl-spacing-64) + var(--nl-spacing-32))
+            calc(var(--nl-spacing-64) + var(--nl-spacing-32));
         grid-template-areas:
             "position jacket title score grade chart time value"
             "position jacket difficulty score grade chart time value";
@@ -548,13 +538,12 @@
         :is(.nl-profile-play-head, .nl-profile-play-row) {
         grid-template-columns:
             calc(var(--nl-spacing-32) + var(--nl-spacing-4)) minmax(0, 1fr)
-            calc(var(--nl-spacing-64) + var(--nl-spacing-8)) var(
-                --nl-spacing-48
+            calc(var(--nl-spacing-64) + var(--nl-spacing-8))
+            calc(var(--nl-spacing-32) + var(--nl-spacing-20))
+            var(--nl-spacing-64) calc(
+                var(--nl-spacing-64) + var(--nl-spacing-32)
             )
-            var(--nl-spacing-48) calc(
-                var(--nl-spacing-64) + var(--nl-spacing-12)
-            )
-            calc(var(--nl-spacing-64) + var(--nl-spacing-16));
+            calc(var(--nl-spacing-64) + var(--nl-spacing-32));
         grid-template-areas:
             "jacket title score grade chart time value"
             "jacket difficulty score grade chart time value";
@@ -574,11 +563,12 @@
             .nl-profile-play-row__time,
             .nl-profile-play-row__contribution
         ) {
-        justify-self: center;
+        justify-self: end;
     }
     .noslog-ui .nl-profile-play-head {
         display: grid;
         align-items: center;
+        box-sizing: border-box;
         min-height: var(--nl-spacing-32);
         border-bottom: var(--nl-stroke-default) solid var(--nl-border-divider);
         font-weight: var(--nl-type-weight-medium);
@@ -611,10 +601,24 @@
     }
     .noslog-ui .nl-profile-play-row__score {
         grid-area: score;
-        text-align: center;
+        text-align: end;
     }
     .noslog-ui .nl-profile-play-row__grade {
         grid-area: grade;
+    }
+    .noslog-ui .nl-profile-play-row__score {
+        font-weight: var(--nl-type-weight-regular);
+    }
+    .noslog-ui .nl-profile-play-row__contribution {
+        font-weight: var(--nl-type-weight-medium);
+    }
+    .noslog-ui .nl-profile-play-row__time {
+        color: var(--nl-content-default);
+        font-size: var(--nl-type-size-12);
+        line-height: var(--nl-type-line-height-16);
+    }
+    .noslog-ui .nl-profile-play-head {
+        color: var(--nl-content-default);
     }
 }
 .noslog-ui .nl-profile-list-actions {
@@ -713,7 +717,7 @@
 .noslog-ui .nl-judgement-marker {
     display: inline-flex;
     align-items: center;
-    gap: var(--nl-spacing-8);
+    gap: var(--nl-spacing-6);
 }
 /* 판정 색 표시 = 원 8(악곡 상세 판정 분석과 같음) */
 .noslog-ui .nl-judgement-marker i {
@@ -797,10 +801,17 @@
     height: calc(var(--nl-spacing-64) * 3 + var(--nl-spacing-8));
 }
 /* 업적 한 줄(2026-09-25 A2 · 2026-09-26 A1) — 육각 44 × 48, 구역 폭에 들어가는 만큼(칸 수는 스크립트가 잼), 더 있으면 마지막 칸 「⋯」 */
+.noslog-ui .nl-profile-achievements__strip[data-measured] {
+    overflow: visible;
+}
 .noslog-ui .nl-profile-achievements__strip {
     display: flex;
-    gap: var(--nl-spacing-8);
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: var(--nl-space-box-gap);
     min-width: 0;
+    min-height: var(--nl-spacing-48);
     margin: 0;
     padding: 0;
     overflow: hidden;
@@ -817,9 +828,10 @@
     border-radius: var(--nl-radius-control);
     color: var(--nl-content-default);
 }
-.noslog-ui .nl-profile-achievements__more svg {
-    width: var(--nl-icon-medium);
-    height: var(--nl-icon-medium);
+.noslog-ui .nl-profile-achievements__more a {
+    font-size: var(--nl-type-size-16);
+    line-height: var(--nl-type-line-height-24);
+    font-weight: var(--nl-type-weight-bold);
 }
 @media (hover: hover) {
     .noslog-ui .nl-profile-achievements__more a:hover {
@@ -836,7 +848,7 @@
 .noslog-ui .nl-profile-side {
     display: flex;
     flex-direction: column;
-    gap: var(--nl-space-section);
+    gap: var(--nl-spacing-16);
     min-width: 0;
 }
 .noslog-ui .nl-profile-side:empty {
@@ -898,11 +910,13 @@
 .noslog-ui .nl-profile-section__header[data-linked] > :not(.nl-heading-row) {
     align-self: flex-start;
 }
+.noslog-ui .nl-profile-plays[data-kind="best"] .nl-heading-row > .nl-segments {
+    margin-left: auto;
+}
 /* 구역 안 보기 전환 세그먼트는 글자를 꺾지 않는다 — 칸이 내용 폭만큼(2026-09-26, 사용자) */
 .noslog-ui .nl-profile-section .nl-segments__item {
     white-space: nowrap;
 }
-/* 「기록」 탭(2026-09-25 2단계) — 세그먼트 M | 고스트 정렬 한 줄(모든 폭, 2026-09-26 R1) →12→ 표. 검색 · 필터 없음(2026-09-26) */
 .noslog-ui .nl-profile-records {
     gap: var(--nl-space-group);
 }
@@ -915,9 +929,21 @@
     min-width: 0;
 }
 
-/* 레벨별 달성 — 제목 →12→ (통계 탭: 난이도 세그먼트 →12→) 한 막대 →12→ 펼치기 →12→ 범례(구역 기본 간격 그대로) */
+.noslog-ui .nl-profile-records__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--nl-spacing-8) var(--nl-spacing-16);
+    min-width: 0;
+}
+.noslog-ui .nl-profile-records__controls .nl-search {
+    width: 251px;
+    max-width: 100%;
+}
+
 .noslog-ui .nl-profile-levels__difficulty {
-    align-self: stretch;
+    margin-left: auto;
 }
 .noslog-ui .nl-profile-levels__full {
     position: absolute;
@@ -989,21 +1015,19 @@
     border: var(--nl-stroke-default) solid var(--nl-border-divider);
 }
 
-/* 「통계」 탭(2026-09-26) — 폰: 레벨별 달성 → 성장 추이 → 판정 → 랭크, 태블릿: 판정 | 랭크 두 칸,
-   넓은 화면: 성장 추이(2) | 레벨별 달성(1, 두 줄), 성장 추이 아래 판정 | 랭크. 노트 종류별 성공률은 뺐다(사용자) */
 .noslog-ui .nl-profile-stats {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "levels" "progress" "judgement" "ranks";
-    align-items: start;
-    gap: var(--nl-space-section) var(--nl-space-column);
+    grid-template-areas: "pattern" "judgement" "ranks" "levels";
+    align-items: stretch;
+    gap: var(--nl-space-box-gap);
     min-width: 0;
-}
-.noslog-ui .nl-profile-stats > .nl-profile-progress {
-    grid-area: progress;
 }
 .noslog-ui .nl-profile-stats > .nl-profile-levels {
     grid-area: levels;
+}
+.noslog-ui .nl-profile-stats > .nl-profile-pattern {
+    grid-area: pattern;
 }
 .noslog-ui .nl-profile-stats > .nl-profile-judgement {
     grid-area: judgement;
@@ -1015,17 +1039,9 @@
     .noslog-ui .nl-profile-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-areas:
-            "levels levels"
-            "progress progress"
-            "judgement ranks";
-    }
-}
-@media (min-width: 1056px) {
-    .noslog-ui .nl-profile-stats {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        grid-template-areas:
-            "progress progress levels"
-            "judgement ranks levels";
+            "pattern pattern"
+            "judgement ranks"
+            "levels levels";
     }
 }
 
@@ -1037,14 +1053,45 @@
 .noslog-ui .nl-profile-calendar__body {
     display: flex;
     flex-direction: column;
-    gap: var(--nl-spacing-8);
+    gap: var(--nl-spacing-12);
     min-width: 0;
 }
+.noslog-ui .nl-profile-calendar__plot {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--nl-spacing-4);
+    min-width: 0;
+}
+.noslog-ui .nl-profile-calendar__weekdays {
+    display: grid;
+    grid-template-rows: repeat(7, var(--nl-profile-calendar-cell));
+    gap: var(--nl-spacing-4);
+    flex: none;
+    width: var(--nl-spacing-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
 .noslog-ui .nl-profile-calendar__scroller {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-4);
     overflow-x: auto;
+    flex: 1;
     min-width: 0;
     direction: rtl;
     border-radius: var(--nl-radius-small);
+}
+.noslog-ui .nl-profile-calendar__months {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--nl-profile-calendar-cell);
+    gap: var(--nl-spacing-4);
+    width: max-content;
+    margin-inline-end: auto;
+    height: var(--nl-spacing-16);
+    direction: ltr;
+    white-space: nowrap;
 }
 .noslog-ui .nl-profile-calendar__grid {
     display: grid;
@@ -1088,48 +1135,143 @@
     gap: var(--nl-spacing-4);
     margin-inline-start: auto;
 }
+.noslog-ui .nl-profile-calendar__values {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--nl-spacing-4) var(--nl-spacing-24);
+    margin: 0;
+}
+.noslog-ui .nl-profile-calendar__values > div {
+    display: flex;
+    align-items: baseline;
+    gap: var(--nl-spacing-4);
+}
+.noslog-ui .nl-profile-calendar__values dd {
+    margin: 0;
+}
 .noslog-ui .nl-profile-calendar__skeleton {
-    height: calc(var(--nl-profile-calendar-cell) * 7 + var(--nl-spacing-4) * 6);
+    height: calc(var(--nl-profile-calendar-cell) * 8 + var(--nl-spacing-4) * 7);
     border-radius: var(--nl-radius-small);
 }
 
-/* 고정 기록(2026-09-26 S2) — 구분선 목록, 줄 = 자켓 48 · 곡 / 난이도 · 점수 · 등급 + FC / 한 줄 소감 · 오른쪽 위 Grd · 아래 곡 순위, 위아래 8(가이드 목록 줄 · T4) */
 .noslog-ui .nl-profile-pinned__list {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--nl-space-box-gap);
     min-width: 0;
     margin: 0;
     padding: 0;
     list-style: none;
 }
-.noslog-ui .nl-profile-pinned__row {
-    display: grid;
-    grid-template-columns: var(--nl-spacing-48) minmax(0, 1fr) auto;
-    align-items: start;
-    column-gap: var(--nl-spacing-12);
-    padding-block: var(--nl-spacing-8);
+@container profile-section (min-width: 960px) {
+    .noslog-ui .nl-profile-pinned__list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+.noslog-ui .nl-profile-pinned__card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-start;
+    min-width: 0;
+    padding: var(--nl-box-padding) 0 var(--nl-box-padding) var(--nl-box-padding);
+    overflow: hidden;
+    border-radius: var(--nl-radius-control);
+    background: var(--nl-surface-canvas);
+    color: var(--nl-content-on-media);
+}
+.noslog-ui .nl-profile-pinned__bg {
+    position: absolute;
+    z-index: calc(var(--nl-layer-above) * -1);
+    inset: calc(var(--nl-spacing-40) * -1);
+    filter: blur(var(--nl-spacing-24)) saturate(1.6);
+}
+.noslog-ui .nl-profile-pinned__bg > .nl-jacket {
+    width: 100%;
+    height: 100%;
+}
+.noslog-ui .nl-profile-pinned__card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--nl-surface-canvas) 55%, transparent),
+        color-mix(in srgb, var(--nl-surface-canvas) 72%, transparent)
+    );
+}
+.noslog-ui .nl-profile-pinned__jacket-link,
+.noslog-ui .nl-profile-pinned__text {
+    position: relative;
+}
+.noslog-ui .nl-profile-pinned__jacket-link {
+    flex-shrink: 0;
+    display: flex;
 }
 .noslog-ui .nl-profile-pinned__jacket {
-    width: var(--nl-spacing-48);
-    height: var(--nl-spacing-48);
-    border-radius: var(--nl-radius-small);
+    width: calc(
+        var(--nl-spacing-64) + var(--nl-spacing-32) + var(--nl-spacing-16)
+    );
+    height: calc(
+        var(--nl-spacing-64) + var(--nl-spacing-32) + var(--nl-spacing-16)
+    );
+    border-radius: var(--nl-radius-control);
+}
+.noslog-ui .nl-profile-pinned__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding-inline: var(--nl-spacing-12);
 }
 .noslog-ui .nl-profile-pinned__title {
+    max-width: 100%;
     overflow: hidden;
+    color: var(--nl-content-on-media);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
-.noslog-ui .nl-profile-pinned__comment {
-    overflow-wrap: anywhere;
-}
-.noslog-ui .nl-profile-pinned__side {
+.noslog-ui .nl-profile-pinned__meta {
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
+    align-items: center;
+    gap: var(--nl-spacing-4);
+    color: var(--nl-content-strong);
     white-space: nowrap;
+}
+.noslog-ui .nl-profile-pinned__grd {
+    display: flex;
+    align-items: baseline;
+    gap: var(--nl-spacing-8);
+    color: var(--nl-content-strong);
+    white-space: nowrap;
+}
+.noslog-ui .nl-profile-pinned__grd > .nl-metric-display {
+    color: var(--nl-content-on-media);
 }
 .noslog-ui .nl-profile-pinned__rank {
     white-space: nowrap;
+}
+.noslog-ui .nl-profile-pinned__comment {
+    max-width: 100%;
+    margin: 0;
+    color: var(--nl-content-strong);
+    overflow-wrap: anywhere;
+}
+.noslog-ui .nl-profile-pinned__toggle {
+    padding: 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: var(--nl-underline-offset);
+    cursor: pointer;
+}
+/* 줄 수를 재는 숨은 사본 — 자리를 차지하지 않는다 */
+.noslog-ui .nl-profile-pinned__probe {
+    position: absolute;
+    inset-inline: var(--nl-spacing-12);
+    visibility: hidden;
+    pointer-events: none;
 }
 
 /* 프로필 카드 내보내기 창(2026-09-26 A) — 카드 →8→ 아래 한 줄(크기 · 모드 · 기준일). 1055 이하 전체 화면에서는 카드 묶음을 세로 가운데로,
@@ -1152,4 +1294,142 @@
     .noslog-ui .nl-profile-share__caption {
         display: none;
     }
+}
+
+.noslog-ui .nl-profile-levels[data-variant="summary"] .nl-stacked-bar {
+    row-gap: var(--nl-spacing-12);
+}
+.noslog-ui .nl-profile-levels .nl-profile-disclosure {
+    color: var(--nl-content-strong);
+    font-weight: var(--nl-type-weight-medium);
+}
+.noslog-ui .nl-profile-levels .nl-profile-legend {
+    column-gap: var(--nl-spacing-8);
+}
+.noslog-ui .nl-profile-contribution .nl-stat-strip {
+    gap: 0;
+    background: var(--nl-surface-control);
+    border-radius: var(--nl-radius-control);
+}
+.noslog-ui .nl-profile-contribution .nl-stat-strip__cell {
+    background: none;
+}
+.noslog-ui .nl-profile-contribution .nl-stat-strip__cell > dt {
+    color: var(--nl-content-default);
+}
+.noslog-ui
+    .nl-profile-contribution
+    .nl-stat-strip__value:not([data-tone], [data-pending]) {
+    color: var(--nl-content-strong);
+}
+.noslog-ui .nl-profile-contribution .nl-bar-list__fill {
+    background: var(--nl-score-grade-b);
+}
+.noslog-ui .nl-profile-judgements__share {
+    font-size: var(--nl-type-size-16);
+    line-height: var(--nl-type-line-height-24);
+}
+
+.noslog-ui .nl-profile-pattern__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nl-spacing-8) var(--nl-spacing-16);
+}
+.noslog-ui .nl-profile-pattern__legend {
+    display: flex;
+    gap: var(--nl-spacing-12);
+}
+.noslog-ui .nl-profile-pattern__legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nl-spacing-4);
+}
+.noslog-ui .nl-profile-pattern__legend > span::before {
+    content: "";
+    width: var(--nl-spacing-12);
+    height: var(--nl-stroke-strong);
+    background: var(--nl-content-strong);
+}
+.noslog-ui .nl-profile-pattern__legend > [data-kind="peers"]::before {
+    background: var(--nl-series-single);
+}
+.noslog-ui .nl-profile-pattern__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: var(--nl-space-group) var(--nl-space-column);
+}
+@media (min-width: 672px) {
+    .noslog-ui .nl-profile-pattern__body {
+        grid-template-columns: 384px minmax(0, 1fr);
+    }
+}
+.noslog-ui .nl-profile-pattern__radar {
+    width: 100%;
+    max-width: 384px;
+    height: auto;
+    justify-self: center;
+}
+.noslog-ui
+    .nl-profile-pattern__radar
+    :is([data-part="ring"], [data-part="spoke"]) {
+    fill: none;
+    stroke: var(--nl-border-default);
+    stroke-width: var(--nl-stroke-default);
+}
+.noslog-ui .nl-profile-pattern__radar text {
+    fill: var(--nl-content-default);
+    font-size: var(--nl-type-size-12);
+}
+.noslog-ui .nl-profile-pattern__radar [data-part="mine"] {
+    fill: var(--nl-content-strong);
+    fill-opacity: 0.9;
+    stroke: var(--nl-content-strong);
+    stroke-width: var(--nl-stroke-strong);
+    stroke-linejoin: round;
+}
+.noslog-ui .nl-profile-pattern__radar [data-part="peers"] {
+    fill: none;
+    stroke: var(--nl-series-single);
+    stroke-width: var(--nl-stroke-strong);
+    stroke-linejoin: round;
+}
+.noslog-ui .nl-profile-pattern__rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-16);
+    margin: 0;
+}
+.noslog-ui .nl-profile-pattern__row {
+    display: grid;
+    grid-template-columns:
+        var(--nl-spacing-64) minmax(0, 1fr) var(--nl-spacing-32)
+        var(--nl-spacing-64);
+    align-items: center;
+    column-gap: var(--nl-spacing-12);
+    min-height: calc(var(--nl-spacing-24) + var(--nl-spacing-4));
+}
+.noslog-ui .nl-profile-pattern__row > dd {
+    margin: 0;
+}
+.noslog-ui .nl-profile-pattern__track {
+    position: relative;
+    height: var(--nl-spacing-8);
+    border-radius: var(--nl-radius-small);
+    background: var(--nl-track);
+}
+.noslog-ui .nl-profile-pattern__track > [data-part="fill"] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-radius: inherit;
+    background: var(--nl-content-strong);
+}
+.noslog-ui .nl-profile-pattern__track > [data-part="tick"] {
+    position: absolute;
+    inset-block: calc(var(--nl-spacing-4) * -1);
+    width: var(--nl-stroke-strong);
+    background: var(--nl-series-single);
 }

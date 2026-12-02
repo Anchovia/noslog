@@ -117,7 +117,6 @@ export default function ProfilePlaysList({
             data-kind={kind}
             aria-labelledby={`profile-${kind}-title`}
         >
-            {/* 제목 링크가 있으면 제목 줄 오른쪽 끝(가이드 2절), 전환은 다음 줄 — 목록 바로 위(2026-09-26 A) */}
             <div
                 className="nl-profile-section__header"
                 data-linked={batch === PROFILE_BATCH_SIZE || undefined}
@@ -129,42 +128,34 @@ export default function ProfilePlaysList({
                     >
                         {title}
                     </h2>
-                    {/* 베스트 전체는 「기록」 탭(2026-09-25 2단계, 모드를 그대로 넘긴다) · 최근 플레이 전체는 「활동」 탭(2026-09-26) */}
-                    {batch === PROFILE_BATCH_SIZE ? (
+                    {batch === PROFILE_BATCH_SIZE && kind === "recent" ? (
                         <IntentLink
-                            href={href(
-                                kind === "best"
-                                    ? `/profile/${userId}/records${mode === "recital" ? "?mode=recital" : ""}`
-                                    : `/profile/${userId}/activity`
-                            )}
+                            href={href(`/profile/${userId}/activity`)}
                             className="nl-heading-link nl-control"
                         >
                             {t("achievement.all")}
                             <ChevronRight aria-hidden />
                         </IntentLink>
                     ) : null}
+                    {kind === "best" ? (
+                        <SegmentedControl
+                            label={title}
+                            value={
+                                result.isError && first
+                                    ? first.query.metric
+                                    : metric
+                            }
+                            onValueChange={setMetric}
+                            options={[
+                                { value: "grade", label: t("profile.grade") },
+                                {
+                                    value: "rating",
+                                    label: t("profile.rating"),
+                                },
+                            ]}
+                        />
+                    ) : null}
                 </div>
-                {kind === "best" ? (
-                    // 구역 안 보기 전환 = 세그먼트 M(2026-09-26 S1 — 위 구역 탭과 같은 밑줄 탭이 두 겹이던 것)
-                    <SegmentedControl
-                        size="sm"
-                        label={title}
-                        value={
-                            result.isError && first
-                                ? first.query.metric
-                                : metric
-                        }
-                        onValueChange={setMetric}
-                        options={[
-                            // 성장 추이와 같은 말 「Grade · Rating」(2026-09-26, 사용자)
-                            { value: "grade", label: "Grade" },
-                            {
-                                value: "rating",
-                                label: "Rating",
-                            },
-                        ]}
-                    />
-                ) : null}
             </div>
             {onlyMe ? <ProfileOnlyMe /> : null}
             <div className="nl-profile-plays__content" aria-busy={busy}>

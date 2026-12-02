@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
-import StatStrip from "@/components/ui/stat-strip";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 import type { ProfileActivity as ProfileActivityData } from "@/features/profile/schemas/profile-stats-schema";
 import type { ProfileListPayload } from "@/features/profile/schemas/public-profile-schema";
 import { PROFILE_ACTIVITY_BATCH_SIZE } from "@/features/profile/schemas/public-profile-schema";
@@ -16,10 +16,6 @@ function activityLevel(count: number, max: number) {
     return count > 0 && max > 0 ? Math.min(4, Math.ceil((count / max) * 4)) : 0;
 }
 
-/**
- * 프로필 「활동」 탭(2026-09-26) — 요약 띠(최근 1년 · 이번 달 · 연속 · 가장 긴 연속) →16→ 활동 달력(53주, 칸 폭만큼 보이고
- * 안내 「최근 1년 기록」 · 처음에는 오늘 쪽 끝) → 최근 플레이(한 판씩 · 20판씩 더 보기 · 새 기록 표시). 모드와 관계없는 모든 플레이
- */
 export default function ProfileActivity({
     userId,
     activity,
@@ -38,14 +34,71 @@ export default function ProfileActivity({
     const max = Math.max(0, ...activity.days.map((day) => day.count));
     const number = (value: number) => value.toLocaleString(locale);
     const dateLabel = (date: string) =>
-        new Intl.DateTimeFormat(locale, {
-            timeZone: "UTC",
-            year: "numeric",
-            month: locale === "en" ? "short" : "numeric",
-            day: "numeric",
-        }).format(new Date(`${date}T00:00:00Z`));
+        locale === "ko"
+            ? formatProfileDate(date, "ko", "", "UTC")
+            : new Intl.DateTimeFormat(locale, {
+                  timeZone: "UTC",
+                  year: "numeric",
+                  month: locale === "en" ? "short" : "numeric",
+                  day: "numeric",
+              }).format(new Date(`${date}T00:00:00Z`));
+    const monthFormat = new Intl.DateTimeFormat(locale, {
+        timeZone: "UTC",
+        month: locale === "en" ? "short" : "long",
+    });
+    const weekdayFormat = new Intl.DateTimeFormat(locale, {
+        timeZone: "UTC",
+        weekday: "narrow",
+    });
+    // 2024-01-01 = 월요일, 일요일부터 번호 0
+    const weekdayLabel = (weekday: number) =>
+        weekdayFormat.format(
+            new Date(Date.UTC(2024, 0, weekday === 0 ? 7 : weekday))
+        );
+    const starts = Array.from(
+        { length: Math.ceil(activity.days.length / 7) },
+        (_, index) => {
+            const first = activity.days[index * 7]?.date;
+            const previous = activity.days[(index - 1) * 7]?.date;
+            return first && first.slice(5, 7) !== previous?.slice(5, 7)
+                ? monthFormat.format(new Date(`${first}T00:00:00Z`))
+                : null;
+        }
+    );
+    // 월 이름은 두 열 폭 넘게 떨어진 것만 — 첫 열의 달이 바로 다음 달과 겹치면 뺀다
+    const weeks = starts.map((month, index) =>
+        month && !starts.slice(index + 1, index + 3).some(Boolean)
+            ? month
+            : null
+    );
+    const values = [
+        {
+            key: "year",
+            label: t("profile.activity.year"),
+            value: number(activity.summary.year),
+            unit: t("profile.activity.playsUnit"),
+        },
+        {
+            key: "streak",
+            label: t("profile.activity.longestStreak"),
+            value: number(activity.summary.longestStreak),
+            unit: t("profile.activity.daysUnit"),
+        },
+        {
+            key: "days",
+            label: t("profile.activity.currentStreak"),
+            value: number(activity.summary.currentStreak),
+            unit: t("profile.activity.daysUnit"),
+        },
+        {
+            key: "month",
+            label: t("profile.activity.month"),
+            value: number(activity.summary.month),
+            unit: t("profile.activity.playsUnit"),
+        },
+    ];
     return (
-        <div className="nl-stack nl-stack--section">
+        <div className="nl-stack">
             <section
                 className="nl-profile-section nl-profile-calendar"
                 aria-labelledby="profile-activity-title"
@@ -54,65 +107,71 @@ export default function ProfileActivity({
                     {t("profile.tabs.activity")}
                 </h2>
                 {onlyMe ? <ProfileOnlyMe /> : null}
-                <StatStrip
-                    label={t("profile.tabs.activity")}
-                    items={[
-                        {
-                            key: "year",
-                            label: t("profile.activity.year"),
-                            value: number(activity.summary.year),
-                            unit: t("profile.activity.playsUnit"),
-                        },
-                        {
-                            key: "month",
-                            label: t("profile.activity.month"),
-                            value: number(activity.summary.month),
-                            unit: t("profile.activity.playsUnit"),
-                        },
-                        {
-                            key: "days",
-                            label: t("profile.activity.currentStreak"),
-                            value: number(activity.summary.currentStreak),
-                            unit: t("profile.activity.daysUnit"),
-                        },
-                        {
-                            key: "streak",
-                            label: t("profile.activity.longestStreak"),
-                            value: number(activity.summary.longestStreak),
-                            unit: t("profile.activity.daysUnit"),
-                        },
-                    ]}
-                />
                 <div className="nl-profile-calendar__body">
-                    <div
-                        className="nl-profile-calendar__scroller"
-                        tabIndex={0}
-                        role="img"
-                        aria-label={t("profile.activity.calendarAria", {
-                            start: dateLabel(activity.start),
-                            end: dateLabel(activity.end),
-                            count: number(activity.summary.year),
-                        })}
-                    >
-                        <div className="nl-profile-calendar__grid">
-                            {activity.days.map((day) => (
-                                <span
-                                    key={day.date}
-                                    className="nl-profile-calendar__cell"
-                                    data-level={activityLevel(day.count, max)}
-                                    title={t("profile.activity.cell", {
-                                        date: dateLabel(day.date),
-                                        count: number(day.count),
-                                    })}
-                                />
+                    <div className="nl-profile-calendar__plot">
+                        <ol
+                            className="nl-profile-calendar__weekdays nl-caption"
+                            aria-hidden="true"
+                        >
+                            {[0, 1, 2, 3, 4, 5, 6].map((weekday) => (
+                                <li key={weekday}>
+                                    {weekday % 2 === 1
+                                        ? weekdayLabel(weekday)
+                                        : null}
+                                </li>
                             ))}
+                        </ol>
+                        <div
+                            className="nl-profile-calendar__scroller"
+                            tabIndex={0}
+                            role="img"
+                            aria-label={t("profile.activity.calendarAria", {
+                                start: dateLabel(activity.start),
+                                end: dateLabel(activity.end),
+                                count: number(activity.summary.year),
+                            })}
+                        >
+                            <div className="nl-profile-calendar__months nl-caption">
+                                {weeks.map((month, index) => (
+                                    <span key={index}>{month}</span>
+                                ))}
+                            </div>
+                            <div className="nl-profile-calendar__grid">
+                                {activity.days.map((day) => (
+                                    <span
+                                        key={day.date}
+                                        className="nl-profile-calendar__cell"
+                                        data-level={activityLevel(
+                                            day.count,
+                                            max
+                                        )}
+                                        title={t("profile.activity.cell", {
+                                            date: dateLabel(day.date),
+                                            count: number(day.count),
+                                        })}
+                                    />
+                                ))}
+                            </div>
                         </div>
                     </div>
-                    <div className="nl-profile-calendar__foot nl-caption nl-muted">
-                        <span className="nl-profile-calendar__hint">
-                            {t("profile.activity.scrollHint")}
-                        </span>
-                        <ul className="nl-profile-legend" aria-hidden="true">
+                    <div className="nl-profile-calendar__foot">
+                        <dl className="nl-profile-calendar__values">
+                            {values.map((item) => (
+                                <div key={item.key}>
+                                    <dt className="nl-caption">
+                                        {item.label}:
+                                    </dt>
+                                    <dd className="nl-entity-title nl-entity-title--numeric">
+                                        {item.value}
+                                        {item.unit}
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+                        <ul
+                            className="nl-profile-legend nl-caption"
+                            aria-hidden="true"
+                        >
                             <li>{t("profile.activity.less")}</li>
                             {LEVELS.map((level) => (
                                 <li key={level}>

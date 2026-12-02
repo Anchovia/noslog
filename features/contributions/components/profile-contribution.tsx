@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import {
@@ -38,6 +39,7 @@ import {
 import type { MyChartDraftItem } from "@/features/contributions/server/chart-draft-service";
 import type { MyChartFieldProposal } from "@/features/contributions/server/chart-field-proposal-service";
 import DeleteContributionDialog from "@/features/music/components/delete-contribution-dialog";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 import type { MessageKey } from "@/lib/i18n/message-types";
 
 const RECENT_COUNT = 3;
@@ -155,14 +157,21 @@ function DraftRow({ item }: { item: MyChartDraftItem }) {
                 {t("contribution.section.chartItem")}
                 {" · "}
                 {item.status === "approved" && item.publishedAt
-                    ? `${t("contribution.section.publishedPoints", { points: 20 })} · ${item.publishedAt.slice(0, 10)}`
+                    ? `${t("contribution.section.publishedPoints", { points: 20 })} · ${locale === "ko" ? formatProfileDate(item.publishedAt, "ko", "", "Asia/Seoul") : item.publishedAt.slice(0, 10)}`
                     : item.openComments
                       ? t("contribution.section.openComments", {
                             count: item.openComments.toLocaleString(locale),
                         })
-                      : new Date(item.updatedAt).toLocaleDateString(locale, {
-                            timeZone: "Asia/Seoul",
-                        })}
+                      : locale === "ko"
+                        ? formatProfileDate(
+                              item.updatedAt,
+                              "ko",
+                              "",
+                              "Asia/Seoul"
+                          )
+                        : new Date(item.updatedAt).toLocaleDateString(locale, {
+                              timeZone: "Asia/Seoul",
+                          })}
             </p>
         </li>
     );
@@ -313,16 +322,20 @@ function MyProposalCounts() {
     );
 }
 
-/** 내 제안(본인만) — 최근 3건 + 「모두 보기」 창(최근 100건) */
-function MyProposals() {
-    const t = useTranslations();
-    const [open, setOpen] = useState(false);
-    const recent = useQuery({
+function useRecentProposals() {
+    return useQuery({
         queryKey: contributionKeys.mineRecent(),
         queryFn: () => loadMine(RECENT_COUNT + 1),
         staleTime: 60_000,
         retry: false,
     });
+}
+
+/** 구역 제목 줄 오른쪽 「모두 보기 ›」(다른 구역과 같은 링크 모양) — 누르면 창에 최근 100건 */
+function AllProposalsLink() {
+    const t = useTranslations();
+    const [open, setOpen] = useState(false);
+    const recent = useRecentProposals();
     const all = useQuery({
         queryKey: contributionKeys.mineAll(),
         queryFn: () => loadMine(ALL_COUNT),
@@ -330,6 +343,49 @@ function MyProposals() {
         staleTime: 60_000,
         retry: false,
     });
+    if ((recent.data?.length ?? 0) <= RECENT_COUNT) return null;
+    return (
+        <ModalDialog
+            open={open}
+            onOpenChange={setOpen}
+            size="large"
+            title={t("contribution.section.allTitle")}
+            trigger={
+                <button type="button" className="nl-heading-link nl-control">
+                    {t("achievement.all")}
+                    <ChevronRight aria-hidden />
+                </button>
+            }
+        >
+            {all.isPending ? (
+                <ProposalListSkeleton count={6} />
+            ) : all.isError ? (
+                <StatusMessage
+                    tone="quiet"
+                    severity="danger"
+                    role="alert"
+                    title={t("contribution.section.loadError")}
+                    action={
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => void all.refetch()}
+                        >
+                            {t("common.retry")}
+                        </Button>
+                    }
+                />
+            ) : (
+                <ProposalList items={all.data ?? []} />
+            )}
+        </ModalDialog>
+    );
+}
+
+/** 내 제안(본인만) — 최근 3건. 전체는 구역 제목 줄 오른쪽 「모두 보기 ›」 */
+function MyProposals() {
+    const t = useTranslations();
+    const recent = useRecentProposals();
     const items = recent.data ?? [];
     return (
         // 「내 제안 · 나에게만 보입니다」 머리 줄은 두지 않는다(2026-09-26, 사용자 — 목록만으로 충분)
@@ -354,44 +410,7 @@ function MyProposals() {
                     }
                 />
             ) : items.length ? (
-                <>
-                    <ProposalList items={items.slice(0, RECENT_COUNT)} />
-                    {items.length > RECENT_COUNT ? (
-                        <ModalDialog
-                            open={open}
-                            onOpenChange={setOpen}
-                            size="large"
-                            title={t("contribution.section.allTitle")}
-                            trigger={
-                                <Button variant="secondary" size="sm">
-                                    {t("contribution.section.all")}
-                                </Button>
-                            }
-                        >
-                            {all.isPending ? (
-                                <ProposalListSkeleton count={6} />
-                            ) : all.isError ? (
-                                <StatusMessage
-                                    tone="quiet"
-                                    severity="danger"
-                                    role="alert"
-                                    title={t("contribution.section.loadError")}
-                                    action={
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={() => void all.refetch()}
-                                        >
-                                            {t("common.retry")}
-                                        </Button>
-                                    }
-                                />
-                            ) : (
-                                <ProposalList items={all.data ?? []} />
-                            )}
-                        </ModalDialog>
-                    ) : null}
-                </>
+                <ProposalList items={items.slice(0, RECENT_COUNT)} />
             ) : (
                 <p className="nl-body-secondary nl-muted">
                     {t("contribution.section.mineEmpty")}
@@ -466,14 +485,17 @@ export default function ProfileContribution({
             className="nl-profile-section nl-profile-contribution"
             aria-labelledby="profile-contribution-title"
         >
-            <div className="nl-profile-section__header">
-                <h2
-                    id="profile-contribution-title"
-                    className="nl-section-title"
-                >
-                    {t("contribution.section.title")}
-                    {isOwner ? <UnseenResultDot /> : null}
-                </h2>
+            <div className="nl-profile-section__header" data-linked>
+                <div className="nl-heading-row">
+                    <h2
+                        id="profile-contribution-title"
+                        className="nl-section-title"
+                    >
+                        {t("contribution.section.title")}
+                        {isOwner ? <UnseenResultDot /> : null}
+                    </h2>
+                    {isOwner ? <AllProposalsLink /> : null}
+                </div>
             </div>
             <div className="nl-stack nl-stack--12">
                 {value.level ? (
@@ -531,16 +553,9 @@ export default function ProfileContribution({
                         )}
                     </>
                 ) : (
-                    <>
-                        <p className="nl-body-secondary">
-                            {t("contribution.section.none")}
-                        </p>
-                        {isOwner ? (
-                            <p className="nl-body-secondary nl-muted">
-                                {t("contribution.section.hint")}
-                            </p>
-                        ) : null}
-                    </>
+                    <p className="nl-body-secondary">
+                        {t("contribution.section.none")}
+                    </p>
                 )}
             </div>
             {isOwner ? <MyProposals /> : null}

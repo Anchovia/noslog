@@ -5,7 +5,6 @@ import {
     Check,
     ChevronDown,
     ChevronRight,
-    Globe,
     Grid3x3,
     List,
     Play,
@@ -16,10 +15,10 @@ import { foundationButtonClass } from "@/components/ui/button";
 import JudgementMarker, {
     judgementLabels,
 } from "@/components/ui/judgement-marker";
+import SearchField from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { LoadingStatus, SkeletonText } from "@/components/ui/skeleton";
 import StackedBar from "@/components/ui/stacked-bar";
-import { StatStripSkeleton } from "@/components/ui/stat-strip";
 import { ACHIEVEMENT_CATEGORIES } from "@/features/achievements/achievement-definitions";
 import { PROFILE_TIER_KEYS } from "@/features/profile/schemas/profile-stats-schema";
 import { cn } from "@/lib/cn";
@@ -67,6 +66,12 @@ export function ProfileHeaderSkeleton() {
                         <div className="nl-profile-identity__name nl-inline">
                             <SkeletonText className="nl-page-title" width="m" />
                         </div>
+                        <p className="nl-profile-identity__line nl-body-secondary nl-muted">
+                            <SkeletonText
+                                className="nl-body-secondary"
+                                width="m"
+                            />
+                        </p>
                         {/* 명판 줄 = 검정 명판 24 틀(실제는 늘 명판 또는 「검정 기록 없음」) */}
                         <div className="nl-profile-identity__exams">
                             <span className="nl-exam-badge" data-tier="none">
@@ -77,39 +82,13 @@ export function ProfileHeaderSkeleton() {
                             </span>
                         </div>
                     </div>
-                    {/* 정보 두 줄 — 활동 줄 →4→ 계정 줄 */}
-                    <div className="nl-profile-identity__meta nl-body-secondary nl-muted">
-                        <p className="nl-profile-identity__line">
-                            <SkeletonText
-                                className="nl-body-secondary"
-                                width="m"
-                            />
-                        </p>
-                        <p className="nl-profile-identity__line">
-                            <SkeletonText
-                                className="nl-body-secondary"
-                                width="m"
-                            />
-                        </p>
-                    </div>
-                    <div className="nl-profile-identity__mode">
-                        <SegmentedControl
-                            label={t("profile.modeAria")}
-                            value="basic"
-                            onValueChange={noop}
-                            options={[
-                                { value: "basic", label: "Basic" },
-                                { value: "recital", label: "Recital" },
-                            ]}
-                        />
-                    </div>
                     <div className="nl-profile-headline">
                         <dl className="nl-profile-headline__cells">
                             <div className="nl-profile-headline__grade">
                                 {/* 지표 고르기(CompactSelect M) — 값은 스크립트 뒤에 채워져 같은 모양의 정적 트리거로 */}
                                 <dt>
                                     <span className="nl-compact-select nl-control nl-compact-select--compact">
-                                        <span>Grade</span>
+                                        <span>{t("profile.grade")}</span>
                                         <ChevronDown aria-hidden />
                                     </span>
                                 </dt>
@@ -130,14 +109,12 @@ export function ProfileHeaderSkeleton() {
                                     key={label}
                                     className="nl-profile-headline__rank"
                                 >
-                                    {/* 국가 칸의 국기는 나라를 모르는 동안 지구본 자리 */}
                                     <dt className="nl-control nl-muted">
-                                        <Globe aria-hidden />
                                         {t(label)}
                                     </dt>
-                                    <dd className="nl-component-title">
+                                    <dd className="nl-metric-display">
                                         <SkeletonText
-                                            className="nl-component-title"
+                                            className="nl-metric-display"
                                             sample="#00"
                                         />
                                     </dd>
@@ -145,29 +122,45 @@ export function ProfileHeaderSkeleton() {
                             ))}
                         </dl>
                     </div>
-                    <div className="nl-profile-identity__tabs">
-                        <nav
-                            className="nl-tabs nl-tabs--primary nl-tabs--fit"
-                            aria-hidden="true"
-                        >
-                            {(
-                                [
-                                    "overview",
-                                    "records",
-                                    "stats",
-                                    "achievements",
-                                    "activity",
-                                ] as const
-                            ).map((key, index) => (
-                                <span
-                                    key={key}
-                                    className="nl-tabs__item nl-control"
-                                    aria-current={index ? undefined : "page"}
-                                >
-                                    {t(`profile.tabs.${key}`)}
-                                </span>
-                            ))}
-                        </nav>
+                    <hr className="nl-profile-identity__rule" />
+                    <div className="nl-profile-identity__nav">
+                        <div className="nl-profile-identity__tabs">
+                            <nav
+                                className="nl-tabs nl-tabs--primary nl-tabs--fit"
+                                aria-hidden="true"
+                            >
+                                {(
+                                    [
+                                        "overview",
+                                        "records",
+                                        "stats",
+                                        "achievements",
+                                        "activity",
+                                    ] as const
+                                ).map((key, index) => (
+                                    <span
+                                        key={key}
+                                        className="nl-tabs__item nl-control"
+                                        aria-current={
+                                            index ? undefined : "page"
+                                        }
+                                    >
+                                        {t(`profile.tabs.${key}`)}
+                                    </span>
+                                ))}
+                            </nav>
+                        </div>
+                        <div className="nl-profile-identity__mode">
+                            <SegmentedControl
+                                label={t("profile.modeAria")}
+                                value="basic"
+                                onValueChange={noop}
+                                options={[
+                                    { value: "basic", label: "Basic" },
+                                    { value: "recital", label: "Recital" },
+                                ]}
+                            />
+                        </div>
                     </div>
                 </div>
             </section>
@@ -182,8 +175,8 @@ export function ProfileHeaderSkeleton() {
 export default function ProfileLoading() {
     const t = useTranslations();
     const metricOptions = [
-        { value: "grade", label: "Grade" },
-        { value: "rating", label: "Rating" },
+        { value: "grade", label: t("profile.grade") },
+        { value: "rating", label: t("profile.rating") },
     ] as const;
     const plays = (kind: "best" | "recent", title: string) => (
         <section
@@ -200,7 +193,6 @@ export default function ProfileLoading() {
                 </div>
                 {kind === "best" ? (
                     <SegmentedControl
-                        size="sm"
                         label={title}
                         value="grade"
                         options={metricOptions}
@@ -250,24 +242,23 @@ function ProgressSkeleton() {
                     </h2>
                 </div>
                 <div className="nl-profile-progress__controls">
-                    <SegmentedControl
-                        size="sm"
-                        label={t("profile.progressMetric")}
-                        value="grade"
-                        onValueChange={noop}
-                        options={[
-                            { value: "grade", label: "Grade" },
-                            {
-                                value: "rating",
-                                label: "Rating",
-                            },
-                        ]}
-                    />
                     {/* 셀렉트 값은 스크립트가 돈 뒤 채워져 빈 칸으로 보이므로 같은 모양의 정적 트리거로 */}
                     <span className="nl-compact-select nl-control nl-compact-select--compact">
                         <span>{t("profile.range.90")}</span>
                         <ChevronDown aria-hidden />
                     </span>
+                    <SegmentedControl
+                        label={t("profile.progressMetric")}
+                        value="grade"
+                        onValueChange={noop}
+                        options={[
+                            { value: "grade", label: t("profile.grade") },
+                            {
+                                value: "rating",
+                                label: t("profile.rating"),
+                            },
+                        ]}
+                    />
                 </div>
             </div>
             <div className="nl-profile-progress__content">
@@ -294,6 +285,15 @@ function ProfileLevelsSkeleton({ variant }: { variant: "summary" | "full" }) {
                 <h2 className="nl-section-title">
                     {t("profile.levels.title")}
                 </h2>
+                {variant === "full" ? (
+                    <SegmentedControl
+                        className="nl-profile-levels__difficulty"
+                        label={t("profile.levels.difficultyLabel")}
+                        value="all"
+                        onValueChange={noop}
+                        options={profileLevelDifficultyOptions(t)}
+                    />
+                ) : null}
                 {variant === "summary" ? (
                     <span className="nl-heading-link nl-control">
                         {t("achievement.all")}
@@ -301,16 +301,6 @@ function ProfileLevelsSkeleton({ variant }: { variant: "summary" | "full" }) {
                     </span>
                 ) : null}
             </div>
-            {variant === "full" ? (
-                <SegmentedControl
-                    size="sm"
-                    className="nl-profile-levels__difficulty"
-                    label={t("profile.levels.difficultyLabel")}
-                    value="all"
-                    onValueChange={noop}
-                    options={profileLevelDifficultyOptions(t)}
-                />
-            ) : null}
             <StackedBar
                 rows={labels.map((label) => ({
                     key: label,
@@ -324,10 +314,12 @@ function ProfileLevelsSkeleton({ variant }: { variant: "summary" | "full" }) {
                     ),
                 }))}
             />
-            <span className="nl-profile-disclosure nl-text-button nl-control">
-                {t("profile.showAllLevels")}
-                <ChevronDown aria-hidden />
-            </span>
+            {variant === "full" ? (
+                <span className="nl-profile-disclosure nl-text-button nl-control">
+                    {t("profile.showAllLevels")}
+                    <ChevronDown aria-hidden />
+                </span>
+            ) : null}
             <div className="nl-profile-legend nl-metadata nl-muted">
                 {PROFILE_TIER_KEYS.map((key) => (
                     <span key={key} className="nl-profile-legend__item">
@@ -340,7 +332,6 @@ function ProfileLevelsSkeleton({ variant }: { variant: "summary" | "full" }) {
     );
 }
 
-/** 「통계」 탭 스켈레톤 — 실제 탭과 같은 구역 · 순서(성장 추이 · 레벨별 달성 · 판정 · 랭크) */
 export function ProfileStatsTabSkeleton() {
     const t = useTranslations();
     const judgementKeys = Object.keys(
@@ -349,8 +340,6 @@ export function ProfileStatsTabSkeleton() {
     return (
         <div className="nl-profile-stats" aria-busy="true">
             <LoadingStatus label={t("profile.loading")} />
-            <ProgressSkeleton />
-            <ProfileLevelsSkeleton variant="full" />
             <section
                 className="nl-profile-section nl-profile-judgement"
                 aria-hidden="true"
@@ -418,15 +407,15 @@ export function ProfileStatsTabSkeleton() {
                     <ChevronDown aria-hidden />
                 </span>
             </section>
+            <ProfileLevelsSkeleton variant="full" />
         </div>
     );
 }
 
-/** 「활동」 탭 스켈레톤 — 요약 띠(라벨 실제 글자) · 달력 자리 · 최근 플레이 줄 */
 export function ProfileActivityTabSkeleton() {
     const t = useTranslations();
     return (
-        <div className="nl-stack nl-stack--section" aria-busy="true">
+        <div className="nl-stack" aria-busy="true">
             <LoadingStatus label={t("profile.loading")} />
             <section
                 className="nl-profile-section nl-profile-calendar"
@@ -435,21 +424,10 @@ export function ProfileActivityTabSkeleton() {
                 <h2 className="nl-section-title">
                     {t("profile.tabs.activity")}
                 </h2>
-                <StatStripSkeleton
-                    labels={[
-                        t("profile.activity.year"),
-                        t("profile.activity.month"),
-                        t("profile.activity.currentStreak"),
-                        t("profile.activity.longestStreak"),
-                    ]}
-                />
                 <div className="nl-profile-calendar__body">
                     <div className="nl-profile-calendar__skeleton nl-skeleton" />
-                    <div className="nl-profile-calendar__foot nl-metadata nl-muted">
-                        <span className="nl-profile-calendar__hint">
-                            {t("profile.activity.scrollHint")}
-                        </span>
-                        <ul className="nl-profile-legend">
+                    <div className="nl-profile-calendar__foot">
+                        <ul className="nl-profile-legend nl-caption">
                             <li>{t("profile.activity.less")}</li>
                             {[0, 1, 2, 3, 4].map((level) => (
                                 <li key={level}>
@@ -534,6 +512,7 @@ export function ProfileAchievementsTabSkeleton() {
                     label={t("discovery.view")}
                     value="list"
                     onValueChange={noop}
+                    className="nl-achievements-view"
                     iconOnly
                     size={wide ? undefined : "sm"}
                     options={[
@@ -593,8 +572,22 @@ export function ProfileRecordsTabSkeleton() {
         >
             <LoadingStatus label={t("profile.loading")} />
             <div className="nl-profile-records__toolbar" aria-hidden="true">
+                <div className="nl-profile-records__controls">
+                    <SortTriggerSkeleton
+                        label={t("profile.records.sort.value")}
+                        size="sm"
+                    />
+                    <SearchField
+                        inline
+                        readOnly
+                        tabIndex={-1}
+                        value=""
+                        onClear={noop}
+                        clearLabel={t("discovery.clearQuery")}
+                        placeholder={t("profile.records.search")}
+                    />
+                </div>
                 <SegmentedControl
-                    size="sm"
                     label={t("profile.records.viewLabel")}
                     value="best"
                     onValueChange={noop}
@@ -603,13 +596,9 @@ export function ProfileRecordsTabSkeleton() {
                         label: t(`profile.records.${key}`, { count: "" }),
                     }))}
                 />
-                <SortTriggerSkeleton
-                    label={t("profile.records.sort.value")}
-                    size="sm"
-                />
             </div>
             <div className="nl-profile-plays__content" aria-hidden="true">
-                <ProfilePlayListSkeleton count={8} />
+                <ProfilePlayListSkeleton count={8} kind="best" />
             </div>
         </section>
     );

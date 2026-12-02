@@ -113,6 +113,16 @@ async function queryProfileData(id: number) {
             hide_preferred_arcade: user.hidePreferredArcade,
             hide_play_activity: user.hidePlayActivity,
             hide_play_scores: user.hidePlayScores,
+            hidden_present: {
+                nostalgia:
+                    user.hideNostalgiaName && Boolean(user.nostalgiaName),
+                discord:
+                    user.hideDiscordName &&
+                    Boolean(user.discordName || user.discordUsername),
+                arcade:
+                    user.hidePreferredArcade && Boolean(user.preferredArcade),
+                last_played: user.hidePlayActivity && Boolean(recentPlays[0]),
+            },
             grade_basic,
             grade_recital,
             score_p: stats?.scoreP ?? null,
@@ -153,7 +163,7 @@ async function queryProfileData(id: number) {
 export const getCachedProfileData = cache((id: number) =>
     unstable_cache(
         () => queryProfileData(id),
-        ["profile-public-visibility-v6", String(id)],
+        ["profile-public-visibility-v7", String(id)],
         {
             revalidate: PUBLIC_DATA_REVALIDATE_SECONDS,
             tags: [CACHE_TAGS.userProfiles, getUserProfileTag(id)],

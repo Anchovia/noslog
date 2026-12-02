@@ -76,6 +76,15 @@ export async function getPublicProfileRecords(
         userId: userId,
         score: { gt: 0 },
         ...(best ? { id: { in: best.map((play) => play.id) } } : {}),
+        ...(query.q
+            ? {
+                  chart: {
+                      music: {
+                          title: { contains: query.q, mode: "insensitive" },
+                      },
+                  },
+              }
+            : {}),
     };
     const orderBy: Prisma.PlayDataOrderByWithRelationInput[] =
         query.sort === "score"

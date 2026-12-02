@@ -1,20 +1,19 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-
-import { useTranslations } from "@/components/i18n/locale-provider";
+import {
+    useLocalizedHref,
+    useTranslations,
+} from "@/components/i18n/locale-provider";
 import PageContainer from "@/components/layout/page-container";
-import Button from "@/components/ui/button";
+import IntentLink from "@/components/ui/intent-link";
 import { StatusMessage } from "@/components/ui/status-message";
 
-export default function ProfileError({
-    reset,
-}: {
+export default function ProfileError(_props: {
     error: Error & { digest?: string };
     reset: () => void;
 }) {
     const t = useTranslations();
-    const router = useRouter();
+    const href = useLocalizedHref();
     return (
         <PageContainer className="nl-profile">
             <StatusMessage
@@ -23,15 +22,12 @@ export default function ProfileError({
                 title={t("profile.loadFailed")}
                 description={t("profile.recordsUnchanged")}
                 action={
-                    <Button
-                        variant="secondary"
-                        onClick={() => {
-                            router.refresh();
-                            reset();
-                        }}
+                    <IntentLink
+                        href={href("/")}
+                        className="nl-link nl-text-link--underlined nl-control"
                     >
-                        {t("common.retry")}
-                    </Button>
+                        {t("common.goHome")}
+                    </IntentLink>
                 }
             />
         </PageContainer>

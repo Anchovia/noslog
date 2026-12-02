@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe, Lock, MapPin, Settings } from "lucide-react";
+import { ChevronDown, Lock, MapPin } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -11,13 +11,12 @@ import {
     useTranslations,
 } from "@/components/i18n/locale-provider";
 import Avatar from "@/components/ui/avatar";
-import { foundationButtonClass } from "@/components/ui/button";
 import ButtonLink from "@/components/ui/button-link";
 import CompactSelect from "@/components/ui/compact-select";
 import CountryMarker from "@/components/ui/country-marker";
 import DiscordIcon from "@/components/ui/discord-icon";
-import IntentLink from "@/components/ui/intent-link";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import TermHelp from "@/components/ui/term-help";
 import type { AchievementSummary } from "@/features/achievements/achievement-definitions";
 import AchievementShowcase from "@/features/achievements/components/achievement-showcase";
 import { contributionLevel } from "@/features/contributions/contribution-level";
@@ -33,18 +32,12 @@ import type {
 } from "@/features/profile/types/profile";
 import { gradeBandTone, rankTone } from "@/lib/music/score-tone";
 
-/** 본인용 공유 · 설정 = 공용 보조 아이콘 버튼 작게(2026-09-26 D4) */
-const ownerActionClass = foundationButtonClass({
-    variant: "secondary",
-    size: "icon-sm",
-});
-
 /** 정보 줄 값 — 공개면 기본 글자색, 본인에게만 보이는 값은 흐린 채로 두고 화면 읽기에 「나에게만 보입니다」 */
 function MetaValue({
     item,
     onlyMe,
 }: {
-    item: { text: string; private: boolean };
+    item: { text: string; private: boolean; concealed?: boolean };
     onlyMe: string;
 }) {
     return (
@@ -53,7 +46,9 @@ function MetaValue({
             data-private={item.private || undefined}
         >
             {item.text}
-            {item.private ? <span className="sr-only"> ({onlyMe})</span> : null}
+            {item.private && !item.concealed ? (
+                <span className="sr-only"> ({onlyMe})</span>
+            ) : null}
         </span>
     );
 }
@@ -132,27 +127,41 @@ export default function ProfileIdentity({
         (exam) => exam !== null && exam >= 1 && exam <= 10
     );
     // 공개 값이 있으면 그대로, 본인에게는 숨긴 값도 비공개 표시로(2026-09-26 P1)
-    const pick = (value: string | null | undefined, hidden?: string | null) =>
+    type Picked = { text: string; private: boolean; concealed?: boolean };
+    const pick = (
+        value: string | null | undefined,
+        hidden?: string | null
+    ): Picked | null =>
         value
             ? { text: value, private: false }
             : hidden
               ? { text: hidden, private: true }
               : null;
     const onlyMe = t("profile.onlyMe");
-    const lastPlayedValue = pick(
-        user.last_played_at
-            ? formatProfileDate(user.last_played_at, locale)
-            : null,
-        privateFields?.lastPlayedAt
-            ? formatProfileDate(privateFields.lastPlayedAt, locale)
-            : null
-    );
-    const nostalgia = pick(
-        !user.hide_nostalgia_name ? user.nostalgia_name : null,
-        privateFields?.nostalgiaName
-    );
-    const discordValue = pick(discord, privateFields?.discord);
-    const arcade = pick(user.preferredArcade?.name, privateFields?.arcade);
+    const concealed = (present?: boolean): Picked | null =>
+        !isOwner && present
+            ? { text: t("profile.private"), private: true, concealed: true }
+            : null;
+    const lastPlayedValue =
+        pick(
+            user.last_played_at
+                ? formatProfileDate(user.last_played_at, locale)
+                : null,
+            privateFields?.lastPlayedAt
+                ? formatProfileDate(privateFields.lastPlayedAt, locale)
+                : null
+        ) ?? concealed(user.hidden_present?.last_played);
+    const nostalgia =
+        pick(
+            !user.hide_nostalgia_name ? user.nostalgia_name : null,
+            privateFields?.nostalgiaName
+        ) ?? concealed(user.hidden_present?.nostalgia);
+    const discordValue =
+        pick(discord, privateFields?.discord) ??
+        concealed(user.hidden_present?.discord);
+    const arcade =
+        pick(user.preferredArcade?.name, privateFields?.arcade) ??
+        concealed(user.hidden_present?.arcade);
     return (
         <section className="nl-profile-identity" aria-labelledby="profile-name">
             <div className="nl-profile-identity__row">
@@ -173,24 +182,62 @@ export default function ProfileIdentity({
                             {name}
                         </h1>
                         <CountryMarker country={user.country} size="large" />
-                        {/* 공유 · 설정은 이름 줄에만 붙는다(2026-09-25) — 아래 명판 · 배지 줄이 머리 폭 끝까지 가게 */}
-                        {isOwner ? (
-                            <div className="nl-profile-identity__actions">
-                                <ProfileShareDialog
-                                    user={user}
-                                    mode={mode}
-                                    triggerClassName={ownerActionClass}
-                                />
-                                <IntentLink
-                                    href={href("/settings")}
-                                    aria-label={t("profile.settings")}
-                                    className={ownerActionClass}
-                                >
-                                    <Settings className="nl-icon" aria-hidden />
-                                </IntentLink>
-                            </div>
+                        {nostalgia ? (
+                            <TermHelp
+                                plain
+                                ariaLabel="NOSTALGIA ID"
+                                title="NOSTALGIA ID"
+                                description={
+                                    nostalgia.private && !nostalgia.concealed
+                                        ? `${nostalgia.text} (${onlyMe})`
+                                        : nostalgia.text
+                                }
+                            >
+                                <span className="nl-profile-identity__more">
+                                    <ChevronDown aria-hidden />
+                                </span>
+                            </TermHelp>
                         ) : null}
                     </div>
+                    {lastPlayedValue || (isOwner && sync) ? (
+                        <p className="nl-profile-identity__line nl-body-secondary nl-muted">
+                            {lastPlayedValue ? (
+                                <span
+                                    title={
+                                        lastPlayedValue.private &&
+                                        !lastPlayedValue.concealed
+                                            ? onlyMe
+                                            : undefined
+                                    }
+                                >
+                                    {lastPlayedValue.private ? (
+                                        <Lock aria-hidden />
+                                    ) : null}
+                                    <span className="nl-caption">
+                                        {t("profile.meta.lastPlayed")}
+                                    </span>{" "}
+                                    <MetaValue
+                                        item={lastPlayedValue}
+                                        onlyMe={onlyMe}
+                                    />
+                                </span>
+                            ) : null}
+                            {isOwner && sync ? (
+                                "distance" in sync ? (
+                                    <span>
+                                        <span className="nl-caption">
+                                            {t("profile.meta.synced")}
+                                        </span>{" "}
+                                        <span className="nl-profile-identity__value">
+                                            {sync.distance}
+                                        </span>
+                                    </span>
+                                ) : (
+                                    <span>{sync.message}</span>
+                                )
+                            ) : null}
+                        </p>
+                    ) : null}
                     <ExamBadgeGroup className="nl-profile-identity__exams">
                         {hasExam ? (
                             <>
@@ -208,7 +255,10 @@ export default function ProfileIdentity({
                                 {t("rankings.examNone")}
                             </span>
                         )}
-                        {/* 기여 라벨(2026-09-24 P1) — 프로필에서는 Lv.1 부터, 누르면 아래 「기여」 구역으로 */}
+                        {/* 업적 진열 — 명판 뒤 가운데. 명판 줄이기 폭 계산에는 넣지 않는다(넘치면 다음 줄) */}
+                        {achievements ? (
+                            <AchievementShowcase summary={achievements} />
+                        ) : null}
                         {contributionLevel(user.contribution?.points ?? 0)
                             .level ? (
                             <a href="#profile-contribution" className="nl-tag">
@@ -223,141 +273,8 @@ export default function ProfileIdentity({
                                 }
                             </a>
                         ) : null}
-                        {/* 업적 진열(2026-09-24 B1) — 명판 · 라벨 뒤에 이어서. 명판 줄이기 폭 계산에는 넣지 않는다(넘치면 다음 줄) */}
-                        {achievements ? (
-                            <AchievementShowcase summary={achievements} />
-                        ) : null}
                     </ExamBadgeGroup>
                 </div>
-                {/* 정보 두 줄(2026-09-26 H1, osu! 정보 칸) — 활동 줄(아이콘 없이 라벨 + 값) · 계정 줄(링크 성격만 아이콘).
-                    본인에게는 숨긴 항목도 보이고, 원래 아이콘 대신 자물쇠 + 흐린 값(2026-09-26 P1) */}
-                {nostalgia ||
-                discordValue ||
-                arcade ||
-                lastPlayedValue ||
-                (isOwner && sync) ? (
-                    <div className="nl-profile-identity__meta nl-body-secondary nl-muted">
-                        {lastPlayedValue || (isOwner && sync) ? (
-                            <p className="nl-profile-identity__line">
-                                {lastPlayedValue ? (
-                                    <span
-                                        title={
-                                            lastPlayedValue.private
-                                                ? onlyMe
-                                                : undefined
-                                        }
-                                    >
-                                        {lastPlayedValue.private ? (
-                                            <Lock aria-hidden />
-                                        ) : null}
-                                        <span className="nl-metadata">
-                                            {t("profile.meta.lastPlayed")}
-                                        </span>{" "}
-                                        <MetaValue
-                                            item={lastPlayedValue}
-                                            onlyMe={onlyMe}
-                                        />
-                                    </span>
-                                ) : null}
-                                {isOwner && sync ? (
-                                    "distance" in sync ? (
-                                        <span>
-                                            <span className="nl-metadata">
-                                                {t("profile.meta.synced")}
-                                            </span>{" "}
-                                            <span className="nl-profile-identity__value">
-                                                {sync.distance}
-                                            </span>
-                                        </span>
-                                    ) : (
-                                        <span>{sync.message}</span>
-                                    )
-                                ) : null}
-                            </p>
-                        ) : null}
-                        {discordValue || arcade || nostalgia ? (
-                            <ul className="nl-profile-identity__line">
-                                {discordValue ? (
-                                    <li
-                                        title={
-                                            discordValue.private
-                                                ? onlyMe
-                                                : discordValue.text
-                                        }
-                                    >
-                                        {discordValue.private ? (
-                                            <Lock aria-hidden />
-                                        ) : (
-                                            <DiscordIcon />
-                                        )}
-                                        <span className="sr-only">
-                                            Discord{" "}
-                                        </span>
-                                        <MetaValue
-                                            item={discordValue}
-                                            onlyMe={onlyMe}
-                                        />
-                                    </li>
-                                ) : null}
-                                {arcade ? (
-                                    <li
-                                        title={
-                                            arcade.private
-                                                ? onlyMe
-                                                : arcade.text
-                                        }
-                                    >
-                                        {arcade.private ? (
-                                            <Lock aria-hidden />
-                                        ) : (
-                                            <MapPin aria-hidden />
-                                        )}
-                                        <span className="sr-only">
-                                            {t("settings.preferredArcade")}{" "}
-                                        </span>
-                                        <MetaValue
-                                            item={arcade}
-                                            onlyMe={onlyMe}
-                                        />
-                                    </li>
-                                ) : null}
-                                {nostalgia ? (
-                                    <li
-                                        title={
-                                            nostalgia.private
-                                                ? onlyMe
-                                                : undefined
-                                        }
-                                    >
-                                        {nostalgia.private ? (
-                                            <Lock aria-hidden />
-                                        ) : null}
-                                        <span className="nl-metadata">
-                                            NOSTALGIA
-                                        </span>{" "}
-                                        <MetaValue
-                                            item={nostalgia}
-                                            onlyMe={onlyMe}
-                                        />
-                                    </li>
-                                ) : null}
-                            </ul>
-                        ) : null}
-                    </div>
-                ) : null}
-                {hasGrades ? (
-                    <div className="nl-profile-identity__mode">
-                        <SegmentedControl
-                            label={t("profile.modeAria")}
-                            value={mode}
-                            onValueChange={selectMode}
-                            options={[
-                                { value: "basic", label: "Basic" },
-                                { value: "recital", label: "Recital" },
-                            ]}
-                        />
-                    </div>
-                ) : null}
                 {hasGrades ? (
                     <div
                         id="profile-performance-summary"
@@ -365,7 +282,6 @@ export default function ProfileIdentity({
                         aria-live="polite"
                     >
                         {grade && grade > 0 ? (
-                            // 칸 나눈 수치 상자(2026-09-26 B1) — 왼쪽 절반 공식 Grd, 오른쪽 절반 위 세계 · 아래 국가, 칸 사이 1px 선(수치 띠와 같은 만듦새)
                             <dl
                                 className="nl-profile-headline__cells"
                                 aria-label={`${modeLabel} · ${shownMetric === "rating" ? "Rating" : "Grade"}`}
@@ -381,11 +297,11 @@ export default function ProfileIdentity({
                                             options={[
                                                 {
                                                     value: "grade",
-                                                    label: "Grade",
+                                                    label: t("profile.grade"),
                                                 },
                                                 {
                                                     value: "rating",
-                                                    label: "Rating",
+                                                    label: t("profile.rating"),
                                                     disabled: !standing,
                                                 },
                                             ]}
@@ -430,22 +346,14 @@ export default function ProfileIdentity({
                                         key={key}
                                         className="nl-profile-headline__rank"
                                     >
-                                        {/* 라벨 control + 앞에 표시(세계 = 지구본 16 · 국가 = 국기), 순위 = component-title — 중요한 값이라 한 단계 크게 */}
                                         <dt className="nl-control nl-muted">
-                                            {key === "world" ? (
-                                                <Globe aria-hidden />
-                                            ) : (
-                                                <CountryMarker
-                                                    country={user.country}
-                                                />
-                                            )}
                                             {t(label)}
                                         </dt>
                                         <dd
                                             className={
                                                 value
-                                                    ? "nl-component-title nl-toned"
-                                                    : "nl-component-title nl-muted"
+                                                    ? "nl-metric-display nl-toned"
+                                                    : "nl-metric-display nl-muted"
                                             }
                                             data-tone={
                                                 value
@@ -468,9 +376,52 @@ export default function ProfileIdentity({
                         )}
                     </div>
                 ) : null}
-                {tabs ? (
-                    <div className="nl-profile-identity__tabs">{tabs}</div>
+                <hr className="nl-profile-identity__rule" />
+                {discordValue || arcade || isOwner ? (
+                    <div className="nl-profile-identity__accounts">
+                        {discordValue ? (
+                            <AccountButton
+                                label="Discord"
+                                item={discordValue}
+                                icon={<DiscordIcon />}
+                                onlyMe={onlyMe}
+                            />
+                        ) : null}
+                        {arcade ? (
+                            <AccountButton
+                                label={t("settings.preferredArcade")}
+                                item={arcade}
+                                icon={<MapPin aria-hidden />}
+                                onlyMe={onlyMe}
+                            />
+                        ) : null}
+                        {isOwner ? (
+                            <ProfileShareDialog
+                                user={user}
+                                mode={mode}
+                                triggerClassName="nl-profile-identity__account"
+                            />
+                        ) : null}
+                    </div>
                 ) : null}
+                <div className="nl-profile-identity__nav">
+                    {tabs ? (
+                        <div className="nl-profile-identity__tabs">{tabs}</div>
+                    ) : null}
+                    {hasGrades ? (
+                        <div className="nl-profile-identity__mode">
+                            <SegmentedControl
+                                label={t("profile.modeAria")}
+                                value={mode}
+                                onValueChange={selectMode}
+                                options={[
+                                    { value: "basic", label: "Basic" },
+                                    { value: "recital", label: "Recital" },
+                                ]}
+                            />
+                        </div>
+                    ) : null}
+                </div>
             </div>
             {showSyncAction ? (
                 <div className="nl-profile-identity__recovery">
@@ -480,5 +431,34 @@ export default function ProfileIdentity({
                 </div>
             ) : null}
         </section>
+    );
+}
+
+function AccountButton({
+    label,
+    item,
+    icon,
+    onlyMe,
+}: {
+    label: string;
+    item: { text: string; private: boolean; concealed?: boolean };
+    icon: ReactNode;
+    onlyMe: string;
+}) {
+    return (
+        <TermHelp
+            plain
+            ariaLabel={label}
+            title={label}
+            description={
+                item.private && !item.concealed
+                    ? `${item.text} (${onlyMe})`
+                    : item.text
+            }
+        >
+            <span className="nl-profile-identity__account">
+                {item.private ? <Lock aria-hidden /> : icon}
+            </span>
+        </TermHelp>
     );
 }

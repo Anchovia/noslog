@@ -180,29 +180,70 @@ export function ProfilePlayListHead({
 /**
  * 기록 줄 스켈레톤(2026-09-19 로딩 시안 S1) — 같은 줄 틀에 자켓 · 이름 · 점수 자리. 값(Grd · pt) · 날짜 칸은 모르면 두지 않는다
  */
-function ProfilePlayRowSkeleton() {
+function ProfilePlayRowSkeleton({ kind }: { kind?: "best" | "all" }) {
     return (
         <li aria-hidden="true">
             <span className="nl-profile-play-row nl-bleed-row">
+                {kind === "best" ? (
+                    <span className="nl-profile-play-row__position nl-metadata nl-muted" />
+                ) : null}
                 <span className="nl-jacket nl-profile-play-row__jacket nl-skeleton" />
                 <SkeletonText
                     className="nl-profile-play-row__title nl-entity-title"
                     width="m"
                 />
                 <span className="nl-profile-play-row__meta">
-                    <SkeletonText className="nl-metric-value" width="m" />
+                    {kind ? (
+                        <>
+                            <SkeletonText
+                                className="nl-profile-play-row__difficulty nl-metadata"
+                                sample="REAL 0"
+                            />
+                            <SkeletonText
+                                className="nl-profile-play-row__score nl-metric-value"
+                                sample="000,000"
+                            />
+                            <span className="nl-profile-play-row__grade">
+                                <span className="nl-score-grade nl-skeleton" />
+                            </span>
+                        </>
+                    ) : (
+                        <SkeletonText className="nl-metric-value" width="m" />
+                    )}
                 </span>
+                {kind ? (
+                    <>
+                        <SkeletonText
+                            className="nl-profile-play-row__chart nl-metric-value"
+                            sample="#0"
+                        />
+                        <SkeletonText
+                            className="nl-profile-play-row__time nl-metadata"
+                            sample="00.00"
+                        />
+                        <SkeletonText
+                            className="nl-profile-play-row__contribution nl-metric-value"
+                            sample="000.00 Grd"
+                        />
+                    </>
+                ) : null}
             </span>
         </li>
     );
 }
 
 /** 기록 목록 스켈레톤 — 실제 목록(`nl-profile-play-list`, 구분선 줄)과 같은 틀 */
-export function ProfilePlayListSkeleton({ count = 5 }: { count?: number }) {
+export function ProfilePlayListSkeleton({
+    count = 5,
+    kind,
+}: {
+    count?: number;
+    kind?: "best" | "all";
+}) {
     return (
         <ol className="nl-profile-play-list" aria-hidden="true">
             {Array.from({ length: count }, (_, index) => (
-                <ProfilePlayRowSkeleton key={index} />
+                <ProfilePlayRowSkeleton key={index} kind={kind} />
             ))}
         </ol>
     );

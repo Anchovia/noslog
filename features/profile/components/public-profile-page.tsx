@@ -26,12 +26,6 @@ import ProfilePinned from "./profile-pinned";
 import ProfilePlaysList from "./profile-plays-list";
 import ProfileProgress from "./profile-progress";
 
-/**
- * 프로필 「개요」 탭(2026-09-25 D2) — 머리 · 탭은 레이아웃이 그린다.
- * 넓은 화면 2 : 1 — 주 열(성장 추이 · 베스트 · 최근 플레이) | 옆 열(고정 기록 · 레벨별 달성 요약 · 업적 · 기여).
- * 랭크 분포 · 판정 요약은 「통계」 탭으로 옮겼다(2026-09-26).
- * 태블릿은 주 열 다음 옆 열이 두 칸 격자, 폰은 한 열(순서는 profile.css 의 order)
- */
 export default function PublicProfilePage({
     user,
     isOwner,
@@ -54,7 +48,6 @@ export default function PublicProfilePage({
     initialProgress: ProfileProgressPayload | null;
     /** 레벨별 달성 요약(옆 열, 2026-09-26 R2) */
     levels?: readonly ProfileLevelRow[];
-    /** 고정 기록(옆 열 맨 위, 2026-09-26 S2) */
     pinned?: ProfilePinnedRecords | null;
     /** 숨긴 최근 플레이를 본인이 볼 때(2026-09-26 P1) */
     recentOnlyMe?: boolean;
@@ -118,6 +111,7 @@ export default function PublicProfilePage({
         );
     return (
         <div className="nl-profile-body">
+            {pinned ? <ProfilePinned pinned={pinned} /> : null}
             <div className="nl-profile-main">
                 <ProfileProgress
                     userId={user.id}
@@ -141,7 +135,6 @@ export default function PublicProfilePage({
                 ) : null}
             </div>
             <div className="nl-profile-side">
-                {pinned ? <ProfilePinned pinned={pinned} /> : null}
                 <ProfileLevels
                     userId={user.id}
                     levels={levels}

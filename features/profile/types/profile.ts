@@ -25,6 +25,12 @@ export interface ProfileUser {
     hide_preferred_arcade: boolean;
     hide_play_activity: boolean;
     hide_play_scores: boolean;
+    hidden_present?: {
+        nostalgia: boolean;
+        discord: boolean;
+        arcade: boolean;
+        last_played: boolean;
+    };
     score_p: number | null;
     score_f: number | null;
     score_s: number | null;

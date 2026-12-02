@@ -31,7 +31,7 @@ export function formatProfilePlayTime(source: string | null, locale: Locale) {
     // the approved compact composition identical during SSR and hydration.
     const label =
         locale === "ko"
-            ? `${part("month")}월 ${part("day")}일 ${time}`
+            ? `${part("month").padStart(2, "0")}.${part("day").padStart(2, "0")} ${time}`
             : locale === "ja"
               ? `${part("month")}月${part("day")}日 ${time}`
               : `${part("month")} ${part("day")}, ${time}`;
@@ -52,6 +52,24 @@ export function formatProfileRecordDate(
             timeZone: "Asia/Seoul",
             year: "numeric",
         }).format(value);
+    if (locale === "ko") {
+        const parts = new Intl.DateTimeFormat("ko-KR", {
+            timeZone: "Asia/Seoul",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+        }).formatToParts(date);
+        const part = (type: Intl.DateTimeFormatPartTypes) =>
+            parts.find((value) => value.type === type)?.value ?? "";
+        const monthDay = `${part("month")}.${part("day")}`;
+        return {
+            dateTime: time.dateTime,
+            label:
+                year(date) === year(now)
+                    ? monthDay
+                    : `${part("year")}.${monthDay}`,
+        };
+    }
     return {
         dateTime: time.dateTime,
         label: new Intl.DateTimeFormat(locale, {

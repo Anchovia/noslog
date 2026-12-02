@@ -6,7 +6,7 @@ import PublicProfilePage from "@/features/profile/components/public-profile-page
 import { profileIdSchema } from "@/features/profile/schemas/public-profile-schema";
 import { getOwnerPrivateFields } from "@/features/profile/server/owner-private-service";
 import { createProfileMetadata } from "@/features/profile/server/profile-metadata";
-import { getPublicProfileProgress } from "@/features/profile/server/profile-progress-service";
+import { getProfilePatternSkill } from "@/features/profile/server/profile-pattern-service";
 import { getProfileStats } from "@/features/profile/server/profile-stats-service";
 import { getCachedProfileData } from "@/features/profile/server/public-profile-data";
 import {
@@ -36,22 +36,19 @@ export async function generateMetadata({
     });
 }
 
-/** 프로필 「통계」 탭 — 성장 추이 · 레벨별 달성 전체 · 판정 요약 · 랭크 분포 */
+/** 프로필 「통계」 탭 — 판정 요약 · 랭크 분포 · 레벨별 달성 전체 */
 export default async function ProfileStatsRoute({
     params,
-    searchParams,
 }: {
     params: Promise<{ id: string }>;
-    searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
     const { id: rawId } = await params;
     const parsedId = profileIdSchema.safeParse(rawId);
     if (!parsedId.success) notFound();
     const id = parsedId.data;
-    const [profileData, session, query] = await Promise.all([
+    const [profileData, session] = await Promise.all([
         getCachedProfileData(id),
         getSession(),
-        searchParams,
     ]);
     if (!profileData) notFound();
     const isOwner = session.id === profileData.user.id;
@@ -68,14 +65,9 @@ export default async function ProfileStatsRoute({
                 initialProgress={null}
             />
         );
-    const mode = query.mode === "recital" ? "recital" : "basic";
-    const [stats, initialProgress, ownerPrivate] = await Promise.all([
+    const [stats, pattern, ownerPrivate] = await Promise.all([
         getProfileStats(id),
-        getPublicProfileProgress(
-            id,
-            { mode, metric: "grade", range: "90" },
-            { owner: isOwner }
-        ),
+        getProfilePatternSkill(id),
         // 본인에게는 숨긴 플레이 횟수도 자물쇠와 함께(2026-09-26 P1)
         isOwner ? getOwnerPrivateFields(id) : null,
     ]);
@@ -87,7 +79,7 @@ export default async function ProfileStatsRoute({
                     : hideProfileActivity(profileData.user)
             }
             stats={stats}
-            initialProgress={initialProgress}
+            pattern={pattern}
             privatePlayCount={ownerPrivate?.playCount ?? null}
         />
     );

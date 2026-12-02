@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Ellipsis } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -10,28 +10,29 @@ import {
 } from "@/components/i18n/locale-provider";
 import IntentLink from "@/components/ui/intent-link";
 import {
+    ACHIEVEMENT_DEFINITIONS,
     type AchievementSummary,
     highestAchievementTiers,
 } from "@/features/achievements/achievement-definitions";
 import AchievementHex from "@/features/achievements/components/achievement-hex";
 import { useAchievementText } from "@/features/achievements/components/use-achievement-text";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 import { readTokenPixels } from "@/lib/design-tokens";
 
 export function formatAchievementDate(value: string, locale: string) {
+    if (locale === "ko")
+        return formatProfileDate(value, "ko", "", "Asia/Seoul");
     return new Date(value).toLocaleDateString(locale, {
         timeZone: "Asia/Seoul",
     });
 }
 
-/** 한 줄 칸(육각 폭 · 사이 = 줄의 gap) — 칸 수는 구역 폭으로 정한다(2026-09-26 A1). 처음 그릴 때는 옆 열 · 폰 폭(356 = 7칸) 기준 */
 const DEFAULT_SLOTS = 7;
-const slotsFor = (width: number, hexWidth: number, gap: number) =>
-    Math.max(1, Math.floor((width + gap) / (hexWidth + gap)));
+const fitCount = (size: number, cell: number, gap: number) =>
+    Math.max(1, Math.floor((size + gap) / (cell + gap)));
 
 /**
  * 프로필 「업적」 구역(2026-09-25 A2) — 넓은 화면은 옆 열(기록 개요 아래 · 기여 위), 폰은 기여 위.
- * 제목 줄 오른쪽 「얻은 수 / 전체 ›」 = 업적 탭 · 얻은 업적 육각 늘 한 줄(높은 단계 → 최근 순, 구역 폭에 들어가는 만큼 —
- * 더 있으면 마지막 칸 「⋯」) · 「최근 달성 · 이름」 한 줄(가장 최근 하나, 2026-09-26).
  * 금 · 은 · 동 개수는 두지 않는다(2026-09-25). 남의 프로필에서 얻은 업적이 없으면 구역을 두지 않는다.
  */
 export default function ProfileAchievements({
@@ -49,18 +50,33 @@ export default function ProfileAchievements({
     const text = useAchievementText();
     const stripRef = useRef<HTMLUListElement>(null);
     const [slots, setSlots] = useState(DEFAULT_SLOTS);
+    const [measured, setMeasured] = useState(false);
     useEffect(() => {
         const element = stripRef.current;
         if (!element) return;
-        const observer = new ResizeObserver(([entry]) =>
+        const measure = () => {
+            const style = getComputedStyle(element);
+            const gap = Number.parseFloat(style.columnGap) || 0;
+            const hexWidth = readTokenPixels(
+                element,
+                "--nl-achievement-hex-row-width"
+            );
+            const hexHeight =
+                element.firstElementChild?.getBoundingClientRect().height ||
+                hexWidth;
+            // 마지막 줄이 아래 구역 간격까지 쓸 수 있게 한다
+            const below =
+                Number.parseFloat(
+                    getComputedStyle(element.parentElement as HTMLElement)
+                        .rowGap
+                ) || 0;
             setSlots(
-                slotsFor(
-                    entry.contentRect.width,
-                    readTokenPixels(element, "--nl-achievement-hex-row-width"),
-                    Number.parseFloat(getComputedStyle(element).columnGap) || 0
-                )
-            )
-        );
+                fitCount(element.clientWidth, hexWidth, gap) *
+                    fitCount(element.clientHeight + below, hexHeight, gap)
+            );
+            setMeasured(true);
+        };
+        const observer = new ResizeObserver(measure);
         observer.observe(element);
         return () => observer.disconnect();
     }, []);
@@ -75,9 +91,15 @@ export default function ProfileAchievements({
                 String(latest.get(keyA) ?? "")
             )
     );
-    // 늘 한 줄 — 들어가는 칸보다 많으면 육각 (칸 − 1)개 + 마지막 칸 「⋯」, 다 들어가면 모두
-    const more = strip.length > slots;
-    const shown = strip.slice(0, more ? slots - 1 : slots);
+    const earnedKeys = new Set(strip.map(([key]) => key));
+    const cells: [string, number][] = [
+        ...strip,
+        ...ACHIEVEMENT_DEFINITIONS.filter(
+            (definition) => !earnedKeys.has(definition.key)
+        ).map((definition): [string, number] => [definition.key, 0]),
+    ];
+    const more = cells.length > slots;
+    const shown = cells.slice(0, more ? slots - 1 : slots);
     return (
         <section
             id="profile-achievements"
@@ -107,11 +129,12 @@ export default function ProfileAchievements({
                     <ChevronRight aria-hidden />
                 </IntentLink>
             </div>
-            {strip.length ? (
+            {cells.length ? (
                 <>
                     <ul
                         ref={stripRef}
                         className="nl-profile-achievements__strip"
+                        data-measured={measured || undefined}
                     >
                         {shown.map(([key, tier]) => (
                             <li key={key}>
@@ -130,13 +153,13 @@ export default function ProfileAchievements({
                                     )}
                                     aria-label={t("achievement.all")}
                                 >
-                                    <Ellipsis aria-hidden />
+                                    <span aria-hidden>···</span>
                                 </IntentLink>
                             </li>
                         ) : null}
                     </ul>
                     {summary.recent.length ? (
-                        <p className="nl-profile-achievements__recent nl-metadata nl-muted">
+                        <p className="nl-profile-achievements__recent nl-caption">
                             {t("achievement.recent")} ·{" "}
                             {/* 가장 최근 하나만(2026-09-26, 사용자) */}
                             {text.titled(

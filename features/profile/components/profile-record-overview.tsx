@@ -182,7 +182,7 @@ export function ProfileJudgementSummary({
                     {t("profile.judgementSummary")}
                 </h2>
                 {/* 기준은 도움말로 숨기지 않고 늘 보이는 한 줄 — 부품 결정 ④ */}
-                <p className="nl-metadata nl-muted">
+                <p className="nl-caption">
                     {t("profile.judgementBasis", {
                         count: judgement.chartCount.toLocaleString(locale),
                     })}
@@ -214,7 +214,7 @@ export function ProfileJudgementSummary({
                                         locale
                                     )}
                                 </dd>
-                                <dd className="nl-control nl-muted">
+                                <dd className="nl-profile-judgements__share">
                                     {(
                                         (judgement.counts[key] / total) *
                                         100
@@ -226,6 +226,14 @@ export function ProfileJudgementSummary({
                                 </dd>
                             </div>
                         ))}
+                    </dl>
+                    <dl className="nl-profile-play-count">
+                        <dt className="nl-control nl-muted">
+                            {t("profile.totalNotes")}
+                        </dt>
+                        <dd className="nl-metric-value">
+                            {total.toLocaleString(locale)}
+                        </dd>
                     </dl>
                 </>
             ) : (

@@ -208,6 +208,18 @@ export default function ProfileLevels({
                 >
                     {t("profile.levels.title")}
                 </h2>
+                {variant === "full" ? (
+                    <SegmentedControl
+                        className="nl-profile-levels__difficulty"
+                        label={t("profile.levels.difficultyLabel")}
+                        value={difficulty}
+                        onValueChange={(value) => {
+                            setDifficulty(value);
+                            setToggled(false);
+                        }}
+                        options={profileLevelDifficultyOptions(t)}
+                    />
+                ) : null}
                 {variant === "summary" ? (
                     <IntentLink
                         href={pageHref}
@@ -218,19 +230,6 @@ export default function ProfileLevels({
                     </IntentLink>
                 ) : null}
             </div>
-            {variant === "full" ? (
-                <SegmentedControl
-                    size="sm"
-                    className="nl-profile-levels__difficulty"
-                    label={t("profile.levels.difficultyLabel")}
-                    value={difficulty}
-                    onValueChange={(value) => {
-                        setDifficulty(value);
-                        setToggled(false);
-                    }}
-                    options={profileLevelDifficultyOptions(t)}
-                />
-            ) : null}
             <StackedBar
                 rows={rows.map((row) => ({
                     key: rowKey(row),
@@ -256,8 +255,8 @@ export default function ProfileLevels({
                     ),
                 }))}
             />
-            {/* 난이도를 고르면 이미 레벨마다라 펼칠 것이 없다 */}
-            {shownDifficulty === "all" ? (
+            {/* 난이도를 고르면 이미 레벨마다라 펼칠 것이 없다. 개요 요약에는 두지 않는다 */}
+            {variant === "full" && shownDifficulty === "all" ? (
                 <button
                     type="button"
                     className="nl-profile-disclosure nl-control"

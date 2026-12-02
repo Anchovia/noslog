@@ -11,6 +11,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { LoadingStatus, SkeletonText } from "@/components/ui/skeleton";
 import { StatusMessage } from "@/components/ui/status-message";
 import { profileProgressOptions } from "@/features/profile/api/profile-progress";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 import type {
     ProfileMetric,
     ProfileMode,
@@ -68,12 +69,6 @@ export default function ProfileProgress({
     const minimum = Math.min(...values);
     const maximum = Math.max(...values);
     const inset = Math.max(1, (maximum - minimum) / 10);
-    const dateFormat = new Intl.DateTimeFormat(locale, {
-        timeZone: "Asia/Seoul",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-    });
 
     return (
         <section
@@ -91,22 +86,6 @@ export default function ProfileProgress({
                     </h2>
                 </div>
                 <div className="nl-profile-progress__controls">
-                    <SegmentedControl
-                        size="sm"
-                        label={t("profile.progressMetric")}
-                        value={
-                            result.isError && data ? data.query.metric : metric
-                        }
-                        onValueChange={setMetric}
-                        options={[
-                            // 「Grade · Rating」(2026-09-26 — 짝이 되는 영어 용어로, 사용자)
-                            { value: "grade", label: "Grade" },
-                            {
-                                value: "rating",
-                                label: "Rating",
-                            },
-                        ]}
-                    />
                     <CompactSelect
                         size="sm"
                         label={t("profile.rangeLabel")}
@@ -132,6 +111,20 @@ export default function ProfileProgress({
                             { value: "all" as const, label: t("profile.all") },
                         ]}
                     />
+                    <SegmentedControl
+                        label={t("profile.progressMetric")}
+                        value={
+                            result.isError && data ? data.query.metric : metric
+                        }
+                        onValueChange={setMetric}
+                        options={[
+                            { value: "grade", label: t("profile.grade") },
+                            {
+                                value: "rating",
+                                label: t("profile.rating"),
+                            },
+                        ]}
+                    />
                 </div>
             </div>
             <div
@@ -152,17 +145,24 @@ export default function ProfileProgress({
                                 dimensionLabel={t("record.date")}
                                 valueLabel={metricLabel}
                                 keepPlotGeometry
+                                verticalInset={14}
                                 // 면 없음 · 바닥선만 · 주황 선 (2026-09-19 B1 · G1 · C1)
                                 baselineOnly
                                 tone="growth"
                                 points={(current === null ? [] : points).map(
                                     (point) => ({
                                         id: point.date,
-                                        dimension: dateFormat.format(
-                                            new Date(point.date)
+                                        dimension: formatProfileDate(
+                                            point.date,
+                                            locale,
+                                            "",
+                                            "Asia/Seoul"
                                         ),
-                                        shortDimension: dateFormat.format(
-                                            new Date(point.date)
+                                        shortDimension: formatProfileDate(
+                                            point.date,
+                                            locale,
+                                            "",
+                                            "Asia/Seoul"
                                         ),
                                         value: point.value,
                                         coordinate: Date.parse(point.date),

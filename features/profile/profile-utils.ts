@@ -1,7 +1,8 @@
 export function formatProfileDate(
     value: string | null,
     locale: "ko" | "ja" | "en" = "ko",
-    emptyLabel = "기록 없음"
+    emptyLabel = "기록 없음",
+    timeZone?: string
 ) {
     if (!value) return emptyLabel;
 
@@ -16,6 +17,7 @@ export function formatProfileDate(
             year: "numeric",
             month: "2-digit",
             day: "2-digit",
+            timeZone,
         }
     )
         .format(date)
