@@ -344,14 +344,9 @@
 }
 
 /* 결과 줄(2026-09-25) — 왼쪽 정렬 · 오른쪽 보기 전환(악곡 · 서열표와 같은 문법) */
-/* 공용 고르는 칸 안쪽 값이 바뀌어도 이 자리는 그대로 둔다 */
+/* 판 · 칸 모두 공용 알약(안쪽 6 · 판 44). 칸 사이만 4 로 두어 폭을 칸 수와 상관없이 같은 규칙으로 맞춘다 */
 .noslog-ui .nl-achievements-view {
-    --nl-segments-padding: var(--nl-spacing-0);
     --nl-segments-gap: var(--nl-spacing-4);
-    border-radius: var(--nl-radius-control);
-}
-.noslog-ui .nl-achievements-view .nl-segments__item {
-    border-radius: var(--nl-radius-small);
 }
 .noslog-ui .nl-achievements-page__results {
     display: flex;
