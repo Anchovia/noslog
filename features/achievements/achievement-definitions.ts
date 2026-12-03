@@ -578,6 +578,8 @@ export interface AchievementSummary {
     recent: AchievementRecord[];
     /** 세는 단계 줄 전부(보이는 업적 · 가진 등급만) — 분류 칩 수 */
     earnedRecords: AchievementRecord[];
+    /** `${key}:${tier}` → 그 단계를 얻은 사람 수 — 프로필 구역 육각 정보 카드용 */
+    recipients: Record<string, number>;
 }
 
 interface AchievementShowcaseItem {
@@ -627,6 +629,7 @@ export function summarizeAchievements(
     return {
         earned: earned.length,
         earnedRecords: earned,
+        recipients: records.recipients,
         total: achievementStepTotal(definitions),
         showcase,
         recent: [...earned]

@@ -13,9 +13,9 @@ import {
     ACHIEVEMENT_DEFINITIONS,
     type AchievementSummary,
     highestAchievementTiers,
+    recipientKey,
 } from "@/features/achievements/achievement-definitions";
-import AchievementHex from "@/features/achievements/components/achievement-hex";
-import { useAchievementText } from "@/features/achievements/components/use-achievement-text";
+import AchievementInfoBadge from "@/features/achievements/components/achievement-info-badge";
 import { formatProfileDate } from "@/features/profile/profile-utils";
 import { readTokenPixels } from "@/lib/design-tokens";
 
@@ -47,7 +47,6 @@ export default function ProfileAchievements({
     const t = useTranslations();
     const locale = useLocale();
     const href = useLocalizedHref();
-    const text = useAchievementText();
     const stripRef = useRef<HTMLUListElement>(null);
     const [slots, setSlots] = useState(DEFAULT_SLOTS);
     const [measured, setMeasured] = useState(false);
@@ -141,10 +140,22 @@ export default function ProfileAchievements({
                                 key={key}
                                 className="nl-profile-achievements__item"
                             >
-                                <AchievementHex
+                                <AchievementInfoBadge
                                     achievementKey={key}
                                     tier={tier}
-                                    label={text.titled(key, tier)}
+                                    achievedAt={
+                                        summary.earnedRecords.find(
+                                            (item) =>
+                                                item.key === key &&
+                                                item.tier === tier
+                                        )?.achievedAt
+                                    }
+                                    recipients={
+                                        summary.recipients[
+                                            recipientKey(key, tier)
+                                        ]
+                                    }
+                                    size="row"
                                 />
                                 {key === summary.recent[0]?.key ? (
                                     <span
