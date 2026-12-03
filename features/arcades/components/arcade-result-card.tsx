@@ -440,6 +440,8 @@ function ArcadeResultMore({
                         plain
                         variant="secondary"
                         href={directions}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         aria-label={`${t("arcades.directions")} · ${t("shell.externalLink")}`}
                     >
                         {t("arcades.directions")}

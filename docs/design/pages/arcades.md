@@ -87,6 +87,8 @@
 
 아래 시트는 [떠 있는 창](../foundations.md#떠-있는-창)이다. 면 `surface/elevated` · 위 모서리 `radius/large` · 보더 없음 · `--nl-overlay-shadow` 이고, 좌우 · 아래는 화면 끝에 닿아 선이 없다. 뮤즈캣 목록 시트도 같다.
 
+길찾기는 외부 지도라 새 탭으로 연다.
+
 상세 레일의 판(1056 이상)은 누르지 않는 묶음 상자다. 면 `surface/surface` · 둘레 없음 · `--nl-card-shadow` · `radius/box` 다.
 
 상세 사진은 넓은 폭에서 2장 이상이면 모자이크, 그 밖에는 밀어 넘김이다.

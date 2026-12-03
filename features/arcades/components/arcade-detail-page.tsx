@@ -164,6 +164,8 @@ export default function ArcadeDetailPage({
                         size="icon-lg"
                         className="nl-arcade-action__circle"
                         href={directions}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         aria-label={`${t("arcades.directions")} · ${t("shell.externalLink")}`}
                     >
                         <DirectionsIcon className="nl-icon" aria-hidden />
