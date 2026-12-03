@@ -282,12 +282,6 @@
     font-weight: var(--nl-type-weight-regular);
     color: var(--nl-content-default);
 }
-.noslog-ui .nl-exam-stage__condition [data-state="passed"] {
-    color: var(--nl-feedback-success-marker);
-}
-.noslog-ui .nl-exam-stage__condition [data-state="below"] {
-    color: var(--nl-feedback-info-marker);
-}
 .noslog-ui .nl-exam-stage__best-box {
     display: none;
     position: absolute;
@@ -304,8 +298,8 @@
     color: var(--nl-content-default);
 }
 .noslog-ui .nl-exam-stage__best {
-    font-size: var(--nl-type-size-16);
-    line-height: var(--nl-type-line-height-22);
+    font-size: var(--nl-type-size-24);
+    line-height: var(--nl-type-line-height-32);
     font-weight: var(--nl-type-weight-bold);
     font-variant-numeric: tabular-nums;
     color: var(--nl-content-strong);
@@ -446,8 +440,23 @@
         inset: 0 0 0
             calc(
                 var(--nl-chip-height) * 10 + var(--nl-spacing-8) * 9 +
-                    var(--nl-spacing-16)
+                    var(--nl-spacing-32)
             );
+    }
+    /* 그림 왼쪽 끝이 머리 면으로 풀려 그림과 면이 끊기지 않는다 */
+    .noslog-ui .nl-exam-band .nl-exam-band__cover::before {
+        content: "";
+        position: absolute;
+        z-index: var(--nl-layer-above);
+        inset-block: 0;
+        inset-inline-start: 0;
+        width: var(--nl-spacing-64);
+        background: linear-gradient(
+            to right,
+            var(--nl-surface-elevated),
+            transparent
+        );
+        pointer-events: none;
     }
     .noslog-ui .nl-exam-select {
         display: none;
@@ -467,9 +476,9 @@
     }
     .noslog-ui .nl-exams__personal {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
         gap: var(--nl-space-box-gap);
-        align-items: start;
+        align-items: stretch;
     }
     .noslog-ui .nl-exams__personal > :only-child {
         grid-column: 1 / -1;
@@ -530,17 +539,10 @@
     .noslog-ui .nl-exam-stage__jacket-label {
         display: none;
     }
-    .noslog-ui .nl-exam-stage__identity {
-        justify-content: flex-start;
-        padding-block: var(--nl-spacing-8);
-    }
     .noslog-ui
         .nl-exam-stage__row:has(.nl-exam-stage__charts)
         .nl-exam-stage__title {
         margin-inline-end: 0;
-    }
-    .noslog-ui .nl-exam-stage__condition {
-        display: block;
     }
     .noslog-ui .nl-exam-stage__best-box {
         display: flex;

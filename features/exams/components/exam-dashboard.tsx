@@ -155,6 +155,42 @@ export default function ExamDashboard({
     const hasCover = Boolean(
         selected && selected.mode !== "event" && selected.stages.length >= 3
     );
+    // 합격했거나 자격이 없는 급은 인증 구역을 두지 않는다
+    const showProof = Boolean(
+        selected &&
+        selected.mode !== "event" &&
+        !selected.isAchieved &&
+        (!isAuthenticated ||
+            selected.submissionStatus === "pending" ||
+            (canEnterExam(selected) &&
+                selected.playerGrade !== null &&
+                selected.hasSyncedIdentity))
+    );
+    const proofInGraphRow =
+        showProof &&
+        isAuthenticated &&
+        selected?.scoringType === "score" &&
+        selected.mode !== "recital";
+    const proofInRail = showProof && !proofInGraphRow;
+    const proofBox = selected ? (
+        <ExamProofUpload
+            key={`proof-${selected.id}`}
+            exam={selected}
+            isAuthenticated={isAuthenticated}
+            message={
+                uploadFeedback?.examId === selected.id
+                    ? uploadFeedback.message
+                    : null
+            }
+            onUpload={handleProofUpload}
+            requiresLogin={
+                uploadFeedback?.examId === selected.id &&
+                uploadFeedback.requiresLogin
+            }
+            onClearMessage={() => setUploadFeedback(null)}
+        />
+    ) : null;
+
     return (
         <div className="nl-exams">
             <header className="nl-exam-band">
@@ -225,15 +261,8 @@ export default function ExamDashboard({
                                                                 : undefined
                                                         }
                                                     >
-                                                        {(
-                                                            selected.requiredGrade /
-                                                            100
-                                                        ).toLocaleString(
-                                                            locale,
-                                                            {
-                                                                minimumFractionDigits: 2,
-                                                                maximumFractionDigits: 2,
-                                                            }
+                                                        {selected.requiredGrade.toLocaleString(
+                                                            locale
                                                         )}
                                                     </dd>
                                                 </div>
@@ -299,41 +328,14 @@ export default function ExamDashboard({
                                             exam={selected}
                                         />
                                     ) : null}
+                                    {proofInGraphRow ? proofBox : null}
                                 </div>
                             </div>
                             <ExamPassersRail
                                 key={`side-${selected.id}`}
                                 examId={selected.id}
                             >
-                                {/* 합격했거나 자격이 없는 급은 인증 구역을 두지 않는다 */}
-                                {selected.mode !== "event" &&
-                                !selected.isAchieved &&
-                                (!isAuthenticated ||
-                                    selected.submissionStatus === "pending" ||
-                                    (canEnterExam(selected) &&
-                                        selected.playerGrade !== null &&
-                                        selected.hasSyncedIdentity)) ? (
-                                    <ExamProofUpload
-                                        key={`proof-${selected.id}`}
-                                        exam={selected}
-                                        isAuthenticated={isAuthenticated}
-                                        message={
-                                            uploadFeedback?.examId ===
-                                            selected.id
-                                                ? uploadFeedback.message
-                                                : null
-                                        }
-                                        onUpload={handleProofUpload}
-                                        requiresLogin={
-                                            uploadFeedback?.examId ===
-                                                selected.id &&
-                                            uploadFeedback.requiresLogin
-                                        }
-                                        onClearMessage={() =>
-                                            setUploadFeedback(null)
-                                        }
-                                    />
-                                ) : null}
+                                {proofInRail ? proofBox : null}
                             </ExamPassersRail>
                         </div>
                     </>

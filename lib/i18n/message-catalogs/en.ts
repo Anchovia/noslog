@@ -1036,12 +1036,8 @@ export const enMessages = {
     "exams.practice.title": "Practice Analysis",
     "exams.certification": "Proof",
     "exams.proof.title": "Passing Proof",
-    "exams.proof.checklist": "All of these must be visible in one image",
-    "exams.proof.finalResult": "Final results for all three tunes",
-    "exams.proof.mode": "Basic or Recital mode",
-    "exams.proof.grade": "The exam class",
-    "exams.proof.passLabel": "The 合格 (pass) label",
-    "exams.proof.playerName": "Player name in the upper-right corner",
+    "exams.proof.checklist":
+        "The results screen, exam class, 合格 (pass) label, and player name must all be visible.",
     "exams.proof.retention":
         "Submitted images are reviewed privately and deleted six months after review.",
     "exams.proof.nameSync":
@@ -1123,8 +1119,6 @@ export const enMessages = {
     "exams.stage.conditionScore": "{label} score {value} or more",
     "exams.stage.conditionTotal": "{label} total {value} or more",
     "exams.stage.conditionTotalAll": "Total score {value} or more",
-    "exams.stage.statePassed": "Passed",
-    "exams.stage.stateBelow": "Below",
     "exams.stage.gap": "{value} points to practice target",
     "exams.stage.targetMet": "Practice target met",
     "exams.stage.maxCombo": "Max Combo {value}",

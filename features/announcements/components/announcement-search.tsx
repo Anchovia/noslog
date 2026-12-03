@@ -16,10 +16,13 @@ export default function AnnouncementSearch({
     category,
     search,
     keep,
+    phoneNoScope,
 }: {
     category?: AnnouncementCategory | null;
     search: string;
     keep?: Record<string, string>;
+    /** 폰 폭에서 제목 선택을 뺀다 */
+    phoneNoScope?: boolean;
 }) {
     const t = useTranslations();
     const router = useRouter();
@@ -43,7 +46,14 @@ export default function AnnouncementSearch({
         },
     });
     return (
-        <div className="nl-announcements__search-group">
+        <div
+            className={[
+                "nl-announcements__search-group",
+                phoneNoScope && "nl-announcements__search-group--no-scope",
+            ]
+                .filter(Boolean)
+                .join(" ")}
+        >
             <CompactSelect
                 size="sm"
                 className="nl-announcements__scope"

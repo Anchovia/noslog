@@ -7,7 +7,6 @@ import MusicJacket from "@/components/music/music-jacket";
 import IntentLink from "@/components/ui/intent-link";
 import ModalDialog from "@/components/ui/modal-dialog";
 import { getStageLabel } from "@/features/exams/exam-dashboard-utils";
-import { getExamPractice } from "@/features/exams/exam-practice";
 import type {
     ExamDashboardItem,
     ExamStageItem,
@@ -20,13 +19,11 @@ function StageRow({
     index,
     exam,
     personal,
-    comparison,
 }: {
     stage: ExamStageItem;
     index: number;
     exam: ExamDashboardItem;
     personal: boolean;
-    comparison: number | null;
 }) {
     const locale = useLocale();
     const t = useTranslations();
@@ -54,12 +51,6 @@ function StageRow({
                         .join(" + "),
                     value,
                 });
-    const state =
-        comparison === null
-            ? "none"
-            : comparison >= stage.requiredValue
-              ? "passed"
-              : "below";
     const content = (
         <>
             <MusicJacket
@@ -84,23 +75,7 @@ function StageRow({
                         {stage.artist}
                     </span>
                 ) : null}
-                <span className="nl-exam-stage__condition">
-                    {condition}
-                    {personal ? (
-                        <>
-                            <span aria-hidden> · </span>
-                            <span data-state={state}>
-                                {t(
-                                    state === "passed"
-                                        ? "exams.stage.statePassed"
-                                        : state === "below"
-                                          ? "exams.stage.stateBelow"
-                                          : "music.record.noRecord"
-                                )}
-                            </span>
-                        </>
-                    ) : null}
-                </span>
+                <span className="nl-exam-stage__condition">{condition}</span>
             </span>
             {personal ? (
                 <span className="nl-exam-stage__best-box">
@@ -197,7 +172,6 @@ export default function ExamStages({
     personal?: boolean;
 }) {
     const t = useTranslations();
-    const practice = personal ? getExamPractice(exam.stages) : null;
     return (
         <section className="nl-exam-stages" aria-labelledby="exam-stages-title">
             <h3 id="exam-stages-title" className="nl-section-title">
@@ -211,7 +185,6 @@ export default function ExamStages({
                         index={index}
                         exam={exam}
                         personal={personal}
-                        comparison={practice?.rows[index]?.comparison ?? null}
                     />
                 ))}
             </ol>

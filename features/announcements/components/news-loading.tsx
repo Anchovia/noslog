@@ -30,7 +30,13 @@ export async function AnnouncementArchiveLoading() {
             <LoadingStatus label={t("common.loading")} />
             <PageHeading
                 title={t("news.title")}
-                action={<AnnouncementSearch category={null} search="" />}
+                action={
+                    <AnnouncementSearch
+                        category={null}
+                        search=""
+                        phoneNoScope
+                    />
+                }
             />
             <NewsTabs current="announcements" />
             <div className="nl-announcements__controls">
@@ -77,7 +83,7 @@ export async function EventBoardLoading() {
                 title={t("news.title")}
                 action={
                     <div className="nl-events__heading-tools">
-                        <AnnouncementSearch search="" keep={{}} />
+                        <AnnouncementSearch search="" keep={{}} phoneNoScope />
                         {session.id || !EVENT_WRITING_OPEN ? null : (
                             <IntentLink
                                 className="nl-heading-link nl-control"
