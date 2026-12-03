@@ -98,6 +98,11 @@
     border: var(--nl-stroke-strong) solid var(--nl-series-fast);
     border-radius: var(--nl-radius-full);
 }
+.noslog-ui .nl-line-chart__legend [data-series="single"] {
+    border: var(--nl-stroke-strong) solid
+        var(--nl-line-color, var(--nl-series-single));
+    border-radius: var(--nl-radius-full);
+}
 .noslog-ui .nl-line-chart__legend [data-series="slow"] {
     background: var(--nl-series-slow);
 }

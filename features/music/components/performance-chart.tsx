@@ -95,6 +95,7 @@ export default function PerformanceChart({
                 dimensionLabel={t("record.date")}
                 valueLabel={metric === "timing" ? "FAST" : label}
                 secondaryLabel={metric === "timing" ? "SLOW" : undefined}
+                singleLegend={metric !== "timing"}
                 formatValue={formatValue}
                 formatAxis={formatValue}
                 domain={[

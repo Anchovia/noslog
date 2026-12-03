@@ -49,6 +49,7 @@ export default function LineChart({
     domain,
     emptyMessage,
     secondaryLabel,
+    singleLegend = false,
     dimensionTickIndices,
     valueTickCount = 3,
     verticalInset = 0,
@@ -72,6 +73,7 @@ export default function LineChart({
     domain: [number, number];
     emptyMessage: string;
     secondaryLabel?: string;
+    singleLegend?: boolean;
     dimensionTickIndices?: number[];
     valueTickCount?: number;
     verticalInset?: number;
@@ -192,6 +194,13 @@ export default function LineChart({
                     <span>
                         <i data-series="slow" aria-hidden />
                         {secondaryLabel}
+                    </span>
+                </div>
+            ) : singleLegend ? (
+                <div className="nl-line-chart__legend nl-control">
+                    <span>
+                        <i data-series="single" aria-hidden />
+                        {valueLabel}
                     </span>
                 </div>
             ) : null}
