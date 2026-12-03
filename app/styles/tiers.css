@@ -369,10 +369,12 @@
     box-shadow: inset 0 0 0 var(--nl-stroke-default) var(--nl-border-default);
     pointer-events: none;
 }
-/* 그림 없는 재킷은 재킷 자체에 같은 선이 있어, 틀 선을 끄지 않으면 두 겹이 된다 */
+/* 그림 없는 재킷은 틀 선(`border/default`)이 칸 영역을 그리므로 공용 재킷의 `border/divider` 선을 끈다. 안 끄면 두 겹이 된다 */
 .noslog-ui
-    .nl-jacket[data-empty="true"]
-    .nl-tier-card__outline:not([data-achievement]) {
+    .nl-jacket:is(
+        .nl-tier-card__jacket,
+        .nl-tier-row__jacket
+    )[data-empty="true"] {
     box-shadow: none;
 }
 /* 그 표의 기준 색(2026-09-14) — S 표 = JUST 노랑 · 990k 표 = 노랑과 ◆JUST 분홍 사이 살구 · Pianist 표 = ◆JUST 분홍.
