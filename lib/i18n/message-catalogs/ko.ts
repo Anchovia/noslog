@@ -2424,7 +2424,7 @@ export const koMessages = {
     "partner.consent.item.ranks.help": "국가 · 전체 순위",
     "partner.consent.item.song_records": "곡별 기록",
     "partner.consent.item.song_records.help":
-        "곡 · 난이도마다 최고 점수 · Grd · 랭크. 형식을 맞추는 중이라 아직 보낼 수 없어요",
+        "곡 · 난이도마다 최고 점수 · Grd · 랭크. 형식을 맞추는 중입니다. 아직 보낼 수 없습니다.",
     "partner.consent.item.recent_plays": "최근 플레이",
     "partner.consent.item.recent_plays.help": "최근 50곡 · 플레이 시각",
     "partner.consent.privateScores":
