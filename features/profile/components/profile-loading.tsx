@@ -25,6 +25,7 @@ import { ACHIEVEMENT_CATEGORIES } from "@/features/achievements/achievement-defi
 import { PROFILE_TIER_KEYS } from "@/features/profile/schemas/profile-stats-schema";
 import { PROFILE_RECORDS_PAGE_SIZE } from "@/features/profile/schemas/public-profile-schema";
 import { cn } from "@/lib/cn";
+import useMediaQuery from "@/lib/hooks/use-media-query";
 import useWideLayout from "@/lib/hooks/use-wide-layout";
 
 import {
@@ -491,6 +492,7 @@ export function ProfileActivityTabSkeleton() {
 export function ProfileAchievementsTabSkeleton() {
     const t = useTranslations();
     const wide = useWideLayout();
+    const phone = useMediaQuery("(max-width: 671px)");
     return (
         <div className="nl-achievements-page" aria-busy="true">
             <LoadingStatus label={t("profile.loading")} />
@@ -535,61 +537,110 @@ export function ProfileAchievementsTabSkeleton() {
                 />
                 <SegmentedControl
                     label={t("discovery.view")}
-                    value="list"
+                    value={phone ? "small" : "list"}
                     onValueChange={noop}
                     className="nl-achievements-view"
                     iconOnly
                     size={wide ? undefined : "sm"}
-                    options={[
-                        {
-                            value: "list",
-                            label: t("discovery.list"),
-                            icon: <List aria-hidden />,
-                        },
-                        {
-                            value: "small",
-                            label: t("discovery.grid"),
-                            icon: <LayoutGrid aria-hidden />,
-                        },
-                        {
-                            value: "dense",
-                            label: t("discovery.denseGrid"),
-                            icon: <Grid3x3 aria-hidden />,
-                        },
-                    ]}
+                    options={
+                        phone
+                            ? [
+                                  {
+                                      value: "small" as const,
+                                      label: t("discovery.list"),
+                                      icon: <List aria-hidden />,
+                                  },
+                                  {
+                                      value: "dense" as const,
+                                      label: t("discovery.denseGrid"),
+                                      icon: <Grid3x3 aria-hidden />,
+                                  },
+                              ]
+                            : [
+                                  {
+                                      value: "list" as const,
+                                      label: t("discovery.list"),
+                                      icon: <List aria-hidden />,
+                                  },
+                                  {
+                                      value: "small" as const,
+                                      label: t("discovery.grid"),
+                                      icon: <LayoutGrid aria-hidden />,
+                                  },
+                                  {
+                                      value: "dense" as const,
+                                      label: t("discovery.denseGrid"),
+                                      icon: <Grid3x3 aria-hidden />,
+                                  },
+                              ]
+                    }
                 />
             </div>
-            <ul className="nl-achievement-list" aria-hidden="true">
-                {[0, 1, 2, 3, 4].map((index) => (
-                    <li key={index} className="nl-achievement-row">
-                        <div className="nl-achievement-row__main nl-disclosure-row nl-focus-inset">
-                            <span
-                                className="nl-achievement-hex"
-                                data-size="row"
-                                data-locked=""
-                                aria-hidden
-                            />
-                            <div className="nl-achievement-row__text">
-                                <span className="nl-achievement-row__title">
-                                    <SkeletonText
-                                        className="nl-entity-title"
-                                        width="m"
+            {phone ? (
+                <ul className="nl-achievement-grid" aria-hidden="true">
+                    {[0, 1, 2, 3, 4].map((index) => (
+                        <li key={index}>
+                            <div className="nl-achievement-cell nl-achievement-cell--fold">
+                                <div className="nl-achievement-cell__main">
+                                    <span
+                                        className="nl-achievement-hex"
+                                        data-size="row"
+                                        data-locked=""
+                                        aria-hidden
                                     />
-                                </span>
-                                <SkeletonText
-                                    className="nl-control"
-                                    width="l"
-                                />
-                                <span className="nl-bar-list__track" />
+                                    <span className="nl-achievement-cell__text">
+                                        <SkeletonText
+                                            className="nl-entity-title"
+                                            width="m"
+                                        />
+                                        <SkeletonText
+                                            className="nl-control"
+                                            width="l"
+                                        />
+                                        <span className="nl-bar-list__track" />
+                                    </span>
+                                    <ChevronRight
+                                        className="nl-icon-small nl-disclosure__chevron"
+                                        aria-hidden
+                                    />
+                                </div>
                             </div>
-                            <Play
-                                className="nl-icon-small nl-disclosure__chevron"
-                                aria-hidden
-                            />
-                        </div>
-                    </li>
-                ))}
-            </ul>
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <ul className="nl-achievement-list" aria-hidden="true">
+                    {[0, 1, 2, 3, 4].map((index) => (
+                        <li key={index} className="nl-achievement-row">
+                            <div className="nl-achievement-row__main nl-disclosure-row nl-focus-inset">
+                                <span
+                                    className="nl-achievement-hex"
+                                    data-size="row"
+                                    data-locked=""
+                                    aria-hidden
+                                />
+                                <div className="nl-achievement-row__text">
+                                    <span className="nl-achievement-row__title">
+                                        <SkeletonText
+                                            className="nl-entity-title"
+                                            width="m"
+                                        />
+                                    </span>
+                                    <SkeletonText
+                                        className="nl-control"
+                                        width="l"
+                                    />
+                                    <span className="nl-bar-list__track" />
+                                </div>
+                                <Play
+                                    className="nl-icon-small nl-disclosure__chevron"
+                                    aria-hidden
+                                />
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            )}
         </div>
     );
 }
