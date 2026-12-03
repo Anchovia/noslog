@@ -241,6 +241,12 @@ describe("P11 restricted Markdown", () => {
                 externalLabel: "外部サイト",
             })
         );
+    it("puts a break opportunity after each slash of an endpoint path", () => {
+        const html = render("`GET /api/partner/v1/records`");
+        expect(html).toContain(
+            "<code>/<wbr/>api/<wbr/>partner/<wbr/>v1/<wbr/>records</code>"
+        );
+    });
     it("renders approved native semantics and localizes internal links", () => {
         const html = render(
             "## Section\n\n### Subsection\n\nA **strong** word.\n\n- One\n- Two\n\n1. First\n\n[Music](/ko/music)\n\n[Discord](https://discord.com)"

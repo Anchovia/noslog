@@ -305,6 +305,19 @@
     background: none;
     padding: 0;
 }
+/* 폰(672 미만) — 꼬리표는 첫 줄 높이에 두고 긴 경로는 오른쪽 열에서 슬래시 뒤에 꺾는다 */
+@media (max-width: 671px) {
+    .noslog-ui .nl-endpoint {
+        align-items: flex-start;
+    }
+    .noslog-ui .nl-endpoint > .nl-tag {
+        flex: none;
+    }
+    .noslog-ui .nl-announcement-body .nl-endpoint code {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+}
 /* 글 안의 코드(K1) = 옅은 면 + 모서리 4 */
 .noslog-ui .nl-announcement-body code {
     border-radius: var(--nl-radius-small);

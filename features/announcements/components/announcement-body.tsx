@@ -1,6 +1,6 @@
 import type { Element, ElementContent, Root } from "hast";
 import { ExternalLink, Link2 } from "lucide-react";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -246,7 +246,17 @@ export default function AnnouncementBody({
                         return endpoint ? (
                             <span className="nl-endpoint">
                                 <span className="nl-tag">{endpoint[1]}</span>
-                                <code>{endpoint[2]}</code>
+                                <code>
+                                    {endpoint[2]
+                                        .split("/")
+                                        .map((part, index) => (
+                                            <Fragment key={index}>
+                                                {index > 0 ? "/" : null}
+                                                {index > 0 ? <wbr /> : null}
+                                                {part}
+                                            </Fragment>
+                                        ))}
+                                </code>
                             </span>
                         ) : (
                             <code className={className}>{children}</code>
