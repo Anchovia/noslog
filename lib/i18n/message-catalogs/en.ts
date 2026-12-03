@@ -774,8 +774,6 @@ export const enMessages = {
     "onboarding.connectedAccount": "Connected login account",
     "onboarding.nicknameHelp":
         "Use 1–20 letters, numbers, spaces, or . _ - characters.",
-    "onboarding.privacyDescription":
-        "Items you turn on are visible to other users. You can change this later in Settings.",
     "onboarding.nicknameDescription":
         "This is the name shown on NosLog. It is separate from your Discord and NOSTALGIA names.",
     "onboarding.logoutBrowse": "Log out and browse",
@@ -2456,10 +2454,7 @@ export const enMessages = {
     "achievement.condition.minute-waltz.3": "PIANIST on 小犬のワルツ",
     // 뮤즈캣 연동(2026-10-20) — 파트너 동의 화면 · 설정 › 연결
     "partner.consent.title": "Send my NosLog records to {client}",
-    "partner.consent.subtitle": "Only the records you choose are sent.",
     "partner.consent.otherAccount": "Use another account",
-    "partner.consent.always": "Always sent",
-    "partner.consent.optional": "Choose what to send",
     "partner.consent.unavailable": "{items} can't be sent yet",
     "partner.consent.returnTo": "Returns to {host}",
     "partner.consent.thirdParty": "{client} is not operated by NosLog",
@@ -2492,8 +2487,6 @@ export const enMessages = {
     "partner.consent.legal.refusal": "Right to refuse",
     "partner.consent.legal.refusalValue":
         "Refusing does not affect how you use NosLog",
-    "partner.consent.optionalNote":
-        "You can connect without choosing optional items, and change them anytime in Settings › Connections.",
     "partner.consent.approve": "Connect",
     "partner.consent.approving": "Connecting",
     "partner.consent.deny": "Cancel",

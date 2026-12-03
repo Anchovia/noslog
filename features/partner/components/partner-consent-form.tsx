@@ -106,18 +106,12 @@ export default function PartnerConsentForm({
         ],
     ];
 
-    // 항목 두 묶음(2026-10-21 전면 대조 ⑪) — 「항상 보내요」 = 필수 프로필 글, 「골라서 보내요」 = 모두 선택(아래 구분선) + 체크.
+    // 항목 두 묶음(2026-10-21 전면 대조 ⑪) — 필수 프로필 글, 모두 선택(아래 구분선) + 체크. 묶음 제목은 두지 않는다.
     // 못 보내는 항목은 목록에서 빼고 맨 아래 한 줄. 공개 범위 경고는 도움말 아래 따로
     return (
         <form action={approve} className="nl-auth-form">
             <input type="hidden" name="requestId" value={requestId} />
-            <section
-                className="nl-consent-group"
-                aria-labelledby="consent-always"
-            >
-                <h2 id="consent-always" className="nl-metadata nl-muted">
-                    {t("partner.consent.always")}
-                </h2>
+            <section className="nl-consent-group">
                 <div>
                     <p className="nl-control">
                         {t("partner.consent.item.profile")}
@@ -128,13 +122,7 @@ export default function PartnerConsentForm({
                 </div>
             </section>
             {wantsRecords ? (
-                <section
-                    className="nl-consent-group"
-                    aria-labelledby="consent-optional"
-                >
-                    <h2 id="consent-optional" className="nl-metadata nl-muted">
-                        {t("partner.consent.optional")}
-                    </h2>
+                <section className="nl-consent-group">
                     <div className="nl-auth-privacy">
                         <div className="nl-consent-select-all">
                             <Checkbox
@@ -218,9 +206,6 @@ export default function PartnerConsentForm({
                     ))}
                 </dl>
             </section>
-            <p className="nl-metadata nl-muted">
-                {t("partner.consent.optionalNote")}
-            </p>
             <SubmitButtons deny={deny} />
             {/* 믿을 곳 정보 — 버튼 아래 두 줄 */}
             <div className="nl-consent-trust">

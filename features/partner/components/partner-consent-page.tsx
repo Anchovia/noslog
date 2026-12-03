@@ -55,7 +55,7 @@ export default async function PartnerConsentPage({
             </AuthShell>
         );
     }
-    // 머리 = 파트너 표시 · 「○○에 내 NosLog 기록 보내기」 · 「고른 기록만 보내요」 → 계정 줄(아바타 · 이름 · 다른 계정)
+    // 머리 = 파트너 표시 · 「○○에 내 NosLog 기록을 보냅니다.」 → 계정 줄(아바타 · 이름 · 다른 계정)
     // (2026-10-21 전면 대조 ⑪ — GitHub · Google · Discord 동의 화면)
     return (
         <AuthShell>
@@ -69,9 +69,6 @@ export default async function PartnerConsentPage({
                 <h1 className="nl-page-title">
                     {t("partner.consent.title", { client: data.clientName })}
                 </h1>
-                <p className="nl-metadata nl-muted">
-                    {t("partner.consent.subtitle")}
-                </p>
             </div>
             <div className="nl-auth-account">
                 <div className="nl-auth-account-row">

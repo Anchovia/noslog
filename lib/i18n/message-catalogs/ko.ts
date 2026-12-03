@@ -771,8 +771,6 @@ export const koMessages = {
     "onboarding.connectedAccount": "연결된 로그인 계정",
     "onboarding.nicknameHelp":
         "문자, 숫자, 공백과 . _ - 로 1–20자까지 쓸 수 있습니다.",
-    "onboarding.privacyDescription":
-        "켜면 다른 사용자에게 보입니다. 나중에 설정에서 바꿀 수 있습니다.",
     "onboarding.nicknameDescription":
         "NosLog에서 표시되는 이름입니다. Discord·NOSTALGIA 이름과 별개입니다.",
     "onboarding.logoutBrowse": "로그아웃하고 둘러보기",
@@ -2411,15 +2409,12 @@ export const koMessages = {
     "achievement.condition.minute-waltz.2": "小犬のワルツ 풀콤보",
     "achievement.condition.minute-waltz.3": "小犬のワルツ PIANIST",
     // 뮤즈캣 연동(2026-10-20) — 파트너 동의 화면 · 설정 › 연결
-    "partner.consent.title": "{client}에 내 NosLog 기록 보내기",
-    "partner.consent.subtitle": "고른 기록만 보내요",
+    "partner.consent.title": "{client}에 내 NosLog 기록을 보냅니다.",
     "partner.consent.otherAccount": "다른 계정",
-    "partner.consent.always": "항상 보내요",
-    "partner.consent.optional": "골라서 보내요",
-    "partner.consent.unavailable": "{items}은 아직 보낼 수 없어요",
-    "partner.consent.returnTo": "돌아갈 곳 {host}",
+    "partner.consent.unavailable": "{items}은 아직 보낼 수 없습니다.",
+    "partner.consent.returnTo": "돌아갈 곳은 {host}입니다.",
     "partner.consent.thirdParty":
-        "{client}은 NosLog 가 운영하지 않는 서비스예요",
+        "{client}은 NosLog 가 운영하지 않는 서비스입니다.",
     "partner.consent.selectAll": "모두 선택",
     "partner.consent.item.profile": "기본 프로필 (필수)",
     "partner.consent.item.profile.help": "닉네임 · NosLog 프로필 주소",
@@ -2433,9 +2428,9 @@ export const koMessages = {
     "partner.consent.item.recent_plays": "최근 플레이",
     "partner.consent.item.recent_plays.help": "최근 50곡 · 플레이 시각",
     "partner.consent.privateScores":
-        "NosLog 에서 「플레이 점수」를 비공개로 두어, 보내도 나에게만 보여요",
+        "NosLog 에서 「플레이 점수」를 비공개로 두었기 때문에 보내도 나에게만 보입니다.",
     "partner.consent.privateActivity":
-        "NosLog 에서 「플레이 활동」을 비공개로 두어 보내지 않아요",
+        "NosLog 에서 「플레이 활동」을 비공개로 두었으므로 보내지 않습니다.",
     "partner.consent.legalTitle": "{client} 에 제공하는 내용",
     "partner.consent.legal.recipient": "받는 곳",
     "partner.consent.legal.purpose": "쓰는 목적",
@@ -2445,22 +2440,20 @@ export const koMessages = {
     "partner.consent.legal.itemsValue": "위에서 고른 항목",
     "partner.consent.legal.retention": "보관 기간",
     "partner.consent.legal.retentionValue":
-        "연결을 끊을 때까지 · 받은 기록은 최대 24시간 캐시돼요",
+        "연결을 끊을 때까지 유지됩니다. 받은 기록은 최대 24시간 캐시됩니다.",
     "partner.consent.legal.refusal": "거부할 권리",
     "partner.consent.legal.refusalValue":
-        "동의하지 않아도 NosLog 이용에는 변화가 없어요",
-    "partner.consent.optionalNote":
-        "선택 항목을 고르지 않아도 연결할 수 있어요. 고른 항목은 설정 › 연결에서 언제든 바꿀 수 있어요.",
+        "동의하지 않아도 NosLog 이용에는 변화가 없습니다.",
     "partner.consent.approve": "연결하기",
     "partner.consent.approving": "연결하는 중",
     "partner.consent.deny": "취소",
-    "partner.consent.errorTitle": "연결할 수 없어요",
+    "partner.consent.errorTitle": "연결할 수 없습니다.",
     "partner.consent.error.invalid_client":
-        "등록되지 않은 앱이에요. 연결하려던 서비스에 문의해 주세요.",
+        "등록되지 않은 앱입니다. 연결하려던 서비스에 문의해 주세요.",
     "partner.consent.error.invalid_redirect_uri":
-        "돌아갈 주소가 맞지 않아요. 연결하려던 서비스에 문의해 주세요.",
+        "돌아갈 주소가 맞지 않습니다. 연결하려던 서비스에 문의해 주세요.",
     "partner.consent.error.expired":
-        "연결 요청이 만료됐어요. 연결하려던 서비스에서 다시 시작해 주세요.",
+        "연결 요청이 만료됐습니다. 연결하려던 서비스에서 다시 시작해 주세요.",
     "partner.consent.errorCode": "오류 코드 {code}",
     "partner.consent.home": "NosLog 홈으로",
     "partner.consent.destination": "외부 서비스 연결",

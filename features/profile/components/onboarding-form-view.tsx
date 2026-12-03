@@ -435,9 +435,6 @@ export default function OnboardingFormView({
                         <legend className="sr-only">
                             {t("settings.privacy")}
                         </legend>
-                        <p id="onboarding-privacy-help" className="nl-control">
-                            {t("onboarding.privacyDescription")}
-                        </p>
                         {/* 줄 간격은 지역 라디오와 같게(간격 0 · 행 높이만) — 2026-09-12 사용자 결정 */}
                         <div className="nl-auth-privacy">
                             {ONBOARDING_PRIVACY_KEYS.map((key) => (
@@ -446,8 +443,8 @@ export default function OnboardingFormView({
                                         label={t(`settings.${key}`)}
                                         aria-describedby={
                                             PRIVACY_HELP[key]
-                                                ? `onboarding-privacy-help onboarding-${key}-help`
-                                                : "onboarding-privacy-help"
+                                                ? `onboarding-${key}-help`
+                                                : undefined
                                         }
                                         {...register(key)}
                                     />

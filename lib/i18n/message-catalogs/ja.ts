@@ -768,8 +768,6 @@ export const jaMessages = {
     "onboarding.connectedAccount": "連携中のログインアカウント",
     "onboarding.nicknameHelp":
         "文字・数字・空白と . _ - で 1〜20 文字まで入力できます。",
-    "onboarding.privacyDescription":
-        "オンにすると他のユーザーに公開されます。あとから設定で変更できます。",
     "onboarding.nicknameDescription":
         "NosLogで表示される名前です。Discord・NOSTALGIAの名前とは別です。",
     "onboarding.logoutBrowse": "ログアウトして見る",
@@ -2435,10 +2433,7 @@ export const jaMessages = {
     "achievement.condition.minute-waltz.3": "小犬のワルツ PIANIST",
     // 뮤즈캣 연동(2026-10-20) — 파트너 동의 화면 · 설정 › 연결
     "partner.consent.title": "{client} に NosLog の記録を送る",
-    "partner.consent.subtitle": "選んだ記録だけを送ります",
     "partner.consent.otherAccount": "別のアカウント",
-    "partner.consent.always": "常に送る項目",
-    "partner.consent.optional": "選んで送る項目",
     "partner.consent.unavailable": "{items}はまだ送れません",
     "partner.consent.returnTo": "戻り先 {host}",
     "partner.consent.thirdParty":
@@ -2473,8 +2468,6 @@ export const jaMessages = {
     "partner.consent.legal.refusal": "拒否する権利",
     "partner.consent.legal.refusalValue":
         "同意しなくても NosLog の利用に影響はありません",
-    "partner.consent.optionalNote":
-        "任意の項目を選ばなくても連携できます。選んだ項目は設定 › 連携でいつでも変更できます。",
     "partner.consent.approve": "連携する",
     "partner.consent.approving": "連携中",
     "partner.consent.deny": "キャンセル",
