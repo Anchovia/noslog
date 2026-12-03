@@ -1687,6 +1687,7 @@
     stroke: var(--nl-series-single);
     stroke-width: var(--nl-stroke-strong);
     stroke-linejoin: round;
+    stroke-dasharray: var(--nl-spacing-4) var(--nl-spacing-4);
 }
 .noslog-ui .nl-profile-pattern__rows {
     display: flex;

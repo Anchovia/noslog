@@ -8,6 +8,21 @@
 .noslog-ui .nl-chart-bar {
     transition: width var(--nl-motion-duration-d6) var(--nl-ease-enter);
 }
+/* 레이더: 중심에서 바깥으로 펼쳐진다. 중심은 패턴 실력 레이더의 CENTER(192, 120) */
+.noslog-ui .nl-chart-radar {
+    transform-box: view-box;
+    transform-origin: 192px 120px;
+    animation: nl-reveal-radar var(--nl-motion-duration-chart-in)
+        var(--nl-ease-chart-in);
+}
+@keyframes nl-reveal-radar {
+    from {
+        transform: scale(0);
+    }
+    to {
+        transform: scale(1);
+    }
+}
 @keyframes nl-reveal-x {
     from {
         clip-path: inset(0 100% 0 0);
