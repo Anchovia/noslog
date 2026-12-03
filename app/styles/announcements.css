@@ -32,12 +32,6 @@
         grid-column: 1 / -1;
         grid-template-columns: subgrid;
     }
-    .noslog-ui
-        .nl-announcements__rows
-        > .nl-announcements__pinned
-        + .nl-announcements__list {
-        margin-top: 0;
-    }
 }
 .noslog-ui .nl-announcements__controls {
     display: flex;
@@ -158,9 +152,6 @@
 /* 소식 목록 줄 = 같은 표 안 줄. 고정 줄과 날짜 줄 사이 0, 줄 안쪽 좌우 12 */
 .noslog-ui .nl-announcements__list .nl-announcement-row {
     padding-inline: var(--nl-spacing-12);
-}
-.noslog-ui .nl-announcements__pinned + .nl-announcements__list {
-    margin-top: calc(var(--nl-space-section) * -1);
 }
 /* 분류(· 고정) 태그 묶음 — 목록 줄 왼쪽 열, 상세 · 이벤트 머리의 분류 · 날짜 줄 */
 .noslog-ui .nl-announcement-meta {
