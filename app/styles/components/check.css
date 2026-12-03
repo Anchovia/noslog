@@ -7,7 +7,7 @@
     display: flex;
     min-height: var(--nl-check-row-height);
     align-items: center;
-    gap: var(--nl-spacing-16);
+    gap: var(--nl-spacing-8);
     position: relative;
     color: var(--nl-content-strong);
 }

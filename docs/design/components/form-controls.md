@@ -4,7 +4,7 @@
 
 ## 체크박스
 
-- 줄 높이 32 · 상자 20 · `radius/small` · 면 없음(바탕 그대로) · 테두리 `--nl-stroke-default`(1) `border/input` · 체크 표시는 SEED checkmark medium. 체크하면 `primary/default` 면 · 테두리 + `on-primary` 체크. 상자 ↔ 라벨 16. 라벨은 14/20 · 400 · `content/strong` 이고 체크해도 400 이다.
+- 줄 높이 32 · 상자 20 · `radius/small` · 면 없음(바탕 그대로) · 테두리 `--nl-stroke-default`(1) `border/input` · 체크 표시는 SEED checkmark medium. 체크하면 `primary/default` 면 · 테두리 + `on-primary` 체크. 상자 ↔ 라벨 8. 라벨은 14/20 · 400 · `content/strong` 이고 체크해도 400 이다.
 - 올림 · 누름에 몸통(경계 · 면)이 평소 그대로고, 키 포커스는 [공용 포커스](../foundations.md#포커스) 겉 링만 붙는다. 비활성은 경계 · 체크한 면 · 라벨 글자가 `content/disabled` 다.
 - 저장 버튼이 있는 폼의 켜기 · 끄기에 쓴다. 보이는 라벨 필수.
 
@@ -58,6 +58,7 @@
 
 ## 바뀐 기록
 
+- [2026-12-03 체크 상자와 글자 사이 간격 정리](../../decisions/2026-12-03-check-gap-8.md)
 - [2026-11-27 체크박스 · 라디오 · 스위치 올림 · 누름](../../decisions/2026-11-27-check-radio-switch-states.md)
 - [2026-11-26 부품 선을 당근 기준으로](../../decisions/2026-11-26-component-lines-daangn.md)
 - [2026-11-26 컨트롤 크기를 다섯 단계로](../../decisions/2026-11-26-control-size-five-steps.md)
