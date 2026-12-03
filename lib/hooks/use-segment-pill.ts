@@ -32,18 +32,23 @@ export default function useSegmentPill(
             }
             const rowBox = row.getBoundingClientRect();
             const box = checked.getBoundingClientRect();
+            // 창이 커졌다 줄어드는 동안에는 화면 상자가 커져 있으므로 줄의 실제 폭과 비교해 되돌린다
+            const zoom = row.offsetWidth ? rowBox.width / row.offsetWidth : 1;
             row.style.setProperty(
                 "--nl-segments-pill-x",
-                `${box.left - rowBox.left + row.scrollLeft}px`
+                `${(box.left - rowBox.left) / zoom + row.scrollLeft}px`
             );
             row.style.setProperty(
                 "--nl-segments-pill-y",
-                `${box.top - rowBox.top}px`
+                `${(box.top - rowBox.top) / zoom}px`
             );
-            row.style.setProperty("--nl-segments-pill-width", `${box.width}px`);
+            row.style.setProperty(
+                "--nl-segments-pill-width",
+                `${box.width / zoom}px`
+            );
             row.style.setProperty(
                 "--nl-segments-pill-height",
-                `${box.height}px`
+                `${box.height / zoom}px`
             );
             row.setAttribute("data-pill", "");
         }

@@ -107,7 +107,7 @@ function RangesLoading({ range }: { range: DashboardRange }) {
             {(Object.keys(DASHBOARD_RANGES) as DashboardRange[]).map((key) => (
                 <span
                     key={key}
-                    className="nl-segments__item nl-control"
+                    className="nl-segments__item"
                     aria-current={key === range ? "true" : undefined}
                 >
                     {DASHBOARD_RANGES[key].label}

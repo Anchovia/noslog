@@ -219,9 +219,6 @@
     padding-block: var(--nl-spacing-12) var(--nl-spacing-4);
 }
 @media (min-width: 672px) {
-    .noslog-ui .nl-dashboard__ranges {
-        width: calc(var(--nl-spacing-64) * 5);
-    }
     .noslog-ui .nl-dashboard__kpis {
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: var(--nl-spacing-16);
