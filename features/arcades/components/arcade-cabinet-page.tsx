@@ -219,7 +219,6 @@ export default function ArcadeCabinetPage({
                         </div>
                     ) : (
                         <div className="nl-arcade-cabinet-screen__body nl-arcade-cabinet-screen__body--flush">
-                            {actions}
                             {times.length ? (
                                 <ul className="nl-arcade-cabinet-screen__checks">
                                     {times.map((time) => (
