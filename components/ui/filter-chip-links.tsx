@@ -1,8 +1,12 @@
+"use client";
+
 import { Check } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 
 import IntentLink from "@/components/ui/intent-link";
 import { cn } from "@/lib/cn";
+import useScrollFade from "@/lib/hooks/use-scroll-fade";
+import useSegmentPill from "@/lib/hooks/use-segment-pill";
 
 /**
  * 목록 위 분류 칩 줄(공지 · 이벤트) — 모양은 FilterChips(작은 컨트롤 높이 · 선택 = 고른 면 · 선 없음 · 체크)와 같고 항목이 링크, 글자는 16/22(고르면 bold).
@@ -22,8 +26,18 @@ export default function FilterChipLinks({
     }[];
     className?: string;
 }) {
+    const list = useRef<HTMLElement>(null);
+    useScrollFade(list);
+    useSegmentPill(
+        list,
+        options.find((option) => option.selected)?.key ?? null
+    );
     return (
-        <nav aria-label={label} className={cn("nl-chips", className)}>
+        <nav
+            ref={list}
+            aria-label={label}
+            className={cn("nl-chips", className)}
+        >
             {options.map((option) => (
                 <IntentLink
                     key={option.key}

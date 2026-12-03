@@ -1,9 +1,11 @@
 "use client";
 
 import { Check } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 
 import { cn } from "@/lib/cn";
+import useScrollFade from "@/lib/hooks/use-scroll-fade";
+import useSegmentPill from "@/lib/hooks/use-segment-pill";
 
 /** 항목 글자 색 — 난이도(DU-01 텍스트 램프) · 카테고리(자켓 레이블 색) · 성취(S·FC·Pianist) */
 export type ChoiceTone =
@@ -55,8 +57,12 @@ export default function FilterChips<Value extends string>({
     row?: boolean;
     className?: string;
 }) {
+    const list = useRef<HTMLDivElement>(null);
+    useScrollFade(list);
+    useSegmentPill(list, value[0] ?? null, !multiple);
     return (
         <div
+            ref={list}
             role="group"
             aria-label={label}
             className={cn("nl-chips", row && "nl-chips--row", className)}
