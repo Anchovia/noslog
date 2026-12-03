@@ -987,6 +987,14 @@
     overflow: hidden;
     list-style: none;
 }
+.noslog-ui .nl-profile-achievements__item {
+    position: relative;
+}
+.noslog-ui .nl-profile-achievements__recent-dot {
+    position: absolute;
+    inset: 0 0 auto auto;
+    margin: 0;
+}
 /* 더 있음 「⋯」(2026-09-26 A1) — 육각 칸 크기 자리에 아이콘 20, 누르면 업적 탭.
    Spectrum 2 ActionButton quiet — 면 없음 → 올림 · 키 포커스 · 누름 control-hover 면 + 밝은 아이콘 */
 .noslog-ui .nl-profile-achievements__more a {

@@ -137,12 +137,22 @@ export default function ProfileAchievements({
                         data-measured={measured || undefined}
                     >
                         {shown.map(([key, tier]) => (
-                            <li key={key}>
+                            <li
+                                key={key}
+                                className="nl-profile-achievements__item"
+                            >
                                 <AchievementHex
                                     achievementKey={key}
                                     tier={tier}
                                     label={text.titled(key, tier)}
                                 />
+                                {key === summary.recent[0]?.key ? (
+                                    <span
+                                        className="nl-unread-dot nl-profile-achievements__recent-dot"
+                                        role="img"
+                                        aria-label={t("achievement.recent")}
+                                    />
+                                ) : null}
                             </li>
                         ))}
                         {more ? (
@@ -158,16 +168,6 @@ export default function ProfileAchievements({
                             </li>
                         ) : null}
                     </ul>
-                    {summary.recent.length ? (
-                        <p className="nl-profile-achievements__recent nl-caption">
-                            {t("achievement.recent")} ·{" "}
-                            {/* 가장 최근 하나만(2026-09-26, 사용자) */}
-                            {text.titled(
-                                summary.recent[0].key,
-                                summary.recent[0].tier
-                            )}
-                        </p>
-                    ) : null}
                 </>
             ) : (
                 <p className="nl-body-secondary nl-muted">
