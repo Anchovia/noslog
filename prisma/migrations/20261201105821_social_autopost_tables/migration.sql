@@ -1,4 +1,9 @@
 BEGIN;
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '60s';
+
+-- 새 표의 열 타입은 다른 표와 같은 Prisma 기본형(Int 와 DateTime)에 맞춘다.
+-- squawk-ignore-file prefer-bigint-over-int, prefer-timestamp-tz
 
 -- CreateEnum
 CREATE TYPE "social_source" AS ENUM ('announcement', 'event', 'official_x');
