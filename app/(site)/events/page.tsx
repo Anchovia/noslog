@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
+import { EventBoardLoading } from "@/features/announcements/components/news-loading";
 import EventBoard from "@/features/events/components/event-board";
 import { eventPhaseFromQuery } from "@/features/events/schemas/event-schema";
 import {
@@ -19,11 +21,15 @@ export async function generateMetadata() {
         path: localizePath("/events", locale),
     });
 }
-export default async function EventsPage({
-    searchParams,
-}: {
-    searchParams: Search;
-}) {
+// 하위 라우트(mine · new · edit)에 목록 틀이 번지지 않게 loading.tsx 대신 이 페이지 안에서만 Suspense 로 감싼다
+export default function EventsPage({ searchParams }: { searchParams: Search }) {
+    return (
+        <Suspense fallback={<EventBoardLoading />}>
+            <EventsContent searchParams={searchParams} />
+        </Suspense>
+    );
+}
+async function EventsContent({ searchParams }: { searchParams: Search }) {
     const [{ locale }, query] = await Promise.all([
         getServerI18n(),
         searchParams,

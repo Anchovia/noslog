@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { SkeletonText } from "@/components/ui/skeleton";
 import type {
     EventPhase,
     EventStatus,
@@ -88,6 +89,18 @@ export function EventBanner({
                     priority={priority}
                 />
             ) : null}
+        </div>
+    );
+}
+
+export function EventCardSkeleton() {
+    return (
+        <div className="nl-event-card" aria-hidden="true">
+            <div className="nl-event-banner nl-skeleton" />
+            <span className="nl-event-card__caption">
+                <SkeletonText className="nl-entity-title" width="l" />
+                <SkeletonText className="nl-body-secondary" width="m" />
+            </span>
         </div>
     );
 }

@@ -8,10 +8,10 @@ import {
     Grid3x3,
     LayoutGrid,
     List,
-    Play,
 } from "lucide-react";
+import { usePathname } from "next/navigation";
 
-import { useTranslations } from "@/components/i18n/locale-provider";
+import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import ActionButton from "@/components/ui/action-button";
 import { foundationButtonClass } from "@/components/ui/button";
 import JudgementMarker, {
@@ -21,9 +21,18 @@ import SearchField from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { LoadingStatus, SkeletonText } from "@/components/ui/skeleton";
 import StackedBar from "@/components/ui/stacked-bar";
-import { ACHIEVEMENT_CATEGORIES } from "@/features/achievements/achievement-definitions";
+import { StatStripSkeleton } from "@/components/ui/stat-strip";
+import {
+    ACHIEVEMENT_CATEGORIES,
+    ACHIEVEMENT_DEFINITIONS,
+} from "@/features/achievements/achievement-definitions";
+import { CONTRIBUTION_KINDS } from "@/features/contributions/contribution-level";
+import { PINNED_RECORD_LIMIT } from "@/features/profile/schemas/pinned-record-schema";
 import { PROFILE_TIER_KEYS } from "@/features/profile/schemas/profile-stats-schema";
-import { PROFILE_RECORDS_PAGE_SIZE } from "@/features/profile/schemas/public-profile-schema";
+import {
+    PROFILE_ACTIVITY_BATCH_SIZE,
+    PROFILE_RECORDS_PAGE_SIZE,
+} from "@/features/profile/schemas/public-profile-schema";
 import { cn } from "@/lib/cn";
 import useMediaQuery from "@/lib/hooks/use-media-query";
 import useWideLayout from "@/lib/hooks/use-wide-layout";
@@ -33,6 +42,7 @@ import {
     profileLevelDifficultyOptions,
     profileTierLabel,
 } from "./profile-levels";
+import { ProfilePatternSkillSkeleton } from "./profile-pattern-skill";
 import {
     ProfilePlayListHead,
     ProfilePlayListSkeleton,
@@ -204,6 +214,20 @@ export function ProfileHeaderSkeleton() {
 }
 
 /**
+ * 프로필 상위 폴백 — `[id]/loading.tsx` 는 탭 하위 라우트까지 감싸서(Next 문서: loading 은 page 와 그 아래 모든 자식을
+ * Suspense 로 감싼다) 탭 주소를 바로 열면 안쪽 탭 폴백보다 먼저 보인다. 그래서 현재 탭의 스켈레톤을 그린다
+ */
+export function ProfileLoadingForTab() {
+    const parts = usePathname().split("/");
+    const tab = parts[parts.indexOf("profile") + 2];
+    if (tab === "records") return <ProfileRecordsTabSkeleton />;
+    if (tab === "stats") return <ProfileStatsTabSkeleton />;
+    if (tab === "achievements") return <ProfileAchievementsTabSkeleton />;
+    if (tab === "activity") return <ProfileActivityTabSkeleton />;
+    return <ProfileLoading />;
+}
+
+/**
  * 「개요」 탭 스켈레톤(2026-09-19 로딩 시안 S1 · 2026-09-25 D2) — 실제 개요와 같은 구역 · 클래스 · 순서.
  * 고정 부분(지표 · 기간 · 구역 제목 · 판정 이름 · 「더 보기」)은 실제 부품과 글자 그대로, 값 · 그래프 · 목록 자리만 스켈레톤
  */
@@ -221,21 +245,24 @@ export default function ProfileLoading() {
             <div className="nl-profile-section__header" data-linked>
                 <div className="nl-heading-row">
                     <h2 className="nl-section-title">{title}</h2>
-                    <span className="nl-heading-link nl-control">
-                        {t("achievement.all")}
-                        <ChevronRight aria-hidden />
-                    </span>
+                    {kind === "recent" ? (
+                        <span className="nl-heading-link nl-control">
+                            {t("achievement.all")}
+                            <ChevronRight aria-hidden />
+                        </span>
+                    ) : null}
+                    {kind === "best" ? (
+                        <SegmentedControl
+                            label={title}
+                            value="grade"
+                            options={metricOptions}
+                            onValueChange={noop}
+                        />
+                    ) : null}
                 </div>
-                {kind === "best" ? (
-                    <SegmentedControl
-                        label={title}
-                        value="grade"
-                        options={metricOptions}
-                        onValueChange={noop}
-                    />
-                ) : null}
             </div>
             <div className="nl-profile-plays__content">
+                <ProfilePlayListHead kind={kind} metric="grade" />
                 <ProfilePlayListSkeleton />
             </div>
             <div className="nl-profile-list-actions">
@@ -257,6 +284,7 @@ export default function ProfileLoading() {
             >
                 <HeadlineSkeleton />
             </section>
+            <PinnedSkeleton />
             <div className="nl-profile-main" aria-hidden="true" inert>
                 <ProgressSkeleton />
                 {plays("best", t("profile.bestPlays"))}
@@ -264,8 +292,105 @@ export default function ProfileLoading() {
             </div>
             <div className="nl-profile-side" aria-hidden="true" inert>
                 <ProfileLevelsSkeleton variant="summary" />
+                <AchievementsSideSkeleton />
+                <ContributionSideSkeleton />
             </div>
         </div>
+    );
+}
+
+/** 고정 기록 스켈레톤 — 실제 카드(앨범 사진 · 제목 · 난이도 점수 · Grd)와 같은 틀, 모드마다 고정한 곡이라 곡 수는 한도 */
+function PinnedSkeleton() {
+    const t = useTranslations();
+    return (
+        <section
+            className="nl-profile-section nl-profile-pinned"
+            aria-hidden="true"
+            inert
+        >
+            <h2 className="nl-section-title">{t("profile.pinned.title")}</h2>
+            <ol className="nl-profile-pinned__list">
+                {Array.from({ length: PINNED_RECORD_LIMIT }, (_, index) => (
+                    <li key={index} className="nl-profile-pinned__card">
+                        <span className="nl-jacket nl-profile-pinned__jacket nl-skeleton" />
+                        <div className="nl-profile-pinned__text">
+                            <SkeletonText
+                                className="nl-profile-pinned__title nl-entity-title"
+                                width="l"
+                            />
+                            <SkeletonText
+                                className="nl-profile-pinned__meta nl-metadata"
+                                width="m"
+                            />
+                            <SkeletonText
+                                className="nl-profile-pinned__grd nl-metric-display"
+                                sample="0.00"
+                            />
+                        </div>
+                    </li>
+                ))}
+            </ol>
+        </section>
+    );
+}
+
+/** 업적 구역 스켈레톤 — 제목 · 개수 링크 자리 + 육각 줄 */
+function AchievementsSideSkeleton() {
+    const t = useTranslations();
+    return (
+        <section
+            className="nl-profile-section nl-profile-achievements"
+            aria-hidden="true"
+        >
+            <div className="nl-heading-row">
+                <h2 className="nl-section-title">{t("achievement.title")}</h2>
+                <span className="nl-heading-link nl-control">
+                    <SkeletonText className="nl-control" sample="00 / 00" />
+                    <ChevronRight aria-hidden />
+                </span>
+            </div>
+            <ul className="nl-profile-achievements__strip">
+                {Array.from({ length: 3 }, (_, index) => (
+                    <li key={index} className="nl-profile-achievements__item">
+                        <span
+                            className="nl-achievement-hex nl-skeleton"
+                            data-size="row"
+                        />
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+}
+
+/** 기여 구역 스켈레톤 — 제목 · 등급 줄 · 진행 막대 · 종류별 수치 띠(실제 글자) */
+function ContributionSideSkeleton() {
+    const t = useTranslations();
+    return (
+        <section
+            className="nl-profile-section nl-profile-contribution"
+            aria-hidden="true"
+        >
+            <div className="nl-profile-section__header" data-linked>
+                <div className="nl-heading-row">
+                    <h2 className="nl-section-title">
+                        {t("contribution.section.title")}
+                    </h2>
+                </div>
+            </div>
+            <div className="nl-stack nl-stack--12">
+                <div className="nl-profile-contribution__level">
+                    <SkeletonText className="nl-tag" sample="Lv.0" />
+                    <SkeletonText className="nl-metadata" width="l" />
+                </div>
+                <div className="nl-bar-list__track nl-skeleton" />
+                <StatStripSkeleton
+                    labels={CONTRIBUTION_KINDS.map((kind) =>
+                        t(`contribution.section.kind.${kind}`)
+                    )}
+                />
+            </div>
+        </section>
     );
 }
 
@@ -382,6 +507,7 @@ export function ProfileStatsTabSkeleton() {
     return (
         <div className="nl-profile-stats" aria-busy="true">
             <LoadingStatus label={t("profile.loading")} />
+            <ProfilePatternSkillSkeleton />
             <section
                 className="nl-profile-section nl-profile-judgement"
                 aria-hidden="true"
@@ -413,6 +539,17 @@ export function ProfileStatsTabSkeleton() {
                             </dd>
                         </div>
                     ))}
+                </dl>
+                <dl className="nl-profile-play-count">
+                    <dt className="nl-control nl-muted">
+                        {t("profile.totalNotes")}
+                    </dt>
+                    <dd className="nl-metric-value">
+                        <SkeletonText
+                            className="nl-metric-value"
+                            sample="000,000"
+                        />
+                    </dd>
                 </dl>
             </section>
             <section
@@ -448,14 +585,38 @@ export function ProfileStatsTabSkeleton() {
                     {t("profile.showAllRanks")}
                     <ChevronDown aria-hidden />
                 </span>
+                <dl className="nl-profile-play-count">
+                    <dt className="nl-control nl-muted">
+                        {t("profile.playCountLabel")}
+                    </dt>
+                    <dd className="nl-metric-value">
+                        <SkeletonText
+                            className="nl-metric-value"
+                            sample="0,000"
+                        />
+                    </dd>
+                </dl>
             </section>
             <ProfileLevelsSkeleton variant="full" />
         </div>
     );
 }
 
+const CALENDAR_WEEKS = 53;
+
 export function ProfileActivityTabSkeleton() {
     const t = useTranslations();
+    const locale = useLocale();
+    const weekday = new Intl.DateTimeFormat(locale, {
+        timeZone: "UTC",
+        weekday: "narrow",
+    });
+    const summary = [
+        "profile.activity.year",
+        "profile.activity.month",
+        "profile.activity.longestStreak",
+        "profile.activity.currentStreak",
+    ] as const;
     return (
         <div className="nl-stack" aria-busy="true">
             <LoadingStatus label={t("profile.loading")} />
@@ -463,24 +624,71 @@ export function ProfileActivityTabSkeleton() {
                 className="nl-profile-section nl-profile-calendar"
                 aria-hidden="true"
             >
-                <h2 className="nl-section-title">
-                    {t("profile.tabs.activity")}
-                </h2>
+                <div className="nl-profile-calendar__head">
+                    <h2 className="nl-section-title">
+                        {t("profile.tabs.activity")}
+                    </h2>
+                    <ul className="nl-profile-legend nl-caption">
+                        <li>{t("profile.activity.less")}</li>
+                        {[0, 1, 2, 3, 4].map((level) => (
+                            <li key={level}>
+                                <i
+                                    className="nl-profile-calendar__cell"
+                                    data-level={level}
+                                />
+                            </li>
+                        ))}
+                        <li>{t("profile.activity.more")}</li>
+                    </ul>
+                </div>
                 <div className="nl-profile-calendar__body">
-                    <div className="nl-profile-calendar__skeleton nl-skeleton" />
-                    <div className="nl-profile-calendar__foot">
-                        <ul className="nl-profile-legend nl-caption">
-                            <li>{t("profile.activity.less")}</li>
-                            {[0, 1, 2, 3, 4].map((level) => (
-                                <li key={level}>
-                                    <i
-                                        className="nl-profile-calendar__cell"
-                                        data-level={level}
-                                    />
+                    <div className="nl-profile-calendar__plot">
+                        <ol className="nl-profile-calendar__weekdays nl-caption">
+                            {[0, 1, 2, 3, 4, 5, 6].map((day) => (
+                                <li key={day}>
+                                    {day % 2 === 1
+                                        ? weekday.format(
+                                              new Date(
+                                                  Date.UTC(
+                                                      2024,
+                                                      0,
+                                                      day === 0 ? 7 : day
+                                                  )
+                                              )
+                                          )
+                                        : null}
                                 </li>
                             ))}
-                            <li>{t("profile.activity.more")}</li>
-                        </ul>
+                        </ol>
+                        <div className="nl-profile-calendar__scroller">
+                            <div className="nl-profile-calendar__months nl-caption" />
+                            <div className="nl-profile-calendar__grid">
+                                {Array.from(
+                                    { length: CALENDAR_WEEKS * 7 },
+                                    (_, index) => (
+                                        <span
+                                            key={index}
+                                            className="nl-profile-calendar__cell nl-skeleton"
+                                        />
+                                    )
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                    <div className="nl-profile-calendar__foot">
+                        <dl className="nl-profile-calendar__values">
+                            {summary.map((key) => (
+                                <div key={key}>
+                                    <dt className="nl-caption">{t(key)}:</dt>
+                                    <dd className="nl-entity-title nl-entity-title--numeric">
+                                        <SkeletonText
+                                            className="nl-entity-title"
+                                            sample="000"
+                                        />
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
                     </div>
                 </div>
             </section>
@@ -497,7 +705,19 @@ export function ProfileActivityTabSkeleton() {
                     </div>
                 </div>
                 <div className="nl-profile-plays__content">
-                    <ProfilePlayListSkeleton count={8} />
+                    <ProfilePlayListHead kind="recent" metric="grade" />
+                    <ProfilePlayListSkeleton
+                        count={PROFILE_ACTIVITY_BATCH_SIZE}
+                    />
+                </div>
+                <div className="nl-profile-list-actions">
+                    <span
+                        className={foundationButtonClass({
+                            variant: "secondary",
+                        })}
+                    >
+                        {t("profile.more")}
+                    </span>
                 </div>
             </section>
         </div>
@@ -556,7 +776,7 @@ export function ProfileAchievementsTabSkeleton() {
                 />
                 <SegmentedControl
                     label={t("discovery.view")}
-                    value={phone ? "small" : "list"}
+                    value="small"
                     onValueChange={noop}
                     className="nl-achievements-view"
                     iconOnly
@@ -595,9 +815,10 @@ export function ProfileAchievementsTabSkeleton() {
                     }
                 />
             </div>
-            {phone ? (
-                <ul className="nl-achievement-grid" aria-hidden="true">
-                    {[0, 1, 2, 3, 4].map((index) => (
+            <ul className="nl-achievement-grid" aria-hidden="true">
+                {Array.from(
+                    { length: ACHIEVEMENT_DEFINITIONS.length },
+                    (_, index) => (
                         <li key={index}>
                             <div className="nl-achievement-cell nl-achievement-cell--fold">
                                 <div className="nl-achievement-cell__main">
@@ -625,41 +846,9 @@ export function ProfileAchievementsTabSkeleton() {
                                 </div>
                             </div>
                         </li>
-                    ))}
-                </ul>
-            ) : (
-                <ul className="nl-achievement-list" aria-hidden="true">
-                    {[0, 1, 2, 3, 4].map((index) => (
-                        <li key={index} className="nl-achievement-row">
-                            <div className="nl-achievement-row__main nl-disclosure-row nl-focus-inset">
-                                <span
-                                    className="nl-achievement-hex"
-                                    data-size="row"
-                                    data-locked=""
-                                    aria-hidden
-                                />
-                                <div className="nl-achievement-row__text">
-                                    <span className="nl-achievement-row__title">
-                                        <SkeletonText
-                                            className="nl-entity-title"
-                                            width="m"
-                                        />
-                                    </span>
-                                    <SkeletonText
-                                        className="nl-control"
-                                        width="l"
-                                    />
-                                    <span className="nl-bar-list__track" />
-                                </div>
-                                <Play
-                                    className="nl-icon-small nl-disclosure__chevron"
-                                    aria-hidden
-                                />
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-            )}
+                    )
+                )}
+            </ul>
         </div>
     );
 }

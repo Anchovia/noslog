@@ -369,151 +369,153 @@ function RecordLoading() {
 function RankingLoading({ signedIn }: { signedIn: boolean }) {
     const t = useTranslations();
     return (
-        <div className="nl-stack nl-stack--section" aria-hidden="true" inert>
+        <section
+            className="nl-ranking-section nl-detail-box nl-stack nl-stack--12"
+            aria-hidden="true"
+            inert
+        >
+            <div className="nl-heading-row">
+                <h2 className="nl-section-title">
+                    {t("rankings.column.rank")}
+                </h2>
+                {signedIn ? null : (
+                    <span className="nl-heading-link nl-control">
+                        {t("ranking.signIn")}
+                        <ChevronRight aria-hidden />
+                    </span>
+                )}
+            </div>
             {/* 점수 자(높이 72 = 핀 줄 48 + 8 + 라벨 16) 자리 — 참가자 · 범위가 곡마다 달라 통째로 */}
             <div className="nl-score-scatter">
                 <div className="nl-score-scatter__plot">
                     <div className="nl-detail-loading__ruler nl-skeleton" />
                 </div>
             </div>
-            <section className="nl-ranking-section nl-stack nl-stack--12">
-                {signedIn ? null : (
-                    <div className="nl-heading-row">
-                        <span className="nl-heading-link nl-control">
-                            {t("ranking.signIn")}
-                            <ChevronRight aria-hidden />
-                        </span>
-                    </div>
-                )}
-                <div className="nl-ranking-list nl-stack">
-                    <ChartLeaderboard rows={[]} skeletonRows={10} />
-                </div>
-            </section>
-        </div>
+            <div className="nl-ranking-list nl-stack">
+                <ChartLeaderboard rows={[]} skeletonRows={10} />
+            </div>
+        </section>
     );
 }
 
 function CommunityLoading({ signedIn }: { signedIn: boolean }) {
     const t = useTranslations();
-    // 「의견 (N)」 — 제목 글자는 그대로, 개수 자리만 스켈레톤
-    const [opinionsBefore, opinionsAfter] = t("community.opinions", {
-        count: " ",
-    }).split(" ");
     return (
-        <div
-            className="nl-community-panel nl-stack nl-stack--section"
-            aria-hidden="true"
-            inert
-        >
+        <div className="nl-community-panel nl-stack" aria-hidden="true" inert>
             <div className="nl-community-columns">
-                <div className="nl-stack nl-stack--section">
-                    <Disclosure
-                        className="nl-pattern-form"
-                        heading="section"
-                        open
-                        title={t("community.patternVote")}
-                    >
-                        <div className="nl-pattern-lock">
-                            <div className="nl-pattern-axes">
-                                {PATTERN_AXES.map((axis) => (
-                                    <div key={axis} className="nl-pattern-axis">
-                                        <span className="nl-pattern-axis__name">
-                                            {t(`pattern.axis.${axis}`)}
+                <div className="nl-stack">
+                    <section className="nl-detail-box">
+                        <Disclosure
+                            className="nl-pattern-form"
+                            heading="section"
+                            open
+                            title={t("community.patternVote")}
+                        >
+                            <div className="nl-pattern-lock">
+                                <div className="nl-pattern-axes">
+                                    {PATTERN_AXES.map((axis) => (
+                                        <div
+                                            key={axis}
+                                            className="nl-pattern-axis"
+                                        >
+                                            <span className="nl-pattern-axis__name">
+                                                {t(`pattern.axis.${axis}`)}
+                                            </span>
+                                            <span className="nl-pattern-axis__track" />
+                                            <SegmentedControl
+                                                className="nl-pattern-axis__vote"
+                                                size="sm"
+                                                label={t(
+                                                    `pattern.axis.${axis}`
+                                                )}
+                                                value={null}
+                                                onValueChange={noop}
+                                                options={PATTERN_STEPS.map(
+                                                    (step) => ({
+                                                        value: step,
+                                                        label: t(
+                                                            `pattern.vote.${step}`
+                                                        ),
+                                                    })
+                                                )}
+                                            />
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </Disclosure>
+                    </section>
+                    <section className="nl-detail-box">
+                        <Disclosure
+                            className="nl-community-votes"
+                            heading="section"
+                            open
+                            title={t("community.votes")}
+                        >
+                            {signedIn ? null : (
+                                <div className="nl-heading-row">
+                                    <span className="nl-heading-link nl-control">
+                                        {t("community.voteLoginLink")}
+                                        <ChevronRight aria-hidden />
+                                    </span>
+                                </div>
+                            )}
+                            <div className="nl-vote-list">
+                                {scopes.map((scope) => (
+                                    <button
+                                        key={`${scope.mode}-${scope.goal}`}
+                                        type="button"
+                                        className="nl-vote-row"
+                                    >
+                                        <span
+                                            className="nl-body-secondary nl-muted"
+                                            lang="en"
+                                        >
+                                            {scope.goal
+                                                ? `Basic · ${t(`community.goal.${scope.goal}`)}`
+                                                : "Recital"}
                                         </span>
-                                        <span className="nl-pattern-axis__track" />
-                                        <SegmentedControl
-                                            className="nl-pattern-axis__vote"
-                                            size="sm"
-                                            label={t(`pattern.axis.${axis}`)}
-                                            value={null}
-                                            onValueChange={noop}
-                                            options={PATTERN_STEPS.map(
-                                                (step) => ({
-                                                    value: step,
-                                                    label: t(
-                                                        `pattern.vote.${step}`
-                                                    ),
-                                                })
-                                            )}
-                                        />
-                                    </div>
+                                        <span>
+                                            <SkeletonText
+                                                className="nl-metric-value"
+                                                sample="0.0"
+                                            />
+                                            <SkeletonText
+                                                className="nl-metadata"
+                                                sample={t(
+                                                    "community.voteCount",
+                                                    {
+                                                        count: 0,
+                                                    }
+                                                )}
+                                            />
+                                            <ChevronDown
+                                                className="nl-icon nl-disclosure__chevron"
+                                                aria-hidden
+                                            />
+                                        </span>
+                                    </button>
                                 ))}
                             </div>
-                        </div>
-                    </Disclosure>
-                    <Disclosure
-                        className="nl-community-votes"
-                        heading="section"
-                        open
-                        title={t("community.votes")}
-                    >
-                        {signedIn ? null : (
-                            <div className="nl-heading-row">
-                                <span className="nl-heading-link nl-control">
-                                    {t("community.voteLoginLink")}
-                                    <ChevronRight aria-hidden />
-                                </span>
-                            </div>
-                        )}
-                        <div className="nl-vote-list">
-                            {scopes.map((scope) => (
-                                <button
-                                    key={`${scope.mode}-${scope.goal}`}
-                                    type="button"
-                                    className="nl-vote-row"
-                                >
-                                    <span
-                                        className="nl-body-secondary nl-muted"
-                                        lang="en"
-                                    >
-                                        {scope.goal
-                                            ? `Basic · ${t(`community.goal.${scope.goal}`)}`
-                                            : "Recital"}
-                                    </span>
-                                    <span>
-                                        <SkeletonText
-                                            className="nl-metric-value"
-                                            sample="0.0"
-                                        />
-                                        <SkeletonText
-                                            className="nl-metadata"
-                                            sample={t("community.voteCount", {
-                                                count: 0,
-                                            })}
-                                        />
-                                        <ChevronDown
-                                            className="nl-icon nl-disclosure__chevron"
-                                            aria-hidden
-                                        />
-                                    </span>
-                                </button>
-                            ))}
-                        </div>
-                    </Disclosure>
+                        </Disclosure>
+                    </section>
                 </div>
-                <Disclosure
-                    className="nl-opinions"
-                    heading="section"
-                    open
-                    title={
-                        <>
-                            {opinionsBefore}
-                            <SkeletonText
-                                className="nl-section-title"
-                                sample="0"
-                            />
-                            {opinionsAfter}
-                        </>
-                    }
-                >
-                    {signedIn ? null : (
-                        <div className="nl-heading-row">
+                <section className="nl-opinions nl-detail-box">
+                    <div className="nl-heading-row nl-opinions__head">
+                        <h2 className="nl-section-title">
+                            {t("community.opinionLabel")}
+                        </h2>
+                        <SkeletonText
+                            className="nl-filter-count nl-metadata"
+                            sample="0"
+                        />
+                        {signedIn ? null : (
                             <span className="nl-heading-link nl-control">
                                 {t("community.opinionLoginAction")}
                                 <ChevronRight aria-hidden />
                             </span>
-                        </div>
-                    )}
+                        )}
+                    </div>
                     <div className="nl-opinions__body nl-stack nl-stack--8">
                         <div className="nl-opinions__list">
                             {[0, 1].map((index) => (
@@ -521,7 +523,7 @@ function CommunityLoading({ signedIn }: { signedIn: boolean }) {
                             ))}
                         </div>
                     </div>
-                </Disclosure>
+                </section>
             </div>
         </div>
     );

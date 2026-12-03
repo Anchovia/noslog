@@ -1,6 +1,8 @@
 import { notFound, permanentRedirect } from "next/navigation";
+import { Suspense } from "react";
 
 import ArcadeDetailPage from "@/features/arcades/components/arcade-detail-page";
+import { ArcadeDetailLoading } from "@/features/arcades/components/arcade-loading";
 import {
     getPublicArcade,
     getPublicArcades,
@@ -26,7 +28,15 @@ export async function generateMetadata({ params }: Props) {
     });
 }
 
-export default async function ArcadeDetailRoute({ params }: Props) {
+// 캐비닛이 이 상세 틀 뒤에 가려지지 않게 loading.tsx 대신 이 페이지 안에서만 Suspense 로 감싼다
+export default function ArcadeDetailRoute({ params }: Props) {
+    return (
+        <Suspense fallback={<ArcadeDetailLoading />}>
+            <ArcadeDetailContent params={params} />
+        </Suspense>
+    );
+}
+async function ArcadeDetailContent({ params }: Props) {
     const { slug } = await params;
     const [arcade, user, { locale }] = await Promise.all([
         getPublicArcade(slug),

@@ -8,6 +8,7 @@ import {
     submitExamProof,
 } from "@/app/(site)/exams/actions";
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
+import { LoadingStatus, SkeletonText } from "@/components/ui/skeleton";
 import ExamBadge from "@/features/exams/components/exam-badge";
 import ExamNavigation from "@/features/exams/components/exam-navigation";
 import ExamPassConditions from "@/features/exams/components/exam-pass-conditions";
@@ -335,6 +336,73 @@ export default function ExamDashboard({
                         {t("exams.empty")}
                     </p>
                 )}
+            </div>
+        </div>
+    );
+}
+
+export function ExamDashboardSkeleton() {
+    const t = useTranslations();
+    return (
+        <div className="nl-exams" aria-busy="true">
+            <LoadingStatus label={t("common.loading")} />
+            <header className="nl-exam-band" aria-hidden="true">
+                <div className="nl-exam-band__body">
+                    <div className="nl-exam-head__title">
+                        <div className="nl-page-title" style={{ width: "50%" }}>
+                            <SkeletonText className="nl-page-title" />
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <div className="nl-exams__content" aria-hidden="true">
+                <div className="nl-exams__layout">
+                    <div className="nl-exams__main">
+                        <section className="nl-exam-stages">
+                            <h3 className="nl-section-title">
+                                {t("exams.stage.title")}
+                            </h3>
+                            <ol>
+                                {[0, 1, 2].map((row) => (
+                                    <li key={row} className="nl-exam-stage">
+                                        <div className="nl-exam-stage__row">
+                                            <span className="nl-exam-stage__jacket nl-skeleton" />
+                                            <span className="nl-exam-stage__identity">
+                                                <SkeletonText
+                                                    className="nl-exam-stage__title"
+                                                    width="l"
+                                                />
+                                                <SkeletonText
+                                                    className="nl-exam-stage__artist"
+                                                    width="m"
+                                                />
+                                            </span>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ol>
+                        </section>
+                    </div>
+                    <aside className="nl-exam-side">
+                        <div className="nl-exam-side__box">
+                            <dl className="nl-exam-side__conditions nl-control">
+                                {(["exams.fee", "exams.reward"] as const).map(
+                                    (key) => (
+                                        <div key={key}>
+                                            <dt>{t(key)}</dt>
+                                            <dd>
+                                                <SkeletonText
+                                                    className="nl-control"
+                                                    sample="000 nos"
+                                                />
+                                            </dd>
+                                        </div>
+                                    )
+                                )}
+                            </dl>
+                        </div>
+                    </aside>
+                </div>
             </div>
         </div>
     );

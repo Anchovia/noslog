@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
+import { PostDetailLoading } from "@/features/announcements/components/news-loading";
 import EventDetail from "@/features/events/components/event-detail";
 import {
     getOwnEvent,
@@ -34,7 +36,15 @@ export async function generateMetadata({
         path: localizePath(`/events/${event.id}`, locale),
     });
 }
-export default async function EventPage({ params }: { params: Params }) {
+// 하위 라우트(edit)에 상세 틀이 번지지 않게 loading.tsx 대신 이 페이지 안에서만 Suspense 로 감싼다
+export default function EventPage({ params }: { params: Params }) {
+    return (
+        <Suspense fallback={<PostDetailLoading kind="events" />}>
+            <EventContent params={params} />
+        </Suspense>
+    );
+}
+async function EventContent({ params }: { params: Params }) {
     const { id } = await params;
     const eventId = parseId(id);
     const event = eventId ? await getPublicEventDetail(eventId) : null;

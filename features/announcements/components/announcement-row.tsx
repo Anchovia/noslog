@@ -1,6 +1,7 @@
 import { Pin } from "lucide-react";
 import Link from "next/link";
 
+import { SkeletonText } from "@/components/ui/skeleton";
 import type { PublicAnnouncementSummary } from "@/features/announcements/schemas/public-announcement-schema";
 import { formatProfileDate } from "@/features/profile/profile-utils";
 import type { Locale } from "@/lib/i18n/routing";
@@ -65,6 +66,24 @@ export default function AnnouncementRow({
                 <time dateTime={announcement.publishedAt}>
                     {announcementDate(announcement.publishedAt, locale)}
                 </time>
+            </span>
+        </div>
+    );
+}
+
+export function AnnouncementRowSkeleton() {
+    return (
+        <div className="nl-announcement-row" aria-hidden="true">
+            <div className="nl-announcement-meta">
+                <span className="nl-tag nl-metadata">
+                    <SkeletonText className="nl-metadata" sample="00" />
+                </span>
+            </div>
+            <p className="nl-announcement-row__title nl-entity-title">
+                <SkeletonText className="nl-entity-title" width="l" />
+            </p>
+            <span className="nl-announcement-row__date nl-metadata">
+                <SkeletonText className="nl-metadata" sample="0000.00.00" />
             </span>
         </div>
     );

@@ -1,6 +1,8 @@
 import { notFound, redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import AnnouncementArchive from "@/features/announcements/components/announcement-archive";
+import { AnnouncementArchiveLoading } from "@/features/announcements/components/news-loading";
 import {
     announcementCategoryFromQuery,
     announcementSearchFromQuery,
@@ -32,7 +34,19 @@ export async function generateMetadata({
         )}`,
     });
 }
-export default async function AnnouncementsPage({
+// 상세([slug])가 이 목록 틀 뒤에 가려지지 않게 loading.tsx 대신 이 페이지 안에서만 Suspense 로 감싼다
+export default function AnnouncementsPage({
+    searchParams,
+}: {
+    searchParams: Search;
+}) {
+    return (
+        <Suspense fallback={<AnnouncementArchiveLoading />}>
+            <AnnouncementsContent searchParams={searchParams} />
+        </Suspense>
+    );
+}
+async function AnnouncementsContent({
     searchParams,
 }: {
     searchParams: Search;

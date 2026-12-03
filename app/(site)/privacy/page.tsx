@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
+import PolicyLoading from "@/features/privacy/components/policy-loading";
 import PrivacyPage from "@/features/privacy/components/privacy-page";
 import { getPrivacyCopy } from "@/features/privacy/content/privacy-content";
 import { localizePath } from "@/lib/i18n/routing";
@@ -17,7 +19,15 @@ export async function generateMetadata(): Promise<Metadata> {
     });
 }
 
-export default async function PrivacyPolicyPage() {
+// 하위 라우트(history)에 문서 틀이 번지지 않게 loading.tsx 대신 이 페이지 안에서만 Suspense 로 감싼다
+export default function PrivacyRoute() {
+    return (
+        <Suspense fallback={<PolicyLoading kind="privacy" />}>
+            <PrivacyPolicyPage />
+        </Suspense>
+    );
+}
+async function PrivacyPolicyPage() {
     const [{ locale }, session] = await Promise.all([
         getServerI18n(),
         getSession(),
