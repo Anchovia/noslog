@@ -805,6 +805,42 @@
         padding-inline: 0;
     }
 }
+/* 폰(672 미만) 오락실 목록 — 제목 글자는 화면 읽기에만 두고, 지도가 헤더 바로 밑부터 채우며 검색칸 · 필터는 지도 위에 얹는다.
+   올린 시트는 얹힌 검색 줄 아래에서 시작한다 */
+@media (max-width: 671px) {
+    .noslog-ui .nl-arcades[data-sheet-layout]:not(.nl-musecat-arcades) {
+        position: relative;
+        padding-top: 0;
+    }
+    .noslog-ui
+        .nl-arcades[data-sheet-layout]:not(.nl-musecat-arcades)
+        .nl-arcades__head {
+        position: absolute;
+        inset: var(--nl-spacing-12) var(--nl-page-margin) auto;
+        z-index: calc(var(--nl-layer-above) + 1);
+    }
+    .noslog-ui
+        .nl-arcades[data-sheet-layout]:not(.nl-musecat-arcades)
+        .nl-arcades__head
+        .nl-page-heading {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .noslog-ui
+        .nl-arcades[data-sheet-layout][data-sheet="expanded"]:not(
+            .nl-musecat-arcades
+        )
+        .nl-arcades__catalog {
+        inset-block-start: calc(
+            var(--nl-spacing-12) + var(--nl-search-height) +
+                var(--nl-spacing-12)
+        );
+    }
+}
 @media (min-width: 1056px) {
     .noslog-ui:has(.nl-arcades, .nl-arcade-frame) .nl-main {
         max-width: none;
