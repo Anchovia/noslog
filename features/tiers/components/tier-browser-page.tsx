@@ -484,11 +484,22 @@ export default function TierBrowserPage({
                     {meta}
                 </div>
                 {wide ? (
-                    <div className="nl-tier-search nl-tier-search--title">
-                        {searchField}
+                    <div className="nl-tier-head-side">
+                        <div className="nl-tier-head-side__top">
+                            <div className="nl-tier-search nl-tier-search--title">
+                                {searchField}
+                            </div>
+                            {moreMenu}
+                        </div>
+                        <div className="nl-tier-toolbar">
+                            {sortMenu}
+                            {namesCheck}
+                            {viewSwitch}
+                        </div>
                     </div>
-                ) : null}
-                {moreMenu}
+                ) : (
+                    moreMenu
+                )}
             </div>
             <div className="nl-tier-layout">
                 {wide ? (
@@ -507,104 +518,101 @@ export default function TierBrowserPage({
                     </aside>
                 ) : null}
                 <div className="nl-tier-results">
-                    <div className="nl-filter-control-block">
-                        {/* 폰: 검색 + ☰ 필터 아이콘 버튼 / 정렬 · 띠 값 · 보기 전환 M. Wide: 정렬 · 띠 값 · 보기 전환 L
-                            — 악곡 목록 머리와 같은 틀 */}
-                        <div
-                            className={
-                                wide ? "nl-tier-toolbar" : "nl-tier-search"
-                            }
-                        >
-                            {wide ? sortMenu : searchField}
-                            {wide ? namesCheck : null}
-                            {!wide ? (
-                                <FullScreenDialog
-                                    open={open}
-                                    onOpenChange={(value) => {
-                                        if (value) setDraft(query);
-                                        setOpen(value);
-                                    }}
-                                    title={t("tiers.conditions")}
-                                    onReset={() =>
-                                        setDraft({
-                                            ...draft,
-                                            bands: [],
-                                            difficulties: [],
-                                            levels: [],
-                                        })
-                                    }
-                                    trigger={
-                                        <ActionButton
-                                            variant="secondary"
-                                            size="icon"
-                                            className="nl-filter-icon-trigger"
-                                            aria-label={t("music.filter")}
-                                        >
-                                            <ListFilter
-                                                className="nl-icon"
-                                                aria-hidden
-                                            />
-                                            {filterCount ? (
-                                                <span className="nl-filter-count nl-metadata">
-                                                    {filterCount}
-                                                </span>
-                                            ) : null}
-                                        </ActionButton>
-                                    }
-                                    footer={
-                                        <ActionButton
-                                            busy={preview.isFetching}
-                                            disabled={
-                                                !preview.data || preview.isError
-                                            }
-                                            onClick={() => commit(draft)}
-                                        >
-                                            {t("discovery.apply", {
-                                                count: previewTotal.toLocaleString(
-                                                    locale
-                                                ),
-                                            })}
-                                        </ActionButton>
-                                    }
-                                >
-                                    <div className="nl-tier-filter-body">
-                                        <TierFilterFields
-                                            query={draft}
-                                            onChange={setDraft}
-                                            bands={
-                                                preview.data?.list?.bands ??
-                                                bands
-                                            }
-                                        />
-                                        {preview.isError ? (
-                                            <ResultState
-                                                message={t("tiers.loadError")}
-                                                action={
-                                                    <ActionButton
-                                                        variant="secondary"
-                                                        onClick={() =>
-                                                            void preview.refetch()
-                                                        }
-                                                    >
-                                                        {t("tiers.retry")}
-                                                    </ActionButton>
+                    {!wide ? (
+                        <div className="nl-filter-control-block">
+                            {/* 폰 · 중간 폭: 검색 + ☰ 필터 아이콘 버튼 / 정렬 · 띠 값 · 보기 전환 M.
+                            넓은 폭의 정렬 줄은 머리 오른쪽 열로 올라가 있다 */}
+                            <div className="nl-tier-search">
+                                {searchField}
+                                {!wide ? (
+                                    <FullScreenDialog
+                                        open={open}
+                                        onOpenChange={(value) => {
+                                            if (value) setDraft(query);
+                                            setOpen(value);
+                                        }}
+                                        title={t("tiers.conditions")}
+                                        onReset={() =>
+                                            setDraft({
+                                                ...draft,
+                                                bands: [],
+                                                difficulties: [],
+                                                levels: [],
+                                            })
+                                        }
+                                        trigger={
+                                            <ActionButton
+                                                variant="secondary"
+                                                size="icon"
+                                                className="nl-filter-icon-trigger"
+                                                aria-label={t("music.filter")}
+                                            >
+                                                <ListFilter
+                                                    className="nl-icon"
+                                                    aria-hidden
+                                                />
+                                                {filterCount ? (
+                                                    <span className="nl-filter-count nl-metadata">
+                                                        {filterCount}
+                                                    </span>
+                                                ) : null}
+                                            </ActionButton>
+                                        }
+                                        footer={
+                                            <ActionButton
+                                                busy={preview.isFetching}
+                                                disabled={
+                                                    !preview.data ||
+                                                    preview.isError
+                                                }
+                                                onClick={() => commit(draft)}
+                                            >
+                                                {t("discovery.apply", {
+                                                    count: previewTotal.toLocaleString(
+                                                        locale
+                                                    ),
+                                                })}
+                                            </ActionButton>
+                                        }
+                                    >
+                                        <div className="nl-tier-filter-body">
+                                            <TierFilterFields
+                                                query={draft}
+                                                onChange={setDraft}
+                                                bands={
+                                                    preview.data?.list?.bands ??
+                                                    bands
                                                 }
                                             />
-                                        ) : null}
-                                    </div>
-                                </FullScreenDialog>
-                            ) : null}
-                            {wide ? viewSwitch : null}
-                        </div>
-                        {/* 폰 결과 줄 — 왼쪽 정렬(고스트 M) · 오른쪽 보기 전환 M, 체크는 보기 전환 앞 */}
-                        {!wide ? (
+                                            {preview.isError ? (
+                                                <ResultState
+                                                    message={t(
+                                                        "tiers.loadError"
+                                                    )}
+                                                    action={
+                                                        <ActionButton
+                                                            variant="secondary"
+                                                            onClick={() =>
+                                                                void preview.refetch()
+                                                            }
+                                                        >
+                                                            {t("tiers.retry")}
+                                                        </ActionButton>
+                                                    }
+                                                />
+                                            ) : null}
+                                        </div>
+                                    </FullScreenDialog>
+                                ) : null}
+                            </div>
+                            {/* 폰 결과 줄 — 왼쪽 정렬(고스트 M) · 오른쪽 보기 전환 M, 체크는 정렬 칩 바로 오른쪽 */}
                             <div className="nl-tier-scope">
                                 {sortMenu}
                                 {namesCheck}
                                 {viewSwitch}
                             </div>
-                        ) : null}
-                    </div>
+                        </div>
+                    ) : null}
                     <AppliedTokens
                         label={t("tiers.conditions")}
                         clearLabel={t("discovery.clearFilters")}

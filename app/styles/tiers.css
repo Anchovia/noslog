@@ -101,7 +101,20 @@
     width: calc(
         var(--nl-spacing-64) * 4 + var(--nl-spacing-32) + var(--nl-spacing-12)
     );
+}
+/* 넓은 폭 머리 오른쪽 열 — 검색 줄 아래에 정렬 · 악곡 이름 · 보기 전환 줄이 놓인다 */
+.noslog-ui .nl-tier-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--nl-space-group);
+    min-width: 0;
     margin-inline-start: auto;
+}
+.noslog-ui .nl-tier-head-side__top {
+    display: flex;
+    align-items: center;
+    gap: var(--nl-spacing-8);
 }
 .noslog-ui .nl-tier-actions {
     display: flex;
