@@ -88,14 +88,6 @@ export default function BingoCatalogPage({
                     />
                 ) : null}
                 <div className="nl-bingo-catalog__tools">
-                    <SearchField
-                        {...search.inputProps}
-                        maxLength={200}
-                        aria-label={t("bingo.search")}
-                        placeholder={t("bingo.searchPlaceholder")}
-                        clearLabel={t("discovery.clearQuery")}
-                        onClear={search.clear}
-                    />
                     {isAuthenticated ? (
                         <SortMenu
                             label={t("discovery.sortLabel")}
@@ -105,6 +97,14 @@ export default function BingoCatalogPage({
                             size={wideLayout ? undefined : "sm"}
                         />
                     ) : null}
+                    <SearchField
+                        {...search.inputProps}
+                        maxLength={200}
+                        aria-label={t("bingo.search")}
+                        placeholder={t("bingo.searchPlaceholder")}
+                        clearLabel={t("discovery.clearQuery")}
+                        onClear={search.clear}
+                    />
                 </div>
             </div>
             {visible.length ? (
