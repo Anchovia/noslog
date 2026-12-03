@@ -1,12 +1,9 @@
 "use client";
 
-import { Search } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useRef } from "react";
 
 import { useTranslations } from "@/components/i18n/locale-provider";
 import FilterChips from "@/components/ui/filter-chips";
-import IconButton from "@/components/ui/icon-button";
 import SearchField from "@/components/ui/search-field";
 import SortMenu from "@/components/ui/sort-menu";
 import { getBingoCatalog } from "@/features/bingos/bingo-catalog";
@@ -47,7 +44,6 @@ export default function BingoCatalogPage({
     const wideLayout = useWideLayout();
     const visible = getBingoCatalog(items, query);
     const searching = query.q.trim() !== "";
-    const searchInput = useRef<HTMLInputElement>(null);
     // 상태 칩(2026-09-22) — 필터 창 대신 늘 보이는 한 줄, 칩마다 지금 검색어 기준 개수. 게스트는 기록이 없어 칩 없음
     const statuses = (
         ["all", "progress", "unlocked", "full", "chance"] as const
@@ -96,21 +92,12 @@ export default function BingoCatalogPage({
                 <div className="nl-bingo-catalog__tools">
                     <SearchField
                         {...search.inputProps}
-                        ref={searchInput}
-                        submit={false}
                         maxLength={200}
                         aria-label={t("bingo.search")}
                         placeholder={t("bingo.searchPlaceholder")}
                         clearLabel={t("discovery.clearQuery")}
                         onClear={search.clear}
                     />
-                    <IconButton
-                        variant="secondary"
-                        label={t("bingo.search")}
-                        onClick={() => searchInput.current?.focus()}
-                    >
-                        <Search className="nl-icon" aria-hidden />
-                    </IconButton>
                     {isAuthenticated ? (
                         <SortMenu
                             label={t("discovery.sortLabel")}
