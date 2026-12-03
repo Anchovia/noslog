@@ -47,6 +47,10 @@
     width: 100%;
     text-align: start;
 }
+/* 펼치는 줄은 ▶ · 이름 · 값 세 칸이라 space-between 이 이름을 가운데로 보낸다 — 이름이 남는 폭을 가져 왼쪽에 붙인다 */
+.noslog-ui .nl-vote-row > .nl-control {
+    margin-inline-end: auto;
+}
 .noslog-ui .nl-vote-row > span:last-child {
     display: flex;
     align-items: center;
