@@ -160,6 +160,8 @@
 .noslog-ui .nl-player-row .nl-exam-badge {
     min-height: var(--nl-type-line-height-ui);
     padding: 0 calc(var(--nl-spacing-4) + var(--nl-spacing-2));
+    /* 명판이 줄 전체 링크(이름 링크의 ::after) 위에 떠 있어 누름을 막는다. 누름을 아래 링크로 통과시킨다 */
+    pointer-events: none;
 }
 .noslog-ui
     .nl-player-row

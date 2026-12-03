@@ -155,6 +155,9 @@ export async function getPublicEventDetail(id: number) {
     return { ...event, ...adjacentEvents(events, id) };
 }
 
+/** 이벤트 글쓰기와 내 글을 임시로 닫는다. 다시 열 때 true 로 바꾼다 */
+export const EVENT_WRITING_OPEN = false;
+
 // 쓸 수 있는 사람: 로그인 + 기록을 한 번 이상 동기화
 export async function getEventWriter() {
     const session = await getSession();

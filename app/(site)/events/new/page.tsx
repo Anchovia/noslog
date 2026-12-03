@@ -1,7 +1,10 @@
 import { redirect } from "next/navigation";
 
 import EventEditorPage from "@/features/events/components/event-editor-page";
-import { getEventWriter } from "@/features/events/server/event-service";
+import {
+    EVENT_WRITING_OPEN,
+    getEventWriter,
+} from "@/features/events/server/event-service";
 import { localizePath } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
 import { createPageMetadata } from "@/lib/metadata/site";
@@ -21,6 +24,7 @@ export default async function NewEventPage() {
         getServerI18n(),
         getEventWriter(),
     ]);
-    if (!writer.userId) redirect(localizePath("/events", locale));
+    if (!EVENT_WRITING_OPEN || !writer.userId)
+        redirect(localizePath("/events", locale));
     return <EventEditorPage event={null} eligible={writer.eligible} />;
 }

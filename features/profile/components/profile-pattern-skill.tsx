@@ -83,14 +83,20 @@ export default function ProfilePatternSkillBox({
                             </g>
                         );
                     })}
-                    <polygon
-                        points={polygon(skill.axes.map((axis) => axis.peers))}
-                        data-part="peers"
-                    />
-                    <polygon
-                        points={polygon(skill.axes.map((axis) => axis.mine))}
-                        data-part="mine"
-                    />
+                    <g className="nl-chart-radar">
+                        <polygon
+                            points={polygon(
+                                skill.axes.map((axis) => axis.mine)
+                            )}
+                            data-part="mine"
+                        />
+                        <polygon
+                            points={polygon(
+                                skill.axes.map((axis) => axis.peers)
+                            )}
+                            data-part="peers"
+                        />
+                    </g>
                 </svg>
                 <dl className="nl-profile-pattern__rows">
                     {skill.axes.map((axis) => (
@@ -101,6 +107,7 @@ export default function ProfilePatternSkillBox({
                             <dd className="nl-profile-pattern__track">
                                 {axis.mine !== null ? (
                                     <span
+                                        className="nl-chart-reveal nl-chart-bar"
                                         data-part="fill"
                                         style={{ width: `${axis.mine}%` }}
                                     />

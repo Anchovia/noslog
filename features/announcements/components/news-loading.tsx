@@ -7,6 +7,7 @@ import { LoadingStatus, SkeletonText } from "@/components/ui/skeleton";
 import { ANNOUNCEMENT_CATEGORIES } from "@/features/announcements/schemas/public-announcement-schema";
 import { EventCardSkeleton } from "@/features/events/components/event-parts";
 import { EVENT_PHASES } from "@/features/events/schemas/event-schema";
+import { EVENT_WRITING_OPEN } from "@/features/events/server/event-service";
 import { localizePath } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
 import getSession from "@/lib/session";
@@ -77,7 +78,7 @@ export async function EventBoardLoading() {
                 action={
                     <div className="nl-events__heading-tools">
                         <AnnouncementSearch search="" keep={{}} />
-                        {session.id ? null : (
+                        {session.id || !EVENT_WRITING_OPEN ? null : (
                             <IntentLink
                                 className="nl-heading-link nl-control"
                                 href={`${localizePath("/login", locale)}?returnTo=${encodeURIComponent(newPath)}`}

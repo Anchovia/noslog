@@ -6,17 +6,21 @@ import { getCachedPatternMetricRows } from "@/features/music/server/pattern-metr
 import {
     buildPatternSkill,
     chartStrengths,
-    PATTERN_SKILL_RECORDS,
     type PatternPerson,
+    type PatternPlay,
     personAxisValues,
 } from "@/features/profile/lib/pattern-skill";
 import { PUBLIC_DATA_REVALIDATE_SECONDS } from "@/lib/cache-policy";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
 
-interface BestRow {
+interface PlayRow {
     user_id: number;
     chart_id: number;
+    grade_basic: number;
+    notes: number | null;
+    level_constant: number | null;
+    difficulty: string;
     grade: number;
 }
 
@@ -26,42 +30,47 @@ async function loadPopulation(): Promise<
 > {
     const [metrics, rows] = await Promise.all([
         getCachedPatternMetricRows(),
-        db.$queryRaw<BestRow[]>`
-            SELECT ranked.user_id, ranked.chart_id, stats.grade_basic AS grade
-            FROM (
-                SELECT play.user_id, play.chart_id,
-                       row_number() OVER (
-                           PARTITION BY play.user_id
-                           ORDER BY play.grade_basic DESC, play.score DESC, play.chart_id ASC, play.id ASC
-                       ) AS position
-                FROM play_data play
-                WHERE play.grade_basic > 0
-            ) ranked
-            JOIN users u ON u.id = ranked.user_id AND u.hide_play_scores = false
-            JOIN player_stats stats ON stats.user_id = ranked.user_id AND stats.grade_basic > 0
-            WHERE ranked.position <= ${PATTERN_SKILL_RECORDS}
+        db.$queryRaw<PlayRow[]>`
+            SELECT play.user_id, play.chart_id, play.grade_basic,
+                   COALESCE(
+                       chart.note_count,
+                       play.judge_sjust + play.judge_just + play.judge_good + play.judge_near + play.judge_miss
+                   ) AS notes,
+                   chart.level_constant, chart.difficulty::text AS difficulty,
+                   stats.grade_basic AS grade
+            FROM play_data play
+            JOIN music_charts chart ON chart.id = play.chart_id
+            JOIN users u ON u.id = play.user_id AND u.hide_play_scores = false
+            JOIN player_stats stats ON stats.user_id = play.user_id AND stats.grade_basic > 0
+            WHERE play.grade_basic > 0
         `,
     ]);
     const strengths = chartStrengths(metrics);
-    const byUser = new Map<number, { grade: number; charts: number[] }>();
+    const byUser = new Map<number, { grade: number; plays: PatternPlay[] }>();
     for (const row of rows) {
         const person = byUser.get(row.user_id) ?? {
             grade: row.grade,
-            charts: [],
+            plays: [],
         };
-        person.charts.push(row.chart_id);
+        person.plays.push({
+            chartId: row.chart_id,
+            gradeBasic: row.grade_basic,
+            notes: row.notes,
+            levelConstant: row.level_constant,
+            difficulty: row.difficulty,
+        });
         byUser.set(row.user_id, person);
     }
     return [...byUser].map(([userId, person]) => ({
         userId,
         grade: person.grade,
-        axes: personAxisValues(person.charts, strengths),
+        axes: personAxisValues(person.plays, strengths),
     }));
 }
 
 const getCachedPopulation = unstable_cache(
     loadPopulation,
-    ["profile-pattern-population-v1"],
+    ["profile-pattern-population-v2"],
     {
         tags: [CACHE_TAGS.patternMetrics],
         revalidate: PUBLIC_DATA_REVALIDATE_SECONDS,
@@ -78,23 +87,53 @@ export async function getProfilePatternSkill(userId: number) {
     ]);
     const grade = own?.gradeBasic ?? 0;
     if (grade <= 0) return null;
-    const chartIds = (
+    const plays: PatternPlay[] = (
         await db.playData.findMany({
             where: { userId, gradeBasic: { gt: 0 } },
-            select: { chartId: true },
-            orderBy: [
-                { gradeBasic: "desc" },
-                { score: "desc" },
-                { chartId: "asc" },
-                { id: "asc" },
-            ],
-            take: PATTERN_SKILL_RECORDS,
+            select: {
+                chartId: true,
+                gradeBasic: true,
+                judgeSjust: true,
+                judgeJust: true,
+                judgeGood: true,
+                judgeNear: true,
+                judgeMiss: true,
+                chart: {
+                    select: {
+                        noteCount: true,
+                        levelConstant: true,
+                        difficulty: true,
+                    },
+                },
+            },
         })
-    ).map((row) => row.chartId);
+    ).map((play) => {
+        const judges = [
+            play.judgeSjust,
+            play.judgeJust,
+            play.judgeGood,
+            play.judgeNear,
+            play.judgeMiss,
+        ];
+        return {
+            chartId: play.chartId,
+            gradeBasic: play.gradeBasic,
+            notes:
+                play.chart.noteCount ??
+                (judges.every((value) => value !== null)
+                    ? (judges as number[]).reduce(
+                          (sum, value) => sum + value,
+                          0
+                      )
+                    : null),
+            levelConstant: play.chart.levelConstant,
+            difficulty: play.chart.difficulty,
+        };
+    });
     const strengths = chartStrengths(await getCachedPatternMetricRows());
     const mine: PatternPerson = {
         grade,
-        axes: personAxisValues(chartIds, strengths),
+        axes: personAxisValues(plays, strengths),
     };
     if (mine.axes.every((value) => value === null)) return null;
     return buildPatternSkill(

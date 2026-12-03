@@ -12,7 +12,10 @@ import {
     EVENT_PHASES,
     type EventPhase,
 } from "@/features/events/schemas/event-schema";
-import type { PublicEventItem } from "@/features/events/server/event-service";
+import {
+    EVENT_WRITING_OPEN,
+    type PublicEventItem,
+} from "@/features/events/server/event-service";
 import { localizePath } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
 
@@ -50,34 +53,39 @@ export default async function EventBoard({
                             search={search}
                             keep={phase === "live" ? {} : { tab: phase }}
                         />
-                        {writer.userId ? (
-                            <div className="nl-events__actions">
-                                <ButtonLink
-                                    href={localizePath("/events/mine", locale)}
-                                    variant="secondary"
-                                    size="sm"
-                                >
-                                    {t("events.mine")}
-                                </ButtonLink>
-                                {writer.eligible ? (
+                        {EVENT_WRITING_OPEN ? (
+                            writer.userId ? (
+                                <div className="nl-events__actions">
                                     <ButtonLink
-                                        href={newPath}
-                                        variant="primary"
+                                        href={localizePath(
+                                            "/events/mine",
+                                            locale
+                                        )}
+                                        variant="secondary"
                                         size="sm"
                                     >
-                                        {t("events.write")}
+                                        {t("events.mine")}
                                     </ButtonLink>
-                                ) : null}
-                            </div>
-                        ) : (
-                            <IntentLink
-                                className="nl-heading-link nl-control"
-                                href={`${localizePath("/login", locale)}?returnTo=${encodeURIComponent(newPath)}`}
-                            >
-                                {t("events.loginToWrite")}
-                                <ChevronRight aria-hidden />
-                            </IntentLink>
-                        )}
+                                    {writer.eligible ? (
+                                        <ButtonLink
+                                            href={newPath}
+                                            variant="primary"
+                                            size="sm"
+                                        >
+                                            {t("events.write")}
+                                        </ButtonLink>
+                                    ) : null}
+                                </div>
+                            ) : (
+                                <IntentLink
+                                    className="nl-heading-link nl-control"
+                                    href={`${localizePath("/login", locale)}?returnTo=${encodeURIComponent(newPath)}`}
+                                >
+                                    {t("events.loginToWrite")}
+                                    <ChevronRight aria-hidden />
+                                </IntentLink>
+                            )
+                        ) : null}
                     </div>
                 }
             />

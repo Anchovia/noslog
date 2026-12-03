@@ -1,30 +1,43 @@
-import Link from "next/link";
+"use client";
 
-import { localizePath } from "@/lib/i18n/routing";
-import { getServerI18n } from "@/lib/i18n/server";
+import Link from "next/link";
+import { useRef } from "react";
+
+import {
+    useLocalizedHref,
+    useTranslations,
+} from "@/components/i18n/locale-provider";
+import useTabIndicator from "@/lib/hooks/use-tab-indicator";
 
 /**
  * 「소식」 입구 탭: 공지사항, 이벤트 두 게시판을 한 입구로 잇는다.
  * 게시판, 주소(/announcements, /events)는 따로, 두 목록 머리에 같은 1단 탭만 둔다.
  * 그 아래 거르기는 두 쪽 모두 필터 칩(공지 분류, 이벤트 상태)
  */
-export default async function NewsTabs({
+export default function NewsTabs({
     current,
 }: {
     current: "announcements" | "events";
 }) {
-    const { locale, t } = await getServerI18n();
+    const t = useTranslations();
+    const href = useLocalizedHref();
+    const row = useRef<HTMLElement>(null);
+    useTabIndicator(row, current, "news-tabs");
     const items = [
         { key: "announcements", label: t("home.announcements") },
         { key: "events", label: t("events.title") },
     ] as const;
     return (
-        <nav className="nl-tabs nl-tabs--primary" aria-label={t("news.tabs")}>
+        <nav
+            ref={row}
+            className="nl-tabs nl-tabs--primary"
+            aria-label={t("news.tabs")}
+        >
             {items.map((item) => (
                 <Link
                     key={item.key}
                     prefetch={false}
-                    href={localizePath(`/${item.key}`, locale)}
+                    href={href(`/${item.key}`)}
                     className="nl-tabs__item nl-control"
                     data-state={item.key === current ? "active" : "inactive"}
                     aria-current={item.key === current ? "page" : undefined}

@@ -7,10 +7,14 @@ import {
     patternReference,
     patternStrength,
 } from "@/lib/chart-pattern/patternMetrics";
+import { calculateBasicGrade } from "@/lib/music/basic-grade";
 
 // 공식 Grd 는 ×100 정수로 저장한다
 export const PEER_GRADE_RANGE = 100 * 100;
-export const PATTERN_SKILL_RECORDS = 50;
+// 기여가 큰 순으로 한 곡씩 내려갈 때마다 곱하는 값(osu! 성능 점수 합산과 같은 꼴)
+export const PATTERN_SKILL_DECAY = 0.95;
+// 만점 기여가 끝없이 이어질 때의 합(1 ÷ (1 − 감쇠)). 값을 0–100 으로 바꾸는 기준
+const PATTERN_SKILL_CEILING = 1 / (1 - PATTERN_SKILL_DECAY);
 
 type Strengths = (number | null)[];
 
@@ -35,21 +39,70 @@ export function chartStrengths(rows: PatternMetricRow[]) {
     );
 }
 
+export interface PatternPlay {
+    chartId: number;
+    gradeBasic: number;
+    notes: number | null;
+    levelConstant: number | null;
+    difficulty: string;
+}
+
+/** 이 채보에서 낼 수 있는 최대 Basic Grd 대비 낸 Grd(0–1). 최대를 알 수 없으면 null */
+export function gradeAchievement(play: PatternPlay) {
+    const notes = play.notes;
+    if (!notes || notes <= 0) return null;
+    const max = calculateBasicGrade(
+        {
+            rank: "P",
+            maxCombo: notes,
+            isOnehand: false,
+            judgeSjust: notes,
+            judgeJust: 0,
+            judgeGood: 0,
+            judgeNear: 0,
+            judgeMiss: 0,
+        },
+        {
+            difficulty: play.difficulty,
+            levelConstant: play.levelConstant,
+            noteCount: notes,
+        }
+    );
+    if (!max) return null;
+    return Math.min(1, play.gradeBasic / max);
+}
+
+/**
+ * 칸마다 기록별 기여(칸 세기 × Grd 달성률)를 큰 순으로 줄 세워 0.95 씩 줄여 가며 더한 값을
+ * 0–100 으로 바꾼다. 기록을 자르지 않고 전부 쓴다.
+ */
 export function personAxisValues(
-    chartIds: readonly number[],
+    plays: readonly PatternPlay[],
     strengths: Map<number, Strengths>
 ): (number | null)[] {
+    const rated = plays
+        .map((play) => ({
+            chartId: play.chartId,
+            achievement: gradeAchievement(play),
+        }))
+        .filter(
+            (play): play is { chartId: number; achievement: number } =>
+                play.achievement !== null
+        );
     return PROFILE_PATTERN_AXES.map((_, index) => {
-        const values = chartIds
-            .map((chartId) => strengths.get(chartId)?.[index] ?? null)
-            .filter((value): value is number => value !== null);
-        return values.length
-            ? Math.round(
-                  (values.reduce((sum, value) => sum + value, 0) /
-                      values.length) *
-                      100
-              )
-            : null;
+        const contributions = rated
+            .map((play) => {
+                const strength = strengths.get(play.chartId)?.[index] ?? null;
+                return strength === null ? null : strength * play.achievement;
+            })
+            .filter((value): value is number => value !== null)
+            .sort((a, b) => b - a);
+        if (!contributions.length) return null;
+        const total = contributions.reduce(
+            (sum, value, order) => sum + value * PATTERN_SKILL_DECAY ** order,
+            0
+        );
+        return Math.round((total / PATTERN_SKILL_CEILING) * 100);
     });
 }
 

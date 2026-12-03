@@ -92,7 +92,7 @@ export function AdminDashboardRangeLink({
     return (
         <Link
             href={dashboardHref(range, metric)}
-            className="nl-segments__item nl-control"
+            className="nl-segments__item"
             aria-current={range === currentRange ? "true" : undefined}
         >
             {children}
