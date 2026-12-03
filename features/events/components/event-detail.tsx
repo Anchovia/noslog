@@ -51,14 +51,21 @@ export default async function EventDetail({
                     />
                     <h1 className="nl-page-title">{event.title}</h1>
                     <p className="nl-events__meta">
-                        {[
-                            event.authorName
-                                ? t("events.author", { name: event.authorName })
-                                : null,
-                            eventPeriod(event.startsAt, event.endsAt, locale),
-                        ]
-                            .filter(Boolean)
-                            .join(" · ")}
+                        {event.authorName ? (
+                            <>
+                                <span className="nl-post-meta__item">
+                                    {t("events.author", {
+                                        name: event.authorName,
+                                    })}
+                                </span>
+                                <span className="nl-post-meta__sep" aria-hidden>
+                                    {" · "}
+                                </span>
+                            </>
+                        ) : null}
+                        <span className="nl-post-meta__item">
+                            {eventPeriod(event.startsAt, event.endsAt, locale)}
+                        </span>
                     </p>
                 </header>
                 {event.bannerUrl ? (

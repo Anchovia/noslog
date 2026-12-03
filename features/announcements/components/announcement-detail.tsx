@@ -43,20 +43,29 @@ export default async function AnnouncementDetail({
                     />
                     <h1 className="nl-page-title">{announcement.title}</h1>
                     <p className="nl-announcements__meta">
-                        {t("announcements.published")}{" "}
-                        <time dateTime={announcement.publishedAt}>
-                            {announcementDate(announcement.publishedAt, locale)}
-                        </time>
+                        <span className="nl-post-meta__item">
+                            {t("announcements.published")}{" "}
+                            <time dateTime={announcement.publishedAt}>
+                                {announcementDate(
+                                    announcement.publishedAt,
+                                    locale
+                                )}
+                            </time>
+                        </span>
                         {announcement.modifiedAt ? (
                             <>
-                                {" · "}
-                                {t("announcements.updated")}{" "}
-                                <time dateTime={announcement.modifiedAt}>
-                                    {announcementDate(
-                                        announcement.modifiedAt,
-                                        locale
-                                    )}
-                                </time>
+                                <span className="nl-post-meta__sep" aria-hidden>
+                                    {" · "}
+                                </span>
+                                <span className="nl-post-meta__item">
+                                    {t("announcements.updated")}{" "}
+                                    <time dateTime={announcement.modifiedAt}>
+                                        {announcementDate(
+                                            announcement.modifiedAt,
+                                            locale
+                                        )}
+                                    </time>
+                                </span>
                             </>
                         ) : null}
                     </p>

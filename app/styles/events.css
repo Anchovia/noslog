@@ -418,6 +418,16 @@
     margin-inline: auto;
 }
 
+/* 상세 머리 글줄(공지 · 이벤트) — 폰 폭(672 미만)은 「 · 」 없이 항목마다 한 줄 */
+@media (max-width: 671.98px) {
+    .noslog-ui .nl-post-meta__item {
+        display: block;
+    }
+    .noslog-ui .nl-post-meta__sep {
+        display: none;
+    }
+}
+
 /* 이벤트 글쓰기 폰 폭(672 미만) — 위 막대는 「게시 요청」 만 남기고 도움말 · 임시저장 · 미리보기를 ⋯ 로, 서식 막대는 소제목 · 굵게 · 기울임 · 취소선만 앞에 두고 나머지를 ⋯ 로 */
 .noslog-ui .nl-event-editor__bar-tools {
     display: contents;
