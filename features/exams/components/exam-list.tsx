@@ -3,12 +3,12 @@
 import { ChevronRight, Lock } from "lucide-react";
 
 import {
-    useLocale,
     useLocalizedHref,
     useTranslations,
 } from "@/components/i18n/locale-provider";
 import MusicJacket from "@/components/music/music-jacket";
 import IntentLink from "@/components/ui/intent-link";
+import { LoadingStatus, SkeletonText } from "@/components/ui/skeleton";
 import { getExamStatus } from "@/features/exams/components/exam-status";
 import { getExamIdentity } from "@/features/exams/exam-identity";
 import type {
@@ -30,7 +30,6 @@ export default function ExamList({
     isAuthenticated: boolean;
 }) {
     const t = useTranslations();
-    const locale = useLocale();
     const href = useLocalizedHref();
     return (
         <div className="nl-exam-list">
@@ -51,6 +50,12 @@ export default function ExamList({
                                     exam,
                                     isAuthenticated
                                 );
+                                const covers =
+                                    mode === "event"
+                                        ? []
+                                        : exam.stages
+                                              .slice(0, 3)
+                                              .map((stage) => stage.musicIndex);
                                 const cover =
                                     mode === "event"
                                         ? (exam.rewards.find(
@@ -66,7 +71,33 @@ export default function ExamList({
                                             className="nl-exam-tile"
                                             data-kind={kind ?? undefined}
                                             data-event={cover ? "" : undefined}
+                                            data-split={
+                                                covers.length ? "" : undefined
+                                            }
                                         >
+                                            {covers.length ? (
+                                                <span className="nl-exam-tile__cover nl-exam-tile__cover--split">
+                                                    {covers.map(
+                                                        (index, order) => (
+                                                            <MusicJacket
+                                                                key={`${order}-${index}`}
+                                                                appearance="foundation"
+                                                                index={index}
+                                                                background={
+                                                                    null
+                                                                }
+                                                                title={
+                                                                    identity.title
+                                                                }
+                                                                className="nl-exam-tile__piece"
+                                                                fallback={
+                                                                    <span />
+                                                                }
+                                                            />
+                                                        )
+                                                    )}
+                                                </span>
+                                            ) : null}
                                             {cover ? (
                                                 <MusicJacket
                                                     appearance="foundation"
@@ -77,66 +108,43 @@ export default function ExamList({
                                                     fallback={<span />}
                                                 />
                                             ) : null}
-                                            {mode === "event" ? (
-                                                <span className="nl-exam-tile__head">
-                                                    <span className="nl-entity-title">
-                                                        {identity.title}
-                                                    </span>
-                                                    <ChevronRight aria-hidden />
+                                            <span className="nl-exam-tile__head">
+                                                <span className="nl-entity-title">
+                                                    {identity.title}
                                                 </span>
-                                            ) : (
-                                                <>
-                                                    <span className="nl-exam-tile__head">
-                                                        <span className="nl-section-title">
-                                                            {String(
-                                                                exam.grade ?? ""
-                                                            ).padStart(2, "0")}
-                                                        </span>
-                                                        <span className="nl-exam-tile__state nl-control">
-                                                            {kind ===
-                                                            "passed" ? (
-                                                                t(
-                                                                    "exams.status.completed"
-                                                                )
-                                                            ) : kind ===
-                                                              "insufficient" ? (
-                                                                <Lock
-                                                                    aria-label={t(
-                                                                        "exams.insufficient"
-                                                                    )}
-                                                                />
-                                                            ) : null}
-                                                            <ChevronRight
-                                                                aria-hidden
+                                                {mode === "event" ? (
+                                                    <ChevronRight aria-hidden />
+                                                ) : (
+                                                    <span className="nl-exam-tile__state">
+                                                        {kind ===
+                                                        "insufficient" ? (
+                                                            <Lock
+                                                                aria-label={t(
+                                                                    "exams.insufficient"
+                                                                )}
                                                             />
-                                                        </span>
+                                                        ) : null}
+                                                        <ChevronRight
+                                                            aria-hidden
+                                                        />
                                                     </span>
-                                                    <span className="nl-exam-tile__name nl-metadata">
-                                                        <span>
-                                                            {identity.title}
-                                                        </span>
-                                                        <span>
-                                                            {t(
-                                                                "exams.tileMeta",
-                                                                {
-                                                                    count: exam
-                                                                        .stages
-                                                                        .length,
-                                                                    grade: (
-                                                                        exam.requiredGrade /
-                                                                        100
-                                                                    ).toLocaleString(
-                                                                        locale,
-                                                                        {
-                                                                            minimumFractionDigits: 2,
-                                                                            maximumFractionDigits: 2,
-                                                                        }
-                                                                    ),
-                                                                }
-                                                            )}
-                                                        </span>
-                                                    </span>
-                                                </>
+                                                )}
+                                            </span>
+                                            {mode === "event" ? null : kind ===
+                                              "passed" ? (
+                                                // eslint-disable-next-line @next/next/no-img-element
+                                                <img
+                                                    src="/images/exams/cleared-stamp.svg"
+                                                    alt={t(
+                                                        "exams.status.completed"
+                                                    )}
+                                                    className="nl-exam-tile__stamp"
+                                                />
+                                            ) : (
+                                                <span
+                                                    className="nl-exam-tile__stamp nl-exam-tile__stamp--empty"
+                                                    aria-hidden
+                                                />
                                             )}
                                         </IntentLink>
                                     </li>
@@ -146,6 +154,44 @@ export default function ExamList({
                     </section>
                 );
             })}
+        </div>
+    );
+}
+
+// 구역마다 지금 열린 검정 수(어림) — 실제도 마지막 줄이 덜 차므로 열 수의 배수로 맞추지 않는다
+const SKELETON_TILES: Record<ExamMode, number> = {
+    basic: 10,
+    recital: 10,
+    event: 8,
+};
+
+export function ExamListSkeleton() {
+    const t = useTranslations();
+    return (
+        <div className="nl-exam-list" aria-busy="true">
+            <LoadingStatus label={t("common.loading")} />
+            {MODES.map(({ mode, title }) => (
+                <section key={mode} className="nl-exam-list__group">
+                    <h2 className="nl-section-title">{title}</h2>
+                    <ul className="nl-exam-list__grid" aria-hidden="true">
+                        {Array.from(
+                            { length: SKELETON_TILES[mode] },
+                            (_, index) => (
+                                <li key={index}>
+                                    <div className="nl-exam-tile">
+                                        <span className="nl-exam-tile__head">
+                                            <SkeletonText
+                                                className="nl-entity-title"
+                                                width="l"
+                                            />
+                                        </span>
+                                    </div>
+                                </li>
+                            )
+                        )}
+                    </ul>
+                </section>
+            ))}
         </div>
     );
 }

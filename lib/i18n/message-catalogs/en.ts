@@ -1088,7 +1088,6 @@ export const enMessages = {
     "exams.entryInfo": "Entry Information",
     "exams.entryInfoDescription": "Required Grd., fee, and passing rewards",
     "exams.requiredGrade": "Required Grd.",
-    "exams.tileMeta": "{count} songs · Grd. {grade}",
     "exams.current": "Current {value}",
     "exams.fee": "Entry Fee",
     "exams.reward": "Passing Rewards",

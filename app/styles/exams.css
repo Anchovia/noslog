@@ -634,36 +634,44 @@
     display: flex;
     align-items: center;
     gap: var(--nl-spacing-6);
-    color: var(--nl-content-default);
 }
 .noslog-ui .nl-exam-tile svg {
     width: var(--nl-icon-small);
     height: var(--nl-icon-small);
     flex: none;
 }
-.noslog-ui .nl-exam-tile__name {
+.noslog-ui .nl-exam-tile__stamp {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    color: var(--nl-content-default);
+    align-self: flex-end;
+    width: var(--nl-control-height-large);
+    height: var(--nl-control-height-large);
 }
-.noslog-ui .nl-exam-tile__name > span:first-child {
-    color: var(--nl-content-strong);
+.noslog-ui .nl-exam-tile__stamp--empty {
+    border: var(--nl-stroke-strong) dashed var(--nl-content-on-media);
+    border-radius: var(--nl-radius-full);
+    background: var(--nl-surface-media-scrim);
 }
-.noslog-ui
-    .nl-exam-tile[data-kind="insufficient"]
-    :is(.nl-section-title, .nl-exam-tile__name) {
-    color: var(--nl-content-subdued);
-}
-.noslog-ui .nl-exam-tile[data-event] {
+.noslog-ui .nl-exam-tile:is([data-event], [data-split]) {
     color: var(--nl-content-on-media);
 }
-.noslog-ui .nl-exam-tile[data-event] .nl-entity-title {
+.noslog-ui .nl-exam-tile:is([data-event], [data-split]) .nl-entity-title {
     color: inherit;
+}
+.noslog-ui .nl-exam-tile[data-kind="insufficient"] .nl-entity-title {
+    color: var(--nl-content-subdued);
 }
 .noslog-ui .nl-exam-tile__cover {
     position: absolute;
     inset: 0;
+}
+.noslog-ui .nl-exam-tile__cover--split {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.noslog-ui .nl-exam-tile__piece {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
 }
 .noslog-ui .nl-exam-tile__cover::after {
     content: "";
@@ -679,7 +687,9 @@
     transition: background-color var(--nl-motion-duration-d3)
         var(--nl-ease-easing);
 }
-.noslog-ui .nl-exam-tile[data-event] .nl-exam-tile__cover::before {
+.noslog-ui
+    .nl-exam-tile:is([data-event], [data-split])
+    .nl-exam-tile__cover::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -691,20 +701,27 @@
     transition: scale var(--nl-motion-duration-d6) var(--nl-ease-card-media);
 }
 @media (hover: hover) {
-    .noslog-ui .nl-exam-tile[data-event]:hover .nl-exam-tile__cover img {
+    .noslog-ui
+        .nl-exam-tile:is([data-event], [data-split]):hover
+        .nl-exam-tile__cover
+        img {
         scale: var(--nl-motion-scale-card-media);
     }
-    .noslog-ui .nl-exam-tile:not([data-event]):hover {
+    .noslog-ui .nl-exam-tile:not([data-event], [data-split]):hover {
         background-color: var(--nl-surface-elevated);
     }
-    .noslog-ui .nl-exam-tile[data-event]:hover .nl-exam-tile__cover::before {
+    .noslog-ui
+        .nl-exam-tile:is([data-event], [data-split]):hover
+        .nl-exam-tile__cover::before {
         background: var(--nl-press-row);
     }
 }
-.noslog-ui .nl-exam-tile:not([data-event]):active {
+.noslog-ui .nl-exam-tile:not([data-event], [data-split]):active {
     background-color: var(--nl-surface-elevated);
 }
-.noslog-ui .nl-exam-tile[data-event]:active .nl-exam-tile__cover::before {
+.noslog-ui
+    .nl-exam-tile:is([data-event], [data-split]):active
+    .nl-exam-tile__cover::before {
     background: var(--nl-press-row);
 }
 .noslog-ui .nl-exam-tile:focus-visible {

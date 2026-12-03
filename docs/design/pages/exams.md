@@ -28,10 +28,10 @@
 
 검정 목록의 본문 그릇은 `--nl-container-page` 안쪽 1152 가득이다. 격자는 6열 · 칸 사이 16(`--nl-space-box-gap`) · 타일 약 179 이고, 공지 · 이벤트 목록 머리와 왼쪽 끝이 같다.
 
-주소 `/exams` 는 목록이고 타일을 누르면 `/exams/{slug}` 상세로 간다. 종류(BASIC · RECITAL · EVENT) 제목 `nl-section-title` →12→ 타일 격자이고 종류 사이는 `--nl-space-section` 이다. 타일은 182 × 164 · 안쪽 20 · 면 `surface/surface` · 모서리 `radius/box` 이고 타일 전체가 링크다.
-Basic · Recital 타일은 왼쪽 위 급 번호(두 자리, `nl-section-title`) · 오른쪽 위 상태 + 꺾쇠 16 · 아래 급 이름과 「3곡 · Grd. 8.00」(`nl-metadata`)이다. 상태는 합격이면 글자 「합격」, Grd. 부족이면 자물쇠 16 이고 그 밖에는 없다. 잠긴 급은 글자가 흐리다.
+주소 `/exams` 는 목록이고 타일을 누르면 `/exams/{slug}` 상세로 간다. 종류(BASIC · RECITAL · EVENT) 제목 `nl-section-title` →12→ 타일 격자이고 종류 사이는 `--nl-space-section` 이다. 타일은 182 × 164 · 안쪽 20 · 모서리 `radius/box` 이고 타일 전체가 링크다.
+Basic · Recital 타일의 바탕은 과제곡 3개의 자켓을 세로 3칸(각 3분의 1 폭, 가운데 기준 잘라 채움)으로 나란히 놓은 것이다. 막은 Event 타일과 같이 위쪽 120 에 `surface/media-scrim` 이 투명으로 풀린다. 글자는 `content/on-media` 이고 잠긴 급의 흐림은 그대로다. 안은 Event 타일처럼 왼쪽 위 급 이름 한 줄(「Basic 10급」, `nl-entity-title`)과 오른쪽 위 꺾쇠 16 이고, 급 번호 · 곡 수 · Grd. 줄은 없다. 상태는 오른쪽 아래 지름 48(`--nl-control-height-large`) 한 칸이다. 합격이면 사용자가 만든 금색 발바닥 도장(`public/images/exams/cleared-stamp.svg`, 접근 이름 「합격」)이고, 합격하지 않았으면 흰 점선 원(두께 `--nl-stroke-strong` · 선색 `content/on-media` · 안쪽 `surface/media-scrim` 어두운 면이라 밝은 자켓 위에서도 보임, 장식이라 접근 이름 없음)이다. Grd. 부족이면 꺾쇠 옆 자물쇠 16 이 더해진다. 잠긴 급은 급 이름이 흐리다.
 Event 타일은 번호 없이 위에 검정 이름 전체(`nl-entity-title`)와 꺾쇠, 바탕은 해금곡(없으면 마지막 과제곡) 자켓이고 위쪽 120 에 `surface/media-scrim` 이 투명으로 풀린다(밝은 자켓 위 글자 가독, 판 q6 칸 4). 글자는 `content/on-media` 다.
-올리거나 누르면 면이 `surface/elevated` 로 바뀌고(Event 는 자켓 위 `interaction/row` 겹침 + 올릴 때 안쪽 자켓 그림만 1.05, [움직임](../foundations.md#움직임) ⑰, 막은 같이 커지지 않는다) 키 초점은 안쪽 2 `content/strong` 선이다. 폭 1056 미만은 3열(672 미만은 2열)이다.
+올리거나 누르면 자켓 위 `interaction/row` 겹침이 얹히고 올릴 때 안쪽 자켓 그림만 1.05 로 커진다([움직임](../foundations.md#움직임) ⑰, 막은 같이 커지지 않는다). 키 초점은 안쪽 2 `content/strong` 선이다. 폭 1056 미만은 3열(672 미만은 2열)이다.
 
 ### 머리 띠
 
@@ -133,6 +133,11 @@ Recital 은 급 머리 아래에 채점 방식 한 줄(`body-secondary` 흐림)�
 
 ## 바뀐 기록
 
+- [2026-12-02 검정 타일 미합격 점선 원 흰 선 · 어두운 안쪽](../../decisions/2026-12-02-exam-tile-empty-ring.md)
+- [2026-12-02 검정 타일 합격 도장](../../decisions/2026-12-02-exam-tile-stamp.md)
+- [2026-12-02 검정 타일 합격 표시](../../decisions/2026-12-02-exam-tile-passed-tag.md)
+- [2026-12-02 Basic · Recital 타일 글자 배치](../../decisions/2026-12-02-exam-tile-text-layout.md)
+- [2026-12-02 Basic · Recital 타일 자켓 바탕](../../decisions/2026-12-02-exam-tile-split-jackets.md)
 - [2026-10-28 전수 검수 고른 자리 — 합격 인증 로그아웃 링크](../../decisions/2026-10-28-audit-choices.md)
 - [2026-10-28 전수 검수 — 고른 급 면](../../decisions/2026-10-28-audit-fixes.md)
 - [2026-10-27 제목 아래 개수 · 설명 글줄 삭제](../../decisions/2026-10-27-title-subline-removal.md)

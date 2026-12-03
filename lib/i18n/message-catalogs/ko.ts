@@ -1081,7 +1081,6 @@ export const koMessages = {
     "exams.entryInfo": "응시 정보",
     "exams.entryInfoDescription": "요구 Grd., 검정료와 합격 보상",
     "exams.requiredGrade": "요구 Grd.",
-    "exams.tileMeta": "{count}곡 · Grd. {grade}",
     "exams.current": "현재 {value}",
     "exams.fee": "검정료",
     "exams.reward": "합격 보상",

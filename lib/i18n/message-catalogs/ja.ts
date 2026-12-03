@@ -1081,7 +1081,6 @@ export const jaMessages = {
     "exams.entryInfo": "受検情報",
     "exams.entryInfoDescription": "必要Grd.、受検料、合格報酬",
     "exams.requiredGrade": "必要Grd.",
-    "exams.tileMeta": "{count}曲 · Grd. {grade}",
     "exams.current": "現在 {value}",
     "exams.fee": "受検料",
     "exams.reward": "合格報酬",
