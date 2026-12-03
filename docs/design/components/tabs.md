@@ -10,6 +10,7 @@
 - 고른 항목 표시선 = 항목 맨 아래 `--nl-stroke-strong` · `content/strong` · 직각 끝 · 항목 폭. 1단 탭 줄 아래에는 1px `border/divider` 선을 두고, 고른 표시선이 그 위에 겹친다.
 - 비활성 항목은 `content/disabled`.
 - 밑줄 이동은 [기초값 — 움직임 ⑥](../foundations.md#움직임).
+- 표시선 길이는 탭 줄에 걸린 확대를 빼고 배치 값으로 잰다. 대화상자는 1.3 에서 줄며 나타나므로 그 동안 상자 값을 그대로 쓰면 첫 진입에서 밑줄이 탭보다 길다.
 
 ## 두 단계
 
@@ -26,6 +27,7 @@
 
 ## 바뀐 기록
 
+- [2026-12-02 밑줄 탭 표시선 길이 첫 진입 버그](../../decisions/2026-12-02-tab-indicator-scale-fix.md)
 - [2026-11-28 공통 층 4단계 왼쪽 미정 줄 반영](../../decisions/2026-11-28-common-layer-stage4-left.md)
 - [2026-11-26 컨트롤 크기를 다섯 단계로](../../decisions/2026-11-26-control-size-five-steps.md)
 - [2026-11-26 공용 부품 4단계 — 크기 단계 · 역할 변수 · 모서리](../../decisions/2026-11-26-components-stage4.md)
