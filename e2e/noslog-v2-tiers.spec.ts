@@ -196,7 +196,7 @@ async function prepare(
         await expect(page.locator(".nl-tier-card").first()).toBeVisible();
 }
 
-test("stages all three filter groups, cancels ranges, and commits once", async ({
+test("stages all three filter groups, cancels staged choices, and commits once", async ({
     page,
 }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -212,18 +212,9 @@ test("stages all three filter groups, cancels ranges, and commits once", async (
         "height",
         "320px"
     );
-    await dialog
-        .getByRole("button", { name: "범위 선택", exact: true })
-        .click();
     const first = dialog.getByRole("checkbox", { name: /^14\.5 / });
     await first.click();
-    await expect(first).not.toBeChecked();
-    await expect(dialog.getByRole("status")).toHaveText("끝 구간을 고르세요");
-    await dialog.getByRole("checkbox", { name: /^14\.3 / }).click();
     await expect(first).toBeChecked();
-    await expect(
-        dialog.getByRole("checkbox", { name: /^14\.4 / })
-    ).toBeChecked();
     await expect(page).not.toHaveURL(/bands=/);
     await dialog.getByRole("button", { name: "닫기", exact: true }).click();
     await expect(dialog).not.toBeVisible();
@@ -426,7 +417,10 @@ test("wide band list keeps whole rows and the footless guide closes at 32", asyn
 }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await prepare(page);
-    // 넓은 폭은 필터가 왼쪽 판에 바로 놓이고 구간 목록은 스크롤 없이 줄 수 × 32 로 전부 보인다(G3 T12, 결정본 1646:913)
+    // 넓은 폭 레일의 그룹은 닫혀 시작하니 열고 나면 구간 목록은 스크롤 없이 줄 수 × 32 로 전부 보인다(G3 T12, 결정본 1646:913)
+    await page
+        .getByRole("button", { name: "서열표 구간 펼치기", exact: true })
+        .click();
     const bandOptions = page.locator(".nl-tier-band-options");
     await expect(bandOptions.getByRole("checkbox").first()).toBeVisible();
     const optionCount = await bandOptions.getByRole("checkbox").count();

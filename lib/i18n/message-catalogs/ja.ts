@@ -1783,9 +1783,6 @@ export const jaMessages = {
     "record.balanced": "均等",
     // Public Tier browser.
     "tiers.loadError": "難易度データを読み込めませんでした。",
-    "tiers.selectRange": "範囲を選択",
-    "tiers.selectRangeEnd": "終了区間を選んでください",
-    "tiers.selectRangeStart": "開始区間を選んでください",
     "tiers.removeCondition": "{condition}の条件を解除",
     "tiers.weight.modePerSong": "{mode} Pianist · 1曲あたり",
     "tiers.modeLabel": "モード",

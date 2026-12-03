@@ -1780,9 +1780,6 @@ export const enMessages = {
     "record.balanced": "Balanced",
     // Public Tier browser.
     "tiers.loadError": "Could not load the tier data.",
-    "tiers.selectRange": "Select range",
-    "tiers.selectRangeEnd": "Choose the ending band",
-    "tiers.selectRangeStart": "Choose the starting band",
     "tiers.removeCondition": "Remove {condition} filter",
     "tiers.weight.modePerSong": "{mode} Pianist · per chart",
     "tiers.modeLabel": "Mode",

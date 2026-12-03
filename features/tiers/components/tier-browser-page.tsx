@@ -519,6 +519,7 @@ export default function TierBrowserPage({
                             query={query}
                             onChange={commit}
                             bands={bands}
+                            defaultCollapsed
                         />
                     </aside>
                 ) : null}

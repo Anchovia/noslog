@@ -141,6 +141,8 @@
     margin-left: auto;
 }
 .noslog-ui .nl-tier-rail {
+    position: sticky;
+    top: calc(var(--nl-header-height) + var(--nl-spacing-24));
     display: flex;
     width: var(--nl-sidebar-width);
     flex: none;
@@ -260,9 +262,6 @@
 }
 .noslog-ui .nl-tier-band-option:is(:active, :focus-visible) {
     background-color: var(--nl-press-row);
-}
-.noslog-ui .nl-tier-band-option[data-range-start="true"] {
-    background-color: var(--nl-surface-control);
 }
 .noslog-ui .nl-tier-bands {
     container: tier-results / inline-size;

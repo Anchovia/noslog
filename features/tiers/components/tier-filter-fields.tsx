@@ -21,13 +21,15 @@ function CollapsibleGroup({
     label,
     aside,
     children,
+    defaultCollapsed,
 }: {
     label: string;
     aside?: ReactNode;
     children: ReactNode;
+    defaultCollapsed: boolean;
 }) {
     const t = useTranslations();
-    const [collapsed, setCollapsed] = useState(false);
+    const [collapsed, setCollapsed] = useState(defaultCollapsed);
     return (
         <FilterGroup
             label={label}
@@ -91,43 +93,25 @@ export default function TierFilterFields({
     query,
     onChange,
     bands: allBands,
+    defaultCollapsed = false,
 }: {
     query: TierBrowserQuery;
     onChange: (query: TierBrowserQuery) => void;
     bands: TierBrowserBandSummary[];
+    defaultCollapsed?: boolean;
 }) {
     const t = useTranslations();
     // 지금 조건에서 0곡인 구간은 목록에서 뺀다(2026-09-22) — 이미 고른 구간은 해제할 수 있게 남긴다.
-    // 범위 선택도 보이는 구간 안에서 잇는다
     const bands = allBands.filter(
         (band) => band.totalCount > 0 || query.bands.includes(band.value)
     );
-    const [range, setRange] = useState(false);
-    const [rangeStart, setRangeStart] = useState<number | null>(null);
     function chooseBand(value: number) {
-        if (!range) {
-            onChange({
-                ...query,
-                bands: query.bands.includes(value)
-                    ? query.bands.filter((current) => current !== value)
-                    : [...query.bands, value],
-            });
-            return;
-        }
-        if (rangeStart === null) {
-            setRangeStart(value);
-            return;
-        }
-        const start = bands.findIndex((band) => band.value === rangeStart);
-        const end = bands.findIndex((band) => band.value === value);
         onChange({
             ...query,
-            bands: bands
-                .slice(Math.min(start, end), Math.max(start, end) + 1)
-                .map((band) => band.value),
+            bands: query.bands.includes(value)
+                ? query.bands.filter((current) => current !== value)
+                : [...query.bands, value],
         });
-        setRange(false);
-        setRangeStart(null);
     }
     const reset = (field: "difficulties" | "levels" | "bands") =>
         onChange({ ...query, [field]: [] });
@@ -143,35 +127,13 @@ export default function TierFilterFields({
             <CollapsibleGroup
                 label={t("tiers.bands")}
                 aside={
-                    <>
-                        <button
-                            type="button"
-                            aria-pressed={range}
-                            onClick={() => {
-                                setRange(!range);
-                                setRangeStart(null);
-                            }}
-                        >
-                            {t(
-                                rangeStart !== null
-                                    ? "tiers.selectRangeEnd"
-                                    : "tiers.selectRange"
-                            )}
+                    query.bands.length ? (
+                        <button type="button" onClick={() => reset("bands")}>
+                            {t("tiers.selectAll")}
                         </button>
-                        {query.bands.length ? (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    reset("bands");
-                                    setRange(false);
-                                    setRangeStart(null);
-                                }}
-                            >
-                                {t("tiers.selectAll")}
-                            </button>
-                        ) : null}
-                    </>
+                    ) : null
                 }
+                defaultCollapsed={defaultCollapsed}
             >
                 <div
                     className="nl-tier-band-options"
@@ -183,9 +145,6 @@ export default function TierFilterFields({
                             key={band.id}
                             className="nl-tier-band-option nl-focus-inset"
                             checked={query.bands.includes(band.value)}
-                            data-range-start={
-                                rangeStart === band.value || undefined
-                            }
                             onChange={() => chooseBand(band.value)}
                             label={
                                 <>
@@ -205,19 +164,11 @@ export default function TierFilterFields({
                         />
                     ))}
                 </div>
-                {range ? (
-                    <p className="nl-metadata nl-muted" role="status">
-                        {t(
-                            rangeStart === null
-                                ? "tiers.selectRangeStart"
-                                : "tiers.selectRangeEnd"
-                        )}
-                    </p>
-                ) : null}
             </CollapsibleGroup>
             <CollapsibleGroup
                 label={t("tiers.difficulty")}
                 aside={clearAction("difficulties")}
+                defaultCollapsed={defaultCollapsed}
             >
                 <CheckRows
                     label={t("tiers.difficulty")}
@@ -239,6 +190,7 @@ export default function TierFilterFields({
             <CollapsibleGroup
                 label={t("tiers.officialLevel")}
                 aside={clearAction("levels")}
+                defaultCollapsed={defaultCollapsed}
             >
                 <p className="nl-metadata nl-muted">Normal / Hard / Expert</p>
                 <CheckRows
