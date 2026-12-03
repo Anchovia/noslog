@@ -23,17 +23,31 @@ export function indicatorGeometry(
     };
 }
 
+const lastPlaced = new Map<string, { x: number; width: number }>();
+
 /**
  * 밑줄 탭(`nl-tabs`)의 고른 표시선을 줄 하나로 그려, 고른 탭이 바뀌면 그 자리로 옮겨 가게 한다(tabs.css).
  * 고른 탭의 왼쪽, 폭을 재서 줄에 넘긴다. 탭 폭이 글자 폭이라 소수점이 생겨 offset 값 대신 실제 상자로 잰다
  */
 export default function useTabIndicator(
     list: RefObject<HTMLElement | null>,
-    selected: unknown
+    selected: unknown,
+    remember?: string
 ) {
     useLayoutEffect(() => {
         const row = list.current;
         if (!row) return;
+        // 주소가 바뀌어 탭 줄을 새로 그리는 탭은 이전 줄의 마지막 자리에서 출발한다
+        const before = remember ? lastPlaced.get(remember) : undefined;
+        if (before) {
+            row.style.setProperty("--nl-tabs-indicator-x", `${before.x}px`);
+            row.style.setProperty(
+                "--nl-tabs-indicator-width",
+                `${before.width}px`
+            );
+            row.setAttribute("data-indicator", "");
+            void row.offsetWidth;
+        }
         function place() {
             if (!row) return;
             const active = row.querySelector<HTMLElement>(ACTIVE_TAB);
@@ -52,6 +66,7 @@ export default function useTabIndicator(
             row.style.setProperty("--nl-tabs-indicator-x", `${x}px`);
             row.style.setProperty("--nl-tabs-indicator-width", `${width}px`);
             row.setAttribute("data-indicator", "");
+            if (remember) lastPlaced.set(remember, { x, width });
         }
         place();
         // 줄 폭, 글자 폭이 바뀌면(글꼴 받기, 창 크기) 다시 잰다
@@ -59,5 +74,5 @@ export default function useTabIndicator(
         observer.observe(row);
         Array.from(row.children).forEach((item) => observer.observe(item));
         return () => observer.disconnect();
-    }, [list, selected]);
+    }, [list, selected, remember]);
 }
