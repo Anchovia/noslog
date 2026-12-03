@@ -17,10 +17,14 @@ import type {
     ProfileMode,
     ProfileProgressPayload,
 } from "@/features/profile/schemas/public-profile-schema";
-import type { ProfileOverviewContext } from "@/features/profile/server/profile-overview-service";
+import type {
+    ProfileHeaderContext,
+    ProfileOverviewContext,
+} from "@/features/profile/server/profile-overview-service";
 import type { ProfilePinnedRecords } from "@/features/profile/server/profile-pinned-service";
 import type { ProfileUser } from "@/features/profile/types/profile";
 
+import { ProfileHeadline } from "./profile-identity";
 import ProfileLevels from "./profile-levels";
 import ProfilePinned from "./profile-pinned";
 import ProfilePlaysList from "./profile-plays-list";
@@ -37,6 +41,7 @@ export default function PublicProfilePage({
     pinned = null,
     recentOnlyMe = false,
     scoresHidden = false,
+    standings,
 }: {
     user: ProfileUser;
     isOwner: boolean;
@@ -51,6 +56,8 @@ export default function PublicProfilePage({
     pinned?: ProfilePinnedRecords | null;
     /** 숨긴 최근 플레이를 본인이 볼 때(2026-09-26 P1) */
     recentOnlyMe?: boolean;
+    /** 폰 개요 탭의 수치 띠 면에 쓰는 모드별 레이팅 순위. 개요 탭만 넘긴다 */
+    standings?: ProfileHeaderContext["ratingStandings"];
 }) {
     const t = useTranslations();
     const href = useLocalizedHref();
@@ -111,6 +118,15 @@ export default function PublicProfilePage({
         );
     return (
         <div className="nl-profile-body">
+            {standings && (user.grade_basic || user.grade_recital) ? (
+                <section className="nl-profile-section nl-profile-headline-face">
+                    <ProfileHeadline
+                        user={user}
+                        standings={standings}
+                        mode={mode}
+                    />
+                </section>
+            ) : null}
             {pinned ? <ProfilePinned pinned={pinned} /> : null}
             <div className="nl-profile-main">
                 <ProfileProgress

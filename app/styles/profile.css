@@ -91,7 +91,6 @@
     .noslog-ui .nl-profile-identity__row {
         grid-template-areas:
             "avatar identity"
-            "headline headline"
             "rule rule"
             "nav nav";
     }
@@ -262,6 +261,20 @@
     align-items: flex-end;
     gap: var(--nl-spacing-4);
     min-width: 0;
+}
+.noslog-ui .nl-profile-headline dt {
+    white-space: nowrap;
+}
+/* 폰 개요 면 — 세 칸이 한 줄에 안 들어가는 칸 폭(상자 안쪽 302 이하, en 이 가장 넓은 302)에서는 그레이드 1행, 순위 둘 2행 */
+@container profile-section (max-width: 302px) {
+    .noslog-ui .nl-profile-headline-face .nl-profile-headline__cells {
+        flex-wrap: wrap;
+        row-gap: var(--nl-spacing-16);
+    }
+    .noslog-ui .nl-profile-headline-face .nl-profile-headline__grade {
+        flex: 0 0 100%;
+        align-items: center;
+    }
 }
 .noslog-ui .nl-profile-headline dd {
     margin: 0;
@@ -480,6 +493,20 @@
     background: var(--nl-surface-surface);
     box-shadow: var(--nl-box-shadow);
     container: profile-section / inline-size;
+}
+/* 폰(672 미만) 개요 탭 수치 띠 면 — 고정 기록 위. 672 이상은 머리 안 띠를 쓴다 */
+.noslog-ui .nl-profile-headline-face {
+    order: -1;
+}
+@media (min-width: 672px) {
+    .noslog-ui .nl-profile-headline-face {
+        display: none;
+    }
+}
+@media (max-width: 671px) {
+    .noslog-ui .nl-profile-identity .nl-profile-headline {
+        display: none;
+    }
 }
 .noslog-ui .nl-profile-section__header {
     display: flex;

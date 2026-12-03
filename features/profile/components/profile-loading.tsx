@@ -61,6 +61,48 @@ function SortTriggerSkeleton({ label, size }: { label: string; size?: "sm" }) {
  * 프로필 머리 + 구역 탭 스켈레톤(2026-09-25 D2) — 레이아웃이 머리를 불러오는 동안. 실제 머리와 같은 클래스 · 격자:
  * 아바타 · 이름 · 명판 줄 · 메타 줄 · 모드 세그먼트(실제 부품) · 수치 자리 → 탭 줄(실제 글자)
  */
+/** 핵심 수치 띠 스켈레톤 — 머리 안(672 이상)과 폰 개요 탭 면이 같은 틀 */
+function HeadlineSkeleton() {
+    const t = useTranslations();
+    return (
+        <div className="nl-profile-headline">
+            <dl className="nl-profile-headline__cells">
+                <div className="nl-profile-headline__grade">
+                    {/* 지표 고르기(CompactSelect M) — 값은 스크립트 뒤에 채워져 같은 모양의 정적 트리거로 */}
+                    <dt>
+                        <span className="nl-compact-select nl-control nl-compact-select--compact">
+                            <span>{t("profile.grade")}</span>
+                            <ChevronDown aria-hidden />
+                        </span>
+                    </dt>
+                    <dd className="nl-metric-display">
+                        <SkeletonText
+                            className="nl-metric-display"
+                            sample="0,000.00"
+                        />
+                    </dd>
+                </div>
+                {(
+                    [
+                        "profile.headlineWorld",
+                        "profile.headlineCountry",
+                    ] as const
+                ).map((label) => (
+                    <div key={label} className="nl-profile-headline__rank">
+                        <dt className="nl-control nl-muted">{t(label)}</dt>
+                        <dd className="nl-metric-display">
+                            <SkeletonText
+                                className="nl-metric-display"
+                                sample="#00"
+                            />
+                        </dd>
+                    </div>
+                ))}
+            </dl>
+        </div>
+    );
+}
+
 export function ProfileHeaderSkeleton() {
     const t = useTranslations();
     return (
@@ -105,46 +147,7 @@ export function ProfileHeaderSkeleton() {
                             </span>
                         </div>
                     </div>
-                    <div className="nl-profile-headline">
-                        <dl className="nl-profile-headline__cells">
-                            <div className="nl-profile-headline__grade">
-                                {/* 지표 고르기(CompactSelect M) — 값은 스크립트 뒤에 채워져 같은 모양의 정적 트리거로 */}
-                                <dt>
-                                    <span className="nl-compact-select nl-control nl-compact-select--compact">
-                                        <span>{t("profile.grade")}</span>
-                                        <ChevronDown aria-hidden />
-                                    </span>
-                                </dt>
-                                <dd className="nl-metric-display">
-                                    <SkeletonText
-                                        className="nl-metric-display"
-                                        sample="0,000.00"
-                                    />
-                                </dd>
-                            </div>
-                            {(
-                                [
-                                    "profile.headlineWorld",
-                                    "profile.headlineCountry",
-                                ] as const
-                            ).map((label) => (
-                                <div
-                                    key={label}
-                                    className="nl-profile-headline__rank"
-                                >
-                                    <dt className="nl-control nl-muted">
-                                        {t(label)}
-                                    </dt>
-                                    <dd className="nl-metric-display">
-                                        <SkeletonText
-                                            className="nl-metric-display"
-                                            sample="#00"
-                                        />
-                                    </dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </div>
+                    <HeadlineSkeleton />
                     <hr className="nl-profile-identity__rule" />
                     <div className="nl-profile-identity__nav">
                         <div className="nl-profile-identity__tabs">
@@ -238,6 +241,13 @@ export default function ProfileLoading() {
     return (
         <div className="nl-profile-body" aria-busy="true">
             <LoadingStatus label={t("profile.loading")} />
+            <section
+                className="nl-profile-section nl-profile-headline-face"
+                aria-hidden="true"
+                inert
+            >
+                <HeadlineSkeleton />
+            </section>
             <div className="nl-profile-main" aria-hidden="true" inert>
                 <ProgressSkeleton />
                 {plays("best", t("profile.bestPlays"))}
