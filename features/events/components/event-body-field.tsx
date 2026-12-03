@@ -18,6 +18,7 @@ import type { ClipboardEvent, DragEvent, ReactNode, Ref } from "react";
 import { useEffect, useImperativeHandle, useRef } from "react";
 import { toast } from "sonner";
 
+import ActionMenu from "@/components/ui/action-menu";
 import IconButton from "@/components/ui/icon-button";
 import { applyMarkdownTool } from "@/components/ui/markdown-editor";
 import {
@@ -26,6 +27,14 @@ import {
 } from "@/lib/image-upload-rules";
 
 type Tool = Parameters<typeof applyMarkdownTool>[3];
+// 폰 폭(672 미만)에서 막대 앞에 남기는 서식. 나머지는 ⋯ 메뉴로 간다
+const PHONE_FIRST: Tool[] = [
+    "heading",
+    "subheading",
+    "bold",
+    "italic",
+    "strike",
+];
 const TOOLS: { tool: Tool; icon: ReactNode }[] = [
     { tool: "heading", icon: <Heading2 className="nl-icon" aria-hidden /> },
     { tool: "subheading", icon: <Heading3 className="nl-icon" aria-hidden /> },
@@ -186,6 +195,11 @@ export default function EventBodyField({
                         key={tool}
                         label={labels[tool as keyof EventBodyLabels]}
                         size="compact"
+                        className={
+                            PHONE_FIRST.includes(tool)
+                                ? undefined
+                                : "nl-event-editor__format-extra"
+                        }
                         // 눌러도 입력칸의 포커스와 고른 자리를 지킨다
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => apply(tool)}
@@ -193,6 +207,17 @@ export default function EventBodyField({
                         {icon}
                     </IconButton>
                 ))}
+                <span className="nl-event-editor__format-more">
+                    <ActionMenu
+                        label={labels.tools}
+                        items={TOOLS.filter(
+                            ({ tool }) => !PHONE_FIRST.includes(tool)
+                        ).map(({ tool }) => ({
+                            label: labels[tool as keyof EventBodyLabels],
+                            onSelect: () => apply(tool),
+                        }))}
+                    />
+                </span>
             </div>
             <textarea
                 ref={(node) => {

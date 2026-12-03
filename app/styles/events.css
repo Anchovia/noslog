@@ -411,3 +411,22 @@
     max-width: var(--nl-container-reading);
     margin-inline: auto;
 }
+
+/* 이벤트 글쓰기 폰 폭(672 미만) — 위 막대는 「게시 요청」 만 남기고 도움말 · 임시저장 · 미리보기를 ⋯ 로, 서식 막대는 소제목 · 굵게 · 기울임 · 취소선만 앞에 두고 나머지를 ⋯ 로 */
+.noslog-ui .nl-event-editor__bar-tools {
+    display: contents;
+}
+.noslog-ui .nl-event-editor__bar-more,
+.noslog-ui .nl-event-editor__format-more {
+    display: none;
+}
+@media (max-width: 671.98px) {
+    .noslog-ui .nl-event-editor__bar-tools,
+    .noslog-ui .nl-event-editor__format-extra {
+        display: none;
+    }
+    .noslog-ui .nl-event-editor__bar-more,
+    .noslog-ui .nl-event-editor__format-more {
+        display: flex;
+    }
+}

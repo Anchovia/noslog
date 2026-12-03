@@ -28,6 +28,7 @@ import {
     useTranslations,
 } from "@/components/i18n/locale-provider";
 import ActionButton from "@/components/ui/action-button";
+import ActionMenu from "@/components/ui/action-menu";
 import { foundationButtonClass } from "@/components/ui/button";
 import ButtonLink from "@/components/ui/button-link";
 import Disclosure from "@/components/ui/disclosure";
@@ -285,29 +286,51 @@ export default function EventEditor({
                                     : t("events.save.saved")}
                         </span>
                     ) : null}
-                    <TermHelp
-                        ariaLabel={t("events.editor.help")}
-                        description={t("events.form.contentHelp")}
-                        icon={false}
-                        plain
-                        iconButton
-                    >
-                        <CircleHelp className="nl-icon" aria-hidden />
-                    </TermHelp>
-                    <ActionButton
-                        variant="secondary"
-                        busy={pending === "draft"}
-                        busyLabel={t("events.actions.saving")}
-                        onClick={() => save("draft")}
-                    >
-                        {t("events.actions.saveDraft")}
-                    </ActionButton>
-                    <ActionButton
-                        variant="secondary"
-                        onClick={() => setPreviewOpen(true)}
-                    >
-                        {t("events.editor.preview")}
-                    </ActionButton>
+                    <span className="nl-event-editor__bar-tools">
+                        <TermHelp
+                            ariaLabel={t("events.editor.help")}
+                            description={t("events.form.contentHelp")}
+                            icon={false}
+                            plain
+                            iconButton
+                        >
+                            <CircleHelp className="nl-icon" aria-hidden />
+                        </TermHelp>
+                        <ActionButton
+                            variant="secondary"
+                            busy={pending === "draft"}
+                            busyLabel={t("events.actions.saving")}
+                            onClick={() => save("draft")}
+                        >
+                            {t("events.actions.saveDraft")}
+                        </ActionButton>
+                        <ActionButton
+                            variant="secondary"
+                            onClick={() => setPreviewOpen(true)}
+                        >
+                            {t("events.editor.preview")}
+                        </ActionButton>
+                    </span>
+                    <span className="nl-event-editor__bar-more">
+                        <ActionMenu
+                            label={t("profile.more")}
+                            items={[
+                                {
+                                    label: t("events.editor.help"),
+                                    onSelect: () =>
+                                        toast(t("events.form.contentHelp")),
+                                },
+                                {
+                                    label: t("events.actions.saveDraft"),
+                                    onSelect: () => void save("draft"),
+                                },
+                                {
+                                    label: t("events.editor.preview"),
+                                    onSelect: () => setPreviewOpen(true),
+                                },
+                            ]}
+                        />
+                    </span>
                     <ActionButton
                         busy={pending === "submit"}
                         busyLabel={t("events.actions.saving")}
