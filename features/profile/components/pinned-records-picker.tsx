@@ -35,12 +35,14 @@ function parse(value: string): Draft[] {
  * 빈 값 = 자동(베스트 상위 3곡)
  */
 export default function PinnedRecordsPicker({
+    mode,
     records,
     value,
     onChange,
     disabled,
     error,
 }: {
+    mode: "basic" | "recital";
     records: readonly PinnableRecord[];
     /** 고른 기록 JSON(폼 값) */
     value: string;
@@ -50,6 +52,7 @@ export default function PinnedRecordsPicker({
 }) {
     const t = useTranslations();
     const locale = useLocale();
+    const title = t(`profile.pinned.title.${mode}`);
     const [open, setOpen] = useState(false);
     const [draft, setDraft] = useState<Draft[]>([]);
     const [query, setQuery] = useState("");
@@ -96,7 +99,7 @@ export default function PinnedRecordsPicker({
 
     return (
         <div className="nl-settings__zone">
-            <p className="nl-control">{t("profile.pinned.title")}</p>
+            <p className="nl-control">{title}</p>
             <div className="nl-settings__arcade-row">
                 {records.length ? (
                     // 고른 것이 없으면 값 자리는 비워 둔다(자동 = 베스트 상위 3곡, 글자 설명 없음 — 2026-10-01 사용자)
@@ -141,7 +144,7 @@ export default function PinnedRecordsPicker({
                 className="nl-settings-dialog"
                 open={open}
                 onOpenChange={setOpen}
-                title={t("profile.pinned.title")}
+                title={title}
                 onCloseAutoFocus={(event) => {
                     event.preventDefault();
                     changeButton.current?.focus();

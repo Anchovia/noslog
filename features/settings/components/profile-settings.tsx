@@ -79,7 +79,14 @@ export default function ProfileSettings({
         control,
         name: "achievementShowcase",
     });
-    const pinnedRecords = useWatch({ control, name: "pinnedRecords" });
+    const pinnedRecordsBasic = useWatch({
+        control,
+        name: "pinnedRecordsBasic",
+    });
+    const pinnedRecordsRecital = useWatch({
+        control,
+        name: "pinnedRecordsRecital",
+    });
     const username = useWatch({ control, name: "username" });
     // 칸마다 바로 저장(2026-10-01 B — Misskey 식) — 마지막으로 저장된 값. 한 칸을 저장할 때 나머지는 이 값 그대로 보낸다
     const [savedProfile, setSavedProfile] = useState<SettingsProfileFormValues>(
@@ -167,7 +174,9 @@ export default function ProfileSettings({
             const base = Object.fromEntries(
                 Object.entries(savedProfile).filter(
                     ([key]) =>
-                        key !== "achievementShowcase" && key !== "pinnedRecords"
+                        key !== "achievementShowcase" &&
+                        key !== "pinnedRecordsBasic" &&
+                        key !== "pinnedRecordsRecital"
                 )
             );
             const result = await submitAction(
@@ -207,7 +216,8 @@ export default function ProfileSettings({
             | "avatar"
             | "preferredArcadeId"
             | "achievementShowcase"
-            | "pinnedRecords",
+            | "pinnedRecordsBasic"
+            | "pinnedRecordsRecital",
         value: string
     ) {
         setValue(field, value);
@@ -487,11 +497,24 @@ export default function ProfileSettings({
                     />
                     {/* 고정 기록(2026-09-26 S2) — 프로필 업적 칸과 같은 모양, 「저장」 때 함께 저장 */}
                     <PinnedRecordsPicker
+                        mode="basic"
                         records={user.pinnableRecords}
-                        value={pinnedRecords ?? ""}
-                        onChange={(value) => change("pinnedRecords", value)}
+                        value={pinnedRecordsBasic ?? ""}
+                        onChange={(value) =>
+                            change("pinnedRecordsBasic", value)
+                        }
                         disabled={busy}
-                        error={errors.pinnedRecords?.message}
+                        error={errors.pinnedRecordsBasic?.message}
+                    />
+                    <PinnedRecordsPicker
+                        mode="recital"
+                        records={user.pinnableRecords}
+                        value={pinnedRecordsRecital ?? ""}
+                        onChange={(value) =>
+                            change("pinnedRecordsRecital", value)
+                        }
+                        disabled={busy}
+                        error={errors.pinnedRecordsRecital?.message}
                     />
                 </div>
                 {/* 맨 아래 「저장」 없음 — 칸마다 바로 저장하고, 저장 상태(저장 중 · 저장됨 · 실패 + 다시 시도)는 이 한 곳에 보인다 */}

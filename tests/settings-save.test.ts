@@ -433,24 +433,38 @@ describe("P10 settings save boundaries", () => {
             await saveSettingsProfile(
                 settingsFormData({
                     ...profile,
-                    pinnedRecords: JSON.stringify([
+                    pinnedRecordsBasic: JSON.stringify([
                         { chartId: 5, comment: "첫 S" },
                         { chartId: 2, comment: null },
                     ]),
                 })
             );
-            expect(mocks.setPinned).toHaveBeenLastCalledWith(9, [
+            expect(mocks.setPinned).toHaveBeenLastCalledWith(9, "basic", [
                 { chartId: 5, comment: "첫 S" },
                 { chartId: 2, comment: null },
             ]);
             await saveSettingsProfile(
-                settingsFormData({ ...profile, pinnedRecords: "" })
+                settingsFormData({ ...profile, pinnedRecordsBasic: "" })
             );
-            expect(mocks.setPinned).toHaveBeenLastCalledWith(9, []);
+            expect(mocks.setPinned).toHaveBeenLastCalledWith(9, "basic", []);
+        });
+        it("Recital 칸은 Recital 로만 저장한다", async () => {
+            await saveSettingsProfile(
+                settingsFormData({
+                    ...profile,
+                    pinnedRecordsRecital: JSON.stringify([
+                        { chartId: 4, comment: null },
+                    ]),
+                })
+            );
+            expect(mocks.setPinned).toHaveBeenCalledTimes(1);
+            expect(mocks.setPinned).toHaveBeenLastCalledWith(9, "recital", [
+                { chartId: 4, comment: null },
+            ]);
         });
         it("형식이 틀리거나 점수가 없는 채보면 프로필도 저장하지 않는다", async () => {
             const bad = await saveSettingsProfile(
-                settingsFormData({ ...profile, pinnedRecords: "[1,2" })
+                settingsFormData({ ...profile, pinnedRecordsBasic: "[1,2" })
             );
             expect(bad.success).toBe(false);
             expect(mocks.setPinned).not.toHaveBeenCalled();
@@ -458,14 +472,14 @@ describe("P10 settings save boundaries", () => {
             const result = await saveSettingsProfile(
                 settingsFormData({
                     ...profile,
-                    pinnedRecords: JSON.stringify([
+                    pinnedRecordsBasic: JSON.stringify([
                         { chartId: 5, comment: null },
                     ]),
                 })
             );
             expect(result).toMatchObject({
                 success: false,
-                fieldErrors: { pinnedRecords: ["profile.pinned.failed"] },
+                fieldErrors: { pinnedRecordsBasic: ["profile.pinned.failed"] },
             });
             expect(mocks.updateUser).not.toHaveBeenCalled();
         });

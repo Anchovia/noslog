@@ -119,7 +119,7 @@ export default async function ProfilePage({
             { owner: isOwner }
         ),
         getProfileStats(id),
-        getProfilePinnedRecords(id, { owner: isOwner }),
+        getProfilePinnedRecords(id, mode, { owner: isOwner }),
         // 폰 개요 탭의 수치 띠 면(레이팅 순위) — 머리와 같은 값, 동기화 상태는 쓰지 않아 남의 보기와 같게 부른다
         getProfileHeaderContext(id, false, profileData.user.country),
     ]);

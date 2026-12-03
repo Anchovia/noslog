@@ -130,17 +130,24 @@ export async function saveSettingsProfile(
                 };
         }
         // 고정 기록(2026-09-26 S2) — 점수가 있는 채보만. 잘못된 값이면 프로필도 저장하지 않는다
-        if (values.pinnedRecords !== undefined) {
+        for (const mode of ["basic", "recital"] as const) {
+            const field =
+                mode === "basic"
+                    ? "pinnedRecordsBasic"
+                    : "pinnedRecordsRecital";
+            const value = values[field];
+            if (value === undefined) continue;
             const pinned = await setPinnedRecords(
                 session.id,
-                pinnedRecordsValueSchema.parse(values.pinnedRecords)
+                mode,
+                pinnedRecordsValueSchema.parse(value)
             );
             if (pinned.status !== "ok")
                 return {
                     success: false,
                     message: t("profile.pinned.failed"),
                     fieldErrors: {
-                        pinnedRecords: [t("profile.pinned.failed")],
+                        [field]: [t("profile.pinned.failed")],
                     },
                 };
         }

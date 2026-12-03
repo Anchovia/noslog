@@ -32,6 +32,8 @@ const playSelect = {
     chart: chartMusicSelect,
 } as const;
 
+export type PinnedMode = "basic" | "recital";
+
 export type ProfilePinnedRecord = ProfilePlay & {
     comment: string | null;
     /** 모드별 Grd 기여(베스트 성과 줄과 같은 값) — 0 이면 null */
@@ -39,17 +41,18 @@ export type ProfilePinnedRecord = ProfilePlay & {
 };
 
 /**
- * 프로필 개요 「고정 기록」(2026-09-26 S2) — 고른 채보의 지금 기록(고른 순서) · 한 줄 소감.
- * 고른 것이 없거나 고른 채보의 기록이 모두 사라졌으면 Basic 베스트 상위 3곡(auto)
+ * 프로필 개요 「고정 기록」(2026-09-26 S2) — 보는 모드에서 고른 채보의 지금 기록(고른 순서) · 한 줄 소감.
+ * 고른 것이 없거나 고른 채보의 기록이 모두 사라졌으면 그 모드 베스트 상위 3곡(auto)
  */
 export async function getProfilePinnedRecords(
     userId: number,
+    mode: PinnedMode,
     /** 본인이 자기 프로필을 볼 때 — 플레이 활동을 숨겨도 달성일은 본인에게 보인다 */
     { owner = false }: { owner?: boolean } = {}
 ) {
     const [pins, user] = await Promise.all([
         db.userPinnedRecord.findMany({
-            where: { userId: userId },
+            where: { userId: userId, mode },
             orderBy: { position: "asc" },
             select: { chartId: true, comment: true },
         }),
@@ -78,12 +81,13 @@ export async function getProfilePinnedRecords(
         return play ? [{ play, comment: pin.comment }] : [];
     });
     const auto = !chosen.length;
+    const gradeField = mode === "recital" ? "gradeRecital" : "gradeBasic";
     const rows = auto
         ? (
               await db.playData.findMany({
-                  where: { userId: userId, gradeBasic: { gt: 0 } },
+                  where: { userId: userId, [gradeField]: { gt: 0 } },
                   orderBy: [
-                      { gradeBasic: "desc" },
+                      { [gradeField]: "desc" },
                       { score: "desc" },
                       { chartId: "asc" },
                       { id: "asc" },
@@ -142,9 +146,13 @@ export async function getPinnableRecords(userId: number) {
         db.userPinnedRecord.findMany({
             where: { userId: userId },
             orderBy: { position: "asc" },
-            select: { chartId: true, comment: true },
+            select: { mode: true, chartId: true, comment: true },
         }),
     ]);
+    const pinsOf = (mode: PinnedMode) =>
+        pins
+            .filter((pin) => pin.mode === mode)
+            .map((pin) => ({ chartId: pin.chartId, comment: pin.comment }));
     return {
         records: plays.map((play) => ({
             chartId: play.chartId,
@@ -155,16 +163,14 @@ export async function getPinnableRecords(userId: number) {
             level: play.level,
             score: play.score,
         })),
-        pins: pins.map((pin) => ({
-            chartId: pin.chartId,
-            comment: pin.comment,
-        })),
+        pins: { basic: pinsOf("basic"), recital: pinsOf("recital") },
     };
 }
 
-/** 고정 기록 저장 — 점수가 있는 채보만, 고른 순서가 칸 순서. 통째로 바꾼다(빈 배열 = 자동) */
+/** 고정 기록 저장 — 점수가 있는 채보만, 고른 순서가 칸 순서. 그 모드만 통째로 바꾼다(빈 배열 = 자동) */
 export async function setPinnedRecords(
     userId: number,
+    mode: PinnedMode,
     items: readonly PinnedRecordInput[]
 ): Promise<{ status: "ok" } | { status: "not-played" }> {
     if (items.length) {
@@ -178,10 +184,11 @@ export async function setPinnedRecords(
         if (played !== items.length) return { status: "not-played" };
     }
     await db.$transaction([
-        db.userPinnedRecord.deleteMany({ where: { userId: userId } }),
+        db.userPinnedRecord.deleteMany({ where: { userId: userId, mode } }),
         db.userPinnedRecord.createMany({
             data: items.map((item, index) => ({
                 userId: userId,
+                mode,
                 chartId: item.chartId,
                 position: index + 1,
                 comment: item.comment,

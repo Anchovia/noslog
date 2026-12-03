@@ -88,7 +88,7 @@ describe("profile pinned records", () => {
             { chartId: 9, comment: "기록이 사라진 채보" },
         ]);
         mocks.plays.mockResolvedValue([play(1), play(2)]);
-        const result = await getProfilePinnedRecords(7);
+        const result = await getProfilePinnedRecords(7, "basic");
         expect(result.auto).toBe(false);
         expect(result.items.map((item) => [item.title, item.comment])).toEqual([
             ["Song 2", "좋아하는 곡"],
@@ -99,24 +99,26 @@ describe("profile pinned records", () => {
         mocks.user.mockResolvedValue({ hidePlayActivity: true });
         mocks.pins.mockResolvedValue([{ chartId: 1, comment: null }]);
         mocks.plays.mockResolvedValue([play(1)]);
-        const other = await getProfilePinnedRecords(7);
+        const other = await getProfilePinnedRecords(7, "basic");
         expect(other.items[0].playedAt).toBeNull();
         expect(other.items[0].score).toBe(950000);
         mocks.user.mockClear();
-        const owner = await getProfilePinnedRecords(7, { owner: true });
+        const owner = await getProfilePinnedRecords(7, "basic", {
+            owner: true,
+        });
         expect(owner.items[0].playedAt).toBe("2026-09-12 21:00");
         expect(mocks.user).not.toHaveBeenCalled();
     });
     it("플레이 활동이 공개면 남에게도 고정 기록 달성일을 준다", async () => {
         mocks.pins.mockResolvedValue([]);
         mocks.plays.mockResolvedValue([play(5)]);
-        const result = await getProfilePinnedRecords(7);
+        const result = await getProfilePinnedRecords(7, "basic");
         expect(result.items[0].playedAt).toBe("2026-09-12 21:00");
     });
     it("falls back to the Basic best top three when nothing is pinned", async () => {
         mocks.pins.mockResolvedValue([]);
         mocks.plays.mockResolvedValue([play(5), play(6), play(7)]);
-        const result = await getProfilePinnedRecords(7);
+        const result = await getProfilePinnedRecords(7, "basic");
         expect(result.auto).toBe(true);
         expect(result.items).toHaveLength(3);
         expect(mocks.plays).toHaveBeenCalledWith(
@@ -126,10 +128,30 @@ describe("profile pinned records", () => {
             })
         );
     });
+    it("Recital 보기는 Recital 고정과 Recital 베스트 상위 3곡만 쓴다", async () => {
+        mocks.pins.mockResolvedValue([]);
+        mocks.plays.mockResolvedValue([play(5)]);
+        await getProfilePinnedRecords(7, "recital");
+        expect(mocks.pins).toHaveBeenCalledWith(
+            expect.objectContaining({ where: { userId: 7, mode: "recital" } })
+        );
+        expect(mocks.plays).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: { userId: 7, gradeRecital: { gt: 0 } },
+                take: 3,
+            })
+        );
+    });
+    it("한 모드를 저장해도 다른 모드의 고정은 지우지 않는다", async () => {
+        await setPinnedRecords(7, "recital", []);
+        expect(mocks.deleteMany).toHaveBeenCalledWith({
+            where: { userId: 7, mode: "recital" },
+        });
+    });
     it("saves only charts the player has a score on, replacing the whole set", async () => {
         mocks.count.mockResolvedValue(1);
         expect(
-            await setPinnedRecords(7, [
+            await setPinnedRecords(7, "basic", [
                 { chartId: 1, comment: null },
                 { chartId: 2, comment: "x" },
             ])
@@ -137,18 +159,32 @@ describe("profile pinned records", () => {
         expect(mocks.transaction).not.toHaveBeenCalled();
         mocks.count.mockResolvedValue(2);
         expect(
-            await setPinnedRecords(7, [
+            await setPinnedRecords(7, "basic", [
                 { chartId: 1, comment: null },
                 { chartId: 2, comment: "x" },
             ])
         ).toEqual({ status: "ok" });
         expect(mocks.createMany).toHaveBeenCalledWith({
             data: [
-                { userId: 7, chartId: 1, position: 1, comment: null },
-                { userId: 7, chartId: 2, position: 2, comment: "x" },
+                {
+                    userId: 7,
+                    mode: "basic",
+                    chartId: 1,
+                    position: 1,
+                    comment: null,
+                },
+                {
+                    userId: 7,
+                    mode: "basic",
+                    chartId: 2,
+                    position: 2,
+                    comment: "x",
+                },
             ],
         });
-        expect(await setPinnedRecords(7, [])).toEqual({ status: "ok" });
+        expect(await setPinnedRecords(7, "basic", [])).toEqual({
+            status: "ok",
+        });
         expect(mocks.createMany).toHaveBeenLastCalledWith({ data: [] });
     });
 });

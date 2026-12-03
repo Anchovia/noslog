@@ -59,8 +59,11 @@ export async function getSettingsPageData() {
                     .parse(user.country),
                 preferredArcadeId: user.preferredArcadeId?.toString() ?? "",
                 achievementShowcase: achievements.pins.join(","),
-                pinnedRecords: pinned.pins.length
-                    ? JSON.stringify(pinned.pins)
+                pinnedRecordsBasic: pinned.pins.basic.length
+                    ? JSON.stringify(pinned.pins.basic)
+                    : "",
+                pinnedRecordsRecital: pinned.pins.recital.length
+                    ? JSON.stringify(pinned.pins.recital)
                     : "",
             },
             achievements,

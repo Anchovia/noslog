@@ -14,6 +14,16 @@ export const settingsCategorySchema = z.enum([
 ]);
 export type SettingsCategory = z.infer<typeof settingsCategorySchema>;
 
+function pinnedRecordsField(t: ReturnType<typeof createTranslator>) {
+    return z
+        .string()
+        .max(2000)
+        .refine((value) => pinnedRecordsValueSchema.safeParse(value).success, {
+            error: t("profile.pinned.failed"),
+        })
+        .optional();
+}
+
 export function createSettingsProfileSchema(
     t: ReturnType<typeof createTranslator>
 ) {
@@ -41,16 +51,9 @@ export function createSettingsProfileSchema(
                     error: t("achievement.pin.failed"),
                 })
                 .optional(),
-            // 프로필 고정 기록(2026-09-26 S2) — 고른 순서대로 JSON(채보 · 한 줄 소감), 빈 값 = 자동. 폼에 없으면 바꾸지 않는다
-            pinnedRecords: z
-                .string()
-                .max(2000)
-                .refine(
-                    (value) =>
-                        pinnedRecordsValueSchema.safeParse(value).success,
-                    { error: t("profile.pinned.failed") }
-                )
-                .optional(),
+            // 프로필 고정 기록(2026-09-26 S2 · 2026-12-02 모드별) — 고른 순서대로 JSON(채보 · 한 줄 소감), 빈 값 = 자동. 폼에 없으면 바꾸지 않는다
+            pinnedRecordsBasic: pinnedRecordsField(t),
+            pinnedRecordsRecital: pinnedRecordsField(t),
         });
 }
 export type SettingsProfileFormValues = z.input<
@@ -89,8 +92,11 @@ export function settingsProfileInput(formData: FormData) {
         achievementShowcase: formData.has("achievementShowcase")
             ? formData.get("achievementShowcase")
             : undefined,
-        pinnedRecords: formData.has("pinnedRecords")
-            ? formData.get("pinnedRecords")
+        pinnedRecordsBasic: formData.has("pinnedRecordsBasic")
+            ? formData.get("pinnedRecordsBasic")
+            : undefined,
+        pinnedRecordsRecital: formData.has("pinnedRecordsRecital")
+            ? formData.get("pinnedRecordsRecital")
             : undefined,
     };
 }

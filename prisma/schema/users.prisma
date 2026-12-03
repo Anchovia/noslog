@@ -128,24 +128,32 @@ model UserAchievementShowcase {
   @@map("user_achievement_showcases")
 }
 
-// 프로필 개요에 고정한 기록(최대 3칸 · 한 줄 소감, 2026-09-26 S2). 비어 있으면 베스트 상위 3곡을 보인다.
+// 프로필 개요에 고정한 기록(모드마다 최대 3칸 · 한 줄 소감, 2026-09-26 S2 · 2026-12-02 모드별). 비어 있으면 그 모드 베스트 상위 3곡을 보인다.
 // 동기화 때마다 기록 행이 바뀔 수 있어 채보 기준으로 고정한다
 model UserPinnedRecord {
-  id        Int        @id @default(autoincrement())
-  userId    Int        @map("user_id")
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  chartId   Int        @map("chart_id")
-  chart     MusicChart @relation(fields: [chartId], references: [id], onDelete: Cascade)
-  // 1~3
+  id        Int              @id @default(autoincrement())
+  userId    Int              @map("user_id")
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chartId   Int              @map("chart_id")
+  chart     MusicChart       @relation(fields: [chartId], references: [id], onDelete: Cascade)
+  mode      PinnedRecordMode @default(basic)
+  // 1~3(모드 안에서)
   position  Int
-  comment   String?    @db.VarChar(80)
-  createdAt DateTime   @default(now()) @map("created_at")
-  updatedAt DateTime   @updatedAt @map("updated_at")
+  comment   String?          @db.VarChar(80)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
 
-  @@unique([userId, position])
-  @@unique([userId, chartId])
+  @@unique([userId, mode, position])
+  @@unique([userId, mode, chartId])
   @@index([chartId])
   @@map("user_pinned_records")
+}
+
+enum PinnedRecordMode {
+  basic
+  recital
+
+  @@map("pinned_record_mode")
 }
 
 enum UserRole {

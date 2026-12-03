@@ -1447,6 +1447,8 @@ export const koMessages = {
     "profile.activity.more": "많이",
     "profile.activity.hidden": "이 플레이어는 플레이 활동을 공개하지 않습니다.",
     "profile.pinned.title": "고정 기록",
+    "profile.pinned.title.basic": "Basic 고정 기록",
+    "profile.pinned.title.recital": "Recital 고정 기록",
     "profile.pinned.less": "간략히",
     "profile.pinned.help":
         "프로필에 {max}개까지 고정 가능하며, 기록마다 소감을 적을 수 있습니다.",

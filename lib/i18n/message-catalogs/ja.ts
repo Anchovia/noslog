@@ -1452,6 +1452,8 @@ export const jaMessages = {
     "profile.activity.more": "多",
     "profile.activity.hidden": "このプレイヤーはプレイ活動を公開していません。",
     "profile.pinned.title": "固定記録",
+    "profile.pinned.title.basic": "Basic 固定記録",
+    "profile.pinned.title.recital": "Recital 固定記録",
     "profile.pinned.less": "閉じる",
     "profile.pinned.help":
         "プロフィールに{max}件まで固定でき、記録ごとにコメントを書けます。",

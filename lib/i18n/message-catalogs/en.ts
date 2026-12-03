@@ -1458,6 +1458,8 @@ export const enMessages = {
     "profile.activity.more": "More",
     "profile.activity.hidden": "This player keeps their play activity private.",
     "profile.pinned.title": "Pinned records",
+    "profile.pinned.title.basic": "Basic pinned records",
+    "profile.pinned.title.recital": "Recital pinned records",
     "profile.pinned.less": "Show less",
     "profile.pinned.help":
         "Pin up to {max} records to your profile and add a note to each.",
