@@ -1558,7 +1558,7 @@
 }
 .noslog-ui .nl-profile-pattern__radar {
     width: 100%;
-    max-width: 384px;
+    max-width: 288px;
     height: auto;
     justify-self: center;
 }
