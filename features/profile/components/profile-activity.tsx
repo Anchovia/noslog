@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
+import TermHelp from "@/components/ui/term-help";
 import { formatProfileDate } from "@/features/profile/profile-utils";
 import type { ProfileActivity as ProfileActivityData } from "@/features/profile/schemas/profile-stats-schema";
 import type { ProfileListPayload } from "@/features/profile/schemas/public-profile-schema";
@@ -124,7 +125,7 @@ export default function ProfileActivity({
                         <div
                             className="nl-profile-calendar__scroller"
                             tabIndex={0}
-                            role="img"
+                            role="group"
                             aria-label={t("profile.activity.calendarAria", {
                                 start: dateLabel(activity.start),
                                 end: dateLabel(activity.end),
@@ -137,20 +138,33 @@ export default function ProfileActivity({
                                 ))}
                             </div>
                             <div className="nl-profile-calendar__grid">
-                                {activity.days.map((day) => (
-                                    <span
-                                        key={day.date}
-                                        className="nl-profile-calendar__cell"
-                                        data-level={activityLevel(
-                                            day.count,
-                                            max
-                                        )}
-                                        title={t("profile.activity.cell", {
-                                            date: dateLabel(day.date),
-                                            count: number(day.count),
-                                        })}
-                                    />
-                                ))}
+                                {activity.days.map((day) => {
+                                    const label = t("profile.activity.cell", {
+                                        date: dateLabel(day.date),
+                                        count: number(day.count),
+                                    });
+                                    return (
+                                        <TermHelp
+                                            key={day.date}
+                                            plain
+                                            help
+                                            ariaLabel={label}
+                                            content={
+                                                <span className="nl-body-secondary">
+                                                    {label}
+                                                </span>
+                                            }
+                                        >
+                                            <span
+                                                className="nl-profile-calendar__cell"
+                                                data-level={activityLevel(
+                                                    day.count,
+                                                    max
+                                                )}
+                                            />
+                                        </TermHelp>
+                                    );
+                                })}
                             </div>
                         </div>
                     </div>

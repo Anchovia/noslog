@@ -1302,6 +1302,25 @@
 .noslog-ui .nl-profile-calendar__cell[data-level="4"] {
     background: var(--nl-activity-4);
 }
+/* 달력 칸을 누르면(PC 는 올려도) 그날 날짜 · 횟수 도움말 — 칸 크기는 그대로, 누르는 단추가 칸을 채운다 */
+.noslog-ui .nl-profile-calendar__grid > .nl-term {
+    display: block;
+}
+.noslog-ui .nl-profile-calendar__grid .nl-term__trigger {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+}
+.noslog-ui .nl-profile-calendar__grid .nl-term__trigger > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.noslog-ui .nl-profile-calendar__grid .nl-profile-calendar__cell {
+    width: 100%;
+    height: 100%;
+}
 .noslog-ui .nl-profile-calendar__foot {
     display: flex;
     flex-wrap: wrap;
