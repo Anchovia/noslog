@@ -1,3 +1,4 @@
+import { AdminCrumb } from "@/components/admin/admin-nav";
 import {
     countAdminTierEntries,
     getAdminTierList,
@@ -15,15 +16,16 @@ import TierPlacementEditor from "@/features/tiers/components/tier-placement-edit
 import {
     MUSIC_CATEGORY_VALUES,
     normalizeMusicCategory,
-} from "@/lib/music-categories";
+} from "@/lib/music/categories";
 import {
+    TIER_DIFFICULTIES,
     TIER_REAL_LEVELS,
     TIER_REGULAR_LEVELS,
     isCurrentTierScope,
     isTierDifficulty,
     isTierLevelFilter,
     type TierDifficulty,
-} from "@/lib/tiers";
+} from "@/lib/tiers/tier-scope";
 import type { Prisma } from "@prisma/client";
 import { foundationButtonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -51,7 +53,7 @@ export default async function EditTierListPage({
 
     const tierList = await getAdminTierList(tierListId);
     if (!tierList) notFound();
-    // 지금 쓰는 서열표만 편집. 모드별 목록에서 빠진 목표 표(Recital S·FC 등)는 보관 서열표로 다룬다
+    // 지금 쓰는 서열표만 편집. 모드별 목록에서 빠진 목표 표(Recital S, FC 등)는 보관 서열표로 다룬다
     const current = isCurrentTierScope(tierList.mode, tierList.goal);
 
     const keyword = (query.q ?? "").trim().slice(0, 100);
@@ -59,7 +61,7 @@ export default async function EditTierListPage({
         ? (query.difficulty as TierDifficulty)
         : "";
     const level = isTierLevelFilter(query.level ?? "") ? query.level! : "";
-    // 공개 악곡 필터와 같은 6개 카테고리(pops·anime·BM·Org·Var·Cl/Jz). DB 값과 표기가 같다
+    // 공개 악곡 필터와 같은 6개 카테고리(pops, anime, BM, Org, Var, Cl/Jz). DB 값과 표기가 같다
     const category = normalizeMusicCategory(query.category ?? "") ?? "";
     const requestedPage = Number(query.page);
     const page =
@@ -136,6 +138,7 @@ export default async function EditTierListPage({
 
     return (
         <div className="flex flex-col gap-nl-24 py-nl-24">
+            <AdminCrumb>{tierList.title}</AdminCrumb>
             <section className="flex items-start gap-nl-12">
                 {/* 관리자 악곡 상세와 같은 뒤로가기 */}
                 <Link
@@ -206,14 +209,7 @@ export default async function EditTierListPage({
                                 className="nl-input"
                             >
                                 <option value="">전체 난이도</option>
-                                {(
-                                    [
-                                        "Normal",
-                                        "Hard",
-                                        "Expert",
-                                        "Real",
-                                    ] as const
-                                ).map((item) => (
+                                {TIER_DIFFICULTIES.map((item) => (
                                     <option key={item} value={item}>
                                         {item}
                                     </option>
@@ -331,7 +327,10 @@ export default async function EditTierListPage({
 
             {!current ? (
                 <div className="border-t-nl-stroke border-nl-divider pt-nl-24">
-                    <TierListDeleteButton tierListId={tierList.id} />
+                    <TierListDeleteButton
+                        tierListId={tierList.id}
+                        title={tierList.title}
+                    />
                 </div>
             ) : null}
         </div>

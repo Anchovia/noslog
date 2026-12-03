@@ -31,7 +31,7 @@ export default function Pagination({
 }) {
     const { ref, width } = useElementWidth<HTMLElement>();
     if (totalPages <= 1 && !showSingle) return null;
-    const compact = width < 356;
+    const compact = width < 296;
     const capacity = compact ? 3 : 5;
     const pages: (number | "gap")[] =
         totalPages <= capacity

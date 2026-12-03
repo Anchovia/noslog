@@ -13,18 +13,18 @@ import { useTranslations } from "@/components/i18n/locale-provider";
 import Button from "@/components/ui/button";
 import { overlayPosition } from "@/components/ui/overlay-position";
 import { StatusMessage } from "@/components/ui/status-message";
-import { sendAnalytics } from "@/lib/analytics-client";
-import { readTokenPixels } from "@/lib/design-tokens";
 import type {
     KakaoCustomOverlay,
     KakaoMapInstance,
     KakaoOverlay,
-} from "@/lib/kakao-maps";
-import { loadKakaoMaps } from "@/lib/kakao-maps";
+} from "@/features/arcades/kakao-maps";
+import { loadKakaoMaps } from "@/features/arcades/kakao-maps";
+import { sendAnalytics } from "@/lib/analytics-client";
+import { readTokenPixels } from "@/lib/design-tokens";
 
 type KakaoApi = Awaited<ReturnType<typeof loadKakaoMaps>>;
 
-// 목록 카드를 눌렀을 때 옮겨 갈 확대 단계 — 동네 골목이 보이고 이웃 핀이 따로 갈라지는 단계
+// 목록 카드를 눌렀을 때 옮겨 갈 확대 단계: 동네 골목이 보이고 이웃 핀이 따로 갈라지는 단계
 const FOCUS_CARD_LEVEL = 4;
 import {
     clusterDiameter,
@@ -33,18 +33,18 @@ import {
 import type { PublicArcade } from "@/features/arcades/schemas/public-arcade-schema";
 import type { ArcadeBounds } from "@/features/arcades/types/arcade-geography";
 
-// 핀 하나의 SVG — lucide map-pin 기하(24 상자). 채움 핀이라 아이콘 스트로크 규칙 밖
+// 핀 하나의 SVG: lucide map-pin 기하(24 상자). 채움 핀이라 아이콘 스트로크 규칙 밖
 const CLUSTER_LIST_LIMIT = 5;
 const PIN_PATH =
     "M12 2C8.1 2 5 5.1 5 9c0 5.3 7 13 7 13s7-7.7 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z";
-// lucide circle-question-mark 에서 원을 뺀 물음표 — 둥근 버튼 배경이 원 역할을 한다
+// lucide circle-question-mark 에서 원을 뺀 물음표: 둥근 버튼 배경이 원 역할을 한다
 const QuestionMark = createLucideIcon("question-mark", [
     ["path", { d: "M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3", key: "1u773s" }],
     ["path", { d: "M12 17h.01", key: "p32p05" }],
 ]);
 
 /**
- * 오락실 지도 — 축소하면 범위 안 개수를 든 원(버블), 확대하면 오락실마다 핀.
+ * 오락실 지도: 축소하면 범위 안 개수를 든 원(버블), 확대하면 오락실마다 핀.
  * 핀을 누르면 그 오락실이 선택되고(목록 카드와 같은 집합), 버블을 누르면 그 범위로 확대한다.
  * 지도를 움직이면 「이 지역에서 검색」 이 떠서 목록을 그 범위로 좁힌다.
  */
@@ -69,50 +69,50 @@ export default function ArcadeDiscoveryMap({
     appKey: string;
     arcades: PublicArcade[];
     selectedId: number | null;
-    /** 목록 카드에 올리거나 키 포커스한 동안만 강조하는 핀 — 흰 핀 · 이름 판 · 맨 위, 크기는 그대로 */
+    /** 목록 카드에 올리거나 키 포커스한 동안만 강조하는 핀: 흰 핀, 이름 판, 맨 위, 크기는 그대로 */
     highlightedId?: number | null;
     onSelect: (id: number) => void;
     onSearchArea?: (bounds: ArcadeBounds) => void;
-    /** 불러오는 중 · 준비 · 실패 — 목록 페이지가 지도가 떴을 때만 시트 배치를 쓴다 */
+    /** 불러오는 중, 준비, 실패: 목록 페이지가 지도가 떴을 때만 시트 배치를 쓴다 */
     onStateChange?: (state: "loading" | "ready" | "error") => void;
     inlineError?: boolean;
     /** 오락실이 하나일 때 쓰는 확대 단계(상세 위치 지도는 더 가깝게) */
     focusLevel?: number;
-    /** 이 오락실로 옮겨 가 확대 — seq 가 바뀔 때마다 한 번(같은 카드를 다시 눌러도 다시 옮긴다) */
+    /** 이 오락실로 옮겨 가 확대: seq 가 바뀔 때마다 한 번(같은 카드를 다시 눌러도 다시 옮긴다) */
     focusRequest?: { id: number; seq: number } | null;
-    /** 마우스 휠 확대·축소 — 지도 전용 영역(목록 페이지)에서만. 페이지 흐름에 끼인 지도는 스크롤이 걸려 끈다 */
+    /** 마우스 휠 확대, 축소: 지도 전용 영역(목록 페이지)에서만. 페이지 흐름에 끼인 지도는 스크롤이 걸려 끈다 */
     wheelZoom?: boolean;
     /** 지도 중심이 멈출 때마다(뮤즈캣 목록 「지도에서 고르기」) */
     onCenterChange?: (center: { latitude: number; longitude: number }) => void;
-    /** 이 좌표로 옮기기(주소 검색 결과) — seq 가 바뀔 때마다 한 번 */
+    /** 이 좌표로 옮기기(주소 검색 결과): seq 가 바뀔 때마다 한 번 */
     centerRequest?: { latitude: number; longitude: number; seq: number } | null;
     /**
-     * 내 위치 버튼(2026-10-21 뮤즈캣 목록 안 A — 구글 지도 · 카카오맵 · 스타벅스 실측과 같은 조준선 하나).
-     * 범례 「?」 위에 같은 둥근 버튼으로 쌓는다. 상태 = 대기 · 찾는 중(빈 조준선) · 내 위치(채운 조준선 · 정보색) · 거부(사선)
+     * 내 위치 버튼(뮤즈캣 목록: 구글 지도, 카카오맵, 스타벅스 실측과 같은 조준선 하나).
+     * 범례 「?」 위에 같은 둥근 버튼으로 쌓는다. 상태 = 대기, 찾는 중(빈 조준선), 내 위치(채운 조준선, 정보색), 거부(사선)
      */
     locate?: {
         state: "idle" | "busy" | "active" | "denied";
         onLocate: () => void;
     };
-    /** 핀 옆 이름 판(2026-10-21 전면 대조 ③ — 지도 앱 실측). 다른 이름 판과 겹치면 뒤에 그린 것을 숨긴다 */
+    /** 핀 옆 이름 판(지도 앱 실측). 다른 이름 판과 겹치면 뒤에 그린 것을 숨긴다 */
     labels?: boolean;
-    /** 핀 · 버블이 아닌 지도 바탕을 눌렀을 때(고른 오락실 풀기) */
+    /** 핀, 버블이 아닌 지도 바탕을 눌렀을 때(고른 오락실 풀기) */
     onBackgroundClick?: () => void;
 }) {
     const t = useTranslations();
     const container = useRef<HTMLDivElement>(null);
     const mapRef = useRef<KakaoMapInstance | null>(null);
     const apiRef = useRef<KakaoApi | null>(null);
-    // 코드가 옮긴 이동(카드 → 핀)은 「이 지역에서 검색」 을 띄우지 않는다 — 이용자가 움직였을 때만
+    // 코드가 옮긴 이동(카드, 핀)은 「이 지역에서 검색」 을 띄우지 않는다. 이용자가 움직였을 때만
     const programmaticMove = useRef(false);
-    // 마지막으로 옮겨 간 좌표 — 지도 크기가 바뀌면(전체 지도 모드 전환) 다시 가운데로. 이용자가 끌면 잊는다
+    // 마지막으로 옮겨 간 좌표: 지도 크기가 바뀌면(전체 지도 모드 전환) 다시 가운데로. 이용자가 끌면 잊는다
     const focusedPoint = useRef<{ latitude: number; longitude: number } | null>(
         null
     );
     const renderRef = useRef<(() => void) | null>(null);
     const selectionRef = useRef<(() => void) | null>(null);
     const highlightRef = useRef<(() => void) | null>(null);
-    // 지도 중심이 멈출 때 알림(뮤즈캣 목록 「지도에서 고르기」) — 지도 만드는 효과 안에서 부른다
+    // 지도 중심이 멈출 때 알림(뮤즈캣 목록 「지도에서 고르기」): 지도 만드는 효과 안에서 부른다
     const centerChanged = useEffectEvent(
         (center: { latitude: number; longitude: number }) =>
             onCenterChange?.(center)
@@ -152,7 +152,7 @@ export default function ArcadeDiscoveryMap({
         loadKakaoMaps(appKey)
             .then((api) => {
                 if (disposed || !container.current) return;
-                // 외부 API 통계 — 지도를 실제로 연 횟수(카카오 쪽 호출량의 근사치)
+                // 외부 API 통계: 지도를 실제로 연 횟수(카카오 쪽 호출량의 근사치)
                 sendAnalytics({ type: "event", name: "kakao-map" });
                 apiRef.current = api;
                 const map = new api.maps.Map(container.current, {
@@ -200,7 +200,7 @@ export default function ArcadeDiscoveryMap({
                             ),
                             arcade,
                         }));
-                    // 버블 지름은 토큰에서(2026-10-21 — 32 에서 48 까지)
+                    // 버블 지름은 토큰에서(32 에서 48 까지)
                     const smallest = readTokenPixels(canvas, "--nl-spacing-32");
                     const largest = readTokenPixels(canvas, "--nl-spacing-48");
                     const named: HTMLElement[] = [];
@@ -239,10 +239,10 @@ export default function ArcadeDiscoveryMap({
                             face.style.height = `${diameter}px`;
                             face.textContent = String(group.points.length);
                             button.append(face);
-                            // 올리면 묶음 안 이름 목록 — 다섯까지, 나머지는 개수로
+                            // 올리면 묶음 안 이름 목록: 다섯까지, 나머지는 개수로
                             const list = document.createElement("span");
                             list.className =
-                                "nl-arcade-marker__label nl-arcade-marker__label--hover nl-arcade-marker__label--list nl-metadata";
+                                "nl-floating-panel nl-arcade-marker__label nl-arcade-marker__label--hover nl-arcade-marker__label--list nl-metadata";
                             list.setAttribute("aria-hidden", "true");
                             for (const point of group.points.slice(
                                 0,
@@ -283,12 +283,12 @@ export default function ArcadeDiscoveryMap({
                             path.setAttribute("d", PIN_PATH);
                             svg.append(path);
                             button.append(svg);
-                            // 이름은 버튼의 접근성 이름이 이미 말한다 — 판은 보이기만.
-                            // 이름 판을 켜지 않은 지도는 올림 · 키 포커스 때만 띄운다
+                            // 이름은 버튼의 접근성 이름이 이미 말한다. 판은 보이기만.
+                            // 이름 판을 켜지 않은 지도는 올림, 키 포커스 때만 띄운다
                             const label = document.createElement("span");
                             label.className = showLabels()
-                                ? "nl-arcade-marker__label nl-metadata"
-                                : "nl-arcade-marker__label nl-arcade-marker__label--hover nl-metadata";
+                                ? "nl-arcade-marker__label nl-arcade-marker__label--name nl-caption nl-caption--medium"
+                                : "nl-floating-panel nl-arcade-marker__label nl-arcade-marker__label--hover nl-metadata";
                             label.setAttribute("aria-hidden", "true");
                             label.textContent = arcade.name;
                             button.append(label);
@@ -355,7 +355,7 @@ export default function ArcadeDiscoveryMap({
                         if (focused === button.dataset.markerKey)
                             button.focus({ preventScroll: true });
                     }
-                    // 이름 판끼리 겹치면 고른 핀 · 먼저 그린 핀 것을 남기고 나머지는 숨긴다
+                    // 이름 판끼리 겹치면 고른 핀, 먼저 그린 핀 것을 남기고 나머지는 숨긴다
                     if (named.length)
                         requestAnimationFrame(() => {
                             const kept: DOMRect[] = [];
@@ -382,8 +382,14 @@ export default function ArcadeDiscoveryMap({
                                         box.top < other.bottom &&
                                         box.bottom > other.top
                                 );
-                                if (hit) label.hidden = true;
-                                else kept.push(box);
+                                const pin = label.parentElement;
+                                if (hit) {
+                                    label.hidden = true;
+                                    if (pin) pin.dataset.dot = "true";
+                                } else {
+                                    kept.push(box);
+                                    if (pin) delete pin.dataset.dot;
+                                }
                             }
                         });
                 };
@@ -518,7 +524,7 @@ export default function ArcadeDiscoveryMap({
         highlightRef.current?.();
     }, [highlightedId]);
 
-    // 카드를 누르면 그 핀으로 — 이미 더 가까이 보고 있으면 확대 단계는 그대로 두고 옮기기만 한다
+    // 카드를 누르면 그 핀으로: 이미 더 가까이 보고 있으면 확대 단계는 그대로 두고 옮기기만 한다
     const focusArcade = useEffectEvent((id: number) => {
         const map = mapRef.current;
         const api = apiRef.current;
@@ -539,11 +545,8 @@ export default function ArcadeDiscoveryMap({
         // 모드 전환으로 크기가 막 바뀐 경우를 위해 먼저 크기를 다시 읽는다(ResizeObserver 보다 먼저 올 수 있다)
         map.relayout();
         if (map.getLevel() > FOCUS_CARD_LEVEL) map.setLevel(FOCUS_CARD_LEVEL);
-        // ⑮ 지도는 핀으로 미끄러진다(카카오맵 panTo) — 위치 감각. 동작 줄이기면 곧바로 옮긴다
-        const target = new api.maps.LatLng(arcade.latitude, arcade.longitude);
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches)
-            map.setCenter(target);
-        else map.panTo(target);
+        // ⑮ 지도는 핀으로 곧바로 옮긴다(움직임이 없다)
+        map.setCenter(new api.maps.LatLng(arcade.latitude, arcade.longitude));
     });
     useEffect(() => {
         if (focusRequest && state === "ready") focusArcade(focusRequest.id);
@@ -576,7 +579,7 @@ export default function ArcadeDiscoveryMap({
                     role="status"
                 >
                     {state === "loading" ? (
-                        // 모양을 모르는 한 덩어리 — 가운데 스피너 하나(2026-09-19 로딩 시안 결정 5), 문장은 화면 읽기에만
+                        // 모양을 모르는 한 덩어리: 가운데 스피너 하나, 문장은 화면 읽기에만
                         <>
                             <span
                                 className="nl-spinner"
@@ -588,7 +591,7 @@ export default function ArcadeDiscoveryMap({
                             </span>
                         </>
                     ) : (
-                        // 실패 = 공용 상태 메시지(N1) — 목록 지도는 오류 글자, 위치 지도는 흐린 한 줄(구역 불러오기 실패). 둘 다 고스트 M 「다시 시도」
+                        // 실패 = 공용 상태 메시지: 목록 지도는 오류 글자, 위치 지도는 흐린 한 줄(구역 불러오기 실패). 둘 다 고스트 M 「다시 시도」
                         <StatusMessage
                             severity={inlineError ? "danger" : "info"}
                             tone={inlineError ? "inline" : "quiet"}
@@ -609,7 +612,7 @@ export default function ArcadeDiscoveryMap({
                 </div>
             ) : (
                 <>
-                    {/* 확대·축소 버튼 없음 — 목록·상세 지도 모두 두 손가락(목록은 휠도)로 확대한다 */}
+                    {/* 확대, 축소 버튼 없음: 목록, 상세 지도 모두 두 손가락(목록은 휠도)로 확대한다 */}
                     {pendingBounds && onSearchArea ? (
                         <button
                             className="nl-arcade-map__area nl-control"
@@ -624,12 +627,12 @@ export default function ArcadeDiscoveryMap({
                     ) : null}
                 </>
             )}
-            {/* 오른쪽 아래 둥근 버튼 묶음 — 내 위치(있으면) 위 · 범례 아래 */}
+            {/* 오른쪽 아래 둥근 버튼 묶음: 내 위치(있으면) 위, 범례 아래 */}
             <div className="nl-arcade-map__controls">
                 {locate && !(inlineError && state === "error") ? (
                     <button
                         type="button"
-                        className="nl-arcade-map__legend nl-arcade-map__locate"
+                        className="nl-arcade-map__legend nl-arcade-map__locate nl-focus-inset"
                         data-state={locate.state}
                         aria-label={t(
                             locate.state === "busy"
@@ -655,13 +658,13 @@ export default function ArcadeDiscoveryMap({
                         )}
                     </button>
                 ) : null}
-                {/* 범례 — 오른쪽 아래 둥근 물음표 버튼, 누르면 버튼 위로 팝오버(바깥을 누르거나 Esc 로 닫힌다) */}
+                {/* 범례: 오른쪽 아래 둥근 물음표 버튼, 누르면 버튼 위로 팝오버(바깥을 누르거나 Esc 로 닫힌다) */}
                 {onSearchArea && !(inlineError && state === "error") ? (
                     <Popover.Root>
                         <Popover.Trigger asChild>
                             <button
                                 type="button"
-                                className="nl-arcade-map__legend"
+                                className="nl-arcade-map__legend nl-focus-inset"
                                 aria-label={t("arcades.legend")}
                             >
                                 <QuestionMark className="nl-icon" aria-hidden />
@@ -675,12 +678,12 @@ export default function ArcadeDiscoveryMap({
                                 collisionPadding={
                                     overlayPosition.collisionPadding
                                 }
-                                className="noslog-ui nl-arcade-map__legend-popover"
+                                className="noslog-ui nl-floating-panel nl-arcade-map__legend-popover"
                             >
                                 <strong className="nl-emphasis-label">
                                     {t("arcades.legend")}
                                 </strong>
-                                <ul className="nl-body-secondary">
+                                <ul className="nl-control">
                                     {(
                                         [
                                             "arcades.legendPin",

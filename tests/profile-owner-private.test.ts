@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ user: vi.fn(), last: vi.fn() }));
-vi.mock("server-only", () => ({}));
 vi.mock("@/lib/db", () => ({
     default: {
         user: { findUnique: mocks.user },
@@ -57,6 +56,17 @@ describe("owner private fields (2026-09-26 P1)", () => {
             lastPlayedAt: "2026/09/12 22:30",
             activityHidden: true,
         });
+    });
+    it("shows nickname and tag, or the tag alone without a distinct nickname", async () => {
+        const hidden = { ...base, hideDiscordName: true };
+        mocks.user.mockResolvedValue({ ...hidden, discordName: null });
+        expect((await getOwnerPrivateFields(1))?.discord).toBe("@hoonie71");
+        mocks.user.mockResolvedValue({ ...hidden, discordName: "hoonie71" });
+        expect((await getOwnerPrivateFields(1))?.discord).toBe("@hoonie71");
+        mocks.user.mockResolvedValue(hidden);
+        expect((await getOwnerPrivateFields(1))?.discord).toBe(
+            "병훈 @hoonie71"
+        );
     });
     it("returns null for a missing user", async () => {
         mocks.user.mockResolvedValue(null);

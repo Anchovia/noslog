@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({
     users: vi.fn(),
     records: vi.fn(),
     basis: vi.fn(),
-    // 레이팅 저장 표(2026-10-15 L2-A2) — 랭킹이 비어 있으면 기록에서 다시 세어 채운다
+    // 레이팅 저장 표: 랭킹이 비어 있으면 기록에서 다시 세어 채운다
     ratings: [] as { userId: number; mode: string }[],
 }));
 vi.mock("next/cache", () => ({

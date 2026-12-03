@@ -2,61 +2,46 @@
 
 import { Check, Pencil, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useTransition } from "react";
-import { toast } from "sonner";
+import { type FormEvent } from "react";
 
 import { deleteTierBand, updateTierBand } from "@/app/admin/tiers/actions";
+import AdminDeleteDialog from "@/components/admin/admin-delete-dialog";
 import { foundationButtonClass } from "@/components/ui/button";
 import {
     createTierBandFormData,
     createTierIdFormData,
 } from "@/features/tiers/schemas/tier-admin-schema";
-import { formatTierValue, MAX_TIER_VALUE } from "@/lib/tiers";
+import useActionToast from "@/lib/hooks/use-action-toast";
+import { formatTierValue, MAX_TIER_VALUE } from "@/lib/tiers/tier-scope";
 
 import type { TierBandData } from "./tier-board-types";
 
 export default function TierBandHeader({ band }: { band: TierBandData }) {
     const router = useRouter();
-    const [isPending, startTransition] = useTransition();
+    const { isPending, run } = useActionToast();
 
     function handleUpdate(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const value = Number(new FormData(event.currentTarget).get("value"));
 
-        startTransition(async () => {
-            try {
-                const result = await updateTierBand(
-                    createTierBandFormData({ id: band.id, value })
-                );
-                if (!result.success) {
-                    toast.error(result.message);
-                    return;
-                }
-
-                toast.success(result.message);
-                router.refresh();
-            } catch {
-                toast.error("서열 상수 구간을 저장하지 못했습니다.");
+        run(
+            () =>
+                updateTierBand(createTierBandFormData({ id: band.id, value })),
+            {
+                errorMessage: "서열 상수 구간을 저장하지 못했습니다.",
+                onSuccess: () => {
+                    router.refresh();
+                },
             }
-        });
+        );
     }
 
     function handleDelete() {
-        startTransition(async () => {
-            try {
-                const result = await deleteTierBand(
-                    createTierIdFormData(band.id)
-                );
-                if (!result.success) {
-                    toast.error(result.message);
-                    return;
-                }
-
-                toast.success(result.message);
+        run(() => deleteTierBand(createTierIdFormData(band.id)), {
+            errorMessage: "서열 상수 구간을 삭제하지 못했습니다.",
+            onSuccess: () => {
                 router.refresh();
-            } catch {
-                toast.error("서열 상수 구간을 삭제하지 못했습니다.");
-            }
+            },
         });
     }
 
@@ -105,19 +90,28 @@ export default function TierBandHeader({ band }: { band: TierBandData }) {
             <span className="nl-metadata flex h-nl-32 items-center text-nl-subdued">
                 {band.entries.length}곡
             </span>
-            <button
-                type="button"
-                disabled={isPending}
-                onClick={handleDelete}
-                aria-label={`${band.value} 구간 삭제`}
+            <AdminDeleteDialog
                 title="구간 삭제"
-                className={foundationButtonClass({
-                    variant: "ghost",
-                    size: "icon-sm",
-                })}
-            >
-                <Trash2 className="nl-icon-small" aria-hidden />
-            </button>
+                description={`${formatTierValue(band.value)} 구간과 그 안의 항목 배치 ${band.entries.length}곡이 모두 지워집니다. 되돌릴 수 없습니다.`}
+                confirmText={formatTierValue(band.value)}
+                actionLabel="구간 삭제"
+                pending={isPending}
+                onConfirm={handleDelete}
+                trigger={
+                    <button
+                        type="button"
+                        disabled={isPending}
+                        aria-label={`${band.value} 구간 삭제`}
+                        title="구간 삭제"
+                        className={foundationButtonClass({
+                            variant: "ghost",
+                            size: "icon-sm",
+                        })}
+                    >
+                        <Trash2 className="nl-icon-small" aria-hidden />
+                    </button>
+                }
+            />
         </header>
     );
 }

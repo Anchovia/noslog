@@ -8,9 +8,9 @@ describe("이용약관 내용", () => {
         const ids = ko.sections.map((section) => section.id);
         expect(ja.sections.map((section) => section.id)).toEqual(ids);
         expect(en.sections.map((section) => section.id)).toEqual(ids);
-        expect(ko.dates).toContain("2026년 12월 1일");
-        expect(ja.dates).toContain("2026年12月1日");
-        expect(en.dates).toContain("December 1, 2026");
+        expect(ko.dates).toContain("2026년 12월 4일");
+        expect(ja.dates).toContain("2026年12月4日");
+        expect(en.dates).toContain("December 4, 2026");
     });
 
     it("변호사 검토 전에는 「법률 검토 대기」 를 세 언어 모두 남긴다", () => {

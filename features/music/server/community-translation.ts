@@ -1,9 +1,12 @@
 import "server-only";
 
-import { ApiError as GeminiApiError, GoogleGenAI } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 
-import { OFFICIAL_X_TRANSLATION_MODELS } from "@/features/home/server/official-x-post-translation";
+import {
+    OFFICIAL_X_TRANSLATION_MODELS,
+    shouldTryNextTranslationModel,
+} from "@/features/home/server/official-x-post-translation";
 import { ApiError } from "@/lib/api/response";
 import db from "@/lib/db";
 import { serverEnv } from "@/lib/env/server";
@@ -18,12 +21,12 @@ const LANGUAGE_NAMES: Record<Locale, string> = {
     en: "English",
 };
 
-// 이용자 글 번역(2026-09-22 — 사용자: 공식 X 번역과 같은 키 · 같은 방식). 올릴 때 한 번 번역해 저장하고 그대로 쓴다
+// 이용자 글 번역(공식 X 번역과 같은 키, 같은 방식). 읽는 사람이 「번역 보기」 를 누를 때 한 번 번역해 저장하고 그대로 쓴다
 export function isCommunityTranslationEnabled() {
     return Boolean(serverEnv.GEMINI_API_KEY);
 }
 
-// 저장된 번역 { ko?, ja?, en? } — 모르는 값은 버린다
+// 저장된 번역 { ko?, ja?, en? }: 모르는 값은 버린다
 export const communityTranslationsSchema = z
     .object({
         ko: z.string().optional(),
@@ -44,13 +47,6 @@ Rules:
 - Rhythm game terms: 譜面 → 채보 / chart. 縦連 → 세로 연타 / jacks. トリル → 트릴 / trill. 餡蜜 stays as is.
 - Return only the JSON object.`;
 
-function isRetryable(error: unknown) {
-    return (
-        error instanceof GeminiApiError &&
-        (error.status === 429 || error.status >= 500)
-    );
-}
-
 /** 글 하나를 targets 언어들로 한 번에. 설정이 없거나 모든 모델이 실패하면 null */
 async function translateCommunityText(text: string, targets: Locale[]) {
     const apiKey = serverEnv.GEMINI_API_KEY;
@@ -68,8 +64,9 @@ async function translateCommunityText(text: string, targets: Locale[]) {
         },
     });
     for (const model of OFFICIAL_X_TRANSLATION_MODELS) {
+        let response;
         try {
-            const response = await ai.models.generateContent({
+            response = await ai.models.generateContent({
                 model,
                 contents: text,
                 config: {
@@ -89,6 +86,13 @@ async function translateCommunityText(text: string, targets: Locale[]) {
                     },
                 },
             });
+        } catch (error) {
+            console.error(`[community-translation] ${model} failed`, error);
+            if (!shouldTryNextTranslationModel(error)) return null;
+            continue;
+        }
+        // 응답을 읽지 못한 것은 모델을 바꿔도 같으니 홈처럼 여기서 끝낸다
+        try {
             const parsed = schema.safeParse(
                 JSON.parse(response.text ?? "null")
             );
@@ -97,13 +101,13 @@ async function translateCommunityText(text: string, targets: Locale[]) {
                 : null;
         } catch (error) {
             console.error(`[community-translation] ${model} failed`, error);
-            if (!isRetryable(error)) return null;
+            return null;
         }
     }
     return null;
 }
 
-// 작성자가 번역 동의(설정 › 공개 설정)를 한 글만 — 무료 Gemini 는 보낸 글을 Google 이 학습에 쓸 수 있다
+// 작성자가 번역 동의(설정 › 공개 설정)를 한 글만: 무료 Gemini 는 보낸 글을 Google 이 학습에 쓸 수 있다
 async function loadSource(kind: "opinion" | "reply", id: number) {
     if (kind === "opinion") {
         const row = await db.communityChartEvaluation.findFirst({
@@ -143,9 +147,9 @@ async function loadSource(kind: "opinion" | "reply", id: number) {
 }
 
 /**
- * 글 하나의 빠진 번역을 만들어 저장한다 — 글 언어를 뺀 나머지 두 언어를 한 번에.
+ * 글 하나의 빠진 번역을 만들어 저장한다. 글 언어를 뺀 나머지 두 언어를 한 번에.
  * 이미 있으면 부르지 않는다. 만드는 사이 글이 바뀌었으면 저장하지 않는다(본문이 같을 때만 기록).
- * 모델을 부를 때마다 요청한 사람의 시간당 번역 한도를 하나 쓴다 — 넘으면 code 「dailyLimit」 ApiError
+ * 모델을 부를 때마다 요청한 사람의 시간당 번역 한도를 하나 쓴다. 넘으면 code 「dailyLimit」 ApiError
  */
 export async function fillCommunityTranslations(
     kind: "opinion" | "reply",
@@ -189,8 +193,8 @@ export async function fillCommunityTranslations(
 }
 
 /**
- * 「번역 보기」 — 올릴 때 만들어 둔 번역을 그대로. 그때 실패했거나 전부터 있던 글이면 이번에 한 번 만들어 저장한다.
- * 손님(userId null)에게는 저장된 번역만 — 모델은 로그인한 사람의 요청으로만 부른다
+ * 「번역 보기」: 저장된 번역이 있으면 그대로, 없으면 이번에 한 번 만들어 저장한다. 글을 쓰거나 고칠 때는 보내지 않는다.
+ * 손님(userId null)에게는 저장된 번역만: 모델은 로그인한 사람의 요청으로만 부른다
  */
 export async function getCommunityTranslation(input: {
     kind: "opinion" | "reply";

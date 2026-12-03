@@ -5,11 +5,11 @@ const mocks = vi.hoisted(() => ({
     draftFindUnique: vi.fn(),
     draftUpdateMany: vi.fn(),
     commentCreate: vi.fn(),
+    commentCount: vi.fn(),
     claim: vi.fn(),
     tokenCount: vi.fn(),
 }));
 
-vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({
     revalidatePath: vi.fn(),
     revalidateTag: vi.fn(),
@@ -28,15 +28,23 @@ vi.mock("@/lib/db", () => ({
         chartPattern: { findUnique: async () => null },
         chartComment: { create: mocks.commentCreate },
         oAuthAccessToken: { count: mocks.tokenCount },
+        $transaction: (run: (tx: unknown) => unknown) =>
+            run({
+                $executeRaw: async () => 1,
+                chartComment: {
+                    create: mocks.commentCreate,
+                    count: mocks.commentCount,
+                },
+            }),
     },
 }));
 
+import { addChartComment } from "@/features/contributions/server/chart-comment-service";
 import {
-    addChartComment,
     saveMyChartDraft,
     submitMyChartDraft,
 } from "@/features/contributions/server/chart-draft-service";
-import { isOAuthTokenLimitReached } from "@/features/partner/server/oauth-service";
+import { isOAuthTokenLimitReached } from "@/features/partner/server/oauth-token-service";
 import { createDefaultChartDocument } from "@/lib/chart-pattern/schema";
 
 const saveInput = {
@@ -48,7 +56,6 @@ const commentInput = {
     chartId: 5,
     draftId: 3,
     timeMs: 0,
-    kind: "problem",
     body: "확인",
 };
 
@@ -165,10 +172,23 @@ describe("자기 초안 댓글 한도", () => {
 
     it("한도 안이면 만든다", async () => {
         mocks.claim.mockResolvedValue({ allowed: true, grantId: 1 });
+        mocks.commentCount.mockResolvedValue(49);
         await expect(
             addChartComment(commentInput, "ko")
         ).resolves.toMatchObject({ success: true });
         expect(mocks.commentCreate).toHaveBeenCalledTimes(1);
+    });
+
+    it("자기 초안 댓글이 24시간에 50개면 더 만들지 않는다", async () => {
+        mocks.claim.mockResolvedValue({ allowed: true, grantId: 1 });
+        mocks.commentCount.mockResolvedValue(50);
+        const result = await addChartComment(commentInput, "ko");
+        expect(result.success).toBe(false);
+        expect(mocks.commentCount.mock.calls[0][0].where).toMatchObject({
+            userId: 9,
+            draftId: { not: null },
+        });
+        expect(mocks.commentCreate).not.toHaveBeenCalled();
     });
 });
 

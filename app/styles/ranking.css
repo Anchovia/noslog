@@ -1,17 +1,11 @@
-.noslog-ui .nl-ranking-panel {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-section-gap);
-    min-width: 0;
-}
-/* 점수 자 — 제목도 면도 없이 svg(핀 줄 · 자 · 라벨 줄)만. 자 = divider 선, 축 글자 = metadata subdued */
+/* 점수 자: 제목도 면도 없이 svg(핀 줄, 자, 라벨 줄)만. 자 = divider 선, 축 글자 = metadata subdued */
 .noslog-ui .nl-score-scatter {
     display: flex;
     flex-direction: column;
     min-width: 0;
     margin: 0;
 }
-/* 자 · 핀은 순위표 줄 안쪽(좌우 12)과 같은 선에서 시작한다 — 위 48(핀 줄) · 자 → 라벨 8 · 라벨 줄 16 = 높이 72 */
+/* 자, 핀은 순위표 줄 안쪽(좌우 12)과 같은 선에서 시작한다. 위 48(핀 줄), 자, 라벨 8, 라벨 줄 16 = 높이 72 */
 .noslog-ui .nl-score-scatter__plot {
     position: relative;
     padding-inline: var(--nl-spacing-12);
@@ -25,7 +19,7 @@
     stroke: var(--nl-border-divider);
     stroke-width: var(--nl-stroke-default);
 }
-/* 기준 점수 글자는 각 목표 색(S 노랑 · 990k 살구 · Pianist 분홍) — 수치 띠 · 서열표와 같은 색 (2026-09-18 사용자 결정) */
+/* 기준 점수 글자는 각 목표 색(S 노랑, 990k 살구, Pianist 분홍): 수치 띠, 서열표와 같은 색 */
 .noslog-ui .nl-score-scatter__label {
     fill: var(--nl-content-subdued);
     font-size: var(--nl-type-size-12);
@@ -36,10 +30,7 @@
 .noslog-ui .nl-score-scatter__label[data-goal="990k"] {
     fill: var(--nl-score-goal-990k);
 }
-.noslog-ui .nl-score-scatter__label[data-goal="pianist"] {
-    fill: var(--nl-score-goal-pianist);
-}
-/* 참가자 한 명 = 자 위의 점 6(나는 8) — 핀으로 묶인 사람도 점으로는 남는다. 색은 순위표 점수 글자와 같다: 950k 아래 기본 글자색 · S 노랑 · 990k 살구 · Pianist 분홍 */
+/* 참가자 한 명 = 자 위의 점 6(나는 8): 핀으로 묶인 사람도 점으로는 남는다. 색은 순위표 점수 글자와 같다: 950k 아래 기본 글자색, S 노랑, 990k 살구, Pianist 분홍 */
 .noslog-ui .nl-score-scatter__dot {
     fill: var(--nl-content-default);
 }
@@ -49,11 +40,8 @@
 .noslog-ui .nl-score-scatter__dot[data-tone="990k"] {
     fill: var(--nl-score-goal-990k);
 }
-.noslog-ui .nl-score-scatter__dot[data-tone="pianist"] {
-    fill: var(--nl-score-goal-pianist);
-}
-/* 자 위 사진 핀(2026-09-17 E · 09-18) — 핀 끝이 자 위 점수 자리를 가리킴. 원 24(나 28) + 2 테두리(strong · 나는 판정 JUST 노랑).
-   핀 줄은 한 줄 고정 — 높이에는 뜻이 없다. 묶음은 대표 한 명 + 오른쪽 위 「+N」. 겹칠 때 나를 맨 위 */
+/* 자 위 사진 핀: 핀 끝이 자 위 점수 자리를 가리킴. 원 24(나 28) + 2 테두리(strong, 남은 흰색, 나는 my-position).
+   핀 줄은 한 줄 고정: 높이에는 뜻이 없다. 묶음은 대표 한 명 + 오른쪽 위 「+N」. 겹칠 때 나를 맨 위 */
 .noslog-ui .nl-score-pins {
     position: absolute;
     inset: 0 var(--nl-spacing-12);
@@ -83,18 +71,18 @@
     position: absolute;
     inset: 0;
     border-radius: 50% 50% 50% 0;
-    background: var(--nl-border-ring);
+    background: var(--nl-content-on-media);
     transform: rotate(-45deg);
 }
-/* 내 핀 = 판정 JUST 노랑 — 세로선 · 「상위 N%」 대신 색으로만 내 위치를 가리킨다 (2026-09-18 사용자 결정) */
+/* 내 핀 = my-position 색: 세로선, 「상위 N%」 대신 색으로만 내 위치를 가리킨다 */
 .noslog-ui .nl-score-pin[data-me] .nl-score-pin__shape {
-    background: var(--nl-judgement-just);
+    background: var(--nl-my-position);
 }
 .noslog-ui .nl-score-pin .nl-score-pin__photo {
     position: absolute;
     inset: var(--nl-stroke-strong);
 }
-/* 「+N」 = 필터 개수 배지 모양(nl-filter-count) + 사진과 떼는 1px 경계. 늘 핀 오른쪽 위 — 끝에서도 자리를 바꾸지 않는다 */
+/* 「+N」 = 필터 개수 배지 모양(nl-filter-count) + 사진과 떼는 1px 경계. 늘 핀 오른쪽 위: 끝에서도 자리를 바꾸지 않는다 */
 .noslog-ui .nl-score-pin__count {
     position: absolute;
     top: calc(var(--nl-spacing-8) * -1);
@@ -106,13 +94,9 @@
 .noslog-ui .nl-score-pin:focus-visible {
     border-radius: var(--nl-radius-full);
 }
-/* 곡 상세 랭킹 탭 순위표 — 유저 랭킹 페이지와 같은 목록 규격(nl-ranking-head · nl-player-row, global-rankings.css) · 2026-09-14.
-   순위 · 아바타 · 국기 · 이름 · 명판, 오른쪽 끝은 등급 메달 · 점수 · FC */
+/* 곡 상세 랭킹 탭 순위표: 유저 랭킹 페이지와 같은 목록 규격(nl-ranking-head, nl-player-row, global-rankings.css).
+   순위, 아바타, 국기, 이름, 명판, 오른쪽 끝은 등급 메달, 점수, FC */
 .noslog-ui .nl-chart-leaderboard {
-    --nl-rank-1: var(--nl-exam-tier-top);
-    --nl-rank-2: var(--nl-exam-tier-high);
-    --nl-rank-3: var(--nl-exam-tier-mid);
-    --nl-ranking-inset: var(--nl-spacing-12);
     min-width: 0;
 }
 .noslog-ui .nl-chart-leaderboard__result {
@@ -122,72 +106,91 @@
     margin-left: auto;
     flex-shrink: 0;
 }
-/* 머리글 「점수」는 FC 칸(24) + 간격 8 만큼 안쪽 — 점수 숫자 오른쪽 끝과 맞춘다 */
-/* 등급 · 점수 · FC 는 사이 8 로 붙어 있고(등급은 점수 바로 왼쪽), 머리 「점수」 는 점수 숫자 칸 가운데.
-   점수 칸은 만점 「1,000,000」 폭으로 고정한다 — 그래야 등급 아이콘이 행마다 한 줄에 선다
-   (2026-09-18 사용자 지적: 만점 행만 13 어긋났다. 여섯 자리 점수는 등급과 한 글자만큼 벌어지지만 그쪽이 덜 눈에 띈다) */
+.noslog-ui .nl-chart-leaderboard .nl-player-row:not([data-current="true"]) {
+    background: none;
+}
+@media (hover: hover) {
+    .noslog-ui
+        .nl-chart-leaderboard
+        .nl-player-row:not([data-current="true"]):has(
+            .nl-player-row__link:hover
+        ) {
+        background: var(--nl-press-row);
+    }
+}
+.noslog-ui
+    .nl-chart-leaderboard
+    .nl-player-row:not([data-current="true"]):has(
+        .nl-player-row__link:is(:active, :focus-visible)
+    ) {
+    background: var(--nl-press-row);
+}
+/* 머리글 「점수」는 FC 칸 + 사이 8 만큼 안쪽: 점수 숫자 오른쪽 끝과 맞춘다 */
+/* 등급, 점수, FC 는 사이 8 로 붙어 있고(등급은 점수 바로 왼쪽), 머리 「점수」 는 점수 숫자 칸 가운데.
+   점수 칸은 만점 「1,000,000」 폭으로 고정한다. 그래야 등급 아이콘이 행마다 한 줄에 선다
+   (만점 행만 13 어긋났다. 여섯 자리 점수는 등급과 한 글자만큼 벌어지지만 그쪽이 덜 눈에 띈다) */
 .noslog-ui .nl-chart-leaderboard .nl-player-row__value {
-    /* 숫자 7자(tabular 7ch) + 쉼표 2자(약 0.33em씩). 최소 폭 — 글꼴이 달라 더 넓게 그려지면 칸이 늘어 FC 와 겹치지 않는다 */
+    /* 숫자 7자(tabular 7ch) + 쉼표 2자(약 0.33em씩). 최소 폭: 글꼴이 달라 더 넓게 그려지면 칸이 늘어 FC 와 겹치지 않는다 */
     min-width: calc(7ch + 0.66em);
     text-align: right;
-}
-/* 머리글 「플레이어」 는 아바타가 아니라 이름 첫 글자에 맞춘다 — 아바타 32 + 12 + 국기 16 + 8 (2026-09-18 사용자 결정, 곡 상세만) */
-.noslog-ui .nl-chart-leaderboard .nl-ranking-head__player {
-    margin-inline-start: calc(
-        var(--nl-spacing-32) + var(--nl-spacing-12) + var(--nl-icon-small) +
-            var(--nl-spacing-8)
-    );
 }
 .noslog-ui .nl-chart-leaderboard .nl-ranking-head__value {
     display: flex;
     justify-content: center;
     width: calc(7ch + 0.66em);
     margin-left: auto;
-    margin-right: calc(var(--nl-full-combo-slot) + var(--nl-spacing-8));
 }
 /* 머리 라벨 글자는 머리 줄의 metadata 클래스 그대로 */
 .noslog-ui .nl-chart-leaderboard .nl-ranking-head__value > span {
     white-space: nowrap;
 }
-/* 순위표 줄 메달 = 기본 아이콘 20(2026-10-15 토큰 점검 A — 18 은 아이콘 단계 밖) */
+/* 순위표 줄 메달 = 기본 아이콘 20(토큰: 18 은 아이콘 단계 밖) */
 .noslog-ui .nl-score-grade {
     display: block;
     width: var(--nl-icon-medium);
     height: var(--nl-icon-medium);
 }
-/* 핀 창 메달 = 아이콘 16 — 칸도 16 이라 양옆 간격이 8 로 같다 */
+/* 핀 창 메달 = 아이콘 16: 칸도 16 이라 양옆 간격이 8 로 같다 */
 .noslog-ui .nl-score-grade[data-size="small"] {
     width: var(--nl-icon-small);
     height: var(--nl-icon-small);
 }
-/* FC 칸 = 폭 24 · 이름 글줄(ui — 18, CJK 21) 높이. FC 표시도 글줄 높이에 글자 가운데. 머리 「점수」 도 이 폭을 읽는다 */
-.noslog-ui .nl-chart-leaderboard,
-.noslog-ui .nl-full-combo-slot {
-    --nl-full-combo-slot: var(--nl-spacing-24);
+/* 폰 폭(672 미만) 곡 순위표는 순위, 사용자, 점수 세 열만: 메달, FC 를 줄과 머리에서 숨긴다 */
+@media (max-width: 671px) {
+    .noslog-ui .nl-chart-leaderboard :is(.nl-score-grade, .nl-full-combo-slot) {
+        display: none;
+    }
 }
+/* 순위표 FC 칸은 FC 가 없는 줄과 머리에도 안 보이는 FC 를 두어 폭을 FC 표시와 같게 잡는다 */
 .noslog-ui .nl-full-combo-slot {
     display: block;
-    width: var(--nl-full-combo-slot);
+    width: calc(var(--nl-spacing-24) + var(--nl-spacing-4));
     min-height: var(--nl-type-line-height-ui);
+}
+.noslog-ui .nl-full-combo-slot > .nl-full-combo {
+    width: fit-content;
+}
+.noslog-ui .nl-chart-leaderboard .nl-full-combo-slot {
+    width: auto;
+}
+.noslog-ui .nl-chart-leaderboard .nl-full-combo[data-empty] {
+    visibility: hidden;
+}
+.noslog-ui .nl-chart-leaderboard .nl-ranking-head .nl-full-combo-slot {
+    margin-left: calc(var(--nl-spacing-8) - var(--nl-spacing-24));
 }
 .noslog-ui .nl-full-combo {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: var(--nl-type-line-height-ui);
-    padding: 0 var(--nl-spacing-4);
+    height: var(--nl-tag-height);
+    padding: 0 var(--nl-spacing-6);
+    white-space: nowrap;
     box-shadow: inset 0 0 0 var(--nl-stroke-default)
         var(--nl-achievement-full-combo);
-    border-radius: var(--nl-radius-small);
+    border-radius: var(--nl-tag-radius);
 }
-/* 순위 구역 — 제목 줄 없음. 로그아웃일 때만 로그인 링크 한 줄 → 12 → 목록 */
-.noslog-ui .nl-ranking-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-12);
-    min-width: 0;
-}
-/* 기록 0명 — 머리 줄 아래 줄 한 칸(48) 자리 가운데 안내 (2026-09-19 사용자) */
+/* 기록 0명: 머리 줄 아래 줄 한 칸(48) 자리 가운데 안내 */
 .noslog-ui .nl-chart-leaderboard__empty {
     display: flex;
     align-items: center;
@@ -195,6 +198,5 @@
     min-height: var(--nl-spacing-48);
     margin: 0;
     padding-inline: var(--nl-ranking-inset);
-    border-bottom: var(--nl-stroke-default) solid var(--nl-border-row);
     text-align: center;
 }

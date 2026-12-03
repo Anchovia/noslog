@@ -337,8 +337,8 @@ export async function createChartPatternRevision(input: unknown) {
 }
 
 /**
- * 영상 추출(vid2bmap) 가져오기를 넣은 직후의 버전 — kind "vid2bmap" 이 공개 채보의 출처 표기 근거가 된다
- * (그 번호 이하가 공개되면 「노트 배치 · 영상에서 추출」, 2026-09-24 C2 · 스키마 변경 없음)
+ * 영상 추출(vid2bmap) 가져오기를 넣은 직후의 버전: kind vid2bmap 이 공개 채보의 출처 표기 근거가 된다
+ * (그 번호 이하가 공개되면 「노트 배치 · 영상에서 추출」, 스키마 변경이 없다)
  */
 export async function createChartPatternVid2bmapRevision(input: unknown) {
     return saveRevision(input, "vid2bmap");
@@ -347,7 +347,7 @@ export async function createChartPatternVid2bmapRevision(input: unknown) {
 export async function publishChartPattern(input: unknown) {
     const result = await saveRevision(input, "publish");
     if (result.success) {
-        // 기여 채보 공개와 같게 바로 비운다 — 운영자가 저장 직후 공개 화면에서 새 채보를 본다(2026-10-16 D8 · B6)
+        // 기여 채보 공개와 같게 바로 비운다. 운영자가 저장 직후 공개 화면에서 새 채보를 본다
         updateTag(CACHE_TAGS.musicDetails);
         updateTag(CACHE_TAGS.patternMetrics);
         revalidatePath("/music");

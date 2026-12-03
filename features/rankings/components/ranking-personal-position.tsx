@@ -1,8 +1,8 @@
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import type { GlobalRankingPayload } from "@/features/rankings/schemas/global-ranking-schema";
 
-// 내 행이 이 페이지에 없을 때만 나타나는 얇은 한 줄 — 내 순위와 그 페이지로 가는 버튼.
-// 내 행이 보이면 행 배경이 이미 내 위치를 알려 주므로 아무것도 그리지 않는다.
+import PlayerRankingRow from "./player-ranking-row";
+
 export default function RankingPersonalPosition({
     data,
     pageHref,
@@ -19,6 +19,7 @@ export default function RankingPersonalPosition({
     if (
         !data.totalCount ||
         !data.viewerId ||
+        data.query.q ||
         data.rows.some((row) => row.id === data.viewerId)
     )
         return null;
@@ -31,36 +32,18 @@ export default function RankingPersonalPosition({
         );
     const rank = mine.rank.toLocaleString(locale);
     return (
-        <div className="nl-ranking-personal nl-body-secondary">
-            <span className="nl-muted">{t("rankings.myRank")}</span>
-            {/* 순위 숫자가 곧 내 행으로 가는 링크라 따로 버튼을 두지 않는다 */}
-            <a
-                className="nl-metric-value nl-link nl-text-link--underlined"
-                href={`${pageHref(mine.page)}#ranking-player-${mine.id}`}
-                aria-label={`${t("rankings.myPosition")} ${rank}`}
-                aria-disabled={busy || undefined}
-                onClick={(event) => {
-                    if (busy) {
-                        event.preventDefault();
-                        return;
-                    }
-                    if (
-                        event.button !== 0 ||
-                        event.metaKey ||
-                        event.ctrlKey ||
-                        event.shiftKey ||
-                        event.altKey
-                    )
-                        return;
-                    event.preventDefault();
-                    onMyPosition(mine.page, mine.id);
+        <ol className="nl-global-ranking-list nl-ranking-pinned">
+            <PlayerRankingRow
+                row={mine}
+                query={data.query}
+                current
+                rankLink={{
+                    href: `${pageHref(mine.page)}#ranking-player-${mine.id}`,
+                    label: `${t("rankings.myPosition")} ${rank}`,
+                    busy,
+                    onSelect: () => onMyPosition(mine.page, mine.id),
                 }}
-            >
-                {rank}
-            </a>
-            <span className="nl-muted">
-                / {data.totalCount.toLocaleString(locale)}
-            </span>
-        </div>
+            />
+        </ol>
     );
 }

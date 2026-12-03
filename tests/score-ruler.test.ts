@@ -27,7 +27,7 @@ describe("score ruler", () => {
         expect(scoreDomainMin(low, 340)).toBe(810_000);
     });
     it("groups photo pins so that neighbours are one pin apart", () => {
-        // 폭 310 · 910k~100만 자에 실제 한 채보(11명)를 얹은 자리
+        // 폭 310, 910k~100만 자에 실제 한 채보(11명)를 얹은 자리
         const scores = [
             1_000_000, 998_420, 995_310, 992_870, 988_200, 983_640, 976_654,
             972_150, 961_480, 947_320, 912_050,
@@ -39,7 +39,7 @@ describe("score ruler", () => {
             .map((group) => group.x)
             .sort((a, b) => a - b)
             .map((at, index, all) => (index ? at - all[index - 1] : Infinity));
-        // 사진끼리 붙지 않게 — 남은 핀 사이는 늘 한 핀 폭 넘게 떨어진다 (2026-09-18 사용자 결정)
+        // 사진끼리 붙지 않게: 남은 핀 사이는 늘 한 핀 폭 넘게 떨어진다
         expect(Math.min(...gaps.slice(1))).toBeGreaterThanOrEqual(52);
         // 묶인 사람도 「+N」 안에 그대로 남는다
         expect(
@@ -50,7 +50,7 @@ describe("score ruler", () => {
         const players = [player(995_000, 1), player(994_900, 2)];
         const x = (score: number) => ((score - 910_000) / 90_000) * 310;
         const [group, ...rest] = groupPins(players, 2, x);
-        // 사진이 겹치느니 하나로 묶는다 — 대표는 나, 옆 사람은 「+1」 안에 (2026-09-18)
+        // 사진이 겹치느니 하나로 묶는다. 대표는 나, 옆 사람은 「+1」 안에
         expect(rest).toHaveLength(0);
         expect(group.me).toBe(true);
         expect(group.players[0].user_id).toBe(2);

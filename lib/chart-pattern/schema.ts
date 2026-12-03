@@ -6,7 +6,7 @@ export const CHART_LANE_GROUP_BOUNDARIES = [
     0, 3, 6, 9, 12, 16, 19, 22, 25, 28,
 ] as const;
 export const CHART_TICKS_PER_QUARTER = 480;
-/** 노트 하나의 길이 한도 — 트릴 · 글리산도의 구간 수가 길이에 비례해 서버와 검토 화면을 멈추지 않게 한다 */
+/** 노트 하나의 길이 한도: 트릴, 글리산도의 구간 수가 길이에 비례해 서버와 검토 화면을 멈추지 않게 한다 */
 export const CHART_MAX_NOTE_DURATION_TICKS = 1_000_000;
 
 export function isChartLaneGroupBoundary(lane: number) {
@@ -20,6 +20,12 @@ export const chartNoteTypeSchema = z.enum([
     "glissando",
     "trill",
 ]);
+export const CHART_NOTE_TYPES: ChartNoteType[] = [
+    "standard",
+    "tenuto",
+    "glissando",
+    "trill",
+];
 
 export const timeSignatureDenominatorSchema = z.union([
     z.literal(1),
@@ -242,7 +248,7 @@ export type ChartDocument = z.infer<typeof chartDocumentSchema>;
 export type ChartExport = z.infer<typeof chartExportSchema>;
 
 /**
- * 빈 채보의 시작 타이밍 시각(음원 오프셋 기본값, 2026-09-25 사용자) — 0 이면 1마디 1박 노트가 재생과 동시에 판정선에 있어
+ * 빈 채보의 시작 타이밍 시각(음원 오프셋 기본값): 0 이면 1마디 1박 노트가 재생과 동시에 판정선에 있어
  * 떨어지는 걸 못 본다. 음원에 맞춘 값은 사람이 타이밍 모드에서 고친다
  */
 export const DEFAULT_CHART_OFFSET_MS = 500;

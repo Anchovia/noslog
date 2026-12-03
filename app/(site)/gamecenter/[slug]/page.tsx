@@ -1,11 +1,12 @@
 import { notFound, permanentRedirect } from "next/navigation";
+import { Suspense } from "react";
 
 import ArcadeDetailPage from "@/features/arcades/components/arcade-detail-page";
+import { ArcadeDetailLoading } from "@/features/arcades/components/arcade-loading";
 import {
-    getRecentCabinetChecks,
-    getUserCheckedCabinetIds,
-} from "@/features/arcades/server/cabinet-check-service";
-import { getPublicArcade } from "@/features/arcades/server/public-arcade-service";
+    getPublicArcade,
+    getPublicArcades,
+} from "@/features/arcades/server/public-arcade-service";
 import MusecatArcadeDetailPage from "@/features/musecat/components/musecat-arcade-detail-page";
 import { getMusecatArcadePage } from "@/features/musecat/server/musecat-arcade-service";
 import { getMusecatMode } from "@/features/musecat/server/musecat-mode";
@@ -21,13 +22,28 @@ export async function generateMetadata({ params }: Props) {
     const { slug } = await params;
     const { locale, t } = await getServerI18n();
     const arcade = await getPublicArcade(slug);
+    if (!arcade)
+        return createPageMetadata({
+            title: t("arcades.title"),
+            path: getLocalizedHref("/gamecenter", locale),
+            noIndex: true,
+        });
     return createPageMetadata({
-        title: arcade?.name ?? t("arcades.title"),
-        path: getLocalizedHref(`/gamecenter/${arcade?.slug ?? slug}`, locale),
+        title: arcade.name,
+        description: t("arcades.detailMetaDescription", { name: arcade.name }),
+        path: getLocalizedHref(`/gamecenter/${arcade.slug}`, locale),
     });
 }
 
-export default async function ArcadeDetailRoute({ params }: Props) {
+// 캐비닛이 이 상세 틀 뒤에 가려지지 않게 loading.tsx 대신 이 페이지 안에서만 Suspense 로 감싼다
+export default function ArcadeDetailRoute({ params }: Props) {
+    return (
+        <Suspense fallback={<ArcadeDetailLoading />}>
+            <ArcadeDetailContent params={params} />
+        </Suspense>
+    );
+}
+async function ArcadeDetailContent({ params }: Props) {
     const { slug } = await params;
     const [arcade, user, { locale }] = await Promise.all([
         getPublicArcade(slug),
@@ -39,12 +55,8 @@ export default async function ArcadeDetailRoute({ params }: Props) {
         permanentRedirect(
             getLocalizedHref(`/gamecenter/${arcade.slug}`, locale)
         );
-    const cabinetIds = arcade.cabinets.map((cabinet) => cabinet.id);
-    const [checkedCabinetIds, recentChecks] = await Promise.all([
-        user ? getUserCheckedCabinetIds(user.id, cabinetIds) : [],
-        getRecentCabinetChecks(arcade.id),
-    ]);
-    // 뮤즈캣 연동(2026-10-20 안 1) — MUSECAT_MODE 가 켜져 있고 뮤즈캣 문서를 받았을 때만 새 상세. 못 받으면 지금 상세 그대로
+    const all = await getPublicArcades();
+    // 뮤즈캣 연동: MUSECAT_MODE 가 켜져 있고 뮤즈캣 문서를 받았을 때만 새 상세. 못 받으면 지금 상세 그대로
     const musecat =
         getMusecatMode() === "off"
             ? null
@@ -68,11 +80,10 @@ export default async function ArcadeDetailRoute({ params }: Props) {
         <ArcadeDetailPage
             key={arcade.id}
             arcade={arcade}
+            all={all}
             appKey={clientEnv.NEXT_PUBLIC_KAKAO_MAP_APP_KEY ?? ""}
             isAuthenticated={Boolean(user)}
             preferredArcadeId={user?.preferredArcadeId ?? null}
-            checkedCabinetIds={checkedCabinetIds}
-            recentChecks={recentChecks}
         />
     );
 }

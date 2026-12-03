@@ -17,7 +17,7 @@ import {
     publicArcadeSchema,
 } from "@/features/arcades/schemas/public-arcade-schema";
 import type { PublicArcade } from "@/features/arcades/schemas/public-arcade-schema";
-import { legacyToPublicArcadeHours } from "@/lib/arcade-details";
+import { legacyToPublicArcadeHours } from "@/features/arcades/arcade-details";
 
 const now = new Date("2026-09-07T15:30:00Z"); // Tuesday 00:30 in Tokyo/Seoul.
 const base: PublicArcade = {
@@ -39,6 +39,8 @@ const base: PublicArcade = {
     coinCount: 1,
     creditLabel: null,
     facilities: [],
+    facilitiesAbsent: [],
+    facilityNotes: {},
     notes: null,
     preferredCount: null,
     cabinets: [],
@@ -81,7 +83,7 @@ describe("public arcade truth and discovery", () => {
         expect(formatArcadeClose(1440)).toBe("24:00");
         expect(formatArcadeClose(1560)).toBe("02:00");
         expect(formatArcadeClose(1320)).toBe("22:00");
-        // Tuesday 12:00 in Tokyo — open until midnight
+        // Tuesday 12:00 in Tokyo: open until midnight
         expect(
             arcadeScheduleHint(base, new Date("2026-09-08T03:00:00Z"))
         ).toEqual({ kind: "closes", time: "24:00" });
@@ -180,7 +182,7 @@ describe("public arcade truth and discovery", () => {
             weekly: { "1": { open: 630, close: 1740 } },
             exceptions: {},
         });
-        // Tuesday 12:00 and Wednesday 02:00 in Tokyo — both inside 10:30–05:00
+        // Tuesday 12:00 and Wednesday 02:00 in Tokyo: both inside 10:30 부터 05:00
         expect(
             arcadeOpenState(
                 { ...base, hours },
@@ -233,6 +235,7 @@ describe("public arcade truth and discovery", () => {
             tags: [],
             features: { keyWeight: null, screenLag: null, soundVolume: null },
             featureNote: null,
+            cameraNote: null,
             verifiedAt: now.toISOString(),
             stale: false,
             lastCheckedAt: null,
@@ -251,7 +254,7 @@ describe("public arcade truth and discovery", () => {
             arcadeCabinetSchema.safeParse({ ...cabinet, conditionNote: " " })
                 .success
         ).toBe(false);
-        // 메모를 나누기 전 기체 — 이유가 위치 메모에만 있어도 공개 목록에서 빠지지 않는다
+        // 메모를 나누기 전 기체: 이유가 위치 메모에만 있어도 공개 목록에서 빠지지 않는다
         expect(
             arcadeCabinetSchema.safeParse({
                 ...cabinet,
@@ -341,6 +344,7 @@ describe("public arcade truth and discovery", () => {
                         soundVolume: null,
                     },
                     featureNote: null,
+                    cameraNote: null,
                     verifiedAt: now.toISOString(),
                     stale: false,
                     lastCheckedAt: null,

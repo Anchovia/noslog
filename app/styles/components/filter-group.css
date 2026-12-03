@@ -1,0 +1,106 @@
+/* 필터, 정렬 공통 문법: FilterGroup, FilterChips, SortMenu, AppliedTokens, FilterSurface
+   그릇(전체 레이어, 레일, 팝오버)은 페이지별 결정을 유지하고 안쪽 문법만 여기서 통일한다 */
+/* 그룹: 제목 component-title + 오른쪽 슬롯(제목, 내용 8). 형제 사이는 1px divider 위아래 같은 값:
+   레일, 팝오버 16(그릇 gap 16 + 그룹 padding 16), 전체 화면 창 24 */
+.noslog-ui .nl-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-8);
+    min-width: 0;
+}
+.noslog-ui .nl-filter-group + .nl-filter-group {
+    padding-top: var(--nl-spacing-16);
+    border-top: var(--nl-stroke-default) solid var(--nl-border-divider);
+}
+.noslog-ui .nl-filter-group__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nl-spacing-8);
+    min-height: var(--nl-type-line-height-22);
+}
+.noslog-ui .nl-filter-group__head .nl-component-title {
+    font-size: var(--nl-type-size-14);
+    line-height: var(--nl-type-line-height-ui);
+    font-weight: var(--nl-type-weight-bold);
+}
+.noslog-ui .nl-filter-group__aside {
+    display: flex;
+    align-items: center;
+    gap: var(--nl-spacing-16);
+    color: var(--nl-content-subdued);
+}
+/* 「초기화」 같은 단독 링크 = Spectrum 2 secondary 링크(.nl-link 와 같은 값) */
+.noslog-ui .nl-filter-group__aside button,
+.noslog-ui .nl-filter-group__aside a:not(.nl-heading-link) {
+    position: relative;
+    color: var(--nl-content-default);
+    font-size: var(--nl-type-size-14);
+    line-height: var(--nl-type-line-height-ui);
+    font-weight: var(--nl-type-weight-medium);
+    text-underline-offset: var(--nl-underline-offset);
+}
+.noslog-ui .nl-filter-group__aside button::before,
+.noslog-ui .nl-filter-group__aside a::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--nl-spacing-12) * -1) 0;
+}
+.noslog-ui .nl-filter-group__aside button:is(:active, :focus-visible),
+.noslog-ui
+    .nl-filter-group__aside
+    a:not(.nl-heading-link):is(:active, :focus-visible) {
+    color: var(--nl-content-strong);
+    text-decoration: underline;
+}
+@media (hover: hover) {
+    .noslog-ui .nl-filter-group__aside button:hover,
+    .noslog-ui .nl-filter-group__aside a:hover {
+        color: var(--nl-content-strong);
+        text-decoration: underline;
+    }
+}
+/* 접는 그룹: 제목 줄 전체가 접기 단추(누르는 자리), 오른쪽 끝에 접기 아이콘(눌림은 아래 제목 줄 단추가 받는다). 「초기화」 는 그 위에서 따로 눌린다 */
+.noslog-ui .nl-filter-group__head:has(.nl-filter-group__toggle) {
+    position: relative;
+}
+.noslog-ui .nl-filter-group__toggle {
+    text-align: start;
+}
+.noslog-ui .nl-filter-group__toggle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+.noslog-ui
+    .nl-filter-group__head:has(.nl-filter-group__toggle)
+    > .nl-filter-group__aside {
+    position: relative;
+    z-index: var(--nl-layer-above);
+    margin-inline-start: auto;
+}
+.noslog-ui .nl-filter-group__chevron {
+    pointer-events: none;
+    width: var(--nl-icon-medium);
+    height: var(--nl-icon-medium);
+    flex-shrink: 0;
+    color: var(--nl-content-subdued);
+    transition: transform var(--nl-motion-duration-d6) var(--nl-ease-easing);
+}
+.noslog-ui .nl-filter-group__chevron[data-open="true"] {
+    transform: rotate(180deg);
+}
+/* 펼친 그룹은 머리 아래에 구분선 하나: 닫힌 그룹은 머리만이고 선이 없다 */
+.noslog-ui
+    .nl-filter-group__head:has(.nl-filter-group__toggle[aria-expanded="true"]) {
+    border-bottom: var(--nl-stroke-default) solid var(--nl-border-divider);
+}
+.noslog-ui .nl-filter-group__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-8);
+    min-width: 0;
+}
+.noslog-ui .nl-filter-group__body[hidden] {
+    display: none;
+}

@@ -13,8 +13,6 @@ const mocks = vi.hoisted(() => ({
     updateMusic: vi.fn(),
 }));
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("@/lib/db", () => ({
     default: {
         $transaction: mocks.transaction,
@@ -31,15 +29,15 @@ vi.mock("@/lib/db", () => ({
     },
 }));
 
-vi.mock("@/lib/services/music/update-music", () => ({
+vi.mock("@/features/music/server/update-music", () => ({
     updateMusic: mocks.updateMusic,
 }));
 
 import {
     describeMusicCatalogChanges,
     processBemaniCatalogUpdates,
-} from "@/lib/services/music/catalog-sync";
-import type { SyncMusicInput } from "@/lib/services/music/update-music";
+} from "@/features/music/server/catalog-sync";
+import type { SyncMusicInput } from "@/features/sync/schemas/sync-request-schema";
 
 function chart(
     difficulty: "Normal" | "Hard" | "Expert" | "Real",
@@ -122,7 +120,16 @@ describe("BEMANI 악곡 카탈로그 자동 감지", () => {
         mocks.candidateCreateMany.mockResolvedValue({ count: 1 });
         mocks.candidateUpdateMany.mockResolvedValue({ count: 1 });
         mocks.candidateCount.mockResolvedValue(0);
-        mocks.transaction.mockImplementation((queries) => Promise.all(queries));
+        mocks.transaction.mockImplementation((run) =>
+            run({
+                $executeRaw: async () => 1,
+                musicCatalogCandidate: {
+                    count: mocks.candidateCount,
+                    createMany: mocks.candidateCreateMany,
+                    updateMany: mocks.candidateUpdateMany,
+                },
+            })
+        );
     });
 
     afterEach(() => {
@@ -143,7 +150,7 @@ describe("BEMANI 악곡 카탈로그 자동 감지", () => {
             overLimit: 0,
         });
         expect(mocks.updateMusic).not.toHaveBeenCalled();
-        // 한 번 읽고 묶어서 쓴다(2026-10-15 S9)
+        // 한 번 읽고 묶어서 쓴다
         expect(mocks.candidateFindMany).toHaveBeenCalledOnce();
         expect(mocks.candidateCreateMany).toHaveBeenCalledWith({
             data: [

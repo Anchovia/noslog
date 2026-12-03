@@ -6,10 +6,10 @@ import {
 import { createTranslator, getMessages } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/routing";
 import { MAX_IMAGE_SIZE } from "@/lib/image-upload-rules";
-import { tierGoalLabels } from "@/lib/tiers";
+import { tierGoalLabels } from "@/lib/tiers/tier-scope";
 
 /** 사용자 지정 원본(2026-09 공지, 1200×706)의 고정 이미지 규격. 브라우저 UI 토큰을 새로 정의하지 않는다. */
-export const TIER_CHANGE_IMAGE_WIDTH = 1200;
+const TIER_CHANGE_IMAGE_WIDTH = 1200;
 export const TIER_CHANGE_IMAGE_PALETTE = {
     background: "#111111",
     text: "#f2f2f2",
@@ -84,7 +84,7 @@ function wrapTitle(text: string, measure: (value: string) => number) {
     if (line) lines.push(line);
     return lines;
 }
-/** 상향 → 하향 순서. 각 묶음 안의 입력 순서와 긴 곡 제목은 유지한다. */
+/** 상향, 하향 순서. 각 묶음 안의 입력 순서와 긴 곡 제목은 유지한다. */
 export function layoutTierChangeImage(
     data: TierChangeImageData,
     measure: (value: string) => number

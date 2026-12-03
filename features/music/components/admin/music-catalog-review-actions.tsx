@@ -1,16 +1,14 @@
 "use client";
 
-import { Check, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
-import { toast } from "sonner";
 
 import { reviewMusicCatalogCandidate } from "@/app/admin/catalog/actions";
-import { foundationButtonClass } from "@/components/ui/button";
+import ActionMenu from "@/components/ui/action-menu";
 import {
     createMusicCatalogReviewFormData,
     type MusicCatalogDecision,
 } from "@/features/music/schemas/music-catalog-admin-schema";
+import useActionToast from "@/lib/hooks/use-action-toast";
 
 export default function MusicCatalogReviewActions({
     candidateId,
@@ -18,47 +16,31 @@ export default function MusicCatalogReviewActions({
     candidateId: number;
 }) {
     const router = useRouter();
-    const [isPending, startTransition] = useTransition();
+    const { isPending, run } = useActionToast();
 
     function review(decision: MusicCatalogDecision) {
-        startTransition(async () => {
-            try {
-                const result = await reviewMusicCatalogCandidate(
+        run(
+            () =>
+                reviewMusicCatalogCandidate(
                     createMusicCatalogReviewFormData(candidateId, decision)
-                );
-                if (!result.success) {
-                    toast.error(result.message);
-                    return;
-                }
-
-                toast.success(result.message);
-                router.refresh();
-            } catch {
-                toast.error("악곡 업데이트를 처리하지 못했습니다.");
+                ),
+            {
+                errorMessage: "악곡 업데이트를 처리하지 못했습니다.",
+                onSuccess: () => {
+                    router.refresh();
+                },
             }
-        });
+        );
     }
 
     return (
-        <div className="grid grid-cols-2 gap-nl-8">
-            <button
-                type="button"
-                disabled={isPending}
-                onClick={() => review("reject")}
-                className={foundationButtonClass({ variant: "secondary" })}
-            >
-                <X className="nl-icon-small" aria-hidden />
-                {isPending ? "처리 중" : "반려"}
-            </button>
-            <button
-                type="button"
-                disabled={isPending}
-                onClick={() => review("approve")}
-                className={foundationButtonClass()}
-            >
-                <Check className="nl-icon-small" aria-hidden />
-                {isPending ? "처리 중" : "반영"}
-            </button>
-        </div>
+        <ActionMenu
+            label="악곡 업데이트 메뉴"
+            disabled={isPending}
+            items={[
+                { label: "반영", onSelect: () => review("approve") },
+                { label: "반려", onSelect: () => review("reject") },
+            ]}
+        />
     );
 }

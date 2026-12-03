@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { useTranslations } from "@/components/i18n/locale-provider";
@@ -10,7 +11,7 @@ import type { ChartFieldProposalField } from "@/features/contributions/schemas/c
 import ChartFieldProposalDialog from "./chart-field-proposal-dialog";
 
 /**
- * 채보 정보 한 줄 끝의 기여 자리(2026-09-23 S1) — 빈 칸은 「추가」, 값이 있으면 ⋯ → 「수정 제안」.
+ * 채보 정보 한 줄 끝의 기여 자리: 빈 칸은 「추가」, 값이 있으면 ⋯, 「수정 제안」.
  * 내 제안이 대기 중이면 「검토 중」 태그. 로그아웃이면 「추가」 가 로그인으로 보내고 ⋯ 는 두지 않는다.
  */
 export default function ChartFieldFactAction({
@@ -22,6 +23,7 @@ export default function ChartFieldFactAction({
     signedIn,
     loginHref,
     queryKey,
+    plus = false,
 }: {
     chartId: number;
     field: ChartFieldProposalField;
@@ -31,10 +33,11 @@ export default function ChartFieldFactAction({
     signedIn: boolean;
     loginHref: string;
     queryKey: readonly unknown[];
+    plus?: boolean;
 }) {
     const t = useTranslations();
     const [open, setOpen] = useState(false);
-    // 열 때마다 새 입력 — 지난번에 쓰다 만 값을 남기지 않는다
+    // 열 때마다 새 입력: 지난번에 쓰다 만 값을 남기지 않는다
     const [session, setSession] = useState(0);
     const show = () => {
         setSession((value) => value + 1);
@@ -42,6 +45,9 @@ export default function ChartFieldFactAction({
     };
     const trigger = useRef<HTMLButtonElement>(null);
     const empty = currentValue === null;
+    const addClass = plus
+        ? "nl-facts__add"
+        : "nl-link nl-text-link--underlined";
 
     return (
         <>
@@ -53,23 +59,25 @@ export default function ChartFieldFactAction({
             {empty && !signedIn ? (
                 <IntentLink
                     href={loginHref}
-                    className="nl-link nl-text-link--underlined"
+                    className={addClass}
                     aria-label={t("contribution.addLabel", {
                         field: fieldLabel,
                     })}
                 >
+                    {plus ? <Plus aria-hidden /> : null}
                     {t("contribution.add")}
                 </IntentLink>
             ) : empty ? (
                 <button
                     ref={trigger}
                     type="button"
-                    className="nl-link nl-text-link--underlined"
+                    className={addClass}
                     aria-label={t("contribution.addLabel", {
                         field: fieldLabel,
                     })}
                     onClick={show}
                 >
+                    {plus ? <Plus aria-hidden /> : null}
                     {t("contribution.add")}
                 </button>
             ) : signedIn ? (

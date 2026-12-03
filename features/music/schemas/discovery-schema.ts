@@ -4,14 +4,10 @@ import { musicResultSchema } from "@/features/music/schemas/music-result-schema"
 import {
     MUSIC_CATEGORY_VALUES,
     normalizeMusicCategories,
-} from "@/lib/music-categories";
+} from "@/lib/music/categories";
+import { DIFFICULTIES } from "@/lib/music/difficulty";
 
-export const discoveryDifficulties = [
-    "Normal",
-    "Hard",
-    "Expert",
-    "Real",
-] as const;
+export const discoveryDifficulties = DIFFICULTIES;
 export const discoveryLevelBounds = {
     Normal: 8,
     Hard: 11,
@@ -19,17 +15,10 @@ export const discoveryLevelBounds = {
     Real: 3,
 } as const;
 const discoveryRecordFilters = ["unplayed", "s", "fc", "pianist"] as const;
-const discoverySorts = [
-    "relevance",
-    "published",
-    "name",
-    "level",
-    "recent",
-] as const;
+const discoverySorts = ["relevance", "name", "level", "recent"] as const;
 
 export const discoveryQuerySchema = z
     .object({
-        scope: z.enum(["music", "chart"]),
         q: z.string().trim().max(100),
         categories: z.array(z.enum(MUSIC_CATEGORY_VALUES)).max(6),
         difficulties: z
@@ -95,17 +84,9 @@ export type DiscoveryQuery = z.infer<typeof discoveryQuerySchema>;
 export type DiscoverySort = NonNullable<DiscoveryQuery["sort"]>;
 
 export function getDiscoverySort(query: DiscoveryQuery): DiscoverySort {
-    if (
-        query.sort &&
-        !(query.sort === "relevance" && !query.q) &&
-        !(query.sort === "published" && query.scope === "music")
-    )
+    if (query.sort && !(query.sort === "relevance" && !query.q))
         return query.sort;
-    return query.q
-        ? "relevance"
-        : query.scope === "chart"
-          ? "published"
-          : "name";
+    return query.q ? "relevance" : "name";
 }
 
 export function getDiscoveryOrder(query: DiscoveryQuery) {
@@ -145,7 +126,6 @@ export function parseDiscoverySearchParams(
     const firstMiss = unplayed ? undefined : number("missMin");
     const lastMiss = unplayed ? undefined : number("missMax");
     return discoveryQuerySchema.parse({
-        scope: value("scope") === "chart" ? "chart" : "music",
         q: (value("q") ?? "").trim().slice(0, 100),
         categories: normalizeMusicCategories(value("categories")),
         difficulties: discoveryDifficulties
@@ -191,7 +171,6 @@ export function parseDiscoverySearchParams(
 
 export function discoverySearchParams(query: DiscoveryQuery) {
     const params = new URLSearchParams();
-    if (query.scope === "chart") params.set("scope", query.scope);
     if (query.q) params.set("q", query.q);
     if (query.categories.length)
         params.set("categories", query.categories.join(","));

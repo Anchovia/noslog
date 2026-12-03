@@ -1,6 +1,10 @@
 "use client";
 
 import type { KeyboardEvent } from "react";
+import { useRef } from "react";
+
+import { rovingIndex } from "@/components/ui/roving-index";
+import useTabIndicator from "@/lib/hooks/use-tab-indicator";
 
 export default function MetricSwitch<Value extends string>({
     label,
@@ -13,6 +17,8 @@ export default function MetricSwitch<Value extends string>({
     options: readonly { value: Value; label: string; shortLabel: string }[];
     onValueChange: (value: Value) => void;
 }) {
+    const list = useRef<HTMLDivElement>(null);
+    useTabIndicator(list, value);
     function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
         const buttons = Array.from(
             event.currentTarget.querySelectorAll<HTMLButtonElement>("button")
@@ -20,23 +26,15 @@ export default function MetricSwitch<Value extends string>({
         const current = buttons.indexOf(event.target as HTMLButtonElement);
         const direction =
             event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-        if (
-            (!direction && event.key !== "Home" && event.key !== "End") ||
-            current < 0
-        )
-            return;
+        const next = rovingIndex(event.key, direction, current, buttons.length);
+        if (next === null || current < 0) return;
         event.preventDefault();
-        const next =
-            event.key === "Home"
-                ? 0
-                : event.key === "End"
-                  ? buttons.length - 1
-                  : (current + direction + buttons.length) % buttons.length;
         buttons[next]?.focus();
     }
     return (
-        // 2단 밑줄 탭 — 모양은 공용 `nl-tabs`, 의미는 전환 버튼 묶음(aria-pressed) · 부품 결정 ②
+        // 2단 밑줄 탭: 모양은 공용 `nl-tabs`, 의미는 전환 버튼 묶음(aria-pressed)
         <div
+            ref={list}
             className="nl-tabs nl-metric-switch"
             role="group"
             aria-label={label}

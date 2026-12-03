@@ -8,21 +8,20 @@ import {
 } from "@/features/bingos/schemas/bingo-progress-schema";
 import type { ActionResult } from "@/lib/actions/result";
 import db from "@/lib/db";
-import { createTranslator, getMessages } from "@/lib/i18n/messages";
-import { isLocale } from "@/lib/i18n/routing";
+import { translatorFor } from "@/lib/i18n/messages";
 import { logServerError } from "@/lib/observability/server";
+import { claimUploadTokenQuota } from "@/lib/upload-rate-limit";
 import { getSessionUser } from "@/lib/user";
 
 export type ToggleBingoCellResult = ActionResult<{ isCompleted: boolean }>;
 
-// 현재 로그인한 사용자의 빙고 칸을 요청한 완료 상태로 저장함
+// 현재 로그인한 사용자의 빙고 칸을 요청한 완료 상태로 저한다
 export async function setBingoCellCompletion(
     bingoCellId: number,
     isCompleted: boolean,
     requestedLocale = "ko"
 ): Promise<ToggleBingoCellResult> {
-    const locale = isLocale(requestedLocale) ? requestedLocale : "ko";
-    const t = createTranslator(getMessages(locale));
+    const t = translatorFor(requestedLocale);
     const { session, user } = await getSessionUser();
 
     if (!user) {
@@ -39,6 +38,8 @@ export async function setBingoCellCompletion(
 
     let bingoId: number;
     try {
+        if (!(await claimUploadTokenQuota(user.id, "bingo-write")).allowed)
+            return { success: false, message: t("common.tooManyRequests") };
         const cell = await db.bingoCell.findUnique({
             where: { id: bingoCellId },
             select: {
@@ -102,8 +103,7 @@ export async function resetBingoProgress(
     bingoId: number,
     requestedLocale = "ko"
 ): Promise<ActionResult> {
-    const locale = isLocale(requestedLocale) ? requestedLocale : "ko";
-    const t = createTranslator(getMessages(locale));
+    const t = translatorFor(requestedLocale);
     const { session, user } = await getSessionUser();
     if (!user) {
         if (session.id) session.destroy();
@@ -112,6 +112,8 @@ export async function resetBingoProgress(
     if (!bingoResetSchema.safeParse({ bingoId }).success)
         return { success: false, message: t("bingo.invalidCell") };
     try {
+        if (!(await claimUploadTokenQuota(user.id, "bingo-write")).allowed)
+            return { success: false, message: t("common.tooManyRequests") };
         const bingo = await db.bingo.findFirst({
             where: { id: bingoId, status: "published" },
             select: { id: true },

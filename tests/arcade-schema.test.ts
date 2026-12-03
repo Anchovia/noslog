@@ -13,7 +13,7 @@ import {
 import {
     fromPublicArcadeWeekly,
     toPublicArcadeWeekly,
-} from "@/lib/arcade-details";
+} from "@/features/arcades/arcade-details";
 
 const offDay = { enabled: false, open: "", close: "" };
 
@@ -82,7 +82,7 @@ describe("관리자 오락실 스키마", () => {
                 "2026-12-31": { open: 600, close: 1560 },
             },
         });
-        // 예외 칸 없이 온 저장은 null — 서버가 저장된 예외를 그대로 둔다
+        // 예외 칸 없이 온 저장은 null: 서버가 저장된 예외를 그대로 둔다
         const withoutExceptions = validArcadeInput();
         delete withoutExceptions.hoursExceptions;
         expect(
@@ -161,6 +161,7 @@ describe("관리자 오락실 스키마", () => {
                     screenLag: null,
                     soundVolume: null,
                     featureNote: null,
+                    cameraNote: null,
                     confirm: false,
                 },
             ],
@@ -308,6 +309,7 @@ describe("관리자 오락실 스키마", () => {
                     screenLag: "",
                     soundVolume: "high",
                     featureNote: " 방송용 카메라는 오른쪽 위 ",
+                    cameraNote: " 오른쪽 위 고정 ",
                 },
             ],
         });
@@ -318,6 +320,7 @@ describe("관리자 오락실 스키마", () => {
             screenLag: null,
             soundVolume: "high",
             featureNote: "방송용 카메라는 오른쪽 위",
+            cameraNote: "오른쪽 위 고정",
         });
         expect(
             arcadeFormSchema.safeParse({
@@ -336,6 +339,14 @@ describe("관리자 오락실 스키마", () => {
                 ...input,
                 cabinets: [
                     { ...input.cabinets[0], featureNote: "가".repeat(101) },
+                ],
+            }).success
+        ).toBe(false);
+        expect(
+            arcadeFormSchema.safeParse({
+                ...input,
+                cabinets: [
+                    { ...input.cabinets[0], cameraNote: "가".repeat(101) },
                 ],
             }).success
         ).toBe(false);
@@ -395,6 +406,7 @@ describe("관리자 오락실 스키마", () => {
                 screenLag: "",
                 soundVolume: "",
                 featureNote: "",
+                cameraNote: "",
                 confirm: false,
             },
         ]);

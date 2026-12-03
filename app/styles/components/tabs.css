@@ -1,0 +1,140 @@
+/* 밑줄 탭: 한 모양 두 단계. 선택 = 밝은 글자, bold + 2px 밑줄, 안 선택 = 흐린 글자, regular, 올림 = 글자만 밝게.
+   1단 `--primary`(페이지 안 큰 구역, 악곡 상세, 프로필): 높이 40, 줄 폭을 똑같이 나눔, 줄 아래 1px 선, 넘치면 가로 스크롤.
+   2단(같은 목록의 기준 전환, 랭킹/프로필 메트릭): 32 */
+.noslog-ui .nl-tabs {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-shrink: 0;
+}
+/* 1단 탭 줄 = 운영 NosLog 방식: 줄 아래 1px 구분선. 고른 표시선이 이 선 위에 겹친다 */
+.noslog-ui .nl-tabs--primary {
+    box-shadow: inset 0 calc(var(--nl-stroke-default) * -1) 0
+        var(--nl-border-divider);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.noslog-ui .nl-tabs--primary::-webkit-scrollbar {
+    display: none;
+}
+.noslog-ui .nl-tabs__item {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--nl-tabs-height);
+    padding-inline: var(--nl-spacing-16);
+    white-space: nowrap;
+    color: var(--nl-content-default);
+    font-weight: var(--nl-type-weight-regular);
+}
+/* 1단 탭 항목: 줄 폭을 똑같이 나눠 채우고(표시선 = 항목 폭) 글자가 길면 글자 폭까지 늘어난다. 높이 40, 좌우 안쪽 8 */
+.noslog-ui .nl-tabs--primary .nl-tabs__item {
+    flex: 1 0 0;
+    min-height: var(--nl-control-height-medium);
+    padding-inline: var(--nl-spacing-8);
+}
+/* 1단 탭 글자 폭 변형 `--fit`: 1056 이상에서 항목이 줄 폭을 나누지 않고 글자 폭 + 좌우 안쪽 8 만 차지한다(프로필 머리 한 줄).
+   줄 아래 선은 두지 않고 고른 표시선만 남는다. 1056 미만은 기본 균등 그대로 */
+@media (min-width: 1056px) {
+    .noslog-ui .nl-tabs--primary.nl-tabs--fit {
+        box-shadow: none;
+    }
+    .noslog-ui .nl-tabs--primary.nl-tabs--fit .nl-tabs__item {
+        flex: 0 0 auto;
+    }
+}
+/* 지표 전환 MetricSwitch = 2단 밑줄 탭의 촘촘한 변형: 좁은 칸 여백 12(랭킹 지표 줄이 396 이상이면 16), 짧은 라벨 전환 */
+.noslog-ui .nl-tabs .nl-metric-switch__item {
+    padding-inline: var(--nl-spacing-12);
+}
+@container metric-controls (min-width: 396px) {
+    .noslog-ui .nl-tabs .nl-metric-switch__item {
+        padding-inline: var(--nl-spacing-16);
+    }
+}
+@media (hover: hover) {
+    .noslog-ui .nl-tabs__item:not(:disabled, [aria-disabled="true"]):hover {
+        color: var(--nl-content-strong);
+    }
+}
+.noslog-ui
+    .nl-tabs__item:not(:disabled, [aria-disabled="true"]):is(
+        :active,
+        :focus-visible
+    ) {
+    color: var(--nl-content-strong);
+}
+.noslog-ui
+    .nl-tabs__item:is(
+        [data-state="active"],
+        [aria-pressed="true"],
+        [aria-current="page"]
+    ) {
+    color: var(--nl-content-strong);
+    font-weight: var(--nl-type-weight-bold);
+}
+@media (hover: hover) {
+    .noslog-ui
+        .nl-tabs__item:is(
+            [data-state="active"],
+            [aria-pressed="true"],
+            [aria-current="page"]
+        ):hover {
+        color: var(--nl-content-strong);
+    }
+}
+.noslog-ui
+    .nl-tabs__item:is(
+        [data-state="active"],
+        [aria-pressed="true"],
+        [aria-current="page"]
+    ):is(:active, :focus-visible) {
+    color: var(--nl-content-strong);
+}
+.noslog-ui .nl-tabs__item:is(:disabled, [aria-disabled="true"]) {
+    color: var(--nl-content-disabled);
+    cursor: default;
+}
+.noslog-ui
+    .nl-tabs__item:is(
+        [data-state="active"],
+        [aria-pressed="true"],
+        [aria-current="page"]
+    )::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: var(--nl-tab-indicator);
+    background: var(--nl-content-strong);
+}
+/* ⑥ 탭 밑줄: 고른 탭을 재는 탭 줄(useTabIndicator)은 표시선을 줄 하나로 그려 고른 탭 자리로 옮겨 간다(당근 SEED 탭).
+   재기 전, 재지 않는 탭 줄은 위 항목 표시선 그대로 */
+.noslog-ui .nl-tabs {
+    --nl-tabs-indicator-x: 0px;
+    --nl-tabs-indicator-width: 0px;
+}
+.noslog-ui
+    .nl-tabs[data-indicator]
+    > .nl-tabs__item:is(
+        [data-state="active"],
+        [aria-pressed="true"],
+        [aria-current="page"]
+    )::after {
+    content: none;
+}
+.noslog-ui .nl-tabs[data-indicator]::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: var(--nl-tabs-indicator-x);
+    width: var(--nl-tabs-indicator-width);
+    height: var(--nl-tab-indicator);
+    background: var(--nl-content-strong);
+    pointer-events: none;
+    transition:
+        left var(--nl-motion-duration-d4) var(--nl-ease-easing),
+        width var(--nl-motion-duration-d4) var(--nl-ease-easing);
+}

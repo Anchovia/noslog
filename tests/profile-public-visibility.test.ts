@@ -33,7 +33,7 @@ vi.mock("@/features/achievements/server/achievement-service", () => ({
         .mockResolvedValue({ earned: [], pins: [], recipients: {} }),
 }));
 
-import { getCachedProfileData } from "@/app/(site)/profile/[id]/data";
+import { getCachedProfileData } from "@/features/profile/server/public-profile-data";
 
 const sourceUser = {
     id: 7,
@@ -43,7 +43,7 @@ const sourceUser = {
     discordName: "private-discord-name",
     discordUsername: "private-discord-username",
     preferredArcade: { name: "private-arcade" },
-    // 동기화 결과는 player_stats 에서(2026-10-16 DB 재설계 P4)
+    // 동기화 결과는 player_stats 에서
     stats: { playCount: 1234567, gradeBasic: 500000, gradeRecital: 100000 },
     createdAt: new Date("2026-01-01T00:00:00Z"),
     hideNostalgiaName: false,
@@ -56,7 +56,7 @@ const sourceUser = {
         { exam: { mode: "basic", grade: 2 } },
     ],
 };
-// 최근 플레이 시각은 played_at — 응답에는 공식 표기 글자로 나간다(2026-10-16 P5-1)
+// 최근 플레이 시각은 played_at: 응답에는 공식 표기 글자로 나간다
 const sourcePlayTime = "2026/09/06 23:59";
 const sourcePlay = {
     id: 5,
@@ -122,7 +122,7 @@ describe("public profile visibility boundary", () => {
         expect(mocks.recent).toHaveBeenCalledWith({
             where: { userId: 7 },
             select: { playedAt: true },
-            // 최신순은 played_at(2026-10-16 P4)
+            // 최신순은 played_at
             orderBy: [{ playedAt: "desc" }, { id: "desc" }],
             take: 1,
         });

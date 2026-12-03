@@ -58,7 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     try {
         const now = new Date();
-        const [{ musics, tierLists, bingos }, announcements] =
+        const [{ musics, exams, arcades, bingos }, announcements] =
             await Promise.all([
                 getSitemapSources(now),
                 getPublicAnnouncements(),
@@ -79,11 +79,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 )
             )
         );
-        const tierEntries: MetadataRoute.Sitemap = tierLists.flatMap((tier) =>
-            localizedEntries(`/tiers/${encodeURIComponent(tier.slug)}`, {
-                lastModified: tier.updatedAt,
+        const examEntries: MetadataRoute.Sitemap = exams.flatMap((exam) =>
+            localizedEntries(`/exams/${encodeURIComponent(exam.slug)}`, {
+                lastModified: exam.updatedAt,
                 changeFrequency: "weekly",
-                priority: 0.7,
+                priority: 0.6,
+            })
+        );
+        const arcadeEntries: MetadataRoute.Sitemap = arcades.flatMap((arcade) =>
+            localizedEntries(`/gamecenter/${encodeURIComponent(arcade.slug)}`, {
+                lastModified: arcade.updatedAt,
+                changeFrequency: "weekly",
+                priority: 0.6,
             })
         );
         const bingoEntries: MetadataRoute.Sitemap = bingos.flatMap((bingo) =>
@@ -97,7 +104,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         return [
             ...staticEntries,
             ...musicEntries,
-            ...tierEntries,
+            ...examEntries,
+            ...arcadeEntries,
             ...bingoEntries,
             ...announcements.flatMap((item) =>
                 localizedEntries(`/announcements/${item.publicSlug}`, {

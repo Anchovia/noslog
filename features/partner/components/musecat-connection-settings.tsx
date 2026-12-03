@@ -28,7 +28,7 @@ const LISTED = ["summary", "ranks", "recent_plays"] as const;
 const UNAVAILABLE: readonly string[] = ["song_records"];
 const DETAIL_QUERY = "?category=connections&partner=musecat";
 
-/** 「3일 전」 같은 상대 시각 — 분 · 시간 · 일 */
+/** 「3일 전」 같은 상대 시각: 분, 시간, 일 */
 function useAgo() {
     const locale = useLocale();
     const [now] = useState(() => Date.now());
@@ -46,7 +46,7 @@ function useAgo() {
     };
 }
 
-/** 메타 줄(2026-10-21 전면 대조 ⑫) — 「연결됨(양방향) · 뮤즈캣 계정 이름 · 마지막 사용 …」 */
+/** 메타 줄: 「연결됨(양방향) · 뮤즈캣 계정 이름 · 마지막 사용 …」 */
 function useMetaLine(settings: MusecatSettings) {
     const t = useTranslations();
     const ago = useAgo();
@@ -71,7 +71,7 @@ function useMetaLine(settings: MusecatSettings) {
         .join(" · ");
 }
 
-/** 뮤즈캣 로고 원 — 설정 연결 로고 원 40 에 글자 「M」(시안 ① · ②) */
+/** 뮤즈캣 로고 원: 설정 연결 로고 원 40 에 글자 「M」 */
 function MusecatMark() {
     return (
         <span
@@ -83,7 +83,7 @@ function MusecatMark() {
     );
 }
 
-/** 설정 › 연결 목록의 뮤즈캣 줄(시안 ①) — 줄 전체가 상세로 가는 링크, 로고 「M」 · 이름 · 상태 · 꺾쇠 */
+/** 설정 › 연결 목록의 뮤즈캣 줄: 줄 전체가 상세로 가는 링크, 로고 「M」, 이름, 상태, 꺾쇠 */
 export function MusecatConnectionRow({
     settings,
 }: {
@@ -94,7 +94,7 @@ export function MusecatConnectionRow({
     const meta = useMetaLine(settings);
     return (
         <IntentLink
-            className="nl-settings__row"
+            className="nl-settings__row nl-focus-inset nl-forced-press"
             href={`${href("/settings")}${DETAIL_QUERY}`}
         >
             <span className="nl-settings__row-lead">
@@ -111,7 +111,7 @@ export function MusecatConnectionRow({
     );
 }
 
-/** 상태 줄 — 정상(연결됨)이면 그리지 않고 메타 줄이 말한다. 다시 연결 필요 · 해제 중 · 반영 중만 상태 태그(글자만) + 한 줄 설명 */
+/** 상태 줄: 정상(연결된다)이면 그리지 않고 메타 줄이 말한다. 다시 연결 필요, 해제 중, 반영 중만 상태 태그(글자만) + 한 줄 설명 */
 function StatusLine({ settings }: { settings: MusecatSettings }) {
     const t = useTranslations();
     const pending = settings.records?.pending ?? [];
@@ -152,9 +152,9 @@ function StatusLine({ settings }: { settings: MusecatSettings }) {
 }
 
 /**
- * 뮤즈캣 연결 상세(시안 ②) — 로고 「M」 · 이름 · 「날짜 연결 · 뮤즈캣 계정 이름」 → 상태 줄 →
- * 「뮤즈캣에 보내는 기록」(설정 줄 목록 · 공개 범위 · 「보낼 항목 바꾸기」) ─ 「NosLog 가 뮤즈캣에서 쓰는 것」 ─ 보조 「연결 끊기」(확인 창의 확정만 채운 빨강).
- * 뒤로 「‹ 연결」 은 설정 틀이 그린다. 값은 모두 토큰 · 공용 부품
+ * 뮤즈캣 연결 상세: 로고 「M」, 이름, 「날짜 연결 · 뮤즈캣 계정 이름」, 상태 줄,
+ * 「뮤즈캣에 보내는 기록」(설정 줄 목록, 공개 범위, 「보낼 항목 바꾸기」) ─ 「NosLog 가 뮤즈캣에서 쓰는 것」 ─ 보조 「연결 끊기」(확인 창의 확정만 채운 빨강).
+ * 뒤로 「‹ 연결」 은 설정 틀이 그린다. 값은 모두 토큰, 공용 부품
  */
 export function MusecatConnectionDetail({
     settings,
@@ -210,7 +210,7 @@ export function MusecatConnectionDetail({
     );
 
     return (
-        <div className="nl-settings__form">
+        <div className="nl-settings__form nl-stack nl-stack--24">
             <div className="nl-settings__row-lead">
                 <MusecatMark />
                 <div className="nl-settings__row-copy">
@@ -244,11 +244,11 @@ export function MusecatConnectionDetail({
                                 {LISTED.map((item) => {
                                     const sent =
                                         records.sharedItems.includes(item);
-                                    // 설정 줄 목록 — 항목 이름 · 오른쪽 「보냄」(기본 글자) / 「안 보냄」(흐림)
+                                    // 설정 줄 목록: 항목 이름, 오른쪽 「보냄」(기본 글자) / 「안 보냄」(흐림)
                                     return (
                                         <li
                                             key={item}
-                                            className="nl-settings__row"
+                                            className="nl-settings__row nl-focus-inset nl-forced-press"
                                         >
                                             <span className="nl-control">
                                                 {t(
@@ -305,7 +305,7 @@ export function MusecatConnectionDetail({
                             </div>
                         ) : (
                             <>
-                                {/* 쓰는 것 줄 — 무엇을 · 어떻게(보기 / 내 이름으로 올림) */}
+                                {/* 쓰는 것 줄: 무엇을, 어떻게(보기 / 내 이름으로 올림) */}
                                 <ul className="nl-settings__rows">
                                     {(
                                         [
@@ -316,7 +316,7 @@ export function MusecatConnectionDetail({
                                     ).map(([scope, mode]) => (
                                         <li
                                             key={scope}
-                                            className="nl-settings__row"
+                                            className="nl-settings__row nl-focus-inset nl-forced-press"
                                         >
                                             <span className="nl-control">
                                                 {t(

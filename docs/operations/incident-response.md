@@ -56,6 +56,8 @@ SELECT id, session_version FROM users WHERE id = 대상_id;
 
 데이터가 바뀌거나 지워졌을 때만 한다. PlanetScale 백업에서 복원한다(복원 화면과 순서는 미확인, 대시보드에서 확인한다). 복원본의 내용을 확인한 뒤 옮긴다. 침입 경로를 막기 전에 복원하지 않는다. 복원 뒤 `MAINTENANCE_MODE` 를 끄고 다시 배포한다.
 
+이전 전 운영 DB였던 Neon 프로젝트(steep-hill-21603078)의 production 브랜치를 되돌리기용으로 남겨 두었다. 2026-10-29 이전 시점의 데이터라 최신 기록이 없으므로, 지우기 전에 PlanetScale 에만 쓰인 기록이 있는지 먼저 본다. Neon 으로 돌릴 때는 점검을 켠 채 `DATABASE_URL` · `DATABASE_EXPECTED_HOST` 를 Neon 값으로 바꾸고, 그 뒤에 쌓인 마이그레이션이 Neon 에 없으므로 `DATABASE_MIGRATION_URL` 로 `prisma migrate deploy` 를 한 번 돌려 맞춘다. 주소 · 비밀번호는 비밀번호 관리자에 있고 이 문서에 적지 않는다.
+
 ## 6. 공지 · 통지 · 신고
 
 아래는 2026-09-11 시행 「개인정보 보호법」 제34조와 같은 법 시행령 제39조 · 제39조의2 · 제39조의3 · 제40조를 국가법령정보센터 원문으로 2026-11-01 에 확인한 내용이다. 조문 번호와 내용이 개정으로 옮겨졌으므로 사고 때 [법](https://www.law.go.kr/법령/개인정보보호법)과 [시행령](https://www.law.go.kr/법령/개인정보보호법시행령)을 다시 본다. 법률 자문이 아니다.

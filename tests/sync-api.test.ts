@@ -44,7 +44,7 @@ vi.mock("@/lib/db", () => ({
         playData: { findMany: mocks.playDataFindMany },
     },
 }));
-vi.mock("@/lib/services/user/update-grade", () => ({
+vi.mock("@/features/sync/server/update-grade", () => ({
     updateGrade: mocks.updateGrade,
     keepTodayGrade: mocks.keepTodayGrade,
 }));
@@ -54,22 +54,22 @@ vi.mock("@/features/profile/server/profile-rating-history-service", () => ({
 vi.mock("@/features/rankings/server/player-rating-service", () => ({
     refreshUserPlayerRatings: mocks.refreshUserPlayerRatings,
 }));
-vi.mock("@/lib/services/music/catalog-sync", () => ({
+vi.mock("@/features/music/server/catalog-sync", () => ({
     processBemaniCatalogUpdates: mocks.processBemaniCatalogUpdates,
 }));
-vi.mock("@/lib/services/user/update-player-profile", () => ({
+vi.mock("@/features/sync/server/update-player-profile", () => ({
     updatePlayerProfile: mocks.updatePlayerProfile,
 }));
-vi.mock("@/lib/services/user/update-play-data", () => ({
+vi.mock("@/features/sync/server/update-play-data", () => ({
     updatePlayData: mocks.updatePlayData,
 }));
-vi.mock("@/lib/services/user/update-recent-best-records", () => ({
+vi.mock("@/features/sync/server/update-recent-best-records", () => ({
     updateRecentBestRecords: mocks.updateRecentBestRecords,
 }));
-vi.mock("@/lib/services/user/update-recent-play", () => ({
+vi.mock("@/features/sync/server/update-recent-play", () => ({
     updateRecentPlay: mocks.updateRecentPlay,
 }));
-vi.mock("@/lib/dummy/bingo", () => ({
+vi.mock("@/features/bingos/server/seed-default-bingos", () => ({
     updateDummy: mocks.updateDummy,
 }));
 vi.mock("next/cache", () => ({
@@ -361,6 +361,29 @@ describe("POST /api/receivePlayerData", () => {
         const response = await POST(createRequest(body));
 
         expect(response.status).toBe(400);
+        expect(mocks.userFindUnique).not.toHaveBeenCalled();
+    });
+
+    it("토큰 서명이 틀리면 본문을 검사하지 않고 거부한다", async () => {
+        mocks.verifySyncToken.mockReturnValue({ status: "invalid" });
+        const body = requestBody();
+        const history = body.recentData.data.player.history_list.history;
+        body.recentData.data.player.history_list.history = Array.from(
+            { length: 101 },
+            () => history[0]
+        );
+
+        const response = await POST(createRequest(body));
+
+        expect(response.status).toBe(401);
+    });
+
+    it("토큰 칸이 없는 본문은 서명을 보지 않고 거부한다", async () => {
+        const response = await POST(
+            createRequest({ ...requestBody(), token: undefined })
+        );
+
+        expect(response.status).toBe(400);
         expect(mocks.verifySyncToken).not.toHaveBeenCalled();
     });
 
@@ -527,7 +550,7 @@ describe("POST /api/receivePlayerData", () => {
             insertedPlays: 1,
             changedRecords: 1,
         });
-        // 북마클릿이 보내는 브로치 · NOS 는 받은 뒤 버린다(2026-10-16 K5)
+        // 북마클릿이 보내는 브로치, NOS 는 받은 뒤 버린다
         expect(mocks.updatePlayerProfile).toHaveBeenCalledWith(1, {
             name: "CAROL",
             play_count: 100,
@@ -542,9 +565,9 @@ describe("POST /api/receivePlayerData", () => {
         expect(mocks.updateRecentBestRecords).toHaveBeenCalledWith(1, 10);
         expect(mocks.updateGrade).toHaveBeenCalledWith(1);
         expect(mocks.recordProfileRatings).toHaveBeenCalledWith(1, 10);
-        // 랭킹용 저장 레이팅도 이 사람만 다시 센다(2026-10-15 L2-A2)
+        // 랭킹용 저장 레이팅도 이 사람만 다시 센다
         expect(mocks.refreshUserPlayerRatings).toHaveBeenCalledWith(1);
-        // 바뀐 채보 하나만 — 전체 순위 · 모든 프로필 · 빙고는 그대로
+        // 바뀐 채보 하나만: 전체 순위, 모든 프로필, 빙고는 그대로
         expect(mocks.revalidateTag).toHaveBeenCalledWith(
             "chart-ranking-21",
             "max"
@@ -603,7 +626,7 @@ describe("POST /api/receivePlayerData", () => {
         expect(response.status).toBe(200);
         expect(mocks.updateGrade).toHaveBeenCalledWith(1);
         expect(mocks.recordProfileRatings).toHaveBeenCalledWith(1, 10);
-        // 랭킹용 저장 레이팅도 이 사람만 다시 센다(2026-10-15 L2-A2)
+        // 랭킹용 저장 레이팅도 이 사람만 다시 센다
         expect(mocks.refreshUserPlayerRatings).toHaveBeenCalledWith(1);
     });
 
@@ -708,7 +731,7 @@ describe("POST /api/receivePlayerData", () => {
             1,
             requestBody(true).totalData?.data.music,
             10,
-            // 곡 목록 반영 뒤 한 번 읽은 채보 지도를 넘긴다(2026-10-16 Q2)
+            // 곡 목록 반영 뒤 한 번 읽은 채보 지도를 넘긴다
             expect.any(Map),
             []
         );
@@ -723,7 +746,7 @@ describe("POST /api/receivePlayerData", () => {
         ]) {
             expect(mocks.revalidateTag).toHaveBeenCalledWith(tag, "max");
         }
-        // Grd 가 그대로이고 새 업적 · 카탈로그 변경이 없으면 전체 순위 · 모든 프로필 · 빙고는 두고
+        // Grd 가 그대로이고 새 업적, 카탈로그 변경이 없으면 전체 순위, 모든 프로필, 빙고는 두고
         for (const tag of ["chart-rankings", "user-profiles", "bingos"])
             expect(mocks.revalidateTag).not.toHaveBeenCalledWith(tag, "max");
         expect(mocks.revalidateTag).not.toHaveBeenCalledWith(

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ExternalLink } from "lucide-react";
+import { ExternalLink, Play } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -22,6 +22,7 @@ import {
     type MusecatFlag,
     type MusecatGame,
 } from "@/features/musecat/musecat-arcade";
+import useDisclosurePresence from "@/lib/hooks/use-disclosure-presence";
 
 import {
     type MusecatAction,
@@ -29,7 +30,7 @@ import {
     MusecatFaultDialog,
 } from "./musecat-dialogs";
 
-/** 쓰는 사람이 연결 · 로그인 상태를 알려 준다 — 연결 안 했으면 동작 대신 연결 안내를 띄운다 */
+/** 쓰는 사람이 연결, 로그인 상태를 알려 준다. 연결 안 했으면 동작 대신 연결 안내를 띄운다 */
 export interface MusecatGameViewer {
     connected: boolean;
     username: string | null;
@@ -47,8 +48,8 @@ function worstDisruption(flags: MusecatFlag[]) {
 }
 
 /**
- * 게임 한 줄(구분선 목록) — 이름 · 대수 → 요금 · 위치 → 고장 상태 글자 → 「자세히」.
- * 펼치면 고장 내용(정도 · 내용 · 처음 신고 · 해결 투표, 내 신고는 거두기) → 새 버전 확인 → NosLog 기체 특징 판 → 「고장 신고」(보조 버튼)
+ * 게임 한 줄(구분선 목록): 이름, 대수, 요금, 위치, 고장 상태 글자, 「자세히」.
+ * 펼치면 고장 내용(정도, 내용, 처음 신고, 해결 투표, 내 신고는 거두기), 새 버전 확인, NosLog 기체 특징 판, 「고장 신고」(보조 버튼)
  */
 export default function MusecatGameCard({
     data,
@@ -71,7 +72,9 @@ export default function MusecatGameCard({
     const worst = worstDisruption(game.flags);
     const featured = arcade.cabinets.find(
         (cabinet) =>
-            cabinet.featureNote || Object.values(cabinet.features).some(Boolean)
+            cabinet.featureNote ||
+            cabinet.cameraNote ||
+            Object.values(cabinet.features).some(Boolean)
     );
     function answerCampaign(result: "still_old" | "updated") {
         if (!game.campaign || busy) return;
@@ -122,7 +125,8 @@ export default function MusecatGameCard({
         </Button>
     );
     const detailsId = useId();
-    // 금액이 숫자로 오면 보는 사람의 언어 · 통화 형식으로 쓴다(뮤즈캣 글은 한국어 「원」 이라)
+    const details = useDisclosurePresence(open);
+    // 금액이 숫자로 오면 보는 사람의 언어, 통화 형식으로 쓴다(뮤즈캣 글은 한국어 「원」 이라)
     const priceLabel = (price: MusecatGame["prices"][number]) =>
         price.amount === null
             ? price.text
@@ -141,18 +145,17 @@ export default function MusecatGameCard({
     const traits = game.nostalgia ? featured : undefined;
     return (
         <li className="nl-musecat-game">
-            {/* 줄 = 이름(왼쪽) · 대수(오른쪽) → 요금 · 위치 → 고장 상태 색 글자 → 「자세히」 펼침(2026-10-23 게임 목록 시안 안 A —
-                장소 상세 안 항목 목록 21곳 실측: 구분선 줄 · 수량은 오른쪽 · 상태는 이름 아래 · 줄에는 버튼 없음 · Pinball Map 「Machine details」) */}
+            {/* 줄 = 이름(왼쪽), 대수(오른쪽), 요금, 위치, 고장 상태 색 글자, 「자세히」 펼침(게임 목록: 장소 상세 안 항목 목록 21곳 실측: 구분선 줄, 수량은 오른쪽, 상태는 이름 아래, 줄에는 버튼이 없다, Pinball Map 「Machine details」) */}
             <div className="nl-musecat-game__top">
                 <h3 className="nl-entity-title">{game.title}</h3>
-                <span className="nl-body-secondary nl-muted">
+                <span className="nl-control nl-muted">
                     {t("arcades.machineCountValue", { count: game.quantity })}
                 </span>
             </div>
-            {sub ? <p className="nl-body-secondary nl-muted">{sub}</p> : null}
+            {sub ? <p className="nl-control nl-muted">{sub}</p> : null}
             {data.closed ? null : (
                 <p
-                    className="nl-musecat-game__status nl-emphasis-label"
+                    className="nl-musecat-game__status nl-control"
                     data-state={game.flags.length ? "fault" : "ok"}
                 >
                     {game.flags.length
@@ -164,8 +167,12 @@ export default function MusecatGameCard({
                         : t("musecat.fault.none")}
                 </p>
             )}
-            {open ? (
-                <div id={detailsId} className="nl-musecat-game__details">
+            {details.mounted ? (
+                <div
+                    id={detailsId}
+                    className="nl-musecat-game__details nl-disclosure-panel"
+                    {...details.panelProps}
+                >
                     {viewer.connected
                         ? game.flags.map((flag) => (
                               <FlagDetail
@@ -181,7 +188,7 @@ export default function MusecatGameCard({
                             <p className="nl-emphasis-label">
                                 {t("musecat.campaign.title")}
                             </p>
-                            <p className="nl-body-secondary nl-muted">
+                            <p className="nl-control nl-muted">
                                 {t("musecat.campaign.question", {
                                     version: game.campaign.targetVersion,
                                 })}
@@ -234,6 +241,7 @@ export default function MusecatGameCard({
                             <CabinetFeatures
                                 features={traits.features}
                                 note={traits.featureNote}
+                                cameraNote={traits.cameraNote}
                             />
                             <p className="nl-metadata nl-muted">
                                 {t("musecat.noslogTraits")}
@@ -247,13 +255,13 @@ export default function MusecatGameCard({
             ) : null}
             <button
                 type="button"
-                className="nl-musecat-game__toggle nl-control"
+                className="nl-musecat-game__toggle nl-disclosure-row nl-control nl-focus-inset"
                 aria-expanded={open}
                 aria-controls={detailsId}
                 onClick={() => setOpen((value) => !value)}
             >
                 {t(open ? "musecat.game.hide" : "musecat.game.details")}
-                <ChevronDown
+                <Play
                     className="nl-icon-small nl-disclosure__chevron"
                     aria-hidden
                 />
@@ -262,7 +270,7 @@ export default function MusecatGameCard({
     );
 }
 
-/** 고장 한 건(시안 PAGE 3 ③ · ④) — 정도(점) · 내용 · 처음 신고, 남의 신고는 해결 투표 두 버튼 + 투표 현황, 내 신고는 거두기 */
+/** 고장 한 건: 정도(점), 내용, 처음 신고, 남의 신고는 해결 투표 두 버튼 + 투표 현황, 내 신고는 거두기 */
 function FlagDetail({
     data,
     game,
@@ -439,9 +447,6 @@ function FlagDetail({
                                     </span>
                                 ) : null}
                             </div>
-                            <p className="nl-metadata nl-muted">
-                                {t("musecat.fault.resolveNote")}
-                            </p>
                         </>
                     ) : null}
                 </>

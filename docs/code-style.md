@@ -42,7 +42,7 @@ Do not add a `src/` wrapper solely to resemble a Vite project.
 
 Home-only UI belongs in `features/home/components`; `components/ui` remains
 shared UI. Import utilities by purpose: `@/lib/cn`, `@/lib/format-number`,
-`@/lib/format-date`, and `@/lib/music/stored-grade`. Jacket fallback URLs live in
+`@/lib/format-date`, `@/lib/music/stored-grade`, and `@/lib/music/difficulty`. Jacket fallback URLs live in
 `@/lib/music/jacket-fallback-urls` as `musicJacketFallbackUrls`. Do not collect unrelated
 helpers in a generic `utils.ts` barrel.
 
@@ -82,7 +82,8 @@ output because it is their operator-facing interface.
 ## Dependency boundaries
 
 ESLint's `noslog/boundaries` rule checks imports, re-exports, and literal dynamic
-imports, resolving both `@/` aliases and relative paths.
+imports, resolving both `@/` aliases and relative paths. It applies to `app`,
+`features`, `components` (except the preserved chart viewer/editor folders) and `lib`.
 
 - `app` composes features, UI, and infrastructure. Private route folders remain
   within their owning route. Features cannot import route pages or data helpers.
@@ -93,21 +94,18 @@ imports, resolving both `@/` aliases and relative paths.
 - Features may import real module-level `"use server"` Server Actions from `app`.
   This Next.js entry-point exception does not allow importing route UI or queries.
 - `lib` must not import runtime behavior from `app`, `features`, or `components`.
-- `components/ui` must not import `app` or feature behavior. The existing exam
-  badge's grade helper and AppToaster's account notice adapter are explicit,
-  file-and-target-specific exceptions in the rule. They do not create permission
-  for more domain imports in new UI primitives.
-- The existing `lib/music/max-grade`, `unlock-condition`, and `score-tone` imports of
-  UI types remain type-only exceptions. Runtime imports on those paths fail lint.
+- `components/ui` must not import `app` or feature behavior. The rule has no
+  file-specific exceptions.
+- `lib/music` owns the `Difficulty` and `StatTone` types (`lib/music/difficulty`,
+  `lib/music/score-tone`); UI components import them from there.
 - Client Components cannot directly import feature server services or modules
   marked `server-only`; type-only imports and Server Actions remain valid.
   Next.js build-time server/client checks also protect indirect imports.
 - Keep deliberate public APIs small. Separate server entry points when needed;
   do not add a barrel solely to hide a dependency or collect every UI export.
 
-The profile public cache is owned by `features/profile/server/public-profile-data`.
-The existing route data module re-exports it for compatibility; its cache keys,
-visibility policy, and query behavior remain unchanged.
+The profile public cache is owned by `features/profile/server/public-profile-data`;
+routes import it from there.
 
 ## Cache changes
 
@@ -187,7 +185,10 @@ type ApiResponse<T> =
       };
 ```
 
-- Create envelopes with `createApiSuccess` and `createApiFailure`.
+- Create envelopes with `createApiSuccess` and `createApiFailure`. Route Handlers
+  build the response with `apiSuccessResponse` / `apiFailureResponse` and wrap the
+  handler in `withRouteErrorLog` (`lib/api/route-response`); cron routes use
+  `runCronRoute` (`lib/api/cron-route`).
 - Browser request functions call `readApiResponse`; components receive `T` or a
   typed `ApiError`.
 - Server Components call server services directly instead of fetching their own
@@ -208,6 +209,10 @@ before `redirect()`.
 
 Keep database access and authorization on the server. Never trust values merely
 because React Hook Form already validated them in the browser.
+
+Resolve the request locale with `resolveLocale` (`lib/i18n/routing`) and build the
+translator with `translatorFor` (`lib/i18n/messages`). A client button that calls an
+action and toasts its result uses `useActionToast` (`lib/hooks/use-action-toast`).
 
 ## Zod
 
@@ -294,8 +299,8 @@ verification. Report the actual checks and any unverified runtime conditions.
   with `NOSLOG_QUERY_LOG=<file>` (ignored in production builds) and pass the same
   file with `--log`. Send logged-in cookies only through
   `NOSLOG_MEASURE_COOKIE`.
-- Import scripts in `prisma/` load their environment through
-  `prisma/script-env.mjs`. A non-local `DATABASE_URL` runs only when
+- Import scripts in `prisma/` and `scripts/backfill-pattern-metrics.ts` load their
+  environment through `prisma/script-env.mjs`. A non-local `DATABASE_URL` runs only when
   `DATABASE_EXPECTED_HOST` names the same host.
 - Database names are snake_case (2026-10-16 P7): tables are plural
   (`users`, `music_charts`; uncountable words stay: `play_data`,
@@ -318,6 +323,8 @@ verification. Report the actual checks and any unverified runtime conditions.
   or by passing the record you already loaded, instead of querying it again.
 - Clear marks use `lib/music/clear-mark.ts` (`isPianist`, `hasFullComboLamp`).
   SQL that counts them writes the same rule.
+- A per-person daily limit locks and counts with `isWithinDailyLimit`
+  (`lib/daily-limit.ts`) inside the same transaction as the write.
 - Review writes (approve, reject, request changes) claim the row with
   `updateMany({ where: { id, status: pending } })` and stop when the count is
   0, inside the same transaction as their side effects.
@@ -364,3 +371,49 @@ the submit button's busy state. Ignore obsolete asynchronous results using input
 revision or view lifetime. An ignored response does not cancel a completed server
 write. Preserve fields/files on failure and document callback/ref/state contracts
 in the [UI contracts](./ui/contracts.md).
+
+## 주석
+
+코드 주석 · JSDoc · CSS 주석의 정본이다. 주석은 코드가 말해 주지 않는 「왜」 만 쓴다(브라우저 버그 우회 · 서버 제한 · 순서가 중요한 이유 · 일부러 안 하는 것).
+
+1. 「무엇」 은 쓰지 않는다. 이름 · 타입 · 코드가 이미 말하는 것을 되풀이하면 지운다. 이름을 고치면 주석이 필요 없을 때는 이름을 고친다.
+2. 줄표(`—` `–`)와 화살표(`→` `⇒` `->`)를 주석 안에 쓰지 않는다. 마침표 · 쉼표 · 쌍점으로 끊거나 두 문장으로 나눈다. 값 범위는 「0–100」 대신 「0 부터 100」 으로 쓴다.
+3. 작업 이력을 쓰지 않는다. 날짜 · 결정 코드(`Y1` `D3` `S12` `N1 · L2` 같은 것) · 사용자 이름 · 「사용자 지시」 · 「사용자 결정」 · 「~단계」 · 시안 이름 · 이슈 번호는 결정 기록과 git 이 맡는다. 이유가 필요하면 이유를 문장으로 쓴다.
+4. 구분선 · 섹션 배너 · 「Step 1:」 · 이모지 · 과장어, 「참고:」 「중요:」 「NOTE:」 머리말을 쓰지 않는다.
+5. 한 줄이 기본이고 길어도 세 줄이다. 더 길어지면 코드를 나누거나 결정 기록으로 옮긴다. 말투는 서술형 「-한다」 이고, 「-함」 끊기 · 「및」 · 연결어미 뒤 쉼표를 쓰지 않는다([AI 티 확인](./ai-check.md) 16 · 17).
+6. 주석 처리한 코드를 남기지 않는다. `TODO` 는 무엇을 · 왜 못 하는지 · 언제 하는지가 모두 있을 때만 쓴다(`// TODO: 서버가 ids 를 받으면 목록 호출을 하나로 합친다`). 막연한 `TODO` 와 `FIXME` 는 지운다.
+7. JSDoc(`/** */`)은 이름과 타입이 말해 주지 않는 것만 쓴다. 단위 · 허용 범위 · 던지는 오류 · 호출 순서 같은 계약이다. 모든 공개 함수에 쓰지 않으며, `@param x - x 값` 처럼 이름을 되풀이하는 줄은 쓰지 않는다.
+8. CSS 주석도 같다. 섹션 배너(`/* ===== 버튼 ===== */`) 대신 파일 · 선택자 이름으로 나누고, 이 값이 왜 이 값인지(접근성 · 겹침 · 브라우저 차이)만 쓴다. 토큰 값의 뜻은 가이드가 말하므로 쓰지 않는다.
+9. `eslint-disable` · `@ts-expect-error` · `@ts-ignore` 는 같은 줄이나 바로 윗줄에 이유 한 줄이 필수다. 이유 없는 억제는 지운다. 범위는 한 줄로 좁힌다.
+10. 주석 안에서 곧은 큰따옴표 `"…"` 와 작은따옴표 `'…'` 로 말을 감싸지 않는다. 화면 문구를 인용할 때만 「」 를 쓰고, 그 밖에는 따옴표 없이 쓴다.
+11. 주석 문장은 「~함 · ~음 · ~됨 · ~임」 으로 끝내지 않는다. 서술형(「~한다」 「~이다」)으로 쓰거나 더 짧게 줄인다. 예: `// 공개 화면과 같은 판정으로 "실제로 보이는가" 를 계산함` 은 잘못이고 `// 공개 화면과 같은 판정으로 실제로 보이는지 계산한다` 가 맞다.
+12. 주석 안에서 가운뎃점 「·」 을 나열 구분자로 쓰지 않는다. 항목은 쉼표나 「와」 「과」 로 잇거나 문장 두 개로 나눈다. [AI 티 확인](./ai-check.md)의 가운뎃점 예외(메타 글줄 · 짝 어구)는 화면 문구에만 해당하고 주석에는 해당하지 않는다.
+
+좋은 예
+
+```ts
+// 마운트 때의 값만 본다. 부모 값이 나중에 바뀌어도 이미 전체화면인 뷰어를 다시 토글하지 않는다.
+```
+
+```ts
+// 서버는 비밀번호를 UTF-8 72바이트 이하로 제한한다. 한글은 글자당 3바이트다.
+```
+
+```ts
+// 인증 쿠키는 서버 컴포넌트에서도 읽으므로 브라우저 확인(`typeof window`)을 먼저 한다.
+```
+
+나쁜 예와 고친 꼴
+
+```ts
+// 마운트 때의 값만 본다 — 뒤에 부모 값이 바뀌어도 다시 토글하지 않는다   (줄표)
+// 마운트 때의 값만 본다. 부모 값이 나중에 바뀌어도 다시 토글하지 않는다.
+
+// 새 플레이는 한 문장으로 넣고 이미 있는 플레이는 값이 다를 때만 고친다(2026-10-15 S9)   (날짜 · 결정 코드)
+// 새 플레이는 한 문장으로 넣고 이미 있는 플레이는 값이 다를 때만 고친다.
+
+// 가입 때 처음 상태 — 여섯 항목을 모두 켠 채 시작한다(사용자 결정)   (줄표 · 사용자 결정)
+// 가입 때 여섯 항목을 모두 켠 채 시작한다.
+```
+
+「무엇」 만 말하는 주석(`// 목록을 정렬한다` 를 `sort` 호출 위에 쓰는 것)은 고칠 꼴이 없다. 지운다.

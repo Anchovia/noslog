@@ -1,0 +1,131 @@
+/* 고르기 창(당근 지역 변경, Booking 통화, Google 항공편)
+   고른 것 = 순번 알약 한 줄(× 로 빼기, 빈 칸은 border/input 점선),
+   목록 = 줄마다 이름(emphasis-label) + 보조 글자(metadata), 오른쪽 체크, 줄 사이 선이 없다.
+   채운 알약 = surface/canvas 면 + border/input 선, 누른 알약 = 반전 면(primary), 선이 없다 */
+.noslog-ui .nl-pick-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nl-spacing-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.noslog-ui .nl-pick-slot {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nl-spacing-4);
+    min-width: 0;
+    min-height: var(--nl-control-height-small);
+    padding: 0 var(--nl-spacing-4) 0 var(--nl-spacing-12);
+    border-radius: var(--nl-radius-full);
+    background: var(--nl-surface-canvas);
+    box-shadow: inset 0 0 0 var(--nl-stroke-default) var(--nl-border-input);
+    color: var(--nl-content-default);
+}
+.noslog-ui .nl-pick-slot[data-empty] {
+    padding-inline-end: var(--nl-spacing-12);
+    background: none;
+    box-shadow: none;
+    outline: var(--nl-stroke-default) dashed var(--nl-border-input);
+    outline-offset: calc(var(--nl-stroke-default) * -1);
+    color: var(--nl-content-subdued);
+}
+.noslog-ui .nl-pick-slot[data-active] {
+    background: var(--nl-selected-surface);
+    color: var(--nl-selected-content);
+    box-shadow: none;
+}
+/* 누른 알약 안의 색 글자(난이도)는 기본 글자색으로: 고른 칩, 고른 세그먼트 칸과 같은 규칙 */
+.noslog-ui .nl-pick-slot[data-active] [class*="nl-level--"] {
+    color: inherit;
+}
+.noslog-ui .nl-pick-slot__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nl-spacing-8);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.noslog-ui .nl-pick-slot__label > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.noslog-ui .nl-pick-slot__remove {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--nl-spacing-24);
+    height: var(--nl-spacing-24);
+    padding: 0;
+    border: 0;
+    border-radius: var(--nl-radius-small);
+    background: none;
+    color: var(--nl-content-subdued);
+    cursor: pointer;
+}
+/* × = 면 없는 누르는 것: 올림, 누름, 키 포커스에 interaction/row 면, 글자 content/strong */
+@media (hover: hover) {
+    .noslog-ui .nl-pick-slot__remove:hover {
+        background-color: var(--nl-press-row);
+        color: var(--nl-content-strong);
+    }
+}
+.noslog-ui .nl-pick-slot__remove:is(:active, :focus-visible) {
+    background-color: var(--nl-press-row);
+    color: var(--nl-content-strong);
+}
+.noslog-ui .nl-pick-list {
+    display: flex;
+    flex-direction: column;
+    max-height: min(320px, 40dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.noslog-ui .nl-pick-row {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--nl-spacing-12);
+    min-height: var(--nl-control-height-medium);
+    padding: var(--nl-spacing-8) var(--nl-spacing-12);
+    color: var(--nl-content-default);
+    text-align: left;
+    cursor: pointer;
+}
+.noslog-ui .nl-pick-row:last-child {
+    box-shadow: none;
+}
+.noslog-ui .nl-pick-row__main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.noslog-ui .nl-pick-row__check {
+    flex: none;
+    color: var(--nl-content-default);
+}
+.noslog-ui .nl-pick-row[data-active] {
+    background-color: var(--nl-surface-control);
+}
+/* 키보드 위치 표시는 키보드로 움직일 때만(lib/input-modality): 마우스로 연 창은 올리기 전 첫 줄을 칠하지 않는다 */
+:root[data-input="pointer"] .noslog-ui .nl-pick-row[data-active]:not(:hover) {
+    background-color: transparent;
+}
+@media (hover: hover) {
+    .noslog-ui .nl-pick-row:not([aria-disabled="true"]):hover {
+        background-color: var(--nl-press-row);
+    }
+}
+.noslog-ui .nl-pick-row[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: var(--nl-disabled-opacity);
+}

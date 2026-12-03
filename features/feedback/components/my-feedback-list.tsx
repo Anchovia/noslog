@@ -7,8 +7,12 @@ import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import { LoadingStatus, SkeletonText } from "@/components/ui/skeleton";
 import { StatusMessage } from "@/components/ui/status-message";
 import type { MyFeedbackItem } from "@/features/feedback/server/my-feedback-service";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 
 function formatDate(value: string, locale: string) {
+    if (locale === "ko") {
+        return formatProfileDate(value, "ko", undefined, "Asia/Seoul");
+    }
     return new Intl.DateTimeFormat(locale, {
         year: "numeric",
         month: locale === "en" ? "short" : "numeric",
@@ -17,11 +21,11 @@ function formatDate(value: string, locale: string) {
     }).format(new Date(value));
 }
 
-// 피드백 창 「내 제보」 — 상태 태그 · 날짜 · 종류 →4→ 내용 →8→ 답변 상자
+// 피드백 창 「내 제보」: 상태 태그, 날짜, 종류, 간격 4, 내용, 간격 8, 답변 상자
 export default function MyFeedbackList({
     onLoaded,
 }: {
-    /** 불러오면서 새 답변을 읽음으로 바꿨을 때 — 헤더 점을 끈다 */
+    /** 불러오면서 새 답변을 읽음으로 바꿨을 때: 헤더 점을 끈다 */
     onLoaded?: () => void;
 }) {
     const t = useTranslations();
@@ -54,7 +58,7 @@ export default function MyFeedbackList({
             />
         );
     if (!items)
-        // 불러오는 동안 — 같은 목록 줄 틀(상태 · 날짜 줄 →4→ 내용)의 스켈레톤, 안내는 화면 읽기에만
+        // 불러오는 동안: 같은 목록 줄 틀(상태, 날짜 줄, 간격 4, 내용)의 스켈레톤, 안내는 화면 읽기에만
         return (
             <div aria-busy="true">
                 <LoadingStatus label={t("feedback.mine.loading")} />
@@ -62,10 +66,7 @@ export default function MyFeedbackList({
                     {[0, 1, 2].map((index) => (
                         <li key={index} className="nl-feedback-mine__row">
                             <SkeletonText className="nl-metadata" width="m" />
-                            <SkeletonText
-                                className="nl-body-secondary"
-                                width="l"
-                            />
+                            <SkeletonText className="nl-control" width="l" />
                         </li>
                     ))}
                 </ul>
@@ -73,9 +74,7 @@ export default function MyFeedbackList({
         );
     if (!items.length)
         return (
-            <p className="nl-body-secondary nl-muted">
-                {t("feedback.mine.empty")}
-            </p>
+            <p className="nl-control nl-muted">{t("feedback.mine.empty")}</p>
         );
     return (
         <ul>
@@ -106,7 +105,7 @@ export default function MyFeedbackList({
                                 .join(" · ")}
                         </span>
                     </div>
-                    <p className="nl-body-secondary nl-feedback-mine__content">
+                    <p className="nl-control nl-feedback-mine__content">
                         {item.content}
                     </p>
                     {item.reply ? (
@@ -124,7 +123,7 @@ export default function MyFeedbackList({
                                     />
                                 ) : null}
                             </p>
-                            <p className="nl-body-secondary">{item.reply}</p>
+                            <p className="nl-control">{item.reply}</p>
                         </div>
                     ) : null}
                 </li>

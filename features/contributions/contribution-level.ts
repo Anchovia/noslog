@@ -1,13 +1,12 @@
 /**
- * 기여 등급(2026-09-23 N1) — 반영 · 처리된 기여의 점수 합으로 Lv.1–6. 권한은 열지 않는 보상 라벨.
- * 점수: 곡 정보 반영 · 오락실 제보 처리 · 기체 확인(하루) · 해결된 채보 댓글 각 1점, 채보 공개 20점.
+ * 기여 등급: 반영, 처리된 기여의 점수 합으로 Lv.1 부터 6. 권한은 열지 않는 보상 라벨.
+ * 점수: 곡 정보 반영, 오락실 제보 처리, 기체 확인(하루) 각 1점, 채보 공개 20점.
+ * `chart_comment` 는 없앤 「해결된 채보 의견 1점」 으로 이미 쌓인 기록을 읽기 위해서만 남긴다.
  */
-export const CONTRIBUTION_LEVEL_THRESHOLDS = [
-    1, 10, 30, 100, 300, 1000,
-] as const;
+const CONTRIBUTION_LEVEL_THRESHOLDS = [1, 10, 30, 100, 300, 1000] as const;
 
-/** 이름 옆(랭킹 · 의견)에는 이 등급부터 — 막 시작한 사람까지 붙이면 소음(Google 지역 가이드 레벨 4 방식) */
-export const CONTRIBUTION_NAME_MIN_LEVEL = 3;
+/** 이름 옆(랭킹, 의견)에는 이 등급부터: 막 시작한 사람까지 붙이면 소음(Google 지역 가이드 레벨 4 방식) */
+const CONTRIBUTION_NAME_MIN_LEVEL = 3;
 
 export const CONTRIBUTION_KINDS = [
     "chart_field",
@@ -17,20 +16,15 @@ export const CONTRIBUTION_KINDS = [
     "cabinet_check",
 ] as const;
 
-/** 종류별 점수(2026-09-23 결정) — 채보 공개 20, 나머지 1 */
+/** 종류별 점수: 채보 공개 20, 나머지 1. 채보 의견은 더 주지 않는다 */
 export const CONTRIBUTION_POINTS: Record<ContributionKindName, number> = {
     chart_field: 1,
     chart: 20,
-    chart_comment: 1,
     arcade_report: 1,
     cabinet_check: 1,
 };
 type ContributionKindName =
-    | "chart_field"
-    | "chart"
-    | "chart_comment"
-    | "arcade_report"
-    | "cabinet_check";
+    "chart_field" | "chart" | "arcade_report" | "cabinet_check";
 export type ContributionKind = (typeof CONTRIBUTION_KINDS)[number];
 
 /** 기체 확인은 검토 없이 쌓이므로 이것만으로 이름 옆 라벨(Lv.3, 30점)에 닿지 않게 한다 */
@@ -42,12 +36,12 @@ export type ContributionTotals = Record<ContributionKind, number> & {
 };
 
 export interface ContributionLevel {
-    /** 0 = 아직 기여 없음 */
+    /** 0 = 아직 기여가 없다 */
     level: number;
     points: number;
-    /** 다음 등급 기준 점수 — 마지막 등급이면 null */
+    /** 다음 등급 기준 점수: 마지막 등급이면 null */
     next: number | null;
-    /** 지금 등급 시작 점수 — 진행 막대의 왼쪽 끝 */
+    /** 지금 등급 시작 점수: 진행 막대의 왼쪽 끝 */
     floor: number;
 }
 
@@ -65,7 +59,7 @@ export function contributionLevel(points: number): ContributionLevel {
     };
 }
 
-/** 진행 막대 0–1 — 지금 등급 시작에서 다음 등급까지 */
+/** 진행 막대 0 부터 1: 지금 등급 시작에서 다음 등급까지 */
 export function contributionProgress(value: ContributionLevel) {
     if (value.next === null) return 1;
     return Math.min(
@@ -74,7 +68,7 @@ export function contributionProgress(value: ContributionLevel) {
     );
 }
 
-/** 이름 옆 라벨 — 기준 등급 이상일 때만 */
+/** 이름 옆 라벨: 기준 등급 이상일 때만 */
 export type NameLabel = { kind: "level"; level: number; points: number };
 
 export function nameLabelFor(
@@ -87,7 +81,7 @@ export function nameLabelFor(
         : null;
 }
 
-/** 기체 확인 적립 키 — 서울 날짜 하루 1점 */
+/** 기체 확인 적립 키: 서울 날짜 하루 1점 */
 export function seoulDateKey(date: Date) {
     return new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Seoul",

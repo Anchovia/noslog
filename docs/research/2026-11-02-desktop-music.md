@@ -1167,6 +1167,132 @@ Figma 에 옮겼다: 파일 NosLog-Design 의 쪽 「화면 · 악곡 상세」 
 
 프로필 구역 상자를 다섯 구역에 입힌 지금 화면과 함께, 맨 위 「최고 기록 · 누적 요약」 을 세 안으로 올린다. 아래 세 구역은 지금 그대로 둔다. 안 1 은 TETR.IO 40 LINES(큰 기록 · 달성 시점 · 오른쪽 전역 순위 · 2열 점선 목록, 누적을 한 상자에), 안 2 는 Chess.com 통계(제목 줄 오른쪽 큰 값 + 변화 · 추이 그래프 · 순위 줄 · 세로선 칸), 안 3 은 osu! 점수 쪽(큰 랭크 글자 · 큰 점수 · 세로 메타 · 판정 줄)이다. 값은 Chrome 로그인 상태에서 읽은 Altale Real 내 기록이고, 내 순위는 랭킹 탭의 7 / 11 이다. 안 2 의 그래프 점과 변화 값은 예시다(이 곡 최고 점수 이력이 1건). CSS 와 사진은 `v2/rec/css` · `v2/rec/shots`, 찍은 코드는 `v2/rec/shot-rec.mjs` · `build.mjs` 다.
 
+### 내 기록 판정 분석(2026-11-10)
+
+판정 분석 상자(나 · 평균 누적 막대 두 줄 + 판정 목록 | 최근 판정 추이)를 다시 그리려고, 한 사람의 판정 · 정확도 · 분류 구성과 평균 대비 · 추이를 보여 주는 곳을 더 쟀다. 위 「다크 서비스 채보별 내 기록」 에서 잰 곳은 다시 찍지 않았다. headless Playwright(1440×900, colorScheme dark)로 60곳을 시도해 30쪽(서비스 29곳, osu! 두 쪽)을 셌고 다크는 24쪽이다. 원본은 `~/noslog-research/desktop-music-detail/v2/rec/research/j/summary.tsv` · `ds.tsv` 와 곳마다 `-top` · `-part` 캡처다. 세지 않은 30곳은 Cloudflare · 캡차 7, 로그인 벽 6, 404 · 빈 화면 9, 판정 구역 없음 5, 동의 창 가림 2(Monkeytype 프로필 포함), 캡처 실패 1 이다.
+
+| 구분 | 모양                            | 곳 수 | 서비스                                                                                                                                  |
+| ---- | ------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 구성 | 표 · 목록                       | 12    | FFR · osu!stats · VLR · BeatSaver · jstris · Codewars · U.GG · Chess.com 대국 목록 · Leetify · Akatsuki · osu! 프로필 · Monkeytype 결과 |
+|      | 누적 막대                       | 5     | GitHub · GitLab · PageSpeed · ballchasing · osu! 비트맵                                                                                 |
+|      | 개별 막대                       | 4     | Baseball Savant · FotMob · WakaTime · Backloggd                                                                                         |
+|      | 도넛 · 원호                     | 3     | OP.GG · LeetCode · OGS                                                                                                                  |
+|      | 수치 칸 · 레이더                | 5     | keybr · Cytoid · Rhythia · Speedtest · Mobalytics                                                                                       |
+| 비교 | 나란히 열(나 · 평균, 나 · 상대) | 3     | Leetify · Chess.com · ballchasing(근거 약함)                                                                                            |
+|      | 분포 위 내 위치선               | 3     | Leetify · keybr · OGS(근거 약함)                                                                                                        |
+|      | 퍼센타일 막대                   | 2     | Baseball Savant · FotMob(근거 약함)                                                                                                     |
+|      | 기준 구간 위 내 값 핀           | 1     | PageSpeed(근거 약함)                                                                                                                    |
+|      | 없음                            | 약 20 | 나머지                                                                                                                                  |
+| 추이 | 그래프 위 보기 전환             | 3     | Cytoid · Akatsuki · AccSaber                                                                                                            |
+|      | 선 그래프                       | 6     | Monkeytype · Cytoid · Akatsuki · AccSaber · osu! · keybr                                                                                |
+
+FAST/SLOW · 오프셋 같은 타이밍 표시는 이번 표본에 없어 미확인이다. 「나 · 평균」 을 누적 막대 두 줄로 겹쳐 보여 준 곳은 이번에도 없다. 나와 평균을 지표마다 나란히 둔 곳은 Leetify(Last 30 Matches 표: 지표 · 내 값 · RANK AVG 열, 내 값은 칠한 상자 · 평균은 점선 상자, Aim Stats 칸은 「이름 · 내 값 28% · 평균 26% RANK AVG」)다. 다른 세션이 정한 화면 가운데는 프로필 통계 탭 「판정 요약」(전폭 누적 막대 8 + 판정 줄, 사진 `~/noslog-research/desktop-profile/decided/images/q-p9.jpg`)과 「패턴 실력」(Mania Tracker, 막대 8 채움 = 나 · 평균은 주황 세로 눈금 2, 사진 `s11g28.jpg`)이 같은 뜻을 보여 준다.
+
+디자인 시스템은 6곳(GOV.UK Analysis Function · Carbon · Cloudscape · Primer · Atlassian · PatternFly)에서 원문 8개를 모았다. GOV.UK 는 구성 비교에 누적 막대를 쓰되 한 막대에 네 개까지로 두라고 하고, Primer 는 여러 조각 막대에 범례를 꼭 두라고 한다. Carbon 은 같은 자리의 보기 전환에 content switcher, 다른 영역 이동에 탭을 쓰라고 한다. PatternFly bullet chart 는 목표 · 비교 값을 막대 위 눈금으로 그린다(v5 보관 문서, 지금 주소는 404). 원문 인용 · URL 은 `ds.tsv` 다.
+
+## 다크 서비스 채보별 순위표(2026-11-10)
+
+악곡 상세 「랭킹」 탭(지금: 점수 분포 산점도 → 순위표 → 쪽 넘기기)을 다시 그리려고, 한 채보 · 맵 · 레벨 · 구간의 순위표 쪽을 쟀다. 전체 플레이어 랭킹 조사(`2026-11-02-desktop-rankings.md`)와 같은 서비스라도 채보 · 맵 주소로 새로 찍었다. headless Playwright(1440×900, colorScheme dark)로 48곳 55주소를 시도해 31곳을 셌고 다크는 22곳이다. 원본은 `~/noslog-research/desktop-music-detail/v2/rank/research/summary.tsv` · `ds.tsv` 와 캡처다. 세지 않은 17곳은 Cloudflare 2(ScoreSaber · Lichess), 로그인 벽 2(Strava · GeoGuessr), 접속 안 됨 1(Kamaitachi), 한 항목 순위 주소 없음 7(KovaaK's · ITL · Bokutachi 등), 순위표 없음 3(V-ARCHIVE · chunirec · ADOFAI.gg), 기록 없음 2 다.
+
+| 순위표 위 구성(한 곳이 여러 줄) | 곳 수 | 서비스                                                                                                           |
+| ------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------- |
+| 범위 · 모드 필터 툴바           | 20    | osu! · Quaver · Akatsuki · Gatari · jstris · TETR.IO · BeatLeader · speedrun · Chess.com · AccSaber · Etterna 등 |
+| 통계 수치 줄                    | 8     | AccSaber · TypeRacer · FFR · StatManiaX · Aim Lab · speedrun · Trackmania.io · osu!                              |
+| 1위 큰 카드                     | 3     | osu! · Gatari · Rhythia(근거 약함)                                                                               |
+| 제목 · 탭만                     | 8     | Steam · Showdown · AoC · GD · Hitbloq · BeatSaver · keybr · Codeforces                                           |
+
+점수 분포 그래프를 순위표 위에 둔 곳은 31곳 중 0곳이다. 점수 산점도는 BeatLeader 하나로, 표 위 보기 버튼(Global · Clan Ranking · Graph · Bots)에서 Graph 를 고르면 표 자리에 산점도(968×350)가 들어간다. AccSaber 는 채보 머리 상자 안에 큰 수치 4개(최고 · 최저 · 평균 AP · 기록 수, 라벨 12 위 · 값 22) 줄을 두고, 그래프는 순위표와 나란한 Statistics 탭에 둔다. osu! 는 범위 탭(Global · Country · Friend) · mods 필터 아래 1위 카드(높이 109)를 두고, 실패 지점 그래프는 채보 머리에 둔다.
+
+칸은 순위 30 · 이름과 주 기록 31 · 날짜 22 · 정확도 16 · 아바타 15 · 국기 15 · 성능 점수 10 · 모드 9 · 콤보 7 · 판정 수 7 · 리플레이 7 · 등급 그림 6 · FC 표시 3(근거 약함) 곳이다. 줄 높이 가운데값은 45, 줄 구분은 줄무늬 15 · 구분선 8 · 줄마다 면 6 · 격자 3, 1–3위 표시는 6곳(Chess.com 메달 · AccSaber · Rhythia 숫자 색 등)이다. 쪽 넘기기는 표 아래 9 · 표 위 3 · 한 쪽에 모두 보임이 많다. 내 행은 로그아웃이라 대부분 미확인이다.
+
+디자인 시스템 7곳(Carbon · PatternFly · GOV.UK · Primer · Ant Design · Cloudscape · Atlassian)을 봤다. 분포 · 산점도 지침 원문은 Carbon 산점도 한 문장뿐이고 히스토그램 지침은 미확인이다. 원문 · URL 은 `ds.tsv` 다.
+
+## 다크 서비스 항목 평가 · 투표 · 의견(2026-11-10)
+
+악곡 상세 「평가」 탭(지금: 왼쪽 패턴 투표 · 서열 투표 | 오른쪽 의견 2열)을 다시 그리려고, 한 항목(게임 · 곡 · 맵 · 책 · 앨범 등)의 사용자 투표 · 태그 투표 · 평점 분포 · 리뷰/댓글을 같은 쪽에 어떻게 두는지 쟀다. headless Playwright(1440×900, colorScheme dark)로 53곳을 시도해 33곳을 셌고 다크는 22곳이다. 원본은 `~/noslog-research/desktop-music-detail/v2/tier/research/summary.tsv` · `ds.tsv` 와 캡처다. 세지 않은 20곳은 Cloudflare 6(BGG · RYM · AOTY 등), 봇 확인 4(IMDb · Letterboxd 등), 429 · 522 · 403 · 404 각 1, 동의 창 가림 3(HLTB · IGDB · Trustpilot), 댓글 안 불러와짐 1(Genius), 평가 영역 없음 2(DXRating · Quaver)다.
+
+| 구분      | 모양                                | 곳 수 | 서비스                                                                                     |
+| --------- | ----------------------------------- | ----- | ------------------------------------------------------------------------------------------ |
+| 배치      | 한 열에서 요약 · 투표 위, 목록 아래 | 19    | GOG · Goodreads · Backloggd · Hardcover · osu! · Steam · Google Play · App Store · 豆瓣 등 |
+|           | 리뷰는 따로 탭                      | 7     | VNDB · AniList · MAL · MusicBrainz · 창작마당 · TMDB · Nexus                               |
+|           | 왼쪽 좁은 요약 · 오른쪽 넓은 목록   | 3     | AMO 리뷰 쪽 · BeatSaver · Cytoid(근거 약함)                                                |
+|           | 넓은 본문 · 오른쪽 좁은 요약        | 3     | Discogs · Simkl · Serializd(근거 약함)                                                     |
+| 투표 모양 | 별 평균 + 분포                      | 16    | Goodreads · GOG · AMO · Play · App Store · 豆瓣 · Backloggd 등                             |
+|           | 결과 칩(태그 · 분위기)              | 9     | Steam · Nexus · Hardcover · Cytoid 등                                                      |
+|           | 찬반 두 값                          | 7     | Steam 리뷰 · ProtonDB · BeatSaver · Cytoid · osu! 등                                       |
+|           | 태그 줄 + 수치                      | 3     | AniList · VNDB · MusicBrainz(근거 약함)                                                    |
+| 리뷰 줄   | 구분선 줄                           | 9     | Backloggd · Goodreads · GOG · Hardcover · 豆瓣 · osu! · Kitsu · Discogs · GameBanana       |
+|           | 줄마다 카드                         | 7     | Steam · CWS · Metacritic · ProtonDB · Nexus · Simkl · OpenCritic                           |
+| 로그아웃  | 입력을 숨기고 결과만                | 16    | VNDB · MAL · ProtonDB · BeatSaver 등                                                       |
+|           | 입력을 보이고 누르면 로그인         | 11    | Goodreads · GOG · Metacritic · AniList · Kitsu 등                                          |
+|           | 입력 자리를 로그인 버튼으로 덮음    | 3     | AMO · osu! · Cytoid(근거 약함)                                                             |
+
+속성마다 0–4 다섯 칸을 고르는 입력은 로그아웃 화면에서 한 곳도 보지 못했다(미확인). 빈 상태 문구는 실측한 곳이 없다(미확인). osu! 비트맵 쪽은 위 정보 · 순위표 아래 댓글 980 폭 상자(흐린 입력칸 「Please sign in to proceed.」 + 「Sign in to comment」, 줄마다 +1 투표 알약 · 이름 14/600 · 본문 13 · 구분선), GOG 는 1096 한 열에 요약 줄(평균 · 별 · 「+ Add your review」 | 분포 막대 5줄 | 다른 평점) 아래 쓰기 상자 · 목록 877 + 필터 219 다.
+
+디자인 시스템 10곳(Ant Design Rate · Fluent 2 Rating · Atlassian Comment · Empty state · Salesforce Feeds · Carbon · PatternFly · Cloudscape · Primer 빈 상태 · GOV.UK Radios · Material 3 Segmented buttons)을 봤다. Fluent 2 는 입력용 평점과 표시용 평점을 다른 모양으로 나누고, M3 는 단일 선택을 다섯 개까지로 둔다. 로그인 유도만 다룬 지침은 미확인이다. 원문 · URL 은 `ds.tsv` 다.
+
+## 체감 투표 · 결과 그래프(2026-11-10)
+
+사용자가 평가 탭 전체를 다시 짜자고 했다(「패턴은 채보로 자동 계산하니 패턴 투표를 유저 체감을 투표하는 쪽으로 바꿔도 된다」). 그래서 공식 값(레벨 · 등급 · 사이즈 · 맛)에 대해 사람들이 느낀 정도를 투표받고 보여 주는 곳을 쟀다. headless Playwright(1440×900, colorScheme dark)로 세 갈래 132곳을 시도해 41곳을 셌고(겹친 GameFAQs · theCrag · Mountain Project · Vivino 는 한 번씩), 다크는 14곳이다. 원본은 `~/noslog-research/desktop-music-detail/v2/tier/research2/{a,b,c}/notes.tsv` 와 캡처다. 세지 않은 곳은 Cloudflare · 캡차 23(BGG · StoryGraph · RYM · ScoreSaber 등), 404 · 다른 쪽 13, 연결 실패 · 시간 초과 7(Fragrantica · Untappd 등), 그 쪽에 체감 평가가 없음 24(Quaver · Etterna · BeatLeader · 무신사 등) 같은 이유다.
+
+| 구분           | 모양                                       | 곳 수 | 서비스                                                                                  |
+| -------------- | ------------------------------------------ | ----- | --------------------------------------------------------------------------------------- |
+| 입력           | 별 · 점수 하나                             | 7     | osu! · Zenius · Quaddicted · Rotten Tomatoes · 왓챠 · Vivino · Mountain Project         |
+|                | 낱말 단계 · 라디오 목록                    | 5     | GameFAQs · StrawPoll · Discord · Telegram · IIDX DP 비공식 난이도표(−/＝/＋)            |
+|                | 공식 값 옆 「Rate」 로 등급 하나 고르기    | 4     | Mountain Project · Trailforks · Common Sense Media · GD Demon Ladder                    |
+|                | 리뷰를 쓸 때 항목별로 함께                 | 8     | Zappos · 29CM · 올리브영 · 지그재그 · Everlane · TheTopo · Quaddicted · ADOFAI TUF      |
+| 결과           | 단계 · 값별 가로 막대                      | 7     | theCrag · UKC · GD Demon Ladder · TheTopo · RateMyProfessors · Vivino(별) · ANN         |
+|                | 세로 히스토그램                            | 6     | osu! · Quaddicted · 왓챠 · Musicboard · Slido · Mentimeter                              |
+|                | 선택지 줄 + 퍼센트 막대                    | 4     | Telegram · StrawPoll · Discord · Reddit                                                 |
+|                | 양끝 라벨 트랙 위 평균 위치                | 2     | Vivino · Everlane(근거 약함)                                                            |
+|                | 1위 답 + 퍼센트만                          | 2     | 올리브영 · Zappos(근거 약함)                                                            |
+|                | 태그 + 표수 알약                           | 4     | GD Demon Ladder · Amazon · Glowpick · 지그재그(표수 없음)                               |
+|                | 원그래프 + 범례 + 평균 낱말 · 분류 안 순위 | 1     | GameFAQs(근거 약함)                                                                     |
+| 공식 값과 함께 | 공식 값 옆에 체감 결과를 나란히            | 15    | UKC · theCrag · Mountain Project · Trailforks · osu! · IIDX DP · V-Archive · TheTopo 등 |
+| 배치           | 본문 한 열, 리뷰 바로 위 요약              | 19    | GD Demon Ladder · GameFAQs · 올리브영 · Zappos · Parfumo · Vivino · V-Archive 등        |
+|                | 오른쪽 좁은 열                             | 9     | UKC · osu! · Quaddicted · TMX · theCrag · TheTopo · Musicboard · 왓챠 · Roblox          |
+|                | 따로 통계 쪽 · 탭                          | 4     | Mountain Project · SpinShare · Synthriderz · CSM                                        |
+| 의견과         | 리뷰 줄마다 그 사람의 체감 값              | 14    | RateMyProfessors · Parfumo · Zappos · 29CM · TMX · SpinShare · Quaddicted · IIDX DP 등  |
+
+캡처로 확인한 원본: UKC 는 다크 오른쪽 「Voting」 상자(약 393 폭)에 공식 HVS 를 가운데 굵게 두고 위로 High · Mid · Low E1, 아래로 VS 까지 9줄 막대와 「Votes cast 34」 를 둔다. theCrag 는 218 폭 가운데 열에 「DIFFICULTY - 7-」 제목 아래 Soft Touch · Easy · Average · Hard · Sandbag 다섯 줄 막대와 「Based on 2 ratings.」, 이어 「SUGGESTED GRADE」 막대 · 「COMMENT KEYWORDS」 를 쌓는다. GD Demon Ladder 는 다크로 맨 위 Tier 24(23.97) · Enjoyment 6(6.24) 두 칸, 태그 알약 「Ship 274」 처럼 표수를 붙이고, 아래 개별 제출 2열 표와 Rating spread · Enjoyment spread 가로 막대 두 개를 나란히 둔다. IIDX DP 비공식 난이도표는 공식 ☆12 · 비공식 12.2 두 줄 아래 「＊ 의견만 · − 下げる(12.1) · ＝ 現状維持(12.2) · ＋ 上げる(12.3)」 라디오와 10–100자 의견을 한 번에 받는다. osu! 는 오른쪽 지표 상자에서 Star Rating 바로 아래 User Rating(9.57) 비율 막대(190 · 5,380)와 Rating Spread 를 붙인다. GameFAQs 는 Simple · Easy · Just Right · Tough · Unforgiving 결과를 원그래프로 그리고 「28 users … (average: Easy)」 「#6 easiest PS4 racing game」 을 붙인다. Parfumo 는 Scent · Longevity · Sillage · Bottle · Value 다섯 축을 2열 격자로, 축마다 평균 · 표수 · 0–10 분포 곡선을 둔다. RateMyProfessors 는 리뷰마다 QUALITY · DIFFICULTY 값 상자를 붙인다.
+
+디자인 시스템 7곳(Material 3 Slider · Carbon Slider · Simple charts · USWDS Range slider · Ant Design Slider · Progress · Cloudscape Bar chart · Spectrum Rating · Primer ProgressBar)을 봤다. M3 는 「zero, or the default value, is in the middle」 이면 가운데 시작 슬라이더를, Carbon 은 1–3 처럼 좁은 범위의 슬라이더를 피하라고 하고, Primer 는 여러 조각 막대에 범례를 두라고 한다. Cloudscape 에는 Rating 부품이 없다. 원문은 `research2/c/ds.tsv` 다.
+
+### 서열 투표 입력 재조사(2026-11-11)
+
+판 2 첫 안을 보고 사용자가 「아직 확 와닿는게 없네 · 투표하는 부분도 비직관적 · 실 서비스에 이용할 완벽한 디자인」 이라고 해서, 값 하나를 고르는 입력과 분포 위 내 값 표시를 다시 쟀다. 범용 서비스 37곳 시도 · 21곳(다크 7), 게임 · 등반 40곳 시도 · 15곳(앞 절과 겹치는 8곳은 입력만 다시 봄), 디자인 시스템 9곳이다. 원본은 `~/noslog-research/desktop-music-detail/v2/tier/research3/{d,e}/notes.tsv` · `d/ds.tsv` 와 캡처다. 세지 않은 곳은 Cloudflare · 봇 확인 11, 앱스토어 그림에 등급 입력이 없음 14, 사용자 난이도 투표가 아님 5(osu! 위키 · Stōkt · ScoreSaber 등), 로그인 벽 4 등이다.
+
+| 입력 모양                               | 곳 수 | 서비스                                                       |
+| --------------------------------------- | ----- | ------------------------------------------------------------ |
+| 공식 값을 가운데 두고 위 · 아래 고르기  | 4     | theCrag(칩 다섯 + ← →) · 12climb · IIDX DP 비공식 · wikiwiki |
+| 히스토그램이 붙은 슬라이더              | 3     | Airbnb · Booking · Metaculus(분포 겹침 + 저장 버튼)          |
+| 슬라이더만(분포는 아래 따로 또는 없음)  | 7     | TopLogger(핀 말풍선 · ‹ ›) · Steam · SurveyMonkey · Agoda 등 |
+| 막대 · 칸을 눌러 고르기(분포가 곧 입력) | 2     | Google Flights 가격 그래프 · Kiwi(근거 약함)                 |
+| 스테퍼(− 값 +)                          | 5     | Rankd · GD Demon Ladder · Booking 침실 · Kiwi · Pew          |
+| 절대값 칩 격자 · 라디오 목록            | 3     | Geometry Dash · Rankd · Trailforks(근거 약함)                |
+
+분포 위에 내 값을 보이는 화면은 Metaculus(커뮤니티 분포와 내 분포를 한 축에 겹침) · Google Flights(고른 막대 진하게 + 세로선 + 말풍선) · Airbnb · Booking(고른 범위만 색칠) 넷이고, 게임 · 등반 쪽은 로그아웃이라 미확인이다. 캡처로 확인한 원본: TopLogger 는 다크 시트에 「My grade opinion」 슬라이더(처음엔 핀에 「?」, 양옆 ‹ ›) 아래 「Grade votes」 세로 막대 9칸(막대 위 표수, 0 도 적음, 공식 6a 가 축 가운데). theCrag 도움말은 「Difficulty feedback」 칩 다섯(가운데 빨간 칩이 공식 등급) + 양옆 ← → 와 맨 아래 「Log ascent」. Airbnb 는 가격 히스토그램 바닥이 곧 범위 슬라이더 트랙. Google Flights 는 막대를 고르면 진해지고 세로선 위 말풍선 카드, 아래 Cancel · OK. Metaculus 는 다크 모달에 분포 두 겹 · 슬라이더 · 「Save your forecast」 · 사분위 표. 디자인 시스템은 Material 3(가운데 시작 슬라이더) · Fluent 2 · Atlassian(정확한 값이면 입력 칸) · HIG · Carbon(슬라이더에 숫자 칸 · 스테퍼 짝) 등을 봤다.
+
+### 의견 · 댓글 구역(2026-11-11)
+
+평가 탭 판 3(의견)을 그리려고 댓글 · 리뷰 구역을 다시 쟀다. 48곳 시도 · 35곳(다크 24), 디자인 시스템 6곳이다. 원본은 `~/noslog-research/desktop-music-detail/v2/tier/research4/notes.tsv` · `ds.tsv` 와 캡처다. 세지 않은 곳은 봇 확인 2(Product Hunt · CodePen), 로그인 벽 2(왓챠피디아 · X), 목록 없음 2, 기능 없음 · 지역 제한 2, 오류 · 삭제 4, 공식 그림에 쓰기 말풍선만 1이다.
+
+| 구분    | 모양                                | 곳 수 | 서비스                                                                   |
+| ------- | ----------------------------------- | ----- | ------------------------------------------------------------------------ |
+| 쓰기 칸 | 목록 위에 없음(따로 버튼 · 쪽)      | 17    | Steam · Letterboxd · Backloggd · AniList · Trakt · V-Archive 등          |
+|         | 늘 펼친 상자 + 버튼                 | 7     | osu! · dev.to · Lobsters · velog · 네이버웹툰 · 멜론 · Linear            |
+|         | 접힌 한 줄 → 눌러 펼침              | 5     | YouTube · Reddit · 니코니코 · Notion · Discord                           |
+| 줄      | 카드                                | 12    | GitHub · Steam · AniList · Trakt · Musicboard · giscus · V-Archive 등    |
+|         | 구분선                              | 11    | osu! · Letterboxd · Backloggd · MAL · 네이버웹툰 · 멜론 · Mastodon 등    |
+|         | 선 · 카드 없이 여백                 | 11    | YouTube · Reddit · HN · BeatSaver · Bluesky · Discord 등                 |
+| 답글    | 세로 스레드 선 + 들여쓰기           | 5     | YouTube · Reddit · GitHub · giscus · dev.to                              |
+|         | 평평하게 이어 붙임                  | 5     | Discord · Notion · Linear · Bluesky · Mastodon                           |
+|         | 선 없는 들여쓰기                    | 3     | osu!(「↩ 대상이름」) · HN · Lobsters                                     |
+| 평가 값 | 줄마다 그 사람의 점수 · 추천을 붙임 | 10    | Steam · Letterboxd · Backloggd · MAL · Trakt · Musicboard · BeatSaver 등 |
+| 정렬    | 탭 · 세그먼트 / 드롭다운            | 7 / 7 | osu! · GitHub · V-Archive 등 / YouTube · Reddit · Steam 등               |
+
+캡처로 확인한 원본: osu! 는 다크 상자에 아바타 + 쓰기 상자(로그아웃이면 「Please sign in to proceed.」 + 「Sign in to comment」), 「Sort by Recent · Old · Top」 띠, 줄 왼쪽 「+N」 알약, 답글 이름 옆 「↩ 대상이름」, 스레드 사이 구분선. YouTube 는 「Add a comment...」 밑줄 한 줄, 줄 아래 👍 수 · Reply, 「N replies ⌄」 토글. GitHub 디스커션은 테두리 카드 · 역할 배지 · ⋯, 카드 아래 세로 선 답글 묶음 · 「Show 1 previous reply」. Trakt 는 리뷰 카드 가로 배열에 오른쪽 위 「👁 100% · 5★」 값 알약. 번역 토글은 실측한 곳이 없고(미확인), 지운 글을 자리에 남기는 모양은 루리웹 1곳(근거 약함)이다. 디자인 시스템은 Atlassian Comment(넓은 토론은 중첩 · 짧은 대화는 평평) · Ant Design Comment · Salesforce Feeds · Primer Timeline · Carbon Text area(글자 수 카운터) · Primer Empty states 를 봤다.
+
 ## 채보 뷰어(다시 시작)
 
 폭 1440, 로그인하지 않은 화면이다. 캡처는 `~/noslog-research/desktop-viewer/ref/` · `ref2/` · `ds/`, 실제 화면 사진은 `real/` 에 있다. 모두 직접 열어 보고 재생 구조가 보인 곳만 셌다. 실제 서비스 30곳 · 디자인 시스템 5곳이다.
@@ -1182,6 +1308,147 @@ Figma 에 옮겼다: 파일 NosLog-Design 의 쪽 「화면 · 악곡 상세」 
 
 막혀서 세지 않은 곳: Vimeo · Musescore · Masterclass · Shadertoy · CodePen · Chordify · Udemy · Arcaea 위키 · Pexels · Pixabay · Rumble · Crunchyroll · Flightradar24 · HLTV · Online Sequencer(캡차), Replit · OP.GG · Figma(접근 거부), Bilibili · 치지직 · Twitch · Odysee · Noteflight · Soundslice · Sketchfab · 네이버TV · Dailymotion · Tubi · BBC iPlayer · Viki · Apple TV(영상 없음 · 지역 · 로그인), Khan Academy · SoundCloud · Plex · TikTok · Wavve · ABEMA · Flowkey · Chess.com 분석 · Strava · NPR(팝업이 화면을 가림), chessgames.com(요청 제한). 찍었지만 재생 화면이 아니라 뺀 곳: Coursera · Loom · Linear · Descript · Spline · Bemuse · GeoGuessr · Laftel · TVING · TVer · NASA · Tudum · SOOP · Tenhou · sdvx.in · YouTube Music.
 
+### 화면 구조 재조사(2026-11-05)
+
+폭 1440, 로그인하지 않은 화면이다. 49곳을 시도해 재생 · 채보 화면이 보인 32곳(다크 21)을 셌다. 원본은 `~/noslog-research/desktop-music-detail/v2/viewer/summary.tsv` 와 같은 폴더 캡처다.
+
+| 구조                               | 곳 수 | 어디                                                                                                                 |
+| ---------------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------- |
+| 무대 꽉 참 · 전폭 + 겹친 조작      | 9     | ArcViewer · Signal · Song Maker · osu! 미리보기 · Vimeo 플레이어 · Online Pianist · Midiano · Soundslice · Songsterr |
+| 전체 악보 꽉 참(가로로 늘어선 단)  | 5     | sdvx.in · sdvx.in CHUNITHM · Textage · Sekai Viewer 채보 · Bestdori 채보                                             |
+| 무대 + 오른쪽 열                   | 6     | 니코니코 · YouTube · bilibili · Loom · HookTheory · SoundCloud                                                       |
+| 왼쪽 열 + 무대                     | 6     | Flat.io · PIU Center 채보 · Ultimate Guitar 탭 · Yousician · SMD · Bestdori 시뮬레이터                               |
+| 가운데 상자 쪽 · 위 제목           | 5     | osu! 비트맵 쪽 · BeatSaver · Quaver · Noteflight · Sekai Viewer                                                      |
+| 머리 띠 파형 + 아래 고정 재생 막대 | 1     | Mixcloud                                                                                                             |
+
+세지 않은 곳은 Cloudflare 확인 · 403 10(Vimeo · MuseScore 둘 · Chordify 둘 · Musicnotes 둘 · Pianu 둘 · Online Sequencer), 재생 막대 없음 · 로그인 2(Spotify 둘), 404 1(Flowkey), 뷰어 화면이 아님 4(ZIv · Audius · Bestdori 악곡 · PIU Center 홈)다.
+
+11-02 조사와 합쳐(겹치는 YouTube · 니코니코 · Flat.io · Ultimate Guitar · Signal · Song Maker · Songsterr · HookTheory 는 한 번만, Songsterr 는 전폭 · HookTheory 는 위 제목으로) 무대 전폭 계열 21(전체 악보 5 포함) · 무대 + 오른쪽 열 13 · 왼쪽 열 + 무대 11 · 위 제목 + 무대 8 이다.
+
+### 무대 위 제목 묶음(2026-11-11)
+
+구조를 「제목 · 작성자를 무대 위에」 로 정한 뒤 제목 묶음 모양을 쟀다. 폭 1440, 로그인하지 않은 화면이다. 38곳을 시도해 34곳(리듬게임 20 · 악보 · 탭 7 · 영상 7, 다크 21)을 셌다. 원본은 `~/noslog-research/desktop-music-detail/v2/viewer/research2/notes.tsv` · `ds.tsv` 와 같은 폴더 캡처다.
+
+| 꼴                                 | 곳 수 | 어디                                                                                                     |
+| ---------------------------------- | ----- | -------------------------------------------------------------------------------------------------------- |
+| 자켓 왼쪽 + 오른쪽 글 쌓기         | 9     | BeatLeader · Synthriderz · chunirec · SpinShare · HookTheory · KSM · V-ARCHIVE · Bestdori 채보 · sdvx.in |
+| 자켓 없이 왼쪽 위 글 줄            | 6     | Ultimate Guitar 탭 · taiko.wiki · Wikimedia Commons · bilibili · 8notes · Arcaea 위키                    |
+| 무대 아래(제목 → 작성자 줄 · 동작) | 5     | YouTube · 니코니코 · Framatube · Internet Archive · TED                                                  |
+| 배경 그림 띠 위 왼쪽 묶음          | 4     | osu! · Quaver · Etterna · Cytoid                                                                         |
+| 카드 · 표 머리 막대 한 줄          | 3     | BeatSaver · ZIv · Textage                                                                                |
+| 제목 한 줄 → 아래 큰 자켓 가운데   | 2     | Sekai Viewer · Bestdori                                                                                  |
+| 무대 왼쪽 옆 열 맨 위              | 2     | Flat.io · PIU Center                                                                                     |
+| 무대 위 가운데                     | 2     | Songsterr · Noteflight                                                                                   |
+| 아래 고정 재생 막대 안             | 1     | Soundslice                                                                                               |
+
+무대 위 제목은 14–49px · 굵기 300–700 으로 퍼져 있고, 제목 묶음에서 무대까지는 1–54 다. 작성자(매퍼) 줄이 머리 안에 있는 곳은 12곳이다(「mapped by · Steps By · Charted by + 이름」 글줄 · 이름 칩 · 아바타 + 이름). 동작 버튼은 아이콘만(BeatSaver · BeatLeader 7개, taiko.wiki 3개, SpinShare 4칸) · 글 + 아이콘 알약(Ultimate Guitar · YouTube · 니코니코 · Framatube) · 더보기 ⋯(7곳)으로 갈린다. 세지 않은 곳은 Cloudflare 확인 3(ScoreSaber · MuseScore · Vimeo), 영상 없음 1(Dailymotion)이다.
+
+디자인 시스템은 Primer · Atlassian · Cloudscape · EUI · Salesforce · Material 3 · Apple HIG · PatternFly 8곳을 봤다. M3 는 동작 1개(꼭 필요하면 2개), Cloudscape 는 5개 이상이면 드롭다운, Primer 는 좁은 화면에서 뒤쪽 동작을 더보기로 옮긴다. Polaris · Carbon 쪽 머리는 주소 이동 · 404 로 미확인이다.
+
+### 그림 띠 머리(2026-11-11)
+
+제목 묶음을 자켓 그림 띠(Quaver 꼴)로 하기로 해서 띠 머리만 다시 쟀다. 폭 1440, 로그인하지 않은 화면이다. 74곳을 시도해 31곳(다크 26)을 셌다. 원본은 `~/noslog-research/desktop-music-detail/v2/viewer/research3/notes.tsv` · `ds.tsv` 와 캡처다. 세지 않은 곳은 띠 없음 19, Cloudflare · 캡차 12, 팝업 2, 오류 5, 주소 없음 5다.
+
+| 무엇          | 꼴 · 곳 수                                                                                                                                                                                                                        |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 띠 그림 처리  | 원래 그림 그대로 10 · 그라데이션 덮개 10 · 흐림 6 · 단색 반투명 덮개 2 · 가장자리만 흐림 2 · 생성 배너 1                                                                                                                          |
+| 제목 자리     | 띠 안 그림 위 글 15 · 띠 아래 붙음 13 · 띠 아래쪽에 겹침 2(Mixcloud 불투명 상자 · Backloggd) · 띠 안 불투명 상자 1(IGN)                                                                                                           |
+| 자켓 · 아바타 | 띠 아래 끝에 걸침 13(osu! 유저 · AniList · Bluesky · Mastodon · Patreon 등) · 띠 안 7 · 띠 밖 5 · 없음 5 · 겹친 상자 안 1                                                                                                         |
+| 동작 버튼     | 띠 안 제목 아래 8 · 띠 바로 아래 단추 줄 5(Spotify · Bluesky · Mastodon · Patreon · Audius) · 띠 안 오른쪽 끝 4 · 띠 아래 이름 줄 오른쪽 끝 3(Twitch · Kick · Reddit) · 이름 묶음 안 3 · 표지 아래 3(AniList · Kitsu · Backloggd) |
+| 작성자        | 쪽 주인이 곧 제목 18 · 제목 아래 만든 이 글 줄 5 · 없음 8                                                                                                                                                                         |
+| 머리 안 메타  | 띠 아래 라벨 + 숫자 칸 8 · 띠 안 제목 아래 점 구분 한 줄 6 · 띠 아래 이름 아래 한 줄 5 · 칩 줄 4                                                                                                                                  |
+
+Quaver 처럼 반투명 상자를 띠 아래쪽에 겹친 곳과 제목 상자 오른쪽 끝에 만든 이 + 아바타를 둔 곳은 0곳이다. 반투명 · 그라데이션 덮개나 필터 없이 불투명 면만 쓰는 곳은 11곳이고, 모두 제목을 그림 위가 아니라 불투명 바탕 위에 둔다. 작은 그림을 늘린 6곳 중 5곳은 흐림으로 화질을 가렸다. 디자인 시스템은 Cloudscape Hero header(그림 배경이면 상자를 깔아 대비, 단추 3개 이하) · Carbon Lead space(그림 위 그라데이션 권장) · Apple HIG(가려지는 그림은 뒤집고 흐려 잇기) 3곳과 근거 약한 M3 · PatternFly 2곳을 봤다.
+
+### 정보 버튼 → 가운데 창(2026-11-11)
+
+채보 뷰어 무대 판 2 안 D(「출처 보기」 를 「정보」 로 바꾸고 누르면 「채보 정보」 창)의 근거로, 정보 · 더보기 버튼을 누르면 가운데 창이 열리는 곳을 쟀다. 폭 1440, 다크, 로그인하지 않은 화면이다. 15곳을 시도해 13곳을 셌고, YouTube Music(지역 제한) · Hugging Face(로그인 전 꺼짐)는 막혀 세지 않았다. 원본은 `~/noslog-research/desktop-music-detail/v2/viewer/info-modal/` 캡처다.
+
+| 꼴           | 곳 수 · 서비스                                                                                                                                                                                                                                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 가운데 창    | 6 · Google Play(「About this app →」 720 창, 설명 → 2열 사실 표) · App Store(「Version History」) · Apple Music(설명 「MORE」, App Store 와 같은 부품) · YouTube 채널(「...more」 560 창, 설명 → 링크 → 사실 줄) · Spotify(「View credits」 440 창, 무리 제목 아래 이름 · 역할 → Sources) · Airbnb(「Show more」 780 창) |
+| 같은 쪽 펼침 | 6 · Microsoft Store · Steam · Epic · Vimeo · Figma Community · MuseScore                                                                                                                                                                                                                                                 |
+
+창은 모두 오른쪽 위나 왼쪽 위에 닫기 X 하나를 두고, 머리에 항목 이름을 다시 쓴다. Google Play 와 Airbnb 는 다크로 그려지지 않아 밝은 화면만 찍었다.
+
+### 보기 전환(2026-11-11)
+
+채보 뷰어의 「낙하형 · 전체 악보」 전환을 다시 그리려고, 같은 내용의 보기를 바꾸는 전환만 쟀다. 폭 1440, 다크, 로그인하지 않은 화면이다. 실제 서비스 30곳(다크 14)을 셌고, 아님 9 · 막힘 7 · 전환 못 찾음 12 는 세지 않았다. 원본은 `~/noslog-research/desktop-music-detail/v2/viewer/view-switch/` 의 `notes.tsv` · `ds.tsv` 와 캡처다.
+
+| 무엇    | 곳 수                                                                                                                                                     |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 폭      | 글자 폭 30 · 전폭 0                                                                                                                                       |
+| 모양    | 아이콘 버튼 10 · 붙은 버튼 묶음 6 · 알약 세그먼트 6 · 드롭다운 4 · 밑줄 탭 3 · 글자 링크 1                                                                |
+| 자리    | 도구 줄 안 15(GitHub · HookTheory · CoinMarketCap 등) · 내용 위에 겹침 8(지도 7 · Songsterr) · 내용 위 왼쪽 4 · 가운데 1(Bestdori) · 오른쪽 1 · 머리 안 1 |
+| 고른 칸 | 고른 칸 면 11 · 드롭다운 지금 값 4 · 밑줄 3 · 아이콘 색 3 · 테두리 1 · 체크 1 · 단추 하나 7                                                               |
+
+디자인 시스템 10곳 가운데 7곳(Apple HIG · Material 3 Segmented · Primer · Carbon Content switcher · Cloudscape · PatternFly · Ant)이 보기 전환에 세그먼트를 권하고 3곳(Atlassian · Fluent 2 · GOV.UK)이 탭을 권한다. 전폭을 권한 곳은 Material 3 connected button group 하나이고, Material 3 Segmented 는 큰 화면 전폭으로 늘이지 말라고 한다.
+
+### 시각 의견 쓰기 자리(2026-11-11)
+
+채보 의견 쓰기 칸을 멈춘 시각에서 바로, 전체 화면에서도 쓸 수 있게 하려고 재생 시각에 붙는 의견을 쓰는 곳을 쟀다. 50곳을 시도해 30곳을 셌다. 실측 6(니코니코 · bilibili · YouTube · Loom · Wistia · Audius 목록만) · 공식 문서 24(그림 없이 글만 6 · 일러스트 2)다. 다크 13 · 라이트 9 · 섞임 2 · 미확인 6. 세지 않은 20곳(404 · 빈 본문 · 그림 깨짐 · 기능 없음 · 플레이어 오류)과 원본은 `~/noslog-research/desktop-music-detail/v2/viewer/time-comment/` 의 `notes.tsv` · `ds.tsv` · `blocked.txt` 와 캡처다. 로그인 뒤 화면은 공식 도움말 그림으로 셌다.
+
+| 무엇           | 곳 수                                                                                                                                                                                                                            |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 쓰기 칸 자리   | 오른쪽 패널 10(Frame.io · SyncSketch · Kapwing · Loom 등) · 플레이어 바로 아래 8(니코니코 · bilibili · Dropbox Replay · Wistia · SoundCloud 등) · 플레이어 안 5(Frame.io 핀 · YuJa · Vimeo 등) · 아래 구역 2 · 트랙 1 · 미확인 4 |
+| 여는 방법      | 늘 보임이 가장 많다. 버튼 · 키 7(SyncSketch C 키 · Loom 등) · 영상 · 파형 누르기 6(Vimeo · SoundCloud 등). 멈추면 나타나는 곳은 못 찾았다                                                                                        |
+| 전체 화면 쓰기 | 됨 4(니코니코 · bilibili 실측, Frame.io 공식 그림, YouTube 실측 · 시각 고정 없음) · 안 됨 4 · 미확인 22                                                                                                                          |
+| 시각 끄기      | 체크 · 토글 9(Frame.io · Kapwing · SyncSketch · Dropbox Replay · Wistia · Kaltura 등)                                                                                                                                            |
+| 종류 고르기    | Sibme 1(Question · Idea · Bright Spot, 근거 약함)                                                                                                                                                                                |
+
+캡처로 확인한 원본: 니코니코는 플레이어 바로 아래 왼쪽에 [팔레트 아이콘 | 「コメントを入力」 | 보내기 ▶] 한 줄(높이 40, 양 끝만 둥글게)을 두고, 전체 화면에서는 조작 막대 아래 둘째 줄로 같은 줄이 남는다. bilibili 는 플레이어 틀 아래 붙은 보내기 줄(입력 둥글기 8 · Send)이 전체 화면에서 조작 막대 안(시각 오른쪽 · 화질 왼쪽)으로 들어간다. Frame.io 는 조작 막대의 핀 단추를 켜고 영상을 누르면 그 자리에 어두운 상자([노란 시각 칩 | 본문] · [도구 · 공개 범위 ▾ · Cancel · 보내기])가 뜬다. Dropbox Replay 는 플레이어 아래 가운데 테두리 상자([아바타 | 「Start leaving feedback here」] · [☑ 0:12:11 | 도구 · Post])다. YouTube 는 전체 화면에서 💬 를 누르면 오른쪽에 떠 있는 패널이 열리고 맨 아래가 쓰기 칸이다.
+
+디자인 시스템 7곳(Video.js · Media Chrome · Vidstack · Plyr · Atlassian Comment · Carbon · Primer)은 조작 막대에 사용자 단추를 넣는 방법(Video.js controlBar · Vidstack 슬롯)과 진행 막대 눈금(Plyr markers)을 둔다. 조작 막대 안 입력칸 · 전체 화면 쓰기 지침은 7곳 모두 없다(미확인).
+
+### 시각 의견 목록 모양(2026-11-11)
+
+채보 의견 목록을 다시 그리려고 재생 시각에 붙은 의견을 목록으로 보여 주는 곳을 쟀다. 51곳을 시도해 30곳을 셌다. 실측 4(osu! · 니코니코 · YouTube · Audius) · 공식 문서 26(일러스트 · 마케팅 그림 4)이고 다크 19 · 라이트 11 이다. 디자인 시스템은 5곳(Atlassian Comment · Primer Timeline · Ant 4 Comment · SLDS Feeds · M3 Lists)이다. 세지 않은 21곳(봇 확인 · 빈 화면 · 쓸 그림 없음 · 404)과 원본은 `~/noslog-research/desktop-music-detail/v2/viewer/time-comment-list/` 의 `notes.tsv` · `ds.tsv` · `blocked.txt` 와 캡처다. 직접 잰 값은 osu! 뿐이고 나머지 크기는 미확인이다.
+
+| 무엇      | 곳 수                                                                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 시각 자리 | 본문 맨 앞 9(채운 칩 6 · 링크색 2 · 굵게 1) · 메타 줄 안 6(Audius · Claap · Air 등) · 묶음 머리 5 · 본문 끝 3 · 줄 오른쪽 3 · 그 밖 3 |
+| 아바타    | 있음 28(리뷰 도구 20–32 · osu! · YouTube · Audius 40) · 없음 2(니코니코 · Kaltura)                                                    |
+| 줄 구분   | 카드 14(Frame.io · Kapwing · osu! 등) · 간격만 12(Audius · YouTube · Vimeo 등) · 구분선 3(MediaSilo · Streamlabs · ftrack)            |
+| 해결 표시 | 줄 오른쪽 위 ✓ 단추 9 · 해결 필터 11(해결 숨김 토글 6 · 세 갈래 2 · 남은 수 드롭다운 3)                                               |
+| 종류 태그 | osu! 1(Suggestion · Problem · Praise · Note, 근거 약함)                                                                               |
+| 동작      | 아래 동작 줄 늘 보임 14 · ⋯ 오른쪽 위 늘 보임 7 · 호버 때만 3                                                                         |
+
+캡처로 확인한 원본: Frame.io 는 다크 패널에 한 단 밝은 카드(둥글기 약 6)를 쌓고, 카드 안은 [아바타 · 이름 굵게 · 상대 시간] → [노란 시각 칩 · 본문] → [Reply ······ #N] 이다. Streamlabs 는 전폭 가로선으로 줄을 나누고 [아바타 · 이름 ······ 1h] → [파란 「00:18」 · 본문] → [Reply · Resolve · 👍] 이다. osu! 토론은 카드 왼쪽 상태색 테두리 · 종류 아이콘 · 「Marked as resolved by」 를 쓴다. Audius 는 선 없이 간격 약 24 로 [아바타 40 | 이름 · 「7d • 4:14」(시각 보라 링크색)] → 본문 → [♡ · Reply · ⋯] 이다.
+
+### 전체 악보 시각 표시(2026-11-11)
+
+전체 악보 도구 막대 왼쪽의 「0:00.000 / 2:03.600」 을 다시 보려고 악보 · 채보 · 재생기 화면이 지금 위치를 어떻게 보이는지 쟀다. 50곳을 시도해 33곳을 셌다. 실측 30 · 공식 문서 3(Beatmapper · Audacity · Ableton Live)이고 다크 22 · 라이트 6 · 쪽은 라이트이고 조작만 어두움 3 · 미확인 2 다. 디자인 시스템은 7곳(Fluent 2 · Media Chrome · Apple HIG · Material 3 · Carbon · Atlassian · Spectrum)이다. 세지 않은 17곳과 원본은 `~/noslog-research/desktop-music-detail/v2/viewer/sheet-time/` 의 `notes.tsv` · `ds.tsv` · `blocked.txt` 와 캡처다.
+
+| 무엇        | 곳 수                                                                                                                                                                                                      |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 보이는 것   | 도구 막대에 시각 없음 11(Songsterr · Flat · Noteflight · Hooktheory · Ultimate Guitar · BeepBox · Song Maker · textage · sdvx.in · Sekai Viewer · Spotify 퍼가기, Bestdori 채보 보기도 없음)               |
+|             | 「현재 / 전체」 한 덩어리 10(Soundslice · Midiano · Bestdori 시뮬레이터 · BeatLeader · YouTube · Loom · bilibili · 니코니코 · Bandcamp · Internet Archive) · 진행 막대 양 끝 2(SoundCloud · Audius)        |
+|             | 밀리초 2(AudioMass · TwistedWave, 근거 약함) · 마디:박:틱 1(Signal) · 시각 + 박 1(Beatmapper) · 악보 옆 1초 눈금 1(PIU Center) · 그 밖 3(Vimeo 올린 자리 말풍선 · Mixcloud 전체만 · ArcViewer 시각 + 숫자) |
+| 글자        | 「현재 / 전체」 10곳 모두 두 값이 같은 색, 「 / 」 앞뒤 띄움. YouTube 만 굵기가 다르다(현재 500 · 전체 400). 크기 11–14px, 고정폭 글꼴은 AudioMass · Signal 뿐                                             |
+| 남은 시각   | 누르면 남은 시각으로 바뀜 2(YouTube · Media Chrome)                                                                                                                                                        |
+| BPM 곁 표시 | 7(Soundslice · Hooktheory · Signal · BeepBox · Song Maker · textage · sdvx.in)                                                                                                                             |
+
+지금 NosLog 의 밀리초와 흐린 전체 길이는 둘 다 드물다. 캡처로 확인한 원본: YouTube 는 조작 줄 반투명 알약 안에 「0:02 / 4:26:51」, BeatLeader 는 떠 있는 조작 상자 안 진행 막대 오른쪽에 「0:00 / 1:32」(11px 같은 색), Midiano 는 진행 막대 가운데에 「00:00 / 04:11」 이다. Bestdori 채보 보기는 설정 · 전체 화면 단추만 두고 시각이 없다. Hooktheory 는 시각 대신 [KEY A maj] · [BPM 169] 칩을 둔다. AudioMass 는 큰 「00:00:000」 오른쪽에 작은 전체 · 마우스 위치 두 줄, Signal 은 가운데 재생 단추 옆 [BPM 120 | 0001:02:384], Beatmapper 는 오른쪽에 작은 대문자 라벨 TIME · BEAT 위에 「00:09」 · 「18.000」 이다. PIU Center 는 세로 채보 왼쪽에 1초마다 시각 눈금(0:10 · 0:11 …)을, 오른쪽 개요 열에 구간 시각 눈금(0:09 · 0:30 …)과 보이는 자리 띠를 둔다.
+
+디자인 시스템 중 시각 표시를 정한 곳은 Fluent 2(경과 · 남은 시각 두 줄 배치)와 Media Chrome(현재 또는 남은 시각, 길이 함께 보이기 옵션) 둘이다. 나머지 5곳은 재생 위치 부품이 없다.
+
+### 말풍선 펼침 움직임(2026-11-11)
+
+정한 말풍선(낙하형 원 → 480 쓰기 상자, 전체 악보 원 → 왼쪽으로 펼친 쓰기 줄)이 열리고 닫힐 때의 움직임을 정하려고 단추 · 아이콘이 칸 · 판으로 바뀌는 곳을 프레임(0 · 50 · 100 · 150 · 200 · 300 · 400 · 600 · 1000ms)으로 쟀다. 62곳을 시도해 실측 34곳을 셌다. 다크 13 · 라이트 15 · 미확인 6 이다. 디자인 시스템은 8곳(Material 2 · 3 와 MDC · Carbon · Fluent 2 · Atlassian · Primer · Spectrum · Polaris · Apple HIG, Apple 은 숫자 없음)이다. 세지 않은 28곳(로그인 10 · 차단 화면 · 단추 못 찾음)과 원본은 `~/noslog-research/desktop-music-detail/v2/viewer/expand-motion/` 의 `notes.tsv` · `ds.tsv` · `blocked.txt` · `frames/` 다. HubSpot · Tidio · Gorgias 는 iframe 이라 시간을 프레임으로만 어림했다.
+
+| 무엇                      | 즉시                                                                  | 페이드 · 짧은 이동                                                                            | 단추 자리에서 커짐                                                              |
+| ------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| 머리 줄 검색칸 13         | 9(YouTube · Wikipedia · Twitch · M3 · Microsoft · 무신사 · Medium 등) | 3(IMDb 200 · Google Store 300 · NAVER 400)                                                    | 1(Spotify 폭 220 ease-in)                                                       |
+| 단추에 붙은 판 3 · 변형 1 | -                                                                     | 2(GitHub 200 · Shopify Dawn 200)                                                              | 2(Apple 높이 240 · Airbnb 452)                                                  |
+| 채팅 런처 → 판 8          | -                                                                     | 3(채널톡 400 · Chatwoot 250 · HubSpot 약 250)                                                 | 4(Intercom 300 · LiveChat 430 · Tidio 약 300 · Gorgias 약 250) · 미확인 1(tawk) |
+| 검색 단추 → 가운데 창 9   | 3(react.dev · Tailwind · MDN)                                         | 6(MUI 120 · Stripe 100 · Supabase 150 · Linear 175 · Vercel 300 · Next.js 300, 페이드 + 확대) | -                                                                               |
+
+닫힘은 즉시 11 · 역재생 12 · 페이드만 2 · 미확인 9(Escape · 바깥 누르기로 안 접힘)다. 곡선은 감속이 대부분이다(GitHub `cubic-bezier(0.3,0.8,0.6,1)` · LiveChat `(0.33,0,0,1)` · 채널톡 `(0.36,0,0,1)`). Intercom `(0,1.2,1,1)` 은 끝에서 살짝 튀고, Spotify 는 `ease-in` 이다. 캡처로 확인한 원본: YouTube(폭 500)는 아이콘 줄이 검색 줄로 통째 바뀌고 닫을 때도 즉시다. GitHub 는 검색 단추 오른쪽 끝에 맞춘 판이 투명도 0→1 · 위 8px→0 으로 200ms 에 뜨고 닫힘은 즉시다. Spotify(폭 700)는 지름 48 원이 오른쪽으로 알약 검색칸이 되며(폭 220ms) 닫으면 폭이 줄어든다. Intercom 은 오른쪽 아래 런처 모서리를 기준으로 판이 scale 0→1 300ms 로 커지고 같은 값으로 접힌다.
+
+디자인 시스템은 닫힘을 「역재생하되 더 짧게 · 가속 곡선」 으로 둔 곳이 많다. M3 컨테이너 변형 400 / 200 · M2 300 / 250 · MDC SearchView 펼침 300 / 접힘 250 · Fluent 250 / 200 · Atlassian 팝업 150 / 100 · Primer 300 / 200 · Spectrum 모달 250 / 130 이다. Atlassian 닫힘 곡선 `(0.6,0,0.8,0.6)` 은 NosLog `ease-exit` 와 같다. 검색 아이콘 → 입력칸 수치를 둔 곳은 Carbon(폭 70ms) · MDC 둘뿐이라 근거 약함이다.
+
+2026-11-19 에 값이 비어 있던 런처만 다시 쟀다(같은 조건, 위젯 스타일시트 규칙을 읽음). HubSpot 은 투명도 0.01→1 · 아래 12px→0 을 450ms(지연 50) `cubic-bezier(0.25,0.8,0.25,1)` 로 열고 같은 값으로 닫는다. Tidio 는 커지지 않고 투명도 0.01→1 · 오른쪽 8px→0 을 300ms `ease` 로 연다(닫힘 규칙은 역재생 300 인데 프레임으로는 50ms 안에 사라짐). 그래서 위 표의 단추 자리에서 커짐 채팅 런처는 3곳(Intercom · LiveChat · Gorgias)이고 Tidio 는 페이드 쪽이다. tawk.to 는 판이 움직임 없이 한 번에 떴지만 누른 단추가 런처인지 확실하지 않아 근거 약함, Gorgias 는 위젯이 뜨지 않아 못 쟀다. 당근(SEED 3.2.1)은 Popover · Menu 가 투명도 + scale 0.95→1 을 150ms `cubic-bezier(0,0,.15,1)` 로 열고 100ms `cubic-bezier(.35,0,1,1)` 로 닫으며 원점은 단추 쪽 모서리, HelpBubble 은 scale 0.9→1 200ms · 닫힘 페이드만 200ms · 원점 가운데다. 원본은 공통 층 공유 메모 `common-layer/stage3/motion/mo-bubble/BUBBLE.md` 와 `~/noslog-research/common-layer-motion/mo-bubble/` 이다.
+
 ### 첫 화면 판 실제 화면
 
 폭 1440 · 높이 900 이고 의견 네 줄은 표시용 값이다. 지금 무대는 1138×640(폭 1056 에서 1008)이다.
@@ -1193,3 +1460,22 @@ Figma 에 옮겼다: 파일 NosLog-Design 의 쪽 「화면 · 악곡 상세」 
 | Flat.io          | 1042×586   | 658        | 첫 화면에 다 들어오고 전체 악보와 패널이 높이를 쓴다 |
 | Internet Archive | 1272×716   | 1008       | 무대가 가장 크고 의견은 스크롤해야 보인다            |
 | HookTheory       | 1000×563   | 704        | 무대가 324 에서 시작해 재생 막대가 첫 화면 끝이다    |
+
+## 상태 칸 판 조사(2026-11-11)
+
+Figma 「Build - 악곡」 상태 칸 가운데 정한 시안에 자리가 없는 칸을 판으로 묻기 전에 쟀다. headless Playwright(1440×900, colorScheme dark), 공개 화면만이고 로그인 뒤는 공개 소스 · 도움말로만 봤다. 원본은 `~/noslog-research/desktop-music-detail/v2/states/<판>/notes.tsv` · `ds.tsv` 와 캡처다. 보내기 · 게시 · 신고는 누르지 않았다.
+
+| 판                    | 센 곳 / 시도 | 다크 | 모양별 곳 수                                                                                   |
+| --------------------- | ------------ | ---- | ---------------------------------------------------------------------------------------------- |
+| 채보 범위 결과 줄     | 10 / 24      | 6    | 채보마다 한 줄 4(OTOGE DB 譜面 · arcade-songs · DXRating · BeatLeader), 곡 한 줄 안 묶음 6     |
+| 최소 > 최대 범위 입력 | 9 / 25       | 2    | 칸 아래 빨간 글 1 · alert 1 · 적용 비활성 1 · 조용히 바꿈 4 · 그대로 결과 0건 1(근거 약함)     |
+| 사실 값 수정 제안     | 11 / 21      | 3    | 쪽 단위 단추 · 탭 5, 값마다 단추 1(Wikidata), 구역 제목 줄 1, 로그아웃이면 없음 3              |
+| 로그아웃 개인 탭      | 10 / 21      | 9    | 틀 + 한 줄 안내 + 링크 3, 탭 안 한 줄 2, 개인 단추 → 가입 2, 안 보임 4                         |
+| 기록 없음             | 5 / 11       | 3    | 구역 뺌 2(osu! · BeatLeader), 카드 흐린 한 줄 1(Tachi), 값 「-」 1(V-ARCHIVE)(근거 약함)       |
+| 체감 투표 기준 도움말 | 4 / 22       | 1    | ⓘ → 떠 있는 창 정의 1(GDDL), 별도 쪽 2, 도움말 없음 1(근거 약함)                               |
+| 로그아웃 시각 의견    | 5 / 11       | 4    | 누르면 그 자리 말풍선 1(니코니코), 입력 자리를 글로 1(bilibili), 누르면 가운데 창 2(근거 약함) |
+| 펼친 쓰기 칸          | 14 / 16      | 5    | 같은 자리에서 커짐 4, 늘 펼친 상자 8, 로그아웃이면 로그인 안내 2, 글자 수 2                    |
+| 답글 쓰기 칸          | 12 / 14      | 5    | 그 의견 아래 본문 들여쓰기 9, 전폭 1, 로그아웃이면 로그인 안내 2                               |
+| 줄 더보기 ⋯           | 15 / 18      | 8    | 이름 줄 오른쪽 끝 늘 보임 5, 동작 줄 끝 2, 없음 7, 로그아웃이면 숨김 1(YouTube), 올릴 때만 0   |
+
+「검토 중」 표시는 MusicBrainz 1곳(값 뒤 옅은 주황 면)뿐이다. 오류 글자 자리는 보내지 않아 미확인이고, Material 3 · Carbon 은 도움말 자리를 오류가 대신한다고 적는다. 디자인 시스템은 판마다 2–5곳(Material 3 · Carbon · Primer · Atlassian · Cloudscape · GOV.UK)을 `ds.tsv` 에 원문으로 남겼다. 판은 [채보 뷰어 데스크톱 시안](https://claude.ai/artifact/1kEgVA8AWp1CLe9fzh2E4e) 맨 위 「악곡 상태 칸에서 정할 것」 이다.

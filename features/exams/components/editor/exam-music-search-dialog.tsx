@@ -18,8 +18,8 @@ interface ExamMusicSearchDialogProps {
 }
 
 /**
- * 과제곡 · 보상 악곡 고르기(2026-09-26 P1) — 공용 대화상자 + 검색 칸(Enter 로 찾기) + 고르기 목록.
- * 줄 = 곡 이름 · 아티스트 → 채보 난이도 · 레벨(난이도 글자색). 관리자 화면이라 한국어 그대로
+ * 과제곡, 보상 악곡 고르기: 공용 대화상자 + 검색 칸(Enter 로 찾기) + 고르기 목록.
+ * 줄: 곡 이름, 아티스트, 채보 난이도, 레벨(난이도 글자색). 관리자 화면이라 한국어 그대로
  */
 export default function ExamMusicSearchDialog({
     isSearching,

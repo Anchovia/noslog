@@ -11,8 +11,10 @@ interface FormFieldProps {
     help?: ReactNode;
     /** success보다 우선하며 role=alert로 알린다. 입력 aria-invalid는 호출부 책임이다. */
     error?: ReactNode;
-    /** 확인이 끝나 문제가 없다는 한 줄(예: 쓸 수 있는 닉네임) — 오류와 같은 자리, 성공 표시색 */
+    /** 확인이 끝나 문제가 없다는 한 줄(예: 쓸 수 있는 닉네임): 오류와 같은 자리, 성공 표시색 */
     success?: ReactNode;
+    /** 라벨 바로 옆에 놓는 도움말 아이콘(TermHelp). 라벨 글자와 함께 한 줄에 둔다 */
+    labelHelp?: ReactNode;
     children: ReactNode;
     className?: string;
 }
@@ -23,14 +25,24 @@ export function FormField({
     help,
     error,
     success,
+    labelHelp,
     children,
     className,
 }: FormFieldProps) {
     return (
         <div className={cn("nl-field", className)}>
-            <label htmlFor={id} className="nl-field__label">
-                {label}
-            </label>
+            {labelHelp ? (
+                <div className="nl-field__label-row">
+                    <label htmlFor={id} className="nl-field__label">
+                        {label}
+                    </label>
+                    {labelHelp}
+                </div>
+            ) : (
+                <label htmlFor={id} className="nl-field__label">
+                    {label}
+                </label>
+            )}
             {children}
             {help ? (
                 <p id={`${id}-help`} className="nl-field__help">

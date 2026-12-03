@@ -1,0 +1,35 @@
+/* 정보 창 줄 목록(GitHub, GitLab, tldraw, Excalidraw 도움말 창)
+   소제목(metadata), 간격 8, 구분선 줄 목록. 줄 = 이름 칸(가장 긴 이름 폭으로 맞춤), 값/설명 칸, 줄 안 위아래 0, 좌우 4,
+   줄 사이 12(목록 줄 규칙). --value = 값을 오른쪽 끝에 */
+.noslog-ui .nl-info-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-8);
+}
+.noslog-ui .nl-info-rows {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--nl-spacing-16);
+    row-gap: var(--nl-space-grid-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.noslog-ui .nl-info-rows > * {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+    align-content: center;
+    padding: var(--nl-list-row-padding-block) var(--nl-spacing-4);
+}
+.noslog-ui .nl-info-rows > :last-child {
+    box-shadow: none;
+}
+.noslog-ui .nl-info-rows :is(dt, dd) {
+    margin: 0;
+}
+.noslog-ui .nl-info-rows--value > * > :last-child {
+    justify-self: end;
+    text-align: end;
+}

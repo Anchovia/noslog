@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
+import { PostDetailLoading } from "@/features/announcements/components/news-loading";
 import EventDetail from "@/features/events/components/event-detail";
 import {
     getOwnEvent,
@@ -34,12 +36,20 @@ export async function generateMetadata({
         path: localizePath(`/events/${event.id}`, locale),
     });
 }
-export default async function EventPage({ params }: { params: Params }) {
+// 하위 라우트(edit)에 상세 틀이 번지지 않게 loading.tsx 대신 이 페이지 안에서만 Suspense 로 감싼다
+export default function EventPage({ params }: { params: Params }) {
+    return (
+        <Suspense fallback={<PostDetailLoading kind="events" />}>
+            <EventContent params={params} />
+        </Suspense>
+    );
+}
+async function EventContent({ params }: { params: Params }) {
     const { id } = await params;
     const eventId = parseId(id);
     const event = eventId ? await getPublicEventDetail(eventId) : null;
     if (!event) notFound();
-    // 내 글인지만 본다 — 작성 자격(동기화 기록)은 여기서 쓰지 않아 조회하지 않는다(2026-10-15 S13)
+    // 내 글인지만 본다. 작성 자격(동기화 기록)은 여기서 쓰지 않아 조회하지 않는다
     const session = await getSession();
     const own = session.id ? await getOwnEvent(session.id, event.id) : null;
     return (
@@ -48,7 +58,7 @@ export default async function EventPage({ params }: { params: Params }) {
             own={
                 own
                     ? {
-                          // 공개판과 다른 작성 중인 판이 있다 = 공개 상태가 아닌 채로 고치는 중
+                          // 공개판과 다른 작성 중인 판이 있다: 공개 상태가 아닌 채로 고치는 중
                           editing: own.status !== "approved",
                       }
                     : null

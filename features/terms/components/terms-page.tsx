@@ -1,30 +1,30 @@
-import type { ReactNode } from "react";
-
 import IntentLink from "@/components/ui/intent-link";
 import PrivacyContents from "@/features/privacy/components/privacy-contents";
-import { PolicyBlock } from "@/features/privacy/components/privacy-page";
+import {
+    PolicyBlock,
+    SectionHeading,
+} from "@/features/privacy/components/privacy-page";
 import type { TermsCopy } from "@/features/terms/schemas/terms-copy-schema";
+import { createTranslator, getMessages } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/routing";
 import { localizePath } from "@/lib/i18n/routing";
 
-// 처리방침과 같은 틀(머리 · 목차 · 절)이라 처리방침 스타일과 목차를 그대로 쓴다
+// 처리방침과 같은 틀(머리, 목차, 절)이라 처리방침 스타일과 목차를 그대로 쓴다
 export default function TermsPage({
     locale,
     copy,
     period,
-    back,
 }: {
     locale: Locale;
     copy: TermsCopy;
     period?: string;
-    back?: ReactNode;
 }) {
+    const t = createTranslator(getMessages(locale));
     return (
-        <div className="nl-privacy">
-            {back ? <div className="nl-privacy-back">{back}</div> : null}
+        <div className="nl-privacy nl-privacy--menu">
             <header className="nl-privacy-identity">
                 <h1 className="nl-page-title">{copy.title}</h1>
-                <p className="nl-metadata nl-muted">{copy.dates}</p>
+                <p className="nl-privacy-identity__dates">{copy.dates}</p>
                 {period ? (
                     <p className="nl-body-secondary nl-muted">{period}</p>
                 ) : null}
@@ -41,13 +41,13 @@ export default function TermsPage({
                         className="nl-privacy-section"
                         aria-labelledby={`terms-${section.id}`}
                     >
-                        <h2
-                            className="nl-section-title"
+                        <SectionHeading
                             id={`terms-${section.id}`}
-                            tabIndex={-1}
-                        >
-                            {section.title}
-                        </h2>
+                            title={section.title}
+                            linkLabel={t("common.sectionLink", {
+                                title: section.title,
+                            })}
+                        />
                         {section.blocks.map((block, index) => (
                             <PolicyBlock
                                 key={index}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import {
@@ -22,6 +23,7 @@ import ModalDialog from "@/components/ui/modal-dialog";
 import { SkeletonText } from "@/components/ui/skeleton";
 import StatStrip from "@/components/ui/stat-strip";
 import { StatusMessage } from "@/components/ui/status-message";
+import { contributionKeys } from "@/features/contributions/api/contribution-query-keys";
 import {
     CONTRIBUTION_KINDS,
     contributionLevel,
@@ -37,6 +39,7 @@ import {
 import type { MyChartDraftItem } from "@/features/contributions/server/chart-draft-service";
 import type { MyChartFieldProposal } from "@/features/contributions/server/chart-field-proposal-service";
 import DeleteContributionDialog from "@/features/music/components/delete-contribution-dialog";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 import type { MessageKey } from "@/lib/i18n/message-types";
 
 const RECENT_COUNT = 3;
@@ -54,7 +57,7 @@ const STATUS_TONES: Record<string, "warning" | "success" | "danger"> = {
     approved: "success",
     rejected: "danger",
 };
-// 채보 초안 상태 — 가이드 상태 태그: 검토 대기 = 경고 · 수정 요청 = 정보 · 공개 = 성공 · 작성 중 = 중립
+// 채보 초안 상태: 가이드 상태 태그: 검토 대기 = 경고, 수정 요청 = 정보, 공개 = 성공, 작성 중 = 중립
 const DRAFT_TONES: Record<string, "warning" | "info" | "success" | undefined> =
     {
         draft: undefined,
@@ -136,14 +139,14 @@ function DraftRow({ item }: { item: MyChartDraftItem }) {
                             }}
                             onDeleted={() =>
                                 void queryClient.invalidateQueries({
-                                    queryKey: ["contribution", "mine"],
+                                    queryKey: contributionKeys.mine(),
                                 })
                             }
                         />
                     ) : null}
                 </div>
             </div>
-            {/* 메타 줄 = 난이도(난이도 색) · 종류 · 그때그때 다른 값 — 최근 플레이 · 기록 표와 같은 문법(2026-10-01 B) */}
+            {/* 메타 줄 = 난이도(난이도 색), 종류, 그때그때 다른 값: 최근 플레이, 기록 표와 같은 문법 */}
             <p className="nl-metadata nl-muted">
                 <span
                     className={`nl-level--${item.chart.difficulty.toLowerCase()}`}
@@ -154,14 +157,21 @@ function DraftRow({ item }: { item: MyChartDraftItem }) {
                 {t("contribution.section.chartItem")}
                 {" · "}
                 {item.status === "approved" && item.publishedAt
-                    ? `${t("contribution.section.publishedPoints", { points: 20 })} · ${item.publishedAt.slice(0, 10)}`
-                    : item.openComments
-                      ? t("contribution.section.openComments", {
-                            count: item.openComments.toLocaleString(locale),
+                    ? `${t("contribution.section.publishedPoints", { points: 20 })} · ${locale === "ko" ? formatProfileDate(item.publishedAt, "ko", "", "Asia/Seoul") : item.publishedAt.slice(0, 10)}`
+                    : item.commentCount
+                      ? t("contribution.section.commentCount", {
+                            count: item.commentCount.toLocaleString(locale),
                         })
-                      : new Date(item.updatedAt).toLocaleDateString(locale, {
-                            timeZone: "Asia/Seoul",
-                        })}
+                      : locale === "ko"
+                        ? formatProfileDate(
+                              item.updatedAt,
+                              "ko",
+                              "",
+                              "Asia/Seoul"
+                          )
+                        : new Date(item.updatedAt).toLocaleDateString(locale, {
+                              timeZone: "Asia/Seoul",
+                          })}
             </p>
         </li>
     );
@@ -216,7 +226,7 @@ function ProposalList({ items }: { items: MineItem[] }) {
                                 )}
                             </span>
                         </div>
-                        {/* 메타 줄 = 난이도 · 칸 이름 · 값 변화(2026-10-01 B) */}
+                        {/* 메타 줄: 난이도, 칸 이름, 값 변화 */}
                         <p className="nl-metadata nl-muted">
                             <span
                                 className={`nl-level--${item.chart.difficulty.toLowerCase()}`}
@@ -267,7 +277,7 @@ function ProposalList({ items }: { items: MineItem[] }) {
     );
 }
 
-/** 불러오는 동안 — 제안 줄과 같은 틀(제목 · 값), 글자 자리만 스켈레톤 */
+/** 불러오는 동안: 제안 줄과 같은 틀(제목, 값), 글자 자리만 스켈레톤 */
 function ProposalListSkeleton({ count }: { count: number }) {
     return (
         <ul className="nl-profile-contribution__list" aria-busy="true">
@@ -284,19 +294,19 @@ function ProposalListSkeleton({ count }: { count: number }) {
 }
 
 /**
- * 내 제안 상태별 수(2026-10-01 B2, 본인만) — 종류별 대신 검토 중 · 반영됨 · 반려를 센다.
+ * 내 제안 상태별 수(본인만): 종류별 대신 검토 중, 반영된다, 반려를 센다.
  * 거절을 한 덩어리로 뭉개지 않는 MusicBrainz 편집 목록과 같은 셈법. 종류별 수는 등급 줄 옆 글줄이 말한다
  */
 function MyProposalCounts() {
     const t = useTranslations();
     const locale = useLocale();
     const counts = useQuery({
-        queryKey: ["contribution", "mine", "counts"],
+        queryKey: contributionKeys.mineCounts(),
         queryFn: () => countMyChartFieldProposals(),
         staleTime: 60_000,
         retry: false,
     });
-    // 처음 받는 동안에는 라벨은 실제 글자 · 값 자리만 스켈레톤(가이드 「로딩」)
+    // 처음 받는 동안에는 라벨은 실제 글자, 값 자리만 스켈레톤(가이드 「로딩」)
     return (
         <StatStrip
             items={CHART_FIELD_PROPOSAL_STATUSES.map((status) => ({
@@ -312,31 +322,79 @@ function MyProposalCounts() {
     );
 }
 
-/** 내 제안(본인만) — 최근 3건 + 「모두 보기」 창(최근 100건) */
-function MyProposals() {
-    const t = useTranslations();
-    const [open, setOpen] = useState(false);
-    const recent = useQuery({
-        queryKey: ["contribution", "mine", "recent"],
+function useRecentProposals() {
+    return useQuery({
+        queryKey: contributionKeys.mineRecent(),
         queryFn: () => loadMine(RECENT_COUNT + 1),
         staleTime: 60_000,
         retry: false,
     });
+}
+
+/** 구역 제목 줄 오른쪽 「모두 보기 ›」(다른 구역과 같은 링크 모양): 누르면 창에 최근 100건 */
+function AllProposalsLink() {
+    const t = useTranslations();
+    const [open, setOpen] = useState(false);
+    const recent = useRecentProposals();
     const all = useQuery({
-        queryKey: ["contribution", "mine", "all"],
+        queryKey: contributionKeys.mineAll(),
         queryFn: () => loadMine(ALL_COUNT),
         enabled: open,
         staleTime: 60_000,
         retry: false,
     });
-    const items = recent.data ?? [];
+    if ((recent.data?.length ?? 0) <= RECENT_COUNT) return null;
     return (
-        // 「내 제안 · 나에게만 보입니다」 머리 줄은 두지 않는다(2026-09-26, 사용자 — 목록만으로 충분)
+        <ModalDialog
+            open={open}
+            onOpenChange={setOpen}
+            size="large"
+            title={t("contribution.section.allTitle")}
+            trigger={
+                <button type="button" className="nl-heading-link nl-control">
+                    {t("achievement.all")}
+                    <ChevronRight aria-hidden />
+                </button>
+            }
+        >
+            {all.isPending ? (
+                <ProposalListSkeleton count={6} />
+            ) : all.isError ? (
+                <StatusMessage
+                    tone="quiet"
+                    severity="danger"
+                    role="alert"
+                    title={t("contribution.section.loadError")}
+                    action={
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => void all.refetch()}
+                        >
+                            {t("common.retry")}
+                        </Button>
+                    }
+                />
+            ) : (
+                <ProposalList items={all.data ?? []} />
+            )}
+        </ModalDialog>
+    );
+}
+
+/** 내 제안(본인만): 최근 3건. 전체는 구역 제목 줄 오른쪽 「모두 보기 ›」 */
+function MyProposals() {
+    const t = useTranslations();
+    const recent = useRecentProposals();
+    const items = recent.data ?? [];
+    if (!recent.isPending && !recent.isError && !items.length) return null;
+    return (
+        // 「내 제안 · 나에게만 보입니다」 머리 줄은 두지 않는다(목록만으로 충분)
         <div className="nl-profile-contribution__mine">
             {recent.isPending ? (
                 <ProposalListSkeleton count={RECENT_COUNT} />
             ) : recent.isError ? (
-                // 구역 불러오기 실패 = quiet + 「다시 시도」(가이드 상태 메시지, 2026-10-01 규칙 맞춤)
+                // 구역 불러오기 실패: quiet + 「다시 시도」(가이드 상태 메시지, 규칙 맞춤)
                 <StatusMessage
                     tone="quiet"
                     severity="danger"
@@ -352,62 +410,21 @@ function MyProposals() {
                         </Button>
                     }
                 />
-            ) : items.length ? (
-                <>
-                    <ProposalList items={items.slice(0, RECENT_COUNT)} />
-                    {items.length > RECENT_COUNT ? (
-                        <ModalDialog
-                            open={open}
-                            onOpenChange={setOpen}
-                            size="large"
-                            title={t("contribution.section.allTitle")}
-                            trigger={
-                                <Button variant="secondary" size="sm">
-                                    {t("contribution.section.all")}
-                                </Button>
-                            }
-                        >
-                            {all.isPending ? (
-                                <ProposalListSkeleton count={6} />
-                            ) : all.isError ? (
-                                <StatusMessage
-                                    tone="quiet"
-                                    severity="danger"
-                                    role="alert"
-                                    title={t("contribution.section.loadError")}
-                                    action={
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={() => void all.refetch()}
-                                        >
-                                            {t("common.retry")}
-                                        </Button>
-                                    }
-                                />
-                            ) : (
-                                <ProposalList items={all.data ?? []} />
-                            )}
-                        </ModalDialog>
-                    ) : null}
-                </>
             ) : (
-                <p className="nl-body-secondary nl-muted">
-                    {t("contribution.section.mineEmpty")}
-                </p>
+                <ProposalList items={items.slice(0, RECENT_COUNT)} />
             )}
         </div>
     );
 }
 
 /**
- * 새 결과 점(2026-10-01 A2) — 아직 보지 않은 처리 결과가 있으면 구역 제목 뒤에 점 8.
- * 피드백 새 답변과 같은 부품 · 같은 문법이고, 구역을 열어 본 순간 본 것으로 표시한다
+ * 새 결과 점: 아직 보지 않은 처리 결과가 있으면 구역 제목 뒤에 점 8.
+ * 피드백 새 답변과 같은 부품, 같은 문법이고, 구역을 열어 본 순간 본 것으로 표시한다
  */
 function UnseenResultDot() {
     const t = useTranslations();
     const unseen = useQuery({
-        queryKey: ["contribution", "mine", "unseen"],
+        queryKey: contributionKeys.mineUnseen(),
         queryFn: () => countUnseenContributionResults(),
         staleTime: Infinity,
         retry: false,
@@ -426,25 +443,8 @@ function UnseenResultDot() {
 }
 
 /**
- * 등급이 무엇으로 쌓였는지(2026-10-01 F2) — 반영된 종류만 「곡 정보 5 · 채보 1」 로.
- * 숫자 등급만 두면 Lv.N 이 무엇을 뜻하는지 알 수 없다(지도 · 카탈로그 계열은 모두 등급 옆에 뜻을 적는다)
- */
-function LevelMadeOf({ totals }: { totals: ContributionTotals | undefined }) {
-    const t = useTranslations();
-    const locale = useLocale();
-    const parts = CONTRIBUTION_KINDS.filter(
-        (kind) => (totals?.[kind] ?? 0) > 0
-    ).map(
-        (kind) =>
-            `${t(`contribution.section.kind.${kind}`)} ${(totals?.[kind] ?? 0).toLocaleString(locale)}`
-    );
-    if (!parts.length) return null;
-    return <p className="nl-metadata nl-muted">{parts.join(" · ")}</p>;
-}
-
-/**
- * 프로필 「기여」 구역(2026-09-24 P1) — 넓은 화면은 오른쪽 열(기록 개요 · 최근 플레이 아래), 폰은 맨 아래.
- * 모두에게: 등급 · 점수 · 다음 등급까지 · 종류별 반영 수. 본인에게만: 내 제안(반려 사유 포함).
+ * 프로필 「기여」 구역: 넓은 화면은 오른쪽 열(기록 개요, 최근 플레이 아래), 폰은 맨 아래.
+ * 모두에게: 등급, 점수, 다음 등급까지, 종류별 반영 수. 본인에게만: 내 제안(반려 사유 포함).
  * 남의 프로필에서 기여가 없으면 구역을 두지 않는다.
  */
 export default function ProfileContribution({
@@ -465,16 +465,19 @@ export default function ProfileContribution({
             className="nl-profile-section nl-profile-contribution"
             aria-labelledby="profile-contribution-title"
         >
-            <div className="nl-profile-section__header">
-                <h2
-                    id="profile-contribution-title"
-                    className="nl-section-title"
-                >
-                    {t("contribution.section.title")}
-                    {isOwner ? <UnseenResultDot /> : null}
-                </h2>
+            <div className="nl-profile-section__header" data-linked>
+                <div className="nl-heading-row">
+                    <h2
+                        id="profile-contribution-title"
+                        className="nl-section-title"
+                    >
+                        {t("contribution.section.title")}
+                        {isOwner ? <UnseenResultDot /> : null}
+                    </h2>
+                    {isOwner ? <AllProposalsLink /> : null}
+                </div>
             </div>
-            <div className="nl-profile-contribution__card">
+            <div className="nl-stack nl-stack--12">
                 {value.level ? (
                     <>
                         <div className="nl-profile-contribution__level">
@@ -512,7 +515,6 @@ export default function ProfileContribution({
                                 style={{ width: `${progress * 100}%` }}
                             />
                         </div>
-                        <LevelMadeOf totals={totals} />
                         {isOwner ? (
                             <MyProposalCounts />
                         ) : (
@@ -530,16 +532,9 @@ export default function ProfileContribution({
                         )}
                     </>
                 ) : (
-                    <>
-                        <p className="nl-body-secondary">
-                            {t("contribution.section.none")}
-                        </p>
-                        {isOwner ? (
-                            <p className="nl-body-secondary nl-muted">
-                                {t("contribution.section.hint")}
-                            </p>
-                        ) : null}
-                    </>
+                    <p className="nl-body-secondary">
+                        {t("contribution.section.none")}
+                    </p>
                 )}
             </div>
             {isOwner ? <MyProposals /> : null}

@@ -2,19 +2,20 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import ProfileRecords from "@/features/profile/components/profile-records";
+import ProfileSyncEmpty from "@/features/profile/components/profile-sync-empty";
 import PublicProfilePage from "@/features/profile/components/public-profile-page";
 import { profileIdSchema } from "@/features/profile/schemas/public-profile-schema";
 import { createProfileMetadata } from "@/features/profile/server/profile-metadata";
+import { isProfileSyncEmpty } from "@/features/profile/server/profile-overview-service";
 import {
     countPlayedRecords,
     countRecordsWithGrade,
 } from "@/features/profile/server/profile-records-service";
 import { getPublicProfileRecords } from "@/features/profile/server/profile-records-service";
+import { getCachedProfileData } from "@/features/profile/server/public-profile-data";
 import { hideProfileScores } from "@/features/profile/server/score-visibility";
 import { getServerI18n } from "@/lib/i18n/server";
 import getSession from "@/lib/session";
-
-import { getCachedProfileData } from "../data";
 
 export async function generateMetadata({
     params,
@@ -36,7 +37,7 @@ export async function generateMetadata({
     });
 }
 
-/** 프로필 「기록」 탭 — 베스트 50 · 모든 기록 표와 정렬(검색 · 필터는 두지 않는다) */
+/** 프로필 「기록」 탭: 베스트 50, 모든 기록 표와 정렬(검색, 필터는 두지 않는다) */
 export default async function ProfileRecordsRoute({
     params,
     searchParams,
@@ -55,7 +56,7 @@ export default async function ProfileRecordsRoute({
     ]);
     if (!profileData) notFound();
     const isOwner = session.id === profileData.user.id;
-    // 점수 비공개(2026-09-18 S3) — 탭은 숨기지만 주소로 들어오면 개요와 같은 잠금
+    // 점수 비공개: 탭은 숨기지만 주소로 들어오면 개요와 같은 잠금
     if (!isOwner && profileData.user.hide_play_scores)
         return (
             <PublicProfilePage
@@ -70,21 +71,29 @@ export default async function ProfileRecordsRoute({
         );
     const mode = query.mode === "recital" ? "recital" : "basic";
     const field = mode === "basic" ? "gradeBasic" : "gradeRecital";
-    const [best, all, initialData] = await Promise.all([
+    const [best, all, initialData, syncEmpty] = await Promise.all([
         countRecordsWithGrade(id, field),
         countPlayedRecords(id),
         getPublicProfileRecords(
             id,
-            { view: "best", mode, sort: "value", offset: 0 },
+            { view: "best", mode, sort: "value", q: "", offset: 0 },
             { owner: isOwner }
         ),
+        isProfileSyncEmpty(profileData.user),
     ]);
-    return (
+    const records = (
         <ProfileRecords
             userId={id}
             counts={{ best: Math.min(best, 50), all }}
             initialData={initialData}
             activityHidden={!isOwner && profileData.user.hide_play_activity}
         />
+    );
+    if (!syncEmpty) return records;
+    return (
+        <div className="nl-stack">
+            <ProfileSyncEmpty isOwner={isOwner} />
+            {records}
+        </div>
     );
 }

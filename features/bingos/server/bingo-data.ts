@@ -4,8 +4,9 @@ import { unstable_cache } from "next/cache";
 
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
+import { approvedMusicTranslationsSelect } from "@/lib/i18n/music-title";
 
-// 공개 빙고 목록과 셀 위치는 모든 사용자에게 동일하므로 캐시함
+// 공개 빙고 목록과 셀 위치는 모든 사용자에게 동일하므로 캐한다
 export const getCachedPublishedBingos = unstable_cache(
     async () => {
         const bingos = await db.bingo.findMany({
@@ -27,17 +28,7 @@ export const getCachedPublishedBingos = unstable_cache(
                         titleKana: true,
                         artist: true,
                         background: true,
-                        translations: {
-                            where: {
-                                status: "approved",
-                                locale: { in: ["ko", "en"] },
-                            },
-                            select: {
-                                locale: true,
-                                title: true,
-                                status: true,
-                            },
-                        },
+                        translations: approvedMusicTranslationsSelect,
                     },
                 },
                 cells: {
@@ -54,7 +45,7 @@ export const getCachedPublishedBingos = unstable_cache(
             endsAt: bingo.endsAt?.toISOString() ?? null,
         }));
     },
-    // 검색에 쓰는 과제곡 아티스트를 더하며 v3 — 캐시된 옛 모양을 읽지 않게
+    // 검색에 쓰는 과제곡 아티스트를 더하며 v3: 캐시된 옛 모양을 읽지 않게
     ["published-bingos", "public-v3"],
     {
         revalidate: 3600,
@@ -62,7 +53,7 @@ export const getCachedPublishedBingos = unstable_cache(
     }
 );
 
-// 빙고판과 미션 구성은 id별로 캐시함
+// 빙고판과 미션 구성은 id별로 캐한다
 export const getCachedBingoDetail = unstable_cache(
     async (bingoId: number) => {
         const bingo = await db.bingo.findFirst({
@@ -83,19 +74,10 @@ export const getCachedBingoDetail = unstable_cache(
                     select: {
                         title: true,
                         titleKana: true,
+                        artist: true,
                         background: true,
                         description: true,
-                        translations: {
-                            where: {
-                                status: "approved",
-                                locale: { in: ["ko", "en"] },
-                            },
-                            select: {
-                                locale: true,
-                                title: true,
-                                status: true,
-                            },
-                        },
+                        translations: approvedMusicTranslationsSelect,
                     },
                 },
                 cells: {
@@ -111,17 +93,7 @@ export const getCachedBingoDetail = unstable_cache(
                                 title: true,
                                 titleKana: true,
                                 charts: { select: { difficulty: true } },
-                                translations: {
-                                    where: {
-                                        status: "approved",
-                                        locale: { in: ["ko", "en"] },
-                                    },
-                                    select: {
-                                        locale: true,
-                                        title: true,
-                                        status: true,
-                                    },
-                                },
+                                translations: approvedMusicTranslationsSelect,
                             },
                         },
                     },
@@ -138,14 +110,14 @@ export const getCachedBingoDetail = unstable_cache(
               }
             : null;
     },
-    ["bingo-detail", "public-v3"],
+    ["bingo-detail", "public-v4"],
     {
         revalidate: 3600,
         tags: [CACHE_TAGS.bingos],
     }
 );
 
-// 완료 상태는 로그인 사용자마다 다르므로 공유 캐시를 사용하지 않음
+// 완료 상태는 로그인 사용자마다 다르므로 공유 캐시를 사용하지 않는다
 export async function getUserBingoCellProgress(
     userId: number,
     cellIds: number[]

@@ -1,14 +1,21 @@
+import type { Prisma } from "@prisma/client";
+
 import db from "@/lib/db";
 import { getSessionUser } from "@/lib/user";
 
 import type { Locale } from "./routing";
+
+export const approvedMusicTranslationsSelect = {
+    where: { status: "approved", locale: { in: ["ko", "en"] } },
+    select: { locale: true, title: true, status: true },
+} satisfies Prisma.Music$translationsArgs;
 
 export async function getMusicTitleDisplayPreference(
     userId: number | null | undefined
 ) {
     if (!userId) return true;
 
-    // 로그인한 본인이면 레이아웃이 이미 읽은 행을 쓴다(React cache) — 같은 요청에서 User 를 다시 읽지 않게(2026-10-15 S6)
+    // 로그인한 본인이면 레이아웃이 이미 읽은 행을 쓴다(React cache): 같은 요청에서 User 를 다시 읽지 않게
     const { user: sessionUser } = await getSessionUser();
     if (sessionUser?.id === userId)
         return sessionUser.showLocalizedMusicTitle ?? true;

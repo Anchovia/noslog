@@ -4,13 +4,13 @@ import { ChevronDown, Lock } from "lucide-react";
 import { useState } from "react";
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
-import type { ProfileUser } from "@/components/profile/dashboard/profile-types";
 import JudgementMarker, {
     judgementLabels,
 } from "@/components/ui/judgement-marker";
 import StackedBar from "@/components/ui/stacked-bar";
 import { ScoreGrade } from "@/features/music/components/chart-leaderboard";
 import type { ProfileStats } from "@/features/profile/schemas/profile-stats-schema";
+import type { ProfileUser } from "@/features/profile/types/profile";
 
 const judgementColors: Record<keyof typeof judgementLabels, string> = {
     sjust: "var(--nl-judgement-s-just)",
@@ -20,7 +20,7 @@ const judgementColors: Record<keyof typeof judgementLabels, string> = {
     miss: "var(--nl-judgement-miss)",
 };
 /**
- * 「통계」 탭의 기록 구역(2026-09-26) — 랭크 분포(공식 사이트 랭크 수 + FC 막대 · 플레이 횟수, 막대 = 등급 색) · 판정 요약.
+ * 「통계」 탭의 기록 구역: 랭크 분포(공식 사이트 랭크 수 + FC 막대, 플레이 횟수, 막대 = 등급 색), 판정 요약.
  * 개요 옆 열에 있던 「기록 개요」 를 나눠 옮겼다(개요 옆 열은 레벨별 달성 요약)
  */
 export function ProfileRankDistribution({
@@ -28,7 +28,7 @@ export function ProfileRankDistribution({
     privatePlayCount = null,
 }: {
     user: ProfileUser;
-    /** 본인에게만 — 공개 설정으로 숨긴 플레이 횟수(자물쇠와 함께, 2026-09-26 P1) */
+    /** 본인에게만: 공개 설정으로 숨긴 플레이 횟수(자물쇠와 함께) */
     privatePlayCount?: number | null;
 }) {
     const locale = useLocale();
@@ -51,14 +51,14 @@ export function ProfileRankDistribution({
         { rank: "C", value: user.score_c },
         { rank: "D", value: user.score_d },
     ];
-    // FC 막대(2026-09-26 D7) — FC 램프 + Pianist(= P 랭크, 프로필 카드와 같은 계산)
+    // FC 막대(맨 위로 옮김): FC 램프 + Pianist(= P 랭크, 프로필 카드와 같은 계산)
     const fullCombo =
         user.score_f === null && user.score_p === null
             ? null
             : (user.score_f ?? 0) + (user.score_p ?? 0);
     const shown = [
-        ...(expanded ? rows : rows.slice(0, 4)),
         { rank: "FC", value: fullCombo },
+        ...(expanded ? rows : rows.slice(0, 4)),
     ];
     const maximum = Math.max(
         1,
@@ -66,6 +66,11 @@ export function ProfileRankDistribution({
         ...rows.map((row) => row.value ?? 0)
     );
     const countWidth = `${Math.max(...shown.map((row) => (row.value?.toLocaleString(locale) ?? "—").length))}ch`;
+    // 5번째부터는 늘 그려 두고 접는다. 펼칠 때 높이, 불투명도가 펼침과 같이 바뀐다
+    const listed = [
+        { rank: "FC", value: fullCombo, folded: false },
+        ...rows.map((row, index) => ({ ...row, folded: index >= 4 })),
+    ];
     return (
         <section
             className="nl-profile-section nl-profile-ranks"
@@ -76,13 +81,19 @@ export function ProfileRankDistribution({
             </h2>
             <dl
                 id="profile-rank-distribution"
-                className="nl-profile-distribution"
+                className="nl-profile-distribution nl-stack nl-stack--8"
             >
-                {shown.map((row) => (
-                    <div key={row.rank}>
+                {listed.map((row) => (
+                    <div
+                        key={row.rank}
+                        className={
+                            row.folded ? "nl-disclosure-panel" : undefined
+                        }
+                        hidden={row.folded && !expanded}
+                    >
                         <dt className="nl-full-combo-slot">
                             {row.rank === "FC" ? (
-                                <span className="nl-full-combo nl-metadata">
+                                <span className="nl-full-combo nl-tag-label">
                                     {t("profile.fullComboShort")}
                                 </span>
                             ) : (
@@ -112,7 +123,7 @@ export function ProfileRankDistribution({
             </dl>
             <button
                 type="button"
-                className="nl-profile-disclosure nl-control"
+                className="nl-profile-disclosure nl-text-button nl-control"
                 aria-expanded={expanded}
                 aria-controls="profile-rank-distribution"
                 onClick={() => setExpanded((value) => !value)}
@@ -170,8 +181,8 @@ export function ProfileJudgementSummary({
                 <h2 id="profile-judgement-title" className="nl-section-title">
                     {t("profile.judgementSummary")}
                 </h2>
-                {/* 기준은 도움말로 숨기지 않고 늘 보이는 한 줄 — 부품 결정 ④ */}
-                <p className="nl-metadata nl-muted">
+                {/* 기준은 도움말로 숨기지 않고 늘 보이는 한 줄 */}
+                <p className="nl-caption">
                     {t("profile.judgementBasis", {
                         count: judgement.chartCount.toLocaleString(locale),
                     })}
@@ -179,7 +190,7 @@ export function ProfileJudgementSummary({
             </div>
             {total > 0 ? (
                 <>
-                    {/* 공용 누적 막대 한 줄(라벨 없음, 2026-09-26 D1) */}
+                    {/* 공용 누적 막대 한 줄(라벨이 없다) */}
                     <StackedBar
                         rows={[
                             {
@@ -203,7 +214,7 @@ export function ProfileJudgementSummary({
                                         locale
                                     )}
                                 </dd>
-                                <dd className="nl-body-secondary nl-muted">
+                                <dd className="nl-profile-judgements__share">
                                     {(
                                         (judgement.counts[key] / total) *
                                         100
@@ -215,6 +226,14 @@ export function ProfileJudgementSummary({
                                 </dd>
                             </div>
                         ))}
+                    </dl>
+                    <dl className="nl-profile-play-count">
+                        <dt className="nl-control nl-muted">
+                            {t("profile.totalNotes")}
+                        </dt>
+                        <dd className="nl-metric-value">
+                            {total.toLocaleString(locale)}
+                        </dd>
                     </dl>
                 </>
             ) : (

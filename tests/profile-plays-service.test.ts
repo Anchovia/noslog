@@ -8,7 +8,6 @@ const mocks = vi.hoisted(() => ({
     basis: vi.fn(),
     ranks: vi.fn(),
 }));
-vi.mock("server-only", () => ({}));
 vi.mock("@/lib/db", () => ({
     default: {
         user: { findUnique: mocks.user },
@@ -83,7 +82,7 @@ describe("profile incremental public plays", () => {
         );
         // Official Grd does not inherit the Rating floor.
         expect(result?.items[0].score).toBe(940000);
-        // 곡 순위 · 달성 날짜 · 베스트 순번(2026-09-25) — 한 번도 안 한 자리 값(1970)은 날짜 없음
+        // 곡 순위, 달성 날짜, 베스트 순번: 한 번도 안 한 자리 값(1970)은 날짜가 없다
         expect(result?.items[0].position).toBe(1);
         expect(result?.items[0].playedAt).toBe("2026-09-19 01:01");
         expect(result?.items[1].playedAt).toBeNull();

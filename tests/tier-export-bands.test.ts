@@ -5,7 +5,7 @@ import {
     TIER_EXPORT_MAX,
 } from "@/features/tiers/lib/tier-export-image";
 
-// S 서열표 실제 구간 수(2026-09-22, 위 = 높은 구간)
+// S 서열표 실제 구간 수(위 = 높은 구간)
 const S_LIST = [
     [13.5, 1],
     [13, 78],

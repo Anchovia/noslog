@@ -1,32 +1,61 @@
 .noslog-ui .nl-announcements {
-    padding-bottom: var(--nl-spacing-48);
+    padding-bottom: var(--nl-page-bottom);
 }
-.noslog-ui .nl-announcements__detail {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-24);
-    min-width: 0;
-    overflow-wrap: anywhere;
+/* 소식 목록(공지, 이벤트): 탭, 칩, 고정 공지, 목록 = 조작 줄 사이 12, 목록, 쪽 번호 24. 컨테이너 간격(구역 사이)에서 당긴다 */
+.noslog-ui :is(.nl-announcements, .nl-events) > .nl-tabs ~ * {
+    margin-top: calc(var(--nl-space-group) - var(--nl-space-section));
 }
-/* 상세 머리 — 분류·날짜 줄 8 제목 */
-.noslog-ui .nl-announcements__heading {
+.noslog-ui .nl-announcements__search-group {
     display: flex;
-    flex-direction: column;
+    align-items: center;
     gap: var(--nl-spacing-8);
     min-width: 0;
-    /* 머리 → 본문 = 페이지 제목 → 첫 내용 16 (글 간격 24 에서 당긴다) */
-    margin-bottom: calc(var(--nl-spacing-16) - var(--nl-spacing-24));
 }
-.noslog-ui .nl-announcements__heading h1 {
-    min-width: 0;
+.noslog-ui .nl-announcements__search-group > .nl-announcements__scope {
+    background: var(--nl-surface-elevated);
 }
-/* 글 배너 — 1100 × 280 그림을 읽기 폭에 맞춘다 */
+.noslog-ui .nl-announcements__search {
+    /* 묶음 폭이 내용으로 정해져 flex-basis 는 무시된다 */
+    flex: 0 1 auto;
+    width: 340px;
+    max-width: 100%;
+}
+@media (min-width: 672px) {
+    .noslog-ui .nl-announcements__rows {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+    .noslog-ui
+        .nl-announcements__rows
+        > ul:is(.nl-announcements__pinned, .nl-announcements__list) {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+    }
+}
+.noslog-ui .nl-announcements__controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nl-spacing-12);
+}
+/* 제목 줄, 탭 12: 컨테이너 간격(구역 사이 40)에서 당긴다 */
+.noslog-ui :is(.nl-announcements, .nl-events) > .nl-page-heading {
+    align-items: center;
+}
+.noslog-ui .nl-container:is(.nl-announcements, .nl-events) > .nl-page-heading {
+    margin-bottom: calc(var(--nl-space-group) - var(--nl-space-section));
+}
+.noslog-ui :is(.nl-announcements, .nl-events) > .nl-tabs ~ .nl-pagination {
+    margin-top: calc(var(--nl-spacing-24) - var(--nl-space-section));
+}
+/* 글 배너: 1100 × 280 그림을 읽기 폭에 맞춘다 */
 .noslog-ui .nl-announcement-banner {
     display: block;
     width: 100%;
     height: auto;
 }
-/* 공지 줄(2026-09-26 R1) — 분류 태그 · 제목 · 오른쪽 (고정 핀 16 →4→) 날짜 한 줄(핀 = 2026-09-28 A4). 672 미만은 「태그 … 날짜」 위 →4→ 제목 */
+/* 공지 줄: 분류 태그, 제목, 오른쪽 (고정 핀 16, 간격 4, ) 날짜 한 줄(핀 =). 672 미만은 「태그 … 날짜」 위, 간격 4, 제목 */
 .noslog-ui .nl-announcement-row {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -34,7 +63,6 @@
     gap: var(--nl-spacing-4) var(--nl-spacing-12);
     align-items: center;
     padding-block: var(--nl-spacing-12);
-    box-shadow: inset 0 calc(var(--nl-stroke-default) * -1) var(--nl-border-row);
     overflow-wrap: anywhere;
 }
 .noslog-ui .nl-announcement-row > .nl-announcement-meta {
@@ -51,7 +79,7 @@
 .noslog-ui .nl-announcement-row > .nl-announcement-row__title {
     grid-area: title;
 }
-/* 672 이상 — 한 목록의 줄들이 열(태그 · 제목 · 날짜)을 함께 써서 태그 폭이 달라도 제목 시작선이 같다 */
+/* 672 이상: 한 목록의 줄들이 열(태그, 제목, 날짜)을 함께 써서 태그 폭이 달라도 제목 시작선이 같다 */
 @media (min-width: 672px) {
     .noslog-ui ul:has(> li > .nl-announcement-row, > li.nl-announcement-row) {
         display: grid;
@@ -65,7 +93,7 @@
         grid-template-columns: subgrid;
     }
     .noslog-ui .nl-announcements__pinned {
-        row-gap: var(--nl-spacing-8);
+        row-gap: var(--nl-space-box-gap);
     }
 }
 @media (max-width: 671px) {
@@ -76,7 +104,7 @@
             "title title";
     }
 }
-/* 공지 줄 제목 = 16/600 — 전체 목록 · 홈 카드 · 내 이벤트 글 모두. 홈 고정 줄엔 면 없이 핀만 둔다 */
+/* 공지 줄 제목 = 16/600: 전체 목록, 홈 카드, 내 이벤트 글 모두. 홈 고정 줄엔 면 없이 핀만 둔다 */
 .noslog-ui .nl-announcement-row__title {
     margin: 0;
     min-width: 0;
@@ -87,20 +115,24 @@
         text-underline-offset: var(--nl-underline-offset);
     }
 }
-/* 활성 중대 공지 고정 줄 = 목록 항목 카드(면 surface · 모서리 8 · 안쪽 12), 날짜 목록 위. 여러 개면 사이 8 */
+/* 활성 중대 공지 고정 줄: 목록 항목 카드(면 surface, 모서리 8, 안쪽 12), 날짜 목록 위. 여러 개면 사이 12 */
 .noslog-ui .nl-announcements__pinned {
     display: flex;
     flex-direction: column;
-    gap: var(--nl-spacing-8);
+    gap: var(--nl-space-box-gap);
 }
-/* 면 가장자리 = 페이지 내용 선(제목 · 칩과 같은 선), 글자는 면 안쪽 12 (목록 항목 카드) */
+/* 면 가장자리: 페이지 내용 선(제목, 칩과 같은 선), 글자는 면 안쪽 12 (목록 항목 카드) */
 .noslog-ui .nl-announcements__pinned .nl-announcement-row {
     padding: var(--nl-spacing-12);
-    border-radius: var(--nl-radius-control);
+    border-radius: 0;
     background: var(--nl-surface-surface);
     box-shadow: none;
 }
-/* 분류(· 고정) 태그 묶음 — 목록 줄 왼쪽 열, 상세 · 이벤트 머리의 분류 · 날짜 줄 */
+/* 소식 목록 줄: 같은 표 안 줄. 고정 줄과 날짜 줄 사이 0, 줄 안쪽 좌우 12 */
+.noslog-ui .nl-announcements__list .nl-announcement-row {
+    padding-inline: var(--nl-spacing-12);
+}
+/* 분류(, 고정) 태그 묶음: 목록 줄 왼쪽 열, 상세, 이벤트 머리의 분류, 날짜 줄 */
 .noslog-ui .nl-announcement-meta {
     display: flex;
     flex-wrap: wrap;
@@ -111,84 +143,78 @@
 .noslog-ui .nl-announcement-meta > p {
     margin: 0;
 }
-/* 상세 끝 — 이전 · 다음 글 두 칸(목록 항목 카드 · 사이 8) → 16 → 「목록으로」 */
+/* 상세 끝: 이전, 다음 글 줄 둘(줄 사이 선이 없다). 공지, 이벤트 상세가 함께 쓴다. 본문, 여기 = 상세 간격(구역 사이) */
 .noslog-ui .nl-announcements__pager {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: var(--nl-spacing-16);
-}
-.noslog-ui .nl-announcements__adjacent {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--nl-spacing-8);
-    align-self: stretch;
 }
 .noslog-ui .nl-announcements__adjacent-link {
     display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-4);
+    align-items: center;
+    gap: var(--nl-spacing-12);
     min-width: 0;
-    padding: var(--nl-spacing-12);
-    border-radius: var(--nl-radius-control);
-    background: var(--nl-surface-surface);
+    padding: var(--nl-spacing-12) var(--nl-spacing-16);
 }
-.noslog-ui .nl-announcements__adjacent-link[data-side="newer"] {
-    text-align: end;
+.noslog-ui .nl-announcements__adjacent-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.noslog-ui .nl-announcements__adjacent-link > :is(.nl-metadata, time) {
+    flex: none;
 }
 @media (hover: hover) {
     .noslog-ui .nl-announcements__adjacent-link:hover {
-        --nl-state-layer: var(--nl-interaction-row);
-        background-image: linear-gradient(
-            var(--nl-state-layer),
-            var(--nl-state-layer)
-        );
+        background-color: var(--nl-press-row);
     }
 }
 .noslog-ui .nl-announcements__adjacent-link:is(:active, :focus-visible) {
-    --nl-state-layer: var(--nl-interaction-row);
-    background-image: linear-gradient(
-        var(--nl-state-layer),
-        var(--nl-state-layer)
-    );
+    background-color: var(--nl-press-row);
 }
 .noslog-ui .nl-announcement-body {
     display: flex;
     flex-direction: column;
-    gap: var(--nl-spacing-16);
+    gap: var(--nl-space-paragraph);
     min-width: 0;
     overflow-wrap: anywhere;
 }
-/* 본문 소제목 — 문단 사이 16 대신 구역 사이 · 구역 제목 → 첫 내용(구역 간격 토큰), 상자 제목(h3) → 내용 8 */
+/* 글 본문 소제목: 20/28, 700(셋째 제목 h3 은 nl-entity-title 16/22, 700) */
+.noslog-ui .nl-announcement-body h2 {
+    font-size: var(--nl-type-size-20);
+    line-height: var(--nl-type-line-height-28);
+}
+/* 본문 소제목: 문단 사이 16 대신 구역 사이, 구역 제목, 첫 내용(구역 간격 토큰), 상자 제목(h3), 내용 8 */
 .noslog-ui .nl-announcement-body > h2:not(:first-child) {
-    margin-top: calc(var(--nl-section-gap) - var(--nl-spacing-16));
+    margin-top: calc(var(--nl-space-section) - var(--nl-space-paragraph));
 }
 .noslog-ui .nl-announcement-body > h2 + * {
-    margin-top: calc(var(--nl-section-title-gap) - var(--nl-spacing-16));
+    margin-top: calc(var(--nl-space-group) - var(--nl-space-paragraph));
 }
 .noslog-ui .nl-announcement-body > h3 + * {
-    margin-top: calc(var(--nl-spacing-8) - var(--nl-spacing-16));
+    margin-top: calc(var(--nl-spacing-8) - var(--nl-space-paragraph));
 }
-/* 라벨 항목(2026-09-26 L2) — 라벨(component-title) → 설명 8(상자 제목 → 내용), 항목 사이 16(문단 사이) */
+/* 라벨 항목: 라벨(component-title), 설명 8(상자 제목, 내용), 항목 사이 16(문단 사이) */
 .noslog-ui .nl-announcement-body__items {
     display: flex;
     flex-direction: column;
     margin: 0;
 }
 .noslog-ui .nl-announcement-body__items > dt:not(:first-child) {
-    margin-top: var(--nl-spacing-16);
+    margin-top: var(--nl-space-paragraph);
 }
 .noslog-ui .nl-announcement-body__items > dd {
     margin: var(--nl-spacing-8) 0 0;
 }
-/* 본문 이미지(2026-09-18 I1) — 본문 폭 · 모서리 8 · 원래 비율 */
+/* 본문 이미지: 본문 폭, 모서리 8, 원래 비율 */
 .noslog-ui .nl-announcement-body__image {
     display: block;
     max-width: 100%;
     height: auto;
     border-radius: var(--nl-radius-control);
 }
-/* 목록 들여쓰기 24 — 간격 단계 값(16 + 4 = 20 은 단계 밖이라 2026-09-18 감사에서 맞춤). 번호 목록도 같은 들여쓰기(2026-09-26 감사) */
+/* 목록 들여쓰기 24: 간격 단계 값(16 + 4 = 20 은 단계 밖이라 감사에서 맞춤). 번호 목록도 같은 들여쓰기(감사) */
 .noslog-ui .nl-announcement-body ul {
     padding-inline-start: var(--nl-spacing-24);
     list-style: disc;
@@ -198,13 +224,9 @@
     list-style: decimal;
 }
 .noslog-ui .nl-announcement-body strong {
-    font-weight: var(--nl-type-weight-strong);
+    font-weight: var(--nl-type-weight-bold);
 }
-/* 한국어 · 일본어 strong 500 은 16 본문 글자 400 과 거의 구분되지 않는다. 읽는 본문의 강조는 강조 글자(600)와 같게 */
-.noslog-ui .nl-announcement-body strong:is(:lang(ko), :lang(ja)) {
-    font-weight: var(--nl-type-weight-semibold);
-}
-/* 본문 안 링크 = Spectrum 2 secondary 링크 — 늘 밑줄, 올림 · 키 포커스에 밝은 글자 */
+/* 본문 안 링크 = Spectrum 2 secondary 링크: 늘 밑줄, 올림, 키 포커스에 밝은 글자 */
 .noslog-ui .nl-announcement-body a {
     color: var(--nl-content-default);
     text-decoration: underline;
@@ -226,9 +248,9 @@
     vertical-align: text-bottom;
 }
 
-/* 인용 · 코드 · 표 · 취소선 · 구분선(2026-09-23 T-c · M1 · K1 · B1 · TB1 · Q1).
-   고정폭은 기기에 있는 글자만 쓰고 파일을 더 싣지 않는다(M1) */
-/* 기울임(2026-09-23 I2) — 우리 글꼴에 기울임 글꼴이 없고 사이트 규칙이 합성을 꺼 두어(font-synthesis: none)
+/* 인용, 코드, 표, 취소선, 구분선(c, TB1).
+   고정폭은 기기에 있는 글자만 쓰고 파일을 더 싣지 않는다 */
+/* 기울임: 우리 글꼴에 기울임 글꼴이 없고 사이트 규칙이 합성을 꺼 두어(font-synthesis: none)
    글자가 전혀 바뀌지 않았다. 본문 기울임에만 합성을 허용한다 */
 .noslog-ui .nl-announcement-body em {
     font-style: italic;
@@ -237,12 +259,12 @@
 .noslog-ui .nl-announcement-body del {
     text-decoration: line-through;
 }
-/* 인용(Q1) = 왼쪽 선 + 흐린 글자. 코드 덩이는 면(B1)이라 서로 구분된다 */
+/* 인용: 왼쪽 선 + 흐린 글자. 코드 덩이는 면이라 서로 구분된다 */
 .noslog-ui .nl-announcement-body blockquote {
     display: flex;
     flex-direction: column;
     gap: var(--nl-spacing-8);
-    border-inline-start: var(--nl-stroke-strong) solid var(--nl-border-ring);
+    border-inline-start: var(--nl-stroke-strong) solid var(--nl-border-input);
     padding-inline-start: var(--nl-spacing-12);
     color: var(--nl-content-subdued);
 }
@@ -251,18 +273,40 @@
     border: 0;
     border-top: var(--nl-stroke-default) solid var(--nl-border-divider);
 }
-/* 글 안의 코드(K1) = 옅은 면 + 모서리 4 */
+/* 끝점 줄: 메서드 꼬리표(nl-tag), 간격 8, 경로 */
+.noslog-ui .nl-endpoint {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nl-spacing-8);
+}
+.noslog-ui .nl-announcement-body .nl-endpoint code {
+    background: none;
+    padding: 0;
+}
+/* 폰(672 미만): 꼬리표는 첫 줄 높이에 두고 긴 경로는 오른쪽 열에서 슬래시 뒤에 꺾는다 */
+@media (max-width: 671px) {
+    .noslog-ui .nl-endpoint {
+        align-items: flex-start;
+    }
+    .noslog-ui .nl-endpoint > .nl-tag {
+        flex: none;
+    }
+    .noslog-ui .nl-announcement-body .nl-endpoint code {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+}
+/* 글 안의 코드: 옅은 면 + 모서리 4 */
 .noslog-ui .nl-announcement-body code {
     border-radius: var(--nl-radius-small);
     background: var(--nl-surface-surface);
     padding: var(--nl-spacing-2) var(--nl-spacing-4);
     font-family: var(--nl-font-family-mono);
-    font-size: var(--nl-type-size-14);
 }
-/* 코드 덩이(B1) = 가라앉은 면 상자 · 긴 줄은 접지 않고 이 상자만 가로로 민다 */
+/* 코드 덩이: 가라앉은 면 상자, 긴 줄은 접지 않고 이 상자만 가로로 민다 */
 .noslog-ui .nl-announcement-body pre {
     margin: 0;
-    /* 세로 flex 안에서 줄지 않으면 글 전체가 넘친다 — 이 상자만 줄여 놓고 안에서 민다 */
+    /* 세로 flex 안에서 줄지 않으면 글 전체가 넘친다. 이 상자만 줄여 놓고 안에서 민다 */
     min-width: 0;
     border: var(--nl-stroke-default) solid var(--nl-border-divider);
     border-radius: var(--nl-radius-control);
@@ -270,11 +314,49 @@
     padding: var(--nl-spacing-12);
     overflow-x: auto;
 }
+.noslog-ui .nl-announcement-body .nl-code-block {
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--nl-radius-control);
+    background: var(--nl-surface-surface);
+}
+.noslog-ui .nl-announcement-body .nl-code-block > pre {
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+.noslog-ui .nl-code-block__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--nl-spacing-40);
+    padding-inline: var(--nl-spacing-12) var(--nl-spacing-4);
+    border-bottom: var(--nl-stroke-default) solid var(--nl-border-divider);
+}
+.noslog-ui .nl-code-block__language {
+    position: relative;
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    color: var(--nl-content-strong);
+}
+.noslog-ui .nl-code-block__language:not(:empty)::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--nl-tab-indicator);
+    background: var(--nl-content-strong);
+}
+.noslog-ui .nl-code-block > pre code {
+    font-size: var(--nl-type-size-16);
+    line-height: var(--nl-type-line-height-22);
+    color: var(--nl-content-strong);
+}
 .noslog-ui .nl-announcement-body pre code {
     border-radius: 0;
     background: none;
     padding: 0;
-    line-height: var(--nl-type-line-height-ui);
+    line-height: var(--nl-type-line-height-body);
 }
 /* 표(TB1) = 열을 줄이지 않고 표만 가로로 민다. 개인정보 처리방침 표도 같은 표 */
 .noslog-ui .nl-announcement-body__table,
@@ -289,40 +371,67 @@
     font-size: var(--nl-type-size-14);
     line-height: var(--nl-type-line-height-ui);
 }
-/* 표 줄 = 목록 행(한 줄일 때 컨트롤 높이 · 아래 선 포함). 여러 줄 칸은 그만큼 늘어난다 */
+/* 표: 격자, 모든 칸 1px 선. 한 줄 칸 높이는 컨트롤 높이(선 포함), 여러 줄 칸은 그만큼 늘어난다 */
 .noslog-ui .nl-announcement-body th,
 .noslog-ui .nl-announcement-body td,
 .noslog-ui .nl-privacy-table th,
 .noslog-ui .nl-privacy-table td {
-    border-bottom: var(--nl-stroke-default) solid var(--nl-border-row);
     padding: calc(
             (
-                    var(--nl-control-height) - var(--nl-type-line-height-ui) -
-                        var(--nl-stroke-default)
+                    var(--nl-control-height-medium) -
+                        var(--nl-type-line-height-ui) -
+                        (var(--nl-stroke-default) * 2)
                 ) /
                 2
         )
         var(--nl-spacing-12);
+    border: var(--nl-stroke-default) solid var(--nl-border-default);
     text-align: start;
     vertical-align: top;
-    /* 본문의 anywhere 를 끊는다 — 칸 안 코드는 글자 중간에서 꺾지 않고 좁으면 표만 가로로 민다 */
+    /* 본문의 anywhere 를 끊는다. 칸 안 코드는 글자 중간에서 꺾지 않고 좁으면 표만 가로로 민다 */
     overflow-wrap: normal;
 }
-/* 머리 칸 = Spectrum 2 TableView 머리 글자 bold */
+/* 처리방침 표: 겉선, 칸 선 divider, 칸 안쪽 16, 칸 글 strong */
+.noslog-ui .nl-privacy-table th,
+.noslog-ui .nl-privacy-table td {
+    padding: var(--nl-spacing-16);
+    border-color: var(--nl-border-divider);
+    color: var(--nl-content-strong);
+}
+/* 개발자 문서(처리방침 틀 안): 코드, 목록, 본문 글색 strong, 표는 머리 왼쪽, 줄 32, 칸 안쪽 좌 12, 글 안 코드는 면이 없다 */
+.noslog-ui .nl-privacy-prose .nl-announcement-body {
+    color: var(--nl-content-strong);
+}
+.noslog-ui .nl-privacy-prose .nl-announcement-body code {
+    background: none;
+    padding: 0;
+    color: var(--nl-content-strong);
+}
+.noslog-ui .nl-privacy-prose .nl-announcement-body th,
+.noslog-ui .nl-privacy-prose .nl-announcement-body td {
+    padding: calc(
+            (
+                    var(--nl-control-height-small) -
+                        var(--nl-type-line-height-ui) -
+                        (var(--nl-stroke-default) * 2)
+                ) /
+                2
+        )
+        var(--nl-spacing-12);
+}
+.noslog-ui .nl-privacy-prose .nl-announcement-body th {
+    text-align: start;
+}
+/* 머리 칸: 가운데, 굵게 */
 .noslog-ui .nl-announcement-body th,
 .noslog-ui .nl-privacy-table th {
-    color: var(--nl-content-subdued);
-    font-weight: var(--nl-type-weight-strong);
+    color: var(--nl-content-strong);
+    font-weight: var(--nl-type-weight-bold);
+    text-align: center;
     white-space: nowrap;
 }
 
-/* 글쓰기 화면의 투표 구역(2026-09-23 V2) — 본문 아래. 만들기 전에는 버튼 하나, 만든 뒤에는 요약 카드 */
-.noslog-ui .nl-poll-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-12);
-    min-width: 0;
-}
+/* 글쓰기 화면의 투표 구역: 본문 아래. 만들기 전에는 버튼 하나, 만든 뒤에는 요약 카드 */
 .noslog-ui .nl-poll-section__head {
     display: flex;
     flex-wrap: wrap;
@@ -350,7 +459,7 @@
     gap: var(--nl-spacing-4);
     margin-inline-start: auto;
 }
-/* 만들기 창(2026-09-23 W1) — 칸 사이는 폼 칸 공용 24(foundation.css)를 받고, 선택지 줄은 입력칸 + 지우기 아이콘 */
+/* 만들기 창: 칸 사이는 폼 칸 공용 24(foundation.css)를 받고, 선택지 줄은 입력칸 + 지우기 아이콘 */
 .noslog-ui .nl-poll-builder {
     display: flex;
     flex-direction: column;
@@ -366,12 +475,6 @@
     flex-direction: column;
     gap: var(--nl-spacing-8);
 }
-.noslog-ui .nl-poll-builder__option {
-    display: flex;
-    align-items: center;
-    gap: var(--nl-spacing-8);
-    min-width: 0;
-}
 .noslog-ui .nl-poll-builder__option > .nl-input {
     flex: 1;
     min-width: 0;
@@ -383,7 +486,7 @@
     margin-top: var(--nl-spacing-8);
 }
 
-/* 공개 화면 투표 위젯(2026-09-23 R1) — 글 끝. 라벨 오른쪽 퍼센트 · 막대는 그 아래(트랙 8) */
+/* 공개 화면 투표 위젯: 글 끝. 라벨 오른쪽 퍼센트, 막대는 그 아래(트랙 8) */
 .noslog-ui .nl-poll {
     display: flex;
     flex-direction: column;
@@ -405,14 +508,14 @@
     padding: 0;
     list-style: none;
 }
-/* 고르는 줄 — 컨트롤 높이 · 고른 줄은 경계를 세게 */
+/* 고르는 줄: 컨트롤 높이, 올림은 겹침만, 고른 줄은 반전 면 */
 .noslog-ui .nl-poll__option {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--nl-spacing-8);
     width: 100%;
-    min-height: var(--nl-control-height);
+    min-height: var(--nl-control-height-medium);
     padding: var(--nl-spacing-8) var(--nl-spacing-12);
     border: var(--nl-stroke-default) solid var(--nl-border-divider);
     border-radius: var(--nl-radius-control);
@@ -421,30 +524,27 @@
     text-align: start;
 }
 @media (hover: hover) {
-    .noslog-ui .nl-poll__option:hover:not(:disabled) {
-        border-color: var(--nl-border-ring);
+    .noslog-ui .nl-poll__option:hover:not(:disabled, [aria-pressed="true"]) {
+        background-color: var(--nl-press-row);
         color: var(--nl-content-strong);
     }
 }
-.noslog-ui .nl-poll__option:is(:focus-visible, :active):not(:disabled) {
-    border-color: var(--nl-border-ring);
+.noslog-ui
+    .nl-poll__option:is(:focus-visible, :active):not(
+        :disabled,
+        [aria-pressed="true"]
+    ) {
+    background-color: var(--nl-press-row);
     color: var(--nl-content-strong);
 }
 .noslog-ui .nl-poll__option[aria-pressed="true"] {
-    border-color: var(--nl-border-ring);
-    border-width: var(--nl-stroke-strong);
-    padding-block: calc(var(--nl-spacing-8) - var(--nl-stroke-default));
-    padding-inline: calc(var(--nl-spacing-12) - var(--nl-stroke-default));
-    font-weight: var(--nl-type-weight-semibold);
+    border-color: transparent;
+    background: var(--nl-primary-default);
+    color: var(--nl-primary-on-primary);
+    font-weight: var(--nl-type-weight-bold);
 }
 .noslog-ui .nl-poll__option:disabled {
     color: var(--nl-content-disabled);
-}
-.noslog-ui .nl-poll__result {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-4);
-    min-width: 0;
 }
 .noslog-ui .nl-poll__label {
     display: flex;
@@ -454,7 +554,7 @@
     margin: 0;
     min-width: 0;
 }
-/* 라벨 = 글 + 내 표 체크가 한 줄, 오른쪽 끝에 퍼센트 */
+/* 라벨: 글 + 내 표 체크가 한 줄, 오른쪽 끝에 퍼센트 */
 .noslog-ui .nl-poll__label > span:first-child {
     display: inline-flex;
     align-items: center;
@@ -464,22 +564,22 @@
 .noslog-ui .nl-poll__label svg {
     flex-shrink: 0;
 }
-/* 진행 막대 — 공용 규격(트랙 8 · 모서리 4 · 트랙 divider) */
+/* 진행 막대: 공용 규격(트랙 8, 모서리 4, 트랙 track). 1위만 subdued, 나머지 tertiary */
 .noslog-ui .nl-poll__bar {
     display: block;
     height: var(--nl-spacing-8);
     border-radius: var(--nl-radius-small);
-    background: var(--nl-border-divider);
+    background: var(--nl-track);
     overflow: hidden;
 }
 .noslog-ui .nl-poll__bar i {
     display: block;
     height: 100%;
     border-radius: var(--nl-radius-small);
-    background: var(--nl-border-ring);
+    background: var(--nl-content-tertiary);
 }
-.noslog-ui .nl-poll__bar i[data-mine] {
-    background: var(--nl-content-default);
+.noslog-ui .nl-poll__bar i[data-top] {
+    background: var(--nl-content-subdued);
 }
 .noslog-ui .nl-poll__foot {
     display: flex;
@@ -487,4 +587,75 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--nl-spacing-8);
+}
+
+/* 소식 목록 폰 폭(672 미만): 위에서 아래로 탭, 검색, 정렬(왼쪽) + 칩(오른쪽). 제목 「소식」 은 화면 읽기로만 남기고, 내 글, 글쓰기 단추 대신 오른쪽 아래 둥근 쓰기 단추 */
+.noslog-ui .nl-events__fab {
+    display: none;
+}
+@media (max-width: 671.98px) {
+    .noslog-ui :is(.nl-announcements, .nl-events) > .nl-page-heading {
+        display: contents;
+    }
+    .noslog-ui
+        :is(.nl-announcements, .nl-events)
+        > .nl-page-heading
+        > .nl-stack {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .noslog-ui :is(.nl-announcements, .nl-events) > .nl-tabs {
+        order: -3;
+    }
+    .noslog-ui
+        :is(.nl-announcements, .nl-events)
+        > .nl-page-heading
+        > :is(.nl-announcements__search-group, .nl-events__heading-tools) {
+        order: -2;
+        margin-top: calc(var(--nl-space-group) - var(--nl-space-section));
+    }
+    .noslog-ui
+        :is(.nl-announcements, .nl-events)
+        > :is(.nl-announcements__controls, .nl-events__filters) {
+        order: -1;
+        flex-wrap: nowrap;
+    }
+    .noslog-ui
+        :is(.nl-announcements, .nl-events)
+        > :is(.nl-announcements__controls, .nl-events__filters)
+        > .nl-chips {
+        min-width: 0;
+    }
+    .noslog-ui .nl-events__heading-tools > .nl-events__actions {
+        display: none;
+    }
+    .noslog-ui .nl-events__fab {
+        position: fixed;
+        right: var(--nl-page-margin);
+        bottom: calc(var(--nl-page-margin) + env(safe-area-inset-bottom));
+        z-index: var(--nl-layer-above);
+        display: flex;
+        width: var(--nl-control-height-large);
+        height: var(--nl-control-height-large);
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--nl-radius-full);
+        background: var(--nl-surface-elevated);
+        box-shadow: var(--nl-overlay-shadow);
+        color: var(--nl-content-default);
+    }
+    .noslog-ui .nl-events__fab:is(:focus-visible, :active) {
+        background: var(--nl-press-surface);
+        color: var(--nl-content-strong);
+    }
+}
+@media (max-width: 671.98px) and (hover: hover) {
+    .noslog-ui .nl-events__fab:hover {
+        background: var(--nl-press-surface);
+        color: var(--nl-content-strong);
+    }
 }

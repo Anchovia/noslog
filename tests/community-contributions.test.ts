@@ -11,16 +11,15 @@ import {
 } from "@/features/music/schemas/community-schema";
 
 describe("2.0 chart community contract", () => {
-    it("keeps a selected zero distinct from an omitted axis", () => {
+    it("counts weak and strong votes and keeps a selected zero distinct from an omitted axis", () => {
         const result = aggregatePatternRatings([
-            { ...EMPTY_PATTERN_RATINGS, stairs: 0, chords: 4 },
+            { ...EMPTY_PATTERN_RATINGS, stairs: 0, chords: 2 },
             { ...EMPTY_PATTERN_RATINGS, stairs: 0 },
-            { ...EMPTY_PATTERN_RATINGS, stairs: 3 },
+            { ...EMPTY_PATTERN_RATINGS, stairs: 1 },
         ]);
-        expect(result.stairs).toEqual({ count: 3, average: 1 });
-        // 평가 1명부터 평균을 보여 준다(2026-09-17)
-        expect(result.chords).toEqual({ count: 1, average: 4 });
-        expect(result.polyrhythm).toEqual({ count: 0, average: null });
+        expect(result.stairs).toEqual({ count: 3, weak: 2, strong: 0 });
+        expect(result.chords).toEqual({ count: 1, weak: 0, strong: 1 });
+        expect(result.polyrhythm).toEqual({ count: 0, weak: 0, strong: 0 });
     });
     it("accepts pattern-only and opinion-only evaluations without a perceived constant", () => {
         expect(
@@ -51,7 +50,7 @@ describe("2.0 chart community contract", () => {
             communityEvaluationInputSchema.safeParse({
                 ...EMPTY_PATTERN_RATINGS,
                 chartId: 1,
-                chords: 5,
+                chords: 3,
                 opinion: "",
             }).success
         ).toBe(false);
@@ -86,7 +85,7 @@ describe("2.0 chart community contract", () => {
                 "pianist"
             )
         ).toBe(true);
-        // Recital 은 서열표가 하나라 S·990k 투표는 받지 않는다
+        // Recital 은 서열표가 하나라 S, 990k 투표는 받지 않는다
         expect(
             canContributeGoalVote(
                 { ...record, gradeRecital: 123 },

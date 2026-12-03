@@ -11,24 +11,20 @@ import { syncDateLabel } from "./sync-attempt-summary";
 export default function SyncStatusHeader({
     attempt,
     retryAfter,
-    reinstall,
-    onReinstall,
     onOfficial,
 }: {
-    attempt?: SyncAttempt;
+    attempt: SyncAttempt;
     retryAfter: number;
-    reinstall: boolean;
-    onReinstall: () => void;
     onOfficial: () => void;
 }) {
     const t = useTranslations();
     const active =
-        attempt?.status === "processing" || attempt?.status === "delayed";
+        attempt.status === "processing" || attempt.status === "delayed";
     const completed =
-        attempt?.status === "completed" || attempt?.status === "partial";
+        attempt.status === "completed" || attempt.status === "partial";
     return (
         <div className="nl-sync-column">
-            {attempt?.status === "failed" || attempt?.status === "timedOut" ? (
+            {attempt.status === "failed" || attempt.status === "timedOut" ? (
                 <p className="nl-body" role="status">
                     {t(
                         attempt.status === "timedOut"
@@ -45,24 +41,16 @@ export default function SyncStatusHeader({
                         aria-atomic="true"
                     >
                         <span className="nl-emphasis-label">
-                            {attempt
-                                ? t(`sync.status.${attempt.status}`)
-                                : t("profile.noRecord")}
+                            {t(`sync.status.${attempt.status}`)}
                         </span>
-                        {attempt ? (
-                            <span className="nl-body-secondary nl-muted">
-                                {t("sync.startedAt", {
-                                    date: syncDateLabel(attempt.startedAt),
-                                })}
-                            </span>
-                        ) : null}
+                        <span className="nl-body-secondary nl-muted">
+                            {t("sync.startedAt", {
+                                date: syncDateLabel(attempt.startedAt),
+                            })}
+                        </span>
                     </div>
                 ) : null}
-                {reinstall ? (
-                    <Button className="nl-sync-primary" onClick={onReinstall}>
-                        {t("sync.reinstall")}
-                    </Button>
-                ) : attempt && !active ? (
+                {!active ? (
                     retryAfter > 0 ? (
                         <>
                             <Button disabled className="nl-sync-primary">
@@ -98,9 +86,6 @@ export default function SyncStatusHeader({
                                 ? "sync.delayed"
                                 : "sync.processing"
                         )}
-                    </p>
-                    <p className="nl-body-secondary nl-muted">
-                        {t("sync.processingHelp")}
                     </p>
                 </div>
             ) : null}

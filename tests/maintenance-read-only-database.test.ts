@@ -2,22 +2,18 @@ import { describe, expect, it } from "vitest";
 
 import { prismaPgSessionOptions } from "@/lib/prisma-pg";
 
-// 점검 중에는 앱 연결 자체를 읽기 전용으로 연다 — 점검 화면을 비켜 온 쓰기도 Postgres 가 거절하는지 실제 DB 로 본다
+// 점검 중에는 앱 연결 자체를 읽기 전용으로 연다. 점검 화면을 비켜 온 쓰기도 Postgres 가 거절하는지 실제 DB 로 본다
 describe.skipIf(!process.env.TEST_DATABASE_URL)(
     "maintenance read-only connection on isolated PostgreSQL",
     () => {
         async function client(maintenance: boolean) {
-            const value = process.env.TEST_DATABASE_URL!;
-            if (!["localhost", "127.0.0.1"].includes(new URL(value).hostname))
-                throw new Error("Maintenance tests require a local database.");
-            const { PrismaClient } = await import("@prisma/client");
-            const { PrismaPg } = await import("@prisma/adapter-pg");
-            return new PrismaClient({
-                adapter: new PrismaPg({
-                    connectionString: value,
-                    options: prismaPgSessionOptions(maintenance),
-                }),
-            });
+            const { createLocalTestClient } =
+                await import("./helpers/local-database");
+            return createLocalTestClient(
+                process.env.TEST_DATABASE_URL!,
+                "Maintenance tests require a local database.",
+                prismaPgSessionOptions(maintenance)
+            );
         }
 
         it("rejects writes and keeps reads while in maintenance", async () => {

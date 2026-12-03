@@ -87,3 +87,30 @@ export const Comparison: Story = {
         ],
     },
 };
+
+export const Guides: Story = {
+    args: {
+        plotHeight: 212,
+        showValueAxis: true,
+        showPoints: false,
+        domain: [880_000, 1_000_000],
+        guides: [
+            { value: 880_000, label: "880k" },
+            { value: 920_000, label: "920k" },
+            { value: 950_000, label: "950k", tone: "goal-s" },
+            { value: 990_000, label: "990k", tone: "goal-990k" },
+            { value: 1_000_000, label: "1000k", tone: "goal-pianist" },
+        ],
+        lineSplit: 950_000,
+        points: [900_000, 930_000, 945_000, 960_000, 975_000].map(
+            (value, index) => ({
+                id: index,
+                dimension: `10월 ${index + 1}일`,
+                shortDimension: `10/${index + 1}`,
+                value,
+            })
+        ),
+        dimensionTickIndices: [0, 4],
+        formatValue: (value: number) => `${value.toLocaleString()}점`,
+    },
+};

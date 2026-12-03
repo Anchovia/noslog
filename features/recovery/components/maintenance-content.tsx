@@ -1,8 +1,6 @@
 import { getMaintenanceConfig } from "@/features/recovery/server/maintenance-config";
 import { getServerI18n } from "@/lib/i18n/server";
 
-import RecoveryAction from "./recovery-action";
-
 export default async function MaintenanceContent() {
     const { locale, t } = await getServerI18n();
     const { expectedEnd, updatedAt } = getMaintenanceConfig();
@@ -20,11 +18,10 @@ export default async function MaintenanceContent() {
         <div className="noslog-ui nl-recovery-minimal">
             <main id="main-content">
                 <div className="nl-recovery-minimal__content">
-                    <p className="nl-page-title">NosLog</p>
                     <h1 className="nl-page-title">
                         {t("maintenance.heading")}
                     </h1>
-                    <p className="nl-metadata nl-muted">
+                    <p className="nl-metadata">
                         {t("maintenance.description")}
                     </p>
                     {expectedEnd || updatedAt ? (
@@ -51,12 +48,6 @@ export default async function MaintenanceContent() {
                             ) : null}
                         </dl>
                     ) : null}
-                    <div className="nl-recovery__actions">
-                        <RecoveryAction
-                            label={t("recovery.checkAgain")}
-                            busyLabel={t("recovery.retrying")}
-                        />
-                    </div>
                 </div>
             </main>
         </div>

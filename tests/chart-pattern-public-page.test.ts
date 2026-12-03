@@ -19,13 +19,13 @@ vi.mock("@/lib/db", () => ({
         },
     },
 }));
-vi.mock("@/features/contributions/server/chart-draft-service", () => ({
+vi.mock("@/features/contributions/server/chart-comment-service", () => ({
     listChartComments: mocks.listChartComments,
 }));
 vi.mock("@/features/contributions/server/contribution-point-service", () => ({
     getNameLabels: mocks.getNameLabels,
 }));
-vi.mock("@/lib/music-jackets", () => ({
+vi.mock("@/lib/music/jackets", () => ({
     getJacketUrl: mocks.getJacketUrl,
 }));
 vi.mock("@/lib/session", () => ({
@@ -83,7 +83,7 @@ describe("공개 채보 페이지", () => {
                 publishedAt: new Date("2026-09-24T02:34:50.000Z"),
                 publishedBy: { username: "운영자A" },
                 author: null,
-                // 영상 추출 버전(2)이 공개 번호(3) 이하 → 출처 표기
+                // 영상 추출 버전(2)이 공개 번호(3) 이하, 출처 표기
                 revisions: [{ number: 2, kind: "vid2bmap", message: null }],
             },
         });
@@ -102,7 +102,6 @@ describe("공개 채보 페이지", () => {
             level: 1,
             revision: 3,
             document: publishedDocument,
-            backHref: "/ko/music/music-index/normal?tab=detail",
             source: {
                 author: {
                     id: null,
@@ -128,7 +127,7 @@ describe("공개 채보 페이지", () => {
             expect.objectContaining({
                 where: {
                     musicIdx: "music-index",
-                    // 주소의 소문자 난이도를 enum 값으로(2026-10-16 D4-C 2차)
+                    // 주소의 소문자 난이도를 enum 값으로
                     difficulty: "Normal",
                 },
                 select: expect.objectContaining({
@@ -211,7 +210,7 @@ describe("공개 채보 페이지", () => {
                 publishedAt: null,
                 publishedBy: { username: "운영자A" },
                 author: { id: 42, username: "하늘" },
-                // 빈 채보에서 시작한 기여(6) — 그 전 관리자 초안의 영상 추출(4)은 조상이 아니다
+                // 빈 채보에서 시작한 기여(6): 그 전 관리자 초안의 영상 추출(4)은 조상이 아니다
                 revisions: [
                     {
                         number: 6,

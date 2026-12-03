@@ -4,11 +4,12 @@ import { useTranslations } from "@/components/i18n/locale-provider";
 import PageContainer from "@/components/layout/page-container";
 import Button from "@/components/ui/button";
 import CompactSelect from "@/components/ui/compact-select";
-import MetricSwitch from "@/components/ui/metric-switch";
 import Pagination from "@/components/ui/pagination";
 import ResultState from "@/components/ui/result-state";
+import SearchField from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { LoadingStatus } from "@/components/ui/skeleton";
+import SortMenu from "@/components/ui/sort-menu";
 import useGlobalRankings from "@/features/rankings/hooks/use-global-rankings";
 import type {
     GlobalRankingPayload,
@@ -16,13 +17,14 @@ import type {
 } from "@/features/rankings/schemas/global-ranking-schema";
 import { GLOBAL_RANKING_PAGE_SIZE } from "@/features/rankings/schemas/global-ranking-schema";
 import useDelayedFlag from "@/lib/hooks/use-delayed-flag";
+import useUrlSearchField from "@/lib/hooks/use-url-search-field";
 
 import PlayerRankingRow, {
     PlayerRankingRowSkeleton,
 } from "./player-ranking-row";
 import RankingPersonalPosition from "./ranking-personal-position";
 
-// 2026-09-13 재설계 — 상단(제목 · 모드 세그먼트 · 지표 탭과 지역)은 이전 그대로,
+// 재설계: 상단(제목, 모드 세그먼트, 지표 탭과 지역)은 이전 그대로,
 // 그 아래 내 순위 한 줄과 표. 정보가 적어 폭을 채우지 않고 640 가운데에 둔다.
 export default function GlobalRankingPage({
     initialQuery,
@@ -44,8 +46,8 @@ export default function GlobalRankingPage({
         busy,
         retry: retryRequest,
     } = useGlobalRankings(initialQuery, initialData, viewerId);
-    // 모드 · 지표 전환은 순위와 값의 뜻이 바뀐다 — 스켈레톤 지연 동안만 이전 표를 흐리게 두고, 넘으면 같은 틀 스켈레톤.
-    // 쪽 · 지역은 같은 뜻이라 이전 표를 흐리게 둔다
+    // 모드, 지표 전환은 순위와 값의 뜻이 바뀐다. 스켈레톤 지연 동안만 이전 표를 흐리게 두고, 넘으면 같은 틀 스켈레톤.
+    // 쪽, 지역은 같은 뜻이라 이전 표를 흐리게 둔다
     const switching = useDelayedFlag(
         busy &&
             data !== null &&
@@ -57,6 +59,10 @@ export default function GlobalRankingPage({
         1,
         Math.ceil((data?.totalCount ?? 0) / GLOBAL_RANKING_PAGE_SIZE)
     );
+    const search = useUrlSearchField({
+        query: controls.q ?? "",
+        onCommit: (q) => navigate({ ...controls, q, page: 1 }),
+    });
     const retry = (
         <Button variant="secondary" onClick={() => retryRequest()}>
             {t("common.retry")}
@@ -65,22 +71,24 @@ export default function GlobalRankingPage({
     return (
         <PageContainer className="nl-global-rankings">
             <div className="nl-global-rankings__measure">
-                <h1 id="global-ranking-title" className="nl-page-title">
-                    {t("rankings.title")}
-                </h1>
-                <SegmentedControl
-                    label={t("rankings.modeNav")}
-                    value={controls.mode}
-                    onValueChange={(mode) =>
-                        navigate({ ...controls, mode, page: 1 })
-                    }
-                    options={[
-                        { value: "basic", label: "Basic" },
-                        { value: "recital", label: "Recital" },
-                    ]}
-                />
+                <div className="nl-global-rankings__title-row">
+                    <h1 id="global-ranking-title" className="nl-page-title">
+                        {t("rankings.title")}
+                    </h1>
+                    <SegmentedControl
+                        label={t("rankings.modeNav")}
+                        value={controls.mode}
+                        onValueChange={(mode) =>
+                            navigate({ ...controls, mode, page: 1 })
+                        }
+                        options={[
+                            { value: "basic", label: "Basic" },
+                            { value: "recital", label: "Recital" },
+                        ]}
+                    />
+                </div>
                 <div className="nl-global-ranking-controls">
-                    <MetricSwitch
+                    <SortMenu
                         label={t("rankings.metricNav")}
                         value={controls.metric}
                         onValueChange={(metric) =>
@@ -90,16 +98,15 @@ export default function GlobalRankingPage({
                             {
                                 value: "grade",
                                 label: t("rankings.metric.grade"),
-                                shortLabel: "Grd",
                             },
                             {
                                 value: "rating",
                                 label: t("rankings.metric.rating"),
-                                shortLabel: "Rating",
                             },
                         ]}
                     />
                     <CompactSelect
+                        pill
                         label={t("rankings.regionNav")}
                         value={controls.region}
                         onValueChange={(region) =>
@@ -114,6 +121,15 @@ export default function GlobalRankingPage({
                                 label: t("rankings.region.other"),
                             },
                         ]}
+                    />
+                    <SearchField
+                        {...search.inputProps}
+                        inline
+                        maxLength={50}
+                        aria-label={t("rankings.search")}
+                        placeholder={t("rankings.search")}
+                        clearLabel={t("discovery.clearQuery")}
+                        onClear={search.clear}
                     />
                 </div>
                 <section
@@ -130,11 +146,11 @@ export default function GlobalRankingPage({
                             action={retry}
                         />
                     ) : busy && data ? (
-                        // 갱신 중에는 이전 순위표를 흐린 색으로 두고 안내는 화면 읽기에만 — 글자 한 줄이 끼어 순위표가 밀리지 않게
+                        // 갱신 중에는 이전 순위표를 흐린 색으로 두고 안내는 화면 읽기에만: 글자 한 줄이 끼어 순위표가 밀리지 않게
                         <LoadingStatus label={t("rankings.updating")} />
                     ) : null}
                     {!data && result.isError ? null : !data || switching ? (
-                        // 첫 불러오기 · 길어진 뜻 바뀜 전환 — 순위표와 같은 틀(머리글은 실제 글자, 줄만 스켈레톤), 안내는 화면 읽기에만
+                        // 첫 불러오기, 길어진 뜻 바뀜 전환: 순위표와 같은 틀(머리글은 실제 글자, 줄만 스켈레톤), 안내는 화면 읽기에만
                         <div aria-busy="true">
                             {data ? null : (
                                 <LoadingStatus
@@ -142,7 +158,7 @@ export default function GlobalRankingPage({
                                 />
                             )}
                             <div
-                                className="nl-ranking-head nl-metadata nl-muted"
+                                className="nl-ranking-head nl-muted"
                                 aria-hidden
                             >
                                 <span className="nl-ranking-head__rank">
@@ -190,22 +206,9 @@ export default function GlobalRankingPage({
                         <ResultState message={t("rankings.empty")} />
                     ) : (
                         <>
-                            <RankingPersonalPosition
-                                data={data}
-                                pageHref={(page) =>
-                                    href({ ...data.query, page })
-                                }
-                                busy={busy}
-                                onMyPosition={(page, id) =>
-                                    navigate(
-                                        { ...data.query, page },
-                                        `ranking-player-${id}`
-                                    )
-                                }
-                            />
                             <div>
                                 <div
-                                    className="nl-ranking-head nl-metadata nl-muted"
+                                    className="nl-ranking-head nl-muted"
                                     aria-hidden
                                 >
                                     <span className="nl-ranking-head__rank">
@@ -239,6 +242,19 @@ export default function GlobalRankingPage({
                                         />
                                     ))}
                                 </ol>
+                                <RankingPersonalPosition
+                                    data={data}
+                                    pageHref={(page) =>
+                                        href({ ...data.query, page })
+                                    }
+                                    busy={busy}
+                                    onMyPosition={(page, id) =>
+                                        navigate(
+                                            { ...data.query, page },
+                                            `ranking-player-${id}`
+                                        )
+                                    }
+                                />
                             </div>
                         </>
                     )}

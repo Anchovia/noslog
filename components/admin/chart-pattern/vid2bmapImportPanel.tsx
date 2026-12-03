@@ -13,13 +13,13 @@ import { type KeyboardEvent, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import {
+    CHART_EDITOR_SNAP_DIVISORS,
     countChartJudgments,
     findChartNoteConflicts,
     hasNewChartNoteConflicts,
 } from "@/lib/chart-pattern/editor";
 import {
     type ChartNote,
-    type ChartTimingPoint,
     DEFAULT_CHART_OFFSET_MS,
 } from "@/lib/chart-pattern/schema";
 import {
@@ -27,31 +27,34 @@ import {
     tickToMilliseconds,
 } from "@/lib/chart-pattern/timing";
 import {
-    alignVid2bmapFirstBarTick,
-    applyVid2bmapMerge,
-    applyVid2bmapStartTiming,
-    applyVid2bmapTempoChanges,
-    beatLengthLabel,
-    chartPositionLabel,
     collectVid2bmapNotes,
     convertVid2bmap,
-    defaultVid2bmapChoice,
     defaultVid2bmapFirstBarTick,
-    detectVid2bmapTempoChanges,
-    diffChartNotes,
-    estimateVid2bmapBpm,
-    estimateVid2bmapMeter,
-    planVid2bmapMerge,
     suggestVid2bmapSnap,
-    vid2bmapBarRestore,
-    vid2bmapMeterFirstBarTick,
-    vid2bmapTimingDrift,
+} from "@/lib/chart-pattern/vid2bmapConvert";
+import { diffChartNotes } from "@/lib/chart-pattern/vid2bmapDiff";
+import {
+    applyVid2bmapMerge,
+    chartPositionLabel,
+    defaultVid2bmapChoice,
+    planVid2bmapMerge,
     type Vid2bmapChoice,
     type Vid2bmapMergeItem,
+} from "@/lib/chart-pattern/vid2bmapMerge";
+import {
+    applyVid2bmapTempoChanges,
+    estimateVid2bmapMeter,
+    vid2bmapBarRestore,
+    vid2bmapMeterFirstBarTick,
     type Vid2bmapMeter,
-    type Vid2bmapTempoChange,
-    type Vid2bmapWarning,
-} from "@/lib/chart-pattern/vid2bmap";
+} from "@/lib/chart-pattern/vid2bmapMeter";
+import {
+    alignVid2bmapFirstBarTick,
+    applyVid2bmapStartTiming,
+    detectVid2bmapTempoChanges,
+    estimateVid2bmapBpm,
+    vid2bmapTimingDrift,
+} from "@/lib/chart-pattern/vid2bmapTempo";
 import {
     readVid2bmapZip,
     type Vid2bmapResult,
@@ -61,6 +64,16 @@ import {
     useChartEditorStore,
     useChartEditorStoreApi,
 } from "./chartEditorStore";
+import {
+    beatTicksAt,
+    bpmPrecisionText,
+    describeItem,
+    formatFileSize,
+    positionList,
+    tempoDetail,
+    tempoTitle,
+    warningText,
+} from "./vid2bmapImportText";
 import Button, { foundationButtonClass } from "@/components/ui/button";
 import IconButton from "@/components/ui/icon-button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -68,8 +81,7 @@ import { cn } from "@/lib/cn";
 
 /** 패널에 보여 줄 격자(한 박 나누기). 추천 격자가 여기 없으면 끝에 더한다 */
 const GRID_OPTIONS = [4, 6, 8, 12];
-/** 에디터 스냅은 온음표 나누기라 「한 박 나누기 × 4」(4분의 박자) — 목록에 있을 때만 맞춘다 */
-const EDITOR_SNAP_DIVISORS = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32];
+/** 에디터 스냅은 온음표 나누기라 「한 박 나누기 × 4」(4분의 박자): 목록에 있을 때만 맞춘다 */
 /** 목록에서 고른 곳이 판정선 위에 보이도록 조금 앞으로 되감는다 */
 const FOCUS_LEAD_MS = 600;
 
@@ -86,77 +98,12 @@ interface Loaded {
     snapDivisor: number;
     /** 초안과 맞춰 첫 박을 자동으로 정했으면 그때 일치한 노트 수 */
     alignedMatches: number | null;
-    /** 강세로 본 박자표 · 마디 첫 박(2026-09-24 A)과 그걸로 잡은 첫 박자선 · 첫 노트 기준 첫 박자선 */
+    /** 강세로 본 박자표, 마디 첫 박과 그걸로 잡은 첫 박자선, 첫 노트 기준 첫 박자선 */
     meter: Vid2bmapMeter | null;
     meterFirstBarTick: number | null;
     defaultFirstBarTick: number;
-    /** 첫 박을 강세 위치로 잡았는지(빈 초안 · 뚜렷함) */
+    /** 첫 박을 강세 위치로 잡았는지(빈 초안, 뚜렷한다) */
     usesMeterFirstBar: boolean;
-}
-
-function formatFileSize(bytes: number) {
-    return bytes >= 1024 * 1024
-        ? `${(bytes / 1024 / 1024).toFixed(1)}MB`
-        : `${Math.max(1, Math.round(bytes / 1024))}KB`;
-}
-
-function laneRange(note: ChartNote) {
-    return note.width === 1
-        ? `${note.lane}`
-        : `${note.lane}~${note.lane + note.width - 1}`;
-}
-
-const TYPE_LABEL: Record<ChartNote["type"], string> = {
-    standard: "일반",
-    tenuto: "테누토",
-    glissando: "글리산도",
-    trill: "트릴",
-};
-
-function beatTicksAt(tick: number, timingPoints: ChartTimingPoint[]) {
-    let point = sortTimingPoints(timingPoints)[0];
-    for (const candidate of sortTimingPoints(timingPoints)) {
-        if (candidate.tick <= tick) point = candidate;
-    }
-    return (480 * 4) / point.denominator;
-}
-
-function describeItem(
-    item: Vid2bmapMergeItem,
-    timingPoints: ChartTimingPoint[]
-) {
-    if (item.kind === "changed") {
-        const [current] = item.current;
-        const [incoming] = item.incoming;
-        const beatTicks = beatTicksAt(item.tick, timingPoints);
-        return item.fields
-            .map((field) => {
-                if (field === "lane" || field === "width") {
-                    return `칸 ${laneRange(current)} → ${laneRange(incoming)}`;
-                }
-                if (field === "type") {
-                    return `${TYPE_LABEL[current.type]} → ${TYPE_LABEL[incoming.type]}`;
-                }
-                if (field === "duration") {
-                    return `길이 ${beatLengthLabel(current.durationTicks, beatTicks)} → ${beatLengthLabel(incoming.durationTicks, beatTicks)}`;
-                }
-                if (field === "pair") return "트릴 두 번째 위치";
-                if (field === "path") return "글리산도 경로 · 가로대";
-                if (field === "tick") {
-                    return `→ ${chartPositionLabel(incoming.tick, timingPoints)}`;
-                }
-                return "손";
-            })
-            .filter((text, index, all) => all.indexOf(text) === index)
-            .join(" · ");
-    }
-    const ranges = (notes: ChartNote[]) => notes.map(laneRange).join(", ");
-    if (item.kind === "moved") {
-        return `칸 ${ranges(item.current)} → ${ranges(item.incoming)}`;
-    }
-    if (item.kind === "onlyCurrent")
-        return `내 초안에만 · 칸 ${ranges(item.current)}${item.blocksIncoming ? " · 가져올 노트와 겹침" : ""}`;
-    return `가져온 것에만 · 칸 ${ranges(item.incoming)}`;
 }
 
 const CHOICE_LABELS: Record<
@@ -168,107 +115,6 @@ const CHOICE_LABELS: Record<
     onlyCurrent: ["남기기", "빼기"],
     onlyIncoming: ["안 넣기", "넣기"],
 };
-
-/** 정수가 아닌 BPM 을 고른 이유(2026-09-25 B′) — 정수로 두면 구간 끝에서 몇 프레임 어긋나는지 */
-function bpmPrecisionText(
-    bpm: number,
-    measuredBpm: number,
-    integerDriftFrames: number
-) {
-    if (Number.isInteger(bpm)) return "";
-    const unit = Number.isInteger(bpm * 2)
-        ? "0.5 단위로"
-        : Number.isInteger(Math.round(bpm * 100) / 10)
-          ? "소수 첫째 자리로"
-          : "소수 둘째 자리로";
-    return ` · 정수 ${Math.round(measuredBpm)} 는 끝에서 ${integerDriftFrames.toFixed(1)}프레임 어긋나 ${unit}`;
-}
-
-/** 템포 제안 카드 제목(2026-09-25 B) — 한 번 바뀜 · 몇 박만 바뀌고 돌아옴 · 박마다 바뀜 */
-function tempoTitle(
-    change: Vid2bmapTempoChange,
-    timingPoints: ChartTimingPoint[]
-) {
-    const start = chartPositionLabel(change.tick, timingPoints);
-    if (change.bpm !== change.fromBpm) {
-        return `${start}부터 ${change.bpm < change.fromBpm ? "느려짐" : "빨라짐"}`;
-    }
-    if (change.points.length === 2) {
-        return `${start} — ${change.beats}박 ${change.points[0].bpm < change.fromBpm ? "느려짐" : "빨라짐"}`;
-    }
-    const last = change.points[change.points.length - 1];
-    return `${start} ~ ${chartPositionLabel(last.tick, timingPoints)} — 박마다 바뀜`;
-}
-
-function tempoDetail(change: Vid2bmapTempoChange) {
-    if (change.beatFrames.length === 0) {
-        return `영상 박자선 ${change.beats}박으로 잰 BPM ${change.measuredBpm} — 지금 타이밍 ${change.fromBpm}${bpmPrecisionText(change.bpm, change.measuredBpm, change.integerDriftFrames)}`;
-    }
-    const after =
-        change.bpm !== change.fromBpm
-            ? ` — 뒤는 ${change.bpm}`
-            : change.points.length === 2
-              ? ` — 앞뒤는 ${change.fromBpm}`
-              : "";
-    return `영상 박 간격 ${change.beatFrames.join(" · ")}프레임${after}`;
-}
-
-function warningText(
-    warning: Vid2bmapWarning,
-    timingPoints: ChartTimingPoint[]
-) {
-    switch (warning.kind) {
-        case "barRepaired":
-            return `AI 가 ${[warning.inserted > 0 ? `놓친 박자선 ${warning.inserted}곳을 메우고` : "", warning.removed > 0 ? `두 번 잡은 박자선 ${warning.removed}곳을 빼고` : ""].filter(Boolean).join(" ")} 넣어요(${warning.ticks
-                .slice(0, 3)
-                .map((tick) => chartPositionLabel(tick, timingPoints))
-                .join(
-                    " · "
-                )}${warning.ticks.length > 3 ? " …" : ""}) — 그 근처 확인`;
-        case "missingBar":
-            return `${chartPositionLabel(warning.tick, timingPoints)} 근처 박자선을 놓쳤을 수 있어요 — 뒤 노트가 한 박 밀렸는지 확인`;
-        case "extraBar":
-            return `${chartPositionLabel(warning.tick, timingPoints)} 근처 박자선을 하나 더 잡았을 수 있어요 — 뒤 노트가 한 박 당겨졌는지 확인`;
-        case "bpmMismatch":
-            return `${chartPositionLabel(warning.tick, timingPoints)} ~ ${chartPositionLabel(warning.endTick, timingPoints)} 박자선 간격으로 본 BPM ${warning.estimatedBpm} ≠ 타이밍 ${warning.chartBpm} — 곡이 실제로 바뀌는지 타이밍 포인트 확인`;
-        case "endCheck":
-            return `마지막 박자선(${chartPositionLabel(warning.lastBarTick, timingPoints)}) 뒤 노트는 추출이 지웁니다 — 끝부분 확인`;
-        case "glissandoJoined":
-            return `글리산도 조각을 이어 ${warning.count}개로 만들었어요${warning.dropped > 0 ? `(이어지지 않은 조각 ${warning.dropped}개는 뺌)` : ""}${warning.rungNotes > 0 ? ` · 경로와 겹친 일반 노트 ${warning.rungNotes}개는 가로대를 두 번 읽은 것으로 보고 뺌` : ""} — 경로 확인 필요`;
-        case "offGrid":
-            return `${warning.count}개는 어느 격자에도 맞지 않아 영상 위치 그대로 넣었어요(${chartPositionLabel(warning.tick, timingPoints)}부터) — 넣은 뒤 「스냅 확인」 에서 확인`;
-        case "localGrid":
-            return `${warning.count}박은 곡 전체 격자와 맞지 않아 그 박만 ${warning.divisors.map((divisor) => `1/${divisor}`).join(" · ")}박 격자로 맞췄어요(${chartPositionLabel(warning.tick, timingPoints)}부터) — 확인 필요`;
-        case "denseSnap":
-            return `빠른 구간 노트 ${warning.count}개는 한 자리로 뭉치지 않게 더 촘촘한 격자로 맞췄어요(${chartPositionLabel(warning.tick, timingPoints)}부터)`;
-        case "tenutoTrimmed":
-            return `같은 건반의 다음 노트를 가로지르는 테누토 ${warning.ticks.length}개를 그 노트 한 칸 앞에서 끝냈어요(${positionList(warning.ticks, timingPoints)}) — 길이를 영상과 확인`;
-        case "shortTenuto":
-            return `아주 짧은 테누토 ${warning.count}개를 한 칸 길이로 늘렸어요`;
-        case "trillSplit":
-            return `트릴 ${warning.count}개는 가운데로 나눠 두 위치를 정했어요 — 확인 필요`;
-        case "phantomDropped":
-            return `손을 읽지 못해 영상에 없던 것으로 보이는 ${[
-                warning.tenutoTicks.length > 0
-                    ? `긴 테누토 ${warning.tenutoTicks.length}개(${positionList(warning.tenutoTicks, timingPoints)})`
-                    : "",
-                warning.headTicks.length > 0
-                    ? `테누토 안 머리 ${warning.headTicks.length}개(${positionList(warning.headTicks, timingPoints)})`
-                    : "",
-            ]
-                .filter(Boolean)
-                .join(" · ")}를 뺐어요 — 영상과 확인`;
-    }
-}
-
-/** 자리 목록 — 앞 3곳과 나머지 수 */
-function positionList(ticks: number[], timingPoints: ChartTimingPoint[]) {
-    const shown = ticks
-        .slice(0, 3)
-        .map((tick) => chartPositionLabel(tick, timingPoints))
-        .join(" · ");
-    return ticks.length > 3 ? `${shown} 외 ${ticks.length - 3}곳` : shown;
-}
 
 function Section({
     label,
@@ -291,7 +137,7 @@ function Section({
 }
 
 /**
- * 영상 추출(vid2bmap — 김영훈 · 최성희, KAIST · MIT) 결과 가져오기 — 오른쪽 검사기 자리 패널(2026-09-23 L1 · F1 · B1 · D3).
+ * 영상 추출(vid2bmap: 김영훈, 최성희, KAIST, MIT) 결과 가져오기: 오른쪽 검사기 자리 패널.
  * 설정을 바꾸면 캔버스에 노랑 미리보기가 바로 바뀌고, 「초안에 넣기」 를 눌러야 초안이 바뀐다(넣기 전 버전 저장).
  */
 export default function Vid2bmapImportPanel({
@@ -304,14 +150,14 @@ export default function Vid2bmapImportPanel({
     officialNoteCount = null,
 }: {
     file: File;
-    /** 악곡 정보의 노트 수(게임 결과 화면 판정 수) — 있으면 가져올 노트의 판정 수와 비교해 보인다 */
+    /** 악곡 정보의 노트 수(게임 결과 화면 판정 수): 있으면 가져올 노트의 판정 수와 비교해 보인다 */
     officialNoteCount?: number | null;
     onClose: () => void;
     onReplaceFile: () => void;
     onSeek: (timeMs: number) => void;
     /** 넣기 직전 지금 초안을 버전으로 저장. 실패하면 false */
     onBeforeApply: () => Promise<boolean>;
-    /** 넣은 직후 「영상 추출」 버전으로 저장 — 공개 채보 출처 표기의 근거 */
+    /** 넣은 직후 「영상 추출」 버전으로 저장: 공개 채보 출처 표기의 근거 */
     onAfterApply: (message: string) => Promise<boolean>;
 }) {
     const store = useChartEditorStoreApi();
@@ -333,21 +179,21 @@ export default function Vid2bmapImportPanel({
     const [choices, setChoices] = useState<Record<string, Vid2bmapChoice>>({});
     const [focusIndex, setFocusIndex] = useState<number | null>(null);
     const [showAllWarnings, setShowAllWarnings] = useState(false);
-    /** 넣지 않기로 한 템포 제안(틱) — 기본은 모두 넣는다 */
-    /** 시작 BPM 제안을 넣을지 — 고르기 전(null)이면 초안이 비었을 때만 넣는다(시작 BPM 을 바꾸면 기존 노트 시각이 전부 움직임) */
+    /** 넣지 않기로 한 템포 제안(틱): 기본은 모두 넣는다 */
+    /** 시작 BPM 제안을 넣을지: 고르기 전(null)이면 초안이 비었을 때만 넣는다(시작 BPM 을 바꾸면 기존 노트 시각이 전부 움직임) */
     const [startBpmChoice, setStartBpmChoice] = useState<boolean | null>(null);
-    /** 시작 시각을 500ms 로 옮길지 — 시작 시각이 0ms 일 때만, 고르기 전(null)이면 초안에 노트가 없을 때만(2026-09-25 B) */
+    /** 시작 시각을 500ms 로 옮길지: 시작 시각이 0ms 일 때만, 고르기 전(null)이면 초안에 노트가 없을 때만 */
     const [offsetChoice, setOffsetChoice] = useState<boolean | null>(null);
-    /** 박자 제안을 넣을지 — 고르기 전(null)이면 빈 초안 · 강세 뚜렷함일 때만 */
+    /** 박자 제안을 넣을지: 고르기 전(null)이면 빈 초안, 강세 뚜렷함일 때만 */
     const [meterChoice, setMeterChoice] = useState<boolean | null>(null);
     const [skippedTempo, setSkippedTempo] = useState<Record<number, boolean>>(
         {}
     );
-    /** 영상과 어긋난 기존 타이밍 포인트를 영상 타이밍으로 바꿀지 — 고르기 전(null)이면 초안에 노트가 없을 때만(2026-09-25 B) */
+    /** 영상과 어긋난 기존 타이밍 포인트를 영상 타이밍으로 바꿀지: 고르기 전(null)이면 초안에 노트가 없을 때만 */
     const [replaceChoice, setReplaceChoice] = useState<boolean | null>(null);
     const [applying, setApplying] = useState(false);
 
-    // 초안에 시작 타이밍 말고 포인트가 있고 영상과 어긋나면, 없는 것처럼 영상으로 다시 제안하고 넣을 때 지운다(2026-09-25 B)
+    // 초안에 시작 타이밍 말고 포인트가 있고 영상과 어긋나면, 없는 것처럼 영상으로 다시 제안하고 넣을 때 지운다
     const draftOrigin = sortTimingPoints(document.timingPoints)[0];
     const extraTimingPoints = sortTimingPoints(document.timingPoints).slice(1);
     const draftDrift = useMemo(
@@ -366,7 +212,7 @@ export default function Vid2bmapImportPanel({
     const replaceTiming =
         replaceProposal !== null &&
         (replaceChoice ?? document.notes.length === 0);
-    /** 비교 기준 타이밍 — 템포 · 시작 BPM · 박자 제안은 이것과 비교한다. 아래 timingPoints 는 제안을 넣은 뒤의 타이밍 */
+    /** 비교 기준 타이밍: 템포, 시작 BPM, 박자 제안은 이것과 비교한다. 아래 timingPoints 는 제안을 넣은 뒤의 타이밍 */
     const baseTimingPoints = useMemo(
         () => (replaceTiming ? [draftOrigin] : document.timingPoints),
         [replaceTiming, draftOrigin, document.timingPoints]
@@ -398,7 +244,7 @@ export default function Vid2bmapImportPanel({
                           current.timingPoints
                       )
                     : null;
-                // 초안에 노트가 있으면 초안과 가장 많이 맞는 첫 박으로(Altale: 2박 어긋난 기본값 → 229개 일치)
+                // 초안에 노트가 있으면 초안과 가장 많이 맞는 첫 박으로(Altale: 2박 어긋난 기본값, 229개 일치)
                 const aligned = alignVid2bmapFirstBarTick(
                     result,
                     notes,
@@ -410,7 +256,7 @@ export default function Vid2bmapImportPanel({
                     current.notes,
                     start
                 );
-                // 빈 초안이면 강세로 본 마디 첫 박(뚜렷할 때) — 첫 노트가 마디 첫 박이 아닌 곡(Altale 1마디 3½박)도 맞게
+                // 빈 초안이면 강세로 본 마디 첫 박(뚜렷할 때): 첫 노트가 마디 첫 박이 아닌 곡(Altale 1마디 3½박)도 맞게
                 const usesMeterFirstBar =
                     !aligned &&
                     current.notes.length === 0 &&
@@ -454,7 +300,7 @@ export default function Vid2bmapImportPanel({
                 : null,
         [loaded, collected]
     );
-    // 템포 변화 → 타이밍 포인트 제안(영상 원본 프레임으로 잰 박 간격, 2026-09-23 T2)
+    // 템포 변화, 타이밍 포인트 제안(영상 원본 프레임으로 잰 박 간격)
     const tempo = useMemo(
         () =>
             loaded
@@ -470,7 +316,7 @@ export default function Vid2bmapImportPanel({
         tempo?.startMismatch && (startBpmChoice ?? document.notes.length === 0)
             ? tempo.startMismatch.bpm
             : null;
-    // 박자 제안 — 지금 시작 박자와 다를 때만(2026-09-24 A)
+    // 박자 제안: 지금 시작 박자와 다를 때만
     const baseOrigin = sortTimingPoints(baseTimingPoints)[0];
     const meterProposal =
         loaded?.meter &&
@@ -483,7 +329,7 @@ export default function Vid2bmapImportPanel({
         (meterChoice ?? (meterProposal.clear && document.notes.length === 0))
             ? meterProposal.numerator
             : null;
-    // 시작 시각 0ms 면 1마디 1박 노트가 재생과 동시에 판정선에 있어 못 본다 — 새 빈 초안 기본값(500ms)으로
+    // 시작 시각 0ms 면 1마디 1박 노트가 재생과 동시에 판정선에 있어 못 본다. 새 빈 초안 기본값(500ms)으로
     const offsetProposal = baseOrigin.timeMs === 0;
     const proposedStartTimeMs =
         offsetProposal && (offsetChoice ?? document.notes.length === 0)
@@ -546,7 +392,7 @@ export default function Vid2bmapImportPanel({
             ),
         [tempo, skippedTempo]
     );
-    // 마디선 맞춤(2026-09-25 마) — 켜진 카드끼리 보고, 넣기 전 타이밍(시작 박자 제안 포함)의 마디로
+    // 마디선 맞춤: 켜진 카드끼리 보고, 넣기 전 타이밍(시작 박자 제안 포함)의 마디로
     const barRestores = new Map(
         tempoChanges.map((change) => [
             change.tick,
@@ -623,7 +469,7 @@ export default function Vid2bmapImportPanel({
                     )
             ),
         ].sort((a, b) => a - b);
-        // 기존 초안 노트와 가져온 노트의 겹침은 넣기를 막는다 — 가져온 노트끼리(추출 오류)만 선택된 채로 넣기(2026-09-26 A)
+        // 기존 초안 노트와 가져온 노트의 겹침은 넣기를 막는다. 가져온 노트끼리(추출 오류)만 선택된 채로 넣기
         const withDraft = conflicts.filter(
             ({ firstId, secondId }) =>
                 added.has(firstId) !== added.has(secondId)
@@ -645,7 +491,7 @@ export default function Vid2bmapImportPanel({
     const items = plan?.items ?? [];
     const focusItem = focusIndex === null ? null : (items[focusIndex] ?? null);
 
-    // 캔버스 미리보기 — 넣으면 들어갈 노트는 노랑, 빠질 노트는 빨강, 고른 곳은 띠
+    // 캔버스 미리보기: 넣으면 들어갈 노트는 노랑, 빠질 노트는 빨강, 고른 곳은 띠
     useEffect(() => {
         if (!merged || !conversion) {
             setImportPreview(null);
@@ -732,7 +578,7 @@ export default function Vid2bmapImportPanel({
                     ...(selectGridCheck ? conversion.gridCheckIds : []),
                 ]),
             ].filter((id) => added.has(id));
-            // 겹친 채로 넣기(2026-09-26 A) — 겹친 노트(양쪽)를 선택해 두고 사람이 에디터에서 고친다
+            // 겹친 채로 넣기: 겹친 노트(양쪽)를 선택해 두고 사람이 에디터에서 고친다
             const conflictIds =
                 newConflicts.count > 0
                     ? findChartNoteConflicts(
@@ -756,7 +602,7 @@ export default function Vid2bmapImportPanel({
                 );
             }
             if (timingCount > 0 || replaceTiming) {
-                // 노트와 타이밍 포인트를 한 번에 — 실행 취소도 한 번. 노트는 박(틱)이라 위치는 그대로.
+                // 노트와 타이밍 포인트를 한 번에: 실행 취소도 한 번. 노트는 박(틱)이라 위치는 그대로.
                 // 시작 BPM 을 먼저 바꿔야 뒤 제안 포인트의 시각이 새 BPM 으로 이어진다
                 const state = store.getState();
                 state.replaceDocument({
@@ -787,10 +633,10 @@ export default function Vid2bmapImportPanel({
             const origin = sortTimingPoints(timingPoints)[0];
             const editorSnap =
                 (loaded?.snapDivisor ?? 4) * (origin.denominator === 4 ? 4 : 8);
-            if (EDITOR_SNAP_DIVISORS.includes(editorSnap)) {
+            if (CHART_EDITOR_SNAP_DIVISORS.includes(editorSnap)) {
                 store.getState().setSnapDivisor(editorSnap);
             }
-            // 출처 기록 — 이 버전 이하가 공개되면 뷰어에 「노트 배치 · 영상에서 추출(vid2bmap)」
+            // 출처 기록: 이 버전 이하가 공개되면 뷰어에 「노트 배치 · 영상에서 추출(vid2bmap)」
             await onAfterApply(
                 `vid2bmap · 새로 ${merged.addedIds.length} · 뺌 ${merged.removedIds.length}${timingCount > 0 ? ` · 타이밍 ${timingCount}` : ""}`
             );
@@ -874,9 +720,7 @@ export default function Vid2bmapImportPanel({
                 </Section>
 
                 {loadError ? (
-                    <p className="nl-metadata nl-metadata--long text-nl-error">
-                        {loadError}
-                    </p>
+                    <p className="nl-control text-nl-error">{loadError}</p>
                 ) : !loaded || !counts || !conversion ? (
                     <p className="nl-metadata flex items-center gap-nl-8 text-nl-subdued">
                         <span className="nl-spinner" aria-hidden />
@@ -914,21 +758,21 @@ export default function Vid2bmapImportPanel({
                             !warnings.some(
                                 (warning) => warning.kind === "bpmMismatch"
                             ) ? (
-                                <p className="nl-metadata nl-metadata--long text-nl-subdued">
+                                <p className="nl-metadata text-nl-subdued">
                                     박자선 {counts.bars.toLocaleString("ko-KR")}
                                     개 · 간격으로 본 BPM {estimatedBpm} ≈ 시작
                                     타이밍 {startBpm}
                                 </p>
                             ) : null}
                             {officialNoteCount !== null ? (
-                                <p className="nl-metadata nl-metadata--long text-nl-subdued">
+                                <p className="nl-metadata text-nl-subdued">
                                     {judgments === officialNoteCount
                                         ? `판정 수 ${judgments.toLocaleString("ko-KR")} = 공식 노트 수`
                                         : `판정 수 ${judgments.toLocaleString("ko-KR")} · 공식 ${officialNoteCount.toLocaleString("ko-KR")}(${judgments > officialNoteCount ? "+" : "−"}${Math.abs(judgments - officialNoteCount).toLocaleString("ko-KR")}) — ${judgments > officialNoteCount ? "더 읽은" : "놓친"} 노트가 있을 수 있어요`}
                                 </p>
                             ) : null}
                             {replaceProposal ? (
-                                // 영상과 어긋난 기존 타이밍 포인트(2026-09-25 B) — 템포 제안과 같은 카드
+                                // 영상과 어긋난 기존 타이밍 포인트: 템포 제안과 같은 카드
                                 <div className="flex flex-col gap-nl-4">
                                     <p className="nl-metadata">
                                         {replaceTiming
@@ -986,7 +830,7 @@ export default function Vid2bmapImportPanel({
                             {tempo?.startMismatch ||
                             meterProposal ||
                             offsetProposal ? (
-                                // 시작 BPM · 박자 제안(2026-09-24 A) — 템포 변화 제안과 같은 카드
+                                // 시작 BPM, 박자 제안: 템포 변화 제안과 같은 카드
                                 <div className="flex flex-col gap-nl-4">
                                     <p className="nl-metadata">
                                         {chartPositionLabel(
@@ -1172,7 +1016,7 @@ export default function Vid2bmapImportPanel({
                             {visibleWarnings.map((warning, index) => (
                                 <p
                                     key={`${warning.kind}-${index}`}
-                                    className="nl-metadata nl-metadata--long text-nl-subdued"
+                                    className="nl-control text-nl-subdued"
                                 >
                                     {warningText(warning, timingPoints)}
                                 </p>
@@ -1232,7 +1076,7 @@ export default function Vid2bmapImportPanel({
                                     <ChevronRight className="nl-icon-small" />
                                 </button>
                             </div>
-                            <p className="nl-metadata nl-metadata--long text-nl-subdued">
+                            <p className="nl-control text-nl-subdued">
                                 {firstNote
                                     ? `첫 노트 → ${chartPositionLabel(firstNote.tick, timingPoints)}. `
                                     : ""}
@@ -1627,7 +1471,7 @@ export default function Vid2bmapImportPanel({
 
             <footer className="flex flex-col gap-nl-8 border-t-nl-stroke border-nl-divider px-nl-12 py-nl-12">
                 {newConflicts.withDraft > 0 ? (
-                    <p className="nl-metadata nl-metadata--long text-nl-error">
+                    <p className="nl-control text-nl-error">
                         기존 초안 노트와 겹칩니다(
                         {newConflicts.withDraft.toLocaleString("ko-KR")}건
                         {newConflicts.ticks.length > 0
@@ -1637,7 +1481,7 @@ export default function Vid2bmapImportPanel({
                         노트를 비운 뒤 넣어 주세요.
                     </p>
                 ) : newConflicts.count > 0 ? (
-                    <p className="nl-metadata nl-metadata--long text-nl-error">
+                    <p className="nl-control text-nl-error">
                         겹치는 노트 {newConflicts.count.toLocaleString("ko-KR")}
                         곳
                         {newConflicts.ticks.length > 0

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createTranslator, getMessages } from "@/lib/i18n/messages";
 
-// 이벤트 글 저장 — 공개판이 있는 글의 투표는 마감 날짜만 받는다
+// 이벤트 글 저장: 공개판이 있는 글의 투표는 마감 날짜만 받는다
 const tx = vi.hoisted(() => ({
     communityEvent: { update: vi.fn(), create: vi.fn() },
     poll: {
@@ -37,6 +37,7 @@ vi.mock("next/cache", () => ({
 vi.mock("@/lib/blob", () => ({
     createImageUploadToken: vi.fn(),
     deleteBlobIfOwned: vi.fn(),
+    hasInvalidBodyImage: vi.fn(async () => false),
     isImageContentType: vi.fn(),
     isValidImageBlob: vi.fn(),
 }));

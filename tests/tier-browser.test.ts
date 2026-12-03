@@ -30,10 +30,17 @@ vi.mock("@/lib/i18n/music-title", () => ({
 }));
 import {
     getPublicTierBrowserBand,
+    getPublicTierBrowserList,
     getTierBrowserBand,
     getTierBrowserBandRecords,
     getTierBrowserOverview,
+    getTierBrowserRecords,
 } from "@/features/tiers/server/tier-browser-data";
+import {
+    matchesTierBrowserSearch,
+    selectTierBrowserBands,
+    summarizeTierBrowserBands,
+} from "@/features/tiers/lib/tier-browser-list";
 import { tierStripValue } from "@/features/tiers/components/tier-browser-card";
 import {
     nextTierBrowserVisibleCount,
@@ -46,7 +53,13 @@ const query = () => parseTierBrowserQuery(new URLSearchParams());
 const chart = {
     difficulty: "Expert",
     level: 12,
-    music: { index: "stulti", title: "STULTI", background: null },
+    music: {
+        index: "stulti",
+        title: "STULTI",
+        artist: "Camellia",
+        background: null,
+        translations: [{ locale: "ko", title: "스툴티", status: "approved" }],
+    },
 };
 function inventory(goal: string, mode: string) {
     return {
@@ -122,11 +135,10 @@ describe("Tier browser request and data contract", () => {
             difficulties: ["Expert", "Real"],
             levels: ["12", "real-3"],
             bands: [14.5, 1],
-            // 예전 주소의 view=detailed 는 목록 보기로 읽는다(2026-09-22)
+            // 예전 주소의 view=detailed 는 목록 보기로 읽는다
             view: "list",
             q: "",
             sort: "position",
-            strip: "grade",
         });
         expect(serializeTierBrowserQuery(parsed).get("view")).toBe("list");
         expect(
@@ -135,7 +147,7 @@ describe("Tier browser request and data contract", () => {
         expect(
             parseTierBrowserQuery(new URLSearchParams("view=other")).view
         ).toBe("grid");
-        // 곡 검색어는 앞뒤 공백을 걷고 100자까지, 비면 주소에 남기지 않는다(2026-09-22)
+        // 곡 검색어는 앞뒤 공백을 걷고 100자까지, 비면 주소에 남기지 않는다
         const searched = parseTierBrowserQuery(
             new URLSearchParams(`q=${encodeURIComponent("  Ave  ")}`)
         );
@@ -146,7 +158,7 @@ describe("Tier browser request and data contract", () => {
             parseTierBrowserQuery(new URLSearchParams(`q=${"a".repeat(150)}`)).q
         ).toHaveLength(100);
         expect(serializeTierBrowserQuery(query()).has("bands")).toBe(false);
-        // 정렬은 기본(서열표 순)이면 주소에 남기지 않고, 모르는 값은 서열표 순으로 읽는다(2026-09-22)
+        // 정렬은 기본(서열표 순)이면 주소에 남기지 않고, 모르는 값은 서열표 순으로 읽는다
         expect(serializeTierBrowserQuery(query()).has("sort")).toBe(false);
         const sorted = parseTierBrowserQuery(new URLSearchParams("sort=score"));
         expect(sorted.sort).toBe("score");
@@ -154,16 +166,6 @@ describe("Tier browser request and data contract", () => {
         expect(
             parseTierBrowserQuery(new URLSearchParams("sort=other")).sort
         ).toBe("position");
-        // 자켓 위 띠는 기본 공식 Grd 면 주소에 남기지 않는다(2026-09-22 A)
-        expect(serializeTierBrowserQuery(query()).has("strip")).toBe(false);
-        const rating = parseTierBrowserQuery(
-            new URLSearchParams("strip=rating")
-        );
-        expect(rating.strip).toBe("rating");
-        expect(serializeTierBrowserQuery(rating).get("strip")).toBe("rating");
-        expect(
-            parseTierBrowserQuery(new URLSearchParams("strip=other")).strip
-        ).toBe("grade");
     });
     it("sorts within a band and breaks ties by tier list order", () => {
         const entry = (
@@ -182,6 +184,8 @@ describe("Tier browser request and data contract", () => {
                     index: `m${position}`,
                     title: reading,
                     reading,
+                    artist: null,
+                    translations: [],
                     localizedTitle: null,
                     background: null,
                 },
@@ -208,10 +212,10 @@ describe("Tier browser request and data contract", () => {
         expect(order("position")).toEqual([0, 1, 2, 3]);
         expect(order("level")).toEqual([0, 1, 2, 3]);
         expect(order("name")).toEqual([1, 3, 0, 2]);
-        // 기록 없는 곡이 먼저, 그다음 낮은 점수 · 같은 점수는 서열표 순
+        // 기록 없는 곡이 먼저, 그다음 낮은 점수, 같은 점수는 서열표 순
         expect(order("score")).toEqual([0, 1, 3, 2]);
         expect(entries.map((item) => item.position)).toEqual([2, 0, 1, 3]);
-        // Real 은 레벨 숫자(1–3)가 달라 레벨 순에서 맨 끝 한 묶음
+        // Real 은 레벨 숫자(1 부터 3)가 달라 레벨 순에서 맨 끝 한 묶음
         const real = { ...entry(4, 3, "え", null) };
         real.chart = { ...real.chart, difficulty: "Real" };
         expect(
@@ -274,14 +278,10 @@ describe("Tier browser request and data contract", () => {
             grade: 41.256,
             rating: 36.54,
         };
-        expect(tierStripValue(record, "grade", "ko")).toBe("+41.26");
-        expect(tierStripValue(record, "rating", "ko")).toBe("+36.5");
-        expect(tierStripValue(record, "off", "ko")).toBeNull();
+        expect(tierStripValue(record, "ko")).toBe("+41.26");
         // 고른 값이 없으면 다른 값으로 채우지 않는다
-        expect(
-            tierStripValue({ ...record, grade: null }, "grade", "ko")
-        ).toBeNull();
-        expect(tierStripValue(null, "grade", "ko")).toBeNull();
+        expect(tierStripValue({ ...record, grade: null }, "ko")).toBeNull();
+        expect(tierStripValue(null, "ko")).toBeNull();
     });
     it("sends the Japanese reading, falling back to the original title", async () => {
         mocks.band.mockResolvedValue({
@@ -357,6 +357,98 @@ describe("Tier browser request and data contract", () => {
         for (const entry of combined!.entries)
             expect(records?.[entry.chartId] ?? null).toEqual(entry.record);
         expect(await getTierBrowserBandRecords(query(), 22, 9)).toBeNull();
+    });
+    it("serves the whole list in one public response, without sessions or search narrowing", async () => {
+        const bands = await getPublicTierBrowserList(
+            parseTierBrowserQuery(new URLSearchParams("q=zzqq")),
+            "ko",
+            true
+        );
+        expect(bands.map((band) => band.id)).toEqual([11]);
+        expect(bands[0].entries.map((entry) => entry.chartId)).toEqual([1, 80]);
+        expect(bands[0].entries[0].chart.music).toMatchObject({
+            artist: "Camellia",
+            translations: ["스툴티"],
+        });
+        expect(bands[0].entries.every((entry) => entry.record === null)).toBe(
+            true
+        );
+        expect(mocks.records).not.toHaveBeenCalled();
+        expect(mocks.preference).not.toHaveBeenCalled();
+        expect(mocks.music).not.toHaveBeenCalled();
+        // 조건에 맞는 곡이 없는 구간은 받지 않는다
+        mocks.band.mockClear();
+        expect(
+            await getPublicTierBrowserList(
+                { ...query(), difficulties: ["Real"], levels: ["12"] },
+                "ko",
+                true
+            )
+        ).toEqual([]);
+        expect(mocks.band).not.toHaveBeenCalled();
+    });
+    it("returns the viewer's records for the whole list in one query, matching the band records", async () => {
+        const records = await getTierBrowserRecords(query(), 9);
+        expect(mocks.records).toHaveBeenCalledTimes(1);
+        expect(mocks.records).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: {
+                    userId: 9,
+                    chartId: {
+                        in: Array.from({ length: 70 }, (_, index) => index + 1),
+                    },
+                },
+            })
+        );
+        expect(records).toEqual(
+            await getTierBrowserBandRecords(query(), 11, 9)
+        );
+    });
+    it("searches the loaded list in the browser across the same fields as the server", async () => {
+        const [band] = await getPublicTierBrowserList(query(), "ko", true);
+        const music = band.entries[0].chart.music;
+        for (const q of ["stul", "STULTI", "camel", "스툴"])
+            expect(matchesTierBrowserSearch(music, q)).toBe(true);
+        expect(matchesTierBrowserSearch(music, "zzqq")).toBe(false);
+        expect(
+            matchesTierBrowserSearch(
+                { ...music, reading: "すとぅるてぃ" },
+                "とぅる"
+            )
+        ).toBe(true);
+        const other = {
+            ...band.entries[1],
+            chart: {
+                ...band.entries[1].chart,
+                music: {
+                    ...music,
+                    index: "x",
+                    title: "OTHER",
+                    translations: [],
+                },
+            },
+        };
+        const loaded = [{ ...band, entries: [band.entries[0], other] }];
+        const records = await getTierBrowserRecords(query(), 9);
+        const all = selectTierBrowserBands(loaded, records, "");
+        expect(
+            all.get(11)?.entries.map((entry) => entry.record?.score)
+        ).toEqual([970_000, undefined]);
+        const found = selectTierBrowserBands(loaded, records, "other");
+        expect(found.get(11)?.entries.map((entry) => entry.chartId)).toEqual([
+            80,
+        ]);
+        const summary = [
+            { id: 11, value: 1, position: 0, totalCount: 70, achievedCount: 1 },
+            { id: 12, value: 2, position: 1, totalCount: 3, achievedCount: 0 },
+        ];
+        expect(summarizeTierBrowserBands(summary, all, "s", true)).toEqual([
+            { ...summary[0], totalCount: 2, achievedCount: 1 },
+            { ...summary[1], totalCount: 0, achievedCount: 0 },
+        ]);
+        expect(
+            summarizeTierBrowserBands(summary, found, "s", false)[0]
+        ).toMatchObject({ totalCount: 1, achievedCount: null });
     });
     it("omits personal rows for guests and unplayed Recital charts", async () => {
         expect(

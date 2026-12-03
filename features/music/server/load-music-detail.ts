@@ -1,16 +1,18 @@
+import "server-only";
+
 import { unstable_cache } from "next/cache";
 
 import type {
     DetailTab,
-    Difficulty,
     MusicDetailProps,
-} from "@/components/music/music-detail-types";
+} from "@/features/music/types/music-detail";
 import { PUBLIC_DATA_REVALIDATE_SECONDS } from "@/lib/cache-policy";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
 import { getLocalizedMusicTitle } from "@/lib/i18n/music-title";
 import type { Locale } from "@/lib/i18n/routing";
 import { isPianist } from "@/lib/music/clear-mark";
+import type { Difficulty } from "@/lib/music/difficulty";
 import { unlockStepsFor } from "@/lib/music/unlock-condition";
 import { logServerError } from "@/lib/observability/server";
 import {
@@ -20,7 +22,7 @@ import {
     TIER_GOALS,
     TIER_MODE_GOALS,
     TIER_MODES,
-} from "@/lib/tiers";
+} from "@/lib/tiers/tier-scope";
 
 import {
     getChartRanking,
@@ -41,11 +43,10 @@ import {
 } from "./music-detail-data";
 import { getPatternTendency } from "./pattern-metrics";
 
-const MUSIC_DIFFICULTIES: Difficulty[] = ["Normal", "Hard", "Expert", "Real"];
 const MUSIC_DETAIL_TABS: DetailTab[] = ["record", "detail", "ranking", "tier"];
 const EMPTY_UNLOCK_NAMES: Record<string, string> = {};
 
-// 서열 값 · 서열 이력은 모두에게 같다 — 서열표 저장 때 비워지는 tierLists 태그로 캐시(2026-10-15 S7)
+// 서열 값, 서열 이력은 모두에게 같다. 서열표 저장 때 비워지는 tierLists 태그로 캐시
 const getCachedChartTierLists = unstable_cache(
     (chartId: number) =>
         db.tierList.findMany({
@@ -76,12 +77,6 @@ const emptyDistribution = [
     { key: "990", label: "990k", count: 0 },
     { key: "pianist", label: "Pianist", count: 0 },
 ];
-
-export function normalizeMusicDifficulty(value: string) {
-    return MUSIC_DIFFICULTIES.find(
-        (difficulty) => difficulty.toLowerCase() === value.toLowerCase()
-    );
-}
 
 export function normalizeMusicDetailTab(value?: string): DetailTab {
     return MUSIC_DETAIL_TABS.includes(value as DetailTab)
@@ -127,7 +122,7 @@ export async function loadMusicDetail(
         ),
     };
 
-    // 해금 조건 — 이 난이도 몫만, 이름은 사전으로 번역(일본어는 원문 · 사전에 없으면 원문)
+    // 해금 조건: 이 난이도 몫만, 이름은 사전으로 번역(일본어는 원문, 사전에 없으면 원문)
     const unlockSources = unlockStepsFor(chart.unlock_condition, difficulty);
     // 본인 공개 설정을 읽은 뒤 필요한 조회만 이어 붙인다. 서로 독립인 조회는 함께 시작한다.
     const userRecord = userId
@@ -159,7 +154,7 @@ export async function loadMusicDetail(
                       getCommunityData(
                           chart.id,
                           userId,
-                          // 위에서 읽은 기록을 그대로 — 점수가 있는 기록만 오므로 없으면 null
+                          // 위에서 읽은 기록을 그대로: 점수가 있는 기록만 오므로 없으면 null
                           userId
                               ? record && {
                                     score: record.score,
@@ -177,7 +172,7 @@ export async function loadMusicDetail(
                       return undefined;
                   })
             : undefined,
-        // 개요의 패턴 경향 — 채보마다 고정된 계산값이라 탭을 옮겨도 다시 받지 않게 늘 함께 읽는다
+        // 개요의 패턴 경향: 채보마다 고정된 계산값이라 탭을 옮겨도 다시 받지 않게 늘 함께 읽는다
         getPatternTendency(chart.id).catch((error) => {
             logServerError(error, {
                 event: "music-detail.pattern-tendency.failed",
@@ -215,10 +210,12 @@ export async function loadMusicDetail(
                               : undefined
                       )
                     : null,
-                activeTab === "detail" || activeTab === "ranking"
+                activeTab === "detail" ||
+                activeTab === "ranking" ||
+                activeTab === "record"
                     ? getCachedChartDetailStats(chart.id, includeSelf)
                     : { scores: [] },
-                activeTab === "ranking"
+                activeTab === "ranking" || activeTab === "detail"
                     ? loadRanking(
                           chart.id,
                           rankingPage,
@@ -234,7 +231,9 @@ export async function loadMusicDetail(
                           players: [],
                       },
                 userPlayData &&
-                (activeTab === "ranking" || activeTab === "detail")
+                (activeTab === "ranking" ||
+                    activeTab === "detail" ||
+                    activeTab === "record")
                     ? db.playData.count({
                           where: {
                               chartId: chart.id,
@@ -246,7 +245,7 @@ export async function loadMusicDetail(
             ]);
             if (higherCount !== null) {
                 ranking.userRank = higherCount + 1;
-                if (activeTab === "detail")
+                if (activeTab === "detail" || activeTab === "record")
                     ranking.totalCount = stats.scores.length;
             }
             return {
@@ -279,7 +278,7 @@ export async function loadMusicDetail(
         activeTab === "ranking"
             ? stats.scores.map((record) => record.score).sort((a, b) => b - a)
             : [];
-    // 같은 모드 · 목표의 공개 표가 여럿이면 최신 하나(communityData 와 같은 규칙), 순서는 Basic S · 990k · Pianist · Recital
+    // 같은 모드, 목표의 공개 표가 여럿이면 최신 하나(communityData 와 같은 규칙), 순서는 Basic S, 990k, Pianist, Recital
     const tierValues = TIER_MODES.flatMap((mode) =>
         TIER_MODE_GOALS[mode].map((goal) => ({
             mode,
@@ -362,7 +361,7 @@ async function loadRanking(
     };
 }
 
-// 공개 서열표의 배치 변경 이력 — communityData 와 같은 계산(이전 값 → 새 값)
+// 공개 서열표의 배치 변경 이력: communityData 와 같은 계산(이전 값, 새 값)
 const getCachedTierHistory = unstable_cache(
     (chartId: number) => loadTierHistory(chartId),
     ["music-detail-tier-history-v1"],

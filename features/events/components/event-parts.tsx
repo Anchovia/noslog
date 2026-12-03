@@ -1,14 +1,16 @@
 import Image from "next/image";
 
+import { SkeletonText } from "@/components/ui/skeleton";
 import type {
     EventPhase,
     EventStatus,
 } from "@/features/events/schemas/event-schema";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 import type { Locale } from "@/lib/i18n/routing";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// 기간 한 줄 — 「2026. 9. 20. ~ 10. 3.」: 끝 날은 시작과 같은 해면 연도를 빼고(시안 L1 · H1), 해가 넘어가면 둘 다.
+// 기간 한 줄: 「2026. 9. 20. ~ 10. 3.」: 끝 날은 시작과 같은 해면 연도를 빼고, 해가 넘어가면 둘 다.
 // 끝은 저장된 다음 날 0시에서 하루 뺀 날
 export function eventPeriod(startsAt: string, endsAt: string, locale: Locale) {
     const options = {
@@ -28,10 +30,17 @@ export function eventPeriod(startsAt: string, endsAt: string, locale: Locale) {
         year: "numeric",
     });
     const short = new Intl.DateTimeFormat(locale, options);
+    if (locale === "ko") {
+        const seoul = (value: string) =>
+            formatProfileDate(value, "ko", "", "Asia/Seoul");
+        const from = seoul(startsAt);
+        const to = seoul(end.toISOString());
+        return `${from} ~ ${year(start) === year(end) ? to.slice(5) : to}`;
+    }
     return `${full.format(start)} ~ ${(year(start) === year(end) ? short : full).format(end)}`;
 }
 
-// 상태 태그 = 공용 상태 태그(nl-tag--status). 면은 카드 면 + 둘레 선, 상태는 글자색과 글자로만 말한다
+// 상태 태그: 공용 상태 태그(nl-tag--status). 면은 카드 면 + 둘레 선, 상태는 글자색과 글자로만 말한다
 const STATUS_TONE: Record<EventStatus | EventPhase, string> = {
     draft: "neutral",
     pending: "warning",
@@ -59,7 +68,7 @@ export function EventStatusTag({
     );
 }
 
-// 대표 이미지 2.4 : 1 · 모서리 6. 이미지가 없으면 같은 비율의 바탕 면
+// 대표 이미지 2.4 : 1, 모서리 6. 이미지가 없으면 같은 비율의 바탕 면
 export function EventBanner({
     src,
     sizes,
@@ -80,6 +89,18 @@ export function EventBanner({
                     priority={priority}
                 />
             ) : null}
+        </div>
+    );
+}
+
+export function EventCardSkeleton() {
+    return (
+        <div className="nl-event-card" aria-hidden="true">
+            <div className="nl-event-banner nl-skeleton" />
+            <span className="nl-event-card__caption">
+                <SkeletonText className="nl-entity-title" width="l" />
+                <SkeletonText className="nl-body-secondary" width="m" />
+            </span>
         </div>
     );
 }

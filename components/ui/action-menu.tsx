@@ -18,7 +18,7 @@ export default function ActionMenu({
     items: { label: string; onSelect: () => void; destructive?: boolean }[];
     /** 항목이 창을 열 때, 창을 닫으면 포커스를 ⋯ 로 돌려주기 위한 ref */
     triggerRef?: Ref<HTMLButtonElement>;
-    /** ⋯ 대신 쓸 아이콘 — 같은 계열 변종을 묶는 메뉴(마크다운 소제목 단계 등, 2026-09-23) */
+    /** ⋯ 대신 쓸 아이콘: 같은 계열 변종을 묶는 메뉴(마크다운 소제목 단계 등) */
     icon?: ReactNode;
     disabled?: boolean;
 }) {

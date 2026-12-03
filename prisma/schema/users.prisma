@@ -1,4 +1,4 @@
-// 사용자 · 계정 · 업적 · 고정 기록
+// 사용자, 계정, 업적, 고정 기록
 
 model User {
   id                        Int                         @id @default(autoincrement())
@@ -19,16 +19,16 @@ model User {
   hidePlayCount             Boolean                     @default(true) @map("hide_play_count")
   hidePreferredArcade       Boolean                     @default(true) @map("hide_preferred_arcade")
   hidePlayActivity          Boolean                     @default(true) @map("hide_play_activity")
-  // 플레이 점수 공개(2026-09-18) — 켜면 랭킹에서 빠지고 프로필의 점수 · 기록이 남에게 가려진다. 기본 공개
+  // 플레이 점수 공개: 켜면 랭킹에서 빠지고 프로필의 점수, 기록이 남에게 가려진다. 기본 공개
   hidePlayScores            Boolean                     @default(false) @map("hide_play_scores")
-  // 무료 Gemini 는 보낸 글을 Google 이 학습에 쓸 수 있어 국외 제3자 제공이다 — 동의한 사람의 글만 번역한다
+  // 무료 Gemini 는 보낸 글을 Google 이 학습에 쓸 수 있어 국외 제3자 제공이다. 동의한 사람의 글만 번역한다
   translationConsentAt      DateTime?                   @map("translation_consent_at")
-  // 제6조 이용 허락을 받았다는 기록 — 약관이 생기기 전에 가입한 회원은 비어 있다
+  // 제6조 이용 허락을 받았다는 기록: 약관이 생기기 전에 가입한 회원은 비어 있다
   termsAcceptedAt           DateTime?                   @map("terms_accepted_at")
   preferredArcade           Arcade?                     @relation(fields: [preferredArcadeId], references: [id], onDelete: SetNull)
   role                      UserRole                    @default(user)
   syncTokenVersion          Int                         @default(0) @map("sync_token_version")
-  // 올리면 이전에 받은 로그인 쿠키가 모두 무효가 된다 — iron-session 은 서버에 세션을 두지 않아 이 값으로만 끊을 수 있다
+  // 올리면 이전에 받은 로그인 쿠키가 모두 무효가 된다. iron-session 은 서버에 세션을 두지 않아 이 값으로만 끊을 수 있다
   sessionVersion            Int                         @default(0) @map("session_version")
   createdAt                 DateTime                    @default(now()) @map("created_at")
   updatedAt                 DateTime                    @updatedAt @map("updated_at")
@@ -66,7 +66,6 @@ model User {
   chartDrafts               ChartDraft[]                @relation("ChartDraftAuthor")
   chartDraftsReviewed       ChartDraft[]                @relation("ChartDraftReviewer")
   chartComments             ChartComment[]              @relation("ChartCommentAuthor")
-  chartCommentsResolved     ChartComment[]              @relation("ChartCommentResolver")
   chartPatternsAuthored     ChartPattern[]              @relation("ChartPatternAuthor")
   achievements              UserAchievement[]
   achievementShowcase       UserAchievementShowcase[]
@@ -82,12 +81,12 @@ model User {
   musicCatalogCandidates    MusicCatalogCandidate[]
 
   @@index([preferredArcadeId])
-  // 관리자 대시보드 가입자 집계(2026-10-16 DB 재설계 P2)
+  // 관리자 대시보드 가입자 집계
   @@index([createdAt])
   @@map("users")
 }
 
-// 사용자별 이미지 업로드 토큰 발급 횟수를 제한함
+// 사용자별 이미지 업로드 토큰 발급 횟수를 제한다
 model UploadTokenGrant {
   id        Int      @id @default(autoincrement())
   purpose   String
@@ -99,14 +98,14 @@ model UploadTokenGrant {
   @@map("upload_token_grants")
 }
 
-// 업적 단계 획득 기록(2026-09-24). 업적 정의(키 · 기준)는 코드(features/achievements)에 둔다.
+// 업적 단계 획득 기록. 업적 정의(키, 기준)는 코드(features/achievements)에 둔다.
 // 동기화 때 판정해 새 단계만 더한다. 기준을 넘었다가 내려가도 지우지 않는다. 날짜는 NosLog 가 확인한 때
 model UserAchievement {
   id         Int      @id @default(autoincrement())
   userId     Int      @map("user_id")
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   key        String
-  // 1 동 · 2 은 · 3 금
+  // 1 동, 2 은, 3 금
   tier       Int
   achievedAt DateTime @default(now()) @map("achieved_at")
 
@@ -128,24 +127,32 @@ model UserAchievementShowcase {
   @@map("user_achievement_showcases")
 }
 
-// 프로필 개요에 고정한 기록(최대 3칸 · 한 줄 소감, 2026-09-26 S2). 비어 있으면 베스트 상위 3곡을 보인다.
+// 프로필 개요에 고정한 기록(모드마다 최대 3칸, 한 줄 소감, 모드별). 비어 있으면 그 모드 베스트 상위 3곡을 보인다.
 // 동기화 때마다 기록 행이 바뀔 수 있어 채보 기준으로 고정한다
 model UserPinnedRecord {
-  id        Int        @id @default(autoincrement())
-  userId    Int        @map("user_id")
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  chartId   Int        @map("chart_id")
-  chart     MusicChart @relation(fields: [chartId], references: [id], onDelete: Cascade)
-  // 1~3
+  id        Int              @id @default(autoincrement())
+  userId    Int              @map("user_id")
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chartId   Int              @map("chart_id")
+  chart     MusicChart       @relation(fields: [chartId], references: [id], onDelete: Cascade)
+  mode      PinnedRecordMode @default(basic)
+  // 1~3(모드 안에서)
   position  Int
-  comment   String?    @db.VarChar(80)
-  createdAt DateTime   @default(now()) @map("created_at")
-  updatedAt DateTime   @updatedAt @map("updated_at")
+  comment   String?          @db.VarChar(80)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
 
-  @@unique([userId, position])
-  @@unique([userId, chartId])
+  @@unique([userId, mode, position])
+  @@unique([userId, mode, chartId])
   @@index([chartId])
   @@map("user_pinned_records")
+}
+
+enum PinnedRecordMode {
+  basic
+  recital
+
+  @@map("pinned_record_mode")
 }
 
 enum UserRole {

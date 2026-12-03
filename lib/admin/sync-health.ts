@@ -114,7 +114,7 @@ export function getUserSyncHealth(
     return { label: "정상", tone: "healthy", needsAttention: false };
 }
 
-// 공용 상태 태그(nl-tag--status)의 data-tone — 처리 중 · 대기는 색 없는 태그(2026-10-15 B5 2단계)
+// 공용 상태 태그(nl-tag--status)의 data-tone: 처리 중, 대기는 색 없는 태그
 export function getSyncHealthTagTone(tone: SyncHealthTone) {
     if (tone === "healthy") return "success";
     if (tone === "danger") return "danger";

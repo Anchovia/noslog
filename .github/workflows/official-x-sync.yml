@@ -2,8 +2,8 @@ name: Sync official X news
 
 on:
     schedule:
-        # UTC 00:17 / 12:17 = KST 09:17 / 21:17. Avoid the busy top of the hour.
-        - cron: "17 0,12 * * *"
+        # UTC 02:17 / 14:17 = KST 11:17 / 23:17. Official posts mostly land in the 10 o'clock KST hour. Avoid the busy top of the hour.
+        - cron: "17 2,14 * * *"
     workflow_dispatch:
 
 permissions: {}

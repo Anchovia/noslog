@@ -7,13 +7,14 @@ import type { ActionResult } from "@/lib/actions/result";
 import { CACHE_TAGS, getUserProfileTag } from "@/lib/cache-tags";
 import db from "@/lib/db";
 import { createTranslator, getMessages } from "@/lib/i18n/messages";
-import { isLocale, type Locale, localizePath } from "@/lib/i18n/routing";
+import { type Locale, localizePath, resolveLocale } from "@/lib/i18n/routing";
 import { logServerError } from "@/lib/observability/server";
 import getSession from "@/lib/session";
+import { claimUploadTokenQuota } from "@/lib/upload-rate-limit";
 
 export type PreferredArcadeActionResult = ActionResult;
 
-// 선호 오락실이 바뀌면 오락실 목록·내 프로필·설정이 함께 바뀐다 — 다른 사람 프로필에는 내 오락실이 없어 모든 프로필은 비우지 않는다(2026-10-15 S4)
+// 선호 오락실이 바뀌면 오락실 목록, 내 프로필, 설정이 함께 바뀐다. 다른 사람 프로필에는 내 오락실이 없어 모든 프로필은 비우지 않는다
 function invalidatePreferredArcade(userId: number, locale: Locale) {
     updateTag(CACHE_TAGS.arcades);
     updateTag(getUserProfileTag(userId));
@@ -27,7 +28,7 @@ export async function setPreferredArcade(
     arcadeId: number,
     requestedLocale = "ko"
 ): Promise<PreferredArcadeActionResult> {
-    const locale = isLocale(requestedLocale) ? requestedLocale : "ko";
+    const locale = resolveLocale(requestedLocale);
     const t = createTranslator(getMessages(locale));
     const session = await getSession();
     if (!session.id) {
@@ -38,6 +39,10 @@ export async function setPreferredArcade(
     }
     if (!preferredArcadeSchema.safeParse({ arcadeId }).success) {
         return { success: false, message: t("arcades.error.select") };
+    }
+    // 저장할 때마다 오락실, 프로필 공용 캐시를 비우므로 설정 저장과 같은 한도로 센다
+    if (!(await claimUploadTokenQuota(session.id, "settings-save")).allowed) {
+        return { success: false, message: t("common.tooManyRequests") };
     }
 
     let arcade: { id: number; name: string };
@@ -76,14 +81,14 @@ export async function setPreferredArcade(
 }
 
 /**
- * 상세의 채운 하트를 다시 누르면 해제 — 그 오락실이 지금 선호일 때만 비운다.
+ * 상세의 채운 하트를 다시 누르면 해제: 그 오락실이 지금 선호일 때만 비운다.
  * 다른 탭에서 선호를 바꾼 뒤 옛 화면에서 눌러도 새 선호를 지우지 않는다.
  */
 export async function clearPreferredArcade(
     arcadeId: number,
     requestedLocale = "ko"
 ): Promise<PreferredArcadeActionResult> {
-    const locale = isLocale(requestedLocale) ? requestedLocale : "ko";
+    const locale = resolveLocale(requestedLocale);
     const t = createTranslator(getMessages(locale));
     const session = await getSession();
     if (!session.id) {
@@ -94,6 +99,10 @@ export async function clearPreferredArcade(
     }
     if (!preferredArcadeSchema.safeParse({ arcadeId }).success) {
         return { success: false, message: t("arcades.error.select") };
+    }
+    // 저장할 때마다 오락실, 프로필 공용 캐시를 비우므로 설정 저장과 같은 한도로 센다
+    if (!(await claimUploadTokenQuota(session.id, "settings-save")).allowed) {
+        return { success: false, message: t("common.tooManyRequests") };
     }
 
     try {

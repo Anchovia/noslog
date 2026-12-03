@@ -38,7 +38,7 @@ export default function PrivacyContents({
         function update() {
             if (anchor.current?.scrollY === window.scrollY) return;
             anchor.current = null;
-            // 읽는 선 = 헤더에 가리지 않는 첫 줄(전역 scroll-padding-top) 바로 아래
+            // 읽는 선: 헤더에 가리지 않는 첫 줄(전역 scroll-padding-top) 바로 아래
             const readingTop =
                 (parseFloat(
                     getComputedStyle(document.documentElement).scrollPaddingTop
@@ -92,7 +92,7 @@ export default function PrivacyContents({
     const links = sections.map((section) => (
         <li key={section.id}>
             <a
-                className="nl-body-secondary nl-link"
+                className="nl-control nl-link nl-focus-inset"
                 href={`#${idPrefix}-${section.id}`}
                 aria-current={
                     active === `${idPrefix}-${section.id}`

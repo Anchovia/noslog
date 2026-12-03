@@ -10,7 +10,7 @@ import db from "@/lib/db";
 import { serverEnv } from "@/lib/env/server";
 import { logServerError } from "@/lib/observability/server";
 
-/** 동의 화면 항목 순서(2026-10-20 결정) — enum 값과 같다 */
+/** 동의 화면 항목 순서: enum 값과 같다 */
 export const PARTNER_SHARE_ITEMS = [
     "summary",
     "ranks",
@@ -44,22 +44,19 @@ export async function enqueuePartnerMessage(
     });
 }
 
-/** AWS Full Jitter — 0 부터 min(상한, 기본 × 2^시도) 사이 무작위 */
-export function nextPartnerAttemptDelay(
-    attempts: number,
-    random = Math.random
-) {
+/** AWS Full Jitter: 0 부터 min(상한, 기본 × 2^시도) 사이 무작위 */
+function nextPartnerAttemptDelay(attempts: number, random = Math.random) {
     const ceiling = Math.min(BACKOFF_CAP_MS, BACKOFF_BASE_MS * 2 ** attempts);
     return Math.round(random() * ceiling);
 }
 
-export type PartnerDeliveryResult =
+type PartnerDeliveryResult =
     | { kind: "delivered"; status: number }
     | { kind: "retry"; status: number | null; error: string }
-    /** 아직 받을 곳이 정해지지 않음(뮤즈캣 공동 연결 문서 대기) — 실패로 세지 않고 미룬다 */
+    /** 아직 받을 곳이 정해지지 않음(뮤즈캣 공동 연결 문서 대기): 실패로 세지 않고 미룬다 */
     | { kind: "unsupported"; error: string };
 
-export interface PartnerOutboxMessageView {
+interface PartnerOutboxMessageView {
     id: string;
     kind: PartnerOutboxKind;
     payload: Prisma.JsonValue;
@@ -70,7 +67,7 @@ export type PartnerSender = (
 ) => Promise<PartnerDeliveryResult>;
 
 /**
- * 보낼지는 화면 모드(MUSECAT_MODE)가 아니라 파트너 설정으로 정한다 — 설정이 없으면 보낸 것으로 치지 않고 미뤄 둔다.
+ * 보낼지는 화면 모드(MUSECAT_MODE)가 아니라 파트너 설정으로 정한다. 설정이 없으면 보낸 것으로 치지 않고 미뤄 둔다.
  * 「보냄」 은 뮤즈캣이 2xx 로 받았을 때만 남긴다
  */
 export const sendToMusecat: PartnerSender = async (message) => {
@@ -115,7 +112,7 @@ export const sendToMusecat: PartnerSender = async (message) => {
     }
 };
 
-/** 보낼 때가 된 줄을 잠그고 가져온다(FOR UPDATE SKIP LOCKED — 여러 실행이 같은 줄을 집지 않게) */
+/** 보낼 때가 된 줄을 잠그고 가져온다(FOR UPDATE SKIP LOCKED: 여러 실행이 같은 줄을 집지 않게) */
 async function claimDueMessages(limit: number) {
     const rows = await db.$queryRaw<{ id: string }[]>`
         UPDATE partner_outbox_messages
@@ -195,7 +192,7 @@ export async function dispatchPartnerOutbox({
     return { claimed: messages.length, delivered };
 }
 
-/** 설정 화면용 — 이 연결에 아직 못 보낸 알림이 있는지(「해제 중 · 반영 중」) */
+/** 설정 화면용: 이 연결에 아직 못 보낸 알림이 있는지(「해제 중 · 반영 중」) */
 export async function getPendingPartnerKinds(grantIds: number[]) {
     if (grantIds.length === 0) return new Map<number, PartnerOutboxKind[]>();
     const rows = await db.partnerOutboxMessage.findMany({

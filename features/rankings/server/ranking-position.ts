@@ -4,7 +4,7 @@ import type { Prisma } from "@prisma/client";
 
 import type { GlobalRankingQuery } from "@/features/rankings/schemas/global-ranking-schema";
 import db from "@/lib/db";
-import { statsGradeField } from "@/lib/player-stats";
+import { statsGradeField } from "@/lib/profile/player-stats";
 
 interface RankingPositionOptions {
     userId: number;
@@ -26,7 +26,7 @@ export async function getUserRankingPosition({
         where: {
             AND: [
                 scope,
-                // 점수 비공개 플레이어는 순위에서 빠진다 — 남은 사람 가운데 몇 등인지(2026-09-18 S3)
+                // 점수 비공개 플레이어는 순위에서 빠진다. 남은 사람 가운데 몇 등인지
                 { hidePlayScores: false },
                 {
                     stats: {

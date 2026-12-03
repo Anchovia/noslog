@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Link2 } from "lucide-react";
 
 import IntentLink from "@/components/ui/intent-link";
 import { StatusMessage } from "@/components/ui/status-message";
@@ -8,6 +8,34 @@ import type { PrivacyCopy } from "@/features/privacy/schemas/privacy-copy-schema
 import { createTranslator, getMessages } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/routing";
 import { localizePath } from "@/lib/i18n/routing";
+
+/** 절 제목 + 뒤 앵커(올릴 때, 키보드 초점에만 보인다): 처리방침, 약관 공용 */
+export function SectionHeading({
+    id,
+    title,
+    linkLabel,
+}: {
+    id: string;
+    title: string;
+    linkLabel: string;
+}) {
+    return (
+        <h2
+            className="nl-section-title nl-section-heading"
+            id={id}
+            tabIndex={-1}
+        >
+            {title}
+            <a
+                className="nl-section-heading__anchor"
+                href={`#${id}`}
+                aria-label={linkLabel}
+            >
+                <Link2 aria-hidden />
+            </a>
+        </h2>
+    );
+}
 
 export function PolicyBlock({
     block,
@@ -59,7 +87,7 @@ export function PolicyBlock({
             );
         case "table":
             return (
-                // 좁은 폭에서 가로로 미는 상자 — 키보드로도 밀 수 있게 포커스를 받는다
+                // 좁은 폭에서 가로로 미는 상자: 키보드로도 밀 수 있게 포커스를 받는다
                 <div
                     className="nl-privacy-table"
                     role="group"
@@ -98,46 +126,35 @@ export default function PrivacyPage({
     isAuthenticated,
     copy: archivedCopy,
     period,
-    back,
 }: {
     locale: Locale;
     isAuthenticated: boolean;
-    // 이전 버전 보기 — 보관한 방침과 그 적용 기간, 목록으로 돌아가는 링크. 없으면 현재 방침
+    // 이전 버전 보기: 보관한 방침과 그 적용 기간, 목록으로 돌아가는 링크. 없으면 현재 방침
     copy?: PrivacyCopy;
     period?: string;
-    back?: ReactNode;
 }) {
     const copy = archivedCopy ?? getPrivacyCopy(locale);
     const t = createTranslator(getMessages(locale));
     const settingsPath = localizePath("/settings", locale);
     return (
-        <div className="nl-privacy">
-            {back ? <div className="nl-privacy-back">{back}</div> : null}
+        <div className="nl-privacy nl-privacy--menu">
             <header className="nl-privacy-identity">
                 <h1 className="nl-page-title">{copy.title}</h1>
-                <p className="nl-metadata nl-muted">{copy.dates}</p>
+                <p className="nl-privacy-identity__dates">
+                    {copy.dates}
+                    {archivedCopy ? null : (
+                        <IntentLink
+                            className="nl-link nl-text-link--underlined nl-privacy-identity__history"
+                            href={localizePath("/privacy/history", locale)}
+                        >
+                            {copy.historyLink}
+                        </IntentLink>
+                    )}
+                </p>
                 {period ? (
                     <p className="nl-body-secondary nl-muted">{period}</p>
                 ) : null}
             </header>
-            <div className="nl-privacy-summary">
-                {copy.summary.map((group) => (
-                    <section
-                        key={group.title}
-                        className="nl-privacy-summary__group"
-                    >
-                        <h2 className="nl-component-title">{group.title}</h2>
-                        <p className="nl-body-secondary">{group.text}</p>
-                        <a
-                            className="nl-control nl-link nl-text-link--underlined"
-                            href={`#privacy-${group.target}`}
-                            aria-label={`${copy.detailLabel}: ${group.title}`}
-                        >
-                            {copy.detailLabel}
-                        </a>
-                    </section>
-                ))}
-            </div>
             <PrivacyContents
                 title={copy.contents}
                 sections={copy.sections.map(({ id, title }) => ({ id, title }))}
@@ -149,13 +166,13 @@ export default function PrivacyPage({
                         className="nl-privacy-section"
                         aria-labelledby={`privacy-${section.id}`}
                     >
-                        <h2
-                            className="nl-section-title"
+                        <SectionHeading
                             id={`privacy-${section.id}`}
-                            tabIndex={-1}
-                        >
-                            {section.title}
-                        </h2>
+                            title={section.title}
+                            linkLabel={t("common.sectionLink", {
+                                title: section.title,
+                            })}
+                        />
                         {section.blocks.map((block, index) => (
                             <PolicyBlock
                                 key={index}

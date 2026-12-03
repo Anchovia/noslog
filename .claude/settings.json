@@ -36,17 +36,29 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/turn-context.mjs\" AGENTS.md",
-                        "timeout": 10
-                    },
-                    {
-                        "type": "command",
-                        "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/turn-context.mjs\" docs/ai-check.md",
-                        "timeout": 10
-                    },
-                    {
-                        "type": "command",
                         "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-handoff.mjs\"",
+                        "timeout": 10
+                    }
+                ]
+            }
+        ],
+        "PreToolUse": [
+            {
+                "matcher": "mcp__ccd_session__start_session",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-tier.mjs\"",
+                        "timeout": 10
+                    }
+                ]
+            },
+            {
+                "matcher": "SendMessage|mcp__ccd_session_mgmt__send_message",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/send-message.mjs\"",
                         "timeout": 10
                     }
                 ]
@@ -58,6 +70,11 @@
                     {
                         "type": "command",
                         "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-korean.mjs\"",
+                        "timeout": 10
+                    },
+                    {
+                        "type": "command",
+                        "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/review-gate.mjs\"",
                         "timeout": 10
                     }
                 ]

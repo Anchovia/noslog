@@ -5,9 +5,7 @@ import {
     useTranslations,
 } from "@/components/i18n/locale-provider";
 import PageContainer from "@/components/layout/page-container";
-import ButtonLink from "@/components/ui/button-link";
-
-import RecoveryAction from "./recovery-action";
+import IntentLink from "@/components/ui/intent-link";
 
 export default function RecoveryContent({ reset }: { reset?: () => void }) {
     const t = useTranslations();
@@ -18,24 +16,15 @@ export default function RecoveryContent({ reset }: { reset?: () => void }) {
             {reset ? <title>{`${title} | NosLog`}</title> : null}
             <meta name="robots" content="noindex" />
             <h1 className="nl-page-title">{title}</h1>
-            <p className="nl-metadata nl-muted">
+            <p className="nl-metadata">
                 {t(reset ? "common.retryLater" : "common.notFoundDescription")}
             </p>
-            <div className="nl-recovery__actions">
-                {reset ? (
-                    <RecoveryAction
-                        label={t("common.retry")}
-                        busyLabel={t("recovery.retrying")}
-                        reset={reset}
-                    />
-                ) : null}
-                <ButtonLink
-                    href={href("/")}
-                    variant={reset ? "secondary" : "primary"}
-                >
-                    {t("common.goHome")}
-                </ButtonLink>
-            </div>
+            <IntentLink
+                href={href("/")}
+                className="nl-link nl-text-link--underlined nl-control"
+            >
+                {t("common.goHome")}
+            </IntentLink>
         </PageContainer>
     );
 }

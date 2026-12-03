@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import ActionButton from "@/components/ui/action-button";
 import Button from "@/components/ui/button";
+import SearchField from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { LoadingStatus } from "@/components/ui/skeleton";
 import SortMenu from "@/components/ui/sort-menu";
@@ -17,9 +18,11 @@ import {
 } from "@/features/profile/api/profile-records";
 import {
     PROFILE_RECORD_SORTS,
+    PROFILE_RECORDS_PAGE_SIZE,
     type ProfileMode,
     type ProfileRecordsPayload,
 } from "@/features/profile/schemas/public-profile-schema";
+import useDebouncedValue from "@/lib/hooks/use-debounced-value";
 import useDelayedFlag from "@/lib/hooks/use-delayed-flag";
 
 import ProfilePlayRow, {
@@ -28,9 +31,8 @@ import ProfilePlayRow, {
 } from "./profile-play-row";
 
 /**
- * 프로필 「기록」 탭(2026-09-25 2단계) — 위 줄: 세그먼트 M(베스트 50 · 모든 기록) | 고스트 정렬 M(2026-09-26 R1),
- * 표(순번 · 자켓 · 곡 · 난이도 · 점수 · 등급 · 곡 순위 · 날짜 · Grd), 20개씩 「더 보기」.
- * 검색 · 필터 · 베스트 설명 줄은 두지 않는다(2026-09-26, 사용자 — 필요 없음 · 설명 없이도 안다)
+ * 프로필 「기록」 탭: 위 줄: 세그먼트 M(베스트 50, 모든 기록) | 고스트 정렬 M,
+ * 표(순번, 자켓, 곡, 난이도, 점수, 등급, 곡 순위, 날짜, Grd), 20개씩 「더 보기」.
  */
 export default function ProfileRecords({
     userId,
@@ -41,7 +43,7 @@ export default function ProfileRecords({
     userId: number;
     counts: { best: number; all: number };
     initialData: ProfileRecordsPayload | null;
-    /** 플레이 활동을 숨긴 남의 프로필 — 달성일을 받지 않으니 「최근 달성 순」 을 두지 않는다 */
+    /** 플레이 활동을 숨긴 남의 프로필: 달성일을 받지 않으니 「최근 달성 순」 을 두지 않는다 */
     activityHidden: boolean;
 }) {
     const t = useTranslations();
@@ -51,10 +53,13 @@ export default function ProfileRecords({
         params.get("mode") === "recital" ? "recital" : "basic";
     const [view, setView] = useState<ProfileRecordsFilter["view"]>("best");
     const [sort, setSort] = useState<ProfileRecordsFilter["sort"]>("value");
-    const filter: ProfileRecordsFilter = { view, mode, sort };
+    const [search, setSearch] = useState("");
+    const q = useDebouncedValue(search.trim(), 300);
+    const filter: ProfileRecordsFilter = { view, mode, sort, q };
     const isInitial =
         view === "best" &&
         sort === "value" &&
+        q === "" &&
         mode === (initialData?.query.mode ?? "basic");
     const result = useInfiniteQuery({
         ...profileRecordsOptions(userId, filter),
@@ -64,7 +69,7 @@ export default function ProfileRecords({
                 : undefined,
         placeholderData: keepPreviousData,
     });
-    // 보기 · 정렬이 바뀌면 순서와 값의 뜻이 바뀐다 — 이전 목록 대신 같은 틀의 스켈레톤(2026-09-19 S1)
+    // 보기, 정렬이 바뀌면 순서와 값의 뜻이 바뀐다. 이전 목록 대신 같은 틀의 스켈레톤
     const switching = useDelayedFlag(
         result.isPlaceholderData && result.isFetching
     );
@@ -80,27 +85,40 @@ export default function ProfileRecords({
             aria-label={t("profile.tabs.records")}
         >
             <div className="nl-profile-records__toolbar">
-                {/* 보기 전환 = 세그먼트 M + 고스트 정렬 M(같은 줄 한 단계, 2026-09-26 R1) */}
+                <h2 className="nl-section-title nl-profile-records__title">
+                    {t("profile.tabs.records")}
+                </h2>
+                <div className="nl-profile-records__controls">
+                    <SortMenu
+                        size="sm"
+                        label={t("discovery.sortLabel")}
+                        value={sort}
+                        onValueChange={setSort}
+                        options={PROFILE_RECORD_SORTS.filter(
+                            (value) => !activityHidden || value !== "recent"
+                        ).map((value) => ({
+                            value,
+                            label: t(`profile.records.sort.${value}`),
+                        }))}
+                    />
+                </div>
+                <SearchField
+                    inline
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    maxLength={100}
+                    aria-label={t("profile.records.search")}
+                    placeholder={t("profile.records.search")}
+                    clearLabel={t("discovery.clearQuery")}
+                    onClear={() => setSearch("")}
+                />
                 <SegmentedControl
-                    size="sm"
                     label={t("profile.records.viewLabel")}
                     value={view}
                     onValueChange={setView}
                     options={(["best", "all"] as const).map((key) => ({
                         value: key,
                         label: viewLabel(key),
-                    }))}
-                />
-                <SortMenu
-                    size="sm"
-                    label={t("discovery.sortLabel")}
-                    value={sort}
-                    onValueChange={setSort}
-                    options={PROFILE_RECORD_SORTS.filter(
-                        (value) => !activityHidden || value !== "recent"
-                    ).map((value) => ({
-                        value,
-                        label: t(`profile.records.sort.${value}`),
                     }))}
                 />
             </div>
@@ -111,11 +129,15 @@ export default function ProfileRecords({
                 {switching || (result.isPending && !plays.length) ? (
                     <>
                         <LoadingStatus label={t("profile.loading")} />
-                        <ProfilePlayListSkeleton count={8} />
+                        <ProfilePlayListHead kind="all" metric="grade" />
+                        <ProfilePlayListSkeleton
+                            count={PROFILE_RECORDS_PAGE_SIZE}
+                            kind="all"
+                        />
                     </>
                 ) : plays.length ? (
                     <>
-                        <ProfilePlayListHead kind={view} metric="grade" />
+                        <ProfilePlayListHead kind="all" metric="grade" />
                         <ol
                             className="nl-profile-play-list"
                             aria-label={viewLabel(view)}
@@ -125,14 +147,13 @@ export default function ProfileRecords({
                                     key={play.id}
                                     play={play}
                                     metric="grade"
-                                    position={view === "best"}
                                 />
                             ))}
                         </ol>
                     </>
                 ) : result.isError ? null : (
                     <p className="nl-body-secondary nl-muted">
-                        {t("profile.bestEmpty")}
+                        {t(q ? "discovery.emptyMusic" : "profile.bestEmpty")}
                     </p>
                 )}
             </div>
@@ -161,6 +182,7 @@ export default function ProfileRecords({
                 <div className="nl-profile-list-actions">
                     <ActionButton
                         variant="secondary"
+                        className="nl-button--more"
                         busy={result.isFetchingNextPage}
                         busyLabel={t("discovery.loading")}
                         onClick={() => void result.fetchNextPage()}

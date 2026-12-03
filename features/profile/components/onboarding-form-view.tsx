@@ -1,7 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
+import { Info } from "lucide-react";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -14,11 +15,13 @@ import {
     useLocalizedHref,
     useTranslations,
 } from "@/components/i18n/locale-provider";
+import BrandMark from "@/components/layout/brand-mark";
 import ActionButton from "@/components/ui/action-button";
 import Avatar from "@/components/ui/avatar";
 import Button from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { fieldDescription, FormField, Input } from "@/components/ui/form-field";
+import TermHelp from "@/components/ui/term-help";
 import type {
     OnboardingFormValues,
     OnboardingValues,
@@ -35,15 +38,13 @@ import { applyFormFieldErrors, applyFormRootError } from "@/lib/forms/errors";
 import type { MessageKey } from "@/lib/i18n/messages";
 
 /**
- * 가입 온보딩 — 두 단계(2026-10-01 C, e-amusement(KONAMI) 식): 1 프로필(닉네임 · 국가) → 2 공개 설정(항목별).
+ * 가입 온보딩: 두 단계(e-amusement(KONAMI) 식): 1 프로필(닉네임, 국가), 2 공개 설정(항목별).
  * 닉네임은 칸을 떠날 때 쓸 수 있는지 미리 알려 준다(Discord 식). 국가는 미리 고르지 않는다.
- * 저장은 2단계 「계정 설정 완료」 한 번 — 1단계 칸 오류가 돌아오면 1단계로 되돌아가 그 칸에 포커스
+ * 저장은 2단계 「계정 설정 완료」 한 번: 1단계 칸 오류가 돌아오면 1단계로 되돌아가 그 칸에 포커스
  */
 export interface OnboardingFormViewProps {
     /** 이미 인증된 계정의 표시 정보. 인증 여부를 판단하거나 로그인하지 않는다. */
     account: { avatar: string | null; displayName: string };
-    /** 안전한 원래 이동 목적지를 설명하는 문구. 없으면 설명을 표시하지 않는다. */
-    destination?: string | null;
     /** 검증된 FormData를 저장한다. 성공 시 실제 어댑터가 redirect하고, 실패는 입력을 보존한다. */
     submitAction: typeof completeOnboarding;
     /** 정규화 전 닉네임과 현재 언어를 확인한다. 최종 고유성 검사는 저장 서버의 책임이다. */
@@ -52,7 +53,6 @@ export interface OnboardingFormViewProps {
 
 export default function OnboardingFormView({
     account,
-    destination,
     submitAction,
     checkAction,
 }: OnboardingFormViewProps) {
@@ -65,12 +65,12 @@ export default function OnboardingFormView({
     const moved = useRef(false);
     // 1단계로 되돌아갈 때 포커스할 칸(저장 때 돌아온 오류)
     const refocus = useRef<"username" | "country" | null>(null);
-    // 닉네임 미리 확인 — 확인한 값과 결과. 값이 바뀌면 지운다
+    // 닉네임 미리 확인: 확인한 값과 결과. 값이 바뀌면 지운다
     const [nickname, setNickname] = useState<{
         value: string;
         available: boolean;
     } | null>(null);
-    // 값이 A → B → A로 돌아와도 이전 A 요청은 최신 요청이 아니다.
+    // 값이 A, B, A로 돌아와도 이전 A 요청은 최신 요청이 아니다.
     const nicknameRevision = useRef(0);
     const submitLock = useRef(false);
     useEffect(
@@ -212,7 +212,10 @@ export default function OnboardingFormView({
                 return;
             }
             applyFormRootError(setError, result.message);
-        } catch {
+        } catch (error) {
+            // 저장에 성공하면 서버가 redirect 하고, Next 는 이 호출을 redirect 오류로 거절한 채 이동한다.
+            // 실패로 알리지 않고 이동이 끝나기를 기다린다
+            if (isRedirectError(error)) return;
             applyFormRootError(setError, t("onboarding.error.generic"));
         }
     }
@@ -226,34 +229,24 @@ export default function OnboardingFormView({
     return (
         <>
             <div className="nl-auth-head">
-                <Link
-                    prefetch={false}
-                    className="nl-page-title"
-                    href={href("/")}
-                    aria-label={t("auth.home")}
-                >
-                    NosLog
-                </Link>
-                <h1 ref={heading} tabIndex={-1} className="nl-section-title">
-                    {t(step === 1 ? "onboarding.title" : "settings.privacy")}
-                </h1>
+                <span className="nl-auth-mark">
+                    <BrandMark />
+                </span>
+                <div className="nl-auth-title">
+                    <span className="nl-page-title">NosLog</span>
+                    <h1 ref={heading} tabIndex={-1} className="nl-page-title">
+                        {t(
+                            step === 1 ? "onboarding.title" : "settings.privacy"
+                        )}
+                    </h1>
+                </div>
                 <p className="nl-metadata nl-muted">
                     {t("onboarding.step", {
                         current: String(step),
                         total: "2",
-                        name: t(
-                            step === 1
-                                ? "onboarding.stepProfile"
-                                : "settings.privacy"
-                        ),
                     })}
                 </p>
             </div>
-            {step === 1 && destination ? (
-                <p className="nl-body-secondary nl-muted nl-auth-reason">
-                    {destination}
-                </p>
-            ) : null}
             {step === 1 ? (
                 <section
                     className="nl-auth-account"
@@ -292,6 +285,24 @@ export default function OnboardingFormView({
                                 id="onboarding-nickname"
                                 label={t("onboarding.nickname")}
                                 help={t("onboarding.nicknameHelp")}
+                                labelHelp={
+                                    <TermHelp
+                                        plain
+                                        help
+                                        icon={false}
+                                        ariaLabel={t(
+                                            "onboarding.nicknameDescription"
+                                        )}
+                                        description={t(
+                                            "onboarding.nicknameDescription"
+                                        )}
+                                    >
+                                        <Info
+                                            className="nl-icon-small"
+                                            aria-hidden
+                                        />
+                                    </TermHelp>
+                                }
                                 error={errors.username?.message}
                                 success={
                                     nicknameOk
@@ -334,11 +345,8 @@ export default function OnboardingFormView({
                                     }}
                                 />
                             </FormField>
-                            <p className="nl-body-secondary nl-muted nl-auth-field-description">
-                                {t("onboarding.nicknameDescription")}
-                            </p>
                         </div>
-                        {/* 묶음 제목 = 칸 라벨 모양 →8→(닉네임 라벨과 같게, 2026-10-01) */}
+                        {/* 묶음 제목: 칸 라벨 모양, 간격 8, (닉네임 라벨과 같게) */}
                         <fieldset
                             className="nl-radio-group nl-radio-group--field"
                             disabled={isSubmitting}
@@ -346,12 +354,6 @@ export default function OnboardingFormView({
                             <legend className="nl-field__label">
                                 {t("onboarding.country")}
                             </legend>
-                            <p
-                                id="onboarding-region-help"
-                                className="nl-body-secondary nl-muted"
-                            >
-                                {t("onboarding.regionDescription")}
-                            </p>
                             <div>
                                 {PROFILE_COUNTRIES.map((country) => (
                                     <label
@@ -361,7 +363,11 @@ export default function OnboardingFormView({
                                         <input
                                             type="radio"
                                             value={country.value}
-                                            aria-describedby={`onboarding-region-help${errors.country ? " onboarding-region-error" : ""}`}
+                                            aria-describedby={
+                                                errors.country
+                                                    ? "onboarding-region-error"
+                                                    : undefined
+                                            }
                                             {...register("country")}
                                         />
                                         <span>{t(labels[country.value])}</span>
@@ -378,102 +384,116 @@ export default function OnboardingFormView({
                                 </p>
                             ) : null}
                         </fieldset>
-                        <div>
-                            <Checkbox
-                                label={t("onboarding.ageConfirm")}
-                                disabled={isSubmitting}
-                                aria-invalid={Boolean(errors.ageConfirmed)}
-                                aria-describedby={
-                                    errors.ageConfirmed
-                                        ? "onboarding-age-error"
-                                        : undefined
-                                }
-                                {...register("ageConfirmed")}
-                            />
-                            {errors.ageConfirmed ? (
-                                <p
-                                    id="onboarding-age-error"
-                                    className="nl-field__help nl-field__error"
-                                    role="alert"
-                                >
-                                    {errors.ageConfirmed.message}
-                                </p>
-                            ) : null}
-                        </div>
-                        <div>
-                            <Checkbox
-                                label={
-                                    <>
-                                        {termsConsent[0]}
-                                        {/* 온보딩 입력이 사라지지 않게 새 탭으로 연다 */}
-                                        <a
-                                            className="nl-link nl-text-link--underlined"
-                                            href={href("/terms")}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                        >
-                                            {t("auth.terms")}
-                                        </a>
-                                        {termsConsent[1]}
-                                    </>
-                                }
-                                disabled={isSubmitting}
-                                aria-invalid={Boolean(errors.termsAccepted)}
-                                aria-describedby={
-                                    errors.termsAccepted
-                                        ? "onboarding-terms-error"
-                                        : undefined
-                                }
-                                {...register("termsAccepted")}
-                            />
-                            {errors.termsAccepted ? (
-                                <p
-                                    id="onboarding-terms-error"
-                                    className="nl-field__help nl-field__error"
-                                    role="alert"
-                                >
-                                    {errors.termsAccepted.message}
-                                </p>
-                            ) : null}
-                        </div>
-                    </>
-                ) : (
-                    <fieldset
-                        className="nl-radio-group"
-                        disabled={isSubmitting}
-                    >
-                        <legend className="sr-only">
-                            {t("settings.privacy")}
-                        </legend>
-                        <p
-                            id="onboarding-privacy-help"
-                            className="nl-body-secondary nl-muted"
+                        <fieldset
+                            className="nl-radio-group nl-radio-group--field"
+                            disabled={isSubmitting}
                         >
-                            {t("onboarding.privacyDescription")}
-                        </p>
-                        {/* 줄 간격은 지역 라디오와 같게(간격 0 · 행 높이만) — 2026-09-12 사용자 결정 */}
-                        <div className="nl-auth-privacy">
-                            {ONBOARDING_PRIVACY_KEYS.map((key) => (
-                                <div key={key}>
+                            <legend className="nl-field__label">
+                                {t("onboarding.termsGroup")}
+                            </legend>
+                            <div className="nl-auth-privacy">
+                                <div>
                                     <Checkbox
-                                        label={t(`settings.${key}`)}
+                                        label={t("onboarding.ageConfirm")}
+                                        disabled={isSubmitting}
+                                        aria-invalid={Boolean(
+                                            errors.ageConfirmed
+                                        )}
                                         aria-describedby={
-                                            PRIVACY_HELP[key]
-                                                ? `onboarding-privacy-help onboarding-${key}-help`
-                                                : "onboarding-privacy-help"
+                                            errors.ageConfirmed
+                                                ? "onboarding-age-error"
+                                                : undefined
                                         }
-                                        {...register(key)}
+                                        {...register("ageConfirmed")}
                                     />
-                                    {PRIVACY_HELP[key] ? (
+                                    {errors.ageConfirmed ? (
                                         <p
-                                            id={`onboarding-${key}-help`}
-                                            className="nl-metadata nl-muted nl-settings__control-help"
+                                            id="onboarding-age-error"
+                                            className="nl-field__help nl-field__error"
+                                            role="alert"
                                         >
-                                            {t(PRIVACY_HELP[key])}
+                                            {errors.ageConfirmed.message}
                                         </p>
                                     ) : null}
                                 </div>
-                            ))}
+                                <div>
+                                    <Checkbox
+                                        label={
+                                            <>
+                                                {termsConsent[0]}
+                                                {/* 온보딩 입력이 사라지지 않게 새 탭으로 연다 */}
+                                                <a
+                                                    className="nl-link nl-text-link--underlined"
+                                                    href={href("/terms")}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                >
+                                                    {t("auth.terms")}
+                                                </a>
+                                                {termsConsent[1]}
+                                            </>
+                                        }
+                                        disabled={isSubmitting}
+                                        aria-invalid={Boolean(
+                                            errors.termsAccepted
+                                        )}
+                                        aria-describedby={
+                                            errors.termsAccepted
+                                                ? "onboarding-terms-error"
+                                                : undefined
+                                        }
+                                        {...register("termsAccepted")}
+                                    />
+                                    {errors.termsAccepted ? (
+                                        <p
+                                            id="onboarding-terms-error"
+                                            className="nl-field__help nl-field__error"
+                                            role="alert"
+                                        >
+                                            {errors.termsAccepted.message}
+                                        </p>
+                                    ) : null}
+                                </div>
+                            </div>
+                        </fieldset>
+                    </>
+                ) : (
+                    <fieldset
+                        className="nl-radio-group nl-radio-group--field"
+                        disabled={isSubmitting}
+                    >
+                        <legend className="nl-field__label">
+                            {t("onboarding.optionalTermsGroup")}
+                        </legend>
+                        <div className="nl-auth-privacy">
+                            {ONBOARDING_PRIVACY_KEYS.map((key) => {
+                                const help = PRIVACY_HELP[key];
+                                return (
+                                    <div
+                                        key={key}
+                                        className="nl-auth-privacy__row"
+                                    >
+                                        <Checkbox
+                                            label={t(`settings.${key}`)}
+                                            {...register(key)}
+                                        />
+                                        {help ? (
+                                            <TermHelp
+                                                plain
+                                                help
+                                                icon={false}
+                                                ariaLabel={t(help)}
+                                                description={t(help)}
+                                            >
+                                                <Info
+                                                    className="nl-icon-small"
+                                                    aria-hidden
+                                                />
+                                            </TermHelp>
+                                        ) : null}
+                                    </div>
+                                );
+                            })}
                         </div>
                     </fieldset>
                 )}
@@ -488,6 +508,7 @@ export default function OnboardingFormView({
                 <div className="nl-auth-steps">
                     <ActionButton
                         type="submit"
+                        size="lg"
                         busy={step === 2 && isSubmitting}
                         busyLabel={t("onboarding.setting")}
                         className="nl-auth-submit"

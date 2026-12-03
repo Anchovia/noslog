@@ -8,8 +8,8 @@ import {
 } from "@/features/contributions/contribution-level";
 
 /**
- * 이름 옆 기여 라벨(2026-09-23 N1 · L2) — 기존 태그 모양 「기여 Lv.N」.
- * 누르거나 올리면 용어 도움말과 같은 작은 창(점수 · 다음 등급까지). 라벨이 없으면 아무것도 그리지 않는다.
+ * 이름 옆 기여 라벨: 기존 태그 모양 「기여 Lv.N」.
+ * 누르거나 올리면 용어 도움말과 같은 작은 창(점수, 다음 등급까지). 라벨이 없으면 아무것도 그리지 않는다.
  */
 export default function ContributionLabel({
     label,

@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 
+import { getJacketUrl } from "@/lib/music/jackets";
 import {
     MAX_TIER_VALUE,
     MIN_TIER_VALUE,
     TIER_BAND_VALUES,
     formatTierValue,
-    getJacketUrl,
     getTierRecommendation,
     getTierRecordStatus,
     isTierGoalAchieved,
     formatOfficialChartLevel,
-} from "@/lib/tiers";
+} from "@/lib/tiers/tier-scope";
 
 describe("TIER_BAND_VALUES", () => {
     it("14.5부터 1.0까지 0.1 간격의 136개 서열 상수를 제공한다", () => {
@@ -146,7 +146,7 @@ describe("목표별 서열표", () => {
     it("각 목표의 달성 조건을 독립적으로 판정한다", () => {
         expect(isTierGoalAchieved(sRecord, "s")).toBe(true);
         expect(isTierGoalAchieved(sRecord, "990k")).toBe(false);
-        // 990k 는 점수만 본다 — Full Combo 여부는 상관없다
+        // 990k 는 점수만 본다. Full Combo 여부는 상관없다
         expect(isTierGoalAchieved(fcRecord, "990k")).toBe(false);
         expect(isTierGoalAchieved(score990kRecord, "990k")).toBe(true);
         expect(isTierGoalAchieved(score990kRecord, "pianist")).toBe(false);

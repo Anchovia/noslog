@@ -23,13 +23,13 @@ const OPTIONS: { value: EventReviewDecision; label: string }[] = [
     { value: "reject", label: "반려" },
 ];
 
-// 검토 결과 — 기존 관리자 폼 모양(nl-admin-form). 수정 요청 · 반려는 사유 필수
+// 검토 결과: 기존 관리자 폼 모양(nl-admin-form). 수정 요청, 반려는 사유 필수
 export default function EventReviewForm({
     id,
     updatedAt,
 }: {
     id: number;
-    /** 운영자가 본 판 — 그사이 작성자가 고쳤으면 서버가 처리하지 않는다 */
+    /** 운영자가 본 판: 그사이 작성자가 고쳤으면 서버가 처리하지 않는다 */
     updatedAt: string;
 }) {
     const router = useRouter();
@@ -64,8 +64,11 @@ export default function EventReviewForm({
     }
 
     return (
-        <section className="nl-admin-form" aria-labelledby="event-review-title">
-            <div className="nl-admin-form__section">
+        <section
+            className="nl-admin-form nl-stack nl-stack--32"
+            aria-labelledby="event-review-title"
+        >
+            <div className="nl-stack">
                 <h2 id="event-review-title" className="nl-component-title">
                     검토 결과
                 </h2>

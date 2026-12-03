@@ -47,9 +47,9 @@ export default function ProfilePlaysList({
     kind: "best" | "recent";
     mode: ProfileMode;
     initialData: ProfileListPayload | null;
-    /** 한 번에 불러오는 수 — 개요 5, 「활동」 탭 20(제목 옆 링크 없음) */
+    /** 한 번에 불러오는 수: 개요 5, 「활동」 탭 20(제목 옆 링크가 없다) */
     batch?: typeof PROFILE_BATCH_SIZE | typeof PROFILE_ACTIVITY_BATCH_SIZE;
-    /** 공개 설정으로 숨긴 최근 플레이를 본인이 볼 때 — 제목 아래 「나에게만 보입니다」(2026-09-26 P1) */
+    /** 공개 설정으로 숨긴 최근 플레이를 본인이 볼 때: 제목 아래 「나에게만 보입니다」 */
     onlyMe?: boolean;
 }) {
     const t = useTranslations();
@@ -93,13 +93,15 @@ export default function ProfilePlaysList({
     const hidden = data?.pages.some((page) => page.status === "hidden");
     const plays = data?.pages.flatMap((page) => page.items) ?? [];
     const busy = result.isFetching;
-    // 지표 · 모드 전환은 순서와 값의 뜻이 바뀐다 — 이전 목록을 두지 않고 같은 줄 틀의 스켈레톤(2026-09-19 S1).
+    // 지표, 모드 전환은 순서와 값의 뜻이 바뀐다. 이전 목록을 두지 않고 같은 줄 틀의 스켈레톤.
     // 「더 보기」 는 같은 지표에 줄만 이어 붙으므로 해당 없음(isPlaceholderData 는 키가 바뀔 때만 true)
     const switching = useDelayedFlag(result.isPlaceholderData && busy);
     if (hidden) return null;
     const title = t(
         kind === "best" ? "profile.bestPlays" : "profile.recentPlays"
     );
+    const listKind = kind === "best" ? "all" : "recent";
+    const skeletonKind = kind === "best" ? "all" : undefined;
     function collapse() {
         if (!result.data) return;
         client.setQueryData(options.queryKey, {
@@ -117,7 +119,6 @@ export default function ProfilePlaysList({
             data-kind={kind}
             aria-labelledby={`profile-${kind}-title`}
         >
-            {/* 제목 링크가 있으면 제목 줄 오른쪽 끝(가이드 2절), 전환은 다음 줄 — 목록 바로 위(2026-09-26 A) */}
             <div
                 className="nl-profile-section__header"
                 data-linked={batch === PROFILE_BATCH_SIZE || undefined}
@@ -129,42 +130,34 @@ export default function ProfilePlaysList({
                     >
                         {title}
                     </h2>
-                    {/* 베스트 전체는 「기록」 탭(2026-09-25 2단계, 모드를 그대로 넘긴다) · 최근 플레이 전체는 「활동」 탭(2026-09-26) */}
-                    {batch === PROFILE_BATCH_SIZE ? (
+                    {batch === PROFILE_BATCH_SIZE && kind === "recent" ? (
                         <IntentLink
-                            href={href(
-                                kind === "best"
-                                    ? `/profile/${userId}/records${mode === "recital" ? "?mode=recital" : ""}`
-                                    : `/profile/${userId}/activity`
-                            )}
+                            href={href(`/profile/${userId}/activity`)}
                             className="nl-heading-link nl-control"
                         >
                             {t("achievement.all")}
                             <ChevronRight aria-hidden />
                         </IntentLink>
                     ) : null}
+                    {kind === "best" ? (
+                        <SegmentedControl
+                            label={title}
+                            value={
+                                result.isError && first
+                                    ? first.query.metric
+                                    : metric
+                            }
+                            onValueChange={setMetric}
+                            options={[
+                                { value: "grade", label: t("profile.grade") },
+                                {
+                                    value: "rating",
+                                    label: t("profile.rating"),
+                                },
+                            ]}
+                        />
+                    ) : null}
                 </div>
-                {kind === "best" ? (
-                    // 구역 안 보기 전환 = 세그먼트 M(2026-09-26 S1 — 위 구역 탭과 같은 밑줄 탭이 두 겹이던 것)
-                    <SegmentedControl
-                        size="sm"
-                        label={title}
-                        value={
-                            result.isError && first
-                                ? first.query.metric
-                                : metric
-                        }
-                        onValueChange={setMetric}
-                        options={[
-                            // 성장 추이와 같은 말 「Grade · Rating」(2026-09-26, 사용자)
-                            { value: "grade", label: "Grade" },
-                            {
-                                value: "rating",
-                                label: "Rating",
-                            },
-                        ]}
-                    />
-                ) : null}
             </div>
             {onlyMe ? <ProfileOnlyMe /> : null}
             <div className="nl-profile-plays__content" aria-busy={busy}>
@@ -173,14 +166,21 @@ export default function ProfilePlaysList({
                         {t("rankings.ratingUnavailable")}
                     </p>
                 ) : switching ? (
+                    // 머리는 그대로 두고 줄만 스켈레톤
                     <>
                         <LoadingStatus label={t("profile.loading")} />
-                        <ProfilePlayListSkeleton />
+                        {kind === "best" ? (
+                            <ProfilePlayListHead
+                                kind="all"
+                                metric={first?.query.metric ?? metric}
+                            />
+                        ) : null}
+                        <ProfilePlayListSkeleton kind={skeletonKind} />
                     </>
                 ) : plays.length ? (
                     <>
                         <ProfilePlayListHead
-                            kind={kind}
+                            kind={listKind}
                             metric={first?.query.metric ?? metric}
                         />
                         <ol
@@ -192,16 +192,18 @@ export default function ProfilePlaysList({
                                     key={play.id}
                                     play={play}
                                     metric={first?.query.metric ?? metric}
-                                    position={kind === "best"}
                                 />
                             ))}
                         </ol>
                     </>
                 ) : busy ? (
-                    // 첫 불러오기 — 글자 대신 같은 줄 틀의 스켈레톤(안내는 화면 읽기에만)
+                    // 첫 불러오기: 글자 대신 같은 줄 틀의 스켈레톤(안내는 화면 읽기에만)
                     <>
                         <LoadingStatus label={t("profile.loading")} />
-                        <ProfilePlayListSkeleton />
+                        {kind === "best" ? (
+                            <ProfilePlayListHead kind="all" metric={metric} />
+                        ) : null}
+                        <ProfilePlayListSkeleton kind={skeletonKind} />
                     </>
                 ) : (
                     <p className="nl-body-secondary nl-muted">
@@ -242,6 +244,7 @@ export default function ProfilePlaysList({
                     {result.hasNextPage ? (
                         <ActionButton
                             variant="secondary"
+                            className="nl-button--more"
                             busy={result.isFetchingNextPage}
                             busyLabel={t("discovery.loading")}
                             onClick={() => void result.fetchNextPage()}

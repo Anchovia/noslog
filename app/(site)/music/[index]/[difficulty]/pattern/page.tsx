@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import ChartSheetViewer from "@/components/chart-pattern/chartSheetViewer";
 import { parseTimeParam } from "@/components/chart-pattern/playbackClock";
-import { listChartComments } from "@/features/contributions/server/chart-draft-service";
+import { listChartComments } from "@/features/contributions/server/chart-comment-service";
 import { getNameLabels } from "@/features/contributions/server/contribution-point-service";
 import {
     contributionBaseRevision,
@@ -13,7 +13,9 @@ import {
 import { chartDocumentSchema } from "@/lib/chart-pattern/schema";
 import { PUBLIC_DATA_REVALIDATE_SECONDS } from "@/lib/cache-policy";
 import { CACHE_TAGS } from "@/lib/cache-tags";
-import { parseChartDifficulty } from "@/lib/tiers";
+import { getCachedUnlockTranslations } from "@/features/music/server/music-detail-data";
+import { parseChartDifficulty } from "@/lib/music/difficulty";
+import { unlockStepsFor } from "@/lib/music/unlock-condition";
 import {
     getLocalizedMusicTitle,
     getMusicTitleDisplayPreference,
@@ -24,12 +26,12 @@ import getSession from "@/lib/session";
 import { getUser } from "@/lib/user";
 
 /*
- * 공개 채보 · 곡 정보는 모두에게 같다 — 채보 공개(musicDetails) · 곡 정보 변경(musicCatalog) 때 비운다(2026-10-15 S7).
- * 작성자 이름 · 아바타는 최대 한 시간 늦게 바뀔 수 있다
+ * 공개 채보, 곡 정보는 모두에게 같다. 채보 공개(musicDetails), 곡 정보 변경(musicCatalog) 때 비운다.
+ * 작성자 이름, 아바타는 최대 한 시간 늦게 바뀔 수 있다
  */
 const getPublishedChartPattern = unstable_cache(
     async (musicIndex: string, difficulty: string) => {
-        // 난이도는 enum — 주소의 소문자 난이도를 값으로 바꿔 찾는다(2026-10-16 D4-C 2차)
+        // 난이도는 enum: 주소의 소문자 난이도를 값으로 바꿔 찾는다
         const chartDifficulty = parseChartDifficulty(difficulty);
         if (!chartDifficulty) return null;
         const chart = await getPublicChartPattern(musicIndex, chartDifficulty);
@@ -89,13 +91,20 @@ export default async function PublicChartPatternPage({
               avatar: pattern.author.avatar ?? null,
           }
         : null;
-    const [showLocalizedTitle, labels, viewer, initialComments] =
+    const unlockSources = unlockStepsFor(
+        chart.unlockCondition,
+        chart.difficulty
+    );
+    const [showLocalizedTitle, labels, viewer, initialComments, unlockNames] =
         await Promise.all([
             getMusicTitleDisplayPreference(session.id),
             author ? getNameLabels([author.id]) : null,
             // 레이아웃이 이미 읽은 로그인 사용자 행(React cache)
             getUser(),
             listChartComments({ chartId: chart.id }),
+            unlockSources.length && locale !== "ja"
+                ? getCachedUnlockTranslations(locale)
+                : Promise.resolve({} as Record<string, string>),
         ]);
     const musicPath = `/music/${encodeURIComponent(chart.music.index)}/${chart.difficulty.toLowerCase()}`;
     const draftHref = localizePath(`${musicPath}/pattern/draft`, locale);
@@ -113,7 +122,20 @@ export default async function PublicChartPatternPage({
             artist={chart.music.artist}
             difficulty={chart.difficulty}
             level={chart.level}
+            jacket={{
+                index: chart.music.index,
+                background: chart.music.background,
+            }}
             revision={chart.pattern.publishedRevision}
+            releasedAt={
+                chart.releasedAt
+                    ? new Date(chart.releasedAt).toISOString().slice(0, 10)
+                    : null
+            }
+            unlockSteps={unlockSources.map((step) => ({
+                ...step,
+                name: unlockNames[step.name] ?? step.name,
+            }))}
             source={{
                 author: author
                     ? {
@@ -130,7 +152,7 @@ export default async function PublicChartPatternPage({
                             label: null,
                         }
                       : null,
-                // 유저 기여 채보만 — 출처 창에 「공개 · 운영자 이름」 을 따로 적는다
+                // 유저 기여 채보만: 출처 창에 「공개 · 운영자 이름」 을 따로 적는다
                 publisher:
                     author && pattern.publishedBy?.username
                         ? { name: pattern.publishedBy.username }
@@ -162,10 +184,6 @@ export default async function PublicChartPatternPage({
                 initialTimeMs: parseTimeParam(t),
             }}
             document={document.data}
-            backHref={localizePath(
-                `/music/${encodeURIComponent(chart.music.index)}/${chart.difficulty.toLowerCase()}?tab=detail`,
-                locale
-            )}
         />
     );
 }

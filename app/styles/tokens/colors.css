@@ -1,0 +1,225 @@
+/* 색 토큰: 회색 단계, 역할 색, 도메인 색. 쓰임과 규칙은 docs/design/foundations.md */
+.noslog-ui {
+    /* 회색 단계: SEED palette-gray 11단(다크). 아래 무채색 역할 토큰만 이 단계를 가리키고, 화면, 부품 CSS 는 역할 토큰으로만 쓴다 */
+    --nl-gray-00: #000000;
+    --nl-gray-100: #16171b;
+    --nl-gray-200: #1d2025;
+    --nl-gray-300: #2b2e35;
+    --nl-gray-400: #393d46;
+    --nl-gray-500: #5b606a;
+    --nl-gray-600: #868b94;
+    --nl-gray-700: #b0b3ba;
+    --nl-gray-800: #dcdee3;
+    --nl-gray-900: #e9eaec;
+    --nl-gray-1000: #f3f4f5;
+    /* 면: 바탕 gray-00, 놓인 묶음 상자 gray-100, 면 있는 컨트롤(보조 버튼, 셀렉트, 칩) gray-300.
+       고른 면은 반전 면(primary/default) */
+    --nl-surface-canvas: var(--nl-gray-00);
+    --nl-surface-surface: var(--nl-gray-100);
+    --nl-surface-control: var(--nl-gray-300);
+    /* 떠 있는 것 면(gray-200). 바탕 위 보조 버튼, 셀렉트도 이 면 */
+    --nl-surface-elevated: var(--nl-gray-200);
+    /* 면 있는 컨트롤의 올림: 눌림 한 값(gray-400) */
+    --nl-surface-control-hover: var(--nl-gray-400);
+    /* 검색칸만 면이 있다. 일반 입력칸, 체크박스, 라디오는 면 없이 바탕 그대로 */
+    --nl-surface-search: var(--nl-gray-200);
+    /* 가림막 */
+    --nl-surface-scrim: #00000074;
+    --nl-surface-nav-scrim: #00000074;
+    /* 태그 면, 글자 */
+    --nl-surface-tag: var(--nl-gray-300);
+    --nl-content-on-tag: var(--nl-gray-800);
+    /* 세그먼트 판 */
+    --nl-surface-segment: #ffffff20;
+    /* 글자 1단 제목, 2단, 3단, 자리표시자, 비활성 */
+    --nl-content-strong: var(--nl-gray-1000);
+    --nl-content-default: var(--nl-gray-800);
+    --nl-content-subdued: var(--nl-gray-700);
+    --nl-content-tertiary: var(--nl-gray-600);
+    --nl-content-disabled: var(--nl-gray-500);
+    /* 선: 구분선, 부품 둘레, 입력 경계. 목록 줄, 떠 있는 창 둘레는 선을 쓰지 않는다 */
+    --nl-border-divider: #ffffff0d;
+    --nl-border-default: #ffffff17;
+    --nl-border-input: var(--nl-gray-400);
+    /* 줄 올림, 면 없는 부품 올림 */
+    --nl-interaction-row: #ffffff0d;
+    /* 막대 트랙, 빈 칸 */
+    --nl-track: var(--nl-gray-400);
+    /* 스켈레톤 면, 물결 띠 */
+    --nl-skeleton-surface: var(--nl-gray-200);
+    --nl-skeleton-shimmer: #ffffff1a;
+    /* 비활성 투명도: 그림, 사진을 품은 줄만. 글자, 아이콘, 선만 있는 것은 content/disabled 색 */
+    --nl-disabled-opacity: 0.5;
+    /* 포커스: 2px 링, 흰 계열 */
+    --nl-focus-ring: var(--nl-gray-1000);
+    --nl-identity-mark: var(--nl-gray-1000);
+    /* 주 버튼, 고른 면 = 반전 면 */
+    --nl-primary-default: var(--nl-gray-1000);
+    --nl-primary-hover: var(--nl-gray-800);
+    --nl-primary-on-primary: var(--nl-gray-100);
+    --nl-switch-thumb: var(--nl-gray-100);
+    --nl-switch-track-off: var(--nl-gray-600);
+    --nl-feedback-info-marker: #41a2f9;
+    --nl-feedback-success-marker: #22b27f;
+    --nl-feedback-warning-marker: #ca901c;
+    /* 위험: 글자, 점, 선, 입력칸 오류 선 한 값, 채운 위험 버튼, 누름만 글자 값 */
+    --nl-feedback-destructive: #ff6e60;
+    --nl-feedback-destructive-surface: #f73526;
+    --nl-feedback-destructive-hover: #ff6e60;
+    --nl-feedback-on-destructive: #ffffff;
+    /* 난이도: 면, 글자 한 벌 */
+    --nl-difficulty-normal: #42be65;
+    --nl-difficulty-hard: #ff832b;
+    --nl-difficulty-expert: #ff8389;
+    --nl-difficulty-real: #be95ff;
+    --nl-judgement-s-just: #ff8dcc;
+    --nl-judgement-just: #fce49c;
+    --nl-judgement-good: #00a8c4;
+    --nl-judgement-near: #bfd5ec;
+    --nl-judgement-miss: #ccd4d8;
+    /* 관리자 화면 차트만 쓴다 */
+    --nl-local-data-single: #3278be;
+    --nl-local-data-bucket-1: #1d456d;
+    --nl-local-data-bucket-5: #7aabdc;
+    --nl-local-data-categorical-1: #3278be;
+    --nl-local-data-categorical-2: #f2a634;
+    --nl-local-data-categorical-3: #b4ce35;
+    --nl-local-data-categorical-5: #8b47d7;
+    /* 시리즈, 하나짜리 선, 좋아요, 뮤즈캣 라벨, 내 위치 */
+    --nl-series-fast: #5cc1f7;
+    --nl-series-slow: #fa575e;
+    --nl-series-single: #4bc0c0;
+    --nl-like-active: #ffa299;
+    --nl-musecat-label: #54bce1;
+    --nl-my-position: #dab156;
+    --nl-map-pin: #5b63d2;
+    --nl-surface-media-scrim: #000000a2;
+    --nl-content-on-media: #ffffff;
+    /* 채보 무대: 테마와 무관하게 늘 어둡다. 캔버스 값은 lib/chart-pattern/stageColors.ts 와 같게 */
+    --nl-stage-canvas: #070910;
+    --nl-hand-left: #4fc8dc;
+    --nl-hand-right: #e85f5d;
+    --nl-brand-discord: #5865f2;
+    --nl-brand-on-discord: #ffffff;
+    --nl-category-pops: #c88567;
+    --nl-category-anime: #c87bb6;
+    --nl-category-bm: #7e96ba;
+    --nl-category-org: #ec996e;
+    --nl-category-var: #bf8b3c;
+    --nl-category-cljz: #5ba64f;
+    /* 업적 단계, 검정 급 금속 */
+    --nl-achievement-bronze: #b6720d;
+    --nl-achievement-silver: #b0b3ba;
+    --nl-achievement-gold: #dab156;
+    --nl-achievement-platinum: #36cfb0;
+    --nl-achievement-diamond: #b9f2ff;
+    --nl-achievement-full-combo: #d4f6ef;
+    --nl-exam-tier-low: #b6720d;
+    --nl-exam-tier-mid: #b0b3ba;
+    --nl-exam-tier-high: #dab156;
+    --nl-exam-tier-top: #36cfb0;
+    --nl-exam-tier-peak: #b9f2ff;
+    --nl-exam-song-1: #4589ff;
+    --nl-exam-song-2: #00c9c9;
+    --nl-exam-song-3: #f1c21b;
+    --nl-exam-margin-minus: #ffa299;
+    --nl-exam-margin-plus: #35ce9a;
+    /* 활동 달력: 빈 칸, 1 부터 4단 */
+    --nl-activity-0: #1d2025;
+    --nl-activity-1: #033a16;
+    --nl-activity-2: #196c2e;
+    --nl-activity-3: #2ea043;
+    --nl-activity-4: #56d364;
+    /* 서열 값 계단 사이 칸 넷, 끝 색 */
+    --nl-tier-value-normal-hard: #c0a600;
+    --nl-tier-value-hard-expert: #ff8162;
+    --nl-tier-value-expert-real: #ec85cd;
+    --nl-tier-value-real-end: #dc76ff;
+    --nl-tier-value-end: #ff45ff;
+    /* 서열 밴드 머리 글자: 밴드 색과 같은 색상, 채도에서 OKLCH 명도만 0.30 으로 고정(규칙은 docs/design/pages/tiers.md).
+       밴드 색 아홉에 하나씩이고 다크 값이다 */
+    --nl-tier-text-normal: #013915;
+    --nl-tier-text-normal-hard: #362e00;
+    --nl-tier-text-hard: #4b2001;
+    --nl-tier-text-hard-expert: #571000;
+    --nl-tier-text-expert: #5b0215;
+    --nl-tier-text-expert-real: #530142;
+    --nl-tier-text-real: #3d056c;
+    --nl-tier-text-real-end: #49025c;
+    --nl-tier-text-end: #4f014f;
+    /* 점수 목표 색: S, 990k, Pianist(세 색을 같은 간격으로 이은 그라데이션) */
+    --nl-score-goal-s: #e3cb53;
+    --nl-score-goal-990k: #f7c481;
+    --nl-score-goal-pianist-1: #e9bcf2;
+    --nl-score-goal-pianist-2: #eab7d4;
+    --nl-score-goal-pianist-3: #f7c6ad;
+    --nl-score-goal-pianist: linear-gradient(
+        90deg,
+        var(--nl-score-goal-pianist-1),
+        var(--nl-score-goal-pianist-2),
+        var(--nl-score-goal-pianist-3)
+    );
+    /* Grd, 레이팅 구간 색: 아래 둘은 등급 B, A, 위 셋은 점수 목표 색 */
+    --nl-grade-band-1: var(--nl-score-grade-b);
+    --nl-grade-band-2: var(--nl-score-grade-a);
+    --nl-grade-band-3: var(--nl-score-goal-s);
+    --nl-grade-band-4: var(--nl-score-goal-990k);
+    --nl-grade-band-5: var(--nl-score-goal-pianist);
+    /* 등급 색: S, P 는 점수 목표 색. A+, A 는 같은 값(「+」 글자로 갈림) */
+    --nl-score-grade-a-plus: #f56757;
+    --nl-score-grade-a: #f56757;
+    --nl-score-grade-b: #459fbe;
+    --nl-score-grade-c: #eb9593;
+    --nl-score-grade-d: #adada0;
+}
+html[data-theme="light"] .noslog-ui,
+.noslog-ui[data-theme="light"] {
+    /* shadcn/ui 기본 neutral 라이트(registry/themes.ts): 라이트는 꺼져 있어 값만 둔다 */
+    --nl-surface-canvas: #ffffff;
+    --nl-surface-surface: #ffffff;
+    --nl-surface-control: #f5f5f5;
+    --nl-content-default: #0a0a0a;
+    --nl-content-subdued: #737373;
+    --nl-border-divider: #e5e5e5;
+    --nl-border-input: #e5e5e5;
+    --nl-focus-ring: #000000;
+    --nl-identity-mark: #292929;
+    --nl-primary-default: #171717;
+    --nl-primary-on-primary: #fafafa;
+    --nl-feedback-info-marker: #357de8;
+    --nl-feedback-success-marker: #6a9a23;
+    --nl-feedback-warning-marker: #e06c00;
+    --nl-feedback-destructive: oklch(0.577 0.245 27.325);
+    --nl-feedback-destructive-surface: var(--nl-feedback-destructive);
+    --nl-difficulty-normal: #0ba45d;
+    --nl-difficulty-hard: #e86a00;
+    --nl-difficulty-expert: #f03823;
+    --nl-difficulty-real: #a65ce7;
+    --nl-judgement-s-just: #c2298a;
+    --nl-judgement-just: #ab6400;
+    --nl-judgement-good: #107d98;
+    --nl-judgement-near: #0d74ce;
+    --nl-judgement-miss: #646464;
+    --nl-local-data-single: #168eff;
+    --nl-local-data-bucket-1: #62b3ff;
+    --nl-local-data-bucket-5: #0065c3;
+    --nl-local-data-categorical-1: #168eff;
+    --nl-local-data-categorical-2: #c87b00;
+    --nl-local-data-categorical-3: #75980b;
+    --nl-local-data-categorical-5: #8b47d7;
+    --nl-achievement-full-combo: #75980b;
+    --nl-category-pops: #b0413b;
+    --nl-category-anime: #984a79;
+    --nl-category-bm: #3f6fa8;
+    --nl-category-org: #8f5f35;
+    --nl-category-var: #237547;
+    --nl-category-cljz: #7a5d17;
+    --nl-exam-tier-low: #717171;
+    --nl-exam-tier-mid: #8c5b38;
+    --nl-exam-tier-high: #6d737b;
+    --nl-exam-tier-top: #80601d;
+    --nl-exam-tier-peak: #d6b56d;
+    --nl-tier-value-end: var(--nl-judgement-s-just);
+    /* 스켈레톤 물결 띠: 당근 SEED 밝은 shimmer 흰 67% */
+    --nl-skeleton-shimmer: #ffffffab;
+}

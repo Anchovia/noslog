@@ -35,6 +35,7 @@ import {
 } from "@/features/announcements/lib/attach-tier-change-image";
 import { tierRebalanceImageAlt } from "@/features/announcements/lib/tier-rebalance-image";
 import {
+    ANNOUNCEMENT_BANNER_REQUIRED,
     ANNOUNCEMENT_CATEGORY_LABELS,
     ANNOUNCEMENT_CONTENT_MAX_LENGTH,
     ANNOUNCEMENT_LOCALE_LABELS,
@@ -76,7 +77,7 @@ export interface AnnouncementEditorData {
         Locale,
         { title: string; content: string; bannerUrl: string }
     >;
-    /** 글에 딸린 투표(2026-09-23 V2) — 없으면 null, 표가 들어왔으면 votes 로 잠근다 */
+    /** 글에 딸린 투표: 없으면 null, 표가 들어왔으면 votes 로 잠근다 */
     poll?: { input: PollInput; votes: number } | null;
 }
 
@@ -95,7 +96,7 @@ export const emptyAnnouncementEditorData: AnnouncementEditorData = {
     },
 };
 
-// 게시 창에 있는 칸 — 이 칸에 오류가 나면 창을 열어 보여 준다
+// 게시 창에 있는 칸: 이 칸에 오류가 나면 창을 열어 보여 준다
 const DIALOG_FIELDS = [
     "publicSlug",
     "placement",
@@ -132,21 +133,21 @@ const EDITOR_LABELS: MarkdownEditorLabels = {
     uploadFailed: "이미지를 올리지 못했습니다.",
 };
 
-// 본문 이미지 한 장 — 한 장 전용 토큰으로 공개 저장소에 바로 올리고 주소를 돌려준다
+// 본문 이미지 한 장: 한 장 전용 토큰으로 공개 저장소에 바로 올리고 주소를 돌려준다
 async function uploadAnnouncementImage(file: File) {
     const upload = await requestAnnouncementImageUpload(file.type);
     if (!upload.success) throw new Error(upload.message);
     return uploadGrantedImage(file, upload, "public");
 }
 
-// 글쓴이가 고른 사진은 다시 그려 메타데이터를 지운다. 서열 이미지는 이 화면이 그린 PNG 라 크기 · 글자를 그대로 둔다
+// 글쓴이가 고른 사진은 다시 그려 메타데이터를 지운다. 서열 이미지는 이 화면이 그린 PNG 라 크기, 글자를 그대로 둔다
 async function uploadPickedAnnouncementImage(file: File) {
     return uploadAnnouncementImage(await reencodeImageForUpload(file));
 }
 
 type SaveMode = "draft" | "publish";
 
-// 공지 등록·수정 (2026-09-18 E2). 쓰는 화면엔 언어 탭 · 제목 · 본문만 두고, 분류 · 종류 · 기간 · 주소는
+// 공지 등록, 수정. 쓰는 화면엔 언어 탭, 제목, 본문만 두고, 분류, 종류, 기간, 주소는
 // 「게시」 를 누르면 뜨는 창으로. 번역 세 벌은 탭으로 오가되 입력은 모두 마운트해 값을 유지한다
 export default function AnnouncementEditor({
     announcement,
@@ -168,7 +169,7 @@ export default function AnnouncementEditor({
     const [bannerBusy, setBannerBusy] = useState(false);
     const tierImageBusy = songImageBusy || summaryImageBusy || bannerBusy;
     const [pending, setPending] = useState<SaveMode | null>(null);
-    // 저장 상태(2026-09-23 L2) — 저장 안 한 변경 · 저장 중 · 저장됨 · 저장 실패
+    // 저장 상태: 저장 안 한 변경, 저장 중, 저장된다, 저장 실패
     const [saveState, setSaveState] = useState<"saved" | "failed" | null>(null);
     const {
         register,
@@ -199,7 +200,7 @@ export default function AnnouncementEditor({
     const category = (useWatch({ control, name: "category" }) ??
         "NOTICE") as AnnouncementCategory;
 
-    // 오류가 난 곳으로 데려간다 — 번역이면 창을 닫고 그 언어 탭, 게시 창 칸이면 창을 연다
+    // 오류가 난 곳으로 데려간다. 번역이면 창을 닫고 그 언어 탭, 게시 창 칸이면 창을 연다
     function reveal(
         fieldErrors: FieldErrors<AnnouncementFormValues>,
         mode: SaveMode
@@ -226,7 +227,7 @@ export default function AnnouncementEditor({
     function save(mode: SaveMode, publish: boolean) {
         if (tierImageBusy) return;
         clearErrors();
-        // 주소를 비워 뒀으면 제목에서 만든다 — 임시저장도 주소가 필요하다(저장 규칙은 그대로)
+        // 주소를 비워 뒀으면 제목에서 만든다. 임시저장도 주소가 필요하다(저장 규칙은 그대로)
         if (!getValues("publicSlug").trim()) {
             const suggestion = suggestSlug();
             if (suggestion) setValue("publicSlug", suggestion);
@@ -249,7 +250,7 @@ export default function AnnouncementEditor({
                         return;
                     }
                     setSaveState("saved");
-                    // 저장한 값이 곧 기준값 — 「저장 안 한 변경」 표시가 풀린다
+                    // 저장한 값이 곧 기준값: 「저장 안 한 변경」 표시가 풀린다
                     reset(getValues(), { keepDefaultValues: false });
                     setDialog(null);
                     toast.success(result.message);
@@ -286,7 +287,7 @@ export default function AnnouncementEditor({
 
     const localeHasError = (item: Locale) =>
         Boolean(errors.translations?.[item]);
-    // 「게시」 = 아직 비공개인 글을 공개 · 「업데이트」 = 공개 중인 글을 고침 (WordPress 방식)
+    // 「게시」 = 아직 비공개인 글을 공개, 「업데이트」 = 공개 중인 글을 고침 (WordPress 방식)
     const publishLabel = wasPublished ? "업데이트" : "게시";
     const dialogTitle =
         dialog === "draft"
@@ -298,7 +299,7 @@ export default function AnnouncementEditor({
     const confirmLabel = dialog === "draft" ? draftLabel : publishLabel;
 
     const settings = (
-        <div className="nl-admin-form__section">
+        <div className="nl-stack">
             <FormField
                 id="announcement-category"
                 label="분류"
@@ -476,7 +477,7 @@ export default function AnnouncementEditor({
 
     return (
         <form
-            className="nl-admin-form"
+            className="nl-admin-form nl-stack nl-stack--32"
             noValidate
             onSubmit={(event) => event.preventDefault()}
         >
@@ -508,12 +509,12 @@ export default function AnnouncementEditor({
                     const contentError =
                         errors.translations?.[item]?.content?.message;
                     const length = translations?.[item]?.content?.length ?? 0;
-                    // 세 언어 입력은 모두 그려 두고 지금 언어만 보인다(쓰던 값 · 오류 표시 유지)
+                    // 세 언어 입력은 모두 그려 두고 지금 언어만 보인다(쓰던 값, 오류 표시 유지)
                     return (
                         <div
                             key={item}
                             hidden={locale !== item}
-                            className="nl-admin-form__section"
+                            className="nl-stack"
                         >
                             <FormField
                                 id={titleId}
@@ -534,7 +535,7 @@ export default function AnnouncementEditor({
                                     {...register(`translations.${item}.title`)}
                                 />
                             </FormField>
-                            {/* 오류는 안내 자리를 대신하고 글자 수는 그대로 — 피드백 창과 같은 도움말 줄 */}
+                            {/* 오류는 안내 자리를 대신하고 글자 수는 그대로: 피드백 창과 같은 도움말 줄 */}
                             <FormField
                                 id={contentId}
                                 label="본문"
@@ -553,7 +554,7 @@ export default function AnnouncementEditor({
                                                 버튼 · 붙여 넣기 · 끌어다 놓기
                                             </span>
                                         )}
-                                        {/* 글자 수는 한도의 75% 를 넘을 때만 보여 준다(2026-09-23 C) */}
+                                        {/* 글자 수는 한도의 75% 를 넘을 때만 보여 준다 */}
                                         {length >=
                                         ANNOUNCEMENT_CONTENT_MAX_LENGTH *
                                             0.75 ? (
@@ -597,7 +598,7 @@ export default function AnnouncementEditor({
                                                 clearErrors();
                                                 setDialog("publish");
                                             }}
-                                            // 미리보기는 공개 글과 같은 틀 — 분류 · 제목 · 본문(2026-09-23 P2)
+                                            // 미리보기는 공개 글과 같은 틀: 분류, 제목, 본문
                                             renderPreview={(value) => (
                                                 <article className="nl-announcements__detail">
                                                     <header className="nl-announcements__heading">
@@ -664,6 +665,13 @@ export default function AnnouncementEditor({
                         });
                 }}
             />
+            {ANNOUNCEMENT_LOCALES.some(
+                (item) => errors.translations?.[item]?.bannerUrl
+            ) ? (
+                <p className="nl-field__help nl-field__error" role="alert">
+                    {ANNOUNCEMENT_BANNER_REQUIRED}
+                </p>
+            ) : null}
 
             <TierChangeImageBuilder
                 locale={locale}
@@ -757,7 +765,7 @@ export default function AnnouncementEditor({
                     ) : null}
                 </div>
                 <div>
-                    {/* 저장 상태 — 오른쪽 묶음 맨 앞(2026-09-23 L2) */}
+                    {/* 저장 상태: 오른쪽 묶음 맨 앞 */}
                     {pending !== null || saveState || isDirty ? (
                         <span
                             className="nl-form-bar__state nl-metadata"

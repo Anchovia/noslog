@@ -1,7 +1,9 @@
+import "server-only";
+
 import { OAUTH_SCOPES } from "@/features/partner/server/oauth-authorize";
 
 /**
- * issuer 는 https origin 하나 — 경로 · query · fragment 없음(RFC 8414 §2).
+ * issuer 는 https origin 하나: 경로, query, fragment 없음(RFC 8414 §2).
  * 뮤즈캣 spec 도 B 방향은 공개 HTTPS 만 받는다.
  */
 export function normalizeOAuthIssuer(

@@ -1,4 +1,4 @@
-// 날짜 전용 필드를 한국 날짜 기준의 input 값으로 변환함
+// 날짜 전용 필드를 한국 날짜 기준의 input 값으로 변한다
 export function formatDateInput(date: Date | null | undefined): string {
     if (!date) return "";
 

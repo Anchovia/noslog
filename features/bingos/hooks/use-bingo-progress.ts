@@ -7,11 +7,11 @@ import {
     setBingoCellCompletion,
 } from "@/app/(site)/bingo/[id]/actions";
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
+import { getBingoProgress } from "@/features/bingos/bingo";
 import type {
     BingoDetail,
     BingoMission,
 } from "@/features/bingos/schemas/public-bingo-schema";
-import { getBingoProgress } from "@/lib/bingo";
 
 export function useBingoProgress(
     bingo: BingoDetail,
@@ -61,21 +61,13 @@ export function useBingoProgress(
                   : progress.richPositions.has(cell.position))
     );
 
-    // 칸·행 선택은 제자리 상세 카드의 내용만 바꾼다 — 스크롤하지 않는다
+    // 칸, 행 선택은 제자리 상세 카드의 내용만 바꾼다. 스크롤하지 않는다
     function select(cell: BingoMission) {
         setSelected(cell.id);
     }
-    // 넓은 화면 오른쪽 상세의 닫기 — 선택만 푼다(체크는 바꾸지 않음)
+    // 넓은 화면 오른쪽 상세의 닫기: 선택만 푼다(체크는 바꾸지 않는다)
     function clearSelection() {
         setSelected(null);
-    }
-    function selectRelative(delta: 1 | -1) {
-        const index = bingo.cells.findIndex((cell) => cell.id === selected);
-        const next =
-            bingo.cells[
-                (index + delta + bingo.cells.length) % bingo.cells.length
-            ];
-        if (next) setSelected(next.id);
     }
     const linePositions = useMemo(
         () => new Set(progress.completedLinePositions.flat()),
@@ -163,7 +155,6 @@ export function useBingoProgress(
         linePositions,
         select,
         clearSelection,
-        selectRelative,
         save,
         setFilter,
     };

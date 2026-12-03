@@ -1,0 +1,80 @@
+/* 알림 토스트 = 떠 있는 창: 면 surface/elevated, 둘레 border/elevated, 모서리 large, elevated 그림자, 안쪽 12 16, 글자 emphasis-label.
+   폭 = 글 길이(fit-content), 최대는 토스트 줄 폭(sonner 356, 좁은 화면은 화면 폭 − 양쪽 16)이고 긴 글은 그 안에서 줄바꿈, 가운데 정렬.
+   상태 메시지와 같이 색 아이콘 없이 글자만. 둘레는 고대비 모드에서도 남게 outline 으로(상자 안쪽에 그려 크기 그대로) */
+.noslog-ui .nl-toast {
+    display: flex;
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    width: fit-content;
+    max-width: 100%;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: var(--nl-spacing-12) var(--nl-spacing-16);
+    border-radius: var(--nl-radius-large);
+    outline: var(--nl-stroke-default) solid transparent;
+    outline-offset: calc(var(--nl-stroke-default) * -1);
+    background: var(--nl-floating-surface);
+    color: var(--nl-content-default);
+    box-shadow: var(--nl-floating-shadow);
+}
+.noslog-ui .nl-toast__content {
+    min-width: 0;
+}
+/* ⑤ 토스트(sonner): 나타날 때 .8 에서 커지며 페이드, 사라질 때 .8 로 줄며 페이드. 여러 장이 쌓이거나 펼쳐질 때 자리 옮김.
+   라이브러리 기본(400, 전체 높이만큼 이동)을 토큰으로 덮는다. 크기는 scale 속성으로(쌓임 transform 과 따로) */
+html:has(.noslog-ui) [data-sonner-toaster] {
+    z-index: var(--nl-floating-layer);
+}
+html:has(.noslog-ui) [data-sonner-toaster] [data-sonner-toast] {
+    transition:
+        transform var(--nl-motion-duration-d4) var(--nl-ease-easing),
+        height var(--nl-motion-duration-d4) var(--nl-ease-easing),
+        scale var(--nl-motion-duration-d3) var(--nl-ease-enter),
+        opacity var(--nl-motion-duration-d3) var(--nl-ease-enter);
+}
+html:has(.noslog-ui)
+    [data-sonner-toaster]
+    [data-sonner-toast][data-mounted="false"] {
+    --y: translateY(0);
+}
+/* 나타날 때 .8, 1 은 transition 이 아니라 keyframes 로 한다. sonner 는 마운트 직후 getBoundingClientRect 로 높이를 재서
+   호버 펼침 높이(--initial-height)로 쓰는데, transition 은 시작값 .8 로 재져 높이가 0.8 배로 박힌다.
+   keyframes 는 0% 가 1 이라 그 순간엔 원래 크기로 재지고, 바로 .8 로 내려가(투명도 0 이라 안 보인다) 커진다 */
+html:has(.noslog-ui)
+    [data-sonner-toaster]
+    [data-sonner-toast][data-mounted="true"]:not([data-removed="true"]):not(
+        [data-swipe-out="true"]
+    ) {
+    animation: nl-toast-enter var(--nl-motion-duration-d3) var(--nl-ease-enter);
+}
+@keyframes nl-toast-enter {
+    0% {
+        scale: 1;
+    }
+    0.01% {
+        scale: var(--nl-motion-scale-toast);
+    }
+    100% {
+        scale: 1;
+    }
+}
+html:has(.noslog-ui)
+    [data-sonner-toaster]
+    [data-sonner-toast][data-removed="true"][data-swipe-out="false"] {
+    --y: translateY(0);
+    scale: var(--nl-motion-scale-toast);
+    transition:
+        scale var(--nl-motion-duration-d2) var(--nl-ease-exit),
+        opacity var(--nl-motion-duration-d2) var(--nl-ease-exit);
+}
+html:has(.noslog-ui)
+    [data-sonner-toaster]
+    [data-sonner-toast][data-swipe-out="true"] {
+    animation-duration: var(--nl-motion-duration-d2);
+    animation-timing-function: var(--nl-ease-exit);
+}
+html:has(.noslog-ui) [data-sonner-toaster] [data-sonner-toast] > * {
+    transition: opacity var(--nl-motion-duration-d4) var(--nl-ease-easing);
+}

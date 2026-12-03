@@ -9,6 +9,7 @@ import {
     useLocalizedHref,
     useTranslations,
 } from "@/components/i18n/locale-provider";
+import BrandWordmark from "@/components/layout/brand-wordmark";
 import {
     isDestinationActive,
     productDestinations,
@@ -19,7 +20,7 @@ import { useFeedbackUnread } from "@/features/feedback/components/feedback-unrea
 import LazyFeedbackDialog, {
     preloadFeedbackDialog,
 } from "@/features/feedback/components/lazy-feedback-dialog";
-import { readTokenPixels } from "@/lib/design-tokens";
+import { cn } from "@/lib/cn";
 import useMediaQuery from "@/lib/hooks/use-media-query";
 import { stripLocaleFromPath } from "@/lib/i18n/routing";
 
@@ -28,7 +29,7 @@ export interface ShellAccount {
     username: string | null;
     avatar: string | null;
     role: string;
-    /** 읽지 않은 피드백 답변 수 — 메뉴 「피드백 · 오류 제보」 줄의 점(2026-09-18 F1) */
+    /** 읽지 않은 피드백 답변 수: 메뉴 「피드백 · 오류 제보」 줄의 점 */
     feedbackUnread?: number;
 }
 
@@ -42,21 +43,21 @@ export default function AppHeader({
     const fullPathname = usePathname();
     const searchParams = useSearchParams();
     const pathname = stripLocaleFromPath(fullPathname);
-    const chartScope = searchParams.get("scope") === "chart";
     const wide = useMediaQuery("(min-width: 672px)");
     const desktop = useMediaQuery("(min-width: 1056px)");
     const [open, setOpen] = useState(false);
     const [feedbackOpen, setFeedbackOpen] = useState(false);
     const { count: feedbackUnread } = useFeedbackUnread();
-    const [visible, setVisible] = useState(true);
-    // 이동하면 메뉴 · 창을 닫고 숨김 상태를 처음으로 — 헤더를 통째로 다시 마운트하지 않고 상태만 되돌린다
+    // ≡ 창은 닫힐 때 줄어드는 움직임이 끝날 때까지 그려 둔다
+    const [panelShown, setPanelShown] = useState(false);
+    if (open && !panelShown) setPanelShown(true);
+    // 이동하면 메뉴, 창을 닫는다. 헤더를 통째로 다시 마운트하지 않고 상태만 되돌린다
     const route = `${fullPathname}?${searchParams.toString()}`;
     const [seenRoute, setSeenRoute] = useState(route);
     if (seenRoute !== route) {
         setSeenRoute(route);
         setOpen(false);
         setFeedbackOpen(false);
-        setVisible(true);
     }
     const headerRef = useRef<HTMLElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
@@ -106,37 +107,6 @@ export default function AppHeader({
         };
     }, [open, wide]);
 
-    useEffect(() => {
-        if (desktop || open) return;
-        let previous = window.scrollY;
-        let frame = 0;
-        // 헤더 높이만큼 내려간 뒤부터 숨긴다
-        const hideAfter = headerRef.current
-            ? readTokenPixels(headerRef.current, "--nl-header-height")
-            : 0;
-        function onScroll() {
-            if (frame) return;
-            frame = requestAnimationFrame(() => {
-                const current = Math.max(0, window.scrollY);
-                if (
-                    headerRef.current?.contains(document.activeElement) ||
-                    current <= 8
-                )
-                    setVisible(true);
-                else if (current > hideAfter && current - previous > 4)
-                    setVisible(false);
-                else if (current - previous < -4) setVisible(true);
-                previous = current;
-                frame = 0;
-            });
-        }
-        window.addEventListener("scroll", onScroll, { passive: true });
-        return () => {
-            window.removeEventListener("scroll", onScroll);
-            cancelAnimationFrame(frame);
-        };
-    }, [desktop, open, route]);
-
     function containFocus(event: KeyboardEvent<HTMLElement>) {
         if (!open || wide || event.key !== "Tab") return;
         const controls = Array.from(
@@ -160,10 +130,6 @@ export default function AppHeader({
             <header
                 ref={headerRef}
                 className="nl-header"
-                data-scroll-state={
-                    visible || desktop || open ? "visible" : "hidden"
-                }
-                onFocusCapture={() => setVisible(true)}
                 onKeyDown={containFocus}
             >
                 <div
@@ -177,12 +143,12 @@ export default function AppHeader({
                     <div className="nl-header__bar">
                         <IntentLink
                             href={href("/")}
-                            className="nl-wordmark nl-section-title"
+                            className="nl-wordmark flex items-center"
                             lang="en"
                         >
-                            NosLog
+                            <BrandWordmark />
                         </IntentLink>
-                        {/* 1056 이상에서만 보인다(CSS) — 그 아래 폭은 ≡ 안(2026-09-30 A1 · P1) */}
+                        {/* 1056 이상에서만 보인다(CSS): 그 아래 폭은 ≡ 안 */}
                         <nav
                             className="nl-header__nav"
                             aria-label={t("header.primaryNav")}
@@ -196,7 +162,6 @@ export default function AppHeader({
                                         aria-current={
                                             isDestinationActive(
                                                 pathname,
-                                                chartScope,
                                                 destination
                                             )
                                                 ? "page"
@@ -219,7 +184,10 @@ export default function AppHeader({
                                             t("common.unknownUser"),
                                     })}
                                 >
-                                    <Avatar src={account.avatar} />
+                                    <Avatar
+                                        src={account.avatar}
+                                        size="medium"
+                                    />
                                 </IntentLink>
                             ) : (
                                 <IntentLink
@@ -253,11 +221,12 @@ export default function AppHeader({
                             </button>
                         </div>
                     </div>
-                    {open ? (
+                    {panelShown ? (
                         <>
                             {!wide ? (
                                 <div
                                     className="nl-nav-scrim"
+                                    data-state={open ? "open" : "closed"}
                                     aria-hidden
                                     onPointerDown={() => {
                                         setOpen(false);
@@ -269,13 +238,22 @@ export default function AppHeader({
                                 ref={panelRef}
                                 id="app-destinations"
                                 className="nl-destinations"
+                                data-state={open ? "open" : "closed"}
+                                inert={!open}
+                                onAnimationEnd={(event) => {
+                                    if (
+                                        !open &&
+                                        event.target === event.currentTarget
+                                    )
+                                        setPanelShown(false);
+                                }}
                                 aria-label={t(
                                     desktop
                                         ? "header.moreMenu"
                                         : "header.fullMenu"
                                 )}
                             >
-                                {/* 1056 이상은 이동 메뉴가 헤더에 나와 있어 나머지(설정 · 피드백 · 관리자)만 담는다(S1) */}
+                                {/* 1056 이상은 이동 메뉴가 헤더에 나와 있어 나머지(설정, 피드백, 관리자)만 담는다 */}
                                 {desktop
                                     ? null
                                     : productDestinations.map(
@@ -287,11 +265,17 @@ export default function AppHeader({
                                               <IntentLink
                                                   key={destination}
                                                   href={href(destination)}
-                                                  className="nl-destination nl-control"
+                                                  className={cn(
+                                                      "nl-destination nl-control nl-focus-inset nl-forced-press",
+                                                      isDestinationActive(
+                                                          pathname,
+                                                          destination
+                                                      ) &&
+                                                          "nl-selected--inverse"
+                                                  )}
                                                   aria-current={
                                                       isDestinationActive(
                                                           pathname,
-                                                          chartScope,
                                                           destination
                                                       )
                                                           ? "page"
@@ -312,7 +296,12 @@ export default function AppHeader({
                                 )}
                                 <IntentLink
                                     href={href("/settings")}
-                                    className="nl-destination nl-control"
+                                    className={cn(
+                                        "nl-destination nl-control nl-focus-inset nl-forced-press",
+                                        (pathname === "/settings" ||
+                                            pathname === "/profile/settings") &&
+                                            "nl-selected--inverse"
+                                    )}
                                     aria-current={
                                         pathname === "/settings" ||
                                         pathname === "/profile/settings"
@@ -325,7 +314,7 @@ export default function AppHeader({
                                     <span>{t("shell.settings")}</span>
                                 </IntentLink>
                                 <button
-                                    className="nl-destination nl-control"
+                                    className="nl-destination nl-control nl-focus-inset nl-forced-press"
                                     onClick={() => {
                                         setOpen(false);
                                         setFeedbackOpen(true);
@@ -347,7 +336,7 @@ export default function AppHeader({
                                 {account?.role === "admin" ? (
                                     <IntentLink
                                         href="/admin"
-                                        className="nl-destination nl-control"
+                                        className="nl-destination nl-control nl-focus-inset nl-forced-press"
                                         onClick={() => setOpen(false)}
                                     >
                                         <ShieldUser

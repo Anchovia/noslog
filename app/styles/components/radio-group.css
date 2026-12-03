@@ -1,0 +1,45 @@
+/* 라디오 묶음 RadioGroup */
+.noslog-ui .nl-radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+}
+.noslog-ui .nl-radio-group legend {
+    margin-bottom: var(--nl-spacing-12);
+}
+/* 창 안 폼의 라디오 묶음: 제목이 칸 라벨 모양, 라벨, 선택지 8(FormField 와 같다) */
+.noslog-ui .nl-radio-group--field legend {
+    margin-bottom: var(--nl-field-label-gap);
+}
+.noslog-ui .nl-radio-group__option {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--nl-spacing-8) + var(--nl-spacing-2));
+    min-height: var(--nl-check-row-height);
+    cursor: pointer;
+}
+/* 원 20(체크박스 상자와 같다), 1px 경계 gray-800, 줄 32. 올림, 누름, 키 포커스에도 몸통은 그대로 */
+.noslog-ui .nl-radio-group__option input {
+    appearance: none;
+    width: var(--nl-check-box-size);
+    height: var(--nl-check-box-size);
+    flex-shrink: 0;
+    border: var(--nl-stroke-default) solid var(--nl-border-input);
+    border-radius: var(--nl-radius-full);
+    background: transparent;
+}
+/* 고르면 경계가 6 으로 굵어져 가운데 8 만 남는다 */
+.noslog-ui .nl-radio-group__option input:checked {
+    border-width: var(--nl-spacing-6);
+    border-color: var(--nl-primary-default);
+}
+.noslog-ui .nl-radio-group:disabled,
+.noslog-ui .nl-radio-group__option:has(input:disabled) {
+    color: var(--nl-content-disabled);
+    cursor: default;
+}
+.noslog-ui .nl-radio-group:disabled .nl-radio-group__option input,
+.noslog-ui .nl-radio-group__option input:disabled {
+    border-color: var(--nl-border-default);
+}

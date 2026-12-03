@@ -8,13 +8,13 @@ import {
     addChartComment,
     deleteMyChartComment,
     listChartComments,
-    resolveChartComment,
 } from "@/app/(site)/music/[index]/[difficulty]/draft-actions";
 import { formatCommentTime } from "@/components/chart-pattern/playbackClock";
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
+import { contributionKeys } from "@/features/contributions/api/contribution-query-keys";
 import type { ChartDraftStatus } from "@/features/contributions/schemas/chart-draft-schema";
 import { CHART_COMMENT_MAX_LENGTH } from "@/features/contributions/schemas/chart-draft-schema";
-import type { ChartCommentItem } from "@/features/contributions/server/chart-draft-service";
+import type { ChartCommentItem } from "@/features/contributions/server/chart-comment-service";
 import { formatEditorTime } from "@/lib/chart-pattern/timing";
 
 import { useChartEditorStore } from "./chartEditorStore";
@@ -29,13 +29,13 @@ const STEPS: ChartDraftStatus[] = [
     "approved",
 ];
 
-/** 초안 시각 댓글 — 레일 탭 이름(개수)과 캔버스 · 파형 표시가 함께 쓴다 */
+/** 초안 시각 댓글: 레일 탭 이름(개수)과 캔버스, 파형 표시가 함께 쓴다 */
 export function useDraftComments(chartId: number, draftId: number | null) {
     const setCommentTimes = useChartEditorStore(
         (state) => state.setCommentTimes
     );
     const query = useQuery({
-        queryKey: ["chart-comments", chartId, draftId],
+        queryKey: contributionKeys.chartDraftComments(chartId, draftId),
         queryFn: async () =>
             draftId === null
                 ? []
@@ -44,10 +44,7 @@ export function useDraftComments(chartId: number, draftId: number | null) {
         staleTime: 30_000,
     });
     const comments = query.data ?? [];
-    const times = comments
-        .filter((comment) => !comment.resolved)
-        .map((comment) => comment.timeMs)
-        .join(",");
+    const times = comments.map((comment) => comment.timeMs).join(",");
     useEffect(() => {
         setCommentTimes(times ? times.split(",").map(Number) : []);
     }, [setCommentTimes, times]);
@@ -55,22 +52,20 @@ export function useDraftComments(chartId: number, draftId: number | null) {
 }
 
 /**
- * 레일 「검토」 탭(2026-09-24 B1 · C1) — 단계 줄 → 지금 시각에 댓글 쓰기 → 시각 댓글 목록.
- * 기여자와 운영자가 같은 탭을 쓴다. 「해결」 은 운영자만, 지우기는 해결 전 내 댓글만.
+ * 레일 「검토」 탭: 단계 줄, 지금 시각에 댓글 쓰기, 시각 댓글 목록.
+ * 기여자와 운영자가 같은 탭을 쓴다. 지우기는 내 댓글만.
  */
 export default function ChartReviewPanel({
     chartId,
     draftId,
     status,
     comments,
-    canModerate,
     onSeek,
 }: {
     chartId: number;
     draftId: number;
     status: ChartDraftStatus;
     comments: ChartCommentItem[];
-    canModerate: boolean;
     onSeek: (timeMs: number) => void;
 }) {
     const t = useTranslations();
@@ -82,7 +77,7 @@ export default function ChartReviewPanel({
     const [deleting, setDeleting] = useState<number | null>(null);
     const refresh = () =>
         queryClient.invalidateQueries({
-            queryKey: ["chart-comments", chartId, draftId],
+            queryKey: contributionKeys.chartDraftComments(chartId, draftId),
         });
     const add = useMutation({
         mutationFn: async () => {
@@ -105,17 +100,8 @@ export default function ChartReviewPanel({
         onError: (error) => toast.error(error.message),
     });
     const act = useMutation({
-        mutationFn: async ({
-            id,
-            action,
-        }: {
-            id: number;
-            action: "resolve" | "delete";
-        }) => {
-            const result =
-                action === "resolve"
-                    ? await resolveChartComment(id)
-                    : await deleteMyChartComment(id, locale);
+        mutationFn: async (id: number) => {
+            const result = await deleteMyChartComment(id, locale);
             if (!result.success) throw new Error(result.message);
             return result;
         },
@@ -229,55 +215,27 @@ export default function ChartReviewPanel({
                                     {comment.user.username ??
                                         t("ranking.unknownPlayer")}
                                 </span>
-                                {comment.resolved ? (
-                                    <span
-                                        className="nl-tag nl-tag--status"
-                                        data-tone="success"
-                                    >
-                                        {t("contribution.comment.resolved")}
-                                    </span>
-                                ) : null}
                             </div>
                             <p className="nl-metadata break-words whitespace-pre-wrap">
                                 {comment.body}
                             </p>
-                            {!comment.resolved &&
-                            (canModerate || comment.own) ? (
+                            {comment.own ? (
                                 <div className="flex gap-nl-4">
-                                    {canModerate ? (
-                                        <Button
-                                            variant="secondary"
-                                            size="sm"
-                                            disabled={act.isPending}
-                                            onClick={() =>
-                                                act.mutate({
-                                                    id: comment.id,
-                                                    action: "resolve",
-                                                })
-                                            }
-                                        >
-                                            {t("editor.review.resolve")}
-                                        </Button>
-                                    ) : null}
-                                    {comment.own ? (
-                                        <Button
-                                            variant="secondary"
-                                            size="sm"
-                                            disabled={act.isPending}
-                                            onClick={() =>
-                                                setDeleting(comment.id)
-                                            }
-                                        >
-                                            {t("editor.review.delete")}
-                                        </Button>
-                                    ) : null}
+                                    <Button
+                                        variant="secondary"
+                                        size="sm"
+                                        disabled={act.isPending}
+                                        onClick={() => setDeleting(comment.id)}
+                                    >
+                                        {t("editor.review.delete")}
+                                    </Button>
                                 </div>
                             ) : null}
                         </li>
                     ))}
                 </ul>
             ) : (
-                <p className="nl-metadata nl-metadata--long text-nl-subdued">
+                <p className="nl-control text-nl-subdued">
                     {t("editor.review.empty")}
                 </p>
             )}
@@ -302,11 +260,7 @@ export default function ChartReviewPanel({
                             variant="danger"
                             busy={act.isPending}
                             onClick={() => {
-                                if (deleting !== null)
-                                    act.mutate({
-                                        id: deleting,
-                                        action: "delete",
-                                    });
+                                if (deleting !== null) act.mutate(deleting);
                             }}
                         >
                             {t("editor.review.delete")}

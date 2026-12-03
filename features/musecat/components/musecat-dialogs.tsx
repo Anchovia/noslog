@@ -15,7 +15,6 @@ import ButtonLink from "@/components/ui/button-link";
 import FileRow from "@/components/ui/file-row";
 import { FormField, Input, TextArea } from "@/components/ui/form-field";
 import IconButton from "@/components/ui/icon-button";
-import LoginPrompt from "@/components/ui/login-prompt";
 import ModalDialog from "@/components/ui/modal-dialog";
 import RadioGroup from "@/components/ui/radio-group";
 import ResponsiveDialog from "@/components/ui/responsive-dialog";
@@ -23,6 +22,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StatusMessage } from "@/components/ui/status-message";
 import Stepper from "@/components/ui/stepper";
 import UnitInput from "@/components/ui/unit-input";
+import { ARCADE_CABINET_FEATURES } from "@/features/arcades/arcade-details";
 import { FEATURE_VALUE_KEYS } from "@/features/arcades/components/arcade-traits";
 import type { PublicArcade } from "@/features/arcades/schemas/public-arcade-schema";
 import {
@@ -30,13 +30,21 @@ import {
     type MusecatDisruption,
     type MusecatGame,
 } from "@/features/musecat/musecat-arcade";
-import { ARCADE_CABINET_FEATURES } from "@/lib/arcade-details";
+import {
+    MUSECAT_FAULT_MESSAGE_MAX,
+    MUSECAT_FAULT_PHOTO_LIMIT,
+    MUSECAT_GAME_LOCATION_MAX,
+    MUSECAT_GAME_PRICE_LABEL_MAX,
+    MUSECAT_GAME_PRICE_LIMIT,
+    MUSECAT_GAME_QUANTITY_MAX,
+    MUSECAT_GAME_QUANTITY_MIN,
+} from "@/features/musecat/schemas/musecat-action-schema";
 import {
     IMAGE_ACCEPT,
     imageFileValidationError,
 } from "@/lib/image-upload-rules";
 
-/** 동작 결과 → 원인별 문구(401 다시 연결 · 403 방문 인증 · 409 다시 불러오기 · 429 기다리기, 2026-10-20 시안) */
+/** 동작 결과, 원인별 문구(401 다시 연결, 403 방문 인증, 409 다시 불러오기, 429 기다리기) */
 export function musecatErrorKey(error: string) {
     switch (error) {
         case "login":
@@ -67,10 +75,10 @@ export interface MusecatLinks {
 }
 
 /**
- * 연결 안내 — 연결 안 한 사람이 뮤즈캣 동작(고장 신고 · 즐겨찾기 · 고치기)을 누르면 뜬다.
- * NosLog 로그인 안내 창과 같은 모양(672 미만 아래 시트 · 주 버튼 하나), 로그아웃이면 로그인부터
+ * 연결 안내: 연결 안 한 사람이 뮤즈캣 동작(고장 신고, 즐겨찾기, 고치기)을 누르면 뜬다.
+ * NosLog 로그인 안내 창과 같은 모양(672 미만 아래 시트, 주 버튼 하나), 로그아웃이면 로그인부터
  */
-/** 연결이 있어야 하는 동작 — 안내 창 머리와 문구가 이 동작 이름을 쓴다 */
+/** 연결이 있어야 하는 동작: 안내 창 머리와 문구가 이 동작 이름을 쓴다 */
 export type MusecatAction = "favorite" | "fault" | "edit" | "campaign";
 
 const ACTION_TITLE = {
@@ -80,10 +88,6 @@ const ACTION_TITLE = {
     campaign: "musecat.campaign.title",
 } as const;
 
-/**
- * 연결 안내(2026-10-21 전면 대조 ⑧ — 가이드 로그인 안내 LoginPrompt 그대로): 머리 = 동작 이름,
- * 본문 = 「로그인하면 / 뮤즈캣을 연결하면 ○○를 쓸 수 있어요」 →4→ 한 줄 설명, 발 = 취소 · 로그인(또는 연결)
- */
 export function MusecatConnectPrompt({
     open,
     onOpenChange,
@@ -96,7 +100,6 @@ export function MusecatConnectPrompt({
     action: MusecatAction;
 }) {
     const t = useTranslations();
-    const target = t(`musecat.prompt.action.${action}`);
     return (
         <ModalDialog
             open={open}
@@ -122,25 +125,11 @@ export function MusecatConnectPrompt({
                     )}
                 </>
             }
-        >
-            <LoginPrompt
-                title={t(
-                    links.loggedIn
-                        ? "musecat.prompt.connectTitle"
-                        : "musecat.prompt.loginTitle",
-                    { action: target }
-                )}
-                description={t(
-                    links.loggedIn
-                        ? "musecat.prompt.connectBody"
-                        : "musecat.prompt.loginBody"
-                )}
-            />
-        </ModalDialog>
+        />
     );
 }
 
-/** 고장 신고 — 뮤즈캣 arcade/flag 그대로(정도 4단계 · 내용 · 사진 3장). 쓰기는 한 번만, 자동 재시도 없음 */
+/** 고장 신고: 뮤즈캣 arcade/flag 그대로(정도 4단계, 내용, 사진 3장). 쓰기는 한 번만, 자동 재시도는 없다 */
 export function MusecatFaultDialog({
     slug,
     musecatId,
@@ -284,7 +273,7 @@ export function MusecatFaultDialog({
                             id={messageId}
                             value={message}
                             disabled={busy}
-                            maxLength={2000}
+                            maxLength={MUSECAT_FAULT_MESSAGE_MAX}
                             rows={3}
                             placeholder={t("musecat.fault.placeholder")}
                             onChange={(event) => setMessage(event.target.value)}
@@ -314,7 +303,10 @@ export function MusecatFaultDialog({
                             }
                             setError(null);
                             setPhotos((current) =>
-                                [...current, next].slice(0, 3)
+                                [...current, next].slice(
+                                    0,
+                                    MUSECAT_FAULT_PHOTO_LIMIT
+                                )
                             );
                         }}
                     />
@@ -331,7 +323,7 @@ export function MusecatFaultDialog({
                             }
                         />
                     ))}
-                    {photos.length < 3 ? (
+                    {photos.length < MUSECAT_FAULT_PHOTO_LIMIT ? (
                         <ActionButton
                             variant="secondary"
                             disabled={busy}
@@ -340,7 +332,7 @@ export function MusecatFaultDialog({
                             {t("musecat.fault.addPhoto")}
                         </ActionButton>
                     ) : null}
-                    <p className="nl-metadata nl-muted">
+                    <p className="nl-control nl-muted">
                         {t("musecat.fault.publicNote", {
                             username: username ?? "",
                         })}
@@ -365,8 +357,8 @@ interface PriceRow {
 }
 
 /**
- * NOSTALGIA 기체 정보 고치기(정보 수정 안 b) — 대수 · 요금 · 위치만 NosLog 안에서.
- * 영업시간 · 시설 · 사진은 뮤즈캣 편집기로 보낸다. 남이 먼저 고쳤으면(409) 다시 불러오기
+ * NOSTALGIA 기체 정보 고치기(정보 수정 안 b): 대수, 요금, 위치만 NosLog 안에서.
+ * 영업시간, 시설, 사진은 뮤즈캣 편집기로 보낸다. 남이 먼저 고쳤으면(409) 다시 불러오기
  */
 type CabinetFeatures = PublicArcade["cabinets"][number]["features"];
 type FeatureKey = keyof CabinetFeatures;
@@ -385,7 +377,7 @@ export function MusecatGameEditDialog({
     game: MusecatGame;
     currency: string;
     musecatUrl: string;
-    /** NosLog 기체 특징 칸 — 바꾸면 이 기체 앞으로 「기체 상태」 오락실 제보를 보낸다(운영자 확인 뒤 반영, 2026-10-21 사용자) */
+    /** NosLog 기체 특징 칸: 바꾸면 이 기체 앞으로 「기체 상태」 오락실 제보를 보낸다(운영자 확인 뒤 반영) */
     arcadeId: number;
     cabinet: PublicArcade["cabinets"][number] | null;
     open: boolean;
@@ -409,7 +401,7 @@ export function MusecatGameEditDialog({
             amount: price.amount === null ? "" : String(price.amount),
         }));
     const [quantity, setQuantity] = useState(game.quantity);
-    // 뮤즈캣 쪽은 이미 저장했고 NosLog 제보만 실패했을 때 — 다시 저장하면 제보만 다시 보낸다(뮤즈캣 편집이 두 번 들어가지 않게, 2026-10-21 전면 대조 ⑩)
+    // 뮤즈캣 쪽은 이미 저장했고 NosLog 제보만 실패했을 때: 다시 저장하면 제보만 다시 보낸다(뮤즈캣 편집이 두 번 들어가지 않게)
     const musecatSaved = useRef(false);
     const [location, setLocation] = useState(game.location ?? "");
     const [prices, setPrices] = useState<PriceRow[]>(initial);
@@ -544,12 +536,12 @@ export function MusecatGameEditDialog({
                     <p className="nl-field__label">{t("musecat.edit.game")}</p>
                     <p className="nl-body">{game.title}</p>
                 </div>
-                {/* 구역 ① 뮤즈캣에 바로 반영(2026-10-21 전면 대조 ⑩) — 제목 →4→ 설명(뮤즈캣에서만 고치는 것 링크) */}
+                {/* 구역 ① 뮤즈캣에 바로 반영: 제목, 간격 4, 설명(뮤즈캣에서만 고치는 것 링크) */}
                 <div className="nl-musecat-form-section">
                     <h3 className="nl-component-title">
                         {t("musecat.edit.musecatSection")}
                     </h3>
-                    <p className="nl-metadata nl-metadata--long nl-muted">
+                    <p className="nl-control nl-muted">
                         {t("musecat.edit.note")}{" "}
                         <a
                             className="nl-link"
@@ -581,8 +573,8 @@ export function MusecatGameEditDialog({
                         aria-labelledby={quantityId}
                         value={quantity}
                         onValueChange={setQuantity}
-                        min={0}
-                        max={50}
+                        min={MUSECAT_GAME_QUANTITY_MIN}
+                        max={MUSECAT_GAME_QUANTITY_MAX}
                         unit={t("musecat.edit.unitCount")}
                         decrementLabel={t("musecat.edit.decrease")}
                         incrementLabel={t("musecat.edit.increase")}
@@ -613,7 +605,7 @@ export function MusecatGameEditDialog({
                                     count: index + 1,
                                 })}
                                 placeholder={t("musecat.edit.pricePlaceholder")}
-                                maxLength={20}
+                                maxLength={MUSECAT_GAME_PRICE_LABEL_MAX}
                                 value={row.label}
                                 disabled={busy}
                                 onChange={(event) => {
@@ -668,7 +660,7 @@ export function MusecatGameEditDialog({
                             </IconButton>
                         </div>
                     ))}
-                    {prices.length < 4 ? (
+                    {prices.length < MUSECAT_GAME_PRICE_LIMIT ? (
                         <ActionButton
                             variant="secondary"
                             disabled={busy}
@@ -691,14 +683,14 @@ export function MusecatGameEditDialog({
                 <FormField id={locationId} label={t("musecat.edit.location")}>
                     <Input
                         id={locationId}
-                        maxLength={100}
+                        maxLength={MUSECAT_GAME_LOCATION_MAX}
                         value={location}
                         disabled={busy}
                         placeholder={t("musecat.edit.locationPlaceholder")}
                         onChange={(event) => setLocation(event.target.value)}
                     />
                 </FormField>
-                {/* 구역 ② NosLog 확인 뒤 반영 — 기체 특징은 오락실 제보로(운영자 확인). 칸마다 「모름」 이 첫 칸 */}
+                {/* 구역 ② NosLog 확인 뒤 반영: 기체 특징은 오락실 제보로(운영자 확인). 칸마다 「모름」 이 첫 칸 */}
                 {cabinet && features ? (
                     <>
                         <hr className="nl-musecat-rule" />
@@ -710,7 +702,7 @@ export function MusecatGameEditDialog({
                             <h3 id={traitsId} className="nl-component-title">
                                 {t("musecat.edit.noslogSection")}
                             </h3>
-                            <p className="nl-metadata nl-metadata--long nl-muted">
+                            <p className="nl-control nl-muted">
                                 {t("musecat.edit.traitsNote")}
                             </p>
                         </div>

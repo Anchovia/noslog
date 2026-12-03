@@ -6,6 +6,10 @@ import {
     reviewUpdate,
 } from "@/features/events/schemas/event-schema";
 import { invalidateEvents } from "@/features/events/server/event-service";
+import {
+    dispatchSocialAfterResponse,
+    queueEventSocial,
+} from "@/features/social/server/social-publish";
 import type { ActionResult } from "@/lib/actions/result";
 import { actionValidationFailure } from "@/lib/actions/validation";
 import { requireAdmin } from "@/lib/admin";
@@ -19,13 +23,17 @@ export const ADMIN_EVENT_TABS = [
     "rejected",
 ] as const satisfies readonly EventStatus[];
 
-export async function getAdminEventList(status: EventStatus) {
+// range 는 관리자 목록의 쪽(adminPageArgs)
+export async function getAdminEventList(
+    status: EventStatus,
+    range: { skip: number; take: number }
+) {
     await requireAdmin();
     const [items, counts] = await Promise.all([
         db.communityEvent.findMany({
             where: { status },
             orderBy: [{ submittedAt: "desc" }, { updatedAt: "desc" }],
-            take: 100,
+            ...range,
             select: {
                 id: true,
                 title: true,
@@ -61,7 +69,7 @@ export async function getAdminEvent(id: number) {
 const EVENT_CHANGED_MESSAGE =
     "검토하는 동안 글이 바뀌었습니다. 새로고침해 주세요.";
 
-// 승인 · 수정 요청 · 반려. 검토 대기인 글만 받는다(다른 관리자가 먼저 처리했으면 거절)
+// 승인, 수정 요청, 반려. 검토 대기인 글만 받는다(다른 관리자가 먼저 처리했으면 거절)
 export async function reviewEvent(
     formData: FormData
 ): Promise<ActionResult<Record<never, never>, "decision" | "note">> {
@@ -102,6 +110,12 @@ export async function reviewEvent(
             success: false,
             message: "검토 대기인 글만 처리할 수 있습니다. 새로고침해 주세요.",
         };
+    if (parsed.data.decision === "approve" && !event.bannerUrl)
+        return {
+            success: false,
+            message:
+                "대표 이미지가 없는 글은 승인할 수 없습니다. 수정을 요청해 주세요.",
+        };
     try {
         const update = reviewUpdate(
             parsed.data.decision,
@@ -112,17 +126,25 @@ export async function reviewEvent(
             event.publishedAt
         );
         // 위에서 읽은 판을 공개본으로 옮기므로, 그사이 작성자가 고친 글이면 처리하지 않는다
-        const changed = await db.communityEvent.updateMany({
-            where: {
-                id: parsed.data.id,
-                status: "pending",
-                updatedAt: reviewedAt,
-            },
-            data: update,
+        const changed = await db.$transaction(async (tx) => {
+            const result = await tx.communityEvent.updateMany({
+                where: {
+                    id: parsed.data.id,
+                    status: "pending",
+                    updatedAt: reviewedAt,
+                },
+                data: update,
+            });
+            // 승인, 반려로 공개판이 생기거나 사라졌을 때만 밖에 알린다(수정 요청은 공개판 그대로)
+            if (result.count && parsed.data.decision !== "requestChanges") {
+                await queueEventSocial(tx, parsed.data.id);
+            }
+            return result;
         });
         if (!changed.count)
             return { success: false, message: EVENT_CHANGED_MESSAGE };
         invalidateEvents();
+        dispatchSocialAfterResponse();
         return {
             success: true,
             message:

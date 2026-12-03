@@ -14,6 +14,7 @@ import Button from "@/components/ui/button";
 import { fieldDescription, FormField, Input } from "@/components/ui/form-field";
 import ModalDialog from "@/components/ui/modal-dialog";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { contributionKeys } from "@/features/contributions/api/contribution-query-keys";
 import {
     type ChartFieldProposalField,
     formatProposalValue,
@@ -26,14 +27,14 @@ import {
 type FieldName = "value" | "evidenceUrl" | "evidenceNote";
 
 /**
- * 대기 현황(2026-10-01 G1) — 안내 문장 뒤에 「검토 대기 N건 · 가장 오래 기다린 제안 N일」.
- * 운영자가 한 명이라 처리 시점을 개인 알림 대신 공개 숫자로 말한다(IMDb · Wikipedia AfC · Yelp)
+ * 대기 현황: 안내 문장 뒤에 「검토 대기 N건 · 가장 오래 기다린 제안 N일」.
+ * 운영자가 한 명이라 처리 시점을 개인 알림 대신 공개 숫자로 말한다(IMDb, Wikipedia AfC, Yelp)
  */
 function QueueStatus({ open }: { open: boolean }) {
     const t = useTranslations();
     const locale = useLocale();
     const status = useQuery({
-        queryKey: ["chart-field-proposal", "queue"],
+        queryKey: contributionKeys.chartFieldQueue(),
         queryFn: () => getChartFieldQueueStatus(),
         enabled: open,
         staleTime: 60_000,
@@ -43,7 +44,6 @@ function QueueStatus({ open }: { open: boolean }) {
     const count = status.pending.toLocaleString(locale);
     return (
         <>
-            {" · "}
             {status.oldestDays
                 ? t("contribution.proposal.queue", {
                       count,
@@ -54,16 +54,16 @@ function QueueStatus({ open }: { open: boolean }) {
     );
 }
 
-/** 입력 칸의 처음 글자 — 지금 값을 고치기 쉬운 모양으로(길이는 m:ss) */
+/** 입력 칸의 처음 글자: 지금 값을 고치기 쉬운 모양으로(길이는 m:ss) */
 function initialInput(field: ChartFieldProposalField, value: string | null) {
     if (value === null) return "";
     return field === "duration" ? formatProposalValue(field, value) : value;
 }
 
 /**
- * 채보 정보 제안 창(Compact, 2026-09-23 S2) — 값 + 근거(영상 · 공식 사이트 · 직접 확인).
+ * 채보 정보 제안 창(Compact): 값 + 근거(영상, 공식 사이트, 직접 확인).
  * 누구의 제안이든 운영자가 확인한 뒤 반영한다. 대기 중인 내 제안이 있으면 다시 내면 바뀐다고 알린다.
- * 지금 값 = 이름 → 값 줄, 발 = 취소 · 제안하기(2026-09-26 F1)
+ * 지금 값 = 이름, 값 줄, 발 = 취소, 제안하기
  */
 export default function ChartFieldProposalDialog({
     open,
@@ -181,14 +181,14 @@ export default function ChartFieldProposalDialog({
             >
                 <dl className="nl-info-rows nl-info-rows--value">
                     <div>
-                        <dt className="nl-body-secondary nl-muted">
+                        <dt className="nl-control nl-muted">
                             {t("contribution.proposal.current")}
                         </dt>
                         <dd className="nl-emphasis-label">{shownCurrent}</dd>
                     </div>
                 </dl>
                 {pendingValue !== undefined ? (
-                    <p className="nl-body-secondary nl-muted">
+                    <p className="nl-control nl-muted">
                         {t("contribution.proposal.pendingNotice", {
                             value: formatProposalValue(
                                 field,
@@ -286,8 +286,7 @@ export default function ChartFieldProposalDialog({
                         })}
                     />
                 </FormField>
-                <p className="nl-metadata nl-metadata--long nl-muted">
-                    {t("contribution.proposal.notice")}
+                <p className="nl-control nl-muted">
                     <QueueStatus open={open} />
                 </p>
             </form>

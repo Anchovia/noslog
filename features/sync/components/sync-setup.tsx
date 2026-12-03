@@ -24,6 +24,14 @@ const reducedSnapshot = () =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const serverReducedSnapshot = () => true;
 
+// 기기별 안내 펼침: 처음 붙을 때 한 번만 폭으로 열고, 그 뒤 폭이 바뀌어도 사용자가 누른 상태를 건드리지 않는다
+const openForDesktop = (node: HTMLDetailsElement | null) => {
+    if (node) node.open = window.matchMedia("(min-width: 1056px)").matches;
+};
+const openForMobile = (node: HTMLDetailsElement | null) => {
+    if (node) node.open = !window.matchMedia("(min-width: 1056px)").matches;
+};
+
 function GuideMedia({
     src,
     label,
@@ -101,7 +109,7 @@ export default function SyncSetup({
     useEffect(() => {
         if (bookmarklet) anchor.current?.setAttribute("href", bookmarklet);
     }, [bookmarklet]);
-    // 「복사됨」 은 2초 뒤 원래 글자로(버튼 부품 규칙 — 프로필 · 서열표 내보내기와 같은 시간)
+    // 「복사됨」 은 2초 뒤 원래 글자로(버튼 부품 규칙: 프로필, 서열표 내보내기와 같은 시간)
     useEffect(() => {
         if (copyState !== "copied") return;
         const timer = window.setTimeout(() => setCopyState("idle"), 2000);
@@ -120,24 +128,36 @@ export default function SyncSetup({
         }
     }
     return (
-        <div className="nl-sync-guide">
+        <div className="nl-stack">
             {showHeading ? (
                 <header className="nl-sync-guide-intro">
-                    <h2 className="nl-section-title">{t("sync.guideTitle")}</h2>
-                    <p className="nl-body nl-muted">{t("sync.guideIntro")}</p>
+                    <h2
+                        className="nl-section-title"
+                        id="sync-guide"
+                        tabIndex={-1}
+                    >
+                        {t("sync.guideTitle")}
+                    </h2>
+                    <p className="nl-body-secondary nl-muted">
+                        {t("sync.guideIntro")}
+                    </p>
                 </header>
             ) : null}
-            <ol className="nl-sync-guide-steps">
+            <ol className="nl-stack">
                 <li className="nl-sync-guide-step">
                     <span
-                        className="nl-sync-step__number nl-emphasis-label"
+                        className="nl-sync-step__number nl-caption"
                         aria-hidden
                     >
                         1
                     </span>
                     <section className="nl-sync-setup">
                         <div className="nl-sync-step-heading">
-                            <StepHeading className="nl-component-title">
+                            <StepHeading
+                                className="nl-component-title"
+                                id="sync-install"
+                                tabIndex={-1}
+                            >
                                 {t("sync.step.install")}
                             </StepHeading>
                         </div>
@@ -168,18 +188,18 @@ export default function SyncSetup({
                                     </ButtonLink>
                                 )}
                             </div>
-                            <p className="nl-body-secondary nl-muted">
-                                {t(
-                                    bookmarklet
-                                        ? "sync.drag"
-                                        : "sync.loginToCreate"
-                                )}
-                            </p>
+                            {bookmarklet ? (
+                                <p className="nl-body-secondary nl-muted">
+                                    {t("sync.drag")}
+                                </p>
+                            ) : null}
                         </div>
                         <Disclosure
                             title={t("sync.desktopGuide")}
                             className="nl-sync-guide-detail"
                             compact
+                            row
+                            ref={openForDesktop}
                         >
                             <GuideMedia
                                 src="/images/guides/bookmarklet-install.gif"
@@ -192,16 +212,20 @@ export default function SyncSetup({
                             title={t("sync.mobileGuide")}
                             className="nl-sync-mobile-guide nl-sync-guide-detail"
                             compact
+                            row
+                            ref={openForMobile}
                         >
                             <div className="nl-stack">
-                                <p className="nl-body">{t("sync.mobileAdd")}</p>
+                                <p className="nl-control">
+                                    {t("sync.mobileAdd")}
+                                </p>
                                 <GuideMedia
                                     src="/images/guides/mobile-bookmark-add.gif"
                                     label={t("sync.mobileAddAlt")}
                                     width={332}
                                     height={430}
                                 />
-                                <p className="nl-body">
+                                <p className="nl-control">
                                     {t("sync.mobileEdit")}
                                 </p>
                                 <Button
@@ -239,13 +263,17 @@ export default function SyncSetup({
                 </li>
                 <li className="nl-sync-guide-step">
                     <span
-                        className="nl-sync-step__number nl-emphasis-label"
+                        className="nl-sync-step__number nl-caption"
                         aria-hidden
                     >
                         2
                     </span>
                     <section className="nl-sync-setup">
-                        <StepHeading className="nl-component-title">
+                        <StepHeading
+                            className="nl-component-title"
+                            id="sync-login"
+                            tabIndex={-1}
+                        >
                             {t("sync.loginStep")}
                         </StepHeading>
                         <p className="nl-body-secondary nl-muted">
@@ -266,6 +294,8 @@ export default function SyncSetup({
                             title={t("sync.pegateLoginAlt")}
                             className="nl-sync-guide-detail"
                             compact
+                            row
+                            open
                         >
                             <GuideMedia
                                 src="/images/guides/nostalgia-login.gif"
@@ -278,13 +308,17 @@ export default function SyncSetup({
                 </li>
                 <li className="nl-sync-guide-step">
                     <span
-                        className="nl-sync-step__number nl-emphasis-label"
+                        className="nl-sync-step__number nl-caption"
                         aria-hidden
                     >
                         3
                     </span>
                     <section className="nl-sync-setup">
-                        <StepHeading className="nl-component-title">
+                        <StepHeading
+                            className="nl-component-title"
+                            id="sync-run"
+                            tabIndex={-1}
+                        >
                             {t("sync.step.run")}
                         </StepHeading>
                         <p className="nl-body">
@@ -300,6 +334,8 @@ export default function SyncSetup({
                             title={t("sync.runBookmarkletAlt")}
                             className="nl-sync-guide-detail"
                             compact
+                            row
+                            open
                         >
                             <GuideMedia
                                 src="/images/guides/noslog-sync.gif"

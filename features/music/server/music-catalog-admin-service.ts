@@ -1,3 +1,5 @@
+import "server-only";
+
 import { revalidatePath, updateTag } from "next/cache";
 
 import {
@@ -5,6 +7,12 @@ import {
     musicCatalogReviewSchema,
     type MusicCatalogStatus,
 } from "@/features/music/schemas/music-catalog-admin-schema";
+import {
+    applyMusicCatalogSnapshot,
+    describeMusicCatalogChanges,
+    musicCatalogSnapshotSchema,
+    parseMusicCatalogSnapshot,
+} from "@/features/music/server/catalog-sync";
 import type { AdminMusicCatalogCandidate } from "@/features/music/types/music-catalog-admin";
 import type { ActionResult } from "@/lib/actions/result";
 import { actionValidationFailure } from "@/lib/actions/validation";
@@ -12,12 +20,6 @@ import { requireAdmin } from "@/lib/admin";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
 import { logServerError } from "@/lib/observability/server";
-import {
-    applyMusicCatalogSnapshot,
-    describeMusicCatalogChanges,
-    musicCatalogSnapshotSchema,
-    parseMusicCatalogSnapshot,
-} from "@/lib/services/music/catalog-sync";
 
 type MusicCatalogReviewResult = ActionResult;
 
@@ -44,8 +46,10 @@ function refreshMusicCatalog(updatePublicData: boolean) {
     revalidatePath("/admin/catalog");
 }
 
+// range 는 관리자 목록의 쪽(adminPageArgs)
 export async function listMusicCatalogCandidates(
-    status: MusicCatalogStatus
+    status: MusicCatalogStatus,
+    range: { skip: number; take: number }
 ): Promise<AdminMusicCatalogCandidate[]> {
     await requireAdmin();
 
@@ -53,7 +57,7 @@ export async function listMusicCatalogCandidates(
         const candidates = await db.musicCatalogCandidate.findMany({
             where: { status },
             orderBy: { lastSeenAt: "desc" },
-            take: 100,
+            ...range,
         });
 
         return candidates.flatMap((candidate) => {
@@ -87,6 +91,24 @@ export async function listMusicCatalogCandidates(
         logMusicCatalogError(error, "admin.music-catalog.list.failed", "page");
         throw error;
     }
+}
+
+// 상태 탭의 건수: 상태마다 전체 기준
+export async function countMusicCatalogCandidatesByStatus(): Promise<
+    Record<MusicCatalogStatus, number>
+> {
+    await requireAdmin();
+    const rows = await db.musicCatalogCandidate.groupBy({
+        by: ["status"],
+        _count: { _all: true },
+    });
+    const counts: Record<MusicCatalogStatus, number> = {
+        pending: 0,
+        applied: 0,
+        rejected: 0,
+    };
+    for (const row of rows) counts[row.status] = row._count._all;
+    return counts;
 }
 
 export async function reviewMusicCatalogCandidate(

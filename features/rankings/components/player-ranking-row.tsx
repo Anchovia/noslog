@@ -3,10 +3,11 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import Avatar from "@/components/ui/avatar";
 import CountryMarker from "@/components/ui/country-marker";
-import ExamBadge, { isExamGrade } from "@/components/ui/exam-badge";
 import IntentLink from "@/components/ui/intent-link";
 import { SkeletonText } from "@/components/ui/skeleton";
 import ContributionLabel from "@/features/contributions/components/contribution-label";
+import ExamBadge from "@/features/exams/components/exam-badge";
+import { isExamGrade } from "@/features/exams/exam-grades";
 import type {
     GlobalRankingQuery,
     GlobalRankingRow,
@@ -14,9 +15,9 @@ import type {
 import { localizePath } from "@/lib/i18n/routing";
 import { gradeBandTone } from "@/lib/music/score-tone";
 
-// 명판은 이름 칸에 다 들어가면 BASIC·RECITAL, 넘치면 먼저 B·R 로 줄이고
+// 명판은 이름 칸에 다 들어가면 BASIC, RECITAL, 넘치면 먼저 B, R 로 줄이고
 // 그래도 넘치면 닉네임을 말줄임한다. 행마다 실제 폭을 잰다.
-// 명판 뒤 기여 라벨(2026-09-24)은 이름 · 명판보다 뒤 — 명판을 B·R 로 줄여도 안 들어가면 라벨을 숨긴다
+// 명판 뒤 기여 라벨은 이름, 명판보다 뒤: 명판을 B, R 로 줄여도 안 들어가면 라벨을 숨긴다
 function useBadgeLabelFit() {
     const ref = useRef<HTMLDivElement>(null);
     const [label, setLabel] = useState<"full" | "short">("short");
@@ -56,7 +57,7 @@ function useBadgeLabelFit() {
             // 숨겨도 폭은 잴 수 있게 둔다(보이지 않게 겹쳐 둠)
             const extra =
                 identity.querySelector<HTMLElement>(":scope > .nl-term");
-            // 이름 묶음의 자연 폭 = 국기 + 간격 + 닉네임 전체 글자 폭(말줄임 전)
+            // 이름 묶음의 자연 폭: 국기 + 간격 + 닉네임 전체 글자 폭(말줄임 전)
             const nameFull =
                 name.getBoundingClientRect().width -
                 link.getBoundingClientRect().width +
@@ -86,17 +87,24 @@ function useBadgeLabelFit() {
     return { ref, label, contribution };
 }
 
-// 순위 · 아바타 · 국기 · 이름 · 명판 · 기여 라벨 · 값.
+// 순위, 아바타, 국기, 이름, 명판, 기여 라벨, 값.
 // 국기를 이름 앞에 두어 국기 열과 이름 시작선이 행마다 맞고, 명판은 이름 꼬리표로 붙는다.
 // 명판은 탭이 고른 모드의 급수만 보여 준다.
 export default function PlayerRankingRow({
     row,
     query,
     current,
+    rankLink,
 }: {
     row: GlobalRankingRow;
     query: GlobalRankingQuery;
     current: boolean;
+    rankLink?: {
+        href: string;
+        label: string;
+        busy: boolean;
+        onSelect: () => void;
+    };
 }) {
     const locale = useLocale();
     const t = useTranslations();
@@ -119,7 +127,34 @@ export default function PlayerRankingRow({
                 className="nl-player-row__rank nl-metric-value"
                 data-podium={row.rank <= 3 ? row.rank : undefined}
             >
-                {row.rank.toLocaleString(locale)}
+                {rankLink ? (
+                    <a
+                        className="nl-link nl-text-link--underlined"
+                        href={rankLink.href}
+                        aria-label={rankLink.label}
+                        aria-disabled={rankLink.busy || undefined}
+                        onClick={(event) => {
+                            if (rankLink.busy) {
+                                event.preventDefault();
+                                return;
+                            }
+                            if (
+                                event.button !== 0 ||
+                                event.metaKey ||
+                                event.ctrlKey ||
+                                event.shiftKey ||
+                                event.altKey
+                            )
+                                return;
+                            event.preventDefault();
+                            rankLink.onSelect();
+                        }}
+                    >
+                        #{row.rank.toLocaleString(locale)}
+                    </a>
+                ) : (
+                    `#${row.rank.toLocaleString(locale)}`
+                )}
             </span>
             <Avatar
                 className="nl-avatar--compact"
@@ -132,7 +167,7 @@ export default function PlayerRankingRow({
                 data-exam-label={badgeLabel}
                 data-contribution={contribution}
             >
-                <div className="nl-player-row__name">
+                <div className="nl-player-row__name nl-inline">
                     <CountryMarker country={row.country} />
                     <IntentLink
                         href={`${localizePath(`/profile/${row.id}`, locale)}?mode=${query.mode}`}
@@ -147,7 +182,7 @@ export default function PlayerRankingRow({
                 ) : null}
                 <ContributionLabel label={row.label} />
             </div>
-            {/* 단위는 머리글(공식 Grd · NosLog 레이팅)이 말한다 — 화면에서는 빼고 낭독용으로만 둔다 */}
+            {/* 단위는 머리글(공식 Grd, NosLog 레이팅)이 말한다. 화면에서는 빼고 낭독용으로만 둔다 */}
             <span
                 className="nl-player-row__value nl-metric-value nl-toned"
                 data-tone={gradeBandTone(row.value)}
@@ -163,8 +198,8 @@ export default function PlayerRankingRow({
 }
 
 /**
- * 순위 줄 스켈레톤(2026-09-19 로딩 시안 S1) — 같은 줄 틀(48 높이 · 순위 32 · 사진 32 · 이름 · 값)에
- * 순위 · 사진 · 이름 · 값 자리. 값 · 순위는 흔한 자리 수의 폭만큼
+ * 순위 줄 스켈레톤: 같은 줄 틀(48 높이, 순위 32, 사진 32, 이름, 값)에
+ * 순위, 사진, 이름, 값 자리. 값, 순위는 흔한 자리 수의 폭만큼
  */
 export function PlayerRankingRowSkeleton() {
     return (
@@ -174,10 +209,15 @@ export function PlayerRankingRowSkeleton() {
             </span>
             <span className="nl-avatar nl-avatar--compact nl-skeleton" />
             <div className="nl-player-row__identity">
-                <SkeletonText
-                    className="nl-player-row__link nl-emphasis-label"
-                    width="m"
-                />
+                <div className="nl-player-row__name nl-inline">
+                    <span className="nl-country-marker">
+                        <span className="nl-skeleton" />
+                    </span>
+                    <SkeletonText
+                        className="nl-player-row__link nl-emphasis-label"
+                        sample="NosLogUser"
+                    />
+                </div>
             </div>
             <span className="nl-player-row__value">
                 <SkeletonText className="nl-metric-value" sample="0,000" />

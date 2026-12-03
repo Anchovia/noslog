@@ -14,7 +14,7 @@ describe("움직임 토큰 읽기", () => {
         const ease = cubicBezier("cubic-bezier(0.4, 1, 0.6, 1)");
         expect(ease(0)).toBe(0);
         expect(ease(1)).toBe(1);
-        // 감속 곡선 — 절반 시간에 절반보다 많이 와 있다
+        // 감속 곡선: 절반 시간에 절반보다 많이 와 있다
         expect(ease(0.5)).toBeGreaterThan(0.5);
         expect(cubicBezier("ease")(0.3)).toBe(0.3);
     });

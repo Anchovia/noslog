@@ -8,9 +8,7 @@ import {
 
 describe("공지 배너 그림", () => {
     it("날짜는 공지 목록 형식을 언어별로 쓴다", () => {
-        expect(announcementBannerDate("2026-10-30", "ko")).toBe(
-            "2026. 10. 30."
-        );
+        expect(announcementBannerDate("2026-10-30", "ko")).toBe("2026.10.30");
         expect(announcementBannerDate("2026-10-30", "ja")).toBe(
             "2026年10月30日"
         );

@@ -3,24 +3,24 @@ import "server-only";
 import type { ProfileProgressQuery } from "@/features/profile/schemas/public-profile-schema";
 import { profileProgressPayloadSchema } from "@/features/profile/schemas/public-profile-schema";
 import db from "@/lib/db";
-import { STATS_GRADE_SELECT, statsGrade } from "@/lib/player-stats";
+import { STATS_GRADE_SELECT, statsGrade } from "@/lib/profile/player-stats";
 
 export async function getPublicProfileProgress(
     userId: number,
     query: ProfileProgressQuery,
-    /** 본인이 자기 프로필을 볼 때 — 숨긴 플레이 활동도 본인에게는 보인다 */
+    /** 본인이 자기 프로필을 볼 때: 숨긴 플레이 활동도 본인에게는 보인다 */
     { owner = false, now = new Date() }: { owner?: boolean; now?: Date } = {}
 ) {
     const user = await db.user.findUnique({
         where: { id: userId },
-        // 지금 Grd 는 player_stats 에서(2026-10-16 DB 재설계 P4)
+        // 지금 Grd 는 player_stats 에서
         select: {
             hidePlayActivity: true,
             stats: { select: STATS_GRADE_SELECT },
         },
     });
     if (!user) return null;
-    // 플레이 활동 비공개 — 날짜별 이력은 언제 플레이했는지를 드러내므로 남에게는 지금 값만 준다
+    // 플레이 활동 비공개: 날짜별 이력은 언제 플레이했는지를 드러내므로 남에게는 지금 값만 준다
     const activityHidden = user.hidePlayActivity && !owner;
     const currentGrade = statsGrade(user.stats, query.mode);
     const since = new Date(now);
@@ -33,7 +33,7 @@ export async function getPublicProfileProgress(
     let current: number | null;
     if (query.metric === "rating") {
         const [rating, history] = await Promise.all([
-            // 지금 값은 헤더 · 랭킹과 같은 저장 레이팅(2026-10-16 K3) — 없으면(0 포함) 「레이팅 없음」
+            // 지금 값은 헤더, 랭킹과 같은 저장 레이팅: 없으면(0 포함) 「레이팅 없음」
             db.playerRating.findUnique({
                 where: { userId_mode: { userId: userId, mode: query.mode } },
                 select: { rating: true },
@@ -61,8 +61,8 @@ export async function getPublicProfileProgress(
         }));
     } else {
         const field = query.mode === "basic" ? "gradeBasic" : "gradeRecital";
-        // 기간 앞 하루를 넉넉히 둔 날짜부터만 읽는다(2026-10-15 S13) — 정확한 경계는 아래에서 지금처럼 가린다.
-        // 날짜는 day(@db.Date, 서울 날짜, 2026-10-16 P4)로 고른다
+        // 기간 앞 하루를 넉넉히 둔 날짜부터만 읽는다. 정확한 경계는 아래에서 지금처럼 가린다.
+        // 날짜는 day(@db.Date, 서울 날짜)로 고른다
         const lowerDay =
             query.range === "all"
                 ? null

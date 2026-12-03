@@ -2,6 +2,7 @@ import { getAdminAnnouncement } from "@/features/announcements/server/announceme
 import { notFound } from "next/navigation";
 import { getPollInput } from "@/features/polls/server/poll-service";
 
+import { AdminCrumb } from "@/components/admin/admin-nav";
 import BackLink from "@/components/ui/back-link";
 import PageContainer, { PageHeading } from "@/components/layout/page-container";
 import AnnouncementEditor, {
@@ -15,7 +16,7 @@ import {
 import { SITE_URL } from "@/lib/metadata/site";
 import { requireAdmin } from "@/lib/admin";
 
-// 관리자 화면의 시각은 서버 시간대와 무관하게 한국 시간으로 (2026-09-16)
+// 관리자 화면의 시각은 서버 시간대와 무관하게 한국 시간으로
 const dateFormat = new Intl.DateTimeFormat("ko-KR", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -33,7 +34,7 @@ export default async function EditAnnouncementPage({
     const announcement = await getAdminAnnouncement(parsed.data);
     if (!announcement) notFound();
 
-    // 다국어 모델 이전에 만든 공지는 legacy 제목·본문을 한국어 초안으로 끌어옴
+    // 다국어 모델 이전에 만든 공지는 legacy 제목, 본문을 한국어 초안으로 끌어옴
     const translations = Object.fromEntries(
         ANNOUNCEMENT_LOCALES.map((locale) => {
             const row = announcement.translations.find(
@@ -72,6 +73,7 @@ export default async function EditAnnouncementPage({
 
     return (
         <PageContainer width="reading">
+            <AdminCrumb>{translations.ko.title || "제목 없음"}</AdminCrumb>
             <BackLink href="/admin/announcements">공지사항</BackLink>
             <PageHeading
                 title={translations.ko.title || "제목 없음"}

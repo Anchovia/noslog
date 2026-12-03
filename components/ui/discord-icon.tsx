@@ -1,6 +1,6 @@
 import type { SVGProps } from "react";
 
-// Discord 공식 Clyde 심볼을 공통으로 사용함
+// Discord 공식 Clyde 심볼을 공통으로 사한다
 export default function DiscordIcon(props: SVGProps<SVGSVGElement>) {
     return (
         <svg

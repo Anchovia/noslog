@@ -13,9 +13,9 @@ import { serverEnv } from "@/lib/env/server";
 // Free-tier Gemini Flash, most reliable first (measured). The free lane sheds load with 503s,
 // so the next model in the list is tried before giving up.
 export const OFFICIAL_X_TRANSLATION_MODELS = [
-    // 앞에서부터 시도. 3.6 을 맨 앞에 — 2026-09-22 실측(같은 지시문 4회)에서 3.6 4/4 · 3.8 1/4 · 3.5 0/4 성공.
-    // 무료 한도는 모델마다 따로다(2026-10-15 AI Studio: Flash 하루 20회 · Flash Lite 하루 500회).
-    // 이용자 글 번역도 같은 키 · 같은 목록이라 Flash 둘이 바닥나면 Lite 가 받친다. 3.5 Flash 는 무료 한도 표에 없어 뺐다
+    // 앞에서부터 시도. 3.6 을 맨 앞에: 실측(같은 지시문 4회)에서 3.6 4/4, 3.8 1/4, 3.5 0/4 성공.
+    // 무료 한도는 모델마다 따로다(AI Studio: Flash 하루 20회, Flash Lite 하루 500회).
+    // 이용자 글 번역도 같은 키, 같은 목록이라 Flash 둘이 바닥나면 Lite 가 받친다. 3.5 Flash 는 무료 한도 표에 없어 뺐다
     "gemini-3.6-flash",
     "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
@@ -25,7 +25,7 @@ export const OFFICIAL_X_TRANSLATION_MODELS = [
 ] as const;
 export const OFFICIAL_X_TRANSLATION_MODEL = OFFICIAL_X_TRANSLATION_MODELS[0];
 const TRANSLATION_TIMEOUT_MS = 20_000;
-// 리듬게임 공지 특유의 용어를 고정하고 링크·해시태그·고유명사는 손대지 않게 한다.
+// 리듬게임 공지 특유의 용어를 고정하고 링크, 해시태그, 고유명사는 손대지 않게 한다.
 export const OFFICIAL_X_TRANSLATION_INSTRUCTION = `You translate short Japanese posts from the official X account of NOSTALGIA, a Konami arcade rhythm game played on a piano-style keyboard, into Korean and English for a fan site.
 
 Rules:
@@ -61,11 +61,11 @@ export function parseOfficialXPostTranslations(
     }
 }
 
-// 다음 모델로 넘어갈 가치가 있는 오류 — 429(쿼터) · 5xx(과부하) · 404(그 키에서 안 되는 모델) · 403(권한),
-// 그리고 시간 초과 · 네트워크 오류(ApiError 가 아니다). 2026-09-23 에는 첫 모델에서 막히면 나머지를
-// 시도조차 하지 않아 번역이 통째로 멈췄다(무료 등급은 과부하가 날마다 모델을 옮겨 다닌다 — 09-24 실측 3.8 0/3 · 3.5 3/3).
+// 다음 모델로 넘어갈 가치가 있는 오류: 429(쿼터), 5xx(과부하), 404(그 키에서 안 되는 모델), 403(권한),
+// 그리고 시간 초과, 네트워크 오류(ApiError 가 아니다). 예전에는 첫 모델에서 막히면 나머지를
+// 시도조차 하지 않아 번역이 통째로 멈췄다(무료 등급은 과부하가 날마다 모델을 옮겨 다닌다. 09-24 실측 3.8 0/3, 3.5 3/3).
 // 잘못된 요청(400)처럼 모델을 바꿔도 같은 결과인 오류만 즉시 포기한다
-function isRetryable(error: unknown) {
+export function shouldTryNextTranslationModel(error: unknown) {
     if (!(error instanceof ApiError)) return true;
     return (
         error.status === 403 ||
@@ -114,13 +114,13 @@ export async function translateOfficialXPost(
             }
             return { ko: restore(parsed.ko), en: restore(parsed.en) };
         } catch (error) {
-            // 어느 모델이 어떤 상태로 막혔는지 로그 한 줄로 — 운영에서 원인을 좁히는 단서
+            // 어느 모델이 어떤 상태로 막혔는지 로그 한 줄로: 운영에서 원인을 좁히는 단서
             const status = error instanceof ApiError ? error.status : "?";
             console.error(
                 `[official-x] ${model} failed to translate the latest post (status ${status})`,
                 error
             );
-            if (!isRetryable(error)) return null;
+            if (!shouldTryNextTranslationModel(error)) return null;
         }
     }
     return null;

@@ -58,7 +58,7 @@ const EXTENSIONS: Record<string, string> = {
 
 // 사진 속 위치 정보 같은 메타데이터를 올리지 않으려고 canvas 에 다시 그려 픽셀만 새 파일로 만든다.
 // WebP 를 못 만드는 브라우저(Safari)는 PNG 를 돌려줘 사진이 몇 MB 로 커지므로, JPEG 사진은 JPEG 로 다시 만든다.
-// 그래도 한도를 넘으면 지금처럼 원본을 올린다 — 다시 만들기 때문에 올라가던 사진이 막히지 않게
+// 그래도 한도를 넘으면 지금처럼 원본을 올린다. 다시 만들기 때문에 올라가던 사진이 막히지 않게
 export async function reencodeImageForUpload(file: File) {
     const image = await loadImage(file);
     const size = fitImageSize(image.naturalWidth, image.naturalHeight);

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { AdminCrumb } from "@/components/admin/admin-nav";
 import PageContainer, { PageHeading } from "@/components/layout/page-container";
 import BackLink from "@/components/ui/back-link";
 import { StatusMessage } from "@/components/ui/status-message";
@@ -28,7 +29,7 @@ const dateFormat = new Intl.DateTimeFormat("ko-KR", {
     timeZone: "Asia/Seoul",
 });
 
-// 이벤트 한 건 검토 — 작성 중인 판을 공개 화면 렌더러로 그대로 보고, 아래에서 승인 · 수정 요청 · 반려
+// 이벤트 한 건 검토: 작성 중인 판을 공개 화면 렌더러로 그대로 보고, 아래에서 승인, 수정 요청, 반려
 export default async function AdminEventPage({
     params,
 }: {
@@ -39,12 +40,13 @@ export default async function AdminEventPage({
     if (!Number.isSafeInteger(id) || id < 1) notFound();
     const event = await getAdminEvent(id);
     if (!event) notFound();
-    // 투표는 글의 작성판 · 공개판과 따로 한 벌만 저장된다 — 검토할 때 지금 저장된 투표를 함께 본다
+    // 투표는 글의 작성판, 공개판과 따로 한 벌만 저장된다. 검토할 때 지금 저장된 투표를 함께 본다
     const poll = await getPollInput({ eventId: event.id });
     const editingPublished =
         event.publishedAt !== null && event.status !== "approved";
     return (
         <PageContainer width="reading">
+            <AdminCrumb>{event.title}</AdminCrumb>
             <BackLink href="/admin/events">이벤트</BackLink>
             <PageHeading
                 title={event.title}

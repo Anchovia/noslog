@@ -9,11 +9,11 @@ import {
     useLocalizedHref,
     useTranslations,
 } from "@/components/i18n/locale-provider";
-import type { MusicDetailProps } from "@/components/music/music-detail-types";
 import ActionButton from "@/components/ui/action-button";
 import IntentLink from "@/components/ui/intent-link";
 import { StatusMessage } from "@/components/ui/status-message";
 import { communityOptions } from "@/features/music/api/community";
+import type { MusicDetailProps } from "@/features/music/types/music-detail";
 
 import CommunityOpinions from "./community-opinions";
 import CommunityTierVotes from "./community-tier-votes";
@@ -38,7 +38,10 @@ export default function MusicCommunityPanel({
         `/music/${music.music.index}/${music.difficulty.toLowerCase()}?${new URLSearchParams({ ...Object.fromEntries(params), tab: "tier" })}`
     );
     return (
-        <div className="nl-community-panel" aria-busy={query.isFetching}>
+        <div
+            className="nl-community-panel nl-stack"
+            aria-busy={query.isFetching}
+        >
             {query.isError ? (
                 <StatusMessage
                     tone="quiet"
@@ -58,8 +61,8 @@ export default function MusicCommunityPanel({
             ) : null}
             {data ? (
                 <div className="nl-community-columns">
-                    {/* 평가 탭 = 패턴 투표 → 서열 투표 → 의견. 집계 결과(패턴 경향 · 서열 배치)는 개요 · 머리에 (2026-09-16) */}
-                    <div className="nl-community-contribute">
+                    {/* 평가 탭: 패턴 투표, 서열 투표, 의견. 집계 결과(패턴 경향, 서열 배치)는 개요, 머리에 */}
+                    <div className="nl-stack">
                         <PatternEvaluationForm
                             chartId={music.chartDetail.id}
                             data={data}
@@ -71,9 +74,13 @@ export default function MusicCommunityPanel({
                             data={data}
                             accountId={music.accountId}
                             returnTo={returnTo}
+                            constant={
+                                music.music.constants?.[music.difficulty] ??
+                                null
+                            }
                         />
                     </div>
-                    {/* 의견 = 구역 제목 → 작성 칸(새 의견) → 목록. 내 의견이 있으면 작성 칸 대신 내 줄의 「수정」 이 그 자리에서 펼친다 (2026-09-16) */}
+                    {/* 의견: 구역 제목, 작성 칸(새 의견), 목록. 내 의견이 있으면 작성 칸 대신 내 줄의 「수정」 이 그 자리에서 펼친다 */}
                     <CommunityOpinions
                         chartId={music.chartDetail.id}
                         initialData={data.opinions}

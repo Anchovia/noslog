@@ -12,7 +12,7 @@ import db from "@/lib/db";
 import type { Locale } from "@/lib/i18n/routing";
 import { SUPPORTED_LOCALES } from "@/lib/i18n/routing";
 
-/** 글 하나에 투표 하나 — 어느 글에 딸렸는지 */
+/** 글 하나에 투표 하나: 어느 글에 딸렸는지 */
 export type PollOwner = { announcementId: number } | { eventId: number };
 
 type Prisma = typeof db;
@@ -25,7 +25,7 @@ const localeTexts = (rows: { locale: string; text?: string }[]) =>
             .map((row) => [row.locale, row.text ?? ""])
     ) as Partial<Record<Locale, string>>;
 
-/** 글쓰기 화면이 쓰는 값 — 저장된 투표를 만들기 창 모양으로 돌려준다 */
+/** 글쓰기 화면이 쓰는 값: 저장된 투표를 만들기 창 모양으로 돌려준다 */
 export async function getPollInput(owner: PollOwner) {
     // 이벤트 투표는 getOwnEvent 로 작성자를 확인한 뒤에 부른다. 공지 투표는 미공개도 돌려주므로 여기서 막는다
     if ("announcementId" in owner) await requireAdmin();
@@ -115,8 +115,8 @@ const savedPollShape = (
 });
 
 /**
- * 글을 저장할 때 투표도 함께 저장한다(2026-09-23 V2).
- * `poll` 이 null 이면 이 글의 투표를 지운다 — 표가 있으면 지우지 않고 「잠김」 으로 돌려준다.
+ * 글을 저장할 때 투표도 함께 저장한다.
+ * `poll` 이 null 이면 이 글의 투표를 지운다. 표가 있으면 지우지 않고 「잠김」 으로 돌려준다.
  * 표가 들어온 뒤에는 마감 시각과(허용했다면) 선택지 추가만 받는다.
  */
 export async function savePollWithPost(
@@ -139,7 +139,7 @@ export async function savePollWithPost(
     const invalid = validatePollInput(poll, now);
     if (invalid) return invalid;
 
-    // 선택지 id 는 폼에서 오므로 이 투표의 것만 받는다 — 다른 글의 선택지를 고치지 못하게(2026-10-16)
+    // 선택지 id 는 폼에서 오므로 이 투표의 것만 받는다. 다른 글의 선택지를 고치지 못하게
     const ownOptionIds = new Set(current?.options.map((option) => option.id));
     if (
         poll.options.some(
@@ -168,7 +168,7 @@ export async function savePollWithPost(
         ? await tx.poll.update({ where: { id: current.id }, data: settings })
         : await tx.poll.create({ data: { ...owner, ...settings } });
 
-    // 질문 글 — 채운 언어만 남긴다
+    // 질문 글: 채운 언어만 남긴다
     await tx.pollTranslation.deleteMany({ where: { pollId: saved.id } });
     await tx.pollTranslation.createMany({
         data: SUPPORTED_LOCALES.filter((locale) => poll.question[locale]).map(
@@ -180,7 +180,7 @@ export async function savePollWithPost(
         ),
     });
 
-    // 선택지 — 남은 것은 글만 고치고, 빠진 것은 지운다(표가 있으면 위에서 이미 막았다)
+    // 선택지: 남은 것은 글만 고치고, 빠진 것은 지운다(표가 있으면 위에서 이미 막았다)
     const keptIds = poll.options
         .map((option) => option.id)
         .filter((id): id is number => id !== undefined);
@@ -216,7 +216,7 @@ export async function savePollWithPost(
 }
 
 /**
- * 공개판이 있는 이벤트 글을 저장할 때의 투표 — 마감 날짜만 받는다.
+ * 공개판이 있는 이벤트 글을 저장할 때의 투표: 마감 날짜만 받는다.
  * 투표를 새로 만들거나 지우거나 마감 밖의 것을 바꾸면 「published」 로 돌려주고 아무것도 쓰지 않는다.
  */
 export async function savePublishedPoll(
@@ -250,7 +250,7 @@ type PublicPollBase = {
     myOptionIds: number[];
 };
 
-/** showResults 는 「투표한 뒤」 · 「마감한 뒤」 규칙까지 계산한 값이다. 거짓이면 표 수를 응답에 싣지 않는다 */
+/** showResults 는 「투표한 뒤」, 「마감한 뒤」 규칙까지 계산한 값이다. 거짓이면 표 수를 응답에 싣지 않는다 */
 export type PublicPoll = PublicPollBase &
     (
         | { showResults: false; options: { id: number; text: string }[] }
@@ -264,7 +264,7 @@ export type PollVoteResult =
     | { success: true; poll: PublicPoll }
     | { success: false; message: string; retryable?: boolean };
 
-/** 공개 화면이 쓰는 값 — 로그인하지 않았으면 결과만 보여 주고 투표는 막는다 */
+/** 공개 화면이 쓰는 값: 로그인하지 않았으면 결과만 보여 주고 투표는 막는다 */
 export async function getPublicPoll(
     owner: PollOwner | { id: number },
     locale: Locale,
@@ -285,7 +285,7 @@ export async function getPublicPoll(
         },
     });
     if (!poll) return null;
-    // 내 표 · 투표자 수를 함께 — 투표자 수는 DB 에서 센다(2026-10-15 S13, 예전에는 투표자 행 전부를 받아 셌다)
+    // 내 표, 투표자 수를 함께: 투표자 수는 DB 에서 센다(예전에는 투표자 행 전부를 받아 셌다)
     const [mine, [voters]] = await Promise.all([
         userId
             ? db.pollVote.findMany({
@@ -339,7 +339,7 @@ export async function getPublicPoll(
 
 export type PollVoteError = "closed" | "unknown-option" | "too-many";
 
-/** 표 내기 — 마감 전에는 바꿀 수 있다(고른 것을 통째로 바꿔 넣는다) */
+/** 표 내기: 마감 전에는 바꿀 수 있다(고른 것을 통째로 바꿔 넣는다) */
 export async function castVote(
     pollId: number,
     userId: number,
@@ -376,7 +376,7 @@ export async function castVote(
     const limit = poll.multiple ? (poll.maxChoices ?? poll.options.length) : 1;
     if (chosen.length > limit) return "too-many";
     await db.$transaction(async (tx) => {
-        // 같은 사람의 요청이 동시에 오면 지우기 · 넣기가 엇갈려 표가 한도보다 많이 남는다
+        // 같은 사람의 요청이 동시에 오면 지우기, 넣기가 엇갈려 표가 한도보다 많이 남는다
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`poll-vote:${pollId}:${userId}`}))`;
         await tx.pollVote.deleteMany({ where: { pollId, userId } });
         await tx.pollVote.createMany({

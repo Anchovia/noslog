@@ -29,7 +29,7 @@ export async function completeOnboarding(
         ? requestedLocale
         : DEFAULT_LOCALE;
     const t = createTranslator(getMessages(formLocale));
-    const session = await getSession();
+    const session = await getSession({ allowIncompleteProfile: true });
     if (!session.id) {
         return {
             success: false,
@@ -106,7 +106,7 @@ export async function completeOnboarding(
 }
 
 /**
- * 닉네임을 쓸 수 있는지 미리 확인(2026-10-01 온보딩 ② — Discord 식, 칸을 떠날 때).
+ * 닉네임을 쓸 수 있는지 미리 확인(Discord 식, 칸을 떠날 때).
  * 저장 때의 고유 제약과 같은 기준(검증 뒤 값이 똑같은 다른 계정이 있는지)이고, 최종 판단은 저장 때 다시 한다
  */
 export async function checkOnboardingNickname(
@@ -115,7 +115,7 @@ export async function checkOnboardingNickname(
 ): Promise<{ available: boolean; message: string }> {
     const locale = isLocale(requestedLocale) ? requestedLocale : DEFAULT_LOCALE;
     const t = createTranslator(getMessages(locale));
-    const session = await getSession();
+    const session = await getSession({ allowIncompleteProfile: true });
     if (!session.id)
         return {
             available: false,

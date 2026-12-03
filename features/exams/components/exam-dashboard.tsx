@@ -1,36 +1,40 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
 import {
     requestExamProofUpload,
     submitExamProof,
 } from "@/app/(site)/exams/actions";
-import type {
-    ExamDashboardItem,
-    ExamMode,
-} from "@/components/exams/dashboard/exam-dashboard-types";
-import {
-    canEnterExam,
-    getDefaultExam,
-} from "@/components/exams/dashboard/exam-dashboard-utils";
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
-import ExamBadge, { isExamGrade } from "@/components/ui/exam-badge";
-import StatStrip from "@/components/ui/stat-strip";
+import MusicJacket from "@/components/music/music-jacket";
+import { LoadingStatus, SkeletonText } from "@/components/ui/skeleton";
+import ExamBadge from "@/features/exams/components/exam-badge";
 import ExamNavigation from "@/features/exams/components/exam-navigation";
+import ExamPassConditions from "@/features/exams/components/exam-pass-conditions";
+import ExamPassersRail from "@/features/exams/components/exam-passers-rail";
 import ExamPractice from "@/features/exams/components/exam-practice";
 import ExamProofUpload from "@/features/exams/components/exam-proof-upload";
 import ExamStages from "@/features/exams/components/exam-stages";
 import ExamStatus, {
     getExamStatus,
 } from "@/features/exams/components/exam-status";
+import {
+    canEnterExam,
+    getDefaultExam,
+} from "@/features/exams/exam-dashboard-utils";
+import { isExamGrade } from "@/features/exams/exam-grades";
 import { getExamIdentity } from "@/features/exams/exam-identity";
 import { createExamProofSubmissionFormData } from "@/features/exams/schemas/exam-proof-schema";
+import type {
+    ExamDashboardItem,
+    ExamMode,
+} from "@/features/exams/types/exam-dashboard";
 import { localizePath } from "@/lib/i18n/routing";
 import { uploadGrantedImage } from "@/lib/uploads/client-image-upload";
 
-export type { ExamDashboardItem } from "@/components/exams/dashboard/exam-dashboard-types";
+export type { ExamDashboardItem } from "@/features/exams/types/exam-dashboard";
 
 export default function ExamDashboard({
     exams,
@@ -45,16 +49,11 @@ export default function ExamDashboard({
     const t = useTranslations();
     const router = useRouter();
     const pathname = usePathname();
-    const query = useSearchParams();
     const slug = pathname.includes("/exams/")
         ? pathname.split("/exams/")[1]
         : initialSlug;
     const explicit = exams.find((exam) => exam.slug === slug);
-    const requestedMode = query.get("mode");
-    const mode = (explicit?.mode ??
-        (requestedMode === "recital" || requestedMode === "event"
-            ? requestedMode
-            : "basic")) as ExamMode;
+    const mode: ExamMode = explicit?.mode ?? "basic";
     const modeExams = exams
         .filter((exam) => exam.mode === mode)
         .sort((a, b) => (b.grade ?? 0) - (a.grade ?? 0) || a.id - b.id);
@@ -84,20 +83,6 @@ export default function ExamDashboard({
             "",
             localizePath(`/exams/${exam.slug}`, locale)
         );
-    }
-    function changeMode(nextMode: ExamMode) {
-        const next = getDefaultExam(
-            exams
-                .filter((exam) => exam.mode === nextMode)
-                .sort((a, b) => (b.grade ?? 0) - (a.grade ?? 0) || a.id - b.id)
-        );
-        if (next) selectExam(next);
-        else
-            window.history.pushState(
-                {},
-                "",
-                localizePath(`/exams?mode=${nextMode}`, locale)
-            );
     }
     async function handleProofUpload(file: File) {
         if (!selected) return false;
@@ -163,148 +148,193 @@ export default function ExamDashboard({
         selected &&
         selected.grade !== null &&
         selected.rewards.length > 0 &&
-        // 보상 종류는 grade · music_unlock 둘뿐(2026-10-16 ExamRewardType)
+        // 보상 종류는 grade, music_unlock 둘뿐
         selected.rewards.every((reward) => reward.type === "grade")
     );
 
+    const hasCover = Boolean(
+        selected && selected.mode !== "event" && selected.stages.length >= 3
+    );
     return (
         <div className="nl-exams">
-            <header className="nl-exams__identity">
-                <h1 className="nl-page-title">{t("exams.title")}</h1>
+            <header className="nl-exam-band">
+                <div className="nl-exam-band__body">
+                    {hasCover && selected ? (
+                        <span
+                            className="nl-exam-tile__cover nl-exam-tile__cover--split nl-exam-band__cover"
+                            aria-hidden
+                        >
+                            {selected.stages.slice(0, 3).map((stage, order) => (
+                                <MusicJacket
+                                    key={`${order}-${stage.musicIndex}`}
+                                    appearance="foundation"
+                                    index={stage.musicIndex}
+                                    background={null}
+                                    title=""
+                                    className="nl-exam-tile__piece"
+                                    fallback={<span />}
+                                />
+                            ))}
+                        </span>
+                    ) : null}
+                    <div className="nl-exam-head__title">
+                        <h1 className="nl-display" id="exam-title">
+                            {selected ? examTitle(selected) : t("exams.title")}
+                        </h1>
+                        {selected &&
+                        getExamStatus(selected, isAuthenticated) === "passed"
+                            ? examState(selected, true)
+                            : null}
+                    </div>
+                    <ExamNavigation
+                        exams={modeExams}
+                        selected={selected}
+                        onSelect={selectExam}
+                        getLabel={examLabel}
+                        getState={examState}
+                    />
+                </div>
             </header>
-            <ExamNavigation
-                mode={mode}
-                exams={modeExams}
-                selected={selected}
-                onModeChange={changeMode}
-                onSelect={selectExam}
-                getLabel={examLabel}
-                getState={examState}
-            />
             <div className="nl-exams__content">
                 {selected ? (
                     <>
-                        <section
-                            className="nl-exam-head"
-                            aria-labelledby="exam-title"
-                        >
-                            <div className="nl-exam-head__title">
-                                <h2
-                                    className="nl-section-title"
-                                    id="exam-title"
-                                >
-                                    {examTitle(selected)}
-                                </h2>
-                                {examState(selected, true)}
-                            </div>
-                            {/* 급 머리 H2(2026-09-22) — 상태는 제목 옆 태그, 사실은 수치 띠 세 칸 */}
-                            <StatStrip
-                                items={[
-                                    // 요구 Grd. 가 없는 검정은 칸을 만들지 않는다(값 없는 수치 칸 없음)
-                                    Boolean(selected.requiredGrade) && {
-                                        key: "required",
-                                        label: t("exams.requiredGrade"),
-                                        value: selected.requiredGrade.toLocaleString(
-                                            locale
-                                        ),
-                                        // 넘었으면 합격 체크와 같은 성공색 — 모자란 양은 머리 태그가 말한다
-                                        color: gradeMet
-                                            ? "var(--nl-feedback-success-marker)"
-                                            : undefined,
-                                    },
-                                    {
-                                        key: "fee",
-                                        label: t("exams.fee"),
-                                        value: `${selected.feeNos.toLocaleString(locale)} nos`,
-                                    },
-                                    // 칭호 보상만 띠 칸에 — 곡 해금 같은 긴 보상은 띠 아래 한 줄(칸을 넘치지 않게)
-                                    rewardIsTitle && {
-                                        key: "reward",
-                                        label: t("exams.reward"),
-                                        // 칭호 = 랭킹 · 프로필의 검정 명판, 칸이 넉넉해 풀 이름형(2026-09-25 B2)
-                                        value:
-                                            (selected.mode === "basic" ||
-                                                selected.mode === "recital") &&
-                                            isExamGrade(selected.grade) ? (
-                                                <span data-exam-label="full">
-                                                    <ExamBadge
-                                                        mode={
-                                                            selected.mode ===
-                                                            "recital"
-                                                                ? "recital"
-                                                                : "basic"
+                        <div className="nl-exams__layout">
+                            <div className="nl-exams__main">
+                                <div className="nl-exams__info">
+                                    {selected.scoringType === "score" ? (
+                                        <ExamPassConditions exam={selected} />
+                                    ) : null}
+                                    <section className="nl-exam-conditions">
+                                        <h2 className="nl-component-title">
+                                            {t("exams.conditions")}
+                                        </h2>
+                                        <dl className="nl-exam-side__conditions nl-control">
+                                            {selected.requiredGrade ? (
+                                                <div>
+                                                    <dt>
+                                                        {t(
+                                                            "exams.requiredGrade"
+                                                        )}
+                                                    </dt>
+                                                    <dd
+                                                        style={
+                                                            gradeMet
+                                                                ? {
+                                                                      color: "var(--nl-feedback-success-marker)",
+                                                                  }
+                                                                : undefined
                                                         }
-                                                        exam={selected.grade}
-                                                    />
-                                                </span>
-                                            ) : (
-                                                examTitle(selected)
-                                            ),
-                                    },
-                                ]}
-                            />
-                            {!rewardIsTitle ? (
-                                <p className="nl-body-secondary nl-muted">
-                                    {t("exams.reward")} ·{" "}
-                                    {selected.rewards.length
-                                        ? selected.rewards
-                                              .map((reward) => reward.label)
-                                              .join(" · ")
-                                        : t("exams.none")}
-                                </p>
-                            ) : null}
-                        </section>
-                        {selected.scoringType === "recital_point" ? (
-                            <p className="nl-body-secondary nl-muted">
-                                {t("exams.recital.explanation")}
-                            </p>
-                        ) : null}
-                        <ExamStages
-                            exam={selected}
-                            personal={
-                                isAuthenticated &&
-                                selected.scoringType === "score" &&
-                                selected.mode !== "recital"
-                            }
-                        />
-                        <div className="nl-exams__personal">
-                            {isAuthenticated &&
-                            selected.scoringType === "score" &&
-                            selected.mode !== "recital" ? (
-                                <ExamPractice
-                                    key={`practice-${selected.id}`}
+                                                    >
+                                                        {(
+                                                            selected.requiredGrade /
+                                                            100
+                                                        ).toLocaleString(
+                                                            locale,
+                                                            {
+                                                                minimumFractionDigits: 2,
+                                                                maximumFractionDigits: 2,
+                                                            }
+                                                        )}
+                                                    </dd>
+                                                </div>
+                                            ) : null}
+                                            <div>
+                                                <dt>{t("exams.fee")}</dt>
+                                                <dd>{`${selected.feeNos.toLocaleString(locale)} nos`}</dd>
+                                            </div>
+                                            <div>
+                                                <dt>{t("exams.reward")}</dt>
+                                                <dd>
+                                                    {rewardIsTitle &&
+                                                    (selected.mode ===
+                                                        "basic" ||
+                                                        selected.mode ===
+                                                            "recital") &&
+                                                    isExamGrade(
+                                                        selected.grade
+                                                    ) ? (
+                                                        <span data-exam-label="full">
+                                                            <ExamBadge
+                                                                mode={
+                                                                    selected.mode ===
+                                                                    "recital"
+                                                                        ? "recital"
+                                                                        : "basic"
+                                                                }
+                                                                exam={
+                                                                    selected.grade
+                                                                }
+                                                            />
+                                                        </span>
+                                                    ) : selected.rewards
+                                                          .length ? (
+                                                        selected.rewards
+                                                            .map(
+                                                                (reward) =>
+                                                                    reward.label
+                                                            )
+                                                            .join(" · ")
+                                                    ) : (
+                                                        t("exams.none")
+                                                    )}
+                                                </dd>
+                                            </div>
+                                        </dl>
+                                    </section>
+                                </div>
+                                <ExamStages
                                     exam={selected}
-                                />
-                            ) : null}
-                            {/* 합격한 급 · 자격이 없는 급(Grd. 부족 · 동기화 필요)은 인증 구역을 두지 않는다 — 상태는 머리 태그가 말한다.
-                                로그아웃이면 제목 줄 로그인 링크, 심사 중이면 결과 한 줄은 남긴다 */}
-                            {selected.mode !== "event" &&
-                            !selected.isAchieved &&
-                            (!isAuthenticated ||
-                                selected.submissionStatus === "pending" ||
-                                (canEnterExam(selected) &&
-                                    selected.playerGrade !== null &&
-                                    selected.hasSyncedIdentity)) ? (
-                                <ExamProofUpload
-                                    key={`proof-${selected.id}`}
-                                    exam={selected}
-                                    isAuthenticated={isAuthenticated}
-                                    message={
-                                        uploadFeedback?.examId === selected.id
-                                            ? uploadFeedback.message
-                                            : null
-                                    }
-                                    onUpload={handleProofUpload}
-                                    requiresLogin={
-                                        uploadFeedback?.examId ===
-                                            selected.id &&
-                                        uploadFeedback.requiresLogin
-                                    }
-                                    onClearMessage={() =>
-                                        setUploadFeedback(null)
+                                    personal={
+                                        isAuthenticated &&
+                                        selected.scoringType === "score" &&
+                                        selected.mode !== "recital"
                                     }
                                 />
-                            ) : null}
+                                <div className="nl-exams__personal">
+                                    {isAuthenticated &&
+                                    selected.scoringType === "score" &&
+                                    selected.mode !== "recital" ? (
+                                        <ExamPractice
+                                            key={`practice-${selected.id}`}
+                                            exam={selected}
+                                        />
+                                    ) : null}
+                                </div>
+                            </div>
+                            <ExamPassersRail
+                                key={`side-${selected.id}`}
+                                examId={selected.id}
+                            >
+                                {/* 합격했거나 자격이 없는 급은 인증 구역을 두지 않는다 */}
+                                {selected.mode !== "event" &&
+                                !selected.isAchieved &&
+                                (!isAuthenticated ||
+                                    selected.submissionStatus === "pending" ||
+                                    (canEnterExam(selected) &&
+                                        selected.playerGrade !== null &&
+                                        selected.hasSyncedIdentity)) ? (
+                                    <ExamProofUpload
+                                        key={`proof-${selected.id}`}
+                                        exam={selected}
+                                        isAuthenticated={isAuthenticated}
+                                        message={
+                                            uploadFeedback?.examId ===
+                                            selected.id
+                                                ? uploadFeedback.message
+                                                : null
+                                        }
+                                        onUpload={handleProofUpload}
+                                        requiresLogin={
+                                            uploadFeedback?.examId ===
+                                                selected.id &&
+                                            uploadFeedback.requiresLogin
+                                        }
+                                        onClearMessage={() =>
+                                            setUploadFeedback(null)
+                                        }
+                                    />
+                                ) : null}
+                            </ExamPassersRail>
                         </div>
                     </>
                 ) : (
@@ -312,6 +342,76 @@ export default function ExamDashboard({
                         {t("exams.empty")}
                     </p>
                 )}
+            </div>
+        </div>
+    );
+}
+
+export function ExamDashboardSkeleton() {
+    const t = useTranslations();
+    return (
+        <div className="nl-exams" aria-busy="true">
+            <LoadingStatus label={t("common.loading")} />
+            <header className="nl-exam-band" aria-hidden="true">
+                <div className="nl-exam-band__body">
+                    <div className="nl-exam-head__title">
+                        <div className="nl-display" style={{ width: "50%" }}>
+                            <SkeletonText className="nl-display" />
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <div className="nl-exams__content" aria-hidden="true">
+                <div className="nl-exams__layout">
+                    <div className="nl-exams__main">
+                        <div className="nl-exams__info">
+                            <section className="nl-exam-conditions">
+                                <h2 className="nl-component-title">
+                                    {t("exams.conditions")}
+                                </h2>
+                                <dl className="nl-exam-side__conditions nl-control">
+                                    {(
+                                        ["exams.fee", "exams.reward"] as const
+                                    ).map((key) => (
+                                        <div key={key}>
+                                            <dt>{t(key)}</dt>
+                                            <dd>
+                                                <SkeletonText
+                                                    className="nl-control"
+                                                    sample="000 nos"
+                                                />
+                                            </dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                            </section>
+                        </div>
+                        <section className="nl-exam-stages">
+                            <h3 className="nl-section-title">
+                                {t("exams.stage.title")}
+                            </h3>
+                            <ol>
+                                {[0, 1, 2].map((row) => (
+                                    <li key={row} className="nl-exam-stage">
+                                        <div className="nl-exam-stage__row">
+                                            <span className="nl-exam-stage__jacket nl-skeleton" />
+                                            <span className="nl-exam-stage__identity">
+                                                <SkeletonText
+                                                    className="nl-exam-stage__title"
+                                                    width="l"
+                                                />
+                                                <SkeletonText
+                                                    className="nl-exam-stage__artist"
+                                                    width="m"
+                                                />
+                                            </span>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ol>
+                        </section>
+                    </div>
+                </div>
             </div>
         </div>
     );

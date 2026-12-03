@@ -15,7 +15,7 @@ import { getUser } from "@/lib/user";
 
 export default async function HomePage() {
     const { locale, t } = await getServerI18n();
-    // 셸이 이미 같은 요청에서 세션을 읽는다(getSessionUser 는 요청 단위 cache) — 조회가 늘지 않는다
+    // 셸이 이미 같은 요청에서 세션을 읽는다(getSessionUser 는 요청 단위 cache): 조회가 늘지 않는다
     const [announcements, liveEvents, officialPost, user] = await Promise.all([
         getHomeAnnouncements(locale),
         getHomeLiveEvents(),
@@ -28,7 +28,7 @@ export default async function HomePage() {
         "@context": "https://schema.org",
         "@type": "WebSite",
         name: SITE_NAME,
-        // 검색 결과의 사이트 이름 후보(Google 사이트 이름 — 2026-10-01 메타데이터 점검 S)
+        // 검색 결과의 사이트 이름 후보(Google 사이트 이름)
         alternateName: "노스로그",
         url: `${SITE_URL}${homeHref}`,
         description: t("home.tagline"),
@@ -59,9 +59,7 @@ export default async function HomePage() {
                         <h1 className="nl-page-title" lang="en">
                             NosLog
                         </h1>
-                        <p className="nl-metadata nl-muted">
-                            {t("home.tagline")}
-                        </p>
+                        <p className="nl-metadata">{t("home.tagline")}</p>
                     </div>
                 </div>
                 <HomeSearch />

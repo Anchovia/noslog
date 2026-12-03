@@ -54,7 +54,7 @@ export function resolveTierDropTarget(
     return { bandId, index };
 }
 
-// 드롭 결과를 로컬 보드에만 반영해 일괄 적용 전까지 DB 요청을 막음
+// 드롭 결과를 로컬 보드에만 반영해 일괄 적용 전까지 DB 요청을 막는다
 export function moveTierEntryInBoard(
     bands: TierBandData[],
     entryId: number,
@@ -92,7 +92,7 @@ export function moveTierEntryInBoard(
     }));
 }
 
-// 원본과 비교해 저장이 필요한 채보 수를 계산함
+// 원본과 비교해 저장이 필요한 채보 수를 계한다
 export function getTierBoardChangeCount(
     initialBands: TierBandData[],
     currentBands: TierBandData[]
@@ -127,7 +127,7 @@ export function getTierBoardChangeCount(
     }).length;
 }
 
-// 보드의 현재 배치를 서버 액션에 전달할 형태로 변환함
+// 보드의 현재 배치를 서버 액션에 전달할 형태로 변한다
 export function getTierEntryPlacements(
     bands: TierBandData[]
 ): TierEntryPlacement[] {

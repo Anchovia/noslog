@@ -12,7 +12,6 @@ import {
 import ActionButton from "@/components/ui/action-button";
 import ButtonLink from "@/components/ui/button-link";
 import { FormField, TextArea } from "@/components/ui/form-field";
-import LoginPrompt from "@/components/ui/login-prompt";
 import ModalDialog from "@/components/ui/modal-dialog";
 import RadioGroup from "@/components/ui/radio-group";
 import { StatusMessage } from "@/components/ui/status-message";
@@ -20,7 +19,7 @@ import useCommunityMutation from "@/features/music/hooks/use-community-mutation"
 import { opinionReportSchema } from "@/features/music/schemas/community-schema";
 
 type ReportFormValues = z.infer<typeof opinionReportSchema>;
-/** 의견 · 답글 신고 — 사유 4개는 라디오로 모두 보이게(2026-09-26 F1 · Carbon · Material 3), 「기타」 일 때만 설명 칸 */
+/** 의견, 답글 신고: 사유 4개는 라디오로 모두 보이게(Carbon, Material 3), 「기타」 일 때만 설명 칸 */
 export default function ReportOpinionDialog({
     chartId,
     evaluationId,
@@ -31,7 +30,7 @@ export default function ReportOpinionDialog({
     onReported,
 }: {
     chartId: number;
-    /** 의견 신고면 의견 번호, 답글 신고면 replyId(2026-09-22) — 둘 중 하나 */
+    /** 의견 신고면 의견 번호, 답글 신고면 replyId: 둘 중 하나 */
     evaluationId?: number;
     replyId?: number;
     accountId?: number;
@@ -69,7 +68,7 @@ export default function ReportOpinionDialog({
                 if (!next && !mutation.isPending) onClose();
             }}
             title={t("community.report")}
-            // 로그아웃이면 로그인 안내 한 덩이 — small(2026-09-26 점검 D1, 시안 F1)
+            // 로그아웃이면 로그인 안내 한 덩이: small
             size={accountId ? undefined : "small"}
             footer={
                 accountId ? (
@@ -92,7 +91,7 @@ export default function ReportOpinionDialog({
                         </ActionButton>
                     </>
                 ) : (
-                    // 로그아웃 — 본문은 로그인 안내, 발은 취소 · 로그인(2026-09-26 F1)
+                    // 로그아웃: 본문은 로그인 안내, 발은 취소, 로그인
                     <>
                         <ActionButton variant="secondary" onClick={onClose}>
                             {t("community.cancel")}
@@ -109,12 +108,7 @@ export default function ReportOpinionDialog({
                 )
             }
         >
-            {!accountId ? (
-                <LoginPrompt
-                    title={t("community.loginPromptTitle")}
-                    description={t("community.loginPromptBody")}
-                />
-            ) : (
+            {!accountId ? null : (
                 <form
                     id={id}
                     className="nl-stack"

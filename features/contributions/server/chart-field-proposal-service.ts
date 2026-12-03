@@ -24,9 +24,9 @@ import type { ActionResult } from "@/lib/actions/result";
 import { actionValidationFailure } from "@/lib/actions/validation";
 import { requireAdmin } from "@/lib/admin";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { isWithinDailyLimit } from "@/lib/daily-limit";
 import db from "@/lib/db";
-import { createTranslator, getMessages } from "@/lib/i18n/messages";
-import { isLocale } from "@/lib/i18n/routing";
+import { translatorFor } from "@/lib/i18n/messages";
 import { logServerError } from "@/lib/observability/server";
 import getSession from "@/lib/session";
 
@@ -41,11 +41,6 @@ const chartValueSelect = {
     musicIdx: true,
 } as const;
 
-function translatorFor(requestedLocale: string) {
-    const locale = isLocale(requestedLocale) ? requestedLocale : "ko";
-    return createTranslator(getMessages(locale));
-}
-
 function refreshChart(musicIndex: string, difficulty: string) {
     updateTag(CACHE_TAGS.musicCatalog);
     updateTag(CACHE_TAGS.musicDetails);
@@ -55,7 +50,7 @@ function refreshChart(musicIndex: string, difficulty: string) {
 }
 
 /**
- * 채보 정보 제안 — 로그인한 누구나. 같은 사람 · 채보 · 칸의 대기 중 제안이 있으면 새 값으로 바꾼다.
+ * 채보 정보 제안: 로그인한 누구나. 같은 사람, 채보, 칸의 대기 중 제안이 있으면 새 값으로 바꾼다.
  * 지금 값과 같으면 받지 않고, 24시간에 CHART_FIELD_PROPOSAL_DAILY_LIMIT 건까지.
  */
 export async function submitChartFieldProposal(
@@ -104,10 +99,13 @@ export async function submitChartFieldProposal(
         const userId = session.id;
         // 세기와 넣기 사이를 사람마다 잠가 동시에 보낸 요청이 하루 한도를 넘지 않게 한다
         const saved = await db.$transaction(async (tx) => {
-            await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`chart-field-proposal-daily:${userId}`}))`;
-            const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-            const recent = await tx.chartFieldProposal.count({
-                where: { userId, createdAt: { gte: since } },
+            const within = await isWithinDailyLimit(tx, {
+                lockKey: `chart-field-proposal-daily:${userId}`,
+                limit: CHART_FIELD_PROPOSAL_DAILY_LIMIT,
+                countRecent: (since) =>
+                    tx.chartFieldProposal.count({
+                        where: { userId, createdAt: { gte: since } },
+                    }),
             });
             const existing = await tx.chartFieldProposal.findFirst({
                 where: {
@@ -125,7 +123,7 @@ export async function submitChartFieldProposal(
                 });
                 return true;
             }
-            if (recent >= CHART_FIELD_PROPOSAL_DAILY_LIMIT) return false;
+            if (!within) return false;
             await tx.chartFieldProposal.create({
                 data: {
                     ...values,
@@ -159,7 +157,7 @@ export async function submitChartFieldProposal(
     }
 }
 
-/** 이 채보에서 내가 낸 대기 중 제안(칸 → 제안 값) — 곡 상세 줄의 「검토 중」 표시에 쓴다 */
+/** 이 채보에서 내가 낸 대기 중 제안(칸, 제안 값): 곡 상세 줄의 「검토 중」 표시에 쓴다 */
 export async function listMyPendingChartFields(
     chartId: number
 ): Promise<Partial<Record<ChartFieldProposalField, string>>> {
@@ -201,13 +199,15 @@ export interface AdminChartFieldProposal {
         musicIndex: string;
         title: string;
     };
-    /** 같은 사람의 지금까지 반영 · 반려 수 — 믿을 만한지 가늠용 */
+    /** 같은 사람의 지금까지 반영, 반려 수: 믿을 만한지 가늠용 */
     authorApplied: number;
     authorRejected: number;
 }
 
+// range 는 관리자 목록의 쪽(adminPageArgs)
 export async function listChartFieldProposals(
-    status: ChartFieldProposalStatus
+    status: ChartFieldProposalStatus,
+    range: { skip: number; take: number }
 ): Promise<AdminChartFieldProposal[]> {
     await requireAdmin();
     const rows = await db.chartFieldProposal.findMany({
@@ -216,7 +216,7 @@ export async function listChartFieldProposals(
             status === "pending"
                 ? { createdAt: "asc" }
                 : { reviewedAt: "desc" },
-        take: 200,
+        ...range,
         include: {
             user: { select: { id: true, username: true } },
             chart: {
@@ -279,22 +279,34 @@ export async function listChartFieldProposals(
     );
 }
 
-export async function countPendingChartFieldProposals() {
-    return db.chartFieldProposal.count({ where: { status: "pending" } });
+// 상태 탭의 건수: 상태마다 전체 기준
+export async function countChartFieldProposalsByStatus(): Promise<
+    Record<ChartFieldProposalStatus, number>
+> {
+    await requireAdmin();
+    const rows = await db.chartFieldProposal.groupBy({
+        by: ["status"],
+        _count: { _all: true },
+    });
+    const counts = Object.fromEntries(
+        CHART_FIELD_PROPOSAL_STATUSES.map((status) => [status, 0])
+    ) as Record<ChartFieldProposalStatus, number>;
+    for (const row of rows) counts[row.status] = row._count._all;
+    return counts;
 }
 
 export interface ChartFieldQueueStatus {
     /** 검토를 기다리는 제안 수(전체) */
     pending: number;
-    /** 가장 오래 기다린 제안의 날수 — 대기가 없으면 null */
+    /** 가장 오래 기다린 제안의 날수: 대기가 없으면 null */
     oldestDays: number | null;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * 대기 현황(2026-10-01 G1) — 제안 창 안내에 붙는 두 숫자.
- * 운영자가 한 명이라 「언제 처리되나」 를 개인 알림 대신 공개 숫자로 말한다(IMDb · Wikipedia AfC 방식)
+ * 대기 현황: 제안 창 안내에 붙는 두 숫자.
+ * 운영자가 한 명이라 「언제 처리되나」 를 개인 알림 대신 공개 숫자로 말한다(IMDb, Wikipedia AfC 방식)
  */
 export async function getChartFieldQueueStatus(
     now = new Date()
@@ -325,7 +337,7 @@ export type MyChartFieldProposalCounts = Record<
     number
 >;
 
-/** 내 제안의 상태별 수(2026-10-01 B2) — 본인만. 반려 수까지 세므로 남에게는 주지 않는다 */
+/** 내 제안의 상태별 수: 본인만. 반려 수까지 세므로 남에게는 주지 않는다 */
 export async function countMyChartFieldProposals(): Promise<MyChartFieldProposalCounts> {
     const empty = Object.fromEntries(
         CHART_FIELD_PROPOSAL_STATUSES.map((status) => [status, 0])
@@ -345,7 +357,7 @@ export async function countMyChartFieldProposals(): Promise<MyChartFieldProposal
 }
 
 /**
- * 운영자 검토 — 반영은 칸 값 변경 + 출처(contribution) 기록 + 제안 「반영됨」 을 한 트랜잭션으로.
+ * 운영자 검토: 반영은 칸 값 변경 + 출처(contribution) 기록 + 제안 「반영됨」 을 한 트랜잭션으로.
  * 반려는 사유 필수. 이미 처리된 제안은 건너뛴다.
  */
 export async function reviewChartFieldProposals(
@@ -382,7 +394,7 @@ export async function reviewChartFieldProposals(
             },
         });
 
-        // 처리한 건만 센다 — 같은 제안을 두 운영자가 동시에 처리하면 늦은 쪽은 건너뛴다(2026-10-16 D5)
+        // 처리한 건만 센다. 같은 제안을 두 운영자가 동시에 처리하면 늦은 쪽은 건너뛴다
         let processed = 0;
         if (review.decision === "reject") {
             const rejected = await db.chartFieldProposal.updateMany({
@@ -396,13 +408,13 @@ export async function reviewChartFieldProposals(
                     reviewNote: review.reason || null,
                     reviewedById: admin.id,
                     reviewedAt: now,
-                    // 결과를 새로 알린다 — 전에 본 제안이라도 다시 점이 뜬다
+                    // 결과를 새로 알린다. 전에 본 제안이라도 다시 점이 뜬다
                     authorSeenAt: null,
                 },
             });
             processed = rejected.count;
         } else {
-            // 고쳐서 반영(C2)은 한 건만 고를 때 — 여러 건을 한 값으로 덮어쓰지 않는다
+            // 고쳐서 반영은 한 건만 고를 때: 여러 건을 한 값으로 덮어쓰지 않는다
             const edited =
                 proposals.length === 1 && review.value ? review.value : null;
             for (const proposal of proposals) {
@@ -417,7 +429,7 @@ export async function reviewChartFieldProposals(
                         message: "고친 값을 확인해 주세요.",
                     };
                 }
-                // 먼저 대기 중인 제안을 차지한다 — 이미 처리됐으면 값 · 출처 · 점수를 쓰지 않는다(2026-10-16 D5)
+                // 먼저 대기 중인 제안을 차지한다. 이미 처리됐으면 값, 출처, 점수를 쓰지 않는다
                 const applied = await db.$transaction(async (tx) => {
                     const claimed = await tx.chartFieldProposal.updateMany({
                         where: {
@@ -450,7 +462,7 @@ export async function reviewChartFieldProposals(
                             proposalId: proposal.id,
                         },
                     });
-                    // 반영 1건 = 기여 1점(같은 제안은 한 번만)
+                    // 반영 1건: 기여 1점(같은 제안은 한 번만)
                     await contributionAwardQuery(
                         [
                             {
@@ -496,10 +508,10 @@ export interface MyChartFieldProposal {
     field: ChartFieldProposalField;
     value: string;
     previousValue: string | null;
-    /** 운영자가 고쳐서 반영한 값(2026-10-01 C2) — 제안 값과 같으면 null */
+    /** 운영자가 고쳐서 반영한 값: 제안 값과 같으면 null */
     appliedValue: string | null;
     status: string;
-    /** 정해 둔 반려 사유(2026-10-01 D2) */
+    /** 정해 둔 반려 사유 */
     rejectReasonCode: string | null;
     rejectReason: string | null;
     createdAt: string;
@@ -511,7 +523,7 @@ export interface MyChartFieldProposal {
     };
 }
 
-/** 내 제안 목록(최근 순) — 본인만. 반려 사유까지 보이므로 남에게는 주지 않는다 */
+/** 내 제안 목록(최근 순): 본인만. 반려 사유까지 보이므로 남에게는 주지 않는다 */
 export async function listMyChartFieldProposals(
     limit: number
 ): Promise<MyChartFieldProposal[]> {
@@ -567,7 +579,7 @@ export async function listMyChartFieldProposals(
 }
 
 /**
- * 아직 보지 않은 처리 결과 수(2026-10-01 A2) — 제안 · 채보 초안 두 가지를 합쳐 「새 결과」 점에 쓴다.
+ * 아직 보지 않은 처리 결과 수: 제안, 채보 초안 두 가지를 합쳐 「새 결과」 점에 쓴다.
  * 결과를 저장만 하고 알리지 않으면 기여자가 프로필을 다시 열 때까지 모른다(조사 16곳 중 11곳이 결과를 알린다)
  */
 export async function countUnseenContributionResults(): Promise<number> {
@@ -594,7 +606,7 @@ export async function countUnseenContributionResults(): Promise<number> {
     return proposals + drafts;
 }
 
-/** 결과를 보았다고 표시 — 「기여」 를 열면 부른다 */
+/** 결과를 보았다고 표시: 「기여」 를 열면 부른다 */
 export async function markContributionResultsSeen(now = new Date()) {
     const session = await getSession();
     if (!session.id) return;

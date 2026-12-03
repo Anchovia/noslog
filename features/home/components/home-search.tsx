@@ -79,19 +79,19 @@ export default function HomeSearch() {
     const total = data?.total ?? 0;
     useEffect(() => {
         const anchor = regionRef.current;
-        // 미리보기가 열려 있을 때만 잰다 — 닫혀 있으면 스크롤마다 레이아웃을 다시 읽지 않는다(2026-10-15 S14)
+        // 미리보기가 열려 있을 때만 잰다. 닫혀 있으면 스크롤마다 레이아웃을 다시 읽지 않는다
         if (!anchor || !open) return;
         function measure() {
             const viewport = window.visualViewport;
             const bottom =
                 (viewport?.offsetTop ?? 0) +
                 (viewport?.height ?? window.innerHeight);
-            // 미리보기 = 검색칸 아래 8 · 안쪽 16 위아래 · 화면 끝 16, 카드 64 사이 8(home.css · entity.css)
+            // 미리보기: 검색칸 아래 8, 안쪽 16 위아래, 화면 끝 16, 카드 64 사이 8(home.css, entity.css)
             // 「전체 결과」 줄 = 컨트롤 높이
             const gap = readTokenPixels(anchor!, "--nl-spacing-8");
             const inset = readTokenPixels(anchor!, "--nl-spacing-16");
             const row = readTokenPixels(anchor!, "--nl-spacing-64") + gap;
-            const handoff = readTokenPixels(anchor!, "--nl-control-height");
+            const handoff = readTokenPixels(anchor!, "--nl-search-height");
             const available =
                 bottom -
                 anchor!.getBoundingClientRect().bottom -
@@ -127,14 +127,14 @@ export default function HomeSearch() {
     const items = data?.items.slice(0, capacity) ?? [];
     const allParams = new URLSearchParams();
     if (normalized) allParams.set("q", normalized);
-    if (scope === "chart") allParams.set("scope", scope);
     const allHref = href(`/music${allParams.size ? `?${allParams}` : ""}`);
     const destinations = items.map((item) =>
         href(
             `/music/${item.index}/${item.difficulty?.toLowerCase() ?? "normal"}${scope === "chart" ? "/pattern" : ""}`
         )
     );
-    const showHandoff = total > items.length;
+    // 채보 결과는 「모두 보기」 로 갈 목록이 없다
+    const showHandoff = scope === "music" && total > items.length;
     if (showHandoff) destinations.push(allHref);
     const showPopup =
         open && current && (Boolean(data) || query.isError || pending);
@@ -257,8 +257,8 @@ export default function HomeSearch() {
             <div
                 className={
                     loadingOnly
-                        ? "nl-search-preview nl-loading-delay"
-                        : "nl-search-preview"
+                        ? "nl-floating-panel nl-search-preview nl-loading-delay"
+                        : "nl-floating-panel nl-search-preview"
                 }
                 hidden={!showPopup}
                 aria-busy={pending || undefined}
@@ -297,7 +297,7 @@ export default function HomeSearch() {
                     ) : null}
                 </div>
                 {loadingOnly ? (
-                    // 미리보기와 같은 카드 틀의 스켈레톤 — 짧게 끝나면 판째 보이지 않는다
+                    // 미리보기와 같은 카드 틀의 스켈레톤: 짧게 끝나면 판째 보이지 않는다
                     <div aria-busy="true">
                         <LoadingStatus label={t("home.previewLoading")} />
                         <div

@@ -25,12 +25,12 @@ NosLog — NOSTALGIA 비공식 기록 · 랭킹 · 아카이브 서비스. 모�
 ## 무엇을 기준으로 하나
 
 1. 사용자의 최신 결정
-2. [디자인 가이드](docs/design/README.md) — 기초값 · 부품 · 패턴 · 화면. 값의 정본은 `app/styles/tokens.css`
+2. [디자인 가이드](docs/design/README.md) — 기초값 · 부품 · 패턴 · 화면. 값의 정본은 `app/styles/tokens/`
 3. [기능 규칙](docs/design/product-rules.md) — 화면만으로 알 수 없는 동작 · 데이터 의미
 4. 지금 코드와 테스트 · [README](README.md)(설치 · 배포) · [코드 스타일](docs/code-style.md)
 
-왜 그렇게 정했는지는 [결정 기록](docs/decisions/README.md)에 있다. 2026-10-23 까지의 옛 기록은 `docs/decisions/archive/` 에 읽기 전용으로 둔다.
-Figma · Z1 · 옛 브리프 · 핸드오프 · 감사 문서 · PDF · 레거시 NOSTORY 는 폐기됐다. 읽지도 쓰지도 인용하지도 않는다.
+왜 그렇게 정했는지는 [결정 기록](docs/decisions/README.md)에 있다.
+Figma · Z1 · 옛 브리프 · 핸드오프 · 감사 문서 · PDF · 레거시 NOSTORY 는 폐기됐다. 읽지도 쓰지도 인용하지도 않는다([결정](docs/decisions/2026-12-03-no-figma-reference.md)).
 git 기록에서 옛 규칙 · 「남은 일」 을 되살리지 않는다(사용자가 명시적으로 요청할 때만).
 
 ## 스택 · 명령
@@ -43,7 +43,7 @@ Tailwind 4: 설정은 CSS(`app/globals.css`), `tailwind.config` 를 만들지 �
 
 폴더: `app/`(라우트 · Route Handler · Server Action 입구) · `features/<도메인>/{api,components,hooks,schemas,server}` ·
 `components/ui`(공용 부품) · `app/styles`(토큰 · 공용 스타일) · `lib/i18n/message-catalogs` · `prisma/` · `tests/` · `e2e/`.
-경계와 캐시 변경 검증은 [코드 스타일](docs/code-style.md), 협업 양식은 [컨벤션](docs/CONVENTION.md), 공용 부품 사용 · 스토리는 [부품 사용](docs/ui/README.md).
+경계와 캐시 변경 검증은 [코드 스타일](docs/code-style.md), 주석은 [코드 스타일 — 주석](docs/code-style.md#주석), 협업 양식은 [컨벤션](docs/CONVENTION.md), 공용 부품 사용 · 스토리는 [부품 사용](docs/ui/README.md).
 
 명령은 지어내지 않고 `package.json` 스크립트를 쓴다.
 
@@ -54,7 +54,10 @@ Tailwind 4: 설정은 CSS(`app/globals.css`), `tailwind.config` 를 만들지 �
 
 - 답은 한국어. 중간 안내 · 표 · 마무리 정리 · 버튼 글까지.
 - git 은 사용자가 한다 — 커밋 · 푸시 · 스테이징 · 브랜치 · PR 모두. 상태 조회만 한다.
-  끝나면 커밋 제목(영어 type + 한국어 설명, 예 `fix: 악곡 상세 반응형 전환 기준 통일`)과 묶음별 `git add` 명령을 준다.
+  끝나면 커밋마다 제목(`type: 대상 + 동작 명사`, 제목 하나에 변경 하나, 50칸 권장 · 72칸 상한)과 필요한 본문(문장, 세 줄 안)을 정하고,
+  커밋 스크립트를 리포 밖 임시 폴더에 만들어 실행 명령 한 줄과 함께 준다. 스크립트는 커밋마다 파일 이름을 적은 `git add` 뒤에
+  `git commit -F <메시지 파일>` 을 하고, 이미 스테이징된 변경이 있거나 하나라도 실패하면 멈춘다. 스크립트는 사용자가 실행한다.
+  커밋 제목과 본문에는 가운뎃점 · 줄표 · 화살표 · 「및」 · 글머리표를 쓰지 않는다. 끝 낱말 목록과 기준은 [컨벤션 — 커밋](docs/CONVENTION.md#커밋).
   커밋 · PR · 릴리스 글에 「Generated with Claude Code」 · `Co-Authored-By` 같은 서명 줄을 넣지 않는다.
 - 운영 DB 에 쓰지 않는다. 운영 = PlanetScale Postgres `noslog`(서울), 그리고 되돌리기용으로 남긴 Neon 운영 프로젝트(steep-hill-21603078)의 production 브랜치.
   운영을 고쳐야 하면 확인용 `SELECT` · 수정 `UPDATE` · 확인 쿼리를 사용자에게 준다(사용자가 운영 DB 에서 실행).
@@ -100,7 +103,7 @@ Tailwind 4: 설정은 CSS(`app/globals.css`), `tailwind.config` 를 만들지 �
 
 ## 손대지 않는 곳
 
-- 관리자 화면(`/admin/*`)은 재설계하지 않는다. 기능에 필요한 칸만 기존 모양으로 더한다.
+- 관리자 화면(`/admin/*`)은 [관리자 화면 가이드](docs/design/pages/admin.md)대로 만든다. 있는 토큰으로 만들되, 파운데이션 판 · 결정은 관리자 화면을 기준으로 삼지 않고 관리자 화면 때문에 바꾸지 않는다. 공지 편집기와 채보 에디터는 화면 구조(배치 · 영역 · 편집 조작)를 지금 그대로 두고, 입력칸 · 버튼 같은 공용 부품 모양은 공용 값을 따른다.
 - 채보 에디터는 관리자 · 기여자 · 검토 세 모드로 쓴다. 캔버스 · 편집 조작은 그대로 두고, 모드마다 셸(위 막대 버튼 · 레일 탭)만 다르게 한다.
   새 기능은 기여에 필요한 것만 더하고 에디터 자체를 다시 설계하지 않는다. 예외: 트릴 모양은 공개 뷰어와 같은 게임식.
 - 음원(MP3)은 사용자 브라우저 안에서만. 올리거나 저장하지 않는다.
@@ -127,9 +130,10 @@ Tailwind 4: 설정은 CSS(`app/globals.css`), `tailwind.config` 를 만들지 �
 - 컨텍스트를 작게 둔다. 넓은 조사 · 파일 훑기는 서브에이전트에 맡기고, 작업이 바뀌면 새 세션으로 넘긴다([결정](docs/decisions/2026-10-24-claude-efficiency.md)).
     - 새 세션: 다른 기능 · 화면으로 옮길 때, 같은 실수를 되풀이할 때, 앞 내용을 무시하라고 해야 할 때. 이어 간다: 방금 끝낸 일을 이어 짓기, 같은 파일을 거듭 고치기, 마지막 결과 다듬기.
     - 애매하면 새 세션이다. 앱이 「애매하면 이어지는 작업」 이라고 해도 이 줄을 따른다.
-    - 훅이 「세션 넘기기」 글을 넣으면(75분 넘게 쉰 10만 토큰 넘는 세션) 이어 가지 않고 한 것 · 남은 것 요약을 넘겨 새 세션으로 연다([결정](docs/decisions/2026-10-27-session-handoff-hook.md)).
-- Claude Code 는 `.claude/hooks` 가 강제한다. 매 메시지마다 `AGENTS.md` · `docs/ai-check.md` 원문을 파일마다 따로 다시 넣고, 한글이 20% 아래인 마지막 답은 막아 한국어로 다시 쓰게 한다([결정](docs/decisions/2026-10-27-rule-enforcement-hooks.md)).
-- 토큰 · 공용 부품으로만 만든다. 규칙은 [기초값 — 토큰 · 공용 부품으로만](docs/design/foundations.md#토큰--공용-부품으로만). 공통 규칙은 공용 소스(`tokens.css` · `foundation.css` · `components/ui`)에서 고친다.
+    - 훅이 「세션 넘기기」 글을 넣으면(컨텍스트 80만 토큰 넘는 세션, 쉰 시간은 보지 않음) 이어 가지 않고 한 것 · 남은 것 요약을 넘겨 새 세션으로 연다([결정](docs/decisions/2026-12-01-handoff-context-only.md)).
+- 여러 세션을 거느리는 master 세션은 지시 · 결정 · 정리만 한다. 조사 · 캡처 · 판 조립 · 게시 · 검수는 사이드바에 보이는 하위 세션으로 띄우고 세션 안 서브에이전트로 대신하지 않는다. 세션은 세 층이고 모두 Sonnet 이다: master = lead(높음), 조사 취합 = 검증(높음), 조사 = worker(중간)([결정](docs/decisions/2026-12-02-all-sessions-sonnet.md)). 캡처와 숫자 대조는 조사 취합 층이 하고 master 는 판마다 2–3장만 직접 연다([결정](docs/decisions/2026-11-23-session-tiers.md)). 조사 취합 세션도 실측 · 캡처 찍기 · 판 조립 · 게시는 조사(Sonnet) 세션을 띄워 맡기고, 자기는 대조 · 정리 · 검수만 한다. 막힘 · 질문은 바로 위 층에만 보낸다. 쓴 세션은 자기 결과를 통과시키지 못하고 다른 세션이 아티팩트 version id 에 묶어 검수한다([결정](docs/decisions/2026-11-23-session-orchestration.md)). 새 master 는 시작하자마자 자기를 최상위로 떼어 낸다(떼지 않으면 턴마다 위 세션이 줄줄이 깨어난다). 하위 세션은 끝날 때까지 턴을 끝내지 않고 보고는 한 번 한다. 사용자가 지적하거나 물으면 도구보다 답을 먼저 쓴다.
+- Claude Code 는 `.claude/hooks` 가 강제한다. 규칙 파일은 `CLAUDE.md` 가 한 번 싣고 매 메시지마다 다시 넣지 않는다([결정](docs/decisions/2026-12-01-drop-turn-context-hook.md)). 한글이 20% 아래인 마지막 답은 막아 한국어로 다시 쓰게 한다([결정](docs/decisions/2026-10-27-rule-enforcement-hooks.md)). `start_session` 은 model 이 없거나 Opus 세션에 손작업이 들어 있으면 막고([결정](docs/decisions/2026-11-23-session-tier-hook.md)), 지시문에 다섯 칸(목적 · 출력 형식 · 도구와 출처 · 범위 경계 · 투입 한도, 양식은 `.claude/templates/session-brief.md`)이 없으면 막는다. `SendMessage` 는 바로 위 세션이 아니면 막고, 검수 기록 없는 아티팩트 보고는 Stop 에서 막는다.
+- 토큰 · 공용 부품으로만 만든다. 규칙은 [기초값 — 토큰 · 공용 부품으로만](docs/design/foundations.md#토큰--공용-부품으로만). 공통 규칙은 공용 소스(`app/styles/tokens/` · `app/styles/components/` · `components/ui`)에서 고친다.
 - 결정이 나면 같은 작업에서 코드 → 가이드 해당 문서 한 곳 → [결정 파일](docs/decisions/README.md) 하나 → 이 결정이 바꾼 옛 결정의 상태 줄 · 색인 표시 → 테스트 기대값을 맞춘다.
 - 바꾼 화면은 [가이드 「확인」](docs/design/README.md#확인)대로 잰다.
 - 끝내기 전 검사 — 바꾼 것에 따라 더한다.
@@ -137,5 +141,5 @@ Tailwind 4: 설정은 CSS(`app/globals.css`), `tailwind.config` 를 만들지 �
     - 화면 · CSS · 토큰: + 가이드 「확인」 실측. Prisma 스키마: + `npx prisma generate` 먼저.
     - `next.config` · 의존성 · 라우트 구조 · 환경 변수: + `npm run build`.
     - 문서만(md): `npx prettier --check <파일>` · `npx vitest run tests/docs-links.test.ts`(링크 · 경로 · 결정 목록).
-- 끝내기 전 정리 — 공개 화면의 새 문구는 `lib/i18n/message-catalogs` 의 ko · en · ja 세 곳 모두 → [AI 티 확인](docs/ai-check.md) 다시 보기 → 커밋 제목 · 파일별 `git add`.
+- 끝내기 전 정리 — 공개 화면의 새 문구는 `lib/i18n/message-catalogs` 의 ko · en · ja 세 곳 모두 → [AI 티 확인](docs/ai-check.md) 다시 보기 → 커밋 스크립트.
 - 이 파일은 짧게 둔다 — 같은 실수가 두 번 나오면 한 줄 더하고, 지켜져 필요 없어진 줄은 뺀다.

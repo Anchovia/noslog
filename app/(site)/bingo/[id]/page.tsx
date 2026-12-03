@@ -22,8 +22,10 @@ export async function generateMetadata({
             path: localizePath("/bingo", locale),
             noIndex: true,
         });
+    const bingoTitle = bingo.title || bingo.coverMusic.title;
     return createPageMetadata({
-        title: `${bingo.title || bingo.coverMusic.title} · ${t("bingo.title")}`,
+        title: `${bingoTitle} · ${t("bingo.title")}`,
+        description: t("bingo.detailMetaDescription", { title: bingoTitle }),
         path: localizePath(`/bingo/${id}`, locale),
     });
 }

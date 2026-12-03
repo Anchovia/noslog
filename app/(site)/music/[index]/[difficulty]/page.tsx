@@ -5,14 +5,14 @@ import MusicDetail from "@/features/music/components/music-detail-page";
 import {
     loadMusicDetail,
     normalizeMusicDetailTab,
-    normalizeMusicDifficulty,
 } from "@/features/music/server/load-music-detail";
 import { getCachedMusicDetail } from "@/features/music/server/music-detail-data";
 import { getMusicTitleDisplayPreference } from "@/lib/i18n/music-title";
 import { getLocalizedHref, localizePath } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
 import { createPageMetadata } from "@/lib/metadata/site";
-import { getJacketCandidates } from "@/lib/music-jackets";
+import { parseChartDifficulty } from "@/lib/music/difficulty";
+import { getJacketCandidates } from "@/lib/music/jackets";
 import getSession from "@/lib/session";
 
 export async function generateMetadata({
@@ -24,7 +24,7 @@ export async function generateMetadata({
         params,
         getServerI18n(),
     ]);
-    const selectedDifficulty = normalizeMusicDifficulty(difficulty);
+    const selectedDifficulty = parseChartDifficulty(difficulty);
 
     if (!selectedDifficulty) {
         return createPageMetadata({
@@ -47,7 +47,7 @@ export async function generateMetadata({
     }
 
     const artist = music.artist ? ` · ${music.artist}` : "";
-    // 공유 이미지 = 자켓(정사각이라 작은 카드), 없으면 사이트 기본 이미지(2026-10-01 메타데이터 점검 A2)
+    // 공유 이미지: 자켓(정사각이라 작은 카드), 없으면 사이트 기본 이미지
     const jacket = getJacketCandidates(index, music.background ?? null)[0];
     return createPageMetadata({
         title: `${music.title} ${selectedDifficulty}`,
@@ -85,7 +85,7 @@ export default async function MusicDetailPage(props: {
             getServerI18n(),
         ]);
     const showLocalizedTitle = await getMusicTitleDisplayPreference(session.id);
-    const selectedDifficulty = normalizeMusicDifficulty(difficulty);
+    const selectedDifficulty = parseChartDifficulty(difficulty);
     if (!selectedDifficulty) notFound();
 
     const activeTab = normalizeMusicDetailTab(searchParams.tab);

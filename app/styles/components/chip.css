@@ -1,0 +1,246 @@
+/* 칩: 높이 small 36, 안쪽 12, 모서리 full */
+.noslog-ui .nl-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nl-spacing-8);
+}
+/* 늘 보이는 한 줄(빙고 목록 상태 칩): 좁아져도 줄이 늘지 않고 넘치면 가로로 넘긴다(밑줄 탭과 같은 문법) */
+.noslog-ui .nl-chips--row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.noslog-ui .nl-chips--row::-webkit-scrollbar {
+    display: none;
+}
+.noslog-ui .nl-chips--row > .nl-chip {
+    flex-shrink: 0;
+}
+/* 그릇이 칸을 감싸는 묶음: 고르는 칸(nl-segments)과 같은 변수: 안쪽, 칸 사이, 칸 높이. 칸은 면 없이 그릇 면 위에 놓이고 고른 칸만 반전 면.
+   넘치면 가로로 넘긴다. 그릇이 정해진 분류, 상태 칩 줄에만 쓴다 */
+.noslog-ui .nl-chips--wrapped {
+    flex-wrap: nowrap;
+    gap: var(--nl-segments-gap);
+    width: fit-content;
+    max-width: 100%;
+    padding: var(--nl-segments-padding);
+    overflow-x: auto;
+    border-radius: var(--nl-radius-full);
+    background: var(--nl-surface-segment);
+    scrollbar-width: none;
+}
+/* 가로로 넘기는 칩 줄, 세그먼트, 1단 탭 줄은 그 방향에 더 넘길 내용이 있을 때만 그쪽 끝을 흐리게 해 칸이 부드럽게 사라지게 한다(마스크만, 색, 그림자가 없다).
+   useScrollFade 가 data-fade-start, data-fade-end 를 단다. 끝에서는 그쪽 흐림이 없다 */
+.noslog-ui
+    :is(.nl-chips--wrapped, .nl-chips--row, .nl-segments, .nl-tabs--primary) {
+    --nl-chips-fade-start: 0px;
+    --nl-chips-fade-end: 0px;
+    mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 var(--nl-chips-fade-start),
+        #000 calc(100% - var(--nl-chips-fade-end)),
+        transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 var(--nl-chips-fade-start),
+        #000 calc(100% - var(--nl-chips-fade-end)),
+        transparent 100%
+    );
+}
+.noslog-ui
+    :is(
+        .nl-chips--wrapped,
+        .nl-chips--row,
+        .nl-segments,
+        .nl-tabs--primary
+    )[data-fade-start] {
+    --nl-chips-fade-start: var(--nl-spacing-16);
+}
+.noslog-ui
+    :is(
+        .nl-chips--wrapped,
+        .nl-chips--row,
+        .nl-segments,
+        .nl-tabs--primary
+    )[data-fade-end] {
+    --nl-chips-fade-end: var(--nl-spacing-16);
+}
+.noslog-ui .nl-chips--wrapped::-webkit-scrollbar {
+    display: none;
+}
+.noslog-ui .nl-chips--wrapped > .nl-chip {
+    flex-shrink: 0;
+    min-height: var(--nl-segments-item-height);
+    padding: var(--nl-segments-item-padding);
+}
+.noslog-ui
+    .nl-chips--wrapped
+    > .nl-chip:not([aria-pressed="true"], [aria-current="page"]) {
+    background: transparent;
+}
+.noslog-ui .nl-chips--wrapped > .nl-chip > .nl-icon-small {
+    display: none;
+}
+.noslog-ui .nl-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nl-spacing-4);
+    min-height: var(--nl-chip-height);
+    padding-inline: var(--nl-chip-padding-inline);
+    border-radius: var(--nl-radius-full);
+    /* 칩 = 컨트롤 면, 둘레 없음(GitHub 필터 창). 글자는 함께 붙인 클래스가 정한다:
+       필터 창, 레일 칩(FilterChips) nl-control 14/20, 목록 위 분류 칩 줄(FilterChipLinks) nl-body 16/22. 고르면 bold */
+    background: var(--nl-surface-control);
+    color: var(--nl-content-default);
+}
+/* 올림, 키 포커스, 누름 = 보조 버튼과 같은 면 gray-200, 글자 gray-900 */
+.noslog-ui .nl-chip:not(:disabled):is(:focus-visible, :active) {
+    background: var(--nl-press-surface);
+    color: var(--nl-content-strong);
+}
+@media (hover: hover) {
+    .noslog-ui .nl-chip:not(:disabled):hover {
+        background: var(--nl-press-surface);
+        color: var(--nl-content-strong);
+    }
+    .noslog-ui
+        .nl-chip:is([aria-pressed="true"], [aria-current="page"]):not(
+            :disabled
+        ):hover {
+        background: var(--nl-press-inverse);
+        color: var(--nl-selected-content);
+    }
+}
+/* 선택: 버튼 칩은 aria-pressed, 링크 칩(FilterChipLinks)은 aria-current.
+   고른 칩 = 반전 면(primary), 반전 면 위 글자, bold */
+.noslog-ui .nl-chip:is([aria-pressed="true"], [aria-current="page"]) {
+    background: var(--nl-selected-surface);
+    color: var(--nl-selected-content);
+    font-weight: var(--nl-type-weight-bold);
+}
+.noslog-ui
+    .nl-chip:is([aria-pressed="true"], [aria-current="page"]):not(:disabled):is(
+        :focus-visible,
+        :active
+    ) {
+    background: var(--nl-press-inverse);
+    color: var(--nl-selected-content);
+}
+/* 하나만 고르는 그릇 칩 줄: 고른 칩 면은 칩 뒤 알약 하나(segments.css 의 ::before, useSegmentPill)가 그려 고른 칩이 바뀌면 미끄러진다.
+   알약이 있는 동안 고른 칩 자체는 면 없이 글자만 둔다. 올림, 키 포커스, 누름 색은 알약이 바뀐다 */
+.noslog-ui .nl-chips--wrapped[data-pill] {
+    position: relative;
+}
+.noslog-ui .nl-chips--wrapped[data-pill] > .nl-chip {
+    position: relative;
+}
+.noslog-ui
+    .nl-chips--wrapped[data-pill]
+    > .nl-chip:is([aria-pressed="true"], [aria-current="page"]) {
+    background: transparent;
+}
+@media (hover: hover) {
+    .noslog-ui
+        .nl-chips--wrapped[data-pill]:has(
+            > .nl-chip:is([aria-pressed="true"], [aria-current="page"]):not(
+                    :disabled
+                ):hover
+        )::before {
+        background: var(--nl-press-inverse);
+    }
+}
+.noslog-ui
+    .nl-chips--wrapped[data-pill]:has(
+        > .nl-chip:is([aria-pressed="true"], [aria-current="page"]):not(
+                :disabled
+            ):is(:focus-visible, :active)
+    )::before {
+    background: var(--nl-press-inverse);
+}
+/* 비활성: 투명도 대신 글자색 gray-400 */
+.noslog-ui .nl-chip:disabled {
+    color: var(--nl-content-disabled);
+}
+/* 항목 글자 색(tone): 난이도 DU-01 텍스트 램프, 카테고리 자켓 레이블 색, 성취(S = 판정 JUST 노랑, FC, Pianist = achievement).
+   칩은 선택되면 중립으로 돌아가고(면, 경계, 체크가 선택을 말한다), 레일 목록은 체크 상자가 선택을 말해 글자 색을 유지한다 */
+.noslog-ui :is(.nl-chip, .nl-selection-list__option)[data-tone="normal"] {
+    --nl-tone: var(--nl-difficulty-normal);
+}
+.noslog-ui :is(.nl-chip, .nl-selection-list__option)[data-tone="hard"] {
+    --nl-tone: var(--nl-difficulty-hard);
+}
+.noslog-ui :is(.nl-chip, .nl-selection-list__option)[data-tone="expert"] {
+    --nl-tone: var(--nl-difficulty-expert);
+}
+.noslog-ui :is(.nl-chip, .nl-selection-list__option)[data-tone="real"] {
+    --nl-tone: var(--nl-difficulty-real);
+}
+.noslog-ui :is(.nl-chip, .nl-selection-list__option)[data-tone="pops"] {
+    --nl-tone: var(--nl-category-pops);
+}
+.noslog-ui :is(.nl-chip, .nl-selection-list__option)[data-tone="anime"] {
+    --nl-tone: var(--nl-category-anime);
+}
+.noslog-ui :is(.nl-chip, .nl-selection-list__option)[data-tone="bm"] {
+    --nl-tone: var(--nl-category-bm);
+}
+.noslog-ui :is(.nl-chip, .nl-selection-list__option)[data-tone="org"] {
+    --nl-tone: var(--nl-category-org);
+}
+.noslog-ui :is(.nl-chip, .nl-selection-list__option)[data-tone="var"] {
+    --nl-tone: var(--nl-category-var);
+}
+.noslog-ui :is(.nl-chip, .nl-selection-list__option)[data-tone="cljz"] {
+    --nl-tone: var(--nl-category-cljz);
+}
+.noslog-ui :is(.nl-chip, .nl-selection-list__option)[data-tone="s"] {
+    --nl-tone: var(--nl-score-goal-s);
+}
+.noslog-ui :is(.nl-chip, .nl-selection-list__option)[data-tone="fc"] {
+    --nl-tone: var(--nl-achievement-full-combo);
+}
+.noslog-ui :is(.nl-chip, .nl-selection-list__option)[data-tone="pianist"] {
+    --nl-tone: var(--nl-score-goal-pianist);
+}
+/* 마우스를 올리면 기본 글자색: hover 면 위에서는 카테고리, 난이도 색의 대비가 4.5 아래로 내려간다.
+   키 포커스, 누름도 같은 올림 면이라 같이 뺀다 */
+.noslog-ui
+    .nl-chip[data-tone]:not([aria-pressed="true"], [aria-current]):not(
+        :disabled
+    ):not(:hover):not(:focus-visible):not(:active) {
+    color: var(--nl-tone);
+}
+/* Pianist 칩: 글자는 그라데이션, 고르면 칩 면이 그라데이션 */
+.noslog-ui
+    .nl-chip[data-tone="pianist"]:not(
+        [aria-pressed="true"],
+        [aria-current]
+    ):not(:disabled):not(:hover):not(:focus-visible):not(:active) {
+    background-image:
+        var(--nl-score-goal-pianist),
+        linear-gradient(var(--nl-surface-control), var(--nl-surface-control));
+    -webkit-background-clip: text, border-box;
+    background-clip: text, border-box;
+    color: transparent;
+}
+.noslog-ui
+    .nl-chip[data-tone="pianist"]:is(
+        [aria-pressed="true"],
+        [aria-current="page"]
+    ) {
+    background: var(--nl-score-goal-pianist);
+    color: var(--nl-selected-content);
+}
+.noslog-ui .nl-chip__count {
+    color: var(--nl-content-subdued);
+    font-weight: var(--nl-type-weight-regular);
+}
+/* 고른 칩 안 개수는 칩 글자색 그대로: 고른 면(surface/tag) 위에서 흐린 글자는 대비가 모자란다 */
+.noslog-ui
+    .nl-chip:is([aria-pressed="true"], [aria-current="page"])
+    .nl-chip__count {
+    color: inherit;
+}

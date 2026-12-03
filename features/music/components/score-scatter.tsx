@@ -3,8 +3,8 @@
 import { useId, useState } from "react";
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
-import type { ChartDetail } from "@/components/music/music-detail-types";
 import type { ChartScorePlayer } from "@/features/music/schemas/chart-ranking-schema";
+import type { ChartDetail } from "@/features/music/types/music-detail";
 import { readTokenPixels } from "@/lib/design-tokens";
 import useElementWidth from "@/lib/hooks/use-element-width";
 import { scoreTone } from "@/lib/music/score-tone";
@@ -15,7 +15,7 @@ const MAX = 1_000_000;
 /** 「990k」 라벨(끝 정렬, 4 띄움)과 「Pianist」 라벨(끝 정렬)이 겹치지 않는 최소 간격 */
 const LABEL_GAP = 36;
 
-/** 가로 점수 축의 왼쪽 끝 — 기본 925k(폰 폭은 990k · Pianist 라벨이 들어가게 좁힘), 하위 5% 점수가 더 낮으면 거기까지 */
+/** 가로 점수 축의 왼쪽 끝: 기본 925k(폰 폭은 990k, Pianist 라벨이 들어가게 좁힘), 하위 5% 점수가 더 낮으면 거기까지 */
 export function scoreDomainMin(scores: number[], plotWidth: number) {
     const base =
         plotWidth >= 300
@@ -28,8 +28,8 @@ export function scoreDomainMin(scores: number[], plotWidth: number) {
 }
 
 /**
- * 점수 자 위의 참가자(2026-09-18 V1+V4) — 가로 점수(왼쪽 낮음 → 오른쪽 Pianist) 위에 참가자를 점으로 찍고,
- * 그중 사진 핀(참가자 30명 이하면 모두, 넘으면 상위 3명 + 나)을 선 위에 한 줄로 세운다. 높이는 아무 뜻도 없다 —
+ * 점수 자 위의 참가자: 가로 점수(왼쪽 낮음, 오른쪽 Pianist) 위에 참가자를 점으로 찍고,
+ * 그중 사진 핀(참가자 30명 이하면 모두, 넘으면 상위 3명 + 나)을 선 위에 한 줄로 세운다. 높이는 아무 뜻도 없다.
  * 분포(세로축)는 인원이 적을 때 없는 봉우리를 그려 물렸다. 스크린 리더에는 구간별 인원 표
  */
 export default function ScoreScatter({
@@ -49,14 +49,16 @@ export default function ScoreScatter({
     const t = useTranslations();
     const locale = useLocale();
     const id = useId();
+    const pianistGradient = `${id.replace(/:/g, "")}-pianist`;
+    const pianistFill = { fill: `url(#${pianistGradient})` };
     const { ref, width } = useElementWidth<HTMLDivElement>();
     // SVG 좌표는 CSS 변수를 못 읽어 간격 토큰을 그 자리 요소에서 잰다
     const [plot, setPlot] = useState<HTMLDivElement | null>(null);
     const labelGap = plot ? readTokenPixels(plot, "--nl-spacing-8") : 0;
     const labelNudge = plot ? readTokenPixels(plot, "--nl-spacing-4") : 0;
     const pinInset = plot ? readTokenPixels(plot, "--nl-spacing-16") : 0;
-    // 점수 자(가로선)의 y = 핀 줄 48(나 핀 32 + 꼬리 + 「+N」), 높이 = 핀 줄 + 자 → 라벨 8 + 라벨 줄 16.
-    // 라벨은 라틴 숫자(950k · Pianist)라 언어별 detail 줄 높이(CJK 18)를 따르지 않는다
+    // 점수 자(가로선)의 y = 핀 줄 48(나 핀 32 + 꼬리 + 「+N」), 높이 = 핀 줄 + 자, 라벨 8 + 라벨 줄 16.
+    // 라벨은 라틴 숫자(950k, Pianist)라 언어별 detail 줄 높이(CJK 18)를 따르지 않는다
     const axis = plot ? readTokenPixels(plot, "--nl-spacing-48") : 0;
     const labelLine = plot
         ? readTokenPixels(plot, "--nl-type-line-height-16")
@@ -105,6 +107,31 @@ export default function ScoreScatter({
                         className="nl-score-scatter__svg"
                         aria-hidden
                     >
+                        <defs>
+                            <linearGradient id={pianistGradient}>
+                                <stop
+                                    offset="0"
+                                    style={{
+                                        stopColor:
+                                            "var(--nl-score-goal-pianist-1)",
+                                    }}
+                                />
+                                <stop
+                                    offset="0.5"
+                                    style={{
+                                        stopColor:
+                                            "var(--nl-score-goal-pianist-2)",
+                                    }}
+                                />
+                                <stop
+                                    offset="1"
+                                    style={{
+                                        stopColor:
+                                            "var(--nl-score-goal-pianist-3)",
+                                    }}
+                                />
+                            </linearGradient>
+                        </defs>
                         <line
                             x1={0}
                             x2={width}
@@ -112,7 +139,7 @@ export default function ScoreScatter({
                             y2={axis}
                             className="nl-score-scatter__axis"
                         />
-                        {/* 참가자 한 명 = 점 하나 — 핀으로 묶인 사람도 여기에는 남는다. 색은 순위표 점수 글자와 같은 scoreTone */}
+                        {/* 참가자 한 명 = 점 하나: 핀으로 묶인 사람도 여기에는 남는다. 색은 순위표 점수 글자와 같은 scoreTone */}
                         {scores.map((score, index) => (
                             <circle
                                 key={`${score}-${index}`}
@@ -122,6 +149,11 @@ export default function ScoreScatter({
                                 className="nl-score-scatter__dot"
                                 data-me={score === myScore ? "" : undefined}
                                 data-tone={scoreTone(score)}
+                                style={
+                                    scoreTone(score) === "pianist"
+                                        ? pianistFill
+                                        : undefined
+                                }
                             />
                         ))}
                         {guides
@@ -136,6 +168,11 @@ export default function ScoreScatter({
                                     dominantBaseline="central"
                                     className="nl-score-scatter__label"
                                     data-goal={guide.goal}
+                                    style={
+                                        guide.goal === "pianist"
+                                            ? pianistFill
+                                            : undefined
+                                    }
                                     textAnchor={guide.anchor}
                                 >
                                     {guide.label}

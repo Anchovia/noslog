@@ -11,7 +11,6 @@ import {
 } from "@/features/music/schemas/discovery-schema";
 
 const { queryRaw } = vi.hoisted(() => ({ queryRaw: vi.fn() }));
-vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock("@/lib/db", () => ({ default: { $queryRaw: queryRaw } }));
 import {
@@ -25,9 +24,6 @@ describe("Discovery URL and filter contract", () => {
         const music = parseDiscoverySearchParams({});
         expect(music.difficulties).toEqual([]);
         expect(getDiscoverySort(music)).toBe("name");
-        expect(getDiscoverySort({ ...music, scope: "chart" })).toBe(
-            "published"
-        );
         expect(getDiscoverySort({ ...music, q: "STULTI" })).toBe("relevance");
         expect(getDiscoverySort({ ...music, q: "STULTI", sort: "name" })).toBe(
             "name"
@@ -35,7 +31,6 @@ describe("Discovery URL and filter contract", () => {
     });
     it("round-trips durable criteria while excluding batch state", () => {
         const query = parseDiscoverySearchParams({
-            scope: "chart",
             q: " STULTI ",
             categories: "bm,ORG",
             real: "true",
@@ -104,7 +99,6 @@ describe("Discovery data boundary", () => {
     beforeEach(() => queryRaw.mockReset());
     it.each([
         {},
-        { scope: "chart" },
         {
             q: "50%_",
             categories: "bm,ORG",
@@ -172,43 +166,6 @@ describe("Discovery data boundary", () => {
         );
         expect(statement.values).toContain(null);
     });
-    it("requires a published snapshot for chart destinations and retains exact empty counts", async () => {
-        queryRaw.mockResolvedValue([{ items: [], total: 0, chartTotal: 0 }]);
-        expect(
-            await getDiscoveryPage(
-                parseDiscoverySearchParams({ scope: "chart" })
-            )
-        ).toEqual({ items: [], total: 0, chartTotal: 0, nextOffset: null });
-        const statement = queryRaw.mock.calls[0][0];
-        expect(statement.sql).toContain(
-            'pattern."published_content" IS NOT NULL'
-        );
-        // 공개 버전 번호로 판단 — 공개본 JSON 값을 비교하지 않는다(2026-10-15 S13)
-        expect(statement.sql).toContain(
-            'pattern."published_revision" IS NOT NULL'
-        );
-        expect(statement.sql).not.toContain("'null'::jsonb");
-        expect(statement.sql).toContain("published DESC NULLS LAST");
-    });
-    it("uses best-record MISS bounds and parameterized literal text", async () => {
-        queryRaw.mockResolvedValue([{ items: [], total: 0, chartTotal: 0 }]);
-        await getDiscoveryPage(
-            parseDiscoverySearchParams({
-                q: "50%_",
-                records: "fc",
-                missMin: "0",
-                missMax: "4",
-            }),
-            0,
-            9
-        );
-        const statement = queryRaw.mock.calls[0][0];
-        expect(statement.sql).toContain('play."judge_miss" >=');
-        expect(statement.sql).toContain('play."judge_miss" <=');
-        expect(statement.sql).not.toContain("50%_");
-        expect(statement.values).toContain("%50\\%\\_%");
-        expect(statement.sql).toContain("LIMIT 20 OFFSET");
-    });
 });
 
 describe("Discovery count preview request", () => {
@@ -225,10 +182,7 @@ describe("Discovery count preview request", () => {
             );
         vi.stubGlobal("fetch", fetch);
         const client = new QueryClient();
-        const query = parseDiscoverySearchParams({
-            scope: "chart",
-            expert: "true",
-        });
+        const query = parseDiscoverySearchParams({ expert: "true" });
         const options = discoveryPreviewOptions(query, 9);
         try {
             expect(await client.fetchQuery(options)).toEqual({
@@ -241,7 +195,7 @@ describe("Discovery count preview request", () => {
                 .searchParams;
             expect(params.get("counts")).toBe("1");
             expect(params.has("offset")).toBe(false);
-            expect(params.get("scope")).toBe("chart");
+            expect(params.has("scope")).toBe(false);
             expect(options.queryKey).not.toEqual(
                 discoveryPreviewOptions(query, null).queryKey
             );

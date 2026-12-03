@@ -13,20 +13,19 @@ import {
     useTranslations,
 } from "@/components/i18n/locale-provider";
 import PageContainer from "@/components/layout/page-container";
-import type {
-    DetailTab,
-    Difficulty,
-    MusicDetailProps,
-} from "@/components/music/music-detail-types";
 import ActionButton from "@/components/ui/action-button";
 import AreaTabs from "@/components/ui/area-tabs";
-import BackLink from "@/components/ui/back-link";
 import ResultState from "@/components/ui/result-state";
 import { StatusMessage } from "@/components/ui/status-message";
 import {
     musicDetailQueryOptions,
     musicDetailQueryRootKey,
 } from "@/features/music/api/music-detail";
+import type {
+    DetailTab,
+    MusicDetailProps,
+} from "@/features/music/types/music-detail";
+import { DIFFICULTIES, type Difficulty } from "@/lib/music/difficulty";
 
 import DifficultySelector from "./difficulty-selector";
 import MusicCommunityPanel from "./music-community-panel";
@@ -37,7 +36,6 @@ import MusicRecordPanel from "./music-record-panel";
 import OverviewPanel from "./overview-panel";
 
 const areas: DetailTab[] = ["detail", "record", "ranking", "tier"];
-const difficultyValues: Difficulty[] = ["Normal", "Hard", "Expert", "Real"];
 const labels = {
     detail: "detail.info",
     record: "detail.record",
@@ -53,15 +51,6 @@ export default function MusicDetailPage({
     const locale = useLocale();
     const href = useLocalizedHref();
     const t = useTranslations();
-    // 목록이 남긴 마지막 검색 조건 — 뒤로가기가 그 조건으로 돌아간다 (오락실 discoveryQuery 선례). SSR 에는 없으므로 hydration 뒤 한 번 읽는다
-    const [listQuery, setListQuery] = useState("");
-    useEffect(() => {
-        let stored = "";
-        try {
-            stored = sessionStorage.getItem("noslog:music-discovery") ?? "";
-        } catch {}
-        if (stored) queueMicrotask(() => setListQuery(stored));
-    }, []);
     const client = useQueryClient();
     const [selection, setSelection] = useState({
         difficulty: initialData.difficulty,
@@ -80,7 +69,7 @@ export default function MusicDetailPage({
             accountId: initialData.accountId,
         }),
         initialData: initialTarget ? initialData : undefined,
-        // 바꾸는 동안 머리는 이전 값을 pending 색으로 유지(느린 교체 규칙) — 탭 내용은 새 값이 올 때까지 스켈레톤
+        // 바꾸는 동안 머리는 이전 값을 pending 색으로 유지(느린 교체 규칙): 탭 내용은 새 값이 올 때까지 스켈레톤
         placeholderData: keepPreviousData,
     });
     const data = query.isPlaceholderData ? undefined : query.data;
@@ -122,7 +111,7 @@ export default function MusicDetailPage({
     }, [data, selection.tab]);
     useEffect(() => {
         const pop = () => {
-            const difficulty = difficultyValues.find(
+            const difficulty = DIFFICULTIES.find(
                 (item) =>
                     item.toLowerCase() ===
                     window.location.pathname.split("/").at(-1)
@@ -153,11 +142,7 @@ export default function MusicDetailPage({
     }, [client, initialData.music.index]);
     return (
         <PageContainer className="nl-music-detail">
-            {/* SET-42 뒤로가기 — 라벨은 목적지 제목(악곡). 공지·오락실·빙고 상세와 같은 자리 */}
-            <BackLink href={href(`/music${listQuery}`)}>
-                {t("discovery.music")}
-            </BackLink>
-            {/* 1056 미만: 머리 → 탭 세로. 1056+: 왼쪽 열(머리 카드, 레일 폭) + 오른쪽 탭 내용 (2026-09-16 데스크톱 B) */}
+            {/* 1056 미만: 머리, 탭 세로. 1056+: 왼쪽 열(머리 카드, 레일 폭) + 오른쪽 탭 내용 (데스크톱) */}
             <div className="nl-music-detail__layout">
                 <MusicEntityHeader
                     music={initialData.music}

@@ -5,7 +5,6 @@ import { Camera, ChevronRight } from "lucide-react";
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
-import type { ExamDashboardItem } from "@/components/exams/dashboard/exam-dashboard-types";
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import ActionButton from "@/components/ui/action-button";
 import Button from "@/components/ui/button";
@@ -17,6 +16,7 @@ import {
     type ExamProofFileFormValues,
     type ExamProofFileValues,
 } from "@/features/exams/schemas/exam-proof-schema";
+import type { ExamDashboardItem } from "@/features/exams/types/exam-dashboard";
 import useWideLayout from "@/lib/hooks/use-wide-layout";
 import { localizePath } from "@/lib/i18n/routing";
 
@@ -39,7 +39,7 @@ export default function ExamProofUpload({
 }: ExamProofUploadProps) {
     const t = useTranslations();
     const locale = useLocale();
-    // 1056 이상 두 열에서는 상자 안 제목이라 상자 제목(component-title), 그 밖은 구역 제목(2026-10-01 D6)
+    // 1056 이상 두 열에서는 상자 안 제목이라 상자 제목(component-title), 그 밖은 구역 제목
     const wide = useWideLayout();
     const inputId = `exam-proof-${exam.id}`;
     const inputRef = useRef<HTMLInputElement | null>(null);
@@ -105,7 +105,7 @@ export default function ExamProofUpload({
 
     return (
         <section className="nl-exam-proof" aria-labelledby={`${inputId}-title`}>
-            {/* 로그아웃이면 구역 동작을 제목 줄 끝 제목 링크로 권한다(로그아웃 상태 규칙 · 빙고 · 이벤트와 같다) */}
+            {/* 로그아웃이면 구역 동작을 제목 줄 끝 제목 링크로 권한다(로그아웃 상태 규칙, 빙고, 이벤트와 같다) */}
             <div className="nl-heading-row">
                 <h3
                     id={`${inputId}-title`}
@@ -127,7 +127,7 @@ export default function ExamProofUpload({
                 ) : null}
             </div>
             {!isAuthenticated ? null : complete || pending ? (
-                // 결과 한 줄 = 상태 메시지 inline — 완료는 성공, 심사 중은 안내
+                // 결과 한 줄 = 상태 메시지 inline: 완료는 성공, 심사 중은 안내
                 <StatusMessage
                     severity={complete ? "success" : "info"}
                     role="status"
@@ -157,12 +157,10 @@ export default function ExamProofUpload({
                         onChange={changeFile}
                     />
                     {/* 찍을 것을 사진 고르기 전부터 보여 준다 */}
-                    <div className="nl-exam-proof__guidance">
-                        <p className="nl-body-secondary nl-muted">
-                            {t("exams.proof.intro")}
-                        </p>
-                        <ol className="nl-exam-proof__checklist nl-body-secondary">
-                            {(
+                    <p className="nl-exam-proof__guidance nl-body-secondary nl-muted">
+                        {[
+                            t("exams.proof.checklist"),
+                            ...(
                                 [
                                     "finalResult",
                                     "mode",
@@ -170,11 +168,9 @@ export default function ExamProofUpload({
                                     "passLabel",
                                     "playerName",
                                 ] as const
-                            ).map((key) => (
-                                <li key={key}>{t(`exams.proof.${key}`)}</li>
-                            ))}
-                        </ol>
-                    </div>
+                            ).map((key) => t(`exams.proof.${key}`)),
+                        ].join(" · ")}
+                    </p>
                     {exam.submissionStatus === "rejected" ? (
                         <StatusMessage
                             severity="danger"
@@ -216,6 +212,7 @@ export default function ExamProofUpload({
                             <ActionButton
                                 type="submit"
                                 variant="primary"
+                                size="sm"
                                 busy={isSubmitting}
                                 busyLabel={t("exams.proof.uploading")}
                             >
@@ -224,6 +221,7 @@ export default function ExamProofUpload({
                             <div className="nl-exam-proof__secondary">
                                 <Button
                                     variant="secondary"
+                                    size="sm"
                                     type="button"
                                     disabled={isSubmitting}
                                     onClick={() => inputRef.current?.click()}
@@ -232,6 +230,7 @@ export default function ExamProofUpload({
                                 </Button>
                                 <Button
                                     variant="secondary"
+                                    size="sm"
                                     type="button"
                                     disabled={isSubmitting}
                                     onClick={clearFile}
@@ -244,6 +243,7 @@ export default function ExamProofUpload({
                         <Button
                             type="button"
                             variant="primary"
+                            size="sm"
                             onClick={() => inputRef.current?.click()}
                         >
                             <Camera className="nl-icon" aria-hidden />

@@ -1,0 +1,6 @@
+/* 고른 상태: 반전 면, 탭 밑줄, 사이드 메뉴 면 + 막대, 셋 중 하나만 쓴다(굵기만 쓰는 레일, 목차는 700 만 준다) */
+.noslog-ui .nl-selected--inverse {
+    background: var(--nl-selected-surface);
+    color: var(--nl-selected-content);
+    font-weight: var(--nl-type-weight-bold);
+}

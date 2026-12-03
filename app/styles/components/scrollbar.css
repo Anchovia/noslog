@@ -1,0 +1,13 @@
+/* 쪽 전체(html) 막대는 건드리지 않아 OS 기본 다크 트랙이 늘 보인다 */
+.noslog-ui * {
+    scrollbar-color: transparent transparent;
+}
+.noslog-ui [data-scrolling],
+.noslog-ui :focus-within {
+    scrollbar-color: auto;
+}
+@media (hover: hover) {
+    .noslog-ui *:hover {
+        scrollbar-color: auto;
+    }
+}

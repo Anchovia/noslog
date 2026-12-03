@@ -10,13 +10,13 @@ import db from "@/lib/db";
 
 const RECENT_PLAY_LIMIT = 50;
 
-/** 저장값(×100 정수) → 소수. 밖으로는 ×100 을 내보내지 않는다 */
+/** 저장값(×100 정수), 소수. 밖으로는 ×100 을 내보내지 않는다 */
 function fromStoredGrade(value: number | null | undefined) {
     return typeof value === "number" && value > 0 ? value / 100 : null;
 }
 
 /**
- * GET /api/partner/v1/records/nostalgia 의 데이터. 공개 프로필과 같은 출처(공개 프로필 데이터 · 레이팅 표 · 플레이 이력)를 읽고,
+ * GET /api/partner/v1/records/nostalgia 의 데이터. 공개 프로필과 같은 출처(공개 프로필 데이터, 레이팅 표, 플레이 이력)를 읽고,
  * 공개 설정과 사용자가 고른 항목은 봉투를 만들 때 적용한다.
  */
 export async function loadNostalgiaRecords(input: {
@@ -89,15 +89,15 @@ export async function loadNostalgiaRecords(input: {
     return buildNostalgiaRecords({
         subject: input.subject,
         playerName: user.username ?? "NosLog player",
-        // 고른 항목이 없거나 점수가 비공개면 사용자 번호가 든 주소를 넘기지 않는다 — 파트너가 sub 를 NosLog 계정과 잇지 못하게
+        // 고른 항목이 없거나 점수가 비공개면 사용자 번호가 든 주소를 넘기지 않는다. 파트너가 sub 를 NosLog 계정과 잇지 못하게
         profileUrl:
             input.sharedItems.length > 0 && !user.hide_play_scores
                 ? `${input.origin}/profile/${input.userId}`
                 : input.origin,
-        // 활동 비공개면 마지막 동기화 시각을 넘기지 않는다
-        updatedAt:
-            (!user.hide_play_activity && lastSync?.completedAt) ||
-            new Date(user.created_at),
+        // 활동 비공개면 마지막 동기화 시각을 넘기지 않고, 가입 시각으로 바꿔 넣지도 않는다
+        updatedAt: user.hide_play_activity
+            ? null
+            : (lastSync?.completedAt ?? null),
         scoresPublic: !user.hide_play_scores,
         activityPublic: !user.hide_play_activity,
         share: {

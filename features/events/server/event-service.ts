@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { revalidatePath, unstable_cache, updateTag } from "next/cache";
 
 import {
+    adjacentEvents,
     canAuthorEdit,
     createEventFormSchema,
     eventDateEnd,
@@ -12,6 +13,7 @@ import {
     eventInputFromFormData,
     type EventStatus,
     groupPublicEvents,
+    isEventBannerMissing,
     publicEvent,
 } from "@/features/events/schemas/event-schema";
 import {
@@ -19,19 +21,28 @@ import {
     savePollWithPost,
     savePublishedPoll,
 } from "@/features/polls/server/poll-service";
+import {
+    dispatchSocialAfterResponse,
+    queueEventSocialRemoval,
+} from "@/features/social/server/social-publish";
 import type { ActionResult } from "@/lib/actions/result";
 import { actionValidationFailure } from "@/lib/actions/validation";
 import {
     createImageUploadToken,
     deleteBlobIfOwned,
+    hasInvalidBodyImage,
     isImageContentType,
     isValidImageBlob,
 } from "@/lib/blob";
 import { PUBLIC_DATA_REVALIDATE_SECONDS } from "@/lib/cache-policy";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
-import { createTranslator, getMessages } from "@/lib/i18n/messages";
-import { isLocale, type Locale } from "@/lib/i18n/routing";
+import {
+    createTranslator,
+    getMessages,
+    translatorFor,
+} from "@/lib/i18n/messages";
+import { type Locale, resolveLocale } from "@/lib/i18n/routing";
 import { logServerError } from "@/lib/observability/server";
 import getSession from "@/lib/session";
 import {
@@ -43,6 +54,9 @@ import {
 type EventFieldName = Extract<keyof EventFormValues, string>;
 
 const bannerPrefix = (userId: number) => `events/${userId}/banner`;
+
+// 공개 전 글은 채보 초안과 같은 수까지 둔다
+const EVENT_OPEN_LIMIT = 50;
 
 export function invalidateEvents() {
     updateTag(CACHE_TAGS.events);
@@ -72,7 +86,7 @@ const queryPublished = unstable_cache(
 
 async function publishedEvents() {
     const now = new Date();
-    // unstable_cache 를 거치면 Date 가 ISO 문자열로 돌아온다 — 다시 Date 로
+    // unstable_cache 를 거치면 Date 가 ISO 문자열로 돌아온다. 다시 Date 로
     const date = (value: Date | string | null) =>
         value === null ? null : new Date(value);
     return (await queryPublished()).flatMap((record) => {
@@ -100,7 +114,7 @@ export async function getEventBoard() {
         PublicEventItem[]
     >;
 }
-// 사이트맵 — 공개판이 있는 글 전부(진행 중 · 예정 · 종료). 마지막 수정 = 공개판이 마지막으로 바뀐 때
+// 사이트맵: 공개판이 있는 글 전부(진행 중, 예정, 종료). 마지막 수정 = 공개판이 마지막으로 바뀐 때
 // (승인 상태면 마지막 검토 시각, 고친 판을 검토 중이면 그 전 공개 시각을 알 수 없어 처음 공개 시각)
 export async function getSitemapEvents() {
     const rows = await db.communityEvent.findMany({
@@ -116,7 +130,7 @@ export async function getSitemapEvents() {
     }));
 }
 
-// 홈 — 진행 중 가운데 끝나는 순 2개. 이벤트 조회가 실패해도 홈은 그대로 뜨고, 실패는 빈 목록과 따로 알린다
+// 홈: 진행 중 가운데 끝나는 순 2개. 이벤트 조회가 실패해도 홈은 그대로 뜨고, 실패는 빈 목록과 따로 알린다
 export async function getHomeLiveEvents(): Promise<
     { status: "ready"; events: PublicEventItem[] } | { status: "error" }
 > {
@@ -135,10 +149,13 @@ export async function getHomeLiveEvents(): Promise<
     }
 }
 export async function getPublicEventDetail(id: number) {
-    return (await publishedEvents()).find((event) => event.id === id) ?? null;
+    const events = await publishedEvents();
+    const event = events.find((item) => item.id === id);
+    if (!event) return null;
+    return { ...event, ...adjacentEvents(events, id) };
 }
 
-// 쓸 수 있는 사람 = 로그인 + 기록을 한 번 이상 동기화(2026-09-18 결정 3)
+// 쓸 수 있는 사람: 로그인 + 기록을 한 번 이상 동기화
 export async function getEventWriter() {
     const session = await getSession();
     if (!session.id) return { userId: null, eligible: false } as const;
@@ -183,12 +200,12 @@ export async function getOwnEvent(userId: number, id: number) {
 
 function localeFrom(formData: FormData): Locale {
     const value = String(formData.get("locale") ?? "");
-    return isLocale(value) ? value : "ko";
+    return resolveLocale(value);
 }
 
-// 임시저장 · 게시 요청 — 한 액션. 게시 요청이면 검토 대기로, 아니면 임시저장.
+// 임시저장, 게시 요청: 한 액션. 게시 요청이면 검토 대기로, 아니면 임시저장.
 // 공개판은 건드리지 않는다(승인 때만 바뀐다)
-// 투표 저장이 막힌 이유 → 화면 문구 키 (2026-09-23 V2)
+// 투표 저장이 막힌 이유, 화면 문구 키
 class PollSaveAbort extends Error {
     constructor(readonly reason: PublishedPollSaveError) {
         super(reason);
@@ -231,8 +248,28 @@ export async function saveEvent(
         return { success: false, message: t("events.notFound") };
     if (existing && !canAuthorEdit(existing.status as EventStatus))
         return { success: false, message: t("events.rejected.body") };
+    if (!existing) {
+        const open = await db.communityEvent.count({
+            where: {
+                authorId: writer.userId,
+                publishedAt: null,
+                status: { not: "rejected" },
+            },
+        });
+        if (open >= EVENT_OPEN_LIMIT)
+            return {
+                success: false,
+                message: t("events.limit", { count: EVENT_OPEN_LIMIT }),
+            };
+    }
 
     const bannerUrl = parsed.data.bannerUrl || null;
+    if (isEventBannerMissing(parsed.data.bannerUrl, submit))
+        return {
+            success: false,
+            message: t("events.bannerRequired"),
+            fieldErrors: { bannerUrl: [t("events.bannerRequired")] },
+        };
     if (
         bannerUrl &&
         bannerUrl !== existing?.bannerUrl &&
@@ -243,6 +280,8 @@ export async function saveEvent(
             message: t("events.invalidBanner"),
             fieldErrors: { bannerUrl: [t("events.invalidBanner")] },
         };
+    if (await hasInvalidBodyImage(parsed.data.content, existing?.content))
+        return { success: false, message: t("events.invalidImage") };
 
     const now = new Date();
     const data = {
@@ -251,7 +290,7 @@ export async function saveEvent(
         startsAt: eventDateStart(parsed.data.startDate),
         endsAt: eventDateEnd(parsed.data.endDate),
         bannerUrl,
-        // 임시저장은 「수정 요청」 을 그대로 둔다 — 사유가 다시 요청할 때까지 편집 화면 맨 위에 남는다
+        // 임시저장은 「수정 요청」 을 그대로 둔다. 사유가 다시 요청할 때까지 편집 화면 맨 위에 남는다
         status: (submit
             ? "pending"
             : existing?.status === "changes_requested"
@@ -263,7 +302,7 @@ export async function saveEvent(
         const quota = await claimUploadTokenQuota(writer.userId, "event-save");
         if (!quota.allowed)
             return { success: false, message: t("common.tooManyRequests") };
-        // 글과 투표를 한 번에 — 투표가 규칙에 막히면 글 저장도 되돌린다(2026-09-23 V2)
+        // 글과 투표를 한 번에: 투표가 규칙에 막히면 글 저장도 되돌린다
         const saved = await db.$transaction(async (tx) => {
             // 앞서 읽은 뒤에 반려됐으면 행을 찾지 못해 대기로 되돌리지 않는다
             const row = existing
@@ -276,7 +315,7 @@ export async function saveEvent(
                       data: { ...data, authorId: writer.userId },
                       select: { id: true, publishedAt: true },
                   });
-            // 공개판이 있으면 투표는 이미 공개 화면에 나가 있다 — 검토 없이 바뀌지 않게 마감 날짜만 받는다.
+            // 공개판이 있으면 투표는 이미 공개 화면에 나가 있다. 검토 없이 바뀌지 않게 마감 날짜만 받는다.
             // 공개 여부는 이 트랜잭션에서 고친 행으로 본다. 앞서 읽은 뒤에 승인됐어도 막는다
             const save = row.publishedAt ? savePublishedPoll : savePollWithPost;
             const failed = await save(
@@ -336,7 +375,7 @@ async function requestEventUpload(
     contentType: string,
     requestedLocale?: string
 ): Promise<ActionResult<{ pathname: string; token: string }>> {
-    const locale = isLocale(requestedLocale) ? requestedLocale : "ko";
+    const locale = resolveLocale(requestedLocale);
     const t = createTranslator(getMessages(locale));
     const writer = await getEventWriter();
     if (!writer.userId)
@@ -382,7 +421,7 @@ export async function requestEventBannerUpload(
 ) {
     return requestEventUpload("banner", contentType, requestedLocale);
 }
-// 본문 이미지(2026-09-18) — 대표 이미지와 같은 규칙 · 한도, 폴더만 events/{작성자}/image
+// 본문 이미지: 대표 이미지와 같은 규칙, 한도, 폴더만 events/{작성자}/image
 export async function requestEventImageUpload(
     contentType: string,
     requestedLocale?: string
@@ -390,7 +429,7 @@ export async function requestEventImageUpload(
     return requestEventUpload("image", contentType, requestedLocale);
 }
 
-// 저장하지 않고 버린 새 배너 — 내 폴더의 파일이고 어떤 글도 쓰지 않을 때만 지운다
+// 저장하지 않고 버린 새 배너: 내 폴더의 파일이고 어떤 글도 쓰지 않을 때만 지운다
 export async function discardEventBanner(url: string) {
     const writer = await getEventWriter();
     if (!writer.userId || !url) return;
@@ -401,14 +440,13 @@ export async function discardEventBanner(url: string) {
     if (!inUse) await deleteBlobIfOwned(url);
 }
 
-// 작성자 삭제(2026-09-18 D1 · P1) — 상태와 관계없이 자기 글은 지운다. 공개 중이면 목록 · 홈에서도 바로 사라진다.
+// 작성자 삭제: 상태와 관계없이 자기 글은 지운다. 공개 중이면 목록, 홈에서도 바로 사라진다.
 // 배너 파일은 작성자 폴더의 파일이고 다른 글이 쓰지 않을 때만 함께 지운다
 export async function deleteOwnEvent(
     id: number,
     requestedLocale?: string
 ): Promise<ActionResult> {
-    const locale = isLocale(requestedLocale) ? requestedLocale : "ko";
-    const t = createTranslator(getMessages(locale));
+    const t = translatorFor(requestedLocale);
     const session = await getSession();
     if (!session.id)
         return { success: false, message: t("events.loginRequired") };
@@ -420,7 +458,10 @@ export async function deleteOwnEvent(
     });
     if (!event) return { success: false, message: t("events.notFound") };
     try {
-        await db.communityEvent.delete({ where: { id } });
+        await db.$transaction(async (tx) => {
+            await tx.communityEvent.delete({ where: { id } });
+            await queueEventSocialRemoval(tx, id);
+        });
         const files = [
             ...new Set([event.bannerUrl, event.publishedBannerUrl]),
         ].filter((url): url is string => Boolean(url));
@@ -435,6 +476,7 @@ export async function deleteOwnEvent(
             if (!inUse) await deleteBlobIfOwned(url);
         }
         invalidateEvents();
+        dispatchSocialAfterResponse();
         return { success: true, message: t("events.delete.done") };
     } catch (error) {
         logServerError(error, {

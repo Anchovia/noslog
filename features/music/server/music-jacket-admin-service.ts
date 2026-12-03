@@ -7,32 +7,28 @@ import { JACKET_INDEX_PATTERN } from "@/features/music/server/jacket-collection-
 import type { ActionResult } from "@/lib/actions/result";
 import { requireAdmin } from "@/lib/admin";
 import {
-    createImageUploadToken,
     deleteBlobIfOwned,
     isImageContentType,
     isValidImageBlob,
 } from "@/lib/blob";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
-import { isManualJacketUrl, MANUAL_JACKET_PREFIX } from "@/lib/music-jackets";
+import { isManualJacketUrl, MANUAL_JACKET_PREFIX } from "@/lib/music/jackets";
 import { logServerError } from "@/lib/observability/server";
-import {
-    claimUploadTokenQuota,
-    getUploadLimitMessage,
-    releaseUploadTokenQuota,
-} from "@/lib/upload-rate-limit";
+import { getUploadLimitMessage } from "@/lib/upload-rate-limit";
+import { requestImageUploadToken } from "@/lib/uploads/image-upload-token";
 
 const INVALID_IMAGE_MESSAGE = "JPG·PNG·WebP 이미지만 올릴 수 있습니다.";
 const NOT_FOUND_MESSAGE = "악곡을 찾을 수 없습니다.";
 
 const indexSchema = z.string().trim().regex(JACKET_INDEX_PATTERN);
 
-// 곡마다 따로 둔 공개 Blob 폴더 — 저장할 때 이 곡 폴더로 올린 파일인지 다시 확인한다
+// 곡마다 따로 둔 공개 Blob 폴더: 저장할 때 이 곡 폴더로 올린 파일인지 다시 확인한다
 function jacketFolder(index: string) {
     return `${MANUAL_JACKET_PREFIX}${index}/`;
 }
 
-// 자켓은 목록·상세·서열표·빙고·검정·프로필 캐시에 함께 실린다
+// 자켓은 목록, 상세, 서열표, 빙고, 검정, 프로필 캐시에 함께 실린다
 function refreshJacket(index: string) {
     for (const tag of [
         CACHE_TAGS.musicCatalog,
@@ -55,7 +51,7 @@ function logJacketError(error: unknown, event: string, index: string) {
     });
 }
 
-// 자켓 한 장 전용 공개 업로드 토큰 — 관리자도 시간당 업로드 제한을 따른다
+// 자켓 한 장 전용 공개 업로드 토큰: 관리자도 시간당 업로드 제한을 따른다
 export async function requestMusicJacketUpload(
     musicIndexInput: unknown,
     contentType: string
@@ -66,41 +62,31 @@ export async function requestMusicJacketUpload(
     if (!isImageContentType(contentType))
         return { success: false, message: INVALID_IMAGE_MESSAGE };
 
-    let grantId: number | null = null;
-    try {
-        const music = await db.music.findUnique({
-            where: { index: index.data },
-            select: { index: true },
-        });
-        if (!music) return { success: false, message: NOT_FOUND_MESSAGE };
-
-        const quota = await claimUploadTokenQuota(admin.id, "music-jacket");
-        if (!quota.allowed)
-            return { success: false, message: getUploadLimitMessage() };
-        grantId = quota.grantId;
-
-        const upload = await createImageUploadToken(
-            `${jacketFolder(index.data)}jacket`,
-            contentType
-        );
-        if (!upload) {
-            await releaseUploadTokenQuota(admin.id, grantId).catch(() => null);
-            return { success: false, message: INVALID_IMAGE_MESSAGE };
-        }
-        return { success: true, message: "", ...upload };
-    } catch (error) {
-        logJacketError(
-            error,
-            "admin.music.jacket-upload.request.failed",
-            index.data
-        );
-        if (grantId !== null)
-            await releaseUploadTokenQuota(admin.id, grantId).catch(() => null);
-        return {
-            success: false,
-            message: "자켓을 올릴 준비를 하지 못했습니다.",
-        };
-    }
+    return requestImageUploadToken({
+        userId: admin.id,
+        purpose: "music-jacket",
+        access: "public",
+        pathnameWithoutExtension: `${jacketFolder(index.data)}jacket`,
+        contentType,
+        beforeClaim: async () => {
+            const music = await db.music.findUnique({
+                where: { index: index.data },
+                select: { index: true },
+            });
+            return music
+                ? null
+                : { success: false, message: NOT_FOUND_MESSAGE };
+        },
+        limitMessage: getUploadLimitMessage(),
+        refusedTypeMessage: INVALID_IMAGE_MESSAGE,
+        errorMessage: "자켓을 올릴 준비를 하지 못했습니다.",
+        logError: (error) =>
+            logJacketError(
+                error,
+                "admin.music.jacket-upload.request.failed",
+                index.data
+            ),
+    });
 }
 
 // 올린 파일을 확인하고 자켓으로 기록한다. 이전에 올리거나 수집한 파일은 지우고, 저장하지 못하면 올린 파일을 지운다
@@ -112,7 +98,7 @@ export async function saveMusicJacket(
     if (!index.success) return { success: false, message: NOT_FOUND_MESSAGE };
     const url = String(formData.get("url") ?? "").trim();
 
-    // 이 곡 폴더로 올린 공개 이미지인지 저장소에서 다시 확인한다 — 아니면 아무것도 지우지 않는다
+    // 이 곡 폴더로 올린 공개 이미지인지 저장소에서 다시 확인한다. 아니면 아무것도 지우지 않는다
     if (!(await isValidImageBlob(url, jacketFolder(index.data))))
         return {
             success: false,
@@ -140,7 +126,7 @@ export async function saveMusicJacket(
         return { success: false, message: "자켓을 저장하지 못했습니다." };
     }
 
-    // 로컬 주소(/bg)·외부 주소는 Blob 이 아니라 지우지 않는다
+    // 로컬 주소(/bg), 외부 주소는 Blob 이 아니라 지우지 않는다
     if (previous && previous !== url) await deleteBlobIfOwned(previous);
     refreshJacket(index.data);
     return { success: true, message: "자켓을 바꿨습니다." };

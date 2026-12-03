@@ -7,7 +7,7 @@
 
 [서비스 바로가기](https://noslog.app/ko) · [이슈 제보](https://github.com/Anchovia/noslog/issues) · [최신 Release](https://github.com/Anchovia/noslog/releases/latest)
 
-NosLog는 NOSTALGIA 플레이 데이터를 한곳에서 확인하고 기록을 돌아볼 수 있도록 만든 웹 서비스입니다. 한국어·일본어·영어 화면을 제공하며, 현재 서비스 버전은 **v2.17.3**입니다.
+NosLog는 NOSTALGIA 플레이 데이터를 한곳에서 확인하고 기록을 돌아볼 수 있도록 만든 웹 서비스입니다. 한국어·일본어·영어 화면을 제공하며, 현재 서비스 버전은 **v3.0.0**입니다.
 
 > NosLog는 KONAMI 및 공식 NOSTALGIA 서비스와 관련이 없습니다.
 
@@ -48,7 +48,7 @@ NosLog는 NOSTALGIA 플레이 데이터를 한곳에서 확인하고 기록을 �
 
 | 영역   | 사용                                                                            |
 | ------ | ------------------------------------------------------------------------------- |
-| 앱     | Next.js 16.3(App Router) · React 19.2 · TypeScript 5.9                          |
+| 앱     | Next.js 16.4(App Router) · React 19.2 · TypeScript 5.9                          |
 | 데이터 | PostgreSQL 17(PlanetScale) · Prisma 7.10(pg 어댑터) · Zod 4                     |
 | 화면   | Tailwind CSS 4 · TanStack Query 5 · React Hook Form · PixiJS 8                  |
 | 로그인 | Discord OAuth · iron-session                                                    |
@@ -71,7 +71,7 @@ npm install
 cp .env.example .env
 ```
 
-`npm install`이 Prisma Client를 생성합니다(`postinstall`). `.env`에는 개발용 값만 입력하세요. 운영 DB 주소와 운영 Secret을 로컬 검증에 복사하지 않습니다. `DATABASE_EXPECTED_HOST`를 넣어 두면 다른 DB 주소로 잘못 연결됐을 때 앱이 시작하지 않습니다.
+`npm install`이 Prisma Client를 생성합니다(`postinstall`). `.env`에는 개발용 값만 입력하세요. 운영 DB 주소와 운영 Secret을 로컬 검증에 복사하지 않습니다. `DATABASE_EXPECTED_HOST`를 넣어 두면 다른 DB 주소로 잘못 연결됐을 때 앱이 시작하지 않습니다. DB에 붙는 스크립트(`prisma/*.mjs` · `scripts/backfill-pattern-metrics.ts`)는 로컬이 아닌 DB라면 이 값이 `DATABASE_URL`의 호스트와 같아야 실행됩니다. 배포 빌드(`vercel-build`)도 패턴 경향 채우기에서 이 확인을 거치므로 Vercel 환경 변수에 이 값이 있어야 합니다.
 
 ### 환경변수
 
@@ -99,7 +99,7 @@ npm run dev
 DB 설정은 `prisma.config.ts`, 스키마는 `prisma/schema/` 아래 영역별 파일(사용자 · 기록 · 악곡 · 기여 · 서열 · 커뮤니티 · 콘텐츠 · 제보 · 오락실 · 빙고 · 검정 · 통계)입니다. DB 이름은 snake_case, 표는 복수형입니다. Prisma 7은 마이그레이션 파일을 한 트랜잭션으로 묶지 않으므로 새 마이그레이션은 직접 `BEGIN;` … `COMMIT;` 으로 감쌉니다(`npm run lint:migrations` 가 확인).
 
 E2E 테스트는 공유 DB가 아닌 로컬 PostgreSQL에서, 운영 빌드(`next start`)를 3100 포트에 띄워 실행합니다.
-개발 서버(3000)와 겹치지 않게 리포 밖 복사본에서 서버를 띄우는 절차는 [AGENTS.md](AGENTS.md)의 e2e 항목을 따릅니다.
+개발 서버(3000)와 겹치지 않게 리포 밖 복사본에서 서버를 띄우는 절차는 [e2e 로컬 실행](docs/operations/e2e-local.md)을 따릅니다.
 
 ```bash
 npm run db:migrate:deploy
@@ -109,24 +109,21 @@ npm run test:e2e
 
 ## 자주 쓰는 명령
 
-| 명령                         | 용도                                       |
-| ---------------------------- | ------------------------------------------ |
-| `npm run dev`                | 개발 서버 실행                             |
-| `npm run lint`               | ESLint 검사                                |
-| `npm run format:check`       | Prettier 검사                              |
-| `npm run typecheck`          | TypeScript 타입 검사                       |
-| `npm test`                   | Vitest 테스트                              |
-| `npm run build`              | 프로덕션 빌드                              |
-| `npm run test:e2e`           | Playwright E2E 테스트                      |
-| `npm run test:a11y`          | 접근성 E2E 테스트                          |
-| `npm run storybook`          | 공용 UI 개발·문서                          |
-| `npm run test:storybook`     | 부품 동작·접근성 검사                      |
-| `npm run build-storybook`    | 공용 UI 문서 빌드                          |
-| `npm run check:dependencies` | 사용 중인 의존성 검사                      |
-| `npm run audit:production`   | 운영 의존성 보안 검사                      |
-| `npm run lint:schema`        | Prisma 스키마 검사(외래 키 인덱스)         |
-| `npm run lint:migrations`    | 새 마이그레이션 검사(트랜잭션 · 잠금 위험) |
-| `npx prisma generate`        | Prisma Client 재생성                       |
+| 명령                      | 용도                                       |
+| ------------------------- | ------------------------------------------ |
+| `npm run dev`             | 개발 서버 실행                             |
+| `npm run lint`            | ESLint 검사                                |
+| `npm run format:check`    | Prettier 검사                              |
+| `npm run typecheck`       | TypeScript 타입 검사                       |
+| `npm test`                | Vitest 테스트                              |
+| `npm run build`           | 프로덕션 빌드                              |
+| `npm run test:e2e`        | Playwright E2E 테스트                      |
+| `npm run storybook`       | 공용 UI 개발·문서                          |
+| `npm run test:storybook`  | 부품 동작·접근성 검사                      |
+| `npm run build-storybook` | 공용 UI 문서 빌드                          |
+| `npm run lint:schema`     | Prisma 스키마 검사(외래 키 인덱스)         |
+| `npm run lint:migrations` | 새 마이그레이션 검사(트랜잭션 · 잠금 위험) |
+| `npx prisma generate`     | Prisma Client 재생성                       |
 
 카탈로그·서열표·빙고·검정 데이터를 가져오는 명령은 운영 데이터에 영향을 줄 수 있으므로 실행 전에 해당 스크립트와 운영 문서를 확인하세요.
 
@@ -155,8 +152,11 @@ docs/                 디자인, 기능, 운영, 코드 스타일 문서
 - [코드 스타일](docs/code-style.md): 디렉터리, API 응답, Server Action, 폼과 스키마 · 마이그레이션 규칙
 - [공용 UI 가이드](docs/ui/README.md): 부품 선택과 스토리 작성
 - [협업 컨벤션](docs/CONVENTION.md): 브랜치 · 커밋 · PR 규칙
+- [릴리스](docs/operations/release.md): 버전 올리기 · Release PR · GitHub Release 순서
+- [e2e 로컬 실행](docs/operations/e2e-local.md): 스펙 하나를 리포 밖 복사본에서 돌리는 절차
 - [공식 X 소식 수집 운영](docs/operations/official-x-sync.md): GitHub Actions와 관련 Secret 설정
-- [운영 DB 이전](docs/operations/db-migration-planetscale.md): Neon → PlanetScale 서울 이전 순서 · 되돌리기
+- [소셜 자동 게시 운영](docs/operations/social-autopost.md): 공지 · 이벤트 · 공식 X 새 글의 디스코드 · X 자동 게시
+- [사고 대응](docs/operations/incident-response.md): 유출 · 침입이 의심될 때의 순서
 - [이슈 템플릿](.github/ISSUE_TEMPLATE): 버그, 기능 제안, 데이터 수정 요청
 - [Pull Request 템플릿](.github/pull_request_template.md): 변경 사항과 확인 항목
 
@@ -181,14 +181,13 @@ GitHub Actions `CI`는 `dev`·`main` 푸시마다 다음 잡을 나란히 실행
 | ----------- | ------------------------------------------------------------------------------------------ |
 | `lint`      | ESLint · Prettier · 의존성 선언 · Prisma 스키마 · prisma-lint · Squawk                     |
 | `unit`      | 마이그레이션 적용 뒤 스키마와 차이 없는지 확인, Vitest 단위 + PostgreSQL 16 DB 통합 테스트 |
-| `build`     | 프로덕션 빌드(프로젝트 전체 타입 검사 포함)                                                |
 | `storybook` | 공용 UI 동작·접근성·폭 계약 검사와 Storybook 빌드                                          |
-| `e2e`       | 운영 빌드 대상 Playwright(PostgreSQL 16, 모바일 기본 + 두 폭)                              |
+| `e2e`       | 프로덕션 빌드(전체 타입 검사) 뒤 Playwright 핵심 흐름 스모크(PostgreSQL 16, 모바일 한 폭)  |
 
-의존성 보안은 `Dependencies` 워크플로가 PR의 새 의존성 검토와 주 1회 운영 의존성 감사로 따로 확인합니다. 버전 갱신 PR(Dependabot)은 쓰지 않습니다.
+의존성 보안 검사 워크플로와 버전 갱신 PR(Dependabot)은 쓰지 않습니다.
 
-주간 운영 의존성 감사는 moderate 이상 권고가 있으면 실패합니다. 전체 개발 의존성까지
-확인할 때는 `npm audit`를 실행합니다. 2026-10-29 기준 운영 권고는 0건이며(`@vercel/cli-config` 가
+의존성 권고는 필요할 때 `npm audit`로
+확인합니다. 2026-10-29 기준 운영 권고는 0건이며(`@vercel/cli-config` 가
 고정한 zod 는 `overrides` 로 루트 zod 를 따릅니다), 전체 감사에는 prisma-lint 가 쓰는 zod 3.25.76 의
 [high 권고](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) 2건이 남습니다. prisma-lint 는 리포의
 스키마 파일만 읽는 개발 도구라 이 권고를 미해결로 기록합니다.
@@ -229,7 +228,7 @@ NosLog는 Semantic Versioning을 따릅니다.
 
 - `PATCH`: 버그 수정, 문서·UI 개선
 - `MINOR`: 기존 사용법과 호환되는 기능 추가
-- `MAJOR`: 호환되지 않는 데이터·인증·사용 방식 변경
+- `MAJOR`: 호환되지 않는 데이터·인증·사용 방식 변경, 화면 전면 개편
 
 ## 라이선스와 상표
 

@@ -13,7 +13,7 @@ export default function JudgementMarker({
 }) {
     return (
         <span
-            className="nl-judgement-marker nl-control"
+            className="nl-judgement-marker nl-caption"
             data-judgement={judgement}
         >
             <i aria-hidden />

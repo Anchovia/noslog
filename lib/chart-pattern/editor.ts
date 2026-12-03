@@ -8,6 +8,7 @@ import {
 import { snapTick, tickToMilliseconds } from "./timing";
 
 export const DEFAULT_CHART_EDITOR_DURATION_MS = 5 * 60 * 1_000;
+export const CHART_EDITOR_SNAP_DIVISORS = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32];
 const DEFAULT_JUDGMENT_LINE_RATIO = 0.76;
 const PIANO_HEIGHT_RATIO = 0.18;
 const MIN_PIANO_HEIGHT = 84;
@@ -36,6 +37,10 @@ export function getChartEditorVerticalLayout(
         judgmentY: Math.max(1, viewHeight - pianoHeight),
         pianoHeight,
     };
+}
+
+export function clampChartLane(lane: number, width = 1) {
+    return Math.min(CHART_LANE_COUNT - width, Math.max(0, Math.round(lane)));
 }
 
 export interface ChartNoteRenderPoint {
@@ -349,7 +354,7 @@ export function getGlissandoSnapRenderPoints(
         });
 }
 
-/** 판정 수 = 게임 결과 화면의 노트 수 — 글리산도는 가로대 하나가 판정 하나, 나머지는 노트 하나가 하나 */
+/** 판정 수 = 게임 결과 화면의 노트 수: 글리산도는 가로대 하나가 판정 하나, 나머지는 노트 하나가 하나 */
 export function countChartJudgments(
     notes: ChartNote[],
     ticksPerQuarter: number
@@ -616,7 +621,7 @@ export function chartNotesOverlap(
         fromTick,
         toTick
     );
-    // 구간은 시작 · 끝 틱 모두 오름차순이라, 시간이 겹치는 쌍만 앞으로 훑으면 된다
+    // 구간은 시작, 끝 틱 모두 오름차순이라, 시간이 겹치는 쌍만 앞으로 훑으면 된다
     let secondStart = 0;
     for (const firstSegment of firstSegments) {
         while (

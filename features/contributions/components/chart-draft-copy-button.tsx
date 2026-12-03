@@ -7,7 +7,7 @@ import { useTranslations } from "@/components/i18n/locale-provider";
 import Button from "@/components/ui/button";
 
 /**
- * 에디터 주소 복사 — 좁은 화면 안내(기여 입구 창 · 에디터 자리)에서 넓은 화면으로 옮겨 열 때.
+ * 에디터 주소 복사: 좁은 화면 안내(기여 입구 창, 에디터 자리)에서 넓은 화면으로 옮겨 열 때.
  * 성공하면 누른 버튼 글자가 잠깐 「복사됨」 으로 바뀌고, 알림은 화면 읽기로만 한다.
  * 주소를 주지 않으면 지금 페이지 주소를 복사한다.
  */

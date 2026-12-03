@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 /**
- * 뮤즈캣 기록 봉투 `musecat-records/v1`(뮤즈캣 Partner Integration Spec v1 · record-adapters.md).
- * 키 이름 · 한도는 뮤즈캣이 정한 값이다 — 바꾸지 않는다(「표준 키의 뜻을 바꾸지 말 것」).
+ * 뮤즈캣 기록 봉투 `musecat-records/v1`(뮤즈캣 Partner Integration Spec v1, record-adapters.md).
+ * 키 이름, 한도는 뮤즈캣이 정한 값이다. 바꾸지 않는다(「표준 키의 뜻을 바꾸지 말 것」).
  */
 export const MUSECAT_RECORDS_SPEC = "musecat-records/v1";
 export const MUSECAT_NOSTALGIA_GAME_SCHEMA = "musecat-game/nostalgia/v1";
@@ -12,7 +12,7 @@ const httpsUrlSchema = z
     .url()
     .refine((value) => value.startsWith("https://"), "HTTPS only");
 
-export const musecatLabelSchema = z.object({
+const musecatLabelSchema = z.object({
     en: z.string().min(1),
     ko: z.string().min(1).optional(),
     ja: z.string().min(1).optional(),
@@ -28,7 +28,7 @@ const fieldTypeSchema = z.enum([
     "rank",
 ]);
 
-export const musecatFieldSchema = z.object({
+const musecatFieldSchema = z.object({
     key: z.string().min(1).max(128),
     label: musecatLabelSchema,
     type: fieldTypeSchema,
@@ -76,7 +76,7 @@ const selectionKeySchema = z
     .string()
     .regex(/^(player|fields|sections|recent_plays|(fields|sections)\..+)$/);
 
-export const musecatSelectionSchema = z.object({
+const musecatSelectionSchema = z.object({
     key: selectionKeySchema,
     status: z.enum(["denied", "no_data", "unsupported"]),
 });
@@ -87,7 +87,7 @@ export const musecatRecordsSchema = z
         service: z.literal("nostalgia"),
         sub: z.string().min(1).max(256),
         visibility: z.enum(["public", "private"]),
-        updated_at: z.iso.datetime(),
+        updated_at: z.iso.datetime().nullable(),
         source: z.object({ name: z.string().min(1), url: httpsUrlSchema }),
         game_schema: z.literal(MUSECAT_NOSTALGIA_GAME_SCHEMA),
         player: z

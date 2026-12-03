@@ -1,7 +1,7 @@
 {
     "ko": {
         "title": "이용약관",
-        "dates": "최종 수정 2026년 10월 31일 · 시행 2026년 12월 1일",
+        "dates": "최종 수정 2026년 12월 4일 · 시행 2026년 12월 4일",
         "contents": "이 페이지에서",
         "historyLink": "이전 버전 보기",
         "privacyLink": "개인정보 처리방침: 파기 절차",
@@ -161,7 +161,7 @@
                 "blocks": [
                     {
                         "kind": "paragraph",
-                        "text": "이 약관은 2026년 12월 1일부터 시행합니다. 그 전에 새로 가입하는 회원에게는 가입할 때부터 적용합니다."
+                        "text": "이 약관은 2026년 12월 4일부터 시행합니다. 그 전에 새로 가입하는 회원에게는 가입할 때부터 적용합니다."
                     }
                 ]
             }
@@ -169,7 +169,7 @@
     },
     "ja": {
         "title": "利用規約",
-        "dates": "最終更新 2026年10月31日・施行 2026年12月1日",
+        "dates": "最終更新 2026年12月4日・施行 2026年12月4日",
         "contents": "このページの内容",
         "historyLink": "過去のバージョンを見る",
         "privacyLink": "プライバシーポリシー：破棄の手続き",
@@ -329,7 +329,7 @@
                 "blocks": [
                     {
                         "kind": "paragraph",
-                        "text": "本規約は2026年12月1日から施行します。それより前に新しく登録する会員には、登録時から適用します。"
+                        "text": "本規約は2026年12月4日から施行します。それより前に新しく登録する会員には、登録時から適用します。"
                     }
                 ]
             }
@@ -337,7 +337,7 @@
     },
     "en": {
         "title": "Terms of Service",
-        "dates": "Last updated October 31, 2026 · Effective December 1, 2026",
+        "dates": "Last updated December 4, 2026 · Effective December 4, 2026",
         "contents": "On this page",
         "historyLink": "View previous versions",
         "privacyLink": "Privacy Policy: how data is destroyed",
@@ -497,7 +497,7 @@
                 "blocks": [
                     {
                         "kind": "paragraph",
-                        "text": "These terms take effect on December 1, 2026. For members who sign up before that date, they apply from sign-up."
+                        "text": "These terms take effect on December 4, 2026. For members who sign up before that date, they apply from sign-up."
                     }
                 ]
             }

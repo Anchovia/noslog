@@ -15,7 +15,7 @@ const list = z.object({
     kind: z.literal("list"),
     items: z.array(z.string()).min(1),
 });
-// 위탁 · 국외 이전처럼 법이 칸을 정한 내용 — 칸 수는 머리와 같다
+// 위탁, 국외 이전처럼 법이 칸을 정한 내용: 칸 수는 머리와 같다
 const table = z
     .object({
         kind: z.literal("table"),
@@ -47,15 +47,6 @@ export const privacyCopySchema = z.object({
     detailLabel: z.string(),
     settingsLogin: z.string(),
     historyLink: z.string(),
-    summary: z
-        .array(
-            z.object({
-                title: z.string(),
-                text: z.string(),
-                target: z.string(),
-            })
-        )
-        .min(1),
     sections: z
         .array(
             z.object({

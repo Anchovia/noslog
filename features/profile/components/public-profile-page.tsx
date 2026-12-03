@@ -2,12 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 
-import {
-    useLocalizedHref,
-    useTranslations,
-} from "@/components/i18n/locale-provider";
-import type { ProfileUser } from "@/components/profile/dashboard/profile-types";
-import ButtonLink from "@/components/ui/button-link";
+import { useTranslations } from "@/components/i18n/locale-provider";
 import { StatusMessage } from "@/components/ui/status-message";
 import { summarizeAchievements } from "@/features/achievements/achievement-definitions";
 import ProfileAchievements from "@/features/achievements/components/profile-achievements";
@@ -18,20 +13,20 @@ import type {
     ProfileMode,
     ProfileProgressPayload,
 } from "@/features/profile/schemas/public-profile-schema";
-import type { ProfileOverviewContext } from "@/features/profile/server/profile-overview-service";
+import type {
+    ProfileHeaderContext,
+    ProfileOverviewContext,
+} from "@/features/profile/server/profile-overview-service";
 import type { ProfilePinnedRecords } from "@/features/profile/server/profile-pinned-service";
+import type { ProfileUser } from "@/features/profile/types/profile";
 
+import { ProfileHeadline } from "./profile-identity";
 import ProfileLevels from "./profile-levels";
 import ProfilePinned from "./profile-pinned";
 import ProfilePlaysList from "./profile-plays-list";
 import ProfileProgress from "./profile-progress";
+import ProfileSyncEmpty from "./profile-sync-empty";
 
-/**
- * 프로필 「개요」 탭(2026-09-25 D2) — 머리 · 탭은 레이아웃이 그린다.
- * 넓은 화면 2 : 1 — 주 열(성장 추이 · 베스트 · 최근 플레이) | 옆 열(고정 기록 · 레벨별 달성 요약 · 업적 · 기여).
- * 랭크 분포 · 판정 요약은 「통계」 탭으로 옮겼다(2026-09-26).
- * 태블릿은 주 열 다음 옆 열이 두 칸 격자, 폰은 한 열(순서는 profile.css 의 order)
- */
 export default function PublicProfilePage({
     user,
     isOwner,
@@ -43,24 +38,25 @@ export default function PublicProfilePage({
     pinned = null,
     recentOnlyMe = false,
     scoresHidden = false,
+    standings,
 }: {
     user: ProfileUser;
     isOwner: boolean;
-    /** 점수 비공개 플레이어를 남이 볼 때 — 점수 · 기록 없이 잠금 한 줄(2026-09-18 S3) */
+    /** 점수 비공개 플레이어를 남이 볼 때: 점수, 기록 없이 잠금 한 줄 */
     scoresHidden?: boolean;
     overview: ProfileOverviewContext | null;
     initialBest: ProfileListPayload | null;
     initialRecent: ProfileListPayload | null;
     initialProgress: ProfileProgressPayload | null;
-    /** 레벨별 달성 요약(옆 열, 2026-09-26 R2) */
+    /** 레벨별 달성 요약(옆 열) */
     levels?: readonly ProfileLevelRow[];
-    /** 고정 기록(옆 열 맨 위, 2026-09-26 S2) */
     pinned?: ProfilePinnedRecords | null;
-    /** 숨긴 최근 플레이를 본인이 볼 때(2026-09-26 P1) */
+    /** 숨긴 최근 플레이를 본인이 볼 때 */
     recentOnlyMe?: boolean;
+    /** 폰 개요 탭의 수치 띠 면에 쓰는 모드별 레이팅 순위. 개요 탭만 넘긴다 */
+    standings?: ProfileHeaderContext["ratingStandings"];
 }) {
     const t = useTranslations();
-    const href = useLocalizedHref();
     const params = useSearchParams();
     const achievements = user.achievements
         ? summarizeAchievements(user.achievements, Boolean(scoresHidden))
@@ -74,7 +70,7 @@ export default function PublicProfilePage({
                     isOwner={isOwner}
                 />
             ) : null}
-            {/* 기여는 점수 비공개와 별개로 보인다(2026-09-24) */}
+            {/* 기여는 점수 비공개와 별개로 보인다 */}
             <ProfileContribution totals={user.contribution} isOwner={isOwner} />
         </>
     );
@@ -102,22 +98,24 @@ export default function PublicProfilePage({
     if (!hasRecords)
         return (
             <div className="nl-profile-body nl-profile-body--single">
-                <div className="nl-profile-empty">
-                    <StatusMessage title={t("profile.noSyncedRecords")} />
-                    {isOwner ? (
-                        <ButtonLink
-                            href={href("/bookmarklet")}
-                            variant="primary"
-                        >
-                            {t("sync.title")}
-                        </ButtonLink>
-                    ) : null}
-                </div>
+                <ProfileSyncEmpty isOwner={isOwner} />
                 {side}
             </div>
         );
     return (
         <div className="nl-profile-body">
+            {standings && (user.grade_basic || user.grade_recital) ? (
+                <section className="nl-profile-section nl-profile-headline-face">
+                    <ProfileHeadline
+                        user={user}
+                        standings={standings}
+                        mode={mode}
+                    />
+                </section>
+            ) : null}
+            {pinned ? (
+                <ProfilePinned pinned={pinned} isOwner={isOwner} />
+            ) : null}
             <div className="nl-profile-main">
                 <ProfileProgress
                     userId={user.id}
@@ -141,7 +139,6 @@ export default function PublicProfilePage({
                 ) : null}
             </div>
             <div className="nl-profile-side">
-                {pinned ? <ProfilePinned pinned={pinned} /> : null}
                 <ProfileLevels
                     userId={user.id}
                     levels={levels}

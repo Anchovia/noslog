@@ -3,10 +3,10 @@ import type {
     PatternSummary,
 } from "@/features/music/schemas/community-schema";
 import { PATTERN_AXES } from "@/features/music/schemas/community-schema";
-import type { TierGoal, TierMode, TierRecord } from "@/lib/tiers";
-import { isTierGoalAchieved, isTierModeGoal } from "@/lib/tiers";
+import type { TierGoal, TierMode, TierRecord } from "@/lib/tiers/tier-scope";
+import { isTierGoalAchieved, isTierModeGoal } from "@/lib/tiers/tier-scope";
 
-// 지금 기록(Prisma 이름, 2026-10-16 D1-B) — 달성 판정은 서열표 응답과 같은 TierRecord 모양으로 본다
+// 지금 기록(Prisma 이름): 달성 판정은 서열표 응답과 같은 TierRecord 모양으로 본다
 export function canContributeGoalVote(
     record: {
         score: number;
@@ -29,9 +29,6 @@ export function canContributeGoalVote(
     );
 }
 
-/** 패턴 경향은 평가 1명부터 평균을 보여 준다 (2026-09-17 · 이전 3명) */
-export const MIN_PATTERN_RATINGS = 1;
-
 export function aggregatePatternRatings(
     evaluations: PatternRatings[]
 ): PatternSummary {
@@ -44,11 +41,8 @@ export function aggregatePatternRatings(
                 axis,
                 {
                     count: values.length,
-                    average:
-                        values.length >= MIN_PATTERN_RATINGS
-                            ? values.reduce((sum, value) => sum + value, 0) /
-                              values.length
-                            : null,
+                    weak: values.filter((value) => value === 0).length,
+                    strong: values.filter((value) => value === 2).length,
                 },
             ];
         })

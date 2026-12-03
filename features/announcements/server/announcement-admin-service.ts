@@ -5,11 +5,13 @@ import { revalidatePath, updateTag } from "next/cache";
 import type { ZodError } from "zod";
 
 import {
+    ANNOUNCEMENT_BANNER_REQUIRED,
     ANNOUNCEMENT_LOCALES,
     announcementDeleteInputFromFormData,
     announcementDeleteSchema,
     announcementFormInputFromFormData,
     announcementFormSchema,
+    announcementMissingBannerLocales,
     announcementUpdateInputFromFormData,
     announcementUpdateSchema,
     type AnnouncementValues,
@@ -18,18 +20,20 @@ import {
     type PollSaveError,
     savePollWithPost,
 } from "@/features/polls/server/poll-service";
+import {
+    dispatchSocialAfterResponse,
+    queueAnnouncementSocial,
+    queueAnnouncementSocialRemoval,
+} from "@/features/social/server/social-publish";
 import type { ActionResult } from "@/lib/actions/result";
 import { actionValidationFailure } from "@/lib/actions/validation";
 import { requireAdmin } from "@/lib/admin";
-import { createImageUploadToken, isImageContentType } from "@/lib/blob";
+import { hasInvalidBodyImage, isImageContentType } from "@/lib/blob";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
 import { logServerError } from "@/lib/observability/server";
-import {
-    claimUploadTokenQuota,
-    getUploadLimitMessage,
-    releaseUploadTokenQuota,
-} from "@/lib/upload-rate-limit";
+import { getUploadLimitMessage } from "@/lib/upload-rate-limit";
+import { requestImageUploadToken } from "@/lib/uploads/image-upload-token";
 
 type AnnouncementLocale = (typeof ANNOUNCEMENT_LOCALES)[number];
 type AnnouncementFieldName =
@@ -42,7 +46,8 @@ type AnnouncementFieldName =
     | "expiresAt"
     | "isPublished"
     | `translations.${AnnouncementLocale}.title`
-    | `translations.${AnnouncementLocale}.content`;
+    | `translations.${AnnouncementLocale}.content`
+    | `translations.${AnnouncementLocale}.bannerUrl`;
 export type AnnouncementActionResult = ActionResult<
     { id: number },
     AnnouncementFieldName
@@ -59,6 +64,24 @@ function invalidAnnouncementInput(error: ZodError): AnnouncementFailure {
         fieldPath: "full",
         alwaysIncludeFieldErrors: true,
     });
+}
+
+function missingBannerFailure(
+    input: AnnouncementValues,
+    previous?: { locale: string; bannerUrl: string | null }[]
+): AnnouncementFailure | null {
+    const missing = announcementMissingBannerLocales(input, previous);
+    if (!missing.length) return null;
+    return {
+        success: false,
+        message: ANNOUNCEMENT_BANNER_REQUIRED,
+        fieldErrors: Object.fromEntries(
+            missing.map((locale) => [
+                `translations.${locale}.bannerUrl`,
+                [ANNOUNCEMENT_BANNER_REQUIRED],
+            ])
+        ),
+    };
 }
 
 function refreshAnnouncements() {
@@ -84,7 +107,7 @@ function slugConflict(error: unknown): AnnouncementFailure | null {
 }
 
 // 공개 자격(publishedAt <= activeFrom)을 지키도록 중대 공지의 노출 시작을 공개 시각 이후로 맞춤.
-// 일반 공지는 일정·우선순위를 쓰지 않으므로 비움
+// 일반 공지는 일정, 우선순위를 쓰지 않으므로 비움
 function resolveSchedule(input: AnnouncementValues, publishedAt: Date | null) {
     if (input.placement !== "SERVICE_CRITICAL") {
         return { activeFrom: null, expiresAt: null, priority: 0 };
@@ -109,7 +132,25 @@ function translationRows(input: AnnouncementValues) {
     }));
 }
 
-// 투표 저장이 막힌 이유를 관리자 화면 문구로 (2026-09-23 V2)
+const INVALID_BODY_IMAGE: AnnouncementFailure = {
+    success: false,
+    message: "본문 이미지는 JPG · PNG · WebP 파일만 넣을 수 있습니다.",
+};
+
+// 언어마다 본문에 새로 들어온 이미지를 본다
+async function hasInvalidAnnouncementImage(
+    input: AnnouncementValues,
+    previous: { locale: string; content: string }[] = []
+) {
+    for (const row of translationRows(input)) {
+        const before = previous.find((item) => item.locale === row.locale);
+        if (await hasInvalidBodyImage(row.content, before?.content))
+            return true;
+    }
+    return false;
+}
+
+// 투표 저장이 막힌 이유를 관리자 화면 문구로
 class PollSaveAbort extends Error {
     constructor(readonly reason: PollSaveError) {
         super(reason);
@@ -137,12 +178,15 @@ export async function createAnnouncement(
     if (!result.success) return invalidAnnouncementInput(result.error);
     const input = result.data;
     const publishedAt = input.isPublished ? new Date() : null;
+    const noBanner = missingBannerFailure(input);
+    if (noBanner) return noBanner;
 
     try {
+        if (await hasInvalidAnnouncementImage(input)) return INVALID_BODY_IMAGE;
         const created = await db.$transaction(async (tx) => {
             const row = await tx.announcement.create({
                 data: {
-                    // 본문은 번역 표가 정본 — 공지 표에 ko 사본을 쓰지 않는다(2026-10-16 D6)
+                    // 본문은 번역 표가 정본: 공지 표에 ko 사본을 쓰지 않는다
                     publicSlug: input.publicSlug,
                     placement: input.placement,
                     category: input.category,
@@ -159,9 +203,11 @@ export async function createAnnouncement(
                 input.poll ?? null
             );
             if (failed) throw new PollSaveAbort(failed);
+            await queueAnnouncementSocial(tx, row.id);
             return row;
         });
         refreshAnnouncements();
+        dispatchSocialAfterResponse();
         return {
             success: true,
             message: "공지사항을 등록했습니다.",
@@ -218,6 +264,10 @@ export async function updateAnnouncement(
                 message: "공지사항을 찾을 수 없습니다.",
             };
         }
+        const noBanner = missingBannerFailure(input, current.translations);
+        if (noBanner) return noBanner;
+        if (await hasInvalidAnnouncementImage(input, current.translations))
+            return INVALID_BODY_IMAGE;
         const publishedAt = input.isPublished
             ? (current.publishedAt ?? new Date())
             : null;
@@ -227,7 +277,7 @@ export async function updateAnnouncement(
             await tx.announcement.update({
                 where: { id },
                 data: {
-                    // 본문은 번역 표가 정본 — 공지 표에 ko 사본을 쓰지 않는다(2026-10-16 D6)
+                    // 본문은 번역 표가 정본: 공지 표에 ko 사본을 쓰지 않는다
                     publicSlug: input.publicSlug,
                     placement: input.placement,
                     category: input.category,
@@ -268,15 +318,17 @@ export async function updateAnnouncement(
                 },
                 select: { id: true },
             });
-            // 글과 투표를 한 번에 — 투표가 막히면 글 저장도 되돌린다(2026-09-23 V2)
+            // 글과 투표를 한 번에: 투표가 막히면 글 저장도 되돌린다
             const failed = await savePollWithPost(
                 tx,
                 { announcementId: id },
                 input.poll ?? null
             );
             if (failed) throw new PollSaveAbort(failed);
+            await queueAnnouncementSocial(tx, id);
         });
         refreshAnnouncements();
+        dispatchSocialAfterResponse();
         return { success: true, message: "공지사항을 저장했습니다.", id };
     } catch (error) {
         if (error instanceof PollSaveAbort)
@@ -309,7 +361,10 @@ export async function deleteAnnouncement(
     const { id } = result.data;
 
     try {
-        await db.announcement.delete({ where: { id } });
+        await db.$transaction(async (tx) => {
+            await tx.announcement.delete({ where: { id } });
+            await queueAnnouncementSocialRemoval(tx, id);
+        });
     } catch (error) {
         logServerError(error, {
             event: "admin.announcement.delete.failed",
@@ -322,10 +377,11 @@ export async function deleteAnnouncement(
         };
     }
     refreshAnnouncements();
+    dispatchSocialAfterResponse();
     return { success: true, message: "공지사항을 삭제했습니다.", id };
 }
 
-// 본문 이미지 올리기(2026-09-18) — 관리자만. 공개 저장소 announcements/{관리자}/image 아래 한 장 전용 토큰
+// 본문 이미지 올리기: 관리자만. 공개 저장소 announcements/{관리자}/image 아래 한 장 전용 토큰
 export async function requestAnnouncementImageUpload(
     contentType: string
 ): Promise<ActionResult<{ pathname: string; token: string }>> {
@@ -335,29 +391,20 @@ export async function requestAnnouncementImageUpload(
             success: false,
             message: "JPG · PNG · WebP 이미지만 올릴 수 있습니다.",
         };
-    let grantId: number | null = null;
-    try {
-        const quota = await claimUploadTokenQuota(
-            admin.id,
-            "announcement-image"
-        );
-        if (!quota.allowed)
-            return { success: false, message: getUploadLimitMessage() };
-        grantId = quota.grantId;
-        const upload = await createImageUploadToken(
-            `announcements/${admin.id}/image`,
-            contentType
-        );
-        if (!upload) throw new Error("invalid image type");
-        return { success: true, message: "", ...upload };
-    } catch (error) {
-        logServerError(error, {
-            event: "announcements.image-upload.request.failed",
-            routePath: "/admin/announcements",
-            routeType: "action",
-        });
-        if (grantId !== null)
-            await releaseUploadTokenQuota(admin.id, grantId).catch(() => null);
-        return { success: false, message: "이미지를 올리지 못했습니다." };
-    }
+    return requestImageUploadToken({
+        userId: admin.id,
+        purpose: "announcement-image",
+        access: "public",
+        pathnameWithoutExtension: `announcements/${admin.id}/image`,
+        contentType,
+        limitMessage: getUploadLimitMessage(),
+        refusedTypeMessage: null,
+        errorMessage: "이미지를 올리지 못했습니다.",
+        logError: (error) =>
+            logServerError(error, {
+                event: "announcements.image-upload.request.failed",
+                routePath: "/admin/announcements",
+                routeType: "action",
+            }),
+    });
 }

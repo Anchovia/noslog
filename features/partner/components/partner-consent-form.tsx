@@ -9,7 +9,7 @@ import Button from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { MessageKey } from "@/lib/i18n/messages";
 
-/** 동의 화면 항목 순서(2026-10-20 결정) — 서버의 PARTNER_SHARE_ITEMS 와 같다 */
+/** 동의 화면 항목 순서: 서버의 PARTNER_SHARE_ITEMS 와 같다 */
 const ITEMS = ["summary", "ranks", "song_records", "recent_plays"] as const;
 type Item = (typeof ITEMS)[number];
 /** 뮤즈캣과 형식을 맞추기 전이라 고를 수 없는 항목 */
@@ -26,6 +26,7 @@ function SubmitButtons({
         <div className="nl-auth-steps">
             <ActionButton
                 type="submit"
+                size="lg"
                 className="nl-auth-submit"
                 busy={pending}
                 busyLabel={t("partner.consent.approving")}
@@ -46,7 +47,7 @@ function SubmitButtons({
 }
 
 /**
- * 파트너 동의 폼 — 항목은 하나씩 고르고 기본은 모두 해제, 기본 프로필은 필수라 잠긴 체크(2026-10-20 동의 화면 안 B).
+ * 파트너 동의 폼: 항목은 하나씩 고르고 기본은 모두 해제, 기본 프로필은 필수라 잠긴 체크(동의 화면).
  * 고른 항목은 Server Action 이 다시 걸러 저장한다.
  */
 export default function PartnerConsentForm({
@@ -105,20 +106,14 @@ export default function PartnerConsentForm({
         ],
     ];
 
-    // 항목 두 묶음(2026-10-21 전면 대조 ⑪) — 「항상 보내요」 = 필수 프로필 글, 「골라서 보내요」 = 모두 선택(아래 구분선) + 체크.
+    // 항목 두 묶음: 필수 프로필 글, 모두 선택(아래 구분선) + 체크. 묶음 제목은 두지 않는다.
     // 못 보내는 항목은 목록에서 빼고 맨 아래 한 줄. 공개 범위 경고는 도움말 아래 따로
     return (
         <form action={approve} className="nl-auth-form">
             <input type="hidden" name="requestId" value={requestId} />
-            <section
-                className="nl-consent-group"
-                aria-labelledby="consent-always"
-            >
-                <h2 id="consent-always" className="nl-metadata nl-muted">
-                    {t("partner.consent.always")}
-                </h2>
+            <section className="nl-consent-group">
                 <div>
-                    <p className="nl-body">
+                    <p className="nl-control">
                         {t("partner.consent.item.profile")}
                     </p>
                     <p className="nl-metadata nl-muted">
@@ -127,13 +122,7 @@ export default function PartnerConsentForm({
                 </div>
             </section>
             {wantsRecords ? (
-                <section
-                    className="nl-consent-group"
-                    aria-labelledby="consent-optional"
-                >
-                    <h2 id="consent-optional" className="nl-metadata nl-muted">
-                        {t("partner.consent.optional")}
-                    </h2>
+                <section className="nl-consent-group">
                     <div className="nl-auth-privacy">
                         <div className="nl-consent-select-all">
                             <Checkbox
@@ -175,13 +164,13 @@ export default function PartnerConsentForm({
                                         id={`consent-${item}-help`}
                                         className="nl-settings__control-help"
                                     >
-                                        <p className="nl-metadata nl-muted">
+                                        <p className="nl-control nl-muted">
                                             {t(
                                                 `partner.consent.item.${item}.help`
                                             )}
                                         </p>
                                         {privacy ? (
-                                            <p className="nl-metadata nl-muted">
+                                            <p className="nl-control nl-muted">
                                                 {privacy}
                                             </p>
                                         ) : null}
@@ -212,18 +201,13 @@ export default function PartnerConsentForm({
                     {legal.map(([label, value]) => (
                         <div key={label}>
                             <dt className="nl-control">{t(label)}</dt>
-                            <dd className="nl-body-secondary nl-muted">
-                                {value}
-                            </dd>
+                            <dd className="nl-control nl-muted">{value}</dd>
                         </div>
                     ))}
                 </dl>
             </section>
-            <p className="nl-metadata nl-muted">
-                {t("partner.consent.optionalNote")}
-            </p>
             <SubmitButtons deny={deny} />
-            {/* 믿을 곳 정보 — 버튼 아래 두 줄 */}
+            {/* 믿을 곳 정보: 버튼 아래 두 줄 */}
             <div className="nl-consent-trust">
                 <p className="nl-metadata nl-muted">
                     {t("partner.consent.returnTo", { host })}

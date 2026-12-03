@@ -79,17 +79,24 @@ export default function ProfileSettings({
         control,
         name: "achievementShowcase",
     });
-    const pinnedRecords = useWatch({ control, name: "pinnedRecords" });
+    const pinnedRecordsBasic = useWatch({
+        control,
+        name: "pinnedRecordsBasic",
+    });
+    const pinnedRecordsRecital = useWatch({
+        control,
+        name: "pinnedRecordsRecital",
+    });
     const username = useWatch({ control, name: "username" });
-    // 칸마다 바로 저장(2026-10-01 B — Misskey 식) — 마지막으로 저장된 값. 한 칸을 저장할 때 나머지는 이 값 그대로 보낸다
+    // 칸마다 바로 저장(Misskey 식): 마지막으로 저장된 값. 한 칸을 저장할 때 나머지는 이 값 그대로 보낸다
     const [savedProfile, setSavedProfile] = useState<SettingsProfileFormValues>(
         user.profile
     );
     const [busy, setBusy] = useState(false);
-    // 닉네임만 명시 저장 — 바꿨을 때만 칸 옆 「저장」(Enter = 저장 · Esc = 되돌림)
+    // 닉네임만 명시 저장: 바꿨을 때만 칸 옆 「저장」(Enter = 저장, Esc = 되돌림)
     const usernameChanged = username !== savedProfile.username;
     const [saved, setSaved] = useState("");
-    // 네트워크 · 서버 문제로 실패한 한 칸 저장 — 「다시 시도」 가 같은 값을 다시 보낸다
+    // 네트워크, 서버 문제로 실패한 한 칸 저장: 「다시 시도」 가 같은 값을 다시 보낸다
     const [retry, setRetry] = useState<{
         field: keyof SettingsProfileFormValues;
         change: Partial<SettingsProfileFormValues>;
@@ -103,13 +110,15 @@ export default function ProfileSettings({
     const [country, setCountry] = useState<
         SettingsProfileValues["country"] | null
     >(null);
-    // 닉네임 「저장」 만 바쁨(스피너 + 진행형 라벨) — 다른 칸을 저장하는 동안은 비활성
+    // 닉네임 「저장」 만 바쁨(스피너 + 진행형 라벨): 다른 칸을 저장하는 동안은 비활성
     const [savingUsername, setSavingUsername] = useState(false);
     const fileInput = useRef<HTMLInputElement>(null);
     const photoButton = useRef<HTMLButtonElement>(null);
     const arcadeButton = useRef<HTMLButtonElement>(null);
     const countryCancel = useRef<HTMLButtonElement>(null);
     const countryOrigin = useRef<HTMLElement | null>(null);
+    const [removeOpen, setRemoveOpen] = useState(false);
+    const removeCancel = useRef<HTMLButtonElement>(null);
     const selectedArcade =
         arcades.find((item) => String(item.id) === arcadeId) ??
         (String(user.preferredArcade?.id) === arcadeId
@@ -136,7 +145,7 @@ export default function ProfileSettings({
         setCrop(file);
     }
     /**
-     * 한 칸 저장 — 저장된 값에 이 칸만 바꿔 보낸다. 실패하면 그 칸을 되돌리고(닉네임은 쓴 글자를 남긴다) 알린다(공개 설정과 같은 규칙)
+     * 한 칸 저장: 저장된 값에 이 칸만 바꿔 보낸다. 실패하면 그 칸을 되돌리고(닉네임은 쓴 글자를 남긴다) 알린다(공개 설정과 같은 규칙)
      */
     async function commit(
         field: keyof SettingsProfileFormValues,
@@ -163,11 +172,13 @@ export default function ProfileSettings({
         }
         setBusy(true);
         try {
-            // 업적 진열 · 고정 기록은 그 칸을 바꿀 때만 보낸다 — 안 보내면 서버가 그대로 두어 다시 쓰지 않는다
+            // 업적 진열, 고정 기록은 그 칸을 바꿀 때만 보낸다. 안 보내면 서버가 그대로 두어 다시 쓰지 않는다
             const base = Object.fromEntries(
                 Object.entries(savedProfile).filter(
                     ([key]) =>
-                        key !== "achievementShowcase" && key !== "pinnedRecords"
+                        key !== "achievementShowcase" &&
+                        key !== "pinnedRecordsBasic" &&
+                        key !== "pinnedRecordsRecital"
                 )
             );
             const result = await submitAction(
@@ -207,7 +218,8 @@ export default function ProfileSettings({
             | "avatar"
             | "preferredArcadeId"
             | "achievementShowcase"
-            | "pinnedRecords",
+            | "pinnedRecordsBasic"
+            | "pinnedRecordsRecital",
         value: string
     ) {
         setValue(field, value);
@@ -222,7 +234,7 @@ export default function ProfileSettings({
             setSavingUsername(false);
         }
     }
-    // 사진 = 자르기 「적용」 에서 바로 올리고 저장(GitHub · Figma · osu! 식)
+    // 사진: 자르기 「적용」 에서 바로 올리고 저장(GitHub, Figma, osu! 식)
     async function saveAvatar(file: File) {
         clearErrors("root");
         clearErrors("avatar");
@@ -263,7 +275,7 @@ export default function ProfileSettings({
     return (
         <>
             <form
-                className="nl-settings__form"
+                className="nl-settings__form nl-stack nl-stack--24"
                 onSubmit={(event) => {
                     event.preventDefault();
                     if (usernameChanged && !busy) void saveUsername();
@@ -271,30 +283,32 @@ export default function ProfileSettings({
                 noValidate
                 aria-busy={busy}
             >
-                {/* 줄 목록(2026-10-01 C1) — Canva · Discord · 넥슨 식. 라벨 · 값 왼쪽, 버튼 오른쪽, 입력칸만 라벨 위 */}
+                {/* 줄 목록: Canva, Discord, 넥슨 식. 라벨, 값 왼쪽, 버튼 오른쪽, 입력칸만 라벨 위 */}
                 <div className="nl-settings__rows">
-                    <div className="nl-settings__row nl-settings__row--stack">
+                    <div className="nl-settings__row nl-settings__row--stack nl-focus-inset nl-forced-press">
                         <div className="nl-settings__row-lead">
                             <Avatar
                                 src={avatar || null}
                                 alt={t("settings.avatar")}
-                                size="large"
+                                size="medium"
                             />
                             <div className="nl-settings__row-copy">
-                                <p className="nl-control">
-                                    {t("settings.avatar")}
-                                </p>
-                                <p className="nl-metadata nl-muted">
-                                    {t("settings.avatarFormat")}
-                                </p>
-                                {errors.avatar ? (
-                                    <p
-                                        role="alert"
-                                        className="nl-field__help nl-field__error"
-                                    >
-                                        {errors.avatar.message}
+                                <div className="nl-field">
+                                    <p className="nl-field__label">
+                                        {t("settings.avatar")}
                                     </p>
-                                ) : null}
+                                    <p className="nl-field__help">
+                                        {t("settings.avatarFormat")}
+                                    </p>
+                                    {errors.avatar ? (
+                                        <p
+                                            role="alert"
+                                            className="nl-field__help nl-field__error"
+                                        >
+                                            {errors.avatar.message}
+                                        </p>
+                                    ) : null}
+                                </div>
                             </div>
                         </div>
                         <div className="nl-settings__actions">
@@ -310,11 +324,7 @@ export default function ProfileSettings({
                                 <Button
                                     variant="ghost"
                                     disabled={busy}
-                                    onClick={() => {
-                                        setStaged(null);
-                                        uploaded.current = null;
-                                        change("avatar", "");
-                                    }}
+                                    onClick={() => setRemoveOpen(true)}
                                 >
                                     {t("settings.removePhoto")}
                                 </Button>
@@ -375,7 +385,7 @@ export default function ProfileSettings({
                             ) : null}
                         </div>
                     </FormField>
-                    <div className="nl-settings__row">
+                    <div className="nl-settings__row nl-focus-inset nl-forced-press">
                         <p className="nl-control">
                             {t("settings.nostalgiaName")}
                         </p>
@@ -387,7 +397,7 @@ export default function ProfileSettings({
                         control={control}
                         name="country"
                         render={({ field }) => (
-                            <div className="nl-settings__row">
+                            <div className="nl-settings__row nl-focus-inset nl-forced-press">
                                 <label
                                     htmlFor="settings-country"
                                     className="nl-control"
@@ -478,7 +488,7 @@ export default function ProfileSettings({
                             </p>
                         ) : null}
                     </div>
-                    {/* 프로필 업적(2026-09-25 D1) — 선호 오락실 칸과 같은 모양, 「저장」 때 함께 저장 */}
+                    {/* 프로필 업적: 선호 오락실 칸과 같은 모양, 「저장」 때 함께 저장 */}
                     <AchievementShowcasePicker
                         records={user.achievements}
                         value={achievementShowcase ?? ""}
@@ -488,16 +498,29 @@ export default function ProfileSettings({
                         disabled={busy}
                         error={errors.achievementShowcase?.message}
                     />
-                    {/* 고정 기록(2026-09-26 S2) — 프로필 업적 칸과 같은 모양, 「저장」 때 함께 저장 */}
+                    {/* 고정 기록: 프로필 업적 칸과 같은 모양, 「저장」 때 함께 저장 */}
                     <PinnedRecordsPicker
+                        mode="basic"
                         records={user.pinnableRecords}
-                        value={pinnedRecords ?? ""}
-                        onChange={(value) => change("pinnedRecords", value)}
+                        value={pinnedRecordsBasic ?? ""}
+                        onChange={(value) =>
+                            change("pinnedRecordsBasic", value)
+                        }
                         disabled={busy}
-                        error={errors.pinnedRecords?.message}
+                        error={errors.pinnedRecordsBasic?.message}
+                    />
+                    <PinnedRecordsPicker
+                        mode="recital"
+                        records={user.pinnableRecords}
+                        value={pinnedRecordsRecital ?? ""}
+                        onChange={(value) =>
+                            change("pinnedRecordsRecital", value)
+                        }
+                        disabled={busy}
+                        error={errors.pinnedRecordsRecital?.message}
                     />
                 </div>
-                {/* 맨 아래 「저장」 없음 — 칸마다 바로 저장하고, 저장 상태(저장 중 · 저장됨 · 실패 + 다시 시도)는 이 한 곳에 보인다 */}
+                {/* 맨 아래 「저장」 없음: 칸마다 바로 저장하고, 저장 상태(저장 중, 저장된다, 실패 + 다시 시도)는 이 한 곳에 보인다 */}
                 <div className="nl-settings__save">
                     {errors.root?.server ? (
                         <StatusMessage
@@ -610,6 +633,40 @@ export default function ProfileSettings({
                             }}
                         >
                             {t("settings.changeCountry")}
+                        </Button>
+                    </>
+                }
+            />
+            <ModalDialog
+                className="nl-settings-dialog"
+                open={removeOpen}
+                onOpenChange={setRemoveOpen}
+                title={t("settings.removePhotoTitle")}
+                description={t("settings.removePhotoBody")}
+                variant="confirm"
+                onOpenAutoFocus={(event) => {
+                    event.preventDefault();
+                    removeCancel.current?.focus();
+                }}
+                footer={
+                    <>
+                        <Button
+                            ref={removeCancel}
+                            variant="secondary"
+                            onClick={() => setRemoveOpen(false)}
+                        >
+                            {t("settings.cancel")}
+                        </Button>
+                        <Button
+                            variant="danger"
+                            onClick={() => {
+                                setStaged(null);
+                                uploaded.current = null;
+                                change("avatar", "");
+                                setRemoveOpen(false);
+                            }}
+                        >
+                            {t("settings.removePhotoConfirm")}
                         </Button>
                     </>
                 }

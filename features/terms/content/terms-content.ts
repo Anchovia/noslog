@@ -7,7 +7,7 @@ export function getTermsCopy(locale: Locale) {
     return termsCopySchema.parse(copy[locale]);
 }
 
-// 이전 시행 버전 — 새 시행 버전을 낼 때 직전 termsCopy.json 을 versions/{시행일}.json 으로 손대지 않고 보관하고
+// 이전 시행 버전: 새 시행 버전을 낼 때 직전 termsCopy.json 을 versions/{시행일}.json 으로 손대지 않고 보관하고
 // 여기 맨 앞에 한 줄 더한다. until 은 다음 버전 시행 전날(서울 기준)
 export const TERMS_PREVIOUS_VERSIONS: readonly {
     id: string;

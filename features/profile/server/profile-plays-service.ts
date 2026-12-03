@@ -15,7 +15,7 @@ import {
 import { calculateUserRating } from "@/features/rankings/server/player-rating-service";
 import db from "@/lib/db";
 import { hasFullComboLamp } from "@/lib/music/clear-mark";
-import { formatKstPlayTime } from "@/lib/player-stats";
+import { formatKstPlayTime } from "@/lib/profile/player-stats";
 import { BASIC_RATING_MAX } from "@/lib/tiers/basic-rating";
 
 const musicFields = { title: true, background: true } as const;
@@ -29,7 +29,7 @@ const playFields = {
     gradeBasic: true,
     gradeRecital: true,
     bestAt: true,
-    // 곡 · 난이도는 채보 연결에서(2026-10-16 P5-1)
+    // 곡, 난이도는 채보 연결에서
     chart: {
         select: {
             musicIdx: true,
@@ -39,7 +39,7 @@ const playFields = {
     },
 } as const;
 
-/** 프로필 레이팅(기여 목록 · 이력) — 랭킹과 같은 계산 한 벌, 0 이면 「레이팅 없음」(2026-10-16 K3) */
+/** 프로필 레이팅(기여 목록, 이력): 랭킹과 같은 계산 한 벌, 0 이면 「레이팅 없음」 */
 export function getProfileRating(userId: number, mode: ProfileMode) {
     return calculateUserRating(userId, mode);
 }
@@ -47,7 +47,7 @@ export function getProfileRating(userId: number, mode: ProfileMode) {
 export async function getPublicProfilePlays(
     userId: number,
     query: ProfileListQuery,
-    /** 본인이 자기 프로필을 볼 때 — 숨긴 플레이 활동도 본인에게는 보인다(2026-09-26 P1) */
+    /** 본인이 자기 프로필을 볼 때: 숨긴 플레이 활동도 본인에게는 보인다 */
     { owner = false }: { owner?: boolean } = {}
 ) {
     // Recheck visibility for every incremental request, including a previously
@@ -57,7 +57,7 @@ export async function getPublicProfilePlays(
         select: { hidePlayActivity: true },
     });
     if (!user) return null;
-    // 플레이 활동 비공개 — 남에게는 최근 플레이를 주지 않고, 베스트 줄의 달성일도 뺀다
+    // 플레이 활동 비공개: 남에게는 최근 플레이를 주지 않고, 베스트 줄의 달성일도 뺀다
     const activityHidden = user.hidePlayActivity && !owner;
     if (query.kind === "recent") {
         if (activityHidden)
@@ -104,7 +104,7 @@ export async function getPublicProfilePlays(
                 level: play.chart.level,
                 score: play.score,
                 rank: play.rank,
-                // FC = NEAR 없는 풀콤보(무지개 F) — NEAR 섞인 풀콤보는 세지 않는다(2026-10-16 K1)
+                // FC = NEAR 없는 풀콤보(무지개 F): NEAR 섞인 풀콤보는 세지 않는다
                 fullCombo:
                     play.rank === "P" ||
                     (play.chart.noteCount !== null &&

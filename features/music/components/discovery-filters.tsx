@@ -8,10 +8,7 @@ import {
     useLocalizedHref,
     useTranslations,
 } from "@/components/i18n/locale-provider";
-import type {
-    ChoiceTone,
-    FilterChipOption,
-} from "@/components/ui/filter-chips";
+import type { ChoiceTone } from "@/components/ui/filter-chips";
 import FilterChips from "@/components/ui/filter-chips";
 import FilterGroup from "@/components/ui/filter-group";
 import { FormField, Input } from "@/components/ui/form-field";
@@ -30,14 +27,11 @@ import {
     getDiscoveryOrder,
     getDiscoverySort,
 } from "@/features/music/schemas/discovery-schema";
-import { MUSIC_CATEGORY_VALUES } from "@/lib/music-categories";
+import { MUSIC_CATEGORY_VALUES } from "@/lib/music/categories";
+import { difficultyKey } from "@/lib/music/difficulty";
 
 type Difficulty = (typeof discoveryDifficulties)[number];
-const difficultyTone = (
-    difficulty: Difficulty
-): FilterChipOption<Difficulty>["tone"] =>
-    difficulty.toLowerCase() as FilterChipOption<Difficulty>["tone"];
-// 카테고리 → 글자 색(자켓 카테고리 레이블과 같은 색)
+// 카테고리, 글자 색(자켓 카테고리 레이블과 같은 색)
 export const categoryTone = {
     pops: "pops",
     anime: "anime",
@@ -48,8 +42,7 @@ export const categoryTone = {
 } as const satisfies Record<(typeof MUSIC_CATEGORY_VALUES)[number], ChoiceTone>;
 
 /**
- * 정렬 메뉴 — 전 폭 공통 · 즉시 적용. 방향은 따로 고르지 않고 항목에 녹인다(2026-09-23 D2 —
- * 「레벨 높은 순 / 레벨 낮은 순」). 레벨 순은 정렬할 난이도가 종속 섹션으로 붙는다
+ * 정렬 메뉴: 전 폭 공통, 즉시 적용. 방향은 따로 고르지 않고 항목에 녹인다(「레벨 높은 순 / 레벨 낮은 순」). 레벨 순은 정렬할 난이도가 종속 섹션으로 붙는다
  */
 export function DiscoverySortMenu({
     query,
@@ -63,10 +56,10 @@ export function DiscoverySortMenu({
     size?: "sm";
 }) {
     const t = useTranslations();
-    // 레벨 순은 정렬할 난이도가 있어야 성립한다 — 난이도를 고를 때까지 메뉴 안에서만 보류하고, 닫으면 버린다
+    // 레벨 순은 정렬할 난이도가 있어야 성립한다. 난이도를 고를 때까지 메뉴 안에서만 보류하고, 닫으면 버린다
     const [pendingLevel, setPendingLevel] = useState(false);
     const unplayed = query.records.includes("unplayed");
-    // 항목 = 기준 + 방향 한 쌍. 자연스러운 방향을 먼저 둔다(관련도는 방향이 없다)
+    // 항목: 기준 + 방향 한 쌍. 자연스러운 방향을 먼저 둔다(관련도는 방향이 없다)
     const entries: {
         key: string;
         sort: DiscoverySort;
@@ -79,22 +72,6 @@ export function DiscoverySortMenu({
                       key: "relevance",
                       sort: "relevance" as const,
                       label: t("discovery.sort.relevance"),
-                  },
-              ]
-            : []),
-        ...(query.scope === "chart"
-            ? [
-                  {
-                      key: "published-desc",
-                      sort: "published" as const,
-                      order: "desc" as const,
-                      label: t("discovery.sort.published"),
-                  },
-                  {
-                      key: "published-asc",
-                      sort: "published" as const,
-                      order: "asc" as const,
-                      label: t("discovery.sort.publishedAsc"),
                   },
               ]
             : []),
@@ -204,7 +181,7 @@ export function DiscoverySortMenu({
                         options={discoveryDifficulties.map((difficulty) => ({
                             value: difficulty,
                             label: difficulty,
-                            tone: difficultyTone(difficulty),
+                            tone: difficultyKey(difficulty),
                         }))}
                     />
                 </SortMenuSection>
@@ -214,8 +191,8 @@ export function DiscoverySortMenu({
 }
 
 /**
- * 필터 본문 — variant="layer" 는 전체 레이어(칩 · 배치 적용), variant="rail" 은 Wide 레일
- * (세로 체크박스 목록 · 즉시 적용). 두 변이는 같은 FilterGroup 문법을 쓰고 선택지 그림만 다르다.
+ * 필터 본문: variant=layer 는 전체 레이어(칩, 배치 적용), variant=rail 은 Wide 레일
+ * (세로 체크박스 목록, 즉시 적용). 두 변이는 같은 FilterGroup 문법을 쓰고 선택지 그림만 다르다.
  */
 export default function DiscoveryFilters({
     query,
@@ -304,7 +281,7 @@ export default function DiscoveryFilters({
                 {t("discovery.selectedCount", { count })}
             </span>
         );
-    // 항목 글자 색 — 카테고리는 자켓 레이블 색, 성취는 S = 판정 JUST 노랑 · FC·Pianist = achievement 색(2026-09-14 사용자 결정)
+    // 항목 글자 색: 카테고리는 자켓 레이블 색, 성취는 S = 판정 JUST 노랑, FC, Pianist = achievement 색
     const categoryOptions = MUSIC_CATEGORY_VALUES.map((category) => ({
         value: category,
         label: category,
@@ -313,7 +290,7 @@ export default function DiscoveryFilters({
     const difficultyOptions = discoveryDifficulties.map((difficulty) => ({
         value: difficulty,
         label: difficulty,
-        tone: difficultyTone(difficulty),
+        tone: difficultyKey(difficulty),
     }));
     const recordOptions = [
         { value: "unplayed" as const, label: t("music.filter.unplayed") },
@@ -328,40 +305,55 @@ export default function DiscoveryFilters({
     const selectedDifficulties = query.difficulties.map(
         (range) => range.difficulty
     );
-    const Choice = rail ? SelectionList : FilterChips;
+    const categoryChoice = {
+        label: t("music.category"),
+        options: categoryOptions,
+        multiple: true,
+        value: query.categories,
+        onValueChange: (categories: typeof query.categories) =>
+            onChange({ ...query, categories }),
+    };
+    const difficultyChoice = {
+        label: t("music.difficulty"),
+        options: difficultyOptions,
+        multiple: true,
+        value: selectedDifficulties,
+        onValueChange: changeDifficulties,
+    };
+    const recordChoice = {
+        label: t("music.filter.status"),
+        multiple: true,
+        value: query.records,
+        onValueChange: changeRecords,
+        options: recordOptions,
+    };
     return (
         <>
             <FilterGroup
+                collapsible={rail}
                 label={t("music.category")}
                 aside={aside(query.categories.length, () =>
                     onChange({ ...query, categories: [] })
                 )}
             >
-                <Choice
-                    hideLabel
-                    label={t("music.category")}
-                    options={categoryOptions}
-                    multiple
-                    value={query.categories}
-                    onValueChange={(categories) =>
-                        onChange({ ...query, categories })
-                    }
-                />
+                {rail ? (
+                    <SelectionList hideLabel {...categoryChoice} />
+                ) : (
+                    <FilterChips {...categoryChoice} />
+                )}
             </FilterGroup>
             <FilterGroup
+                collapsible={rail}
                 label={t("music.difficulty")}
                 aside={aside(selectedDifficulties.length, () =>
                     onChange({ ...query, difficulties: [] })
                 )}
             >
-                <Choice
-                    hideLabel
-                    label={t("music.difficulty")}
-                    options={difficultyOptions}
-                    multiple
-                    value={selectedDifficulties}
-                    onValueChange={changeDifficulties}
-                />
+                {rail ? (
+                    <SelectionList hideLabel {...difficultyChoice} />
+                ) : (
+                    <FilterChips {...difficultyChoice} />
+                )}
                 {query.difficulties.map((range) => (
                     <RangeSlider
                         key={range.difficulty}
@@ -388,6 +380,7 @@ export default function DiscoveryFilters({
             </FilterGroup>
             {/* 로그아웃이면 고를 수 없는 선택지를 숨기고 제목 줄 오른쪽에 로그인 링크만 둔다 */}
             <FilterGroup
+                collapsible={rail}
                 label={t("discovery.personalRecords")}
                 aside={
                     signedIn ? (
@@ -421,19 +414,17 @@ export default function DiscoveryFilters({
                 }
             >
                 {signedIn ? (
-                    <Choice
-                        hideLabel
-                        label={t("music.filter.status")}
-                        multiple
-                        value={query.records}
-                        onValueChange={changeRecords}
-                        options={recordOptions}
-                    />
+                    rail ? (
+                        <SelectionList hideLabel {...recordChoice} />
+                    ) : (
+                        <FilterChips {...recordChoice} />
+                    )
                 ) : null}
             </FilterGroup>
-            {/* MISS 수는 「내 기록」 과 다른 조건이라 제 구역으로(2026-10-01 사용자) — 카테고리 · 난이도와 같은 제목 · 간격 */}
+            {/* MISS 수는 「내 기록」 과 다른 조건이라 제 구역으로: 카테고리, 난이도와 같은 제목, 간격 */}
             {signedIn && !query.records.includes("unplayed") ? (
                 <FilterGroup
+                    collapsible={rail}
                     label={t("discovery.missCount")}
                     aside={aside(
                         (query.missMin !== undefined ? 1 : 0) +

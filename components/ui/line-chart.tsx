@@ -8,6 +8,16 @@ import { readTokenPixels } from "@/lib/design-tokens";
 import useElementWidth from "@/lib/hooks/use-element-width";
 import { readMotion } from "@/lib/motion";
 
+import {
+    dimensionLabelIndices,
+    nearestPointIndex,
+    pointFraction,
+    splitLineRuns,
+    valueHeight,
+    valueHeights,
+    valueTicks,
+} from "./line-chart-geometry";
+
 export interface LineChartPoint {
     id: string | number;
     dimension: string;
@@ -15,12 +25,19 @@ export interface LineChartPoint {
     value: number;
     secondaryValue?: number;
     coordinate?: number;
-    /** 툴팁 아래 줄(예: 「3일 전」). 주면 툴팁 위 날짜 줄 대신 쓴다 (2026-09-17) */
+    /** 툴팁 아래 줄(예: 「3일 전」). 주면 툴팁 위 날짜 줄 대신 쓴다 */
     detail?: string;
 }
 
-/** 기본 플롯 높이 — 프로필 성장 추이와 같은 200(2026-10-01 C2, 가이드 「선 그래프」) */
-const DEFAULT_PLOT_HEIGHT = 200;
+/** 플롯 높이: 프로필 성장 추이와 같은 200(가이드 「선 그래프」) */
+const PLOT_HEIGHT = 200;
+const GUIDE_LABEL_LINE = 16;
+
+export interface LineChartGuide {
+    value: number;
+    label: string;
+    tone?: "goal-s" | "goal-990k" | "goal-pianist";
+}
 
 export default function LineChart({
     points,
@@ -32,18 +49,20 @@ export default function LineChart({
     domain,
     emptyMessage,
     secondaryLabel,
+    singleLegend = false,
     dimensionTickIndices,
     valueTickCount = 3,
     verticalInset = 0,
     showPoints = true,
     tableVisibility = "visible",
-    plotHeight: fixedPlotHeight = DEFAULT_PLOT_HEIGHT,
     showValueAxis = true,
-    showGrid = true,
     keepPlotGeometry = false,
     baselineOnly = false,
     tone,
     tooltipValueLabel = true,
+    plotHeight = PLOT_HEIGHT,
+    guides,
+    lineSplit,
 }: {
     points: LineChartPoint[];
     label: string;
@@ -54,33 +73,37 @@ export default function LineChart({
     domain: [number, number];
     emptyMessage: string;
     secondaryLabel?: string;
+    singleLegend?: boolean;
     dimensionTickIndices?: number[];
     valueTickCount?: number;
     verticalInset?: number;
     showPoints?: boolean;
     tableVisibility?: "visible" | "screen-reader";
-    /** 플롯 높이(px) — 기본 200(프로필 성장 추이와 같은 값, 2026-10-01 C2) */
-    plotHeight?: number;
     showValueAxis?: boolean;
-    showGrid?: boolean;
-    /** 점이 없어도 플롯 틀(높이·격자)을 그대로 두고 그 가운데 빈 상태 문구를 둔다 */
+    /** 점이 없어도 플롯 틀(높이, 격자)을 그대로 두고 그 가운데 빈 상태 문구를 둔다 */
     keepPlotGeometry?: boolean;
-    /** 가로선을 맨 밑 바닥선 하나만 — 기록 추이 그래프(성장 추이 · 최근 판정 추이, 2026-09-19 G1) */
+    /** 가로선을 맨 밑 바닥선 하나만: 기록 추이 그래프(성장 추이, 최근 판정 추이) */
     baselineOnly?: boolean;
-    /** 선 색 — growth = 주황 local-data/categorical-2 (성장 추이, 2026-09-19 C1) */
+    /** 선 색: growth = 주황 local-data/categorical-2 (성장 추이) */
     tone?: "growth";
-    /** false 면 툴팁 값 앞 「라벨 ·」 을 뺀다 — 값 하나뿐인 그래프(성장 추이) */
+    /** false 면 툴팁 값 앞 「라벨 ·」 을 뺀다. 값 하나뿐인 그래프(성장 추이) */
     tooltipValueLabel?: boolean;
+    plotHeight?: number;
+    guides?: LineChartGuide[];
+    lineSplit?: number;
 }) {
     const { ref, width } = useElementWidth<HTMLDivElement>();
-    // 툴팁은 안쪽 여백까지 재야 오른쪽 끝에서 플롯 밖으로 삐져나가지 않는다 (2026-09-17)
+    // 툴팁은 안쪽 여백까지 재야 오른쪽 끝에서 플롯 밖으로 삐져나가지 않는다
     const {
         ref: tooltipRef,
         width: tooltipWidth,
         height: tooltipHeight,
     } = useElementWidth<HTMLDivElement>("border-box");
     const [active, setActive] = useState<number | null>(null);
-    // 점 → 툴팁 간격 16 — 토큰을 점 버튼에서 읽는다
+    // 툴팁은 사라지는 페이드가 끝날 때까지 마지막 점으로 그려 둔다
+    const [tip, setTip] = useState<number | null>(null);
+    if (active !== null && active !== tip) setTip(active);
+    // 점, 툴팁 간격 16: 토큰을 점 버튼에서 읽는다
     const [tooltipGap, setTooltipGap] = useState(0);
     const show = (index: number, target: HTMLElement) => {
         setTooltipGap(readTokenPixels(target, "--nl-spacing-16"));
@@ -88,33 +111,14 @@ export default function LineChart({
     };
     const buttons = useRef<(HTMLButtonElement | null)[]>([]);
     const tooltipId = useId();
-    const range = domain[1] - domain[0] || 1;
-    const plotHeight = fixedPlotHeight;
+    const knots = guides?.map((guide) => guide.value);
     const frameHeight = plotHeight + verticalInset * 2;
     const frameStyle = { height: frameHeight };
-    const firstCoordinate = points[0]?.coordinate;
-    const coordinateRange =
-        (points.at(-1)?.coordinate ?? 0) - (firstCoordinate ?? 0);
-    // 점이 하나면 가운데 — AtCoder · Codeforces 처럼 틀 · 축 · 표는 그대로 두고 점만 찍는다 (2026-09-16)
-    const fraction = (index: number) =>
-        points.length === 1
-            ? 0.5
-            : firstCoordinate !== undefined && coordinateRange > 0
-              ? ((points[index].coordinate ?? firstCoordinate) -
-                    firstCoordinate) /
-                coordinateRange
-              : index / Math.max(1, points.length - 1);
-    // 값의 높이 비율(0 = 바닥 · 1 = 위). 움직임 중이면 이전 비율에서 이 비율로 옮겨 간다
-    const heights = (secondary: boolean) =>
-        points.map(
-            (point) =>
-                ((secondary ? (point.secondaryValue ?? 0) : point.value) -
-                    domain[0]) /
-                range
-        );
-    // 렌더마다 한 번만 계산해 점 위치마다 다시 만들지 않는다(2026-10-15 S14 — 예전에는 점 수의 제곱)
-    const primaryHeights = heights(false);
-    const secondaryHeights = heights(true);
+    const fraction = (index: number) => pointFraction(points, index);
+    // 움직임 중이면 이전 높이 비율에서 이 비율로 옮겨 간다
+    // 렌더마다 한 번만 계산해 점 위치마다 다시 만들지 않는다(예전에는 점 수의 제곱)
+    const primaryHeights = valueHeights(points, domain, false, knots);
+    const secondaryHeights = valueHeights(points, domain, true, knots);
     const signature = points.map((point) => point.id).join("|");
     const heightKey = [...primaryHeights, ...secondaryHeights].join(",");
     const figure = useRef<HTMLElement>(null);
@@ -133,25 +137,27 @@ export default function LineChart({
     };
     const pointLabel = (point: LineChartPoint) =>
         `${point.dimension} · ${valueLabel} · ${formatValue(point.value)}${secondaryLabel && point.secondaryValue !== undefined ? ` · ${secondaryLabel} · ${formatValue(point.secondaryValue)}` : ""}`;
-    const ticks = Array.from(
-        { length: valueTickCount },
-        (_, index) =>
-            domain[1] - (index / Math.max(1, valueTickCount - 1)) * range
+    const ticks = knots
+        ? [...knots].reverse()
+        : valueTicks(domain, valueTickCount);
+    const splitRuns =
+        lineSplit !== undefined && points.length > 1
+            ? splitLineRuns(
+                  points.map((point, index) => ({
+                      ...position(index),
+                      value: point.value,
+                  })),
+                  lineSplit,
+                  plotHeight +
+                      verticalInset -
+                      valueHeight(lineSplit, domain, knots) * plotHeight
+              )
+            : null;
+    const labelIndices = dimensionLabelIndices(
+        points,
+        dimensionTickIndices,
+        (index) => position(index).x
     );
-    const labelIndices = dimensionTickIndices
-        ? dimensionTickIndices.filter((index, order, candidates) => {
-              if (order === 0 || order === candidates.length - 1) return true;
-              const next = candidates[order + 1];
-              const labelWidth = points[index].shortDimension.length * 8;
-              const nextWidth = points[next].shortDimension.length * 8;
-              return (
-                  position(next).x - position(index).x >=
-                  (labelWidth + nextWidth) / 2 + 8
-              );
-          })
-        : points.length < 3
-          ? points.map((_, index) => index)
-          : [0, Math.floor((points.length - 1) / 2), points.length - 1];
     function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
         const next =
             event.key === "Home"
@@ -190,6 +196,13 @@ export default function LineChart({
                         {secondaryLabel}
                     </span>
                 </div>
+            ) : singleLegend ? (
+                <div className="nl-line-chart__legend nl-control">
+                    <span>
+                        <i data-series="single" aria-hidden />
+                        {valueLabel}
+                    </span>
+                </div>
             ) : null}
             {keepPlotGeometry && points.length === 0 ? (
                 <div className={cn("nl-line-chart__plot")}>
@@ -204,39 +217,34 @@ export default function LineChart({
                                 height={frameHeight}
                                 aria-hidden="true"
                             >
-                                {showGrid
-                                    ? ticks.map((_, index) => {
-                                          if (
-                                              baselineOnly &&
-                                              index !== ticks.length - 1
-                                          )
-                                              return null;
-                                          // 비어 있으면 위 · 아래 선만 — 가운데 「기록 없음」 과 겹치지 않게
-                                          if (
-                                              index !== 0 &&
-                                              index !== ticks.length - 1
-                                          )
-                                              return null;
-                                          const y =
-                                              verticalInset +
-                                              (index /
-                                                  Math.max(
-                                                      1,
-                                                      ticks.length - 1
-                                                  )) *
-                                                  plotHeight;
-                                          return (
-                                              <line
-                                                  key={index}
-                                                  x1="0"
-                                                  x2={width}
-                                                  y1={y}
-                                                  y2={y}
-                                                  className="nl-line-chart__grid"
-                                              />
-                                          );
-                                      })
-                                    : null}
+                                {ticks.map((_, index) => {
+                                    if (
+                                        baselineOnly &&
+                                        index !== ticks.length - 1
+                                    )
+                                        return null;
+                                    // 비어 있으면 위, 아래 선만: 가운데 「기록 없음」 과 겹치지 않게
+                                    if (
+                                        index !== 0 &&
+                                        index !== ticks.length - 1
+                                    )
+                                        return null;
+                                    const y =
+                                        verticalInset +
+                                        (index /
+                                            Math.max(1, ticks.length - 1)) *
+                                            plotHeight;
+                                    return (
+                                        <line
+                                            key={index}
+                                            x1="0"
+                                            x2={width}
+                                            y1={y}
+                                            y2={y}
+                                            className="nl-line-chart__grid"
+                                        />
+                                    );
+                                })}
                             </svg>
                             <p
                                 className="nl-line-chart__state nl-body-secondary nl-muted"
@@ -253,13 +261,29 @@ export default function LineChart({
                 <div className={cn("nl-line-chart__plot")}>
                     {showValueAxis ? (
                         <div
-                            className="nl-line-chart__y nl-metadata nl-muted"
-                            style={frameStyle}
+                            className="nl-line-chart__y nl-caption nl-muted"
+                            data-guides={guides ? "" : undefined}
+                            style={
+                                guides
+                                    ? { height: frameHeight + GUIDE_LABEL_LINE }
+                                    : frameStyle
+                            }
                             aria-hidden
                         >
-                            {ticks.map((tick, index) => (
-                                <span key={index}>{formatAxis(tick)}</span>
-                            ))}
+                            {guides
+                                ? [...guides].reverse().map((guide) => (
+                                      <span
+                                          key={guide.value}
+                                          data-tone={guide.tone}
+                                      >
+                                          {guide.label}
+                                      </span>
+                                  ))
+                                : ticks.map((tick, index) => (
+                                      <span key={index}>
+                                          {formatAxis(tick)}
+                                      </span>
+                                  ))}
                         </div>
                     ) : null}
                     <div className="nl-line-chart__area">
@@ -272,33 +296,13 @@ export default function LineChart({
                                     event.clientX -
                                     event.currentTarget.getBoundingClientRect()
                                         .left;
-                                if (firstCoordinate !== undefined) {
-                                    let closest = 0;
-                                    for (
-                                        let index = 1;
-                                        index < points.length;
-                                        index++
-                                    ) {
-                                        if (
-                                            Math.abs(position(index).x - x) <
-                                            Math.abs(position(closest).x - x)
-                                        )
-                                            closest = index;
-                                    }
-                                    setActive(closest);
-                                    return;
-                                }
                                 setActive(
-                                    Math.max(
-                                        0,
-                                        Math.min(
-                                            points.length - 1,
-                                            Math.round(
-                                                ((x - 4) /
-                                                    Math.max(1, width - 8)) *
-                                                    (points.length - 1)
-                                            )
-                                        )
+                                    nearestPointIndex(
+                                        points.length,
+                                        x,
+                                        width,
+                                        points[0]?.coordinate !== undefined,
+                                        (index) => position(index).x
                                     )
                                 );
                             }}
@@ -316,43 +320,53 @@ export default function LineChart({
                                 height={frameHeight}
                                 aria-hidden="true"
                             >
-                                {showGrid
-                                    ? ticks
-                                          .map(
-                                              (_, index) =>
-                                                  verticalInset +
-                                                  (index /
-                                                      Math.max(
-                                                          1,
-                                                          ticks.length - 1
-                                                      )) *
-                                                      plotHeight -
-                                                  (!verticalInset &&
-                                                  index === ticks.length - 1
-                                                      ? 1
-                                                      : 0)
-                                          )
-                                          .map((y, index) =>
-                                              baselineOnly &&
-                                              index !==
-                                                  ticks.length - 1 ? null : (
-                                                  <line
-                                                      key={index}
-                                                      x1="0"
-                                                      x2={width}
-                                                      y1={y}
-                                                      y2={y}
-                                                      className="nl-line-chart__grid"
-                                                  />
-                                              )
-                                          )
-                                    : null}
-                                {/* 선 · 점 — 나타날 때 왼쪽부터 드러난다(점 구성이 바뀌면 다시) */}
+                                {ticks
+                                    .map(
+                                        (_, index) =>
+                                            verticalInset +
+                                            (index /
+                                                Math.max(1, ticks.length - 1)) *
+                                                plotHeight -
+                                            (!verticalInset &&
+                                            index === ticks.length - 1
+                                                ? 1
+                                                : 0)
+                                    )
+                                    .map((y, index) =>
+                                        baselineOnly &&
+                                        index !== ticks.length - 1 ? null : (
+                                            <line
+                                                key={index}
+                                                x1="0"
+                                                x2={width}
+                                                y1={y}
+                                                y2={y}
+                                                className="nl-line-chart__grid"
+                                            />
+                                        )
+                                    )}
+                                {/* 선, 점: 나타날 때 왼쪽부터 드러난다(점 구성이 바뀌면 다시) */}
                                 <g
                                     key={signature}
                                     className="nl-line-chart__marks nl-chart-reveal"
                                 >
-                                    {points.length > 1 ? (
+                                    {splitRuns ? (
+                                        splitRuns.map((run, index) => (
+                                            <polyline
+                                                key={index}
+                                                points={run.path
+                                                    .map(
+                                                        ([x, y]) => `${x},${y}`
+                                                    )
+                                                    .join(" ")}
+                                                className="nl-line-chart__line"
+                                                data-series="personal"
+                                                data-split={
+                                                    run.high ? "high" : "low"
+                                                }
+                                            />
+                                        ))
+                                    ) : points.length > 1 ? (
                                         <polyline
                                             points={points
                                                 .map((_, index) => {
@@ -402,8 +416,8 @@ export default function LineChart({
                                               );
                                           })
                                         : null}
-                                    {/* 점을 끈 그래프도 가리킨 자리에는 선 색으로 채운 점 4 를 찍는다 — osu! 처럼 (2026-09-19 P1) */}
-                                    {/* 점이 하나뿐이면 선 · 문장 없이 늘 그 점 하나를 같은 모양으로(2026-10-01 V11) */}
+                                    {/* 점을 끈 그래프도 가리킨 자리에는 선 색으로 채운 점 4 를 찍는다. osu! 처럼 */}
+                                    {/* 점이 하나뿐이면 선, 문장 없이 늘 그 점 하나를 같은 모양으로 */}
                                     {points.length === 1 ||
                                     (!showPoints &&
                                         active !== null &&
@@ -426,6 +440,17 @@ export default function LineChart({
                                             r="4"
                                             className="nl-line-chart__point"
                                             data-series="personal"
+                                            data-split={
+                                                lineSplit === undefined
+                                                    ? undefined
+                                                    : points[
+                                                            points.length === 1
+                                                                ? 0
+                                                                : active!
+                                                        ].value >= lineSplit
+                                                      ? "high"
+                                                      : "low"
+                                            }
                                             data-active=""
                                         />
                                     ) : null}
@@ -483,39 +508,50 @@ export default function LineChart({
                                     />
                                 );
                             })}
-                            {active !== null && points[active] ? (
+                            {tip !== null && points[tip] ? (
                                 <div
                                     id={tooltipId}
                                     role="tooltip"
                                     ref={tooltipRef}
                                     className="nl-line-chart__tooltip"
+                                    data-state={
+                                        active === null ? "closed" : "open"
+                                    }
+                                    data-side={
+                                        position(tip).y <
+                                        tooltipHeight + tooltipGap
+                                            ? "bottom"
+                                            : "top"
+                                    }
+                                    onAnimationEnd={() => {
+                                        if (active === null) setTip(null);
+                                    }}
                                     style={{
                                         left: Math.max(
                                             0,
                                             Math.min(
                                                 width - tooltipWidth,
-                                                position(active).x -
+                                                position(tip).x -
                                                     tooltipWidth / 2
                                             )
                                         ),
                                         // 위에 자리가 모자라면 점 아래로
                                         top:
-                                            position(active).y <
+                                            position(tip).y <
                                             tooltipHeight + tooltipGap
-                                                ? position(active).y +
-                                                  tooltipGap
-                                                : position(active).y -
+                                                ? position(tip).y + tooltipGap
+                                                : position(tip).y -
                                                   tooltipHeight -
                                                   tooltipGap,
                                     }}
                                 >
-                                    {points[active].detail ? null : (
-                                        <span className="nl-metadata nl-muted">
-                                            {points[active].dimension}
+                                    {points[tip].detail ? null : (
+                                        <span className="nl-caption nl-muted">
+                                            {points[tip].dimension}
                                         </span>
                                     )}
                                     <span className="nl-control">
-                                        {/* 이름 · 값은 기본 글자색, 이름 앞 선 색 점 8(2026-10-15 — 선 색 글자는 대비 4.5 미달) */}
+                                        {/* 이름, 값은 기본 글자색, 이름 앞 선 색 점 8(선 색 글자는 대비 4.5 미달) */}
                                         {tooltipValueLabel ? (
                                             <>
                                                 <span
@@ -532,7 +568,7 @@ export default function LineChart({
                                                 {" · "}
                                             </>
                                         ) : null}
-                                        {formatValue(points[active].value)}
+                                        {formatValue(points[tip].value)}
                                     </span>
                                     {secondaryLabel ? (
                                         <span className="nl-control">
@@ -545,20 +581,20 @@ export default function LineChart({
                                             </span>
                                             {" · "}
                                             {formatValue(
-                                                points[active].secondaryValue!
+                                                points[tip].secondaryValue!
                                             )}
                                         </span>
                                     ) : null}
-                                    {points[active].detail ? (
-                                        <span className="nl-metadata nl-muted">
-                                            {points[active].detail}
+                                    {points[tip].detail ? (
+                                        <span className="nl-caption nl-muted">
+                                            {points[tip].detail}
                                         </span>
                                     ) : null}
                                 </div>
                             ) : null}
                         </div>
                         <div
-                            className="nl-line-chart__x nl-metadata nl-muted"
+                            className="nl-line-chart__x nl-caption nl-muted"
                             data-ticks={dimensionTickIndices ? "" : undefined}
                             data-single={
                                 !dimensionTickIndices && points.length === 1
@@ -574,12 +610,13 @@ export default function LineChart({
                                         dimensionTickIndices
                                             ? index === points.length - 1 &&
                                               points.length > 1
-                                                ? // 끝 라벨은 right:0 — left:100% 는 가용 폭이 0 이라 글자가 세로로 접힌다
+                                                ? // 끝 라벨은 right:0: left:100% 는 가용 폭이 0 이라 글자가 세로로 접힌다
                                                   { right: 0 }
                                                 : {
                                                       left: `${fraction(index) * 100}%`,
                                                       transform:
-                                                          index === 0
+                                                          index === 0 &&
+                                                          points.length > 1
                                                               ? undefined
                                                               : "translateX(-50%)",
                                                   }
@@ -643,9 +680,9 @@ export default function LineChart({
 }
 
 /**
- * 그래프 움직임(2026-09-19 A) — 점 구성(id)이 바뀌면 선을 다시 드러내고(선 묶음의 key = 점 구성),
+ * 그래프 움직임: 점 구성(id)이 바뀌면 선을 다시 드러내고(선 묶음의 key = 점 구성),
  * 같은 점의 값만 바뀌면 이전 높이에서 새 높이로 옮겨 간다. 바뀐 그 렌더에서 곧바로 시작해야
- * 새 선이 한 프레임 먼저 보였다 가려지는 잔상이 없다. 시간 · 곡선은 움직임 토큰에서 읽는다(동작 줄이기면 0 → 곧바로)
+ * 새 선이 한 프레임 먼저 보였다 가려지는 잔상이 없다. 시간, 곡선은 움직임 토큰에서 읽는다(동작 줄이기면 0, 곧바로)
  */
 function useMorph(
     figure: { current: HTMLElement | null },
@@ -674,7 +711,7 @@ function useMorph(
         const { duration, ease } = figure.current
             ? readMotion(
                   figure.current,
-                  "--nl-motion-duration-chart-change",
+                  "--nl-motion-duration-d6",
                   "--nl-ease-enter"
               )
             : { duration: 0, ease: (value: number) => value };

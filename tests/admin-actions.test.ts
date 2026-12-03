@@ -458,7 +458,7 @@ describe("관리자 액션", () => {
         );
         expect(mocks.revalidatePath).toHaveBeenCalledWith("/admin/submissions");
         expect(mocks.revalidatePath).toHaveBeenCalledWith("/exams");
-        // 합격 기록이 지워졌으니 그 사람 프로필 · 랭킹도 새로 그린다
+        // 합격 기록이 지워졌으니 그 사람 프로필, 랭킹도 새로 그린다
         expect(mocks.updateTag).toHaveBeenCalledWith("user-profile-7");
         expect(mocks.updateTag).toHaveBeenCalledWith("user-rankings");
     });

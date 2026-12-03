@@ -1,10 +1,10 @@
 /**
- * 채보 무대 색(2026-09-26) — `tokens.css` 의 `--nl-stage-canvas` · `--nl-hand-left` · `--nl-hand-right` 와 같은 값.
- * 캔버스(Pixi · 2D)는 CSS 변수를 바로 못 읽어 여기 같이 두고, 테스트가 두 곳 값이 같은지 본다.
+ * 채보 무대 색: `tokens/colors.css` 의 `--nl-stage-canvas`, `--nl-hand-left`, `--nl-hand-right` 와 같은 값.
+ * 캔버스(Pixi, 2D)는 CSS 변수를 바로 못 읽어 여기 같이 두고, 테스트가 두 곳 값이 같은지 본다.
  */
 export const STAGE_CANVAS = "#070910";
 
-/** 전체 악보 그림 색 — 무대와 따로 정한 값(가이드 「채보 뷰어」 캔버스 색 표) */
+/** 전체 악보 그림 색: 무대와 따로 정한 값(가이드 「채보 뷰어」 캔버스 색 표) */
 export const SHEET_COLORS = {
     columnBackground: "#111117",
     laneLine: "#20202a",
@@ -24,7 +24,7 @@ export const HAND_COLORS = {
     right: "#e85f5d",
 } as const;
 
-/** 건반 색 — 낙하형 뷰어 · 에디터가 같이 쓴다 */
+/** 건반 색: 낙하형 뷰어, 에디터가 같이 쓴다 */
 export const PIANO_COLORS = {
     white: "#e7e6e1",
     whiteAlt: "#d2d4d4",
@@ -33,7 +33,7 @@ export const PIANO_COLORS = {
     keyLine: "#565a63",
 } as const;
 
-/** 낙하형 무대 그림 색 — 노트 면 · 판정선 · 박자 안내선 */
+/** 낙하형 무대 그림 색: 노트 면, 판정선, 박자 안내선 */
 export const FALLING_COLORS = {
     noteFace: "#f8f7f1",
     judgment: "#f2f0e9",
@@ -42,15 +42,15 @@ export const FALLING_COLORS = {
     guideStrong: "#727786",
 } as const;
 
-/** 알림 표시색 — `tokens.css` 의 `--nl-feedback-warning-marker` · `--nl-feedback-destructive` 와 같은 값 */
+/** 알림 표시색: `tokens/colors.css` 의 `--nl-feedback-warning-marker`, `--nl-feedback-destructive` 와 같은 값 */
 export const FEEDBACK_COLORS = {
-    warning: "#fbc828",
-    destructive: "#fc432e",
+    warning: "#ca901c",
+    destructive: "#ff6e60",
 } as const;
 
 /**
- * 채보 에디터 캔버스 색(노트 캔버스 · 타이밍 눈금자 · 파형) — 에디터에만 있는 그림 값.
- * 뷰어와 같은 자리는 위 상수를 빌리고, 충돌 · 격자 밖 · 댓글 시각은 알림 표시색 토큰 값이다.
+ * 채보 에디터 캔버스 색(노트 캔버스, 타이밍 눈금자, 파형): 에디터에만 있는 그림 값.
+ * 뷰어와 같은 자리는 위 상수를 빌리고, 충돌, 격자 밖, 댓글 시각은 알림 표시색 토큰 값이다.
  */
 export const EDITOR_COLORS = {
     laneStrong: "#30333c",
@@ -83,7 +83,7 @@ export const EDITOR_COLORS = {
     waveformBackground: "#1a1a22",
 } as const;
 
-/** 눌린 건반 = 손 색을 흰색과 섞어 밝게(지금 값과 거의 같은 비율) */
+/** 눌린 건반: 손 색을 흰색과 섞어 밝게(지금 값과 거의 같은 비율) */
 const PRESSED_WHITE_RATIO = 0.45;
 
 export function hexToNumber(hex: string) {

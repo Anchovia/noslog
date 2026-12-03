@@ -5,11 +5,11 @@ import {
 } from "@/features/achievements/achievement-song-sets";
 
 /**
- * 업적(2026-09-24 T2 · K1 · R1 · P5 · N1 · D1) — 동기화한 기록 · 활동으로 자동 판정하는 단계형 업적.
- * 한 업적 = 동 I · 은 II · 금 III · 플래티넘 IV · 다이아 V 다섯 단계(2026-09-25). 숨긴 업적 · 플레이 횟수 · 연속 일수 · 운 조건은 두지 않는다
- * (오락실은 한 판이 돈 — 반복을 부르는 조건 금지). 얻은 단계는 기준 아래로 내려가도 지우지 않는다.
+ * 업적: 동기화한 기록, 활동으로 자동 판정하는 단계형 업적.
+ * 한 업적: 동 I, 은 II, 금 III, 플래티넘 IV, 다이아 V 다섯 단계. 숨긴 업적, 플레이 횟수, 연속 일수, 운 조건은 두지 않는다
+ * (오락실은 한 판이 돈: 반복을 부르는 조건 금지). 얻은 단계는 기준 아래로 내려가도 지우지 않는다.
  *
- * 기준 수치(2026-09-25 사용자 · 제안표) — 운영 분포를 보고 다시 조정할 수 있다.
+ * 기준 수치: 운영 분포를 보고 다시 조정할 수 있다.
  */
 export const ACHIEVEMENT_CATEGORIES = [
     "skill",
@@ -46,18 +46,18 @@ export const ACHIEVEMENT_SONG_SET_KEYS = Object.keys(
     ACHIEVEMENT_SONG_SETS
 ) as AchievementSongSetKey[];
 export type AchievementSongSetMetric = `songSet:${AchievementSongSetKey}`;
-export function songSetMetric(key: AchievementSongSetKey) {
+function songSetMetric(key: AchievementSongSetKey) {
     return `songSet:${key}` as const;
 }
 export type AchievementMetric =
     (typeof BASE_ACHIEVEMENT_METRICS)[number] | AchievementSongSetMetric;
-/** 판정에 쓰는 값 — 서버가 한 번에 모아 온다 */
+/** 판정에 쓰는 값: 서버가 한 번에 모아 온다 */
 export const ACHIEVEMENT_METRICS: readonly AchievementMetric[] = [
     ...BASE_ACHIEVEMENT_METRICS,
     ...ACHIEVEMENT_SONG_SET_KEYS.map(songSetMetric),
 ];
 
-/** 값 하나 — total 이 있으면 기준은 비율(0–1)이다(카테고리처럼 곡 수가 바뀌는 것) */
+/** 값 하나: total 이 있으면 기준은 비율(0 부터 1)이다(카테고리처럼 곡 수가 바뀌는 것) */
 export interface AchievementMetricValue {
     value: number;
     total?: number;
@@ -67,7 +67,7 @@ export type AchievementMetrics = Record<
     AchievementMetricValue
 >;
 
-/** 등급 — 1 동 · 2 은 · 3 금 · 4 플래티넘 · 5 다이아(2026-09-25). 알약 숫자 I–V 는 등급을 뜻한다 */
+/** 등급: 1 동, 2 은, 3 금, 4 플래티넘, 5 다이아. 알약 숫자 I 부터 V 는 등급을 뜻한다 */
 export const ACHIEVEMENT_TIERS = [1, 2, 3, 4, 5] as const;
 export type AchievementTier = (typeof ACHIEVEMENT_TIERS)[number];
 
@@ -76,15 +76,15 @@ export interface AchievementDefinition {
     category: AchievementCategory;
     metric: AchievementMetric;
     /**
-     * 이 업적이 가진 등급과 기준(2026-09-25) — 업적마다 다르다. 다섯 단계 모두 · 동 · 은 · 금 셋만 ·
-     * 아주 드문 업적은 다이아 하나만(`{ 5: 1 }`)도 된다. 높은 등급일수록 기준도 높다. 비율 업적은 0–1
+     * 이 업적이 가진 등급과 기준: 업적마다 다르다. 다섯 단계 모두, 동, 은, 금 셋만,
+     * 아주 드문 업적은 다이아 하나만(`{ 5: 1 }`)도 된다. 높은 등급일수록 기준도 높다. 비율 업적은 0 부터 1
      */
     thresholds: Readonly<Partial<Record<AchievementTier, number>>>;
-    /** 검정처럼 「급」 으로 읽는 값 — 화면에서 기준을 급수로 보인다 */
+    /** 검정처럼 「급」 으로 읽는 값: 화면에서 기준을 급수로 보인다 */
     unit?: "count" | "grade" | "ratio" | "exam" | "lamp";
 }
 
-/** 검정 급수(10 → 1)를 올라가는 값으로 — 7급 = 4 · 5급 = 6 · 3급 = 8 · 2급 = 9 · 1급 = 10(업적 기준 7 · 5 · 3 · 2 · 1급, 2026-09-25) */
+/** 검정 급수(10, 1)를 올라가는 값으로: 7급 = 4, 5급 = 6, 3급 = 8, 2급 = 9, 1급 = 10(업적 기준 7, 5, 3, 2, 1급) */
 export function examGradeScore(grade: number | null): number {
     return grade === null ? 0 : 11 - grade;
 }
@@ -92,12 +92,12 @@ export function examGradeFromScore(score: number): number {
     return 11 - score;
 }
 
-/** 한 곡 업적의 램프 — 1 S 이상 · 2 풀콤보 · 3 Pianist */
-export const ACHIEVEMENT_LAMPS = { s: 1, fullCombo: 2, pianist: 3 } as const;
+/** 한 곡 업적의 램프: 1 S 이상, 2 풀콤보, 3 Pianist */
+const ACHIEVEMENT_LAMPS = { s: 1, fullCombo: 2, pianist: 3 } as const;
 
 /**
- * 곡 묶음 업적의 등급 — 곡 수로 단계. 10곡 이상은 I–V(20 · 40 · 60 · 80 · 100%),
- * 5–9곡은 I–III(⅓ · ⅔ · 전부), 2–4곡은 전부 채운 금 III 하나, 한 곡은 S → 풀콤보 → Pianist
+ * 곡 묶음 업적의 등급: 곡 수로 단계. 10곡 이상은 I 부터 V(20, 40, 60, 80, 100%),
+ * 5 부터 9곡은 I 부터 III(⅓, ⅔, 전부), 2 부터 4곡은 전부 채운 금 III 하나, 한 곡은 S, 풀콤보, Pianist
  */
 export function songSetThresholds(
     count: number
@@ -123,7 +123,7 @@ export function songSetThresholds(
     return { 3: count };
 }
 
-/** 한 곡을 S → 풀콤보 → Pianist 로 올리는 업적인지 — 기준을 따로 정한 한 곡 묶음은 그 기준 하나뿐이다 */
+/** 한 곡을 S, 풀콤보, Pianist 로 올리는 업적인지: 기준을 따로 정한 한 곡 묶음은 그 기준 하나뿐이다 */
 function isLampSongSet(set: AchievementSongSet) {
     return set.songs.length === 1 && !set.everyChart && !set.lamp;
 }
@@ -196,7 +196,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
         metric: "levelLadder",
         thresholds: { 1: 4, 2: 8, 3: 10, 4: 11, 5: 12 },
     },
-    // 수집 — 카테고리 곡 중 S 이상을 받은 곡(난이도 무관)의 비율
+    // 수집: 카테고리 곡 중 S 이상을 받은 곡(난이도 무관)의 비율
     {
         key: "category-bm",
         category: "collection",
@@ -269,7 +269,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     },
 ];
 
-/** 카테고리 업적이 보는 악곡 카테고리(`Music.category_short`) — 곡이 한두 곡뿐인 카테고리는 넣지 않는다 */
+/** 카테고리 업적이 보는 악곡 카테고리(`Music.category_short`): 곡이 한두 곡뿐인 카테고리는 넣지 않는다 */
 export const ACHIEVEMENT_MUSIC_CATEGORIES = {
     categoryBM: "BM",
     categoryOrg: "Org",
@@ -285,8 +285,8 @@ export function getAchievementDefinition(key: string) {
     return definitionByKey.get(key) ?? null;
 }
 
-/** 비교할 값 — 비율 업적은 value / total, 곡이 없으면 0 */
-export function achievementScore(
+/** 비교할 값: 비율 업적은 value / total, 곡이 없으면 0 */
+function achievementScore(
     definition: AchievementDefinition,
     metric: AchievementMetricValue
 ) {
@@ -299,7 +299,7 @@ export interface AchievementStep {
     threshold: number;
 }
 
-/** 이 업적의 단계들 — 등급 순(가진 등급만) */
+/** 이 업적의 단계들: 등급 순(가진 등급만) */
 export function achievementSteps(
     definition: AchievementDefinition
 ): AchievementStep[] {
@@ -309,7 +309,7 @@ export function achievementSteps(
     });
 }
 
-/** 지금 값으로 닿은 가장 높은 등급 — 0 이면 아직 없음 */
+/** 지금 값으로 닿은 가장 높은 등급: 0 이면 아직 없다 */
 export function achievementTierFor(
     definition: AchievementDefinition,
     metric: AchievementMetricValue
@@ -334,17 +334,17 @@ export function newAchievementTiers(
 }
 
 export interface AchievementProgress {
-    /** 다음 단계의 등급 — 가진 단계를 다 얻었으면 null */
+    /** 다음 단계의 등급: 가진 단계를 다 얻었으면 null */
     nextTier: AchievementTier | null;
     /** 다음 단계 기준(비율 업적은 곡 수로 바꾼 값) */
     target: number | null;
     /** 지금 값(비율 업적은 곡 수) */
     current: number;
-    /** 진행 막대 0–1 — 0 에서 다음 기준까지(osu! · Steam 처럼 단계마다 0 부터가 아니라 누적) */
+    /** 진행 막대 0 부터 1: 0 에서 다음 기준까지(osu!, Steam 처럼 단계마다 0 부터가 아니라 누적) */
     ratio: number;
 }
 
-/** 목록 · 상세의 진행 줄 — 얻은 단계 기준(값이 내려가도 얻은 단계는 유지) */
+/** 목록, 상세의 진행 줄: 얻은 단계 기준(값이 내려가도 얻은 단계는 유지) */
 export function achievementProgress(
     definition: AchievementDefinition,
     metric: AchievementMetricValue,
@@ -374,7 +374,7 @@ export function achievementProgress(
     return { nextTier, target, current, ratio };
 }
 
-/** 채보 한 줄 — 그 사람의 기록이 없으면 셋 다 false */
+/** 채보 한 줄: 그 사람의 기록이 없으면 셋 다 false */
 export interface AchievementChartRow {
     musicIndex: string;
     difficulty: string;
@@ -390,7 +390,7 @@ function chartLamp(row: AchievementChartRow) {
     return row.sRank ? ACHIEVEMENT_LAMPS.s : 0;
 }
 
-/** 모든 채보와 그 사람의 램프로 곡 묶음 · 한 곡 완주 · 레벨 사다리 값을 낸다 */
+/** 모든 채보와 그 사람의 램프로 곡 묶음, 한 곡 완주, 레벨 사다리 값을 낸다 */
 export function chartAchievementMetrics(
     rows: readonly AchievementChartRow[]
 ): Pick<
@@ -442,7 +442,7 @@ export function chartAchievementMetrics(
     };
 }
 
-/** 프로필 머리 자동 진열(P5) — 고른 것이 없을 때 높은 단계 · 달성 인원이 적은 순으로 3개 */
+/** 프로필 머리 자동 진열: 고른 것이 없을 때 높은 단계, 달성 인원이 적은 순으로 3개 */
 export const ACHIEVEMENT_SHOWCASE_SIZE = 3;
 
 export interface EarnedAchievement {
@@ -465,7 +465,7 @@ export function autoShowcase(earned: readonly EarnedAchievement[]) {
         .slice(0, ACHIEVEMENT_SHOWCASE_SIZE);
 }
 
-/** 업적들이 가진 단계 수의 합 — 「업적 42 / 80」 의 분모(업적마다 단계 수가 다르다) */
+/** 업적들이 가진 단계 수의 합: 「업적 42 / 80」 의 분모(업적마다 단계 수가 다르다) */
 export function achievementStepTotal(
     definitions: readonly AchievementDefinition[]
 ) {
@@ -479,11 +479,15 @@ export const ACHIEVEMENT_TIER_TOTAL = achievementStepTotal(
 );
 
 /**
- * 점수 비공개(2026-09-18 S3) 프로필을 남이 볼 때는 점수에서 나온 업적(실력 · 수집 · 곡 묶음 · 계절)을 보이지 않는다 —
- * 단계만으로도 기록 범위가 드러나서. 도전 · 커뮤니티는 기여처럼 그대로 보인다.
+ * 점수 비공개 프로필을 남이 볼 때는 점수에서 나온 업적(실력, 수집, 곡 묶음, 계절)을 보이지 않는다.
+ * 단계만으로도 기록 범위가 드러나서. 도전, 커뮤니티는 기여처럼 그대로 보인다.
  */
-export const SCORE_BASED_ACHIEVEMENT_CATEGORIES: readonly AchievementCategory[] =
-    ["skill", "collection", "songSet", "season"];
+const SCORE_BASED_ACHIEVEMENT_CATEGORIES: readonly AchievementCategory[] = [
+    "skill",
+    "collection",
+    "songSet",
+    "season",
+];
 
 export function visibleAchievementDefinitions(scoresHidden: boolean) {
     return scoresHidden
@@ -496,7 +500,7 @@ export function visibleAchievementDefinitions(scoresHidden: boolean) {
         : ACHIEVEMENT_DEFINITIONS;
 }
 
-/** 얻은 단계 한 줄 — 날짜는 NosLog 가 확인한 때(2026-09-24 D-a) */
+/** 얻은 단계 한 줄: 날짜는 NosLog 가 확인한 때 */
 export interface AchievementRecord {
     key: string;
     tier: number;
@@ -504,12 +508,12 @@ export interface AchievementRecord {
     achievedAt?: string;
 }
 
-/** 한 사람의 업적 원자료 — 프로필 캐시에 싣고, 요약 · 목록은 여기서 계산한다 */
+/** 한 사람의 업적 원자료: 프로필 캐시에 싣고, 요약, 목록은 여기서 계산한다 */
 export interface AchievementRecords {
     earned: AchievementRecord[];
     /** 프로필 머리에 건 업적 키(칸 순서) */
     pins: string[];
-    /** `${key}:${tier}` → 그 단계를 얻은 사람 수(R1) */
+    /** `${key}:${tier}`, 그 단계를 얻은 사람 수 */
     recipients: Record<string, number>;
 }
 
@@ -529,7 +533,7 @@ function withoutAchievementDates(
     };
 }
 
-/** 보는 사람에게 넘길 자료만 — 점수 비공개면 실력 · 수집 줄을 뺀다 */
+/** 보는 사람에게 넘길 자료만: 점수 비공개면 실력, 수집 줄을 뺀다 */
 export function achievementRecordsForViewer(
     records: AchievementRecords,
     scoresHidden: boolean,
@@ -565,25 +569,37 @@ export function highestAchievementTiers(earned: readonly AchievementRecord[]) {
 }
 
 export interface AchievementSummary {
-    /** 얻은 단계 수 · 전체 단계 수 — 「업적 23 / 51」 */
+    /** 얻은 단계 수, 전체 단계 수: 「업적 23 / 51」 */
     earned: number;
     total: number;
-    /** 머리 진열(P5) — 고른 것이 있으면 그것, 없으면 자동. 배지 도움말용 달성일 · 달성 인원 포함 */
+    /** 머리 진열: 고른 것이 있으면 그것, 없으면 자동. 배지 도움말용 달성일, 달성 인원도 포함한다 */
     showcase: AchievementShowcaseItem[];
-    /** 최근 얻은 단계(프로필 구역) */
-    recent: AchievementRecord[];
-    /** 세는 단계 줄 전부(보이는 업적 · 가진 등급만) — 분류 칩 수 */
+    /** 세는 단계 줄 전부(보이는 업적, 가진 등급만): 분류 칩 수 */
     earnedRecords: AchievementRecord[];
+    /** `${key}:${tier}`, 그 단계를 얻은 사람 수: 프로필 구역 육각 정보 카드용 */
+    recipients: Record<string, number>;
 }
 
-export interface AchievementShowcaseItem {
+interface AchievementShowcaseItem {
     key: string;
     tier: number;
     achievedAt?: string;
     recipients?: number;
 }
 
-export const ACHIEVEMENT_RECENT_COUNT = 3;
+/** 새 소식 점을 다는 기간: 한국 시간 날짜로 오늘 포함 7일 */
+const ACHIEVEMENT_RECENT_DAYS = 7;
+const KST_OFFSET_MS = 9 * 3_600_000;
+const DAY_MS = 86_400_000;
+
+/** 얻은 날(한국 시간 날짜)이 오늘 포함 7일 안인지. 미래 시각은 안으로 본다 */
+export function isRecentAchievement(achievedAt: string | undefined, now: Date) {
+    if (!achievedAt) return false;
+    const at = new Date(achievedAt).getTime();
+    if (!Number.isFinite(at)) return false;
+    const day = (time: number) => Math.floor((time + KST_OFFSET_MS) / DAY_MS);
+    return day(now.getTime()) - day(at) < ACHIEVEMENT_RECENT_DAYS;
+}
 
 export function summarizeAchievements(
     records: AchievementRecords,
@@ -591,7 +607,7 @@ export function summarizeAchievements(
 ): AchievementSummary {
     const definitions = visibleAchievementDefinitions(scoresHidden);
     const visible = new Set(definitions.map((definition) => definition.key));
-    // 정의에 없는 업적 · 그 업적이 갖지 않은 등급의 줄은 세지 않는다(단계 구성을 바꿔도 분모와 맞게)
+    // 정의에 없는 업적, 그 업적이 갖지 않은 등급의 줄은 세지 않는다(단계 구성을 바꿔도 분모와 맞게)
     const earned = records.earned.filter(
         (item) =>
             visible.has(item.key) &&
@@ -623,20 +639,14 @@ export function summarizeAchievements(
     return {
         earned: earned.length,
         earnedRecords: earned,
+        recipients: records.recipients,
         total: achievementStepTotal(definitions),
         showcase,
-        recent: [...earned]
-            .sort(
-                (a, b) =>
-                    (b.achievedAt ?? "").localeCompare(a.achievedAt ?? "") ||
-                    b.tier - a.tier
-            )
-            .slice(0, ACHIEVEMENT_RECENT_COUNT),
     };
 }
 
 /**
- * 「기준에 못 미치는 단계도 빼기」(2026-09-25 R1)에서 뺄 줄 — 없어진 업적(예: 빙고) · 그 업적이 갖지 않은 등급 ·
+ * 「기준에 못 미치는 단계도 빼기」에서 뺄 줄: 없어진 업적(예: 빙고), 그 업적이 갖지 않은 등급,
  * 지금 값이 그 등급 기준에 못 미치는 단계. 관리자가 켤 때만 쓴다(평소 판정은 빼지 않는다).
  */
 export function staleAchievementRows<T extends { key: string; tier: number }>(

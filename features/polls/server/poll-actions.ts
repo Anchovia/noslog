@@ -8,6 +8,7 @@ import {
 } from "@/features/polls/server/poll-service";
 import { getServerI18n } from "@/lib/i18n/server";
 import { logServerError } from "@/lib/observability/server";
+import { claimUploadTokenQuota } from "@/lib/upload-rate-limit";
 import { getUser } from "@/lib/user";
 
 const VOTE_MESSAGE_KEYS = {
@@ -17,8 +18,8 @@ const VOTE_MESSAGE_KEYS = {
 } as const;
 
 /**
- * 표 내기 (2026-09-23) — 로그인한 사람만, 마감 전에는 고른 것을 통째로 바꿔 넣는다.
- * 비로그인은 결과만 보이고 여기서 막는다(디시 · 아카 · GitHub 과 같은 규칙).
+ * 표 내기: 로그인한 사람만, 마감 전에는 고른 것을 통째로 바꿔 넣는다.
+ * 비로그인은 결과만 보이고 여기서 막는다(디시, 아카, GitHub 과 같은 규칙).
  */
 export async function votePoll(
     pollId: number,
@@ -31,6 +32,8 @@ export async function votePoll(
     if (!input.success)
         return { success: false, message: t("poll.voteFailed") };
     try {
+        if (!(await claimUploadTokenQuota(user.id, "poll-vote")).allowed)
+            return { success: false, message: t("common.tooManyRequests") };
         const failed = await castVote(
             input.data.pollId,
             user.id,
@@ -51,7 +54,7 @@ export async function votePoll(
             event: "poll.vote.failed",
             routeType: "action",
         });
-        // 서버 · 연결 문제만 같은 표를 다시 보내 볼 수 있다(마감 · 개수 초과는 다시 보내도 같다)
+        // 서버, 연결 문제만 같은 표를 다시 보내 볼 수 있다(마감, 개수 초과는 다시 보내도 같다)
         return {
             success: false,
             message: t("poll.voteFailed"),

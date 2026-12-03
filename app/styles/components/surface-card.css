@@ -1,0 +1,38 @@
+/* 면 카드 SurfaceCard: 안쪽 20, 안 세로 12 */
+.noslog-ui .nl-surface-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-space-group);
+    min-width: 0;
+    padding: calc(var(--nl-box-padding) - var(--nl-stroke-default));
+    /* 누르는 카드: surface 면, 놓인 것 그림자, 모서리 box. 선 자리는 크기를 지키려 투명 */
+    border: var(--nl-stroke-default) solid transparent;
+    border-radius: var(--nl-box-radius);
+    background: var(--nl-surface-surface);
+    box-shadow: var(--nl-box-shadow);
+}
+
+.noslog-ui {
+    --nl-inner-control-face: var(--nl-surface-elevated);
+}
+.noslog-ui .nl-surface-card,
+.noslog-ui .nl-dialog,
+.noslog-ui .nl-full-dialog,
+.noslog-ui .nl-detail-box,
+.noslog-ui .nl-profile-section,
+.noslog-ui .nl-disclosure--card,
+.noslog-ui .nl-discovery__rail > .nl-filter-group,
+.noslog-ui .nl-tier-rail .nl-filter-group,
+.noslog-ui .nl-tier-toolbar,
+.noslog-ui .nl-exam-band,
+.noslog-ui .nl-exam-conditions,
+.noslog-ui .nl-exam-side__box,
+.noslog-ui .nl-exam-stages,
+.noslog-ui .nl-exam-proof,
+.noslog-ui .nl-exam-practice,
+.noslog-ui .nl-event-editor__poll,
+.noslog-ui .nl-arcade-detail__rail-box,
+.noslog-ui .nl-bingo-sheetcard,
+.noslog-ui .nl-bingo-selected {
+    --nl-inner-control-face: var(--nl-surface-control);
+}

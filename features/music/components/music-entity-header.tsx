@@ -10,26 +10,26 @@ import {
     useLocalizedHref,
     useTranslations,
 } from "@/components/i18n/locale-provider";
-import { rankAssetNames } from "@/components/music/music-detail-config";
-import type {
-    ChartDetail,
-    Difficulty,
-    MusicInfo,
-    UserPlayData,
-} from "@/components/music/music-detail-types";
 import MusicJacket from "@/components/music/music-jacket";
 import IntentLink from "@/components/ui/intent-link";
 import StatStrip from "@/components/ui/stat-strip";
 import ChartDraftEntry from "@/features/contributions/components/chart-draft-entry";
+import { rankAssetNames } from "@/features/music/music-detail-config";
+import type {
+    ChartDetail,
+    MusicInfo,
+    UserPlayData,
+} from "@/features/music/types/music-detail";
 import { cn } from "@/lib/cn";
 import { isPianist } from "@/lib/music/clear-mark";
+import type { Difficulty } from "@/lib/music/difficulty";
 import {
     GRADE_PROGRESS_STOPS,
     gradeProgressColor,
 } from "@/lib/music/grade-progress-color";
 import { getGradeProgress, getMaxBasicGrade } from "@/lib/music/max-grade";
 import { tierValueColor } from "@/lib/music/tier-value-color";
-import { tierGoalLabels } from "@/lib/tiers";
+import { tierGoalLabels } from "@/lib/tiers/tier-scope";
 
 interface TitleFit {
     titleCut: boolean;
@@ -46,7 +46,7 @@ const sameFit = (a: TitleFit, b: TitleFit) =>
     a.translationCut === b.translationCut &&
     a.artistCut === b.artistCut;
 
-/** 접힌 머리의 한 줄 글자(제목 · 번역 · 아티스트)가 넘치는지 — 넘치면 끝 페이드 + 펼치기 */
+/** 접힌 머리의 한 줄 글자(제목, 번역, 아티스트)가 넘치는지: 넘치면 끝 페이드 + 펼치기 */
 function measureCopy(copy: HTMLElement): TitleFit {
     const overflows = (selector: string) => {
         const element = copy.querySelector<HTMLElement>(selector);
@@ -65,8 +65,8 @@ function measureCopy(copy: HTMLElement): TitleFit {
 }
 
 /**
- * 악곡 상세 머리 — 자켓 80 · 제목 · 아티스트(1056 미만은 가로, 1056+ 는 왼쪽 열에 세로).
- * 수치 상자 = 위 그레이드 줄 · 공식 레벨 + 공개 서열 값 · 아래 채보 보기 / 플레이 영상 칸(없으면 흐리게) (2026-09-16 · 09-18)
+ * 악곡 상세 머리: 자켓 80, 제목, 아티스트(1056 미만은 가로, 1056+ 는 왼쪽 열에 세로).
+ * 수치 상자: 위 그레이드 줄, 공식 레벨 + 공개 서열 값, 아래 채보 보기 / 플레이 영상 칸(없으면 흐리게)
  */
 export default function MusicEntityHeader({
     music,
@@ -82,14 +82,14 @@ export default function MusicEntityHeader({
     difficulty: Difficulty;
     chart: ChartDetail | null;
     pending?: boolean;
-    /** 선택한 채보의 내 최고 기록 — 제목 옆 등급 아이콘 · 수치 상자 맨 위 「그레이드」 줄 */
+    /** 선택한 채보의 내 최고 기록: 제목 옆 등급 아이콘, 수치 상자 맨 위 「그레이드」 줄 */
     record?: Pick<
         UserPlayData,
         "score" | "rank" | "fc_type" | "grade_basic"
     > | null;
     signedIn?: boolean;
     loginHref: string;
-    /** 난이도 세그먼트 — 자켓 · 제목 아래, 수치 띠 위 */
+    /** 난이도 세그먼트: 자켓, 제목 아래, 수치 띠 위 */
     children?: ReactNode;
 }) {
     const t = useTranslations();
@@ -124,7 +124,7 @@ export default function MusicEntityHeader({
     const chevron = (
         <ChevronRight className="nl-action-group__chevron" aria-hidden />
     );
-    // 없는 동작도 자리는 두고 흐리게(누를 수 없음) — 난이도를 바꿔도 줄이 흔들리지 않게 (2026-09-17)
+    // 없는 동작도 자리는 두고 흐리게(누를 수가 없다): 난이도를 바꿔도 줄이 흔들리지 않게
     const unavailable = (key: string, label: string) => (
         <span key={key} className="nl-action-group__item" aria-disabled="true">
             {label}
@@ -144,7 +144,7 @@ export default function MusicEntityHeader({
                 {chevron}
             </IntentLink>
         ) : !pending && chart ? (
-            // 공개 채보가 없으면 「채보 만들기 ›」 — 내 초안이 있으면 그 상태(2026-09-24 A1)
+            // 공개 채보가 없으면 「채보 만들기 ›」: 내 초안이 있으면 그 상태
             <ChartDraftEntry
                 key="chart"
                 chartId={chart.id}
@@ -176,16 +176,16 @@ export default function MusicEntityHeader({
         ),
     ];
     const constant = music.constants?.[difficulty];
-    // 내 스코어 등급 = 제목 글자 끝 8 뒤 공식 아이콘(기록 있을 때만, 펼치면 숨김) (2026-09-18)
-    // 바꾸는 동안에도 이전 기록을 둔다 — 값은 수치 상자 data-pending 으로 흐린 색 (2026-09-18)
+    // 내 스코어 등급: 제목 글자 끝 8 뒤 공식 아이콘(기록 있을 때만, 펼치면 숨김)
+    // 바꾸는 동안에도 이전 기록을 둔다. 값은 수치 상자 data-pending 으로 흐린 색
     const shownRecord = record;
     const medal = shownRecord
         ? isPianist(shownRecord.fc_type, shownRecord.score)
             ? "p"
             : rankAssetNames[shownRecord.rank.toUpperCase()]
         : undefined;
-    // 그레이드 줄 — 위 「그레이드」(control) · 내 Grd(정수 · 소수 모두 24/32, 막대 위치 색) / 최대 Grd(Pianist 색, 모르면 흐린 —),
-    // 아래 진행 막대(0 → 최대, 등급 색 그라데이션 · 최대값을 모르면 빈 트랙) (2026-09-18 Q3)
+    // 그레이드 줄: 위 「그레이드」(control), 내 Grd(정수, 소수 모두 24/32, 막대 위치 색) / 최대 Grd(Pianist 색, 모르면 흐린: ),
+    // 아래 진행 막대(0, 최대, 등급 색 그라데이션, 최대값을 모르면 빈 트랙)
     const formatGrade = (grade: number) => (grade / 100).toFixed(2).split(".");
     const [grdWhole, grdFraction] = shownRecord
         ? formatGrade(shownRecord.grade_basic)
@@ -199,7 +199,7 @@ export default function MusicEntityHeader({
                 {shownRecord ? (
                     <span className="nl-my-best__grd">
                         <span
-                            className="nl-my-best__grd-value nl-page-title nl-page-title--fixed"
+                            className="nl-my-best__grd-value nl-page-title"
                             style={
                                 maxGrade === null
                                     ? undefined
@@ -264,13 +264,13 @@ export default function MusicEntityHeader({
                     background={music.background}
                     appearance="foundation"
                 />
-                {/* 제목 · 번역 · 아티스트 모두 한 줄, 넘치면 끝 페이드 — 누르면 모두 펼침. 등급은 제목 한 줄 높이(32)로 제목 글자 끝 8 뒤, 펼치면 숨김 */}
+                {/* 제목, 번역, 아티스트 모두 한 줄, 넘치면 끝 페이드: 누르면 모두 펼침. 등급은 제목 한 줄 높이(32)로 제목 글자 끝 8 뒤, 펼치면 숨김 */}
                 <div
                     ref={identity}
                     className="nl-music-entity__copy"
                     data-expanded={expanded || undefined}
                 >
-                    {/* 카테고리 = 제목 바로 위 왼쪽 (자켓 위 겹침에서 이동 · 2026-09-17) */}
+                    {/* 카테고리: 제목 바로 위 왼쪽 (자켓 위 겹침에서 이동) */}
                     <span
                         className="nl-tag nl-music-entity__category"
                         lang="en"
@@ -285,7 +285,7 @@ export default function MusicEntityHeader({
                         <div className="nl-music-entity__title-row">
                             <h1
                                 className={cn(
-                                    "nl-page-title nl-page-title--fixed nl-music-entity__title",
+                                    "nl-page-title nl-music-entity__title",
                                     collapsed && fit.titleCut && "nl-fade-end"
                                 )}
                                 tabIndex={-1}
@@ -346,11 +346,11 @@ export default function MusicEntityHeader({
             </div>
             {children}
             <StatStrip
-                className="nl-music-entity__stats nl-stat-strip--wide-list"
+                className="nl-music-entity__stats"
                 label={t("music.difficulty")}
                 pending={pending}
                 items={[
-                    // 공식 레벨이 없으면(새 Real 채보 등) 칸은 두고 흐린 「—」 (2026-09-18)
+                    // 공식 레벨이 없으면(새 Real 채보 등) 칸은 두고 흐린 「: 」
                     constant !== null && constant !== undefined
                         ? {
                               key: "constant",
@@ -373,13 +373,13 @@ export default function MusicEntityHeader({
                                           ? "Recital"
                                           : tierGoalLabels[entry.goal],
                                   value: entry.value.toFixed(1),
-                                  // 서열 값 = 구간 색 그라데이션 (2026-09-17 G1)
+                                  // 서열 값: 구간 색 그라데이션
                                   color: tierValueColor(entry.value),
                               }
                     ),
                 ]}
                 header={myBest}
-                // 채보 보기 · 플레이 영상 = 같은 상자 아래 칸, 반반 · 글자 + › · 없는 쪽은 흐리게 (2026-09-17 I1C)
+                // 채보 보기, 플레이 영상 = 같은 상자 아래 칸, 반반, 글자 + ›, 없는 쪽은 흐리게
                 footer={
                     <div className="nl-action-group nl-music-entity__actions">
                         {actions}

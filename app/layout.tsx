@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import Script from "next/script";
 
 import { LocaleProvider } from "@/components/i18n/locale-provider";
+import ScrollbarReveal from "@/components/layout/scrollbar-reveal";
 import { AppProviders } from "@/components/providers/app-providers";
 import AppToaster from "@/components/ui/app-toaster";
 import { serverEnv } from "@/lib/env/server";
@@ -15,6 +16,8 @@ import {
     LOCALE_REQUEST_HEADER,
 } from "@/lib/i18n/routing";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/metadata/site";
+
+import AccountResultNotice from "./account-result-notice";
 
 const themeScript =
     process.env.NEXT_PUBLIC_ENABLE_THEME_SWITCHING === "true"
@@ -27,6 +30,12 @@ const themeScript =
     }
 `
         : 'document.documentElement.dataset.theme = "dark";';
+
+const motionScript = `
+    try {
+        if (localStorage.getItem("noslog-motion") === "reduce") document.documentElement.dataset.motion = "reduce";
+    } catch (_) {}
+`;
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
@@ -52,7 +61,7 @@ export const metadata: Metadata = {
             "max-video-preview": -1,
         },
     },
-    // url 은 페이지마다(createPageMetadata) — 여기 두면 404 등 페이지가 홈 주소를 공유 주소로 내보낸다
+    // url 은 페이지마다(createPageMetadata): 여기 두면 404 등 페이지가 홈 주소를 공유 주소로 내보낸다
     openGraph: {
         type: "website",
         locale: "ko_KR",
@@ -71,9 +80,9 @@ export const metadata: Metadata = {
     manifest: "/manifest.webmanifest",
 };
 
-// 다크 전용(2026-10-01 메타데이터 점검 E2) — 주소창 색 = 바탕 토큰 surface/canvas, color-scheme 으로 스크롤바 · 기본 컨트롤도 어둡게
+// 다크 전용: 주소창 색 = 바탕 토큰 surface/canvas, color-scheme 으로 스크롤바, 기본 컨트롤도 어둡게
 export const viewport: Viewport = {
-    themeColor: "#111111",
+    themeColor: "#000000",
     colorScheme: "dark",
 };
 
@@ -93,14 +102,19 @@ export default async function RootLayout({
                     id="noslog-theme"
                     strategy="beforeInteractive"
                     nonce={requestHeaders.get("x-nonce") ?? undefined}
-                    dangerouslySetInnerHTML={{ __html: themeScript }}
+                    dangerouslySetInnerHTML={{
+                        __html: themeScript + motionScript,
+                    }}
                 />
             </head>
             <body className="font-sans">
                 <LocaleProvider locale={locale} messages={getMessages(locale)}>
                     <AppProviders>
+                        <ScrollbarReveal />
                         {children}
-                        <AppToaster />
+                        <AccountResultNotice>
+                            <AppToaster />
+                        </AccountResultNotice>
                     </AppProviders>
                 </LocaleProvider>
             </body>

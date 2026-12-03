@@ -1,0 +1,66 @@
+.noslog-ui .nl-switch {
+    --nl-switch-height: var(--nl-spacing-20);
+    --nl-switch-thumb-off: calc(var(--nl-spacing-8) + var(--nl-spacing-2));
+    --nl-switch-thumb-on: var(--nl-spacing-12);
+    position: relative;
+    flex-shrink: 0;
+    width: var(--nl-spacing-32);
+    height: var(--nl-switch-height);
+    padding: 0;
+    border: 0;
+    border-radius: var(--nl-radius-full);
+    background: var(--nl-switch-track-off);
+    transition: background-color var(--nl-motion-duration-d1)
+        var(--nl-ease-easing) var(--nl-motion-delay-switch);
+}
+.noslog-ui .nl-switch::after {
+    content: "";
+    position: absolute;
+    top: calc((var(--nl-switch-height) - var(--nl-switch-thumb-off)) / 2);
+    left: var(--nl-spacing-4);
+    width: var(--nl-switch-thumb-off);
+    height: var(--nl-switch-thumb-off);
+    border-radius: var(--nl-radius-full);
+    background: var(--nl-switch-thumb);
+    transition:
+        top var(--nl-motion-duration-d3) var(--nl-ease-easing),
+        left var(--nl-motion-duration-d3) var(--nl-ease-easing),
+        width var(--nl-motion-duration-d3) var(--nl-ease-easing),
+        height var(--nl-motion-duration-d3) var(--nl-ease-easing);
+}
+.noslog-ui .nl-switch[aria-checked="true"] {
+    background: var(--nl-primary-default);
+}
+.noslog-ui .nl-switch[aria-checked="true"]::after {
+    top: calc((var(--nl-switch-height) - var(--nl-switch-thumb-on)) / 2);
+    left: calc(100% - var(--nl-switch-thumb-on) - var(--nl-spacing-4));
+    width: var(--nl-switch-thumb-on);
+    height: var(--nl-switch-thumb-on);
+    background: var(--nl-primary-on-primary);
+}
+.noslog-ui .nl-switch:disabled {
+    --nl-switch-disabled-opacity: 0.38;
+    opacity: var(--nl-switch-disabled-opacity);
+}
+@media (forced-colors: active) {
+    .noslog-ui .nl-switch,
+    .noslog-ui .nl-switch::after {
+        forced-color-adjust: none;
+    }
+    .noslog-ui .nl-switch {
+        background: ButtonText;
+    }
+    .noslog-ui .nl-switch::after {
+        background: Canvas;
+    }
+    .noslog-ui .nl-switch[aria-checked="true"] {
+        background: Highlight;
+    }
+    .noslog-ui .nl-switch[aria-checked="true"]::after {
+        background: HighlightText;
+    }
+    .noslog-ui .nl-switch:disabled {
+        opacity: 1;
+        background: GrayText;
+    }
+}

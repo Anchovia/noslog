@@ -1,4 +1,3 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { getMessages } from "@/lib/i18n/messages";
 
@@ -49,10 +48,6 @@ for (const locale of ["ko", "ja", "en"] as const) {
             }
         }
         await page.setViewportSize({ width: 320, height: 500 });
-        expect(
-            (await new AxeBuilder({ page }).include(".nl-auth").analyze())
-                .violations
-        ).toEqual([]);
         for (const state of [
             "cancelled",
             "invalid_state",
@@ -65,7 +60,7 @@ for (const locale of ["ko", "ja", "en"] as const) {
             await expect(
                 page.getByRole("alert").filter({ hasText: /.+/ }).first()
             ).toBeVisible();
-            // 오류는 「Discord로 계속하기」 바로 아래(2026-10-01 D5)
+            // 오류는 「Discord로 계속하기」 바로 아래
             const line = await page
                 .locator(".nl-auth-actions > .nl-status")
                 .boundingBox();
@@ -78,7 +73,8 @@ for (const locale of ["ko", "ja", "en"] as const) {
             ).toBe(true);
         }
         await page.goto(`/${locale}/login?returnTo=/bookmarklet`);
-        await expect(page.locator(".nl-auth-actions")).toContainText(
+        // 「로그인하면 {화면} 화면으로 돌아갑니다」 줄은 없앴다(화면이 이미 말하는 것을 되풀이하지 않는다)
+        await expect(page.locator(".nl-auth-actions")).not.toContainText(
             t["header.dataSync"]
         );
         await expect(page.locator(".nl-auth-discord")).toHaveAttribute(

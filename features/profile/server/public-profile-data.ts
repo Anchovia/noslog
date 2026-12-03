@@ -17,7 +17,7 @@ import {
     formatKstPlayTime,
     STATS_GRADE_SELECT,
     STATS_RANK_COUNT_SELECT,
-} from "@/lib/player-stats";
+} from "@/lib/profile/player-stats";
 
 async function queryProfileData(id: number) {
     const [user, recentPlays] = await Promise.all([
@@ -31,7 +31,7 @@ async function queryProfileData(id: number) {
                 discordUsername: true,
                 avatar: true,
                 country: true,
-                // 동기화 결과는 player_stats 에서(2026-10-16 DB 재설계 P4) — 화면에는 예전 이름으로 넘긴다
+                // 동기화 결과는 player_stats 에서: 화면에는 예전 이름으로 넘긴다
                 stats: {
                     select: {
                         ...STATS_GRADE_SELECT,
@@ -47,7 +47,12 @@ async function queryProfileData(id: number) {
                 hidePlayActivity: true,
                 hidePlayScores: true,
                 createdAt: true,
-                preferredArcade: { select: { name: true } },
+                preferredArcade: {
+                    select: {
+                        name: true,
+                        publicDetails: { select: { slug: true } },
+                    },
+                },
             },
         }),
         db.chartPlayHistory.findMany({
@@ -59,7 +64,7 @@ async function queryProfileData(id: number) {
     ]);
 
     if (!user) return null;
-    // 검정 급수는 승인된 합격 기록이 유일한 출처 — 공개 데이터에는 모드별 최고 급수만 싣는다
+    // 검정 급수는 승인된 합격 기록이 유일한 출처: 공개 데이터에는 모드별 최고 급수만 싣는다
     const { examAchievements, stats } = user;
     const grade_basic = stats?.gradeBasic ?? null;
     const grade_recital = stats?.gradeRecital ?? null;
@@ -94,14 +99,14 @@ async function queryProfileData(id: number) {
             mode: "recital",
             scope: { country: user.country },
         }),
-        // 기여 점수 · 종류별 수(공개, 2026-09-24) — 적립되면 이 사람 프로필 캐시를 비운다
+        // 기여 점수, 종류별 수(공개): 적립되면 이 사람 프로필 캐시를 비운다
         getContributionTotal(user.id),
-        // 업적(2026-09-24) — 동기화 · 머리에 걸기가 이 사람 프로필 캐시를 비운다
+        // 업적: 동기화, 머리에 걸기가 이 사람 프로필 캐시를 비운다
         getAchievementRecords(user.id),
     ]);
 
     return {
-        // 화면이 받는 프로필 모양은 예전 이름 그대로(2026-10-16 D1-B — Prisma 이름만 camelCase)
+        // 화면이 받는 프로필 모양은 예전 이름 그대로(Prisma 이름만 camelCase)
         user: {
             id: user.id,
             username: user.username,
@@ -113,6 +118,16 @@ async function queryProfileData(id: number) {
             hide_preferred_arcade: user.hidePreferredArcade,
             hide_play_activity: user.hidePlayActivity,
             hide_play_scores: user.hidePlayScores,
+            hidden_present: {
+                nostalgia:
+                    user.hideNostalgiaName && Boolean(user.nostalgiaName),
+                discord:
+                    user.hideDiscordName &&
+                    Boolean(user.discordName || user.discordUsername),
+                arcade:
+                    user.hidePreferredArcade && Boolean(user.preferredArcade),
+                last_played: user.hidePlayActivity && Boolean(recentPlays[0]),
+            },
             grade_basic,
             grade_recital,
             score_p: stats?.scoreP ?? null,
@@ -131,9 +146,14 @@ async function queryProfileData(id: number) {
                 ? null
                 : user.discordUsername,
             play_count: user.hidePlayCount ? null : (stats?.playCount ?? null),
-            preferredArcade: user.hidePreferredArcade
-                ? null
-                : user.preferredArcade,
+            preferredArcade:
+                user.hidePreferredArcade || !user.preferredArcade
+                    ? null
+                    : {
+                          name: user.preferredArcade.name,
+                          slug:
+                              user.preferredArcade.publicDetails?.slug ?? null,
+                      },
             rank_basic: rankBasic,
             rank_basic_country: rankBasicCountry,
             rank_recital: rankRecital,
@@ -148,12 +168,12 @@ async function queryProfileData(id: number) {
     };
 }
 
-// 프로필 공개 데이터는 사용자 ID별로 캐시함.
-// 한 요청 안의 메타데이터 · 레이아웃 · 페이지가 같은 결과를 나눠 쓴다(React cache) — 캐시가 비었을 때 계산이 겹치지 않게(2026-10-15 S6)
+// 프로필 공개 데이터는 사용자 ID별로 캐시한다.
+// 한 요청 안의 메타데이터, 레이아웃, 페이지가 같은 결과를 나눠 쓴다(React cache): 캐시가 비었을 때 계산이 겹치지 않게
 export const getCachedProfileData = cache((id: number) =>
     unstable_cache(
         () => queryProfileData(id),
-        ["profile-public-visibility-v6", String(id)],
+        ["profile-public-visibility-v7", String(id)],
         {
             revalidate: PUBLIC_DATA_REVALIDATE_SECONDS,
             tags: [CACHE_TAGS.userProfiles, getUserProfileTag(id)],

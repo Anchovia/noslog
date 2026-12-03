@@ -1,7 +1,5 @@
 # 최근 플레이 기반 개인 기록 갱신
 
-2026-09-20. 코드 연결 완료. 운영 DB 적용과 실제 사용자 연동은 사용자가 진행한다.
-
 ## 동작
 
 전체 응답이 없으면 DB에 누적된 최근 플레이를 개인 기록에 반영한다. Pass 가입 이력으로 사용자를 나누지 않는다. 이전 전체 연동이 있으면 기존 값을 기준으로 이어 간다. 점수·Basic Grd·콤보·FC는 각각 최고값을 유지하고, 점수 상승 시 해당 플레이의 판정과 날짜를 사용한다. 최근 응답에 없는 Recital·노트별 성공률·클리어 관련 값은 보존하며, 처음부터 없으면 null이다.
@@ -48,67 +46,10 @@ Grd·Rating 계산만 실패한 경우 다음 최근 연동은 새 플레이가 
 
 ## 검증
 
-- 순수 병합: 중복·독립 최고값·날짜·Pass 전환 24개 테스트.
-- 서비스: 메모리 트랜잭션 대역으로 반복 연동·실패 롤백·전체/최근 전환 검증.
-- 실제 임시 PostgreSQL: 전체 마이그레이션, 최근 기록 수집/중복 제거, Grd/랭킹·악곡 성장선, 제약조건 실패의 실제 롤백과 재시도, 전체→최근→전체 전환 검증.
-- 운영 DB 변경·실제 사용자 연동·로그인 상태 제출 검수는 수행하지 않았다.
-
 로컬 DB 통합 테스트는 명시적으로 localhost 또는 127.0.0.1의 `noslog_recent_test` 데이터베이스만 허용한다:
 
 ```bash
 NOSLOG_RECENT_TEST_DATABASE_URL='postgresql://사용자@127.0.0.1:포트/noslog_recent_test' npx vitest run tests/recent-record-database.test.ts
-```
-
-## 검증 결과와 커밋
-
-타입검사·ESLint·전체 Vitest 통과. 임시 로컬 PostgreSQL 통합 테스트 3개 별도 통과. 사용자 개발 서버의 `.next`를 건드리지 않고, 비밀 환경파일이 없는 임시 소스 복사본과 로컬 테스트 DB로 `next build --webpack` 프로덕션 빌드도 통과했다. 브라우저 실제 연동 검수는 운영 DB 적용 전이므로 수행하지 않았다.
-
-커밋 제목: `feat: 최근 플레이로 개인 기록과 랭킹 누적 갱신`
-
-서버·스키마:
-
-```bash
-git add \
-  app/api/receivePlayerData/route.ts \
-  'app/(nevigation)/profile/[id]/data.ts' \
-  lib/services/user/recentRecordMerge.ts \
-  lib/services/user/updateRecentBestRecords.ts \
-  lib/services/user/updatePlayData.ts \
-  lib/services/user/updateGrade.ts \
-  prisma/schema.prisma \
-  prisma/migrations/20260920010000_recent_record_projection/
-```
-
-조회·결측값·안내:
-
-```bash
-git add \
-  components/music/musicDetailTypes.ts \
-  components/profile/dashboard/profileTypes.ts \
-  features/music/lib/community.ts \
-  features/music/server/musicDetailData.ts \
-  features/profile/server/profilePlaysService.ts \
-  features/profile/server/profileProgressService.ts \
-  features/tiers/server/tierBrowserData.ts \
-  lib/i18n/messageCatalogs/ko.ts \
-  lib/i18n/messageCatalogs/ja.ts \
-  lib/i18n/messageCatalogs/en.ts
-```
-
-테스트·문서:
-
-```bash
-git add \
-  tests/recent-record-merge.test.ts \
-  tests/recent-record-sync.test.ts \
-  tests/recent-record-database.test.ts \
-  tests/profile-grade-retention.test.ts \
-  tests/profile-plays-service.test.ts \
-  tests/sync-api.test.ts \
-  docs/design/README.md \
-  docs/design/decisions.md \
-  docs/design/product-rules.md \
-  docs/operations/recent-record-projection/
 ```
 
 ## 최근 Grd 0 보완 (2026-09-20)

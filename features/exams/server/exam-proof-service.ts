@@ -12,21 +12,25 @@ import {
 import type { ActionResult } from "@/lib/actions/result";
 import { actionValidationFailure } from "@/lib/actions/validation";
 import {
-    createPrivateImageUploadToken,
     deleteBlobIfOwned,
     isValidPrivateImageBlob,
+    stripPrivateImageBlobMetadata,
 } from "@/lib/blob";
 import db from "@/lib/db";
-import { createTranslator, getMessages } from "@/lib/i18n/messages";
-import { isLocale, type Locale } from "@/lib/i18n/routing";
-import { logServerError } from "@/lib/observability/server";
-import { STATS_GRADE_SELECT, withStatsGrades } from "@/lib/player-stats";
-import getSession from "@/lib/session";
 import {
-    claimUploadTokenQuota,
-    getUploadLimitMessage,
-    releaseUploadTokenQuota,
-} from "@/lib/upload-rate-limit";
+    createTranslator,
+    getMessages,
+    translatorFor,
+} from "@/lib/i18n/messages";
+import { type Locale, resolveLocale } from "@/lib/i18n/routing";
+import { logServerError } from "@/lib/observability/server";
+import {
+    STATS_GRADE_SELECT,
+    withStatsGrades,
+} from "@/lib/profile/player-stats";
+import getSession from "@/lib/session";
+import { getUploadLimitMessage } from "@/lib/upload-rate-limit";
+import { requestImageUploadToken } from "@/lib/uploads/image-upload-token";
 
 type ExamProofFieldName = Extract<keyof ExamProofSubmissionFormValues, string>;
 type ExamProofActionResult = ActionResult<
@@ -99,7 +103,7 @@ export async function requestExamProofUpload(
     contentType: string,
     requestedLocale?: Locale
 ): Promise<ExamProofUploadActionResult> {
-    const locale = isLocale(requestedLocale) ? requestedLocale : "ko";
+    const locale = resolveLocale(requestedLocale);
     const t = createTranslator(getMessages(locale));
     const session = await getSession();
 
@@ -126,77 +130,53 @@ export async function requestExamProofUpload(
         });
     const userId = session.id;
     const input = inputResult.data;
-    let grantId: number | null = null;
 
-    try {
-        const exam = await getAvailableExam(input.examId, userId);
-        if (!exam) {
-            return {
-                success: false,
-                message: t("exams.error.unavailable"),
-            };
-        }
-        if (exam.alreadyAchieved || exam.achievements.length > 0) {
-            return {
-                success: false,
-                message: t("exams.error.alreadyPassed"),
-            };
-        }
-        if (exam.submissions.length > 0) {
-            return { success: false, message: t("exams.error.pending") };
-        }
-
-        const quota = await claimUploadTokenQuota(userId, "exam-proof");
-        if (!quota.allowed) {
-            return {
-                success: false,
-                message:
-                    locale === "ko"
-                        ? getUploadLimitMessage()
-                        : t("exams.error.uploadLimit"),
-            };
-        }
-        grantId = quota.grantId;
-
-        const upload = await createPrivateImageUploadToken(
-            `exam-proofs/${userId}/${input.examId}/proof`,
-            input.contentType
-        );
-        if (!upload) {
-            await releaseUploadTokenQuota(userId, grantId).catch(
-                logQuotaReleaseError
-            );
-            return {
-                success: false,
-                message: t("exams.proof.invalidImage"),
-            };
-        }
-
-        return { success: true, message: "", ...upload };
-    } catch (error) {
-        logServerError(error, {
-            event: "exam.proof-upload.request.failed",
-            routePath: "/exams",
-            routeType: "action",
-        });
-        if (grantId !== null) {
-            await releaseUploadTokenQuota(userId, grantId).catch(
-                logQuotaReleaseError
-            );
-        }
-        return {
-            success: false,
-            message: t("exams.error.uploadRequest"),
-        };
-    }
+    return requestImageUploadToken({
+        userId,
+        purpose: "exam-proof",
+        access: "private",
+        pathnameWithoutExtension: `exam-proofs/${userId}/${input.examId}/proof`,
+        contentType: input.contentType,
+        beforeClaim: async () => {
+            const exam = await getAvailableExam(input.examId, userId);
+            if (!exam) {
+                return {
+                    success: false,
+                    message: t("exams.error.unavailable"),
+                };
+            }
+            if (exam.alreadyAchieved || exam.achievements.length > 0) {
+                return {
+                    success: false,
+                    message: t("exams.error.alreadyPassed"),
+                };
+            }
+            if (exam.submissions.length > 0) {
+                return { success: false, message: t("exams.error.pending") };
+            }
+            return null;
+        },
+        limitMessage:
+            locale === "ko"
+                ? getUploadLimitMessage()
+                : t("exams.error.uploadLimit"),
+        refusedTypeMessage: t("exams.proof.invalidImage"),
+        errorMessage: t("exams.error.uploadRequest"),
+        logError: (error) =>
+            logServerError(error, {
+                event: "exam.proof-upload.request.failed",
+                routePath: "/exams",
+                routeType: "action",
+            }),
+        onReleaseError: logQuotaReleaseError,
+    });
 }
 
 export async function submitExamProof(
     formData: FormData
 ): Promise<ExamProofActionResult> {
     const requestedLocale = String(formData.get("locale") ?? "");
-    const locale = isLocale(requestedLocale) ? requestedLocale : "ko";
-    const t = createTranslator(getMessages(locale));
+    const t = translatorFor(requestedLocale);
     const session = await getSession();
 
     if (!session.id) {
@@ -280,6 +260,7 @@ export async function submitExamProof(
         proofImageUrl: string | null;
     }[];
     try {
+        await stripPrivateImageBlobMetadata(proofImageUrl);
         rejectedSubmissions = await db.examSubmission.findMany({
             where: {
                 userId,
@@ -290,7 +271,7 @@ export async function submitExamProof(
         });
 
         await db.$transaction(async (tx) => {
-            // 같은 사용자의 동시 제출을 직렬화하고 잠금 안에서 중복을 다시 확인함
+            // 같은 사용자의 동시 제출을 직렬화하고 잠금 안에서 중복을 다시 확한다
             await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
             const pending = await tx.examSubmission.findFirst({
                 where: { userId, examId: exam.id, status: "pending" },
@@ -339,7 +320,7 @@ export async function submitExamProof(
     return { success: true, message: t("exams.proof.submitted") };
 }
 
-// 업로드 후 제출 요청이 중단된 경우 DB에서 사용하지 않는 Blob만 정리함
+// 업로드 후 제출 요청이 중단된 경우 DB에서 사용하지 않는 Blob만 정한다
 export async function discardExamProofUpload(
     examId: number,
     proofImageUrl: string

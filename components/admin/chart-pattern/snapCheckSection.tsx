@@ -8,7 +8,7 @@ import {
     snapNotesToNearestGrid,
 } from "@/lib/chart-pattern/snapCheck";
 import { tickToMilliseconds } from "@/lib/chart-pattern/timing";
-import { chartPositionLabel } from "@/lib/chart-pattern/vid2bmap";
+import { chartPositionLabel } from "@/lib/chart-pattern/vid2bmapMerge";
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 
 import { useChartEditorStore } from "./chartEditorStore";
@@ -16,7 +16,7 @@ import Button, { foundationButtonClass } from "@/components/ui/button";
 import IconButton from "@/components/ui/icon-button";
 import { cn } from "@/lib/cn";
 
-/** 「12마디 3½박」(관리자 영상 추출 창과 같은 표기) → 에디터 언어로(ko · ja · en) */
+/** 「12마디 3½박」(관리자 영상 추출 창과 같은 표기), 에디터 언어로(ko, ja, en) */
 function localizedPosition(
     label: string,
     format: (measure: string, beat: string) => string
@@ -26,7 +26,7 @@ function localizedPosition(
 }
 
 /**
- * 스냅 확인 — 에디터 스냅 격자 어느 것에도 안 맞는 노트 목록(2026-09-24 C, osu! 검사 「Unsnapped hitobjects」 와 같은 생각).
+ * 스냅 확인: 에디터 스냅 격자 어느 것에도 안 맞는 노트 목록(osu! 검사 「Unsnapped hitobjects」 와 같은 생각).
  * 노트 검사기 아래에 걸린 노트가 있을 때만 보인다. 모양은 영상 추출 가져오기 창의 「달라진 곳」 목록과 같다.
  */
 export default function SnapCheckSection() {

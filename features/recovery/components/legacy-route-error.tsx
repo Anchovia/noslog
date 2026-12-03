@@ -5,7 +5,7 @@ import { RotateCcw } from "lucide-react";
 import { useTranslations } from "@/components/i18n/locale-provider";
 import { foundationButtonClass } from "@/components/ui/button";
 
-// 관리자 · 채보 에디터의 원래 오류 화면(app/error.tsx 가 이 경로에서만 쓴다)
+// 관리자, 채보 에디터의 원래 오류 화면(app/error.tsx 가 이 경로에서만 쓴다)
 export default function LegacyRouteError({ reset }: { reset: () => void }) {
     const t = useTranslations();
 

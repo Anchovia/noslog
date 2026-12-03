@@ -2,13 +2,24 @@ import NavigationLayout from "@/app/(site)/layout";
 import LegacyNotFound from "@/features/recovery/components/legacy-not-found";
 import RecoveryBoundary from "@/features/recovery/components/recovery-boundary";
 import RecoveryContent from "@/features/recovery/components/recovery-content";
+import { localizePath } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
+import { createPageMetadata, SITE_NAME } from "@/lib/metadata/site";
 
+// 설명, 공유 문구, og:locale 을 요청 언어로: 없는 주소라 canonical, 언어별 주소, og:url 은 내보내지 않는다
 export async function generateMetadata() {
-    const { t } = await getServerI18n();
+    const { locale, t } = await getServerI18n();
+    const title = `${t("common.notFoundTitle")} | ${SITE_NAME}`;
+    const base = createPageMetadata({
+        path: localizePath("/", locale),
+        noIndex: true,
+    });
     return {
-        title: { absolute: `${t("common.notFoundTitle")} | NosLog` },
-        robots: { index: false, follow: false },
+        ...base,
+        title: { absolute: title },
+        alternates: undefined,
+        openGraph: { ...base.openGraph, url: undefined, title },
+        twitter: { ...base.twitter, title },
     };
 }
 

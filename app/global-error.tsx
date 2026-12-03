@@ -4,9 +4,7 @@ import "./globals.css";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { foundationButtonClass } from "@/components/ui/button";
 import LegacyGlobalError from "@/features/recovery/components/legacy-global-error";
-import RecoveryAction from "@/features/recovery/components/recovery-action";
 import type { Messages } from "@/lib/i18n/message-types";
 import {
     DEFAULT_LOCALE,
@@ -23,7 +21,7 @@ const subscribe = () => () => {};
 const serverPath = () => null;
 const browserPath = () => window.location.pathname;
 
-// 오류가 났을 때만 그 언어 카탈로그를 받음 — 평소 번들에 세 언어 카탈로그가 실리지 않게
+// 오류가 났을 때만 그 언어 카탈로그를 받음: 평소 번들에 세 언어 카탈로그가 실리지 않게
 const loadMessages: Record<Locale, () => Promise<Messages>> = {
     ko: () =>
         import("@/lib/i18n/message-catalogs/ko").then((m) => m.koMessages),
@@ -57,7 +55,7 @@ export default function GlobalError({
     useEffect(() => {
         if (path === null) return;
         let active = true;
-        // 그 언어 카탈로그를 못 받으면 기본 언어 카탈로그로라도 「다시 시도」 · 홈 이동을 보인다
+        // 그 언어 카탈로그를 못 받으면 기본 언어 카탈로그로라도 「다시 시도」, 홈 이동을 보인다
         loadMessages[locale]()
             .then((messages) => ({ messagesLocale: locale, messages }))
             .catch((loadError: unknown) => {
@@ -106,30 +104,21 @@ export default function GlobalError({
             <body className="noslog-ui nl-recovery-minimal">
                 <main id="main-content">
                     <div className="nl-recovery-minimal__content">
-                        <p className="nl-page-title">NosLog</p>
                         {t !== null ? (
                             <>
                                 <h1 className="nl-page-title">
                                     {t("recovery.fatalTitle")}
                                 </h1>
-                                <p className="nl-metadata nl-muted">
+                                <p className="nl-metadata">
                                     {t("common.retryLater")}
                                 </p>
-                                <div className="nl-recovery__actions">
-                                    <RecoveryAction
-                                        label={t("common.retry")}
-                                        busyLabel={t("recovery.retrying")}
-                                    />
-                                    {/* Full-document navigation remains independent of a failed router. */}
-                                    <a
-                                        href={localizePath("/", locale)}
-                                        className={foundationButtonClass({
-                                            variant: "secondary",
-                                        })}
-                                    >
-                                        {t("common.goHome")}
-                                    </a>
-                                </div>
+                                {/* Full-document navigation remains independent of a failed router. */}
+                                <a
+                                    href={localizePath("/", locale)}
+                                    className="nl-link nl-text-link--underlined nl-control"
+                                >
+                                    {t("common.goHome")}
+                                </a>
                             </>
                         ) : null}
                     </div>

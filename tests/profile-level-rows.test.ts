@@ -13,7 +13,7 @@ const row = (
     total,
     tiers: { pianist: 0, fc: 0, S: 1, "A+": 0, A: 0, B: 0 },
 });
-// 입력 순서가 섞여 있어도 줄 순서는 묶음 → 레벨 오름차순 → REAL
+// 입력 순서가 섞여 있어도 줄 순서는 묶음, 레벨 오름차순, REAL
 const levels = [
     row("real", 3, 5),
     row("expert", 12, 4),

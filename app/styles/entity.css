@@ -18,13 +18,16 @@
     transform: translate(-50%, -50%);
     color: var(--nl-content-subdued);
 }
-/* 카테고리 레이블 — 오른쪽 아래(시선 흐름 4번 자리라 자켓 아트를 덜 가림) · 플레이트 유지 · 글자만 카테고리 색 */
+/* 카테고리 레이블: 오른쪽 아래(시선 흐름 4번 자리라 자켓 아트를 덜 가림), 플레이트 유지, 글자만 카테고리 색 */
 .noslog-ui .nl-jacket__category {
     position: absolute;
     right: var(--nl-spacing-4);
     bottom: var(--nl-spacing-4);
-    padding: var(--nl-spacing-2) var(--nl-spacing-4);
-    border-radius: var(--nl-radius-small);
+    display: flex;
+    align-items: center;
+    height: var(--nl-tag-height);
+    padding-inline: var(--nl-spacing-6);
+    border-radius: var(--nl-tag-radius);
     background: var(--nl-surface-surface);
     color: var(--nl-content-subdued);
 }
@@ -46,22 +49,23 @@
 .noslog-ui .nl-jacket__category[data-category="Cl/Jz"] {
     color: var(--nl-category-cljz);
 }
-/* 악곡 카드 = 바탕보다 한 단계 밝은 면 · 둘레 · 그림자 없음 · 모서리 control */
+/* 악곡 카드: 바탕보다 한 단계 밝은 면, 놓인 것 그림자, 모서리 control */
 .noslog-ui .nl-music-card {
     display: flex;
     min-width: 0;
     border-radius: var(--nl-radius-control);
     background: var(--nl-surface-surface);
+    box-shadow: var(--nl-card-shadow);
 }
-/* 누르는 악곡 카드 · 채보 줄 = 한 단계 면이라 올림 · 누름 · 키 포커스도 홈 이동 칸처럼 한 단계 위 면 */
+/* 누르는 악곡 카드, 채보 줄 = 한 단계 면이라 올림, 누름, 키 포커스도 홈 이동 칸처럼 한 단계 위 면 */
 @media (hover: hover) {
     .noslog-ui a.nl-music-card:not([aria-disabled="true"]):hover {
-        background: var(--nl-surface-control-hover);
+        background: var(--nl-surface-elevated);
     }
 }
 .noslog-ui
     a.nl-music-card:not([aria-disabled="true"]):is(:active, :focus-visible) {
-    background: var(--nl-surface-control-hover);
+    background: var(--nl-surface-elevated);
 }
 .noslog-ui .nl-music-card__body {
     display: flex;
@@ -88,7 +92,7 @@
     gap: var(--nl-spacing-12);
     padding-right: var(--nl-spacing-12);
 }
-/* 자켓 80 정사각 = 카드 높이. 번역 제목이 있는 세 줄(8 + 16 + 24 + 24 + 8)도 80 이라 두 줄 · 세 줄 카드 높이가 같다 */
+/* 자켓 80 정사각: 카드 높이. 번역 제목이 있는 세 줄(8 + 16 + 24 + 24 + 8)도 80 이라 두 줄, 세 줄 카드 높이가 같다 */
 .noslog-ui .nl-music-card--list > .nl-jacket {
     width: calc(var(--nl-spacing-64) + var(--nl-spacing-16));
     height: calc(var(--nl-spacing-64) + var(--nl-spacing-16));
@@ -114,19 +118,23 @@
     right: var(--nl-spacing-8);
     bottom: var(--nl-spacing-8);
 }
+.noslog-ui .nl-music-card--grid {
+    border-radius: var(--nl-radius-control);
+}
 .noslog-ui .nl-music-card--grid .nl-music-card__body {
     flex-direction: column;
-    gap: var(--nl-spacing-4);
+    gap: var(--nl-spacing-12);
     padding: var(--nl-spacing-12);
 }
-/* 격자 카드 이름은 14(emphasis-label) · 이름 묶음 → 판 8 (상자 안 묶음). 촘촘은 안쪽 8 (역할값 2026-09-16) */
-.noslog-ui .nl-music-card--grid .nl-difficulty-levels {
-    margin-top: var(--nl-spacing-4);
+.noslog-ui .nl-music-card--grid .nl-music-card__identity {
+    gap: var(--nl-spacing-2);
 }
+/* 격자 카드 이름은 14(emphasis-label), 이름 묶음, 판 8 (상자 안 묶음). 촘촘은 안쪽 8 (역할값) */
+
 .noslog-ui .nl-music-card--dense .nl-music-card__body {
     padding: var(--nl-spacing-8);
 }
-/* 난이도 판 4칸 — 고정 순서, 판 24(목록) / 20(격자 · 촘촘), 사이 4, 면 없음.
+/* 난이도 판 4칸: 고정 순서, 판 24(목록) / 20(격자, 촘촘), 사이 4, 면이 없다.
    숫자는 metric-value(14 tabular) + 난이도 글자색. 없는 난이도는 빈 자리 */
 .noslog-ui .nl-difficulty-levels {
     --nl-level-size: var(--nl-spacing-24);
@@ -139,22 +147,32 @@
 }
 .noslog-ui .nl-level {
     display: flex;
-    width: var(--nl-level-size);
-    height: var(--nl-level-size);
+    width: calc(var(--nl-spacing-24) + var(--nl-spacing-6));
+    min-height: calc(var(--nl-type-line-height-ui) + var(--nl-spacing-4));
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    font-weight: var(--nl-type-weight-bold);
+}
+/* 칸 아래 막대 4: 난이도 글자색을 그대로 쓰는 둥근 막대, 없는 난이도는 막대도 없다 */
+.noslog-ui .nl-level:not(.nl-level--empty)::after {
+    content: "";
+    width: 100%;
+    height: var(--nl-spacing-4);
+    border-radius: var(--nl-radius-full);
+    background: currentColor;
 }
 .noslog-ui .nl-level--normal {
-    color: var(--nl-difficulty-text-normal);
+    color: var(--nl-difficulty-normal);
 }
 .noslog-ui .nl-level--hard {
-    color: var(--nl-difficulty-text-hard);
+    color: var(--nl-difficulty-hard);
 }
 .noslog-ui .nl-level--expert {
-    color: var(--nl-difficulty-text-expert);
+    color: var(--nl-difficulty-expert);
 }
 .noslog-ui .nl-level--real {
-    color: var(--nl-difficulty-text-real);
+    color: var(--nl-difficulty-real);
 }
 .noslog-ui
     [aria-busy="true"]

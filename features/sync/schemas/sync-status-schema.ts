@@ -19,7 +19,7 @@ const syncAttemptSchema = z.object({
     insertedPlays: z.number().int().nonnegative(),
     changedRecords: z.number().int().nonnegative(),
     excludedCount: z.number().int().nonnegative().nullable(),
-    // 이 동기화에서 새로 얻은 업적 단계(2026-09-24 N1 · E1) — 가장 최근 완료 시도에만 채운다
+    // 이 동기화에서 새로 얻은 업적 단계: 가장 최근 완료 시도에만 채운다
     newAchievements: z
         .array(
             z.object({

@@ -1,43 +1,25 @@
-.noslog-ui .nl-community-panel,
-.noslog-ui .nl-community-columns,
-.noslog-ui .nl-community-contribute {
+.noslog-ui .nl-community-columns {
     display: flex;
     flex-direction: column;
-    gap: var(--nl-section-gap);
+    gap: var(--nl-space-box-gap);
     min-width: 0;
 }
-/* 구역 제목 → 내용 12 (간격 결정 2026-09-15) · 구역 사이는 구역 간격 토큰(2026-10-01 D1) */
+/* 구역 제목, 내용 12 (간격), 구역 사이는 구역 간격 토큰 */
 .noslog-ui .nl-community-votes {
     min-width: 0;
 }
 .noslog-ui .nl-community-votes > .nl-disclosure__body > .nl-heading-row {
-    margin-bottom: var(--nl-spacing-8);
-}
-/* 서열 투표 안 모드 묶음(Basic · Recital) — 제목 → 줄 8, 묶음 사이 24(구역 gap 12 + 12) */
-.noslog-ui .nl-tier-mode {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-8);
-    min-width: 0;
-}
-.noslog-ui .nl-tier-mode + .nl-tier-mode {
-    margin-top: var(--nl-spacing-12);
+    margin-bottom: var(--nl-space-group);
 }
 .noslog-ui .nl-tier-history {
     display: flex;
     flex-direction: column;
-    gap: var(--nl-spacing-16);
+    gap: var(--nl-space-box-gap);
 }
-/* 날짜 묶음 하나 = 카드 하나(공용 펼침 card · 요약 줄 컨트롤 높이 · 안쪽 16), 카드 사이 8.
-   구역 제목 → 날짜 → 항목이 상자로 갈린다 — 들여쓰기 대신 컨테이너 (2026-09-18 사용자 결정 C1) */
-.noslog-ui .nl-tier-history__days {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-8);
-    min-width: 0;
-}
+/* 날짜 묶음 하나 = 카드 하나(공용 펼침 card, 요약 줄 컨트롤 높이, 안쪽 = 상자 안쪽), 카드 사이 = 열 안 상자 사이.
+   구역 제목, 날짜, 항목이 상자로 갈린다. 들여쓰기 대신 컨테이너 */
 .noslog-ui .nl-tier-history__day > .nl-disclosure__body {
-    padding: var(--nl-spacing-8) var(--nl-spacing-16) var(--nl-spacing-16);
+    padding: var(--nl-spacing-8) var(--nl-box-padding) var(--nl-box-padding);
 }
 .noslog-ui .nl-tier-history li {
     display: flex;
@@ -46,31 +28,33 @@
     gap: var(--nl-spacing-8);
     padding-block: var(--nl-spacing-8);
 }
-.noslog-ui .nl-tier-history li + li {
-    border-top: var(--nl-stroke-default) solid var(--nl-border-row);
-}
-/* 서열 투표 목록 — Spectrum 2 secondary 카드(layer-1 면 · 모서리 large · emphasized 그림자 · 안쪽 좌우 16) 안 선 목록. 줄 = 컨트롤 높이 · 줄 사이 1px 줄 선(border/row).
-   여는 줄 올림 · 누름 = 줄 전체 면(좌우 12 넓혀 칠함, 글자 선 그대로). 펼친 내용은 같은 카드 안 위 8 · 아래 8 (2026-09-18) */
 .noslog-ui .nl-vote-list {
     display: flex;
     flex-direction: column;
+    gap: var(--nl-spacing-8);
+}
+.noslog-ui .nl-vote-row:not(.nl-disclosure-row) {
     padding-inline: var(--nl-spacing-16);
-    border-radius: var(--nl-radius-large);
-    background: var(--nl-surface-surface);
-    box-shadow: var(--nl-card-shadow);
+    border: var(--nl-stroke-default) solid var(--nl-border-divider);
+    border-radius: var(--nl-radius-control);
 }
 .noslog-ui .nl-vote-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--nl-spacing-8);
-    min-height: var(--nl-control-height);
+    min-height: var(--nl-control-height-medium);
     width: 100%;
     text-align: start;
 }
-.noslog-ui .nl-vote-list > .nl-vote-row + .nl-vote-row,
-.noslog-ui .nl-vote-list__body + .nl-vote-row {
-    border-top: var(--nl-stroke-default) solid var(--nl-border-row);
+/* 펼치는 줄은 ▶, 이름, 값 세 칸이라 space-between 이 이름을 가운데로 보낸다. 이름이 남는 폭을 가져 왼쪽에 붙인다 */
+.noslog-ui .nl-vote-row > .nl-control {
+    margin-inline-end: auto;
+}
+/* 안 열리는 줄은 ▶ 자리에 같은 폭의 「−」 를 둬 이름이 펼치는 줄과 같은 x 에서 시작한다 */
+.noslog-ui .nl-vote-row__closed {
+    flex-shrink: 0;
+    color: var(--nl-content-subdued);
 }
 .noslog-ui .nl-vote-row > span:last-child {
     display: flex;
@@ -78,74 +62,163 @@
     gap: var(--nl-spacing-8);
     white-space: nowrap;
 }
-.noslog-ui button.nl-vote-row {
-    margin-inline: calc(var(--nl-spacing-12) * -1);
-    padding-inline: var(--nl-spacing-12);
-    width: calc(100% + var(--nl-spacing-24));
-    border-radius: var(--nl-radius-control);
-}
-/* 넓힌 줄의 구분선은 글자 선 안쪽에만(면만 넓힌다) */
-.noslog-ui .nl-vote-list > button.nl-vote-row + button.nl-vote-row,
-.noslog-ui .nl-vote-list > .nl-vote-row + button.nl-vote-row,
-.noslog-ui .nl-vote-list__body + button.nl-vote-row {
-    border-top: 0;
-    background-image: linear-gradient(
-        var(--nl-border-row),
-        var(--nl-border-row)
-    );
-    background-repeat: no-repeat;
-    background-position: var(--nl-spacing-12) 0;
-    background-size: calc(100% - var(--nl-spacing-24)) var(--nl-stroke-default);
-}
-@media (hover: hover) {
-    .noslog-ui button.nl-vote-row:hover {
-        background-color: var(--nl-interaction-row);
-    }
-}
 .noslog-ui button.nl-vote-row:is(:active, :focus-visible) {
-    background-color: var(--nl-interaction-row);
+    background-color: var(--nl-press-row);
 }
 .noslog-ui .nl-vote-list__body {
     display: flex;
     flex-direction: column;
-    gap: var(--nl-spacing-8);
-    padding-block: var(--nl-spacing-8);
+    gap: var(--nl-spacing-24);
+    padding-block: var(--nl-spacing-16);
 }
-.noslog-ui .nl-vote-distribution {
-    min-width: 0;
+.noslog-ui .nl-tier-slider {
+    --nl-pin-ratio: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--nl-spacing-12);
 }
-/* 펼친 내용 첫 줄 오른쪽 끝 한 곳 = 저장 상태(메타) · 실패 문구 + 다시 시도 · 선택 해제
-   (2026-09-17 바로 저장 · 09-18 구역이 아코디언이 되며 제목 줄 → 내용 첫 줄) */
-/* 내용 첫 줄 = 공용 제목 줄(서열 투표 · 의견 첫 줄과 같게 →8→ 내용) — 왼쪽 평가 기준 한 줄 + ⓘ · 오른쪽 저장 상태 · 동작.
-   「선택 해제」 · 「다시 시도」 는 제목 줄 규칙대로 28 로 당겨지므로, 버튼이 나타날 때 목록이 밀리지 않게 줄을 늘 28 로 (2026-09-23) */
-.noslog-ui .nl-pattern-form__status {
-    min-height: var(--nl-type-line-height-28);
-    margin-bottom: var(--nl-spacing-8);
-}
-/* 글 → ⓘ 8 = 제목 줄의 제목 → ⓘ 간격과 같게 */
-.noslog-ui .nl-pattern-form__basis {
+.noslog-ui .nl-tier-slider__head {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: var(--nl-spacing-8);
-    min-width: 0;
+}
+.noslog-ui .nl-tier-slider__label {
     margin: 0;
 }
-/* 숫자는 색으로만 — 12 굵게는 글자 표 밖(2026-10-15 토큰 점검 A) */
-.noslog-ui .nl-pattern-form__basis strong {
-    color: var(--nl-content-default);
-    font-weight: var(--nl-type-weight-regular);
-}
-.noslog-ui .nl-pattern-form__state {
+.noslog-ui .nl-tier-slider__row {
     display: flex;
     align-items: center;
-    gap: var(--nl-spacing-8);
-    margin-inline-start: auto;
+    gap: var(--nl-spacing-4);
 }
-.noslog-ui .nl-pattern-form__error {
-    color: var(--nl-feedback-destructive);
+.noslog-ui .nl-tier-slider__track {
+    position: relative;
+    flex: 1;
+    min-width: 0;
 }
-/* 평가할 수 없을 때 — 목록 흐림 5px(투명도는 그대로) + 가운데 떠 있는 카드(떠 있는 창 규격: elevated 면 · 다크 둘레 · 모서리 large · 그림자).
-   패턴 투표 잠금과 공개 채보가 없는 개요 패턴 경향에만 쓴다 (2026-09-17 L2) */
+.noslog-ui .nl-tier-slider__pin {
+    position: absolute;
+    bottom: 100%;
+    left: calc(
+        var(--nl-spacing-12) + (100% - var(--nl-spacing-24)) *
+            var(--nl-pin-ratio)
+    );
+    padding: var(--nl-spacing-2) var(--nl-spacing-8);
+    border-radius: var(--nl-radius-control);
+    background: var(--nl-content-strong);
+    color: var(--nl-surface-canvas);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+.noslog-ui .nl-tier-distribution {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-12);
+    min-width: 0;
+}
+.noslog-ui .nl-tier-bars {
+    --nl-tier-inset: calc(var(--nl-spacing-32) + var(--nl-spacing-4));
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-6);
+    padding: 0 var(--nl-tier-inset);
+}
+.noslog-ui .nl-tier-bars__plot {
+    position: relative;
+    height: calc(
+        var(--nl-spacing-64) + var(--nl-spacing-8) + var(--nl-spacing-64) +
+            var(--nl-spacing-48) + var(--nl-spacing-8)
+    );
+    padding-top: var(--nl-spacing-56);
+}
+.noslog-ui .nl-tier-bars__area {
+    position: relative;
+    height: 100%;
+}
+.noslog-ui .nl-tier-bars__grid {
+    position: absolute;
+    inset-inline: 0;
+    height: 0;
+    border-top: var(--nl-stroke-default) solid var(--nl-border-divider);
+}
+.noslog-ui .nl-tier-bars__grid > span {
+    position: absolute;
+    right: 100%;
+    margin-right: var(--nl-spacing-8);
+    transform: translateY(-50%);
+}
+.noslog-ui .nl-tier-bars__bars {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: var(--nl-spacing-4);
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.noslog-ui .nl-tier-bars__bars > li {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    height: 100%;
+}
+.noslog-ui .nl-tier-bars__bar {
+    display: block;
+    width: 100%;
+    min-height: var(--nl-spacing-2);
+    border-radius: var(--nl-radius-small) var(--nl-radius-small) 0 0;
+    background: var(--nl-content-subdued);
+}
+.noslog-ui .nl-tier-bars__bar[data-own] {
+    background: var(--nl-content-strong);
+}
+.noslog-ui .nl-tier-bars__mine {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: var(--nl-spacing-2);
+    transform: translateX(-50%);
+}
+.noslog-ui .nl-tier-bars__mine::after {
+    content: "";
+    width: var(--nl-stroke-default);
+    height: var(--nl-spacing-8);
+    background: var(--nl-content-subdued);
+}
+.noslog-ui .nl-tier-bars__bubble {
+    display: flex;
+    flex-direction: column;
+    padding: var(--nl-spacing-6) var(--nl-spacing-12);
+    border-radius: var(--nl-radius-control);
+    background: var(--nl-surface-elevated);
+    box-shadow: inset 0 0 0 var(--nl-stroke-default) var(--nl-border-default);
+    white-space: nowrap;
+}
+.noslog-ui .nl-tier-bars__values {
+    display: flex;
+    gap: var(--nl-spacing-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--nl-content-subdued);
+    text-align: center;
+}
+.noslog-ui .nl-tier-bars__values > li {
+    flex: 1;
+}
+.noslog-ui .nl-tier-bars__values > li[data-tone="official"] {
+    color: var(--nl-content-default);
+    font-weight: var(--nl-type-weight-semibold);
+}
+.noslog-ui .nl-tier-bars__values > li[data-tone="own"] {
+    color: var(--nl-content-strong);
+    font-weight: var(--nl-type-weight-bold);
+}
+/* 평가할 수 없을 때: 목록 흐림 5px(투명도는 그대로) + 가운데 떠 있는 카드(떠 있는 창 규격: elevated 면, 다크 둘레, 모서리 large, 그림자).
+   패턴 투표 잠금과 공개 채보가 없는 개요 패턴 경향에만 쓴다 */
 .noslog-ui .nl-pattern-lock {
     position: relative;
 }
@@ -165,6 +238,8 @@
     align-items: center;
     justify-content: center;
     padding: var(--nl-spacing-16);
+    /* 안쪽 카드의 떠 있는 층(400)이 창(300) 위로 새지 않게 이 층을 쌓임 맥락으로 가둔다 */
+    z-index: var(--nl-layer-above);
 }
 .noslog-ui .nl-pattern-lock__card {
     display: flex;
@@ -172,41 +247,109 @@
     align-items: center;
     gap: var(--nl-spacing-12);
     max-width: 280px;
-    padding: var(--nl-spacing-16) var(--nl-spacing-24);
+    padding: var(--nl-box-padding);
     border-radius: var(--nl-radius-large);
-    background: var(--nl-surface-elevated);
-    box-shadow:
-        inset 0 0 0 var(--nl-stroke-default) var(--nl-border-elevated),
-        var(--nl-overlay-shadow);
     text-align: center;
 }
 .noslog-ui .nl-pattern-lock__card > p {
     margin: 0;
 }
-/* 축 줄 = 이름(control) · 숫자 버튼 줄, 사이 12 · 최소 높이 컨트롤 · 줄 사이 1px 목록 줄 선(같은 탭 서열 투표와 같게) */
 .noslog-ui .nl-pattern-axes {
     display: flex;
     flex-direction: column;
+    gap: var(--nl-space-group);
 }
 .noslog-ui .nl-pattern-axis {
+    --nl-weak: 0;
+    --nl-strong: 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+        "name count"
+        "weak strong"
+        "bar bar";
+    align-items: center;
+    gap: var(--nl-spacing-8) var(--nl-spacing-12);
+}
+.noslog-ui .nl-pattern-axis__name {
+    grid-area: name;
+    min-width: 0;
+    color: var(--nl-content-strong);
+    font-size: var(--nl-type-size-14);
+    line-height: var(--nl-type-line-height-ui);
+}
+.noslog-ui .nl-pattern-axis__count {
+    grid-area: count;
+    text-align: end;
+    color: var(--nl-content-default);
+}
+.noslog-ui .nl-pattern-axis__share {
+    color: var(--nl-content-default);
+    font-size: var(--nl-type-size-14);
+    line-height: var(--nl-type-line-height-ui);
+    white-space: nowrap;
+}
+.noslog-ui .nl-pattern-axis__share--weak {
+    grid-area: weak;
+}
+.noslog-ui .nl-pattern-axis__share--strong {
+    grid-area: strong;
+    text-align: end;
+}
+.noslog-ui .nl-pattern-axis__share strong {
+    color: var(--nl-content-strong);
+    font-weight: var(--nl-type-weight-regular);
+}
+.noslog-ui .nl-pattern-axis__track {
+    grid-area: bar;
+    position: relative;
+    align-self: center;
+    height: var(--nl-spacing-8);
+    border-radius: var(--nl-radius-small);
+    background: var(--nl-track);
+}
+.noslog-ui .nl-pattern-axis__weak,
+.noslog-ui .nl-pattern-axis__strong {
+    position: absolute;
+    top: 0;
+    height: 100%;
+}
+.noslog-ui .nl-pattern-axis__weak {
+    right: 50%;
+    width: calc(var(--nl-weak) * 50%);
+    border-start-start-radius: var(--nl-radius-small);
+    border-end-start-radius: var(--nl-radius-small);
+    background: var(--nl-series-fast);
+}
+.noslog-ui .nl-pattern-axis__strong {
+    left: 50%;
+    width: calc(var(--nl-strong) * 50%);
+    border-start-end-radius: var(--nl-radius-small);
+    border-end-end-radius: var(--nl-radius-small);
+    background: var(--nl-series-slow);
+}
+.noslog-ui .nl-pattern-axis__mid {
+    position: absolute;
+    top: calc(var(--nl-spacing-6) * -1);
+    left: calc(50% - var(--nl-spacing-2) / 2);
+    width: var(--nl-spacing-2);
+    height: var(--nl-spacing-20);
+    background: var(--nl-content-default);
+}
+/* 막대 위 핀: 슬라이더 양끝을 손잡이 반(12)만큼 밖으로 빼서 핀 중심이 막대 왼쪽, 가운데, 오른쪽 끝에 놓인다 */
+.noslog-ui .nl-pattern-axis__vote {
+    grid-area: bar;
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--nl-spacing-12);
-    min-height: var(--nl-control-height);
-    padding-block: var(--nl-spacing-4);
+    justify-content: center;
+    height: var(--nl-control-height-small);
+    margin-inline: calc(var(--nl-spacing-12) * -1);
+    touch-action: none;
+    user-select: none;
 }
-.noslog-ui .nl-pattern-axis + .nl-pattern-axis {
-    border-top: var(--nl-stroke-default) solid var(--nl-border-row);
-}
-.noslog-ui .nl-pattern-axis > .nl-control {
-    min-width: 0;
-}
-.noslog-ui .nl-community-actions {
-    display: flex;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: var(--nl-spacing-8);
+.noslog-ui .nl-pattern-axis__pin[data-unset] {
+    background: var(--nl-content-subdued);
 }
 .noslog-ui .nl-vote-contribution {
     display: flex;
@@ -217,21 +360,12 @@
     display: flex;
     gap: var(--nl-spacing-8);
 }
-.noslog-ui .nl-vote-contribution > .nl-community-actions {
-    justify-content: flex-start;
-}
 .noslog-ui .nl-vote-form {
     display: flex;
     flex-direction: column;
     gap: var(--nl-spacing-12);
 }
-/* 투표 입력 한 줄 = 셀렉트 · 저장 · 삭제 모두 공용 기본 L 한 단계(2026-10-01 D3 — 페이지에서 크기를 덮어쓰지 않는다) */
-.noslog-ui .nl-vote-form__row {
-    display: flex;
-    align-items: center;
-    gap: var(--nl-spacing-8);
-    min-width: 0;
-}
+/* 투표 입력 한 줄: 셀렉트, 저장, 삭제 모두 공용 기본 L 한 단계(페이지에서 크기를 덮어쓰지 않는다) */
 .noslog-ui .nl-vote-form__row > :first-child {
     flex: 1;
     min-width: 0;
@@ -242,18 +376,14 @@
 .noslog-ui .nl-opinions {
     min-width: 0;
 }
-.noslog-ui .nl-opinions > .nl-disclosure__body > .nl-heading-row {
-    margin-bottom: var(--nl-spacing-8);
-}
-/* 의견 제목 줄(공용 제목 줄) → 16 → 작성 칸 → 8 → 목록 · 빈 안내 (의견이 둘 이상이면 목록 위 왼쪽에 정렬 — 최신순 · 좋아요순) */
-.noslog-ui .nl-opinions__body {
-    display: flex;
-    flex-direction: column;
+/* 제목 오른쪽에 건수 알약(24)이 붙는다. 알약은 제목 줄 안에 두어 오른쪽 action 과 겹치지 않는다 */
+.noslog-ui .nl-opinions__title {
+    display: inline-flex;
+    align-items: center;
     gap: var(--nl-spacing-8);
-    min-width: 0;
 }
-/* 의견 목록 — 상자도 구분선도 없이 간격 16 으로만 가른다(2026-09-16 L2 · 09-18 O1).
-   형식이 반복되는 목록에는 구분선을 쓰지 않는다(Material 3) · 실측한 YouTube 댓글도 배경 · 테두리 없이 간격 16 */
+/* 의견 목록: 상자도 구분선도 없이 간격 16 으로만 가른다.
+   형식이 반복되는 목록에는 구분선을 쓰지 않는다(Material 3), 실측한 YouTube 댓글도 배경, 테두리 없이 간격 16 */
 .noslog-ui .nl-opinions__list {
     display: flex;
     flex-direction: column;
@@ -269,14 +399,8 @@
 .noslog-ui .nl-opinion-row > .nl-avatar:has(> svg) {
     box-shadow: inset 0 0 0 var(--nl-stroke-default) var(--nl-border-divider);
 }
-.noslog-ui .nl-opinion-row__content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-4);
-    min-width: 0;
-}
-/* 첫 줄 = 이름 · 날짜 · ⋯ — ⋯(아이콘 버튼)은 이름 줄 높이(ui)에 맞춰 위아래로 (컨트롤 − 줄 높이) / 2, 오른쪽으로 (컨트롤 − 아이콘 20) / 2 당긴다 */
-/* 이름 줄은 글자 줄 높이(ui) 그대로 — 이름과 본문이 한 덩어리로 붙는다 (2026-09-18 O1) */
+/* 첫 줄 = 이름, 날짜, ⋯: ⋯(아이콘 버튼)은 이름 줄 높이(ui)에 맞춰 위아래로 (컨트롤 − 줄 높이) / 2, 오른쪽으로 (컨트롤 − 아이콘 20) / 2 당긴다 */
+/* 이름 줄은 글자 줄 높이(ui) 그대로: 이름과 본문이 한 덩어리로 붙는다 */
 .noslog-ui .nl-opinion-row__header {
     display: flex;
     align-items: center;
@@ -297,10 +421,10 @@
 }
 .noslog-ui .nl-opinion-row__header > .nl-button--icon {
     margin: calc(
-            (var(--nl-control-height) - var(--nl-type-line-height-ui)) / -2
+            (var(--nl-icon-button-size) - var(--nl-type-line-height-ui)) / -2
         )
-        calc((var(--nl-control-height) - var(--nl-icon-medium)) / -2)
-        calc((var(--nl-control-height) - var(--nl-type-line-height-ui)) / -2)
+        calc((var(--nl-icon-button-size) - var(--nl-icon-medium)) / -2)
+        calc((var(--nl-icon-button-size) - var(--nl-type-line-height-ui)) / -2)
         auto;
 }
 .noslog-ui .nl-opinion-row__body {
@@ -308,12 +432,12 @@
     overflow-wrap: anywhere;
     color: var(--nl-content-default);
 }
-/* 의견 작성 칸 — 쉬는 상태 = 아바타 32 + 한 줄 입력 L, 펼치면 여러 줄(입력칸 textarea 96) · 도움말 8 · 버튼 줄 12 */
+/* 의견 작성 칸: 쉬는 상태 = 아바타 32 + 한 줄 입력 L, 펼치면 여러 줄(입력칸 textarea 96), 도움말 8, 버튼 줄 12 */
 .noslog-ui .nl-opinion-composer {
     display: grid;
     grid-template-columns: var(--nl-spacing-32) minmax(0, 1fr);
     align-items: start;
-    column-gap: var(--nl-spacing-12);
+    column-gap: var(--nl-spacing-16);
     min-width: 0;
 }
 .noslog-ui .nl-opinion-composer[data-inline] {
@@ -321,7 +445,7 @@
     padding-bottom: 0;
 }
 .noslog-ui .nl-opinion-composer > .nl-avatar {
-    margin-top: calc((var(--nl-control-height) - var(--nl-spacing-32)) / 2);
+    margin-top: calc((var(--nl-input-height) - var(--nl-spacing-32)) / 2);
 }
 .noslog-ui .nl-opinion-composer__body {
     display: flex;
@@ -329,12 +453,12 @@
     min-width: 0;
 }
 .noslog-ui textarea.nl-opinion-composer__input:not([data-expanded]) {
-    min-height: var(--nl-control-height);
-    height: var(--nl-control-height);
-    /* 한 줄일 때 글줄이 높이 가운데 — 입력칸과 같은 식(ui 줄 · 2px 선) */
+    min-height: var(--nl-input-height);
+    height: var(--nl-input-height);
+    /* 한 줄일 때 글줄이 높이 가운데: 입력칸과 같은 식(ui 줄, 1px 선) */
     padding-block: calc(
-        (var(--nl-control-height) - var(--nl-type-line-height-ui)) / 2 -
-            var(--nl-stroke-strong)
+        (var(--nl-input-height) - var(--nl-type-line-height-ui)) / 2 -
+            var(--nl-stroke-default)
     );
     overflow: hidden;
     resize: none;
@@ -355,16 +479,7 @@
     gap: var(--nl-spacing-8);
     margin-top: var(--nl-spacing-12);
 }
-@media (min-width: 1056px) {
-    .noslog-ui .nl-music-detail .nl-community-columns {
-        display: grid;
-        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-        /* 열 사이 16 = 개요 두 열과 같음 (2026-09-18 사용자 결정) · 행 사이는 구역 간격 */
-        gap: var(--nl-section-gap) var(--nl-spacing-16);
-        align-items: start;
-    }
-}
-/* 의견 동작 줄(2026-09-22 L1) — 본문 아래. 누르는 자리는 컨트롤 높이, 잉크는 본문 선에 맞춰 왼쪽으로 당긴다 */
+/* 의견 동작 줄: 본문 아래. 누르는 자리는 컨트롤 높이, 잉크는 본문 선에 맞춰 왼쪽으로 당긴다 */
 .noslog-ui .nl-opinion-row__actions {
     display: flex;
     align-items: center;
@@ -375,7 +490,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--nl-spacing-4);
-    min-height: var(--nl-control-height-compact);
+    min-height: var(--nl-control-height-xsmall);
     padding-inline: var(--nl-spacing-8);
     border: 0;
     border-radius: var(--nl-radius-control);
@@ -383,28 +498,32 @@
     color: var(--nl-content-subdued);
     text-decoration: none;
 }
-/* 누르는 좋아요 = 공용 고스트(Spectrum 2 ActionButton quiet) 값 — gray-800 · medium, 올림 · 키 포커스 · 누름 = 면 gray-200 · 글자 gray-900.
+/* 누르는 좋아요 = 공용 고스트(Spectrum 2 ActionButton quiet) 값: gray-800, medium, 올림, 키 포커스, 누름 = 면 gray-200, 글자 gray-900.
    포커스 선은 공용 :focus-visible 그대로. 누르지 않는 개수 표시(data-static)는 흐린 글자 그대로 */
 .noslog-ui .nl-opinion-like:is(button, a) {
     color: var(--nl-content-default);
     font-weight: var(--nl-type-weight-medium);
 }
+/* 좋아요 수는 메타 값(13/18/400), 같은 줄의 번역, 답글 글자 버튼만 medium */
+.noslog-ui .nl-opinion-like.nl-metadata:is(button, a) {
+    font-weight: var(--nl-type-weight-regular);
+}
 .noslog-ui .nl-opinion-like:is(button, a):is(:focus-visible, :active) {
-    background: var(--nl-surface-control-hover);
+    background: var(--nl-press-row);
     color: var(--nl-content-strong);
 }
 @media (hover: hover) {
     .noslog-ui .nl-opinion-like:is(button, a):hover {
-        background: var(--nl-surface-control-hover);
+        background: var(--nl-press-row);
         color: var(--nl-content-strong);
     }
 }
 .noslog-ui .nl-opinion-like[data-static] {
     cursor: default;
 }
-/* 눌림 = 채운 하트 + 데이터 색 categorical-4(새 색 아님) — 모양과 색 둘로 말한다 */
+/* 눌림 = 채운 하트 + like-active 색: 모양과 색 둘로 말한다 */
 .noslog-ui .nl-opinion-like[aria-pressed="true"] > svg {
-    color: var(--nl-local-data-categorical-4);
+    color: var(--nl-like-active);
 }
 .noslog-ui .nl-opinion-like[aria-pressed="true"] {
     color: var(--nl-content-default);
@@ -412,7 +531,7 @@
 .noslog-ui .nl-opinions__sort {
     display: flex;
 }
-/* 답글(2026-09-22 R1) — 의견 내용 열 안에서 한 단계. 사진 24(점수 자 핀과 같은 값) · 줄 사이 12 */
+/* 답글: 의견 내용 열 안에서 한 단계. 사진 24(점수 자 핀과 같은 값), 줄 사이 12 */
 .noslog-ui .nl-opinion-row[data-reply] {
     grid-template-columns: var(--nl-spacing-24) minmax(0, 1fr);
 }
@@ -426,33 +545,31 @@
     align-self: flex-start;
     display: inline-flex;
     align-items: center;
-    gap: var(--nl-spacing-4);
-    min-height: var(--nl-control-height-compact);
+    gap: var(--nl-spacing-6);
+    min-height: var(--nl-control-height-xsmall);
     margin-inline-start: calc(var(--nl-spacing-8) * -1);
     padding-inline: var(--nl-spacing-8);
     border: 0;
     border-radius: var(--nl-radius-control);
     background: none;
-    /* 공용 고스트(Spectrum 2 ActionButton quiet) 값 — TSX 의 nl-emphasis-label(600)보다 뒤에 읽혀 medium 이 이긴다 */
-    color: var(--nl-content-default);
-    font-weight: var(--nl-type-weight-medium);
+    color: var(--nl-content-strong);
 }
 .noslog-ui .nl-opinion-replies__toggle:is(:focus-visible, :active) {
-    background: var(--nl-surface-control-hover);
+    background: var(--nl-press-row);
     color: var(--nl-content-strong);
 }
 @media (hover: hover) {
     .noslog-ui .nl-opinion-replies__toggle:hover {
-        background: var(--nl-surface-control-hover);
+        background: var(--nl-press-row);
         color: var(--nl-content-strong);
     }
 }
-/* 답글 사진 스켈레톤 — 답글 줄 사진과 같은 24(간격 토큰) */
+/* 답글 사진 스켈레톤: 답글 줄 사진과 같은 24(간격 토큰) */
 .noslog-ui .nl-opinion-row[data-reply] > .nl-avatar.nl-skeleton {
     width: var(--nl-spacing-24);
     height: var(--nl-spacing-24);
 }
-/* 번역 표시(2026-09-22 T1) — 본문 바로 아래 한 줄: 「일본어에서 번역됨 · Gemini · 원문 보기」 */
+/* 번역 표시: 본문 바로 아래 한 줄: 「일본어에서 번역됨 · Gemini · 원문 보기」 */
 .noslog-ui .nl-opinion-row__translation {
     display: flex;
     flex-wrap: wrap;

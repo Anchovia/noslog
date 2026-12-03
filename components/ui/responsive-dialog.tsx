@@ -27,7 +27,7 @@ interface ResponsiveDialogProps {
     onOpenAutoFocus?: (event: Event) => void;
 }
 
-/** 긴 창의 공용 그릇 — 672 미만 전체 화면, 그 이상은 가운데 모달 */
+/** 긴 창의 공용 그릇: 672 미만 전체 화면, 그 이상은 가운데 모달 */
 export default function ResponsiveDialog({
     open,
     onOpenChange,

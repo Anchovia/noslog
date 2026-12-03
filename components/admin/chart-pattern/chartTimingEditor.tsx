@@ -57,8 +57,12 @@ import {
     getServerBrowserSupportSnapshot,
     subscribeBrowserSupport,
 } from "@/lib/browser-support";
-import { findChartNoteConflicts } from "@/lib/chart-pattern/editor";
 import {
+    CHART_EDITOR_SNAP_DIVISORS,
+    findChartNoteConflicts,
+} from "@/lib/chart-pattern/editor";
+import {
+    CHART_NOTE_TYPES,
     chartDocumentSchema,
     chartExportSchema,
     type ChartHand,
@@ -106,14 +110,14 @@ export interface ChartEditorMetadata {
     artist: string | null;
     difficulty: string;
     level: number;
-    /** 악곡 정보의 노트 수 — 영상 추출 가져오기가 판정 수와 비교한다(운영자 에디터만) */
+    /** 악곡 정보의 노트 수: 영상 추출 가져오기가 판정 수와 비교한다(운영자 에디터만) */
     noteCount?: number | null;
 }
 
 /**
- * 에디터 모드(2026-09-24 유저 기여 3단계) — 캔버스 · 편집 조작은 같고 셸(위 막대 버튼 · 레일 탭)만 다르다.
- * admin = 운영자 초안(버전 저장 · 공개 · 영상 추출), contributor = 내 초안(자동 저장 · 검토 요청),
- * review = 운영자가 유저 초안을 읽기 전용으로(시각 댓글 · 수정 요청 · 공개).
+ * 에디터 모드: 캔버스, 편집 조작은 같고 셸(위 막대 버튼, 레일 탭)만 다르다.
+ * admin = 운영자 초안(버전 저장, 공개, 영상 추출), contributor = 내 초안(자동 저장, 검토 요청),
+ * review = 운영자가 유저 초안을 읽기 전용으로(시각 댓글, 수정 요청, 공개).
  */
 export type ChartEditorMode =
     | { kind: "admin"; revisions: ChartEditorRevision[] }
@@ -144,11 +148,9 @@ interface ChartTimingEditorProps {
 type EditorTab = "timing" | "notes" | "review";
 
 const playbackRates: ChartPlaybackRate[] = [0.25, 0.5, 0.75, 1, 1.5, 2];
-const snapDivisors = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32];
 const PIANO_VISIBILITY_STORAGE_KEY = "noslog-chart-editor-piano-visible";
 const PIANO_VISIBILITY_CHANGE_EVENT =
     "noslog-chart-editor-piano-visibility-change";
-const noteTypes: ChartNoteType[] = ["standard", "tenuto", "glissando", "trill"];
 const noteToolShortcuts: Record<ChartNoteType, number> = {
     standard: 2,
     tenuto: 3,
@@ -197,7 +199,7 @@ function StatusTag({ status }: { status: ChartDraftStatus }) {
     const tone = STATUS_TONES[status];
     return (
         <span
-            // 태그 글자 12/600(가이드) — 에디터 셸에는 글자 크기를 물려줄 부모가 없다
+            // 태그 글자 12/600(가이드): 에디터 셸에는 글자 크기를 물려줄 부모가 없다
             className={
                 tone
                     ? "nl-tag nl-tag--status nl-metadata"
@@ -267,7 +269,6 @@ function ChartTimingEditorWorkspace({
     );
     const [statusPending, setStatusPending] = useState(false);
     const comments = useDraftComments(metadata.chartId, draftId);
-    const openComments = comments.filter((comment) => !comment.resolved);
     const savedRevision = useChartEditorStore((state) => state.savedRevision);
     const publishedRevision = useChartEditorStore(
         (state) => state.publishedRevision
@@ -312,7 +313,7 @@ function ChartTimingEditorWorkspace({
     const [metronomeVolume, setMetronomeVolume] = useMetronomeVolume();
     const audioInputRef = useRef<HTMLInputElement | null>(null);
     const importInputRef = useRef<HTMLInputElement | null>(null);
-    /** 겹친 채로 넣은 영상 추출(2026-09-26 A) — 겹침을 고친 뒤 첫 버전 저장을 「영상 추출」 버전으로 남긴다 */
+    /** 겹친 채로 넣은 영상 추출: 겹침을 고친 뒤 첫 버전 저장을 「영상 추출」 버전으로 남긴다 */
     const pendingVid2bmapRef = useRef<string | null>(null);
     const vid2bmapInputRef = useRef<HTMLInputElement | null>(null);
     const importMenuRef = useRef<HTMLDivElement | null>(null);
@@ -325,7 +326,7 @@ function ChartTimingEditorWorkspace({
     const [revisionHistory, setRevisionHistory] = useState(
         mode.kind === "admin" ? mode.revisions : []
     );
-    // 검토 모드 · 수정 요청을 받은 초안은 「검토」 탭부터, 기여자는 노트가 있으면 「채보 작성」 부터
+    // 검토 모드, 수정 요청을 받은 초안은 「검토」 탭부터, 기여자는 노트가 있으면 「채보 작성」 부터
     const [editorMode, setEditorMode] = useState<EditorTab>(() =>
         mode.kind === "review" ||
         (mode.kind === "contributor" && mode.status === "changes_requested")
@@ -390,7 +391,7 @@ function ChartTimingEditorWorkspace({
         const version = state.draftVersion;
         state.markSaving();
         try {
-            // 기여자 초안은 내 초안 자리(chart_drafts)에 — 버전이 맞을 때만 쓴다
+            // 기여자 초안은 내 초안 자리(chart_drafts)에: 버전이 맞을 때만 쓴다
             if (mode.kind === "contributor") {
                 const result = await saveMyChartDraft(
                     {
@@ -441,7 +442,7 @@ function ChartTimingEditorWorkspace({
         validateCurrentDocument,
     ]);
 
-    /** 검토 요청 전 — 저장 중이면 기다리고, 안 된 변경이 있으면 지금 저장한다 */
+    /** 검토 요청 전: 저장 중이면 기다리고, 안 된 변경이 있으면 지금 저장한다 */
     const flushSave = useCallback(async () => {
         for (let attempt = 0; attempt < 40; attempt += 1) {
             const state = store.getState();
@@ -500,7 +501,7 @@ function ChartTimingEditorWorkspace({
         }
     }
 
-    /** 운영자 결정(검토 모드) — 끝나면 기여 「채보」 목록으로 */
+    /** 운영자 결정(검토 모드): 끝나면 기여 「채보」 목록으로 */
     async function decide(decision: "request_changes" | "publish") {
         if (mode.kind !== "review") return;
         if (
@@ -661,7 +662,7 @@ function ChartTimingEditorWorkspace({
                 event.key.toLowerCase() === "s"
             ) {
                 event.preventDefault();
-                // 버전 저장은 운영자 초안만 — 기여자 초안은 바로 자동 저장
+                // 버전 저장은 운영자 초안만: 기여자 초안은 바로 자동 저장
                 if (mode.kind === "admin") void runExplicitSave("manual");
                 else if (mode.kind === "contributor") void runAutoSave();
                 return;
@@ -719,11 +720,11 @@ function ChartTimingEditorWorkspace({
         setEditorMode("notes");
     }
 
-    /** 넣은 직후 「영상 추출」 버전으로 — 이 버전이 공개 채보 출처 표기의 근거(2026-09-24 C2) */
+    /** 넣은 직후 「영상 추출」 버전으로: 이 버전이 공개 채보 출처 표기의 근거 */
     const saveAfterImport = useCallback(
         async (message: string) => {
             const state = store.getState();
-            // 겹친 채로 넣었으면(가져오기 창이 알림) 지금은 버전 저장 안 됨 — 고친 뒤 첫 버전 저장을 이 버전으로
+            // 겹친 채로 넣었으면(가져오기 창이 알림) 지금은 버전 저장 안 됨: 고친 뒤 첫 버전 저장을 이 버전으로
             if (
                 findChartNoteConflicts(
                     state.document.notes,
@@ -740,7 +741,7 @@ function ChartTimingEditorWorkspace({
         [runExplicitSave, store]
     );
 
-    /** 가져오기 직전 지금 초안을 복구 가능한 버전으로 — 저장 버전 번호가 올랐으면 성공 */
+    /** 가져오기 직전 지금 초안을 복구 가능한 버전으로: 저장 버전 번호가 올랐으면 성공 */
     const saveBeforeImport = useCallback(async () => {
         const before = store.getState().savedRevision;
         await runExplicitSave("manual");
@@ -1212,7 +1213,7 @@ function ChartTimingEditorWorkspace({
                                 {t("editor.tab.notes")}
                             </button>
                             {draftId !== null ? (
-                                // 「검토」 탭(2026-09-24 B1) — 단계 줄 · 시각 댓글. 남은 댓글 수를 붙인다
+                                // 「검토」 탭: 단계 줄, 시각 댓글. 남은 댓글 수를 붙인다
                                 <button
                                     type="button"
                                     onClick={() => setEditorMode("review")}
@@ -1225,8 +1226,8 @@ function ChartTimingEditorWorkspace({
                                     <MessageSquare className="nl-icon-small" />
                                     <span>
                                         {t("editor.tab.review")}
-                                        {openComments.length
-                                            ? ` · ${openComments.length}`
+                                        {comments.length
+                                            ? ` · ${comments.length}`
                                             : ""}
                                     </span>
                                 </button>
@@ -1239,7 +1240,6 @@ function ChartTimingEditorWorkspace({
                                 draftId={draftId}
                                 status={draftStatus ?? "draft"}
                                 comments={comments}
-                                canModerate={mode.kind === "review"}
                                 onSeek={(time) => void seek(time)}
                             />
                         ) : null}
@@ -1265,7 +1265,7 @@ function ChartTimingEditorWorkspace({
                                     </kbd>
                                 </button>
                                 <div className="mt-nl-4 grid grid-cols-2 gap-nl-4">
-                                    {noteTypes.map((value) => (
+                                    {CHART_NOTE_TYPES.map((value) => (
                                         <button
                                             key={value}
                                             type="button"
@@ -1325,7 +1325,7 @@ function ChartTimingEditorWorkspace({
                                         </button>
                                     ))}
                                 </div>
-                                <p className="nl-metadata nl-metadata--long mt-nl-8 px-nl-4 text-nl-subdued">
+                                <p className="nl-control mt-nl-8 px-nl-4 text-nl-subdued">
                                     {t("editor.toolHelp")}
                                 </p>
                             </section>
@@ -1376,7 +1376,7 @@ function ChartTimingEditorWorkspace({
                                         ))}
                                     </div>
                                 ) : (
-                                    <p className="nl-metadata nl-metadata--long px-nl-4 text-nl-subdued">
+                                    <p className="nl-control px-nl-4 text-nl-subdued">
                                         Ctrl+S 또는 버전 저장을 누르면 복구
                                         지점이 만들어집니다.
                                     </p>
@@ -1589,7 +1589,7 @@ function ChartTimingEditorWorkspace({
                                 }
                                 className="nl-input"
                             >
-                                {snapDivisors.map((divisor) => (
+                                {CHART_EDITOR_SNAP_DIVISORS.map((divisor) => (
                                     <option key={divisor} value={divisor}>
                                         1/{divisor}
                                     </option>

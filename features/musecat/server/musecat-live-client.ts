@@ -1,7 +1,5 @@
 import "server-only";
 
-import { randomUUID } from "node:crypto";
-
 import type { PublicArcade } from "@/features/arcades/schemas/public-arcade-schema";
 import {
     fromMusecatHours,
@@ -12,78 +10,18 @@ import {
     type MusecatGame,
     type MusecatNotice,
 } from "@/features/musecat/musecat-arcade";
+import { MUSECAT_FAULT_PHOTO_LIMIT } from "@/features/musecat/schemas/musecat-action-schema";
+import {
+    type Json,
+    musecatFetch,
+} from "@/features/musecat/server/musecat-http";
 import { serverEnv } from "@/lib/env/server";
 
 /**
- * 실제 뮤즈캣 개발자 API(account:access) — MUSECAT_MODE=live.
+ * 실제 뮤즈캣 개발자 API(account:access): MUSECAT_MODE=live.
  * 응답은 모르는 필드를 무시하고(Tolerant Reader) 한 곳에서 NosLog 모양으로 바꾼다.
- * 문서가 비어 있는 동작(신고 철회 본문 · 게임 편집 델타)은 추측하지 않고 unsupported 로 둔다.
+ * 문서가 비어 있는 동작(신고 철회 본문, 게임 편집 델타)은 추측하지 않고 unsupported 로 둔다.
  */
-export type MusecatCallResult<T> =
-    | { ok: true; data: T }
-    | {
-          ok: false;
-          status: number | null;
-          error: string;
-          retryAfter: number | null;
-      };
-
-type Json = Record<string, unknown>;
-
-function origin() {
-    const value = serverEnv.MUSECAT_API_ORIGIN;
-    if (!value) throw new Error("MUSECAT_API_ORIGIN is not configured");
-    return value.replace(/\/$/, "");
-}
-
-export async function musecatFetch<T = Json>(
-    path: string,
-    {
-        token,
-        method = "GET",
-        body,
-    }: { token: string; method?: string; body?: Json | FormData }
-): Promise<MusecatCallResult<T>> {
-    try {
-        const isForm = body instanceof FormData;
-        const response = await fetch(`${origin()}${path}`, {
-            method,
-            headers: {
-                Authorization: `Bearer ${token}`,
-                Accept: "application/json",
-                ...(body && !isForm
-                    ? { "Content-Type": "application/json" }
-                    : {}),
-                ...(method === "GET" ? {} : { "X-Request-Id": randomUUID() }),
-            },
-            body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
-            cache: "no-store",
-            signal: AbortSignal.timeout(10_000),
-        });
-        const text = await response.text();
-        const json = text ? (JSON.parse(text) as unknown) : null;
-        if (!response.ok) {
-            const retry = Number(response.headers.get("retry-after"));
-            return {
-                ok: false,
-                status: response.status,
-                error:
-                    json && typeof json === "object" && "error" in json
-                        ? String((json as Json).error)
-                        : `http_${response.status}`,
-                retryAfter: Number.isFinite(retry) && retry > 0 ? retry : null,
-            };
-        }
-        return { ok: true, data: json as T };
-    } catch (error) {
-        return {
-            ok: false,
-            status: null,
-            error: error instanceof Error ? error.name : "network_error",
-            retryAfter: null,
-        };
-    }
-}
 
 const record = (value: unknown): Json =>
     value && typeof value === "object" && !Array.isArray(value)
@@ -92,7 +30,7 @@ const record = (value: unknown): Json =>
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const text = (value: unknown) =>
     typeof value === "string" && value.trim() ? value : null;
-/** 파트너가 준 링크는 href 에 그대로 들어가므로 http · https 주소만 남긴다 */
+/** 파트너가 준 링크는 href 에 그대로 들어가므로 http, https 주소만 남긴다 */
 const webLink = (value: unknown) => {
     const link = text(value);
     if (!link) return null;
@@ -103,7 +41,7 @@ const webLink = (value: unknown) => {
         return null;
     }
 };
-/** 뮤즈캣 다국어 칸은 en/kr/jp — NosLog 는 ko 를 먼저 */
+/** 뮤즈캣 다국어 칸은 en/kr/jp: NosLog 는 ko 를 먼저 */
 const localized = (value: unknown) => {
     const item = record(value);
     return text(item.kr) ?? text(item.en) ?? text(item.jp);
@@ -190,7 +128,7 @@ function toGame(value: unknown, currency: string): MusecatGame | null {
     };
 }
 
-/** GTK 종류 → NosLog 시설 키. 내부 시설 / 카드 · 장비로 나눈다 */
+/** GTK 종류, NosLog 시설 키. 내부 시설 / 카드, 장비로 나눈다 */
 const GTK_KEYS: Record<
     string,
     { key: string; group: "interior" | "equipment" }
@@ -209,7 +147,7 @@ const GTK_KEYS: Record<
     FreeSlipper: { key: "slippers", group: "equipment" },
 };
 
-/** Tiptap JSON 공지 본문 → 글자만 */
+/** Tiptap JSON 공지 본문, 글자만 */
 function tiptapText(value: unknown): string {
     const node = record(value);
     if (typeof node.text === "string") return node.text;
@@ -218,7 +156,7 @@ function tiptapText(value: unknown): string {
 }
 
 /** 뮤즈캣 id 를 지도 부품용 양의 정수로(같은 id 는 늘 같은 수) */
-export function musecatNumericId(id: string) {
+function musecatNumericId(id: string) {
     let hash = 0;
     for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) | 0;
     return (Math.abs(hash) % 2_000_000_000) + 1;
@@ -278,6 +216,8 @@ export function fromMusecatArcade(
         coinCount: null,
         creditLabel: null,
         facilities: [],
+        facilitiesAbsent: [],
+        facilityNotes: {},
         notes: null,
         preferredCount: null,
         cabinets: [],
@@ -373,7 +313,9 @@ export function reportMusecatFault(
     form.set("game_id", input.gameId);
     form.set("disruption", input.disruption);
     form.set("message", input.message);
-    input.photos.slice(0, 3).forEach((photo) => form.append("photos", photo));
+    input.photos
+        .slice(0, MUSECAT_FAULT_PHOTO_LIMIT)
+        .forEach((photo) => form.append("photos", photo));
     return musecatFetch<{ xp_feedback?: { xp?: number } }>(
         "/developer/v1/account/arcade/flag",
         { token, method: "POST", body: form }

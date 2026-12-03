@@ -1,13 +1,4 @@
 /* eslint-disable @next/next/no-img-element */
-import type {
-    ProfileMode,
-    ProfileUser,
-} from "@/components/profile/dashboard/profile-types";
-import {
-    formatProfileDate,
-    getProfileCountryCode,
-} from "@/components/profile/dashboard/profile-utils";
-import type { StatTone } from "@/components/ui/stat-strip";
 import {
     type ExamGradeMode,
     type ExamTier,
@@ -16,6 +7,7 @@ import {
 } from "@/features/exams/exam-grades";
 import {
     PROFILE_CARD_DARK_HEX,
+    PROFILE_CARD_PIANIST_TEXT,
     profileCardAlpha,
 } from "@/features/profile/profile-card-colors";
 import { profileCardGlobe } from "@/features/profile/profile-card-globe";
@@ -24,11 +16,20 @@ import {
     getProfileCardInitial,
     getProfileCardMode,
 } from "@/features/profile/profile-card-model";
+import {
+    formatProfileDate,
+    getProfileCountryCode,
+} from "@/features/profile/profile-utils";
+import type {
+    ProfileMode,
+    ProfileUser,
+} from "@/features/profile/types/profile";
 import { TOKEN_VALUES } from "@/lib/design-token-values";
 import { formatToComma } from "@/lib/format-number";
 import { createTranslator, getMessages } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/routing";
 import { BrandMarkImage } from "@/lib/metadata/brand-image";
+import type { StatTone } from "@/lib/music/score-tone";
 import {
     EXAM_TIER_DARK_HEX,
     gradeBandTone,
@@ -36,8 +37,8 @@ import {
     STAT_TONE_DARK_HEX,
 } from "@/lib/music/score-tone";
 
-// P16 is a fixed-size generated image, not ordinary UI. ImageResponse requires
-// inline styles and cannot use global CSS — 색은 토큰 다크 값(PROFILE_CARD_DARK_HEX, 테스트 대조 · 2026-10-01 D9)
+// The profile card is a fixed-size generated image, not ordinary UI. ImageResponse requires
+// inline styles and cannot use global CSS: 색은 토큰 다크 값(PROFILE_CARD_DARK_HEX, 테스트 대조)
 const {
     ink,
     gold,
@@ -45,12 +46,11 @@ const {
     subdued,
     flagBorder,
     emptySurface,
-    pianist,
     fullCombo,
     s: goalS,
 } = PROFILE_CARD_DARK_HEX;
 const { spacing: space, typeSize, weight, stroke } = TOKEN_VALUES;
-// 값 색(Grd 구간 · 순위) — 화면과 같은 규칙, 카드는 이미지라 다크 값으로(2026-09-19)
+// 값 색(Grd 구간, 순위): 화면과 같은 규칙, 카드는 이미지라 다크 값으로
 const toneHex = (tone: StatTone | undefined) =>
     (tone && STAT_TONE_DARK_HEX[tone]) ?? ink;
 function CountryFlag({
@@ -93,17 +93,17 @@ function Divider() {
     );
 }
 
-// 검정 명판 — UI ExamBadge 의 카드 배율(×2) 원시값 판. 카드 면이 그라디언트라
+// 검정 명판: UI ExamBadge 의 카드 배율(×2) 원시값 판. 카드 면이 그라디언트라
 // Recital 의 파인 모서리는 원판으로 덮지 않고 면을 조각으로 나눠 모서리를 비워 둔다.
-// 금속 · 속 색 = 토큰 다크 값(EXAM_TIER_DARK_HEX, 테스트가 tokens.css 와 대조 — 2026-09-26 E4)
+// 금속, 속 색 = 토큰 다크 값(EXAM_TIER_DARK_HEX, 테스트가 tokens/colors.css 와 대조)
 const examPlates: Record<ExamTier, { metal: string; fill: string | null }> = {
     low: { metal: EXAM_TIER_DARK_HEX.low, fill: null },
     mid: { metal: EXAM_TIER_DARK_HEX.mid, fill: null },
     high: { metal: EXAM_TIER_DARK_HEX.high, fill: null },
-    top: { metal: EXAM_TIER_DARK_HEX.top, fill: EXAM_TIER_DARK_HEX.topTint },
+    top: { metal: EXAM_TIER_DARK_HEX.top, fill: EXAM_TIER_DARK_HEX.ground },
     peak: {
         metal: EXAM_TIER_DARK_HEX.peak,
-        fill: EXAM_TIER_DARK_HEX.peakPlate,
+        fill: EXAM_TIER_DARK_HEX.ground,
     },
 };
 const plateLine = 2;
@@ -166,7 +166,7 @@ function CardExamPlate({
     const innerArc = plateArc + plateInset - plateLine / 2;
     const innerEnd = Math.sqrt(innerArc ** 2 - (plateInset + 1) ** 2);
     const innerStart = plateArc + plateInset - plateLine;
-    // 조각은 key 가 붙은 배열로 넘긴다 — ImageResponse 는 Fragment 를 크기 없는
+    // 조각은 key 가 붙은 배열로 넘긴다. ImageResponse 는 Fragment 를 크기 없는
     // 상자로 감싸서, 그 안의 절대 배치 조각이 명판이 아니라 그 상자를 기준으로 놓였다
     const layers: ReturnType<typeof cornerSvg>[] = [];
     const bar = (key: string, style: Record<string, number | string>) =>
@@ -539,7 +539,7 @@ export default function ProfileCardImage({
                     <BrandMarkImage size={54} />
                     <span
                         style={{
-                            fontSize: typeSize[28],
+                            fontSize: typeSize[24],
                             fontWeight: weight.bold,
                         }}
                     >
@@ -577,9 +577,14 @@ export default function ProfileCardImage({
                     </span>
                     <span
                         style={{
-                            color: data.grade
-                                ? toneHex(gradeBandTone(data.grade))
-                                : subdued,
+                            ...(data.grade &&
+                            gradeBandTone(data.grade) === "grade-5"
+                                ? PROFILE_CARD_PIANIST_TEXT
+                                : {
+                                      color: data.grade
+                                          ? toneHex(gradeBandTone(data.grade))
+                                          : subdued,
+                                  }),
                             fontSize: data.grade ? 120 : 54,
                             lineHeight: data.grade ? "156px" : "70px",
                             fontWeight: weight.bold,
@@ -680,7 +685,7 @@ export default function ProfileCardImage({
                     }}
                 >
                     {[
-                        { label: "P", value: user.score_p, color: pianist },
+                        { label: "P", value: user.score_p, color: null },
                         {
                             label: "FC",
                             value: getProfileCardFullComboCount(user),
@@ -706,7 +711,13 @@ export default function ProfileCardImage({
                                     whiteSpace: "nowrap",
                                 }}
                             >
-                                <span style={{ color: item.color }}>
+                                <span
+                                    style={
+                                        item.color
+                                            ? { color: item.color }
+                                            : PROFILE_CARD_PIANIST_TEXT
+                                    }
+                                >
                                     {item.label}
                                 </span>
                                 <span>{formatToComma(item.value)}</span>

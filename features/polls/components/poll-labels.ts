@@ -56,7 +56,7 @@ export const ANNOUNCEMENT_POLL_LABELS: PollSectionLabels = {
     votes: (count) => `${count.toLocaleString("ko-KR")}표`,
 };
 
-/** 이벤트 글쓰기는 보는 언어로 — 화면 말 사전에서 라벨을 만든다 */
+/** 이벤트 글쓰기는 보는 언어로: 화면 말 사전에서 라벨을 만든다 */
 export function pollLabelsFrom(
     t: ReturnType<typeof createTranslator>
 ): PollSectionLabels {

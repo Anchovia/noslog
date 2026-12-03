@@ -1,24 +1,21 @@
-import type {
-    TierBrowserEntry,
-    TierBrowserStrip,
-} from "@/features/tiers/schemas/tier-browser-schema";
+import type { TierBrowserEntry } from "@/features/tiers/schemas/tier-browser-schema";
 import { hasFullComboLamp, isPianist } from "@/lib/music/clear-mark";
+import { getJacketCandidates } from "@/lib/music/jackets";
 import { tierValueColor } from "@/lib/music/tier-value-color";
-import { getJacketCandidates } from "@/lib/music-jackets";
-import type { TierGoal } from "@/lib/tiers";
-import { formatTierValue, isTierGoalAchieved } from "@/lib/tiers";
+import type { TierGoal } from "@/lib/tiers/tier-scope";
+import { formatTierValue, isTierGoalAchieved } from "@/lib/tiers/tier-scope";
 
 /**
- * 서열표 이미지 내보내기(2026-09-22 E3 · D1 · I1 · W1 · JPEG) — 브라우저 캔버스로 그린다.
- * 폭 1200 · 한 줄 자켓 12 · 한 장 500곡까지. 색 · 글자 · 여백은 모두 지금 페이지의 토큰을 읽어 쓴다
- * (화면 카드와 같은 규칙: 달성 테두리 · 미달성 흑백 · 자켓 위 띠 · 오른쪽 아래 난이도 판)
+ * 서열표 이미지 내보내기(JPEG): 브라우저 캔버스로 그린다.
+ * 폭 1200, 한 줄 자켓 12, 한 장 500곡까지. 색, 글자, 여백은 모두 지금 페이지의 토큰을 읽어 쓴다
+ * (화면 카드와 같은 규칙: 달성 테두리, 미달성 흑백, 자켓 위 띠, 오른쪽 아래 난이도 판)
  */
 export const TIER_EXPORT_MAX = 500;
-export const TIER_EXPORT_WIDTH = 1200;
-export const TIER_EXPORT_COLUMNS = 12;
+const TIER_EXPORT_WIDTH = 1200;
+const TIER_EXPORT_COLUMNS = 12;
 
 /**
- * 창의 기본 구간 — 지금 조건의 구간이 한 장(500곡)에 들면 전부, 넘으면 위(높은 구간)부터 이어서 500곡 안까지(2026-09-22 R2).
+ * 창의 기본 구간: 지금 조건의 구간이 한 장(500곡)에 들면 전부, 넘으면 위(높은 구간)부터 이어서 500곡 안까지.
  * 가장 큰 구간도 500 안(434)이라 구간 하나는 늘 담긴다
  */
 export function defaultExportBands(
@@ -53,11 +50,10 @@ export interface TierExportInput {
     url: string;
     bands: TierExportBand[];
     goal: TierGoal;
-    strip: TierBrowserStrip;
     stripValue: (entry: TierBrowserEntry) => string | null;
     achievedLabel: (count: number, total: number) => string;
     showNames: boolean;
-    /** 로그인하고 「내 달성 표시」를 켰을 때 — 테두리 · 흑백 · 띠 · 구간 달성 수 */
+    /** 로그인하고 「내 달성 표시」를 켰을 때: 테두리, 흑백, 띠, 구간 달성 수 */
     showAchievement: boolean;
 }
 
@@ -161,7 +157,7 @@ function ellipsize(
     return `${text.slice(0, end)}…`;
 }
 
-/** 자켓 그림만 흑백 — 캔버스 filter 를 못 쓰는 브라우저도 같게 화소를 직접 바꾼다 */
+/** 자켓 그림만 흑백: 캔버스 filter 를 못 쓰는 브라우저도 같게 화소를 직접 바꾼다 */
 function desaturate(
     context: CanvasRenderingContext2D,
     x: number,
@@ -205,20 +201,23 @@ export async function drawTierImage(input: TierExportInput) {
             scrim: tokens.color("var(--nl-surface-media-scrim)"),
             onMedia: tokens.color("var(--nl-content-on-media)"),
             fullCombo: tokens.color("var(--nl-achievement-full-combo)"),
-            goal: tokens.color(`var(--nl-score-goal-${input.goal})`),
+            goal: tokens.color(
+                `var(--nl-score-goal-${input.goal === "pianist" ? "pianist-1" : input.goal})`
+            ),
+            pianist: [1, 2, 3].map((step) =>
+                tokens.color(`var(--nl-score-goal-pianist-${step})`)
+            ),
         };
-        // 난이도 판 글자 = 난이도 글자색 그대로(2026-10-01 D12, 화면 서열 카드와 같게)
+        // 난이도 판 글자: 난이도 글자색 그대로(화면 서열 카드와 같게)
         const difficultyColor = (difficulty: string) =>
-            tokens.color(
-                `var(--nl-difficulty-text-${difficulty.toLowerCase()})`
-            );
+            tokens.color(`var(--nl-difficulty-${difficulty.toLowerCase()})`);
         const hairline = tokens.px("--nl-stroke-default");
 
         const padding = space(32);
         const gap = space(8);
         const radius = tokens.px("--nl-radius-control");
         const plateRadius = tokens.px("--nl-radius-small");
-        // 머리 = page-title 크기 · 줄 높이 · 굵기(언어별 역할 값) · content/strong, 「NosLog」 = 헤더 이름과 같은 600
+        // 머리 = page-title 크기, 줄 높이, 굵기(언어별 역할 값), content/strong, 「NosLog」 = 헤더 이름과 같은 600
         const titleSize = tokens.px("--nl-type-page-title-size");
         const titleLine = tokens.px("--nl-type-page-title-line-height");
         const titleFont = font(titleSize, weight("heading"));
@@ -232,12 +231,12 @@ export async function drawTierImage(input: TierExportInput) {
 
         const canvas = document.createElement("canvas");
         const context = canvas.getContext("2d", { willReadFrequently: true })!;
-        // 자간은 메타 줄에만 — 글꼴을 바꿀 때마다 같이 정한다
+        // 자간은 메타 줄에만: 글꼴을 바꿀 때마다 같이 정한다
         const setFont = (value: string) => {
             context.font = value;
             context.letterSpacing = value === metaFont ? metaTracking : "0px";
         };
-        // 구간 열 폭 = 구간 값 · 달성 수 중 넓은 글자 + 16
+        // 구간 열 폭: 구간 값, 달성 수 중 넓은 글자 + 16
         const achievedCount = (band: TierExportBand) =>
             band.entries.filter((entry) =>
                 isTierGoalAchieved(entry.record, input.goal)
@@ -292,7 +291,7 @@ export async function drawTierImage(input: TierExportInput) {
         context.fillStyle = colors.canvas;
         context.fillRect(0, 0, canvas.width, canvas.height);
 
-        // 머리 — 왼쪽 서열표 · 조건 / 아래 달성 요약, 오른쪽 NosLog · 날짜
+        // 머리: 왼쪽 서열표, 조건 / 아래 달성 요약, 오른쪽 NosLog, 날짜
         context.fillStyle = colors.strong;
         setFont(titleFont);
         const brandWidth = (() => {
@@ -318,7 +317,7 @@ export async function drawTierImage(input: TierExportInput) {
                 padding + titleLine + space(4) + (line(20) - size(14)) / 2
             );
         }
-        // NosLog = 사이트 글꼴 글자 · content/default(헤더 이름과 같은 색)
+        // NosLog = 사이트 글꼴 글자, content/default(헤더 이름과 같은 색)
         context.textAlign = "right";
         context.fillStyle = colors.text;
         setFont(brandFont);
@@ -340,7 +339,7 @@ export async function drawTierImage(input: TierExportInput) {
         const jackets = await loadJackets(entries);
         let y = padding + headerHeight + space(24);
         input.bands.forEach((band, bandIndex) => {
-            // 구간 값(서열 값 그라데이션 색) · 아래 달성 수
+            // 구간 값(서열 값 그라데이션 색), 아래 달성 수
             setFont(bandFont);
             context.fillStyle = tokens.color(tierValueColor(band.value));
             context.fillText(
@@ -381,7 +380,7 @@ export async function drawTierImage(input: TierExportInput) {
                 context.fillRect(x, top, cell, cell);
                 const image = jackets.get(entry.chart.music.index);
                 if (!image) {
-                    // 자켓이 없으면 화면(MusicJacket)과 같은 음표 대체 아이콘 — icon-large · content/subdued
+                    // 자켓이 없으면 화면(MusicJacket)과 같은 음표 대체 아이콘: icon-large, content/subdued
                     const icon = tokens.px("--nl-icon-large");
                     const scale = icon / 24;
                     context.save();
@@ -427,11 +426,11 @@ export async function drawTierImage(input: TierExportInput) {
                 }
                 context.restore();
 
-                // 자켓 위 띠 — 고른 값(공식 Grd · 레이팅)
+                // 자켓 위 띠: 고른 값(공식 Grd, 레이팅)
                 const stripText = input.showAchievement
                     ? input.stripValue(entry)
                     : null;
-                if (stripText && input.strip !== "off") {
+                if (stripText) {
                     const stripHeight = space(2) * 2 + line(16);
                     context.save();
                     roundedRect(context, x, top, cell, cell, radius);
@@ -476,10 +475,21 @@ export async function drawTierImage(input: TierExportInput) {
                     plateY + space(2) + (line(16) - size(12)) / 2
                 );
 
-                // 테두리 — 달성 = 기준 색(달성 + FC = FC 초록 → 기준 색), 그 밖은 빈 칸 선
+                // 테두리: 달성 = 기준 색(달성 + FC = FC 초록, 기준 색), 그 밖은 빈 칸 선
                 if (input.showAchievement && achieved) {
                     const stroke = tokens.px("--nl-stroke-strong");
-                    if (fc) {
+                    if (input.goal === "pianist") {
+                        const gradient = context.createLinearGradient(
+                            x,
+                            top,
+                            x + cell,
+                            top + cell
+                        );
+                        colors.pianist.forEach((color, step) =>
+                            gradient.addColorStop(step / 2, color)
+                        );
+                        context.strokeStyle = gradient;
+                    } else if (fc) {
                         const gradient = context.createLinearGradient(
                             x,
                             top,
@@ -534,7 +544,7 @@ export async function drawTierImage(input: TierExportInput) {
                 (bandIndex < input.bands.length - 1 ? space(24) : 0);
         });
 
-        // 바닥 — 구분선 · 이 서열표 주소
+        // 바닥: 구분선, 이 서열표 주소
         y += space(16);
         context.fillStyle = colors.divider;
         context.fillRect(padding, y, TIER_EXPORT_WIDTH - padding * 2, hairline);

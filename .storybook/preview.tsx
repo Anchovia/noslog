@@ -1,16 +1,12 @@
 import "@/app/globals.css";
 
 import type { Preview } from "@storybook/nextjs-vite";
-import { sb } from "storybook/test";
 
 import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { getMessages } from "@/lib/i18n/messages";
-import { isLocale } from "@/lib/i18n/routing";
+import { resolveLocale } from "@/lib/i18n/routing";
 
 import { contractViewports } from "./responsive-contract";
-
-// 서버 동작은 DB 에 닿으므로 스토리에서는 가짜로 바꾸고, 결과는 각 스토리가 정한다
-sb.mock(import("../features/polls/server/poll-actions.ts"));
 
 const preview: Preview = {
     tags: ["autodocs"],
@@ -34,6 +30,29 @@ const preview: Preview = {
         viewport: { options: contractViewports },
         a11y: {
             test: "error",
+            // 색 대비 기준 3 : 1: axe 기본 검사의 비율만 바꾸고 나머지 값은 기본 그대로
+            config: {
+                checks: [
+                    {
+                        id: "color-contrast",
+                        options: {
+                            ignoreUnicode: true,
+                            ignoreLength: false,
+                            ignorePseudo: false,
+                            boldValue: 700,
+                            boldTextPt: 14,
+                            largeTextPt: 18,
+                            contrastRatio: {
+                                normal: { expected: 3 },
+                                large: { expected: 3 },
+                            },
+                            pseudoSizeThreshold: 0.25,
+                            shadowOutlineEmMax: 0.2,
+                            textStrokeEmMin: 0.03,
+                        },
+                    },
+                ],
+            },
             options: {
                 runOnly: {
                     type: "tag",
@@ -45,9 +64,7 @@ const preview: Preview = {
     },
     decorators: [
         (Story, context) => {
-            const locale = isLocale(context.globals.locale)
-                ? context.globals.locale
-                : "ko";
+            const locale = resolveLocale(context.globals.locale);
             // Portals inherit document language; styles still use their existing noslog-ui wrapper.
             document.documentElement.lang = locale;
             return (

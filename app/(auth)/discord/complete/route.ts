@@ -1,6 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 
+import { syncDiscordAvatar } from "@/features/users/server/discord-avatar";
 import {
     createDiscordUser,
     findUserByDiscordId,
@@ -8,10 +9,12 @@ import {
     updateDiscordIdentity,
 } from "@/features/users/server/user-data";
 import { getSafeAuthReturnPath } from "@/lib/auth-return-path";
+import { deleteBlobIfOwned } from "@/lib/blob";
 import { CACHE_TAGS, getUserProfileTag } from "@/lib/cache-tags";
 import { serverEnv } from "@/lib/env/server";
 import { isLocale, type Locale, localizePath } from "@/lib/i18n/routing";
 import { logSecurityEvent } from "@/lib/observability/server";
+import { hasRecentDiscordVerification } from "@/lib/recent-discord-verification";
 import getSession from "@/lib/session";
 
 const DISCORD_TIMEOUT_MS = 10_000;
@@ -49,31 +52,10 @@ function errorRedirect(
     return NextResponse.redirect(url);
 }
 
-function discordAvatar(user: DiscordUserResponse) {
-    if (!user.avatar) return null;
-    const extension = user.avatar.startsWith("a_") ? "gif" : "png";
-    return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${extension}?size=256`;
-}
-
-function shouldUseDiscordAvatar(
-    currentAvatar: string | null,
-    userManaged = false
-) {
-    if (userManaged) return false;
-    if (!currentAvatar) return true;
-
-    try {
-        const hostname = new URL(currentAvatar).hostname;
-        return hostname === "cdn.discordapp.com";
-    } catch {
-        return false;
-    }
-}
-
 export async function GET(request: NextRequest) {
     const code = request.nextUrl.searchParams.get("code");
     const state = request.nextUrl.searchParams.get("state");
-    const session = await getSession();
+    const session = await getSession({ allowIncompleteProfile: true });
     const currentUser = session.id
         ? await getDiscordLinkingUser(session.id)
         : null;
@@ -109,15 +91,16 @@ export async function GET(request: NextRequest) {
         );
     };
 
+    // state 가 맞을 때만 진행 값을 지운다. 다른 사이트가 이 주소를 열게 해 진행 중인 인증을 끊지 못한다
+    if (!state || !expectedState || state !== expectedState) {
+        return errorResponse("invalid_state");
+    }
     delete session.discordOAuthState;
     delete session.discordOAuthReturnTo;
     delete session.discordOAuthMode;
     delete session.discordOAuthUserId;
     await session.save();
 
-    if (!state || !expectedState || state !== expectedState) {
-        return errorResponse("invalid_state");
-    }
     if (mode && (!currentUser || currentUser.id !== initiatingUserId))
         return errorResponse("session_expired");
     if (request.nextUrl.searchParams.get("error") === "access_denied")
@@ -212,7 +195,6 @@ export async function GET(request: NextRequest) {
             destination.searchParams.set("discordResult", "delete");
             return NextResponse.redirect(destination);
         }
-        const avatar = discordAvatar(discordUser);
         const linkedUser = await findUserByDiscordId(discordUser.id);
 
         if (currentUser) {
@@ -226,25 +208,44 @@ export async function GET(request: NextRequest) {
             ) {
                 return errorResponse("admin_discord_locked");
             }
+            // 훔친 쿠키만으로 로그인 계정을 가져가지 못하게, 다른 계정으로 바꾸려면 지금 연결된 계정의 재확인이 있어야 한다
+            let changeVerified = false;
+            if (
+                currentUser.discordId &&
+                currentUser.discordId !== discordUser.id
+            ) {
+                const verified = hasRecentDiscordVerification(
+                    session.discordChangeVerification,
+                    currentUser.id,
+                    currentUser.discordId
+                );
+                delete session.discordChangeVerification;
+                if (!verified) {
+                    await session.save();
+                    return errorResponse("change_verification_required");
+                }
+            } else if (mode === "change" && currentUser.role !== "admin") {
+                session.discordChangeVerification = {
+                    userId: currentUser.id,
+                    discordId: discordUser.id,
+                    verifiedAt: Date.now(),
+                };
+                changeVerified = true;
+            }
 
+            const avatar =
+                mode === "refresh"
+                    ? currentUser.avatar
+                    : await syncDiscordAvatar(currentUser, discordUser);
             await updateDiscordIdentity(currentUser.id, {
                 ...(mode === "refresh" ? {} : { discordId: discordUser.id }),
                 discordName: discordName,
                 discordUsername: discordUser.username,
-                ...(mode === "refresh"
-                    ? {}
-                    : {
-                          avatar:
-                              avatar &&
-                              shouldUseDiscordAvatar(
-                                  currentUser.avatar,
-                                  currentUser.avatarUserManaged
-                              )
-                                  ? avatar
-                                  : currentUser.avatar,
-                      }),
+                ...(mode === "refresh" ? {} : { avatar }),
             });
-            // 이름 · 아바타는 랭킹 줄과 악곡 순위 줄에도 나온다(2026-10-16 D8 · B6 — 설정 저장과 같게)
+            if (avatar !== currentUser.avatar)
+                await deleteBlobIfOwned(currentUser.avatar);
+            // 이름, 아바타는 랭킹 줄과 악곡 순위 줄에도 나온다(설정 저장과 같게)
             revalidateTag(getUserProfileTag(currentUser.id), "max");
             revalidateTag(CACHE_TAGS.userRankings, "max");
             revalidateTag(CACHE_TAGS.chartRankings, "max");
@@ -257,24 +258,21 @@ export async function GET(request: NextRequest) {
             if (currentUser.role === "admin" && !session.discordMfaEnabled)
                 return errorResponse("admin_mfa_required");
             const destination = new URL(returnTo, request.url);
-            if (mode) destination.searchParams.set("discordResult", mode);
+            if (mode)
+                destination.searchParams.set(
+                    "discordResult",
+                    changeVerified ? "change_verified" : mode
+                );
             return NextResponse.redirect(destination);
         }
 
-        // 다시 로그인할 때 값이 그대로면 쓰지 않는다 — 랭킹 줄에 나오는 아바타가 바뀐 경우만 랭킹을 비운다(2026-10-15 S4)
+        // 다시 로그인할 때 값이 그대로면 쓰지 않는다. 랭킹 줄에 나오는 아바타가 바뀐 경우만 랭킹을 비운다
         const linkedValues = linkedUser
             ? {
                   discordName: linkedUser.discordName ?? discordName,
                   discordUsername:
                       linkedUser.discordUsername ?? discordUser.username,
-                  avatar:
-                      avatar &&
-                      shouldUseDiscordAvatar(
-                          linkedUser.avatar,
-                          linkedUser.avatarUserManaged
-                      )
-                          ? avatar
-                          : linkedUser.avatar,
+                  avatar: await syncDiscordAvatar(linkedUser, discordUser),
               }
             : null;
         const linkedChanged =
@@ -296,14 +294,22 @@ export async function GET(request: NextRequest) {
                   discordId: discordUser.id,
                   discordName: discordName,
                   discordUsername: discordUser.username,
-                  avatar,
               });
+        // 저장 경로에 회원 번호가 들어가, 새 계정은 만든 뒤에 사진을 복사한다
+        if (!linkedUser) {
+            const avatar = await syncDiscordAvatar(
+                { id: user.id, avatar: null, avatarUserManaged: false },
+                discordUser
+            );
+            if (avatar) await updateDiscordIdentity(user.id, { avatar });
+        }
         const profileCompleted = Boolean(linkedUser?.profileCompletedAt);
 
         // 새 계정은 그 id 로 캐시된 「없는 프로필」 을 비운다
         if (linkedChanged || !linkedUser)
             revalidateTag(getUserProfileTag(user.id), "max");
         if (linkedChanged && linkedValues?.avatar !== linkedUser?.avatar) {
+            await deleteBlobIfOwned(linkedUser.avatar);
             revalidateTag(CACHE_TAGS.userRankings, "max");
             revalidateTag(CACHE_TAGS.chartRankings, "max");
         }

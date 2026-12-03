@@ -2,6 +2,10 @@ import "server-only";
 
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 
+import {
+    musecatOAuthPost,
+    musecatOrigin,
+} from "@/features/musecat/server/musecat-http";
 import { getMusecatMode } from "@/features/musecat/server/musecat-mode";
 import {
     decryptMusecatToken,
@@ -12,11 +16,11 @@ import db from "@/lib/db";
 import { serverEnv } from "@/lib/env/server";
 import getSession from "@/lib/session";
 
-/** 뮤즈캣 refresh 묶음 절대 수명(뮤즈캣 spec 30일) — 응답에 만료가 없으면 이것으로 계산 */
+/** 뮤즈캣 refresh 묶음 절대 수명(뮤즈캣 spec 30일): 응답에 만료가 없으면 이것으로 계산 */
 const MUSECAT_FAMILY_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const CONNECT_TTL_MS = 10 * 60 * 1000;
 const REFRESH_LEASE_MS = 15_000;
-/** 쓰기 직전 만료가 이만큼 남았으면 refresh(미리 refresh 하지 않는다 — 회전만 늘어 위험) */
+/** 쓰기 직전 만료가 이만큼 남았으면 refresh(미리 refresh 하지 않는다. 회전만 늘어 위험) */
 const REFRESH_SKEW_MS = 60_000;
 
 export type MusecatConnectionView =
@@ -27,21 +31,6 @@ export type MusecatConnectionView =
           connectedAt: string;
           familyExpiresAt: string | null;
       };
-
-function musecatOrigin() {
-    const value = serverEnv.MUSECAT_API_ORIGIN;
-    if (!value) throw new Error("MUSECAT_API_ORIGIN is not configured");
-    return value.replace(/\/$/, "");
-}
-
-function clientBasic() {
-    const id = serverEnv.MUSECAT_CLIENT_ID;
-    const secret = serverEnv.MUSECAT_CLIENT_SECRET;
-    if (!id || !secret) throw new Error("Musecat client is not configured");
-    const encode = (value: string) =>
-        encodeURIComponent(value).replace(/%20/g, "+");
-    return `Basic ${Buffer.from(`${encode(id)}:${encode(secret)}`).toString("base64")}`;
-}
 
 const aad = (userId: number, column: string, generation: number) =>
     `${userId}|${column}|${generation}`;
@@ -87,7 +76,7 @@ export async function getMusecatConnection(
     };
 }
 
-/** 연결 시작 — mock 은 바로 연결된 것으로, live 는 뮤즈캣 동의 화면 주소(PKCE S256 · state)를 돌려준다 */
+/** 연결 시작: mock 은 바로 연결된 것으로, live 는 뮤즈캣 동의 화면 주소(PKCE S256, state)를 돌려준다 */
 export async function beginMusecatConnect(returnTo: string) {
     const session = await getSession();
     if (!session.id) throw new Error("login required");
@@ -128,16 +117,7 @@ export async function beginMusecatConnect(returnTo: string) {
 }
 
 async function tokenRequest(body: URLSearchParams) {
-    const response = await fetch(`${musecatOrigin()}/oauth/token`, {
-        method: "POST",
-        headers: {
-            Authorization: clientBasic(),
-            "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body,
-        cache: "no-store",
-        signal: AbortSignal.timeout(10_000),
-    });
+    const response = await musecatOAuthPost("/oauth/token", body);
     const json = (await response.json().catch(() => null)) as {
         access_token?: string;
         refresh_token?: string;
@@ -148,19 +128,18 @@ async function tokenRequest(body: URLSearchParams) {
     return { status: response.status, json };
 }
 
-/** live 콜백 — state · iss 확인 → code 교환 → 뮤즈캣 계정 확인 → 암호화해 저장 */
+/** live 콜백: state, iss 확인, code 교환, 뮤즈캣 계정 확인, 암호화해 저장 */
 export async function completeMusecatConnect(params: URLSearchParams) {
     const session = await getSession();
     const pending = session.musecatConnect;
+    const returnTo = pending?.returnTo ?? "/settings?category=connections";
+    // state 가 맞을 때만 진행 값을 지운다. 다른 사이트가 이 주소를 열게 해 진행 중인 연결을 끊지 못한다
+    if (!pending || params.get("state") !== pending.state) {
+        return { ok: false as const, error: "invalid_state", returnTo };
+    }
     delete session.musecatConnect;
     await session.save();
-    const returnTo = pending?.returnTo ?? "/settings?category=connections";
-    if (
-        !session.id ||
-        !pending ||
-        Date.now() - pending.createdAt > CONNECT_TTL_MS ||
-        params.get("state") !== pending.state
-    ) {
+    if (!session.id || Date.now() - pending.createdAt > CONNECT_TTL_MS) {
         return { ok: false as const, error: "invalid_state", returnTo };
     }
     const issuer = params.get("iss");
@@ -236,7 +215,7 @@ export async function completeMusecatConnect(params: URLSearchParams) {
 }
 
 /**
- * 쓸 수 있는 access 토큰. 만료가 가까우면 refresh — DB lease 를 잡은 실행만 보내고, 보내기 전 attempt id 를 남긴다.
+ * 쓸 수 있는 access 토큰. 만료가 가까우면 refresh: DB lease 를 잡은 실행만 보내고, 보내기 전 attempt id 를 남긴다.
  * 응답이 불확실하면(보냈는데 못 받음) 다시 보내지 않고 「다시 연결 필요」(뮤즈캣은 재사용 시 연결을 폐기).
  */
 export async function getMusecatAccessToken(userId: number) {
@@ -329,7 +308,7 @@ export async function getMusecatAccessToken(userId: number) {
             error: status === "needs_reconnect" ? "needs_reconnect" : code,
         };
     };
-    // 보냈는데 응답을 못 받음 · 5xx — 옛 토큰이 이미 소비됐을 수 있어 다시 보내지 않는다
+    // 보냈는데 응답을 못 받음, 5xx: 옛 토큰이 이미 소비됐을 수 있어 다시 보내지 않는다
     if (!result || result.status >= 500)
         return failWith("uncertain_refresh", "needs_reconnect");
     if (result.status === 429) {
@@ -378,7 +357,7 @@ export async function getMusecatAccessToken(userId: number) {
     };
 }
 
-/** 뮤즈캣이 토큰을 401 로 거절했을 때 — 그 뒤 다시 연결했으면 새 연결은 그대로 둔다 */
+/** 뮤즈캣이 토큰을 401 로 거절했을 때: 그 뒤 다시 연결했으면 새 연결은 그대로 둔다 */
 export async function markMusecatNeedsReconnect(token: {
     connectionId: number;
     generation: number;
@@ -393,7 +372,10 @@ export async function markMusecatNeedsReconnect(token: {
     });
 }
 
-/** 연결 끊기 — NosLog 쪽은 바로 막고, live 면 뮤즈캣 토큰 폐기를 한 번 부른다(RFC 7009, 실패해도 막은 상태 유지) */
+/**
+ * 연결 끊기: NosLog 쪽 연결 줄을 바로 지워 막고, live 면 뮤즈캣 토큰 폐기를 한 번 부른다(RFC 7009, 실패해도 지운 상태 유지).
+ * 이 연결로 보낸 요청 기록(musecat_actions)은 외래 키 연쇄로 함께 지워진다
+ */
 export async function disconnectMusecat(userId: number) {
     if (getMusecatMode() === "mock") {
         const session = await getSession();
@@ -405,31 +387,17 @@ export async function disconnectMusecat(userId: number) {
         where: { userId },
         select: { refreshTokenEnc: true, generation: true },
     });
-    await db.musecatConnection.updateMany({
-        where: { userId },
-        data: {
-            status: "revoked",
-            revokedAt: new Date(),
-            accessTokenEnc: null,
-            refreshTokenEnc: null,
-        },
-    });
+    await db.musecatConnection.deleteMany({ where: { userId } });
     if (row?.refreshTokenEnc) {
-        await fetch(`${musecatOrigin()}/oauth/revoke`, {
-            method: "POST",
-            headers: {
-                Authorization: clientBasic(),
-                "Content-Type": "application/x-www-form-urlencoded",
-            },
-            body: new URLSearchParams({
+        await musecatOAuthPost(
+            "/oauth/revoke",
+            new URLSearchParams({
                 token: decryptMusecatToken(
                     row.refreshTokenEnc,
                     aad(userId, "refresh", row.generation)
                 ),
                 token_type_hint: "refresh_token",
-            }),
-            cache: "no-store",
-            signal: AbortSignal.timeout(10_000),
-        }).catch(() => null);
+            })
+        ).catch(() => null);
     }
 }

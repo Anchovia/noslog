@@ -7,12 +7,13 @@ import {
     collectAchievementMetrics,
     getAchievementRecipientCounts,
 } from "@/features/achievements/server/achievement-service";
+import ProfileSyncEmpty from "@/features/profile/components/profile-sync-empty";
 import { profileIdSchema } from "@/features/profile/schemas/public-profile-schema";
 import { createProfileMetadata } from "@/features/profile/server/profile-metadata";
+import { isProfileSyncEmpty } from "@/features/profile/server/profile-overview-service";
+import { getCachedProfileData } from "@/features/profile/server/public-profile-data";
 import { getServerI18n } from "@/lib/i18n/server";
 import getSession from "@/lib/session";
-
-import { getCachedProfileData } from "../data";
 
 export async function generateMetadata({
     params,
@@ -34,7 +35,7 @@ export async function generateMetadata({
     });
 }
 
-/** 프로필 「업적」 탭(2026-09-25 D2) — 머리 · 탭은 레이아웃이 그리고 여기는 내용만(2026-09-24 C1 업적 페이지 그대로) */
+/** 프로필 「업적」 탭: 머리, 탭은 레이아웃이 그리고 여기는 내용만 */
 export default async function ProfileAchievementsRoute({
     params,
 }: {
@@ -50,24 +51,32 @@ export default async function ProfileAchievementsRoute({
     ]);
     if (!profileData) notFound();
     const isOwner = session.id === profileData.user.id;
-    // 점수 비공개(2026-09-18 S3) — 남에게는 점수에서 나온 업적(실력 · 수집)을 넘기지 않는다
+    // 점수 비공개: 남에게는 점수에서 나온 업적(실력, 수집)을 넘기지 않는다
     const scoresHidden = !isOwner && profileData.user.hide_play_scores;
     const records = achievementRecordsForViewer(
         profileData.user.achievements,
         scoresHidden,
         !isOwner && profileData.user.hide_play_activity
     );
-    // 진행 값(K1)은 본인에게만 — 남의 기록 값은 불러오지 않는다
-    const [metrics, recipients] = await Promise.all([
+    // 진행 값은 본인에게만: 남의 기록 값은 불러오지 않는다
+    const [metrics, recipients, syncEmpty] = await Promise.all([
         isOwner ? collectAchievementMetrics(id) : null,
         getAchievementRecipientCounts(),
+        scoresHidden ? false : isProfileSyncEmpty(profileData.user),
     ]);
-    return (
+    const page = (
         <AchievementsPage
             records={records}
             metrics={metrics}
             recipients={recipients}
             scoresHidden={scoresHidden}
         />
+    );
+    if (!syncEmpty) return page;
+    return (
+        <div className="nl-stack">
+            <ProfileSyncEmpty isOwner={isOwner} />
+            {page}
+        </div>
     );
 }

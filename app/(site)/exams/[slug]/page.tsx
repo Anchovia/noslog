@@ -14,8 +14,16 @@ export async function generateMetadata({ params }: Props) {
         getServerI18n(),
     ]);
     const exam = items.find((item) => item.slug === slug);
+    if (!exam)
+        return createPageMetadata({
+            title: t("exams.title"),
+            path: localizePath("/exams", locale),
+            noIndex: true,
+        });
+    const title = getExamIdentity(exam, t).title;
     return createPageMetadata({
-        title: exam ? getExamIdentity(exam, t).title : t("exams.title"),
+        title,
+        description: t("exams.detailMetaDescription", { title }),
         path: localizePath(`/exams/${slug}`, locale),
     });
 }

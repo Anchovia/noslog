@@ -5,6 +5,10 @@ import { revalidateTag } from "next/cache";
 
 import type { OfficialXPostContent } from "@/features/home/official-x-post-content";
 import { officialXPostSchema } from "@/features/home/schemas/official-x-post-schema";
+import {
+    dispatchSocialAfterResponse,
+    queueOfficialXSocial,
+} from "@/features/social/server/social-publish";
 import db from "@/lib/db";
 import { serverEnv } from "@/lib/env/server";
 
@@ -13,7 +17,10 @@ import {
     OFFICIAL_X_FEED_ID,
 } from "./official-x-post-service";
 import { translateOfficialXPost } from "./official-x-post-translation";
-import { fetchOfficialXLatestPost } from "./official-x-timeline";
+import {
+    fetchOfficialXLatestPost,
+    type OfficialXNewPost,
+} from "./official-x-timeline";
 
 const OFFICIAL_X_SYNC_INTERVAL_MS = 12 * 60 * 60 * 1000;
 // Longer than the route's hard duration; protects a run just before a slot boundary.
@@ -48,7 +55,10 @@ export async function syncOfficialXFeed(): Promise<OfficialXSyncResult> {
     const previous = feed.content
         ? officialXPostSchema.parse(feed.content)
         : null;
-    const incoming = await fetchOfficialXLatestPost(previous?.id);
+    let newPosts: OfficialXNewPost[] = [];
+    const incoming = await fetchOfficialXLatestPost(previous?.id, (posts) => {
+        newPosts = posts;
+    });
     let post = incoming ?? previous;
     let changed = false;
 
@@ -71,6 +81,16 @@ export async function syncOfficialXFeed(): Promise<OfficialXSyncResult> {
             incoming.text !== previous.text ||
             JSON.stringify(incoming.links) !== JSON.stringify(previous.links))
     ) {
+        // 처음 받는 것(기준 글이 없다)은 지난 글 5개일 수 있어 자동 게시하지 않는다.
+        // 보낼 줄은 기준 글을 옮기기 전에 넣는다. 저장이 실패해 다시 받아도 같은 글은 한 번만 들어간다
+        if (previous && newPosts.length > 0) {
+            await db.$transaction(async (tx) => {
+                for (const newPost of newPosts) {
+                    await queueOfficialXSocial(tx, newPost);
+                }
+            });
+            dispatchSocialAfterResponse();
+        }
         // Persist the cursor/raw post BEFORE Gemini: translation failures never refetch this post.
         post = { ...incoming, translations: null };
         await save(post);

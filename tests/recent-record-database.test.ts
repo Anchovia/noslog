@@ -2,33 +2,24 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/db", async () => {
     const value = process.env.TEST_DATABASE_URL;
     if (!value) return { default: {} };
-    const url = new URL(value);
-    if (!["localhost", "127.0.0.1"].includes(url.hostname))
-        throw new Error(
-            "Recent-record integration tests require a local database."
-        );
-    const { PrismaClient } = await import("@prisma/client");
-    const { PrismaPg } = await import("@prisma/adapter-pg");
-    const { PRISMA_PG_SESSION_OPTIONS } = await import("@/lib/prisma-pg");
+    const { createLocalTestClient } = await import("./helpers/local-database");
     return {
-        default: new PrismaClient({
-            adapter: new PrismaPg({
-                connectionString: value,
-                options: PRISMA_PG_SESSION_OPTIONS,
-            }),
-        }),
+        default: createLocalTestClient(
+            value,
+            "Recent-record integration tests require a local database."
+        ),
     };
 });
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 import db from "@/lib/db";
-import { updateRecentPlay } from "@/lib/services/user/update-recent-play";
-import { updateRecentBestRecords } from "@/lib/services/user/update-recent-best-records";
-import { updatePlayData } from "@/lib/services/user/update-play-data";
-import { updateGrade } from "@/lib/services/user/update-grade";
+import { updateRecentPlay } from "@/features/sync/server/update-recent-play";
+import { updateRecentBestRecords } from "@/features/sync/server/update-recent-best-records";
+import { updatePlayData } from "@/features/sync/server/update-play-data";
+import { updateGrade } from "@/features/sync/server/update-grade";
 import { getUserChartScoreTrend } from "@/features/music/server/music-detail-data";
 import { getGlobalRankingPage } from "@/features/rankings/server/global-ranking-data";
-import type { SyncMusicInput } from "@/lib/services/music/update-music";
-import { legacyBesttime } from "@/lib/player-stats";
+import type { SyncMusicInput } from "@/features/sync/schemas/sync-request-schema";
+import { legacyBesttime } from "@/lib/profile/player-stats";
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)(
     "recent record pipeline on isolated PostgreSQL",
@@ -61,7 +52,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             title: "Test",
             grade_basic: Math.floor(score / 100),
         });
-        // 실제 경로처럼 앞 동기화를 닫고 새로 연다 — 사람당 처리 중은 하나(data_syncs_one_processing_per_user, 2026-10-16)
+        // 실제 경로처럼 앞 동기화를 닫고 새로 연다. 사람당 처리 중은 하나(data_syncs_one_processing_per_user)
         const sync = async (
             time: string,
             scope: "full" | "recent" = "recent"
@@ -79,7 +70,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 },
             });
         };
-        // 곡 상세가 넘기는 지금 기록 모양(besttime 글자는 best_at 에서, 2026-10-16 P5-1)
+        // 곡 상세가 넘기는 지금 기록 모양(besttime 글자는 best_at 에서)
         const record = async () => {
             const row = await db.playData.findUniqueOrThrow({
                 where: {
@@ -142,7 +133,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 gradeBasic: 9700,
                 gradeRecital: null,
             });
-            // 동기화 결과는 player_stats 에(2026-10-16 P5-1 — User 옛 열에는 쓰지 않는다)
+            // 동기화 결과는 player_stats 에(User 옛 열에는 쓰지 않는다)
             expect(
                 await db.playerStats.findUniqueOrThrow({ where: { userId } })
             ).toMatchObject({
@@ -164,7 +155,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             expect(points.map((point) => point.score)).toEqual([
                 950000, 970000,
             ]);
-            // 앞 점은 최근 플레이 원문, 뒤 점은 기록 스냅샷 — 기록 시각은 전체 동기화 형식으로 쓴다(2026-10-16 B3)
+            // 앞 점은 최근 플레이 원문, 뒤 점은 기록 스냅샷: 기록 시각은 전체 동기화 형식으로 쓴다
             expect(points.map((point) => point.play_time)).toEqual([
                 "2026/09/20 10:00",
                 "2026-09-20 10:10",
@@ -254,7 +245,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 },
             ];
             await updatePlayData(userId, full, fullSync.id);
-            // 전체 기록은 바뀐 줄만 고친다 — 같은 줄(id)이 그대로 남는다(2026-10-15 D6)
+            // 전체 기록은 바뀐 줄만 고친다. 같은 줄(id)이 그대로 남는다
             const firstRowId = (await record()).id;
             const recentSync = await sync("2026-09-21T04:00:00Z");
             await updateRecentPlay(

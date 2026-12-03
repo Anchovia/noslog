@@ -38,11 +38,11 @@ const profilePlaySchema = z.object({
     fullCombo: z.boolean(),
     contribution: z.number().nullable(),
     playedAt: z.string().nullable(),
-    /** 그 채보에서의 순위 — 점수를 공개한 플레이어 사이(곡 상세 순위표와 같은 RANK). 최근 플레이는 없음 */
+    /** 그 채보에서의 순위: 점수를 공개한 플레이어 사이(곡 상세 순위표와 같은 RANK). 최근 플레이는 없다 */
     chartRank: z.number().int().positive().nullable().default(null),
-    /** 베스트 50 안의 순번(Grd 기여 순) — 거르거나 다른 순으로 봐도 그대로. 베스트가 아니면 없음 */
+    /** 베스트 50 안의 순번(Grd 기여 순): 거르거나 다른 순으로 봐도 그대로. 베스트가 아니면 없다 */
     position: z.number().int().positive().nullable().default(null),
-    /** 최근 플레이 — 그 판이 그때까지의 최고 점수를 넘었는지(첫 플레이 포함, 2026-09-26) */
+    /** 최근 플레이: 그 판이 그때까지의 최고 점수를 넘었는지(첫 플레이 포함) */
     newBest: z.boolean().default(false),
 });
 export const profileListPayloadSchema = z.object({
@@ -75,7 +75,6 @@ export type ProfileProgressPayload = z.infer<
     typeof profileProgressPayloadSchema
 >;
 
-/** 「기록」 탭(2026-09-25 2단계) — 베스트 50 · 모든 기록, 정렬, 20개씩(검색 · 필터 없음 — 2026-09-26) */
 export const PROFILE_RECORDS_PAGE_SIZE = 20;
 export const PROFILE_RECORD_SORTS = [
     "value",
@@ -87,6 +86,7 @@ export const profileRecordsQuerySchema = z.object({
     view: z.enum(["best", "all"]).default("best"),
     mode: profileModeSchema.default("basic"),
     sort: z.enum(PROFILE_RECORD_SORTS).default("value"),
+    q: z.string().trim().max(100).default(""),
     offset: z.coerce.number().int().min(0).max(100000).default(0),
 });
 export const profileRecordsPayloadSchema = z.object({

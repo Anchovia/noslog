@@ -2,44 +2,38 @@ import { createHash } from "node:crypto";
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-vi.mock("server-only", () => ({}));
 vi.mock("@/lib/env/server", () => ({ serverEnv: {} }));
 vi.mock("@/lib/db", async () => {
     const value = process.env.TEST_DATABASE_URL;
     if (!value) return { default: {} };
-    const url = new URL(value);
-    if (!["localhost", "127.0.0.1"].includes(url.hostname))
-        throw new Error("Partner OAuth tests require a local database.");
-    const { PrismaClient } = await import("@prisma/client");
-    const { PrismaPg } = await import("@prisma/adapter-pg");
-    const { PRISMA_PG_SESSION_OPTIONS } = await import("@/lib/prisma-pg");
+    const { createLocalTestClient } = await import("./helpers/local-database");
     return {
-        default: new PrismaClient({
-            adapter: new PrismaPg({
-                connectionString: value,
-                options: PRISMA_PG_SESSION_OPTIONS,
-            }),
-        }),
+        default: createLocalTestClient(
+            value,
+            "Partner OAuth tests require a local database."
+        ),
     };
 });
 
+import { authenticateOAuthClient } from "@/features/partner/server/oauth-client-service";
 import {
     approveAuthorization,
-    authenticateBearer,
-    authenticateOAuthClient,
     enqueueRecordsInvalidationForUser,
-    exchangeAuthorizationCode,
     findActiveGrant,
-    refreshAccessToken,
     revokeGrantByUser,
-    revokeOAuthToken,
     updateSharedItems,
-} from "@/features/partner/server/oauth-service";
+} from "@/features/partner/server/oauth-grant-service";
+import {
+    authenticateBearer,
+    exchangeAuthorizationCode,
+    refreshAccessToken,
+    revokeOAuthToken,
+} from "@/features/partner/server/oauth-token-service";
 import { hashOAuthSecret } from "@/features/partner/server/oauth-tokens";
 import { dispatchPartnerOutbox } from "@/features/partner/server/partner-outbox";
 import db from "@/lib/db";
 
-// 파트너 OAuth 흐름(뮤즈캣 연동 B, 2026-10-20) — 실제 Postgres 로 code 1회 · refresh 회전 · 재사용 폐기 · 해제 알림을 본다
+// 파트너 OAuth 흐름(뮤즈캣 연동): 실제 Postgres 로 code 1회, refresh 회전, 재사용 폐기, 해제 알림을 본다
 describe.skipIf(!process.env.TEST_DATABASE_URL)(
     "partner OAuth on isolated PostgreSQL",
     () => {
@@ -167,7 +161,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 scope: null,
             });
             expect(rotated.ok).toBe(true);
-            // 응답을 놓친 재시도 — 새 토큰이 아직 안 쓰였으니 한 번 더 받아 준다
+            // 응답을 놓친 재시도: 새 토큰이 아직 안 쓰였으니 한 번 더 받아 준다
             const retried = await refreshAccessToken({
                 clientId,
                 refreshToken: firstRefresh,
@@ -414,7 +408,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 refreshToken: first,
                 scope: null,
             });
-            // 응답을 놓친 재시도 — 먼저 낸 토큰은 거두고 새 토큰을 다시 낸다
+            // 응답을 놓친 재시도: 먼저 낸 토큰은 거두고 새 토큰을 다시 낸다
             const retried = await refreshAccessToken({
                 clientId,
                 refreshToken: first,

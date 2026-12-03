@@ -3,19 +3,20 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
+import { z } from "zod";
 
-import {
-    arcadeCabinetSchema,
-    arcadeHoursSchema,
-    publicArcadeSchema,
-} from "@/features/arcades/schemas/public-arcade-schema";
 import {
     ARCADE_CABINET_TAGS,
     ARCADE_FACILITIES,
     knownArcadeValues,
     knownFeatureValue,
     legacyToPublicArcadeHours,
-} from "@/lib/arcade-details";
+} from "@/features/arcades/arcade-details";
+import {
+    arcadeCabinetSchema,
+    arcadeHoursSchema,
+    publicArcadeSchema,
+} from "@/features/arcades/schemas/public-arcade-schema";
 import { PUBLIC_DATA_REVALIDATE_SECONDS } from "@/lib/cache-policy";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
@@ -75,6 +76,11 @@ function publicWebsite(value: string | null | undefined) {
     }
 }
 
+function facilityNotes(value: unknown) {
+    const parsed = z.record(z.string(), z.string()).safeParse(value);
+    return parsed.success ? parsed.data : {};
+}
+
 function toPublicArcade(record: ArcadeRecord, now: Date) {
     const details = record.publicDetails;
     const hours = arcadeHoursSchema.safeParse(details?.hours);
@@ -83,7 +89,7 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
         slug: details?.slug ?? String(record.id),
         name: record.name,
         nativeLanguage: details?.nativeLanguage ?? null,
-        // 지역 · 주소는 공개 정보가 정본(2026-10-16 D6 — 옛 칸은 백필 뒤 쓰지 않는다)
+        // 지역, 주소는 공개 정보가 정본(옛 칸은 백필 뒤 쓰지 않는다)
         region: details?.administrativeArea ?? null,
         locality: details?.locality ?? null,
         countryCode: details?.countryCode ?? "KR",
@@ -101,6 +107,11 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
             record.coinCount && record.coinCount > 0 ? record.coinCount : null,
         creditLabel: details?.creditLabel ?? null,
         facilities: knownArcadeValues(ARCADE_FACILITIES, details?.facilities),
+        facilitiesAbsent: (details?.facilitiesAbsent ?? []).filter(
+            (key): key is "parking" | "smoking" =>
+                key === "parking" || key === "smoking"
+        ),
+        facilityNotes: facilityNotes(details?.facilityNotes),
         notes: record.notes,
         preferredCount: record._count.users >= 3 ? record._count.users : null,
         cabinets: record.cabinets.map((cabinet) => {
@@ -117,7 +128,7 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
                         : latest,
                 null
             );
-            // 이용자 확인이 관리자 검증보다 새로우면 「가동」 으로 본다. 상태(양호·주의)는 관리자 검증만 말한다
+            // 이용자 확인이 관리자 검증보다 새로우면 「가동」 으로 본다. 상태(양호, 주의)는 관리자 검증만 말한다
             const userConfirmed =
                 lastCheck !== null &&
                 (!adminVerified || lastCheck > cabinet.verifiedAt!);
@@ -154,6 +165,7 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
                     ),
                 },
                 featureNote: cabinet.featureNote,
+                cameraNote: cabinet.cameraNote,
                 verifiedAt: userConfirmed
                     ? lastCheck!.toISOString()
                     : adminVerified
@@ -163,7 +175,7 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
                 lastCheckedAt: lastCheck?.toISOString() ?? null,
                 checkCount: new Set(cabinet.checks.map((check) => check.userId))
                     .size,
-                // 같은 사람이 여러 번 보낸 신고는 한 건으로 — 한 사람이 수를 부풀리지 못하게
+                // 같은 사람이 여러 번 보낸 신고는 한 건으로: 한 사람이 수를 부풀리지 못하게
                 openReports: new Set(
                     cabinet.reports.map((report) => report.userId)
                 ).size,
@@ -204,7 +216,7 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
                 cabinet.checks.map((c) => c.userId)
             )
         ).size,
-        // 공개 영업시간이 없으면 옛 영업시간을 옮겨 쓴다 — 영업 중·종료와 7일 표가 같은 값을 본다
+        // 공개 영업시간이 없으면 옛 영업시간을 옮겨 쓴다. 영업 중, 종료와 7일 표가 같은 값을 본다
         hours: hours.success
             ? hours.data
             : legacyToPublicArcadeHours(record.businessHours),
@@ -241,8 +253,8 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
 }
 
 /*
- * 공개 오락실은 모두에게 같다 — arcades 태그로 캐시하고(2026-10-15 S7) 확인 · 신고 · 선호 · 관리자 저장 때 비운다.
- * 30일 확인 · 60일 신고 창과 예약 공개(사진 · 다른 이름) · 유효 기간은 캐시를 만든 시각 기준이라 최대 한 시간 늦게 바뀔 수 있다.
+ * 공개 오락실은 모두에게 같다. arcades 태그로 캐시하고 확인, 신고, 선호, 관리자 저장 때 비운다.
+ * 30일 확인, 60일 신고 창과 예약 공개(사진, 다른 이름), 유효 기간은 캐시를 만든 시각 기준이라 최대 한 시간 늦게 바뀔 수 있다.
  * 내 확인 기체는 사람마다 달라 캐시 밖에서 따로 읽는다
  */
 const queryPublicArcades = unstable_cache(

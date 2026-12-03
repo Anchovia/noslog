@@ -11,16 +11,18 @@ export default function AnnouncementPagination({
     page,
     totalPages,
     category,
+    search,
 }: {
     page: number;
     totalPages: number;
     /** 쪽을 넘겨도 분류 필터를 유지한다 */
     category: AnnouncementCategory | null;
+    search: string;
 }) {
     const t = useTranslations();
     const href = useLocalizedHref();
     const pageHref = (value: number) =>
-        `${href("/announcements")}${announcementsQuery(category, value)}`;
+        `${href("/announcements")}${announcementsQuery(category, value, search)}`;
     return (
         <Pagination
             page={page}

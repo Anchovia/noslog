@@ -1,6 +1,6 @@
 // 방문 통계
 
-// 방문·API 통계 — 날짜(서울)·종류·열쇠별 합계만 둔다. 90일 뒤 지운다(privacyRetention)
+// 방문, API 통계: 날짜(서울), 종류, 열쇠별 합계만 둔다. 90일 뒤 지운다(privacyRetention)
 model AnalyticsDailyCount {
   date  DateTime      @db.Date
   kind  AnalyticsKind

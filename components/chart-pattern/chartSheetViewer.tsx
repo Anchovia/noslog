@@ -1,57 +1,58 @@
 "use client";
 
-import { Info, Pencil, Share2 } from "lucide-react";
+import {
+    Activity,
+    Calendar,
+    CalendarCheck,
+    Info,
+    Link2,
+    List,
+    Lock,
+    Music2,
+    Pencil,
+    Share2,
+    Timer,
+    UserRound,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { useQuery } from "@tanstack/react-query";
-import BackLink from "@/components/ui/back-link";
+import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import PageContainer from "@/components/layout/page-container";
+import MusicJacket from "@/components/music/music-jacket";
+import ActionMenu from "@/components/ui/action-menu";
 import Avatar from "@/components/ui/avatar";
+import BackLink from "@/components/ui/back-link";
 import { foundationButtonClass } from "@/components/ui/button";
+import IconRow, { IconRows } from "@/components/ui/icon-row";
 import ModalDialog from "@/components/ui/modal-dialog";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import ChartComments, {
-    ChartCommentStageEntry,
+    ChartCommentBubble,
     chartCommentsOptions,
     useChartCommentDraft,
 } from "@/features/contributions/components/chart-comments";
-import ChartDraftEntry from "@/features/contributions/components/chart-draft-entry";
+import ChartDraftEntry, {
+    ChartDraftNarrowDialog,
+    useChartDraftText,
+} from "@/features/contributions/components/chart-draft-entry";
 import ContributionLabel from "@/features/contributions/components/contribution-label";
 import type { NameLabel } from "@/features/contributions/contribution-level";
-import type { ChartCommentItem } from "@/features/contributions/server/chart-draft-service";
-import {
-    getChartNoteRenderPoints,
-    getGlissandoSnapRenderPoints,
-} from "@/lib/chart-pattern/editor";
+import { formatProfileDate } from "@/features/profile/profile-utils";
+import type { ChartCommentItem } from "@/features/contributions/server/chart-comment-service";
+import { useViewerDefaults } from "@/components/chart-pattern/useViewerDefaults";
 import { getChartPlaybackDurationMs } from "@/lib/chart-pattern/playback";
-import {
-    HAND_COLORS,
-    SHEET_COLORS,
-    STAGE_CANVAS,
-} from "@/lib/chart-pattern/stageColors";
-import {
-    trillHexes,
-    trillSolidSpan,
-    trillUnion,
-} from "@/lib/chart-pattern/trillShape";
-import {
-    CHART_LANE_COUNT,
-    isChartLaneGroupBoundary,
-    type ChartDocument,
-    type ChartHand,
-    type ChartNote,
-} from "@/lib/chart-pattern/schema";
+import { type ChartDocument } from "@/lib/chart-pattern/schema";
+import type { UnlockStep } from "@/lib/music/unlock-condition";
 import {
     formatBpm,
     formatEditorTime,
-    getBeatMarkers,
     getMeasureMarkers,
     getMeasurePanels,
     tickToMilliseconds,
-    type MeasureMarker,
 } from "@/lib/chart-pattern/timing";
 
 import ChartSheetStrip from "./chartSheetStrip";
@@ -66,30 +67,37 @@ interface ChartSheetViewerProps {
     level: number;
     revision: number | null;
     document: ChartDocument;
-    backHref: string;
+    /** 머리 그림 띠, 정보 창 머리의 자켓 */
+    jacket?: { index: string; background: string | null };
+    /** 정보 창 「수록일」 줄: YYYY-MM-DD */
+    releasedAt?: string | null;
+    /** 정보 창 「해금 조건」 줄: 이 난이도 몫 단계(이름은 번역 끝난 것) */
+    unlockSteps?: UnlockStep[];
+    /** 관리자 미리보기에서만 편집기로 돌아가는 링크로 쓴다. 공개 쪽 머리에는 돌아가기를 두지 않는다 */
+    backHref?: string;
     preview?: boolean;
-    /** 출처 표기(2026-09-24 C2) — 공개 채보만. extracted = 영상 추출 버전에서 나온 채보 */
+    /** 출처 표기: 공개 채보만. extracted = 영상 추출 버전에서 나온 채보 */
     source?: ChartSource;
-    /** 유저 기여(2026-09-24 3단계) — 공개 채보만. 「고치기 ›」 · 「채보 의견」 구역 */
+    /** 유저 기여: 공개 채보만. 「고치기 ›」, 「채보 의견」 구역 */
     contribution?: ChartViewerContribution;
 }
 
-export interface ChartSource {
-    /** 작성자 — 유저 기여 채보면 실제 작성자 + 기여 라벨(E1), 아니면 공개한 운영자 */
+interface ChartSource {
+    /** 작성자: 유저 기여 채보면 실제 작성자 + 기여 라벨, 아니면 공개한 운영자 */
     author: {
         id: number | null;
         name: string;
-        /** 프로필 이미지(2026-09-26 — 이름 옆 동그랗게) */
+        /** 프로필 이미지(이름 옆 동그랗게) */
         avatar: string | null;
         label: NameLabel | null;
     } | null;
-    /** 작성자와 공개한 사람이 다를 때(유저 기여 채보)만 — 출처 창에 따로 적는다 */
+    /** 작성자와 공개한 사람이 다를 때(유저 기여 채보)만: 출처 창에 따로 적는다 */
     publisher: { name: string } | null;
     publishedAt: string | null;
     extracted: boolean;
 }
 
-export interface ChartViewerContribution {
+interface ChartViewerContribution {
     chartId: number;
     signedIn: boolean;
     canModerate: boolean;
@@ -97,7 +105,7 @@ export interface ChartViewerContribution {
     loginHref: string;
     returnTo: string;
     initialComments: ChartCommentItem[];
-    /** 주소 `?t=` — 처음 열 때 그 시각으로 */
+    /** 주소 `?t=`: 처음 열 때 그 시각으로 */
     initialTimeMs: number | null;
 }
 
@@ -105,19 +113,52 @@ const VID2BMAP_PAPER_URL =
     "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11705207";
 const VID2BMAP_GITHUB_URL = "https://github.com/Neutrinoant/vid2bmap";
 
-const CHART_WIDTH = 220;
-const MEASURE_GUTTER_WIDTH = 56;
-export const PANEL_WIDTH = CHART_WIDTH + MEASURE_GUTTER_WIDTH;
-export const PANEL_HEIGHT = 720;
-export type SheetPanel = { index: number; startMs: number; endMs: number };
-export const PADDING_TOP = 30;
-export const PADDING_BOTTOM = 34;
-const PANEL_NOTE_EDGE_INSET = 4;
-export const PANEL_MEASURE_EDGE_INSET = 5;
-const PANEL_BOUNDARY_EPSILON_MS = 0.001;
-
-// 손 색 = 토큰 `--nl-hand-*` 와 같은 값(2026-09-26 H1 — 범례 · 전체 악보 · 낙하형 한 벌)
-const handColors: Record<ChartHand, string> = HAND_COLORS;
+/** 폰, 태블릿 곡 머리 동작: 정보, 고치기, 공유를 「⋯」 하나로 묶은 메뉴(프로필 머리와 같은 공용 메뉴) */
+function ChartCompactMenu({
+    contribution,
+    preview,
+    onInfo,
+    onShare,
+}: {
+    contribution: ChartViewerContribution | undefined;
+    preview: boolean | undefined;
+    onInfo: () => void;
+    onShare: () => void;
+}) {
+    const t = useTranslations();
+    const router = useRouter();
+    const [narrow, setNarrow] = useState(false);
+    const { text: editText } = useChartDraftText(
+        contribution?.chartId ?? 0,
+        contribution?.signedIn ?? false,
+        t("contribution.entry.edit")
+    );
+    const items = [
+        { label: t("chart.infoShort"), onSelect: onInfo },
+        contribution
+            ? {
+                  label: editText,
+                  onSelect: () =>
+                      contribution.signedIn
+                          ? setNarrow(true)
+                          : router.push(contribution.loginHref),
+              }
+            : null,
+        preview ? null : { label: t("chart.share"), onSelect: onShare },
+    ].filter((item) => item !== null);
+    return (
+        <>
+            <ActionMenu label={t("profile.more")} items={items} />
+            {contribution ? (
+                <ChartDraftNarrowDialog
+                    open={narrow}
+                    onOpenChange={setNarrow}
+                    href={contribution.draftHref}
+                />
+            ) : null}
+        </>
+    );
+}
 
 function chartContentEnd(document: ChartDocument) {
     return document.notes.reduce((maximum, note) => {
@@ -138,6 +179,9 @@ export default function ChartSheetViewer({
     level,
     revision,
     document,
+    jacket,
+    releasedAt = null,
+    unlockSteps = [],
     backHref,
     preview = false,
     source,
@@ -147,10 +191,19 @@ export default function ChartSheetViewer({
     const t = useTranslations();
     const numberLocale =
         locale === "ja" ? "ja-JP" : locale === "en" ? "en-US" : "ko-KR";
-    const [viewMode, setViewMode] = useState<"falling" | "sheet">("falling");
-    const [sourceOpen, setSourceOpen] = useState(false);
-    // 폰 「더보기」 창(2026-09-26 Y1, 유튜브 폰 설명 창)
+    // 화면 설정 「채보 뷰어 기본값」 보기 방식: 이 방문에서 바꾸기 전에는 기본값을 쓴다
+    const [viewerDefaults] = useViewerDefaults();
+    const [viewChoice, setViewMode] = useState<"falling" | "sheet" | null>(
+        null
+    );
+    const viewMode = viewChoice ?? viewerDefaults.view;
+    // 전체화면이던 채 보기를 바꾸면 새 뷰어가 이어서 전체화면에 들어간다(뷰어마다 전체화면 요소가 달라 전환 때 사라진다)
+    const [fullscreenOn, setFullscreenOn] = useState(false);
+    const resumeFullscreen = { start: fullscreenOn, onChange: setFullscreenOn };
+    // 「정보」 창: 넓은 폭 버튼, 좁은 폭 「더보기」 가 같이 연다
     const [infoOpen, setInfoOpen] = useState(false);
+    // 의견 쓰기 상자를 열 때 재생을 멈추는 신호
+    const [pauseRequest, setPauseRequest] = useState(0);
     const stageRef = useRef<HTMLDivElement | null>(null);
     const [clock] = useState(() =>
         createPlaybackClock(contribution?.initialTimeMs ?? 0)
@@ -167,13 +220,10 @@ export default function ChartSheetViewer({
         ),
         enabled: Boolean(contribution),
     }).data;
-    // 쓰기 칸 상태 — 무대 아래(1056 이상) · 의견 구역(1055 이하) 두 자리가 나눠 쓴다(2026-10-15 L2)
+    // 쓰기 칸 상태: 무대 아래(1056 이상), 의견 구역(1055 이하) 두 자리가 나눠 쓴다
     const commentDraft = useChartCommentDraft(contribution?.chartId ?? 0);
     const markers = useMemo(
-        () =>
-            comments
-                .filter((comment) => !comment.resolved)
-                .map((comment) => comment.timeMs),
+        () => comments.map((comment) => comment.timeMs),
         [comments]
     );
     const playbackDurationMs = useMemo(
@@ -203,7 +253,7 @@ export default function ChartSheetViewer({
     );
 
     const difficultyClass = `nl-level--${difficulty.toLowerCase()}`;
-    // 의견 시각 누름 · 주소 `?t=` — 낙하형으로 그 시각에 서고, 캔버스가 보이게 올린다. 주소는 공유용으로 바꿔 둔다
+    // 의견 시각 누름, 주소 `?t=`: 낙하형으로 그 시각에 서고, 캔버스가 보이게 올린다. 주소는 공유용으로 바꿔 둔다
     const seekTo = (timeMs: number) => {
         setViewMode("falling");
         setSeekRequest({ timeMs, key: Date.now() });
@@ -217,7 +267,7 @@ export default function ChartSheetViewer({
         );
         stageRef.current?.scrollIntoView({ block: "start" });
     };
-    // 무대 아래 동작 버튼(2026-09-26 A, 유튜브 채널 줄의 버튼 자리) — 고치기 · 출처(영상 추출만) · 공유
+    // 무대 아래 동작 버튼(유튜브 채널 줄의 버튼 자리): 고치기, 출처(영상 추출만), 공유
     const actionClass = foundationButtonClass({ variant: "secondary" });
     async function copyLink() {
         const url = new URL(window.location.href);
@@ -229,12 +279,30 @@ export default function ChartSheetViewer({
             toast.error(t("tiers.linkCopyFailed"));
         }
     }
-    // 넓은 화면 = 기본 크기 보조 버튼 아이콘+글자, 폰 = 글자 없는 아이콘 버튼(유튜브 폰 동작 줄 — 이름은 스크린리더 · 툴팁)
+    // 넓은 화면 = 기본 크기 보조 버튼 아이콘+글자, 폰 = 글자 없는 아이콘 버튼(유튜브 폰 동작 줄: 이름은 스크린리더, 툴팁)
     function renderActions(compact: boolean) {
-        const iconClass = foundationButtonClass({
-            variant: "ghost",
-            size: "icon",
-        });
+        // 정보: 가운데 창(노트 배치, 링크, 채보 정보). 폰, 태블릿 머리는 「더 보기」 메뉴 항목이 같은 창을 연다
+        const infoButton = (
+            <button
+                type="button"
+                className={actionClass}
+                onClick={() => setInfoOpen(true)}
+            >
+                <Info className="nl-icon" aria-hidden />
+                {t("chart.infoShort")}
+            </button>
+        );
+        if (compact)
+            return (
+                <div className="nl-chart-viewer__actions">
+                    <ChartCompactMenu
+                        contribution={contribution}
+                        preview={preview}
+                        onInfo={() => setInfoOpen(true)}
+                        onShare={() => void copyLink()}
+                    />
+                </div>
+            );
         return (
             <div className="nl-chart-viewer__actions">
                 {contribution ? (
@@ -244,119 +312,115 @@ export default function ChartSheetViewer({
                         loginHref={contribution.loginHref}
                         signedIn={contribution.signedIn}
                         label={t("contribution.entry.edit")}
-                        className={compact ? iconClass : actionClass}
+                        className={actionClass}
                         icon={<Pencil className="nl-icon" aria-hidden />}
-                        iconOnly={compact}
                     />
                 ) : null}
-                {/* 폰은 출처를 「더보기」 창 끝에 합친다(2026-09-26 M1) — ⓘ 는 넓은 화면만 */}
-                {source?.extracted && !compact ? (
-                    <button
-                        type="button"
-                        className={compact ? iconClass : actionClass}
-                        onClick={() => setSourceOpen(true)}
-                        aria-label={
-                            compact ? t("chart.source.open") : undefined
-                        }
-                        title={compact ? t("chart.source.open") : undefined}
-                    >
-                        <Info className="nl-icon" aria-hidden />
-                        {compact ? null : t("chart.source.open")}
-                    </button>
-                ) : null}
+                {infoButton}
                 {preview ? null : (
                     <button
                         type="button"
-                        className={compact ? iconClass : actionClass}
+                        className={actionClass}
                         onClick={() => void copyLink()}
-                        aria-label={compact ? t("chart.share") : undefined}
-                        title={compact ? t("chart.share") : undefined}
                     >
                         <Share2 className="nl-icon" aria-hidden />
-                        {compact ? null : t("chart.share")}
+                        {t("chart.share")}
                     </button>
                 )}
             </div>
         );
     }
-    // 작성자 — 동그란 프로필 이미지 + 이름 + 기여 라벨(2026-09-26, 사용자)
-    function renderAuthor(prefixed: boolean) {
+    // 작성자: 넓은 폭: 오른쪽 맞춤 글(위 「채보」 흐림, 아래 이름 + 기여 라벨) 오른쪽에 아바타 56(Quaver 「Created by」). 좁은 폭: 아바타 32, 이름, 라벨 한 줄
+    function renderAuthor(wide: boolean) {
         if (!source?.author) return null;
+        const label = <ContributionLabel label={source.author.label} />;
+        if (!wide)
+            return (
+                <p className="nl-chart-viewer__byline nl-body-secondary">
+                    <Avatar
+                        src={source.author.avatar}
+                        size="compact"
+                        fallbackName={source.author.name}
+                    />
+                    {source.author.name}
+                    {label}
+                </p>
+            );
         return (
-            <p className="nl-chart-viewer__byline nl-body-secondary">
+            <div className="nl-chart-viewer__author">
+                <div className="nl-chart-viewer__author-text">
+                    <span className="nl-metadata nl-muted">
+                        {t("chart.source.chart")}
+                    </span>
+                    <span className="nl-chart-viewer__author-name">
+                        <strong className="nl-entity-title">
+                            {source.author.name}
+                        </strong>
+                        {label}
+                    </span>
+                </div>
                 <Avatar
                     src={source.author.avatar}
-                    size="compact"
                     fallbackName={source.author.name}
+                    className="nl-chart-viewer__author-avatar"
                 />
-                {prefixed
-                    ? t("chart.source.author", { name: source.author.name })
-                    : source.author.name}
-                <ContributionLabel label={source.author.label} />
-            </p>
+            </div>
         );
     }
-    const metadata = (
-        <p className="nl-body-secondary">
-            {t("chart.noteCount", {
-                count: document.notes.length.toLocaleString(numberLocale),
-            })}
-            {revision === null
-                ? ""
-                : ` · ${t(
-                      preview
-                          ? "chart.savedRevision"
-                          : "chart.publishedRevision",
-                      { revision }
-                  )}`}
-            {" · "}
-            {formatEditorTime(playbackDurationMs)}
-        </p>
-    );
 
-    // 출처 — 채보(작성자 · 공개 버전 · 날짜) · 노트 배치(영상 추출만). 넓은 화면 「출처 보기」 창과 폰 「더보기」 창 끝이 같이 쓴다
-    function sourceDetails() {
-        if (!source) return null;
-        return (
-            <dl className="nl-chart-viewer__sources">
-                <div>
-                    <dt className="nl-metadata nl-muted">
-                        {t("chart.source.chart")}
-                    </dt>
-                    <dd>
-                        {renderAuthor(false)}
-                        {revision !== null && source.publishedAt ? (
-                            <p className="nl-metadata nl-muted">
-                                {t(
-                                    source.publisher
-                                        ? "chart.source.publishedBy"
-                                        : "chart.source.published",
-                                    {
-                                        revision,
-                                        name: source.publisher?.name ?? "",
-                                        date: new Intl.DateTimeFormat(
-                                            numberLocale,
-                                            { dateStyle: "medium" }
-                                        ).format(new Date(source.publishedAt)),
-                                    }
-                                )}
-                            </p>
-                        ) : null}
-                    </dd>
-                </div>
-                {source.extracted ? (
-                    <div>
-                        <dt className="nl-metadata nl-muted">
+    // 정보 창: 머리(자켓 48 + 제목 + 「채보 정보」 흐림), 노트 배치(영상 추출만), 링크, 채보 정보(아이콘 사실 줄)
+    const bpms = document.timingPoints.map((point) => point.bpm);
+    const bpmText =
+        Math.min(...bpms) === Math.max(...bpms)
+            ? `BPM ${formatBpm(bpms[0])}`
+            : `BPM ${formatBpm(Math.min(...bpms))}–${formatBpm(Math.max(...bpms))}`;
+    const tempoChanges = Math.max(0, document.timingPoints.length - 1);
+    const noteTypeCount = (type: string) =>
+        document.notes.filter((note) => note.type === type).length;
+    const infoDialog = (
+        <ModalDialog
+            open={infoOpen}
+            onOpenChange={setInfoOpen}
+            size="large"
+            title={
+                <span className="nl-chart-info__title">
+                    {jacket ? (
+                        <MusicJacket
+                            index={jacket.index}
+                            background={jacket.background}
+                            title={title}
+                            appearance="foundation"
+                            className="nl-chart-info__jacket"
+                        />
+                    ) : null}
+                    <span className="nl-chart-info__heading">
+                        <span className="nl-entity-title">{title}</span>
+                        <span className="nl-control nl-muted">
+                            {t("chart.info")}
+                        </span>
+                    </span>
+                </span>
+            }
+        >
+            <div className="nl-chart-info nl-stack nl-stack--24">
+                {source?.extracted ? (
+                    <section className="nl-stack nl-stack--8">
+                        <h3 className="nl-component-title">
                             {t("chart.source.notes")}
-                        </dt>
-                        <dd>
-                            <p className="nl-body-secondary">
-                                {t("chart.source.notesBody")}
-                            </p>
-                            <p className="nl-body-secondary">
-                                {t("chart.source.tool")}
-                            </p>
-                            <p className="nl-metadata">
+                        </h3>
+                        <p className="nl-body-secondary">
+                            {t("chart.source.notesBody")}
+                        </p>
+                        <p className="nl-control">{t("chart.source.tool")}</p>
+                    </section>
+                ) : null}
+                {source?.extracted ? (
+                    <section className="nl-stack nl-stack--8">
+                        <h3 className="nl-component-title">
+                            {t("chart.link")}
+                        </h3>
+                        <IconRows>
+                            <IconRow icon={Link2} detail={VID2BMAP_PAPER_URL}>
                                 <a
                                     href={VID2BMAP_PAPER_URL}
                                     target="_blank"
@@ -365,7 +429,8 @@ export default function ChartSheetViewer({
                                 >
                                     {t("chart.source.paper")}
                                 </a>
-                                {" · "}
+                            </IconRow>
+                            <IconRow icon={Link2} detail={VID2BMAP_GITHUB_URL}>
                                 <a
                                     href={VID2BMAP_GITHUB_URL}
                                     target="_blank"
@@ -374,45 +439,241 @@ export default function ChartSheetViewer({
                                 >
                                     GitHub
                                 </a>
-                            </p>
-                        </dd>
-                    </div>
+                            </IconRow>
+                        </IconRows>
+                    </section>
                 ) : null}
-            </dl>
-        );
-    }
+                <section className="nl-stack nl-stack--8">
+                    <h3 className="nl-component-title">{t("chart.info")}</h3>
+                    <IconRows>
+                        <IconRow icon={Activity}>
+                            {bpmText} · {t("music.info.tempoChanges")}{" "}
+                            {t("music.info.tempoChangesCount", {
+                                count: tempoChanges,
+                            })}
+                        </IconRow>
+                        <IconRow icon={Music2}>
+                            {t("chart.noteCount", {
+                                count: document.notes.length.toLocaleString(
+                                    numberLocale
+                                ),
+                            })}
+                        </IconRow>
+                        <IconRow icon={Timer}>
+                            {formatEditorTime(playbackDurationMs)}
+                        </IconRow>
+                        <IconRow icon={List}>
+                            {(["tenuto", "glissando", "trill"] as const)
+                                .map(
+                                    (type) =>
+                                        `${t(`music.filter.${type}`)} ${noteTypeCount(type).toLocaleString(numberLocale)}`
+                                )
+                                .join(" · ")}
+                        </IconRow>
+                        {releasedAt ? (
+                            <IconRow icon={Calendar}>
+                                {t("chart.releasedOn", {
+                                    date:
+                                        locale === "ko"
+                                            ? formatProfileDate(
+                                                  releasedAt,
+                                                  "ko",
+                                                  "",
+                                                  "UTC"
+                                              )
+                                            : releasedAt,
+                                })}
+                            </IconRow>
+                        ) : null}
+                        {unlockSteps.length ? (
+                            <IconRow icon={Lock}>
+                                {t("music.info.unlock")}{" "}
+                                {unlockSteps
+                                    .map((step) =>
+                                        step.requires
+                                            ? t("music.info.unlockRequires", {
+                                                  title: step.requires.title,
+                                                  difficulty:
+                                                      step.requires.difficulty,
+                                              })
+                                            : step.name
+                                    )
+                                    .join(" · ")}
+                            </IconRow>
+                        ) : null}
+                        {revision !== null && source?.publishedAt ? (
+                            <IconRow icon={CalendarCheck}>
+                                {t(
+                                    source.publisher
+                                        ? "chart.source.publishedBy"
+                                        : "chart.source.published",
+                                    {
+                                        revision,
+                                        name: source.publisher?.name ?? "",
+                                        date:
+                                            locale === "ko"
+                                                ? formatProfileDate(
+                                                      source.publishedAt,
+                                                      "ko",
+                                                      "",
+                                                      "Asia/Seoul"
+                                                  )
+                                                : new Intl.DateTimeFormat(
+                                                      numberLocale,
+                                                      { dateStyle: "medium" }
+                                                  ).format(
+                                                      new Date(
+                                                          source.publishedAt
+                                                      )
+                                                  ),
+                                    }
+                                )}
+                            </IconRow>
+                        ) : null}
+                        {source?.author ? (
+                            <IconRow icon={UserRound}>
+                                {renderAuthor(false)}
+                            </IconRow>
+                        ) : null}
+                    </IconRows>
+                </section>
+            </div>
+        </ModalDialog>
+    );
 
-    function sourceDialog() {
-        if (!source) return null;
-        return (
-            <ModalDialog
-                open={sourceOpen}
-                onOpenChange={setSourceOpen}
-                title={t("chart.source.title")}
-            >
-                {sourceDetails()}
-            </ModalDialog>
-        );
-    }
+    // 보기 전환, 의견 말풍선: 낙하형은 무대 안 오른쪽 위(전환 아래 8에 말풍선, 오른쪽 끝 맞춤), 전체 악보는 도구 줄 오른쪽(말풍선, 전환, 전체화면)
+    const viewSwitch = (
+        <SegmentedControl
+            label={t("chart.viewMode")}
+            value={viewMode}
+            onValueChange={setViewMode}
+            options={[
+                { value: "falling", label: t("chart.falling") },
+                { value: "sheet", label: t("chart.sheet") },
+            ]}
+        />
+    );
+    const bubbleAt = (placement: "stage" | "sheet") =>
+        contribution ? (
+            <ChartCommentBubble
+                signedIn={contribution.signedIn}
+                returnTo={contribution.returnTo}
+                draft={commentDraft}
+                clock={clock}
+                placement={placement}
+                onOpen={() => setPauseRequest((value) => value + 1)}
+            />
+        ) : null;
 
     return (
         <PageContainer
-            className="noslog-ui nl-chart-viewer"
+            className="noslog-ui nl-chart-viewer nl-stack nl-stack--24"
             data-comment-entry={contribution ? "" : undefined}
         >
-            <BackLink href={backHref}>{t("chart.back")}</BackLink>
-            {/* 무대 먼저(2026-09-26 A, 유튜브 시청 페이지) — 조작은 무대 위에 겹치고, 곡 정보 · 동작은 무대 아래.
-                보기 방식 세그먼트는 무대 바로 위에 늘 보이게(2026-09-26 V1 — 조작 줄 아이콘은 안 보여 되돌림) */}
-            <div className="nl-chart-viewer__view">
-                <SegmentedControl
-                    label={t("chart.viewMode")}
-                    value={viewMode}
-                    onValueChange={setViewMode}
-                    options={[
-                        { value: "falling", label: t("chart.falling") },
-                        { value: "sheet", label: t("chart.sheet") },
-                    ]}
-                />
+            {preview && backHref ? (
+                <BackLink href={backHref}>{t("chart.back")}</BackLink>
+            ) : null}
+            {/* 넓은 화면(1056+) 머리(Quaver): 자켓 그림 띠 220, 자켓 200 이 띠에 110 걸침, 자켓 오른쪽 제목 묶음, 띠 오른쪽 아래 버튼, 띠 아래 오른쪽 작성자 */}
+            <header className="nl-chart-viewer__head nl-chart-viewer__head--wide">
+                <div className="nl-chart-viewer__band">
+                    {jacket ? (
+                        <span
+                            className="nl-chart-viewer__band-image"
+                            aria-hidden
+                        >
+                            <MusicJacket
+                                index={jacket.index}
+                                background={jacket.background}
+                                title={title}
+                                appearance="foundation"
+                            />
+                        </span>
+                    ) : null}
+                    <div className="nl-chart-viewer__band-actions">
+                        {renderActions(false)}
+                    </div>
+                </div>
+                <div className="nl-chart-viewer__headline">
+                    {jacket ? (
+                        <MusicJacket
+                            index={jacket.index}
+                            background={jacket.background}
+                            title={title}
+                            appearance="foundation"
+                            className="nl-chart-viewer__jacket"
+                        />
+                    ) : null}
+                    <div className="nl-chart-viewer__titles">
+                        <div className="nl-chart-viewer__title-row">
+                            <h1 className="nl-page-title">{title}</h1>
+                            <span className={`nl-control ${difficultyClass}`}>
+                                {difficulty} · Lv {level}
+                            </span>
+                            {preview ? (
+                                <span className="nl-metadata nl-muted">
+                                    {t("chart.preview")}
+                                </span>
+                            ) : null}
+                        </div>
+                        {localizedTitle ? (
+                            <p className="nl-body-secondary nl-muted">
+                                {localizedTitle}
+                            </p>
+                        ) : null}
+                        <p className="nl-body-secondary">
+                            {artist ?? t("chart.unknownArtist")}
+                        </p>
+                    </div>
+                    {renderAuthor(true)}
+                </div>
+            </header>
+            {/* 폰, 태블릿 머리(유튜브 폰 시청 화면): 뷰어 위(PC 와 같은 순서). 자켓 80 + 제목 한 줄(오른쪽 끝 정보, 고치기, 공유 아이콘), 난이도, 곡 이름, 아티스트, 작성자 */}
+            <header className="nl-chart-viewer__head nl-chart-viewer__head--compact">
+                <div className="nl-chart-viewer__compact-main">
+                    {jacket ? (
+                        <MusicJacket
+                            index={jacket.index}
+                            background={jacket.background}
+                            title={title}
+                            appearance="foundation"
+                            className="nl-chart-viewer__compact-jacket"
+                        />
+                    ) : null}
+                    <div className="nl-chart-viewer__titles">
+                        <div className="nl-chart-viewer__compact-title-row">
+                            <h1 className="nl-page-title nl-chart-viewer__compact-title">
+                                {title}
+                            </h1>
+                            {renderActions(true)}
+                        </div>
+                        <p className="nl-chart-viewer__compact-level">
+                            <span className={`nl-control ${difficultyClass}`}>
+                                {difficulty} · Lv {level}
+                            </span>
+                            {preview ? (
+                                <span className="nl-metadata nl-muted">
+                                    {t("chart.preview")}
+                                </span>
+                            ) : null}
+                        </p>
+                        {localizedTitle ? (
+                            <p className="nl-body-secondary nl-muted">
+                                {localizedTitle}
+                            </p>
+                        ) : null}
+                        <p className="nl-body-secondary">
+                            {artist ?? t("chart.unknownArtist")}
+                        </p>
+                    </div>
+                </div>
+                {source?.author ? (
+                    <div className="nl-chart-viewer__byline-row nl-chart-viewer__byline-row--compact">
+                        {renderAuthor(false)}
+                    </div>
+                ) : null}
+            </header>
+            {/* 무대: 조작 줄은 무대 아래쪽에 겹치고, 보기 전환은 무대 안 오른쪽 위 16, 그 아래 8 에 의견 말풍선 */}
+            <div className="nl-chart-viewer__stage-group">
                 <div
                     ref={stageRef}
                     className="nl-chart-viewer__stage"
@@ -422,6 +683,9 @@ export default function ChartSheetViewer({
                         document.notes.length === 0 ? (
                             <p className="nl-chart-viewer__placeholder nl-body-secondary nl-muted">
                                 {t("chart.empty")}
+                                <span className="nl-chart-stage__corner">
+                                    {viewSwitch}
+                                </span>
                             </p>
                         ) : (
                             <FallingChartViewer
@@ -429,6 +693,16 @@ export default function ChartSheetViewer({
                                 seekRequest={seekRequest}
                                 markers={contribution ? markers : undefined}
                                 onTimeChange={clock.set}
+                                pauseRequest={pauseRequest}
+                                resumeFullscreen={resumeFullscreen}
+                                overlay={
+                                    <>
+                                        {bubbleAt("stage")}
+                                        {viewSwitch}
+                                    </>
+                                }
+                                headStart={bubbleAt("sheet")}
+                                headEnd={viewSwitch}
                             />
                         )
                     ) : (
@@ -437,129 +711,15 @@ export default function ChartSheetViewer({
                             document={document}
                             measureMarkers={measureMarkers}
                             durationMs={playbackDurationMs}
+                            resumeFullscreen={resumeFullscreen}
+                            onTimeChange={clock.set}
+                            toolsStart={bubbleAt("sheet")}
+                            toolsEnd={viewSwitch}
                         />
                     )}
                 </div>
-                {/* 쓰기 줄은 무대 바로 아래(2026-10-15 L2, SoundCloud · 니코니코) — 재생을 보면서 쓴다. 1055 이하는 의견 구역 안 */}
-                {contribution ? (
-                    <ChartCommentStageEntry
-                        signedIn={contribution.signedIn}
-                        returnTo={contribution.returnTo}
-                        draft={commentDraft}
-                        clock={clock}
-                    />
-                ) : null}
             </div>
-            {/* 넓은 화면(1056+) 머리 — 제목 묶음 → 채보 줄(작성자 · 동작) → 정보 상자 */}
-            <header className="nl-chart-viewer__head nl-chart-viewer__head--wide">
-                <div className="nl-chart-viewer__titles">
-                    <div className="nl-chart-viewer__title-row">
-                        <h1 className="nl-page-title">{title}</h1>
-                        <span className={`nl-control ${difficultyClass}`}>
-                            {difficulty} · Lv {level}
-                        </span>
-                        {preview ? (
-                            <span className="nl-metadata nl-muted">
-                                {t("chart.preview")}
-                            </span>
-                        ) : null}
-                    </div>
-                    {localizedTitle ? (
-                        <p className="nl-body-secondary nl-muted">
-                            {localizedTitle}
-                        </p>
-                    ) : null}
-                    <p className="nl-body-secondary">
-                        {artist ?? t("chart.unknownArtist")}
-                    </p>
-                </div>
-                <div className="nl-chart-viewer__byline-row">
-                    {renderAuthor(true)}
-                    {renderActions(false)}
-                </div>
-                {/* 정보 상자 — 노트 수 · 버전 · 길이 → 영상 추출 → 손 범례 */}
-                <div className="nl-chart-viewer__info">
-                    {metadata}
-                    {source?.extracted ? (
-                        <p className="nl-metadata nl-muted">
-                            {t("chart.source.extracted")}
-                        </p>
-                    ) : null}
-                    <div className="nl-chart-viewer__legend">
-                        <Legend hand="left" label={t("chart.leftHand")} />
-                        <Legend hand="right" label={t("chart.rightHand")} />
-                    </div>
-                </div>
-            </header>
-            {/* 폰 · 태블릿 머리(2026-09-26 Y1, 유튜브 폰 시청 화면) — 제목 한 줄 → 메타 한 줄 + 「더보기」 → 작성자 · 아이콘 동작 */}
-            <header className="nl-chart-viewer__head nl-chart-viewer__head--compact">
-                <div className="nl-chart-viewer__titles">
-                    <h1 className="nl-page-title nl-chart-viewer__compact-title">
-                        {title}
-                    </h1>
-                    <div className="nl-chart-viewer__compact-meta">
-                        <p className="nl-metadata nl-muted">
-                            <span className={difficultyClass}>
-                                {difficulty} · Lv {level}
-                            </span>
-                            {" · "}
-                            {artist ?? t("chart.unknownArtist")}
-                            {" · "}
-                            {t("chart.noteCount", {
-                                count: document.notes.length.toLocaleString(
-                                    numberLocale
-                                ),
-                            })}
-                            {" · "}
-                            {formatEditorTime(playbackDurationMs)}
-                        </p>
-                        <button
-                            type="button"
-                            className="nl-chart-viewer__more nl-metadata"
-                            onClick={() => setInfoOpen(true)}
-                        >
-                            {t("chart.more")}
-                        </button>
-                    </div>
-                </div>
-                <div className="nl-chart-viewer__byline-row nl-chart-viewer__byline-row--compact">
-                    {renderAuthor(false)}
-                    {renderActions(true)}
-                </div>
-            </header>
-            <ModalDialog
-                open={infoOpen}
-                onOpenChange={setInfoOpen}
-                title={t("chart.info")}
-            >
-                <div className="nl-chart-viewer__info-sheet">
-                    <div className="nl-chart-viewer__titles">
-                        <p className="nl-entity-title">{title}</p>
-                        {localizedTitle ? (
-                            <p className="nl-body-secondary nl-muted">
-                                {localizedTitle}
-                            </p>
-                        ) : null}
-                        <p className="nl-body-secondary">
-                            <span className={`nl-control ${difficultyClass}`}>
-                                {difficulty} · Lv {level}
-                            </span>
-                            {" · "}
-                            {artist ?? t("chart.unknownArtist")}
-                        </p>
-                    </div>
-                    <div className="nl-chart-viewer__info">
-                        {metadata}
-                        <div className="nl-chart-viewer__legend">
-                            <Legend hand="left" label={t("chart.leftHand")} />
-                            <Legend hand="right" label={t("chart.rightHand")} />
-                        </div>
-                    </div>
-                    {/* 출처(2026-09-26 M1) — 폰은 ⓘ 창 대신 여기 */}
-                    {sourceDetails()}
-                </div>
-            </ModalDialog>
-            {sourceDialog()}
+            {infoDialog}
             {contribution ? (
                 <ChartComments
                     chartId={contribution.chartId}
@@ -567,467 +727,9 @@ export default function ChartSheetViewer({
                     signedIn={contribution.signedIn}
                     canModerate={contribution.canModerate}
                     returnTo={contribution.returnTo}
-                    clock={clock}
-                    draft={commentDraft}
                     onSeek={seekTo}
                 />
             ) : null}
         </PageContainer>
     );
-}
-
-// 범례 점 색 = 손 토큰(--nl-hand-left · --nl-hand-right, chartViewer.css) — DOM 이라 토큰을 바로 쓴다
-function Legend({ hand, label }: { hand: ChartHand; label: string }) {
-    return (
-        <span className="nl-chart-viewer__legend-item nl-body-secondary">
-            <span
-                className="nl-chart-viewer__legend-dot"
-                data-hand={hand}
-                aria-hidden
-            />
-            {label}
-        </span>
-    );
-}
-
-export function drawPanel(
-    context: CanvasRenderingContext2D,
-    {
-        startMs,
-        endMs,
-        document,
-        measureMarkers,
-        startDetails = true,
-    }: {
-        startMs: number;
-        endMs: number;
-        document: ChartDocument;
-        measureMarkers: MeasureMarker[];
-        /**
-         * 열 맨 아래(시작) 마디선의 BPM · 박자 글자 — 전체 악보 띠는 열 아래 여백을 잘라 이어 붙여 글자가 반만 보인다.
-         * 띠는 이 글자를 아래 열 이음새 라벨(시각 위)로 따로 쓰므로 그리지 않는다(2026-09-25)
-         */
-        startDetails?: boolean;
-    }
-) {
-    const chartHeight = PANEL_HEIGHT - PADDING_TOP - PADDING_BOTTOM;
-    const laneWidth = CHART_WIDTH / CHART_LANE_COUNT;
-    const panelDuration = Math.max(1, endMs - startMs);
-    const chartBottom = PANEL_HEIGHT - PADDING_BOTTOM;
-    const yForTime = (timeMs: number) =>
-        chartBottom - ((timeMs - startMs) / panelDuration) * chartHeight;
-    const yForMeasureTime = (timeMs: number) =>
-        Math.min(chartBottom - PANEL_MEASURE_EDGE_INSET, yForTime(timeMs));
-
-    context.clearRect(0, 0, PANEL_WIDTH, PANEL_HEIGHT);
-    context.fillStyle = STAGE_CANVAS;
-    context.fillRect(0, 0, PANEL_WIDTH, PANEL_HEIGHT);
-
-    context.save();
-    context.beginPath();
-    context.rect(0, PADDING_TOP, PANEL_WIDTH, chartHeight);
-    context.clip();
-
-    for (let lane = 0; lane <= CHART_LANE_COUNT; lane += 1) {
-        const x = MEASURE_GUTTER_WIDTH + lane * laneWidth + 0.5;
-        const isGroupBoundary = isChartLaneGroupBoundary(lane);
-        context.strokeStyle = isGroupBoundary
-            ? SHEET_COLORS.laneGroupLine
-            : SHEET_COLORS.laneLine;
-        context.lineWidth = isGroupBoundary ? 1 : 0.5;
-        context.beginPath();
-        context.moveTo(x, PADDING_TOP);
-        context.lineTo(x, PANEL_HEIGHT - PADDING_BOTTOM);
-        context.stroke();
-    }
-
-    const beats = getBeatMarkers(
-        document.timingPoints,
-        document.ticksPerQuarter,
-        startMs,
-        endMs
-    );
-    for (const beat of beats) {
-        if (beat.timeMs >= endMs - PANEL_BOUNDARY_EPSILON_MS) continue;
-        const y =
-            (beat.accent
-                ? yForMeasureTime(beat.timeMs)
-                : yForTime(beat.timeMs)) + 0.5;
-        context.strokeStyle = beat.accent
-            ? SHEET_COLORS.beatAccentLine
-            : SHEET_COLORS.beatLine;
-        context.lineWidth = beat.accent ? 1.2 : 0.7;
-        context.beginPath();
-        context.moveTo(beat.accent ? 3 : MEASURE_GUTTER_WIDTH, y);
-        context.lineTo(PANEL_WIDTH, y);
-        context.stroke();
-    }
-
-    for (const note of document.notes) {
-        const noteStart = tickToMilliseconds(
-            note.tick,
-            document.timingPoints,
-            document.ticksPerQuarter
-        );
-        const noteEnd = tickToMilliseconds(
-            note.tick + note.durationTicks,
-            document.timingPoints,
-            document.ticksPerQuarter
-        );
-        const hasDuration = noteEnd > noteStart + PANEL_BOUNDARY_EPSILON_MS;
-        const overlapsPanel = hasDuration
-            ? noteEnd > startMs + PANEL_BOUNDARY_EPSILON_MS &&
-              noteStart < endMs - PANEL_BOUNDARY_EPSILON_MS
-            : noteStart >= startMs - PANEL_BOUNDARY_EPSILON_MS &&
-              noteStart < endMs - PANEL_BOUNDARY_EPSILON_MS;
-        if (!overlapsPanel) continue;
-        drawSheetNote(context, {
-            note,
-            laneWidth,
-            chartLeft: MEASURE_GUTTER_WIDTH,
-            yForTime,
-            chartTop: PADDING_TOP,
-            chartBottom,
-            document,
-        });
-    }
-    context.restore();
-
-    context.fillStyle = SHEET_COLORS.columnBackground;
-    context.fillRect(0, 0, PANEL_WIDTH, PADDING_TOP);
-    context.fillRect(
-        0,
-        PANEL_HEIGHT - PADDING_BOTTOM,
-        PANEL_WIDTH,
-        PADDING_BOTTOM
-    );
-    context.fillStyle = SHEET_COLORS.measureDetail;
-    context.font = "10px ui-monospace, monospace";
-    context.textBaseline = "middle";
-    context.fillText(
-        formatEditorTime(endMs),
-        MEASURE_GUTTER_WIDTH + 6,
-        PADDING_TOP / 2
-    );
-    drawMeasureAnnotations(context, {
-        markers: measureMarkers,
-        startMs,
-        endMs,
-        yForMeasureTime,
-        startDetails,
-    });
-}
-
-function drawMeasureAnnotations(
-    context: CanvasRenderingContext2D,
-    {
-        markers,
-        startMs,
-        endMs,
-        yForMeasureTime,
-        startDetails,
-    }: {
-        markers: MeasureMarker[];
-        startMs: number;
-        endMs: number;
-        yForMeasureTime: (timeMs: number) => number;
-        startDetails: boolean;
-    }
-) {
-    const visibleMarkers = markers.filter(
-        (marker) =>
-            marker.timeMs >= startMs - PANEL_BOUNDARY_EPSILON_MS &&
-            marker.timeMs < endMs - PANEL_BOUNDARY_EPSILON_MS
-    );
-
-    context.save();
-    context.textAlign = "left";
-    for (const marker of visibleMarkers) {
-        const y = yForMeasureTime(marker.timeMs) + 0.5;
-        context.fillStyle = SHEET_COLORS.measureNumber;
-        context.font = "600 8px ui-monospace, monospace";
-        context.textBaseline = "bottom";
-        context.fillText(String(marker.measureNumber), 4, y - 2);
-
-        if (
-            !startDetails &&
-            Math.abs(marker.timeMs - startMs) <= PANEL_BOUNDARY_EPSILON_MS
-        )
-            continue;
-        let detailY = y + 2;
-        context.fillStyle = SHEET_COLORS.measureDetail;
-        context.font = "9px ui-monospace, monospace";
-        context.textBaseline = "top";
-        if (marker.showBpm) {
-            context.fillText(`BPM ${formatBpm(marker.bpm)}`, 4, detailY);
-            detailY += 10;
-        }
-        if (marker.showTimeSignature) {
-            context.fillText(
-                `${marker.numerator}/${marker.denominator}`,
-                4,
-                detailY
-            );
-        }
-    }
-    context.restore();
-}
-
-function drawSheetNote(
-    context: CanvasRenderingContext2D,
-    {
-        note,
-        laneWidth,
-        chartLeft,
-        yForTime,
-        chartTop,
-        chartBottom,
-        document,
-    }: {
-        note: ChartNote;
-        laneWidth: number;
-        chartLeft: number;
-        yForTime: (timeMs: number) => number;
-        chartTop: number;
-        chartBottom: number;
-        document: ChartDocument;
-    }
-) {
-    const yForTick = (tick: number) =>
-        yForTime(
-            tickToMilliseconds(
-                tick,
-                document.timingPoints,
-                document.ticksPerQuarter
-            )
-        );
-    const yForRenderedTick = (tick: number) => {
-        const rawY = yForTick(tick);
-        return rawY >= chartTop - PANEL_BOUNDARY_EPSILON_MS &&
-            rawY <= chartBottom + PANEL_BOUNDARY_EPSILON_MS
-            ? Math.min(
-                  chartBottom - PANEL_NOTE_EDGE_INSET,
-                  Math.max(chartTop + PANEL_NOTE_EDGE_INSET, rawY)
-              )
-            : rawY;
-    };
-    const drawHead = (
-        lane: number,
-        width: number,
-        tick: number,
-        hand: ChartHand = note.hand,
-        small = false
-    ) =>
-        drawSheetCap(
-            context,
-            chartLeft + lane * laneWidth,
-            yForRenderedTick(tick),
-            width * laneWidth,
-            handColors[hand],
-            small
-        );
-
-    if (note.type === "standard") {
-        drawHead(note.lane, note.width, note.tick);
-        return;
-    }
-
-    if (note.type === "trill") {
-        // 게임처럼(2026-09-24 B′): 두 자리를 합친 범위 전체에 촘촘한 육각형, 칠 자리 쪽만 진하고 반대편은 옅어짐
-        const union = trillUnion(note);
-        const x1 = chartLeft + union.lane * laneWidth + 1;
-        const x2 = chartLeft + (union.lane + union.width) * laneWidth - 1;
-        const hexes = trillHexes(note, document.ticksPerQuarter);
-        for (let index = hexes.length - 1; index >= 0; index -= 1) {
-            const hex = hexes[index];
-            const yBottom = yForRenderedTick(hex.startTick) - 0.5;
-            const yTop = yForRenderedTick(hex.endTick) + 0.5;
-            // 긴 트릴은 여러 패널에 걸쳐 그려진다 — 이 패널 밖 조각은 보이지 않으니 그레이디언트를 만들지 않는다
-            if (yBottom < chartTop || yTop > chartBottom) continue;
-            const middle = (yBottom + yTop) / 2;
-            // 악보는 세로가 촘촘해 육각형이 낮다 — 모서리를 높이에 맞춰 화살표처럼 보이지 않게
-            const bevel = Math.min(
-                6,
-                (x2 - x1) * 0.12,
-                (yBottom - yTop) * 0.35
-            );
-            const span = trillSolidSpan(hex, union);
-            const gradient = context.createLinearGradient(x1, 0, x2, 0);
-            const solid = colorWithAlpha(handColors[note.hand], 0.82);
-            const clear = colorWithAlpha(handColors[note.hand], 0.04);
-            gradient.addColorStop(0, span.fadeLeft ? clear : solid);
-            gradient.addColorStop(span.from, solid);
-            gradient.addColorStop(span.to, solid);
-            gradient.addColorStop(1, span.fadeRight ? clear : solid);
-            context.save();
-            context.fillStyle = gradient;
-            context.beginPath();
-            context.moveTo(x1 + bevel, yBottom);
-            context.lineTo(x2 - bevel, yBottom);
-            context.lineTo(x2, middle);
-            context.lineTo(x2 - bevel, yTop);
-            context.lineTo(x1 + bevel, yTop);
-            context.lineTo(x1, middle);
-            context.closePath();
-            context.fill();
-            context.restore();
-        }
-        // 끝 막대(어두운 막대, 게임과 같은 자리)
-        const endY = yForRenderedTick(note.tick + note.durationTicks);
-        context.save();
-        context.fillStyle = STAGE_CANVAS;
-        context.strokeStyle = handColors[note.hand];
-        context.lineWidth = 1.2;
-        context.beginPath();
-        context.roundRect(x1 + 1, endY - 2.5, x2 - x1 - 2, 5, 2.5);
-        context.fill();
-        context.stroke();
-        context.restore();
-        drawHead(union.lane, union.width, note.tick);
-        const centerX = chartLeft + (union.lane + union.width / 2) * laneWidth;
-        drawSheetDiamond(
-            context,
-            centerX - 2.5,
-            yForRenderedTick(note.tick) + 1,
-            3.3,
-            SHEET_COLORS.trillDiamond
-        );
-        drawSheetDiamond(
-            context,
-            centerX + 2.5,
-            yForRenderedTick(note.tick) - 3,
-            2.4,
-            SHEET_COLORS.trillDiamond
-        );
-        return;
-    }
-
-    const points = getChartNoteRenderPoints(note);
-    for (let index = 0; index < points.length - 1; index += 1) {
-        const first = points[index];
-        const second = points[index + 1];
-        context.save();
-        context.globalAlpha = 0.58;
-        context.fillStyle = handColors[first.hand];
-        context.strokeStyle = handColors[second.hand];
-        context.lineWidth = 0.8;
-        context.beginPath();
-        context.moveTo(
-            chartLeft + first.lane * laneWidth + 1,
-            yForRenderedTick(first.tick)
-        );
-        context.lineTo(
-            chartLeft + (first.lane + first.width) * laneWidth - 1,
-            yForRenderedTick(first.tick)
-        );
-        context.lineTo(
-            chartLeft + (second.lane + second.width) * laneWidth - 1,
-            yForRenderedTick(second.tick)
-        );
-        context.lineTo(
-            chartLeft + second.lane * laneWidth + 1,
-            yForRenderedTick(second.tick)
-        );
-        context.closePath();
-        context.fill();
-        context.stroke();
-        context.globalAlpha = 0.72;
-        context.strokeStyle = SHEET_COLORS.noteOutline;
-        context.lineWidth = 0.9;
-        context.beginPath();
-        context.moveTo(
-            chartLeft + (first.lane + first.width / 2) * laneWidth,
-            yForRenderedTick(first.tick)
-        );
-        context.lineTo(
-            chartLeft + (second.lane + second.width / 2) * laneWidth,
-            yForRenderedTick(second.tick)
-        );
-        context.stroke();
-        context.restore();
-    }
-    const capPoints =
-        note.type === "glissando"
-            ? getGlissandoSnapRenderPoints(note, document.ticksPerQuarter)
-            : points;
-    for (const point of capPoints) {
-        drawHead(
-            point.lane,
-            point.width,
-            point.tick,
-            point.hand,
-            point.tick !== note.tick &&
-                point.tick !== note.tick + note.durationTicks
-        );
-    }
-}
-
-function drawSheetCap(
-    context: CanvasRenderingContext2D,
-    x: number,
-    centerY: number,
-    width: number,
-    handColor: string,
-    small = false
-) {
-    const height = small ? 3 : 4;
-    const bevel = Math.min(3.5, Math.max(1, width * 0.08));
-    const left = x + 1.5;
-    const right = x + width - 1.5;
-    const top = centerY - height / 2;
-    const bottom = centerY + height / 2;
-
-    context.save();
-    context.shadowColor = handColor;
-    context.shadowBlur = 2;
-    context.fillStyle = SHEET_COLORS.noteFace;
-    context.strokeStyle = handColor;
-    context.lineWidth = 0.7;
-    context.beginPath();
-    context.moveTo(left + bevel, top);
-    context.lineTo(right - bevel, top);
-    context.lineTo(right, centerY);
-    context.lineTo(right - bevel, bottom);
-    context.lineTo(left + bevel, bottom);
-    context.lineTo(left, centerY);
-    context.closePath();
-    context.fill();
-    context.stroke();
-    context.shadowBlur = 0;
-    context.globalAlpha = 0.32;
-    context.strokeStyle = handColor;
-    context.lineWidth = 0.6;
-    context.beginPath();
-    context.moveTo(left + bevel + 1, centerY + 1);
-    context.lineTo(right - bevel - 1, centerY + 1);
-    context.stroke();
-    context.restore();
-}
-
-/** "#rrggbb" → 같은 색의 rgba — 그라데이션이 투명 쪽에서 검게 번지지 않게 */
-function colorWithAlpha(hex: string, alpha: number) {
-    const value = Number.parseInt(hex.slice(1), 16);
-    return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`;
-}
-
-function drawSheetDiamond(
-    context: CanvasRenderingContext2D,
-    centerX: number,
-    centerY: number,
-    size: number,
-    color: string
-) {
-    context.save();
-    context.fillStyle = color;
-    context.strokeStyle = SHEET_COLORS.noteHighlight;
-    context.lineWidth = 0.8;
-    context.beginPath();
-    context.moveTo(centerX, centerY - size);
-    context.lineTo(centerX + size, centerY);
-    context.lineTo(centerX, centerY + size);
-    context.lineTo(centerX - size, centerY);
-    context.closePath();
-    context.fill();
-    context.stroke();
-    context.restore();
 }

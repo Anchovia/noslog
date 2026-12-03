@@ -1,8 +1,14 @@
-import { ChevronRight } from "lucide-react";
+import {
+    ChevronRight,
+    Eye,
+    Link2,
+    Monitor,
+    Settings,
+    UserRound,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import PageContainer, { PageHeading } from "@/components/layout/page-container";
-import BackLink from "@/components/ui/back-link";
 import type { SettingsCategory } from "@/features/settings/schemas/settings-schema";
 import { settingsCategorySchema } from "@/features/settings/schemas/settings-schema";
 import { cn } from "@/lib/cn";
@@ -10,12 +16,21 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { localizePath } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
 
+import SettingsLogoutItem from "./settings-logout-item";
+
 const titles: Record<SettingsCategory, MessageKey> = {
     experience: "settings.appearance",
     profile: "settings.profileTitle",
     privacy: "settings.privacy",
     connections: "settings.connections",
     account: "settings.account",
+};
+const icons: Record<SettingsCategory, typeof Monitor> = {
+    experience: Monitor,
+    profile: UserRound,
+    privacy: Eye,
+    connections: Link2,
+    account: Settings,
 };
 const summaries: Record<SettingsCategory, MessageKey> = {
     experience: "settings.experienceSummary",
@@ -35,7 +50,7 @@ export default async function SettingsLayout({
     category?: SettingsCategory;
     authenticated: boolean;
     accountHref?: string;
-    /** 분류 안 한 단계 아래(연결 › 뮤즈캣) — 뒤로 링크는 그 분류로, 제목은 하위 쪽이 로고와 함께 그린다(시안) */
+    /** 분류 안 한 단계 아래(연결 › 뮤즈캣): 뒤로 링크는 그 분류로, 제목은 하위 쪽이 로고와 함께 그린다 */
     subpage?: boolean;
     children: ReactNode;
 }) {
@@ -75,11 +90,20 @@ export default async function SettingsLayout({
                                     category === item ? "page" : undefined
                                 }
                             >
+                                {(() => {
+                                    const Icon = icons[item];
+                                    return (
+                                        <Icon
+                                            className="nl-icon nl-settings__icon"
+                                            aria-hidden
+                                        />
+                                    );
+                                })()}
                                 <span>
                                     <span className="nl-entity-title nl-settings__name">
                                         {t(titles[item])}
                                     </span>
-                                    {/* 넓은 화면 분류 이름 = 메뉴 줄 글자(control · 현재 emphasis-label) */}
+                                    {/* 넓은 화면 분류 이름: 메뉴 줄 글자(control, 현재 emphasis-label) */}
                                     <span
                                         className={cn(
                                             "nl-settings__name--wide",
@@ -94,19 +118,16 @@ export default async function SettingsLayout({
                                         {t(summaries[item])}
                                     </span>
                                 </span>
-                                <ChevronRight className="nl-icon" aria-hidden />
+                                <ChevronRight
+                                    className="nl-icon nl-settings__chevron"
+                                    aria-hidden
+                                />
                             </a>
                         ))}
+                        {authenticated ? <SettingsLogoutItem /> : null}
                     </nav>
                 </div>
                 <div className="nl-settings__detail">
-                    <BackLink
-                        href={subpage ? `${root}?category=${current}` : root}
-                        plain
-                        className={subpage ? undefined : "nl-settings__back"}
-                    >
-                        {t(subpage ? titles[current] : "settings.overview")}
-                    </BackLink>
                     {subpage ? null : (
                         <PageHeading title={t(titles[current])} />
                     )}

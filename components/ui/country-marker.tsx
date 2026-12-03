@@ -3,7 +3,7 @@ import Image from "next/image";
 
 import { useTranslations } from "@/components/i18n/locale-provider";
 
-/** 국기 칸 16(기본) · 24(large — 프로필 이름 옆, 2026-09-26 D5). 그림 높이는 칸의 3/4 */
+/** 국기 칸 16(기본), 24(large: 프로필 이름 옆). 그림 높이는 칸의 3/4 */
 export default function CountryMarker({
     country,
     size,

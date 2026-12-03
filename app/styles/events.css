@@ -1,50 +1,92 @@
-/* 이벤트 게시판(2026-09-18 L1) · 글쓰기(E2). 목록 = 「소식」 입구 탭 → 상태 칩 → 배너 카드(2026-09-26 E1), 상세 = 공지 상세 문법 */
+/* 이벤트 게시판, 글쓰기. 목록 = 「소식」 입구 탭, 상태 칩, 배너 카드, 상세 = 공지 상세 문법 */
 .noslog-ui .nl-events {
-    padding-bottom: var(--nl-spacing-48);
+    padding-bottom: var(--nl-page-bottom);
 }
 .noslog-ui .nl-events__actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--nl-spacing-8);
 }
-/* 탭 글자 뒤 개수 — 관리자 이벤트 탭(공개 목록은 칩 글자에 개수를 붙인다) */
-.noslog-ui .nl-events__count {
-    margin-inline-start: var(--nl-spacing-4);
-    font-weight: var(--nl-type-weight-regular);
+.noslog-ui .nl-events__heading-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--nl-spacing-12);
+    min-width: 0;
 }
-/* 배너 카드 — 폰 한 열, 672 이상 두 열(한 장 376). 카드 사이 세로 24 · 가로 16 */
+/* 배너 카드: 폰 한 열, 672 이상 두 열, 1056 이상 세 열(한 장 376). 카드 사이 12 */
 .noslog-ui .nl-events__cards {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--nl-spacing-24) var(--nl-spacing-16);
+    gap: var(--nl-space-box-gap);
 }
 @media (min-width: 672px) {
     .noslog-ui .nl-events__cards {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
-/* 카드 = 면 없음 · 배너 →12→ 제목 →4→ 기간 */
+@media (min-width: 1056px) {
+    .noslog-ui .nl-events__cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+/* 이벤트 카드 한 부품(홈, 목록) = 면 elevated, 놓인 것 그림자, 모서리 large. 배너, 그림 아래 칸(높이 77, 위 1px 선, 가운데, 제목, 간격 4, 기간) */
 .noslog-ui .nl-event-card {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--nl-spacing-4);
     min-width: 0;
+    overflow: hidden;
     overflow-wrap: anywhere;
+    border-radius: var(--nl-radius-large);
+    background: var(--nl-surface-elevated);
+    box-shadow: var(--nl-card-shadow);
 }
-.noslog-ui .nl-event-card > .nl-event-banner {
-    margin-bottom: var(--nl-spacing-8);
+.noslog-ui .nl-event-card__caption {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--nl-spacing-4);
+    min-height: calc(
+        var(--nl-spacing-64) + var(--nl-spacing-12) + var(--nl-stroke-default)
+    );
+    padding-inline: var(--nl-spacing-16);
+    border-top: var(--nl-stroke-default) solid var(--nl-border-divider);
+    text-align: center;
+}
+.noslog-ui .nl-event-card__caption > * {
+    max-width: 100%;
+}
+/* 누르는 카드 올림, 누름, 키 포커스 = 겹침(interaction/row), 그림자가 없다 */
+.noslog-ui .nl-event-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: transparent;
+    pointer-events: none;
+    transition: background-color var(--nl-motion-duration-d3)
+        var(--nl-ease-easing);
+}
+.noslog-ui .nl-event-card:is(:active, :focus-visible)::after {
+    background: var(--nl-press-row);
 }
 @media (hover: hover) {
+    .noslog-ui .nl-event-card:hover::after {
+        background: var(--nl-press-row);
+    }
     .noslog-ui .nl-event-card:hover .nl-entity-title {
         text-decoration: underline;
         text-underline-position: under;
     }
 }
-.noslog-ui .nl-event-card:focus-visible {
-    border-radius: var(--nl-radius-control);
+.noslog-ui .nl-event-card > .nl-event-banner {
+    border-radius: 0;
+    background: var(--nl-surface-control);
 }
-/* 대표 이미지 2.4 : 1 = Spectrum 2 quiet 카드의 미리보기 — 모서리 large · 둘레 없음, 카드를 올리면 그림자.
-   없으면 같은 비율의 elevated 면(홈 이벤트 카드와 같은 면) */
+/* 대표 이미지 2.4 : 1: 모서리 large, 둘레가 없다. 없으면 같은 비율의 elevated 면(카드 안에서는 surface/control) */
 .noslog-ui .nl-event-banner {
     position: relative;
     width: 100%;
@@ -54,62 +96,340 @@
     border-radius: var(--nl-radius-large);
     background: var(--nl-surface-elevated);
 }
-.noslog-ui .nl-event-card:focus-visible > .nl-event-banner {
-    box-shadow: var(--nl-overlay-shadow);
-}
+/* ⑰ 카드 그림 올림: 카드 틀은 그대로, 안쪽 그림만 커진다 */
 @media (hover: hover) {
-    .noslog-ui .nl-event-card:hover > .nl-event-banner {
-        box-shadow: var(--nl-overlay-shadow);
+    .noslog-ui .nl-event-card:hover > .nl-event-banner img {
+        scale: var(--nl-motion-scale-card-media);
     }
 }
 .noslog-ui .nl-event-banner img {
+    transition: scale var(--nl-motion-duration-d6) var(--nl-ease-card-media);
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
-/* 상세 — 공지 상세와 같은 간격(24) · 머리 안 8 · 머리 → 첫 내용 16 */
-.noslog-ui .nl-events__detail {
+/* 상세: 구역 사이 40(머리, 배너, 본문), 본문 글자색 strong. 공지 상세가 같은 틀을 쓴다 */
+.noslog-ui :is(.nl-events__detail, .nl-announcements__detail) {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: var(--nl-spacing-24);
+    gap: var(--nl-space-section);
     min-width: 0;
     overflow-wrap: anywhere;
 }
 .noslog-ui .nl-events__detail > a.nl-button {
     align-self: flex-start;
 }
-.noslog-ui .nl-events__heading {
+.noslog-ui
+    :is(.nl-events__detail, .nl-announcements__detail)
+    .nl-announcement-body {
+    color: var(--nl-content-strong);
+}
+/* 머리: 가운데 정렬: 상태 꼬리표, 16, 제목, 12, 작성자, 기간 16/24 기본 글자색 */
+.noslog-ui :is(.nl-events__heading, .nl-announcements__heading) {
     display: flex;
     flex-direction: column;
-    gap: var(--nl-spacing-8);
-    /* 페이지 제목 → 첫 내용 16 (글 간격 24 에서 당긴다) */
-    margin-bottom: calc(var(--nl-spacing-16) - var(--nl-spacing-24));
+    align-items: center;
+    text-align: center;
 }
-/* 글쓰기 — 칸 사이는 공용 폼 칸 규칙(24). 아래 버튼 줄은 공용 nl-form-bar(왼쪽 「삭제」 · 오른쪽 저장 상태 → 임시저장 → 게시 요청) */
-.noslog-ui .nl-events__form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-16);
-    min-width: 0;
+.noslog-ui :is(.nl-events__heading, .nl-announcements__heading) > h1 {
+    margin-top: var(--nl-spacing-16);
 }
-/* 반려된 글 — 안내 →16→ 「삭제」 */
+.noslog-ui
+    :is(
+        .nl-events__heading .nl-events__meta,
+        .nl-announcements__heading .nl-announcements__meta
+    ) {
+    margin: var(--nl-spacing-12) 0 0;
+    font-size: var(--nl-type-size-16);
+    line-height: var(--nl-type-line-height-24);
+    color: var(--nl-content-default);
+}
+/* 글쓰기: 검토 메모 상자, 내용 16(열 안 상자 사이). 컨테이너 간격(구역 사이)에서 당긴다 */
+.noslog-ui .nl-events > .nl-status + * {
+    margin-top: calc(var(--nl-space-box-gap) - var(--nl-space-section));
+}
+/* 반려된 글: 안내, 간격 16, 「삭제」 */
 .noslog-ui .nl-events__rejected {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--nl-spacing-16);
 }
-.noslog-ui .nl-events__form label.nl-button {
-    align-self: flex-start;
-}
 .noslog-ui .nl-events__help-row {
     display: flex;
     justify-content: space-between;
     gap: var(--nl-spacing-8);
 }
-.noslog-ui .nl-events__banner-field {
+
+/* 정렬(왼쪽 끝) + 칩 줄(오른쪽 끝) */
+.noslog-ui .nl-events__filters {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nl-spacing-12);
+    flex-wrap: wrap;
+}
+/* 내 글 줄: 높이 44, 제목, 상태 96, 날짜 110 */
+.noslog-ui .nl-my-events__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 96px 110px;
+    align-items: center;
+    gap: var(--nl-spacing-12);
+    min-height: calc(var(--nl-spacing-40) + var(--nl-spacing-4));
+}
+.noslog-ui .nl-my-events__status {
+    display: flex;
+    align-items: center;
     gap: var(--nl-spacing-8);
+}
+.noslog-ui .nl-my-events__date {
+    font-size: var(--nl-type-size-13);
+    line-height: var(--nl-type-line-height-18);
+    color: var(--nl-content-default);
+    text-align: end;
+}
+
+.noslog-ui .nl-event-shell {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+}
+.noslog-ui .nl-event-shell__note {
+    padding: var(--nl-spacing-16) var(--nl-page-margin) 0;
+}
+.noslog-ui .nl-event-editor {
+    --nl-event-bar-height: calc(var(--nl-spacing-64) + var(--nl-spacing-8));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1056px) {
+    .noslog-ui .nl-event-editor {
+        grid-template-columns: minmax(0, 1fr) 360px;
+    }
+}
+.noslog-ui .nl-event-editor__edit {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.noslog-ui .nl-event-editor__bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--nl-spacing-12);
+    min-height: var(--nl-event-bar-height);
+    padding-inline: var(--nl-spacing-16);
+}
+.noslog-ui .nl-event-editor__close {
+    margin-inline-end: auto;
+}
+.noslog-ui .nl-event-editor__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-16);
+    width: 100%;
+    max-width: var(--nl-container-reading);
+    min-width: 0;
+    margin-inline: auto;
+    padding: var(--nl-spacing-8) var(--nl-spacing-16) var(--nl-page-bottom);
+}
+.noslog-ui .nl-event-editor__insert {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nl-spacing-8);
+}
+.noslog-ui .nl-event-editor__banner {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--nl-radius-small);
+    background: var(--nl-surface-elevated);
+}
+.noslog-ui .nl-event-editor__banner > label:only-child {
+    margin: var(--nl-spacing-16);
+}
+.noslog-ui .nl-event-editor__banner-actions {
+    position: absolute;
+    top: var(--nl-spacing-8);
+    right: var(--nl-spacing-8);
+    display: flex;
+    gap: var(--nl-spacing-8);
+}
+.noslog-ui .nl-event-editor__ratio {
+    position: absolute;
+    bottom: var(--nl-spacing-8);
+    left: var(--nl-spacing-8);
+    background: var(--nl-surface-media-scrim);
+    color: var(--nl-content-on-media);
+}
+.noslog-ui .nl-event-editor__title {
+    width: 100%;
+    padding: var(--nl-spacing-8) 0;
+    border: 0;
+    background: transparent;
+    color: var(--nl-content-strong);
+    font-size: var(--nl-type-page-title-size);
+    line-height: var(--nl-type-page-title-line-height);
+    font-weight: var(--nl-type-weight-bold);
+}
+.noslog-ui .nl-event-editor__title:focus-visible,
+.noslog-ui .nl-event-editor__body-input:focus-visible {
+    outline: none;
+}
+.noslog-ui .nl-event-editor__body-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-8);
+}
+.noslog-ui .nl-event-editor__format {
+    display: flex;
+    flex-wrap: wrap;
+    align-self: flex-start;
+    gap: var(--nl-spacing-2);
+    padding: var(--nl-spacing-4);
+    border-radius: var(--nl-radius-control);
+    background: var(--nl-surface-elevated);
+}
+.noslog-ui .nl-event-editor__body-input {
+    display: block;
+    width: 100%;
+    min-height: calc(var(--nl-type-line-height-22) * 8);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--nl-content-strong);
+    font-size: var(--nl-type-size-16);
+    line-height: var(--nl-type-line-height-22);
+    field-sizing: content;
+    resize: none;
+}
+.noslog-ui .nl-event-editor__poll {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-12);
+    padding: var(--nl-spacing-20);
+    border-radius: var(--nl-radius-box);
+    background: var(--nl-surface-surface);
+    box-shadow: var(--nl-box-shadow);
+}
+.noslog-ui .nl-event-editor__poll-head {
+    display: flex;
+    align-items: center;
+    gap: var(--nl-spacing-8);
+}
+.noslog-ui .nl-event-editor__poll-head > h2 {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--nl-spacing-8);
+    min-width: 0;
+}
+.noslog-ui .nl-event-editor__poll-actions {
+    display: flex;
+    gap: var(--nl-spacing-4);
+}
+.noslog-ui .nl-event-editor__poll-options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.noslog-ui .nl-event-editor__poll-options > li {
+    display: flex;
+    align-items: center;
+    padding-inline: var(--nl-spacing-16);
+    border: var(--nl-stroke-default) solid var(--nl-border-default);
+    border-radius: var(--nl-radius-full);
+}
+.noslog-ui .nl-event-editor__rail {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-top: var(--nl-stroke-default) solid var(--nl-border-divider);
+}
+@media (min-width: 1056px) {
+    .noslog-ui .nl-event-editor__rail {
+        border-top: 0;
+        border-left: var(--nl-stroke-default) solid var(--nl-border-divider);
+    }
+}
+.noslog-ui .nl-event-editor__rail-title {
+    display: flex;
+    align-items: center;
+    min-height: var(--nl-event-bar-height);
+    padding-inline: var(--nl-spacing-24);
+    border-bottom: var(--nl-stroke-default) solid var(--nl-border-divider);
+    font-size: var(--nl-type-size-18);
+    line-height: var(--nl-type-line-height-24);
+    font-weight: var(--nl-type-weight-bold);
+    color: var(--nl-content-strong);
+}
+.noslog-ui .nl-event-editor__rail-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-8);
+    padding: var(--nl-spacing-24);
+    border-bottom: var(--nl-stroke-default) solid var(--nl-border-divider);
+}
+.noslog-ui .nl-event-editor__rail-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-8);
+    padding: var(--nl-spacing-24);
+    border-bottom: var(--nl-stroke-default) solid var(--nl-border-divider);
+}
+.noslog-ui .nl-event-editor__rail-row--switch {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+.noslog-ui .nl-event-editor__more-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-8);
+    padding: var(--nl-spacing-16) var(--nl-spacing-24);
+}
+.noslog-ui .nl-event-editor__rail-foot {
+    margin-top: auto;
+    padding: var(--nl-spacing-24);
+}
+.noslog-ui .nl-event-editor__rail-foot > * {
+    width: 100%;
+}
+.noslog-ui .nl-event-editor__preview {
+    width: 100%;
+    min-width: 0;
+    max-width: var(--nl-container-reading);
+    margin-inline: auto;
+}
+
+/* 상세 머리 글줄(공지, 이벤트): 폰 폭(672 미만)은 「 · 」 없이 항목마다 한 줄 */
+@media (max-width: 671.98px) {
+    .noslog-ui .nl-post-meta__item {
+        display: block;
+    }
+    .noslog-ui .nl-post-meta__sep {
+        display: none;
+    }
+}
+
+/* 이벤트 글쓰기 폰 폭(672 미만): 위 막대는 「게시 요청」 만 남기고 도움말, 임시저장, 미리보기를 ⋯ 로, 서식 막대는 소제목, 굵게, 기울임, 취소선만 앞에 두고 나머지를 ⋯ 로 */
+.noslog-ui .nl-event-editor__bar-tools {
+    display: contents;
+}
+.noslog-ui .nl-event-editor__bar-more,
+.noslog-ui .nl-event-editor__format-more {
+    display: none;
+}
+@media (max-width: 671.98px) {
+    .noslog-ui .nl-event-editor__bar-tools,
+    .noslog-ui .nl-event-editor__format-extra {
+        display: none;
+    }
+    .noslog-ui .nl-event-editor__bar-more,
+    .noslog-ui .nl-event-editor__format-more {
+        display: flex;
+    }
 }

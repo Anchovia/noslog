@@ -1,0 +1,32 @@
+/* 붙인 파일 한 줄(공용 FileRow: 피드백, 오락실 제보): 썸네일, 이름(말줄임), 크기, 지우기. 선 없는 줄, 지우기는 잉크가 오른쪽 12 에 서게 당김 */
+.noslog-ui .nl-file-row {
+    display: flex;
+    align-items: center;
+    gap: var(--nl-spacing-8);
+    min-height: var(--nl-control-height-medium);
+    padding-inline: var(--nl-spacing-12);
+    border-radius: var(--nl-radius-control);
+    background: transparent;
+}
+/* 썸네일: 줄 높이(medium 40) − 8, 위아래 4, 모서리 4(상자 안 항목), 비율 유지 채움 */
+.noslog-ui .nl-file-row__thumb {
+    flex: none;
+    width: calc(var(--nl-control-height-medium) - var(--nl-spacing-8));
+    height: calc(var(--nl-control-height-medium) - var(--nl-spacing-8));
+    border-radius: var(--nl-radius-small);
+    object-fit: cover;
+    background: var(--nl-surface-canvas);
+}
+.noslog-ui .nl-file-row__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* 지우기(아이콘 버튼 = 36 정사각)를 (36 − 20) / 2 만큼 당겨 잉크가 안쪽 12 에 */
+.noslog-ui .nl-file-row > .nl-button--icon {
+    margin-right: calc(
+        (var(--nl-icon-button-size) - var(--nl-icon-medium)) / -2
+    );
+}

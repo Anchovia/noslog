@@ -7,11 +7,11 @@ export const arcadeCabinetSchema = z
         position: z.number().int().nonnegative(),
         availability: z.enum(["unknown", "available", "unavailable"]),
         condition: z.enum(["unknown", "good", "normal", "caution"]),
-        // 위치 메모 — 이름 옆
+        // 위치 메모: 이름 옆
         note: z.string().nullable(),
-        // 상태 이유 — 보통·주의 상태 라벨의 팝오버. 나누기 전 기체는 이유가 위치 메모에 남아 있다
+        // 상태 이유: 보통, 주의 상태 라벨의 팝오버. 나누기 전 기체는 이유가 위치 메모에 남아 있다
         conditionNote: z.string().nullable(),
-        // 태그(아이콘 + 글자) · 특징(정해진 보기, 모르면 null) · 기타 글 — 2026-09-22
+        // 태그(아이콘 + 글자), 특징(정해진 보기, 모르면 null), 기타 글
         tags: z.array(
             z.enum(["broadcast", "headphone", "seat", "card_payment"])
         ),
@@ -21,12 +21,13 @@ export const arcadeCabinetSchema = z
             soundVolume: z.enum(["low", "normal", "high"]).nullable(),
         }),
         featureNote: z.string().nullable(),
+        cameraNote: z.string().nullable(),
         verifiedAt: z.iso.datetime().nullable(),
         stale: z.boolean(),
-        // 이용자 가동 확인 — 최근 30일 안 마지막 확인 시각과 확인한 사람 수
+        // 이용자 가동 확인: 최근 30일 안 마지막 확인 시각과 확인한 사람 수
         lastCheckedAt: z.iso.datetime().nullable(),
         checkCount: z.number().int().nonnegative(),
-        // 처리되지 않은 고장·상태 신고 수(최근 60일)와 마지막 신고 시각 — 내용은 공개하지 않는다
+        // 처리되지 않은 고장, 상태 신고 수(최근 60일)와 마지막 신고 시각: 내용은 공개하지 않는다
         openReports: z.number().int().nonnegative(),
         latestReportAt: z.iso.datetime().nullable(),
     })
@@ -96,7 +97,7 @@ export const publicArcadeSchema = z.object({
     playPrice: z.number().nonnegative().nullable(),
     coinCount: z.number().int().positive().nullable(),
     creditLabel: z.string().nullable(),
-    // 시설(아이콘 + 글자 · 「시설」 구역) — 2026-09-22
+    // 시설(아이콘 + 글자, 「시설」 구역)
     facilities: z.array(
         z.enum([
             "parking",
@@ -105,13 +106,18 @@ export const publicArcadeSchema = z.object({
             "restroom",
             "card_sales",
             "locker",
+            "basket",
+            "air_conditioner",
+            "gloves",
         ])
     ),
+    facilitiesAbsent: z.array(z.enum(["parking", "smoking"])),
+    facilityNotes: z.record(z.string(), z.string()),
     notes: z.string().nullable(),
     preferredCount: z.number().int().min(3).nullable(),
     cabinets: z.array(arcadeCabinetSchema),
     cabinetVerifiedAt: z.iso.datetime().nullable(),
-    // 오락실 단위 신선도 — 기체 확인 중 가장 최근 시각과 최근 30일 확인 인원(중복 제거)
+    // 오락실 단위 신선도: 기체 확인 중 가장 최근 시각과 최근 30일 확인 인원(중복 제거)
     lastCheckedAt: z.iso.datetime().nullable(),
     checkCount: z.number().int().nonnegative(),
     hours: arcadeHoursSchema.nullable(),
@@ -139,12 +145,12 @@ export const arcadeDiscoverySchema = z.object({
     region: z.string().max(100).default(""),
     open: z.boolean().default(false),
     available: z.boolean().default(false),
-    // 모르는 값(예전 「최근 확인 순」 ?sort=verified 링크 등)은 이름순으로 — 다른 조건까지 초기화하지 않는다
+    // 모르는 값(예전 「최근 확인 순」 ?sort=verified 링크 등)은 이름순으로: 다른 조건까지 초기화하지 않는다
     sort: z
         .enum(["distance", "name", "preferred"])
         .default("name")
         .catch("name"),
-    /** 내 주변만 보기 — 켜지면 현재 위치에서 가까운 순이 먼저, 그 안에서 sort */
+    /** 내 주변만 보기: 켜지면 현재 위치에서 가까운 순이 먼저, 그 안에서 sort */
     near: z.boolean().default(false),
 });
 export type ArcadeDiscoveryValues = z.infer<typeof arcadeDiscoverySchema>;

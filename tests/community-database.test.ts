@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-// 공개 커뮤니티 캐시(2026-10-15 S7)는 Next 밖이라 그대로 부른다
+// 공개 커뮤니티 캐시는 Next 밖이라 그대로 부른다
 vi.mock("next/cache", async (importOriginal) => ({
     ...(await importOriginal<typeof import("next/cache")>()),
     unstable_cache: (fn: unknown) => fn,
@@ -8,20 +8,12 @@ vi.mock("next/cache", async (importOriginal) => ({
 vi.mock("@/lib/db", async () => {
     const url = process.env.TEST_DATABASE_URL;
     if (!url) return { default: {} };
-    if (!["localhost", "127.0.0.1"].includes(new URL(url).hostname))
-        throw new Error(
-            "Community integration tests require a local database."
-        );
-    const { PrismaClient } = await import("@prisma/client");
-    const { PrismaPg } = await import("@prisma/adapter-pg");
-    const { PRISMA_PG_SESSION_OPTIONS } = await import("@/lib/prisma-pg");
+    const { createLocalTestClient } = await import("./helpers/local-database");
     return {
-        default: new PrismaClient({
-            adapter: new PrismaPg({
-                connectionString: url,
-                options: PRISMA_PG_SESSION_OPTIONS,
-            }),
-        }),
+        default: createLocalTestClient(
+            url,
+            "Community integration tests require a local database."
+        ),
     };
 });
 
@@ -176,15 +168,15 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                     input: {
                         ...EMPTY_PATTERN_RATINGS,
                         chartId,
-                        stairs: 3,
+                        stairs: 2,
                         opinion: "",
                     },
                 },
                 userIds[2]
             );
             const data = await getCommunityPattern(chartId);
-            expect(data.stairs).toEqual({ count: 3, average: 1 });
-            expect(data.polyrhythm).toEqual({ count: 0, average: null });
+            expect(data.stairs).toEqual({ count: 3, weak: 2, strong: 1 });
+            expect(data.polyrhythm).toEqual({ count: 0, weak: 0, strong: 0 });
         });
 
         it("enforces positive-only, idempotent Helpful and deduplicates private reports", async () => {
@@ -369,7 +361,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             await mutateChartCommunity(
                 {
                     action: "save-evaluation",
-                    input: { ...input, stairs: 4, opinion: "Revised opinion" },
+                    input: { ...input, stairs: 1, opinion: "Revised opinion" },
                 },
                 userId
             );

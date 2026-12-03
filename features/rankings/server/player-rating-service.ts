@@ -6,8 +6,6 @@ import type { Prisma } from "@prisma/client";
 
 import { getModePianistRatingBasis } from "@/features/tiers/server/tier-browser-data";
 import db from "@/lib/db";
-import type { TierMode } from "@/lib/tiers";
-import { TIER_MODES } from "@/lib/tiers";
 import type { BasicRatingRecord } from "@/lib/tiers/basic-rating";
 import {
     BASIC_RATING_ACTIVE_CURVE,
@@ -15,16 +13,18 @@ import {
     BASIC_RATING_SCORE_FLOOR,
     calculateBasicRating,
 } from "@/lib/tiers/basic-rating";
+import type { TierMode } from "@/lib/tiers/tier-scope";
+import { TIER_MODES } from "@/lib/tiers/tier-scope";
 
 /**
- * 레이팅 랭킹용 저장 값(2026-10-15 L2-A2) — 사람 · 모드마다 계산해 둔 레이팅.
+ * 레이팅 랭킹용 저장 값: 사람, 모드마다 계산해 둔 레이팅.
  * 예전에는 랭킹 캐시가 빌 때마다 모든 사람의 기록(500명이면 약 45만 줄)을 읽어 다시 셌다.
- * 계산 규칙은 그때와 같다: 서열 상수가 있는 채보 · 95만 점 이상 · Recital 은 그 기록의 Recital Grd 가 있을 때만
+ * 계산 규칙은 그때와 같다: 서열 상수가 있는 채보, 95만 점 이상, Recital 은 그 기록의 Recital Grd 가 있을 때만
  */
 export interface RatingBasis {
     constants: Map<number, number>;
     theoreticalMax: number;
-    /** 계산식 판 + 피아니스트 서열 상수의 지문 — 기준이 바뀌면 달라진다 */
+    /** 계산식 판 + 피아니스트 서열 상수의 지문: 기준이 바뀌면 달라진다 */
     version: string;
 }
 
@@ -36,7 +36,7 @@ export interface PlayerRatingValue {
     basisVersion: string;
 }
 
-/** 랭킹에 쓸 수 있는 기준인지 — 상수가 비었거나 이상하면 null(랭킹은 「준비 중」) */
+/** 랭킹에 쓸 수 있는 기준인지: 상수가 비었거나 이상하면 null(랭킹은 「준비 중」) */
 export async function getRatingBasis(
     mode: TierMode
 ): Promise<RatingBasis | null> {
@@ -77,8 +77,8 @@ export async function getRatingBasis(
 }
 
 /**
- * 레이팅 계산 한 벌(2026-10-16 DB 재설계 K3) — 랭킹 저장 값 · 프로필 기여 목록 · 레이팅 이력이 같은 기록을 같은 규칙으로 센다.
- * 레이팅 0(기준표 채보에 95만 이상 기록이 없음)은 「레이팅 없음」 — 랭킹에 넣지 않고 프로필 · 이력도 null(예전 집계와 같음)
+ * 레이팅 계산 한 벌: 랭킹 저장 값, 프로필 기여 목록, 레이팅 이력이 같은 기록을 같은 규칙으로 센다.
+ * 레이팅 0(기준표 채보에 95만 이상 기록이가 없다)은 「레이팅 없음」: 랭킹에 넣지 않고 프로필, 이력도 null(예전 집계와 같다)
  */
 async function calculateRatings(
     client: Prisma.TransactionClient,
@@ -117,7 +117,7 @@ async function calculateRatings(
     });
 }
 
-/** 한 사람 · 한 모드의 레이팅과 곡별 기여 — 기준이 없거나 레이팅이 0 이면 null */
+/** 한 사람, 한 모드의 레이팅과 곡별 기여: 기준이 없거나 레이팅이 0 이면 null */
 export async function calculateUserRating(userId: number, mode: TierMode) {
     const basis = await getRatingBasis(mode);
     if (!basis) return null;
@@ -141,14 +141,14 @@ async function computeRatings(
     }));
 }
 
-// 같은 모드를 동시에 다시 쓰지 않게 — 트랜잭션이 끝나면 풀린다
+// 같은 모드를 동시에 다시 쓰지 않게: 트랜잭션이 끝나면 풀린다
 function lockMode(tx: Prisma.TransactionClient, mode: TierMode) {
     return tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`player-rating:${mode}`}))`;
 }
 
 /**
- * 한 모드의 모든 사람을 다시 센다 — 한 트랜잭션으로 바꿔 끼우므로 다 셀 때까지는 옛 값이 보이고,
- * 옛 값과 새 값이 섞이지 않는다. 서열 상수 · 계산식이 바뀌었거나 표가 비었을 때
+ * 한 모드의 모든 사람을 다시 센다. 한 트랜잭션으로 바꿔 끼우므로 다 셀 때까지는 옛 값이 보이고,
+ * 옛 값과 새 값이 섞이지 않는다. 서열 상수, 계산식이 바뀌었거나 표가 비었을 때
  */
 export async function rebuildPlayerRatings(mode: TierMode, basis: RatingBasis) {
     return db.$transaction(
@@ -189,14 +189,14 @@ export async function refreshUserPlayerRatings(userId: number) {
                     },
                 });
             },
-            // 전원 재계산(rebuildPlayerRatings, 최대 30초)이 같은 모드 잠금을 쥐고 있으면 끝날 때까지 기다린다 —
-            // 기본 5초 안에 못 잡으면 기록은 저장됐는데 동기화가 실패로 남았다(2026-10-16 DB 재설계 B2)
+            // 전원 재계산(rebuildPlayerRatings, 최대 30초)이 같은 모드 잠금을 쥐고 있으면 끝날 때까지 기다린다.
+            // 기본 5초 안에 못 잡으면 기록은 저장됐는데 동기화가 실패로 남았다
             { timeout: 35000 }
         );
     }
 }
 
-/** 서열표를 저장한 뒤 — 기준이 바뀐 모드만 다시 센다(응답 뒤 after() 에서 부른다) */
+/** 서열표를 저장한 뒤: 기준이 바뀐 모드만 다시 센다(응답 뒤 after() 에서 부른다) */
 export async function rebuildStalePlayerRatings() {
     for (const mode of TIER_MODES) {
         const basis = await getRatingBasis(mode);

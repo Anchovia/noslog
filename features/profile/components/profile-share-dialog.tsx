@@ -10,11 +10,6 @@ import {
     useLocalizedHref,
     useTranslations,
 } from "@/components/i18n/locale-provider";
-import type {
-    ProfileMode,
-    ProfileUser,
-} from "@/components/profile/dashboard/profile-types";
-import { formatProfileDate } from "@/components/profile/dashboard/profile-utils";
 import ActionButton from "@/components/ui/action-button";
 import Button from "@/components/ui/button";
 import ModalDialog from "@/components/ui/modal-dialog";
@@ -22,7 +17,13 @@ import { LoadingStatus } from "@/components/ui/skeleton";
 import { StatusMessage } from "@/components/ui/status-message";
 import { profileCardOptions } from "@/features/profile/api/profile-card";
 import { getProfileCardMode } from "@/features/profile/profile-card-model";
+import { formatProfileDate } from "@/features/profile/profile-utils";
+import type {
+    ProfileMode,
+    ProfileUser,
+} from "@/features/profile/types/profile";
 import { cn } from "@/lib/cn";
+import useImageShare from "@/lib/hooks/use-image-share";
 
 function ProfileCardPreview({
     user,
@@ -65,16 +66,7 @@ function ProfileCardPreview({
               ).href,
           }
         : null;
-    const canCopy =
-        typeof navigator !== "undefined" &&
-        typeof navigator.clipboard?.write === "function" &&
-        typeof ClipboardItem !== "undefined" &&
-        (typeof ClipboardItem.supports !== "function" ||
-            ClipboardItem.supports("image/png"));
-    const canShare =
-        payload !== null &&
-        typeof navigator.share === "function" &&
-        Boolean(navigator.canShare?.(payload));
+    const { canCopy, canShare, ...imageShare } = useImageShare(payload);
 
     useEffect(() => {
         if (!result.data) return;
@@ -88,46 +80,21 @@ function ProfileCardPreview({
 
     const failed = result.isError || previewFailed;
     const preparing = result.isPending || !preview;
-    // 준비 전에만 비활성 — 복사 · 공유 중에는 누른 버튼이 바쁨(스피너)을 보인다(가이드 「바쁨은 비활성이 아니다」)
+    // 준비 전에만 비활성: 복사, 공유 중에는 누른 버튼이 바쁨(스피너)을 보인다(가이드 「바쁨은 비활성이 아니다」)
     const disabled = preparing || result.isFetching;
     function download() {
         if (!preview) return;
-        const anchor = document.createElement("a");
-        anchor.href = preview;
-        anchor.download = fileName;
-        anchor.click();
+        imageShare.download(preview, fileName);
     }
     async function copy() {
-        if (!result.data || !canCopy) return;
+        const png = result.data;
+        if (!png || !canCopy) return;
         setStatus("copying");
-        try {
-            await navigator.clipboard.write([
-                new ClipboardItem({ "image/png": result.data }),
-            ]);
-            setStatus("copied");
-        } catch {
-            setStatus("error");
-        }
+        setStatus(await imageShare.copy(() => png));
     }
     async function share() {
-        if (!payload) return;
-        if (canShare) {
-            setStatus("sharing");
-            try {
-                await navigator.share(payload);
-                setStatus("idle");
-            } catch (error) {
-                setStatus(
-                    error instanceof Error && error.name === "AbortError"
-                        ? "idle"
-                        : "error"
-                );
-            }
-        } else {
-            const intent = new URL("https://x.com/intent/post");
-            intent.searchParams.set("text", `${payload.text}\n${payload.url}`);
-            window.open(intent.href, "_blank", "noopener,noreferrer");
-        }
+        const next = await imageShare.share(() => setStatus("sharing"));
+        if (next) setStatus(next);
     }
     return (
         <div className="nl-image-share__body">
@@ -139,7 +106,7 @@ function ProfileCardPreview({
                 />
             ) : (
                 <>
-                    {/* 카드 묶음(2026-09-26 A) — 1055 이하에서 화면 세로 가운데, 아래 한 줄 = 카드에 담긴 모드 · 기준일 */}
+                    {/* 카드 묶음: 1055 이하에서 화면 세로 가운데, 아래 한 줄 = 카드에 담긴 모드, 기준일 */}
                     <div className="nl-profile-share__stage">
                         <div
                             className={cn(
@@ -178,7 +145,7 @@ function ProfileCardPreview({
                             />
                         ) : null}
                     </div>
-                    {/* 복사 성공은 상자 대신 버튼 글자가 잠깐 「✓ 복사됨」(2026-09-28 인상 점검 A1 · GitHub 복사 버튼) — 알림은 화면 읽기로 */}
+                    {/* 복사 성공은 상자 대신 버튼 글자가 잠깐 「✓ 복사됨」(GitHub 복사 버튼): 알림은 화면 읽기로 */}
                     {status === "copied" ? (
                         <span className="sr-only" role="status">
                             {t("profile.copiedImage")}
@@ -253,13 +220,21 @@ export default function ProfileShareDialog({
     user,
     mode,
     triggerClassName,
+    open: controlledOpen,
+    onOpenChange,
 }: {
     user: ProfileUser;
     mode: ProfileMode;
     triggerClassName?: string;
+    /** 메뉴 항목이 여는 쓰임: 주면 열림을 바깥이 쥐고 트리거 단추는 그리지 않는다 */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 }) {
     const t = useTranslations();
-    const [open, setOpen] = useState(false);
+    const [innerOpen, setInnerOpen] = useState(false);
+    const controlled = controlledOpen !== undefined;
+    const open = controlled ? controlledOpen : innerOpen;
+    const setOpen = controlled && onOpenChange ? onOpenChange : setInnerOpen;
     return (
         <ModalDialog
             open={open}
@@ -267,13 +242,15 @@ export default function ProfileShareDialog({
             title={t("profile.shareTitle")}
             className="nl-image-share"
             trigger={
-                <button
-                    type="button"
-                    className={triggerClassName}
-                    aria-label={t("profile.share")}
-                >
-                    <Share className="nl-icon" aria-hidden />
-                </button>
+                controlled ? undefined : (
+                    <button
+                        type="button"
+                        className={triggerClassName}
+                        aria-label={t("profile.share")}
+                    >
+                        <Share className="nl-icon" aria-hidden />
+                    </button>
+                )
             }
         >
             {open ? (

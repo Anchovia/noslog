@@ -3,13 +3,13 @@ import "server-only";
 import { timingSafeEqual } from "node:crypto";
 
 import type { OAuthScope } from "@/features/partner/server/oauth-authorize";
-import { getClientName } from "@/features/partner/server/oauth-service";
+import { getClientName } from "@/features/partner/server/oauth-client-service";
 import type { PartnerShareItemName } from "@/features/partner/server/partner-outbox";
 import db from "@/lib/db";
 import getSession from "@/lib/session";
 
 /** /oauth/authorize 가 세션에 남긴 동의 대기 요청의 수명 */
-export const CONSENT_REQUEST_TTL_MS = 10 * 60 * 1000;
+const CONSENT_REQUEST_TTL_MS = 10 * 60 * 1000;
 
 export type ConsentPageData =
     | {
@@ -85,7 +85,7 @@ export async function getConsentPageData(
         wantsRecords: (pending.scopes as OAuthScope[]).includes(
             "nostalgia:read"
         ),
-        // 처음이든 다시 묻든 모두 해제 — 동의는 매번 직접 고른 것만(법 · GDPR 기준)
+        // 처음이든 다시 묻든 모두 해제: 동의는 매번 직접 고른 것만(법, GDPR 기준)
         initialItems: [],
         scoresPrivate: user.hidePlayScores,
         activityPrivate: user.hidePlayActivity,

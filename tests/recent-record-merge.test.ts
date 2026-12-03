@@ -5,14 +5,14 @@ import {
     planRecentRecordMerge,
     recentPlayTimestamp,
     recordBestAt,
-} from "@/lib/services/user/recent-record-merge";
+} from "@/features/sync/server/recent-record-merge";
 import type {
     PendingRecordPlay,
     RecordValues,
-} from "@/lib/services/user/recent-record-merge";
+} from "@/features/sync/server/recent-record-merge";
 
 const chart = { level: 12, noteCount: 1000 };
-// 최근 플레이 시각은 played_at(timestamptz) — 공식 KST 글자를 그대로 읽어 만든다(2026-10-16 P5-1)
+// 최근 플레이 시각은 played_at(timestamptz): 공식 KST 글자를 그대로 읽어 만든다
 const at = (value: string) => recordBestAt(value)!;
 const attempt = (
     overrides: Partial<PendingRecordPlay> = {}
@@ -138,7 +138,7 @@ describe("recent-only record merge (no database writes)", () => {
         });
     });
     it("records a NEAR full combo as the yellow-F lamp without counting it as a full combo", () => {
-        // 공식 Op.3: 1 = NEAR 섞인 풀콤보(노란 F), 2 = 무지개 F — FC 는 2 이상만 센다(2026-10-16 K1)
+        // 공식 Op.3: 1 = NEAR 섞인 풀콤보(노란 F), 2 = 무지개 F: FC 는 2 이상만 센다
         expect(
             mergeRecentRecord(
                 null,

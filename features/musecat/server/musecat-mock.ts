@@ -10,9 +10,9 @@ import type {
 } from "@/features/musecat/musecat-arcade";
 
 /**
- * MUSECAT_MODE=mock — 뮤즈캣 응답을 흉내 낸다(2026-10-20 「뮤즈캣 답 전에 mock 으로 끝까지」).
- * 바탕은 NosLog 자체 오락실 데이터이고, 뮤즈캣에만 있는 구역(공지 · 고장 · 캠페인 · 시설 등)은 오락실 id 로 정해지는 예시다.
- * 뮤즈캣 실제 데이터는 쓰지 않는다. 사용자 동작(신고 · 반응 · 즐겨찾기 …)은 이 프로세스 메모리에만 남는다.
+ * MUSECAT_MODE=mock: 뮤즈캣 응답을 흉내 낸다(「뮤즈캣 답 전에 mock 으로 끝까지」).
+ * 바탕은 NosLog 자체 오락실 데이터이고, 뮤즈캣에만 있는 구역(공지, 고장, 캠페인, 시설 등)은 오락실 id 로 정해지는 예시다.
+ * 뮤즈캣 실제 데이터는 쓰지 않는다. 사용자 동작(신고, 반응, 즐겨찾기 …)은 이 프로세스 메모리에만 남는다.
  */
 const store = {
     flags: new Map<string, MusecatFlag[]>(),
@@ -24,7 +24,7 @@ const store = {
     >(),
 };
 
-export function mockGameId(arcade: PublicArcade) {
+function mockGameId(arcade: PublicArcade) {
     return `mock-${arcade.slug}-nostalgia`;
 }
 
@@ -240,10 +240,6 @@ export function mockSetFavorite(arcadeId: string, favorited: boolean) {
 
 export function mockIsFavorite(arcadeId: string) {
     return store.favorites.has(arcadeId);
-}
-
-export function mockFavoriteIds() {
-    return [...store.favorites];
 }
 
 export function mockCampaignCheck(gameId: string) {

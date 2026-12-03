@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Prisma } from "@prisma/client";
+import { unstable_cache, updateTag } from "next/cache";
 
 import { arcadeDistance } from "@/features/arcades/arcade-discovery";
 import {
@@ -35,10 +36,13 @@ import {
     toMockMusecatArcade,
 } from "@/features/musecat/server/musecat-mock";
 import { getMusecatMode } from "@/features/musecat/server/musecat-mode";
+import { getMusecatArcadeTag } from "@/lib/cache-tags";
 import db from "@/lib/db";
+import { logServerError } from "@/lib/observability/server";
 import getSession from "@/lib/session";
+import { stripImageMetadata } from "@/lib/uploads/strip-image-metadata";
 
-export const MUSECAT_PAGE_SIZE = 15;
+const MUSECAT_PAGE_SIZE = 15;
 
 export interface MusecatViewer {
     userId: number | null;
@@ -47,7 +51,7 @@ export interface MusecatViewer {
     username: string | null;
 }
 
-export async function getMusecatViewer(): Promise<MusecatViewer> {
+async function getMusecatViewer(): Promise<MusecatViewer> {
     const session = await getSession();
     if (!session.id) {
         return {
@@ -66,7 +70,7 @@ export async function getMusecatViewer(): Promise<MusecatViewer> {
     };
 }
 
-/** 연결 안 한 사람에게는 뮤즈캣 공개 범위와 같게 — 고장은 건수만, 요금은 대표 2개까지 */
+/** 연결 안 한 사람에게는 뮤즈캣 공개 범위와 같게: 고장은 건수만, 요금은 대표 2개까지 */
 function redactForGuest(arcade: MusecatArcade): MusecatArcade {
     return {
         ...arcade,
@@ -114,20 +118,77 @@ export async function getMusecatArcadePage(slug: string) {
     const token = await getMusecatAccessToken(viewer.userId);
     if (!token.ok) return null;
     const musecatId = await resolveMusecatId(slug);
-    const [detail, notices] = await getMusecatArcadeLive(
+    const loaded = await loadMusecatArcadeLive(
         musecatId,
+        slug,
+        viewer.userId,
         token.token
     );
-    if (!detail.ok) {
-        if (detail.status === 401) await markMusecatNeedsReconnect(token);
+    if (!loaded.ok) {
+        if (loaded.status === 401) await markMusecatNeedsReconnect(token);
         return null;
     }
-    const arcade = fromMusecatArcade(
-        detail.data,
-        notices.ok ? notices.data : [],
-        slug
+    return loaded.arcade
+        ? { arcade: loaded.arcade, viewer, favorite: false }
+        : null;
+}
+
+// 다른 사용자의 뮤즈캣 제보로도 바뀌어 태그만으로는 새로워지지 않는다. 5분 지나면 다시 묻는다
+const MUSECAT_ARCADE_REVALIDATE_SECONDS = 5 * 60;
+
+type LiveArcadeResult =
+    | { ok: true; arcade: MusecatArcade | null }
+    | { ok: false; status: number | null };
+
+class UncachedLiveArcade extends Error {
+    constructor(readonly result: LiveArcadeResult) {
+        super("musecat arcade response not cached");
+    }
+}
+
+/** 응답에 「내 신고」, 「내 투표」 가 들어 있어 사람마다 따로 담는다. 토큰은 바뀌므로 키에는 사용자 id 를 쓴다 */
+async function loadMusecatArcadeLive(
+    musecatId: string,
+    slug: string,
+    userId: number,
+    token: string
+): Promise<LiveArcadeResult> {
+    const cached = unstable_cache(
+        async (): Promise<LiveArcadeResult> => {
+            const [detail, notices] = await getMusecatArcadeLive(
+                musecatId,
+                token
+            );
+            if (!detail.ok) {
+                throw new UncachedLiveArcade({
+                    ok: false,
+                    status: detail.status,
+                });
+            }
+            const result = {
+                ok: true as const,
+                arcade: fromMusecatArcade(
+                    detail.data,
+                    notices.ok ? notices.data : [],
+                    slug
+                ),
+            };
+            // 공지만 실패한 응답을 5분 동안 「공지 없음」으로 굳히지 않는다
+            if (!notices.ok) throw new UncachedLiveArcade(result);
+            return result;
+        },
+        ["musecat-arcade-live-v2", musecatId, slug, String(userId)],
+        {
+            revalidate: MUSECAT_ARCADE_REVALIDATE_SECONDS,
+            tags: [getMusecatArcadeTag(musecatId)],
+        }
     );
-    return arcade ? { arcade, viewer, favorite: false } : null;
+    try {
+        return await cached();
+    } catch (error) {
+        if (error instanceof UncachedLiveArcade) return error.result;
+        throw error;
+    }
 }
 
 export interface MusecatListQuery {
@@ -138,7 +199,7 @@ export interface MusecatListQuery {
     page: number;
 }
 
-/** NOSTALGIA 가 있는 오락실 · 가까운 순 15곳씩(뮤즈캣 주변 검색과 같은 흐름) — mock 만, live 는 연결 사용자 토큰이 있어야 한다 */
+/** NOSTALGIA 가 있는 오락실, 가까운 순 15곳씩(뮤즈캣 주변 검색과 같은 흐름): mock 만, live 는 연결 사용자 토큰이 있어야 한다 */
 export async function listMusecatArcades(query: MusecatListQuery) {
     if (getMusecatMode() !== "mock") return null;
     const arcades = (await getPublicArcades()).map(toMockMusecatArcade);
@@ -164,7 +225,7 @@ export async function listMusecatArcades(query: MusecatListQuery) {
         ({ item }) =>
             !query.country || item.arcade.countryCode === query.country
     );
-    // 지역 칩(시안 「서울 · 부산 …」) — 고른 국가(전체면 모두) 안 지역별 수
+    // 지역 칩(「서울 · 부산 …」): 고른 국가(전체면 모두) 안 지역별 수
     const regionTotals = inCountry.reduce<Record<string, number>>(
         (totals, { item }) => {
             if (item.arcade.region)
@@ -315,12 +376,33 @@ export async function reportFault(input: {
     }
     const token = await liveToken();
     if (!token.ok) return token;
+    let photos: File[];
+    try {
+        photos = await Promise.all(
+            input.photos.map(async (photo) => {
+                const { data, contentType } = await stripImageMetadata(
+                    new Uint8Array(await photo.arrayBuffer())
+                );
+                return new File([new Uint8Array(data)], photo.name, {
+                    type: contentType,
+                });
+            })
+        );
+    } catch (error) {
+        // 촬영 정보를 빼지 못한 사진은 원본으로 넘기지 않고 신고를 보내지 않는다
+        logServerError(error, {
+            event: "musecat.fault-report.photo-strip.failed",
+            routePath: "/gamecenter",
+            routeType: "action",
+        });
+        return { ok: false, error: "failed" };
+    }
     const result = await reportMusecatFault(token.token, {
         arcade: input.musecatArcadeId,
         gameId: input.gameId,
         disruption: input.disruption,
         message: input.message,
-        photos: input.photos,
+        photos,
     });
     await recordAction({
         userId: token.userId,
@@ -336,9 +418,9 @@ export async function reportFault(input: {
               : "rejected",
         httpStatus: result.ok ? 200 : result.status,
     });
-    return result.ok
-        ? { ok: true, xp: result.data.xp_feedback?.xp }
-        : failureFrom(token, result.status);
+    if (!result.ok) return failureFrom(token, result.status);
+    updateTag(getMusecatArcadeTag(input.musecatArcadeId));
+    return { ok: true, xp: result.data.xp_feedback?.xp };
 }
 
 export async function reactToFault(input: {
@@ -370,10 +452,12 @@ export async function reactToFault(input: {
               : "rejected",
         httpStatus: result.ok ? 200 : result.status,
     });
-    return result.ok ? { ok: true } : failureFrom(token, result.status);
+    if (!result.ok) return failureFrom(token, result.status);
+    updateTag(getMusecatArcadeTag(input.musecatArcadeId));
+    return { ok: true };
 }
 
-/** 본인 신고 거두기 — 뮤즈캣 요청 본문 문서가 비어 live 는 아직 막아 둔다 */
+/** 본인 신고 거두기: 뮤즈캣 요청 본문 문서가 비어 live 는 아직 막아 둔다 */
 export async function withdrawFault(input: {
     gameId: string;
     flagId: string;
@@ -404,7 +488,7 @@ export async function setFavorite(input: {
     return result.ok ? { ok: true } : failureFrom(token, result.status);
 }
 
-/** 버전 업데이트 확인 — 뮤즈캣에서 오늘 방문 인증을 했어야 한다(캠페인 안 B). 없으면 403 → visit_required */
+/** 버전 업데이트 확인: 뮤즈캣에서 오늘 방문 인증을 했어야 한다(캠페인 안 B). 없으면 403, visit_required */
 export async function checkCampaign(input: {
     musecatArcadeId: string;
     gameId: string;
@@ -425,10 +509,12 @@ export async function checkCampaign(input: {
         gameId: input.gameId,
         result: input.result,
     });
-    return result.ok ? { ok: true } : failureFrom(token, result.status);
+    if (!result.ok) return failureFrom(token, result.status);
+    updateTag(getMusecatArcadeTag(input.musecatArcadeId));
+    return { ok: true };
 }
 
-/** NOSTALGIA 기체 정보 고치기(정보 수정 안 b) — 뮤즈캣 게임 편집 델타 문서가 비어 live 는 아직 막아 둔다 */
+/** NOSTALGIA 기체 정보 고치기(정보 수정 안 b): 뮤즈캣 게임 편집 델타 문서가 비어 live 는 아직 막아 둔다 */
 export async function editNostalgiaGame(input: {
     gameId: string;
     quantity: number;

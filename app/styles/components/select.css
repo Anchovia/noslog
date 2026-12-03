@@ -1,0 +1,27 @@
+.noslog-ui .nl-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nl-spacing-4);
+    text-align: left;
+    cursor: pointer;
+}
+/* 셀렉트: small 36, 안쪽 8 14, 선이 없다, 끝까지 둥글게(입력칸 medium 40, 12 와 다르다) */
+.noslog-ui .nl-input.nl-select {
+    min-height: var(--nl-select-height);
+    padding: var(--nl-select-padding);
+    border-width: 0;
+    border-radius: var(--nl-radius-full);
+    color: var(--nl-content-strong);
+    font-size: var(--nl-type-size-14);
+    line-height: var(--nl-type-line-height-ui);
+}
+.noslog-ui .nl-select > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.noslog-ui .nl-select[data-placeholder] {
+    color: var(--nl-content-tertiary);
+}

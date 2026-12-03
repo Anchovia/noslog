@@ -10,13 +10,16 @@ const mocks = vi.hoisted(() => ({
     updateTag: vi.fn(),
     revalidatePath: vi.fn(),
     logServerError: vi.fn(),
+    queueAnnouncementSocial: vi.fn(),
+    queueAnnouncementSocialRemoval: vi.fn(),
+    dispatchSocialAfterResponse: vi.fn(),
 }));
 
 vi.mock("@/lib/admin", () => ({
     requireAdmin: mocks.requireAdmin,
 }));
 
-// 공지와 투표를 한 트랜잭션에서 저장하므로($transaction) 같은 mock 을 그대로 넘긴다 (2026-09-23)
+// 공지와 투표를 한 트랜잭션에서 저장하므로($transaction) 같은 mock 을 그대로 넘긴다
 vi.mock("@/lib/db", () => {
     const client = {
         announcement: {
@@ -30,6 +33,12 @@ vi.mock("@/lib/db", () => {
     };
     return { default: client };
 });
+
+vi.mock("@/features/social/server/social-publish", () => ({
+    queueAnnouncementSocial: mocks.queueAnnouncementSocial,
+    queueAnnouncementSocialRemoval: mocks.queueAnnouncementSocialRemoval,
+    dispatchSocialAfterResponse: mocks.dispatchSocialAfterResponse,
+}));
 
 vi.mock("next/cache", () => ({
     updateTag: mocks.updateTag,
@@ -50,6 +59,9 @@ import {
 
 const locales = ["ko", "ja", "en"] as const;
 
+const bannerUrl = (locale: string) =>
+    `https://example.com/banner/${locale}.png`;
+
 function announcementFormData({
     id,
     publicSlug = "service-notice",
@@ -61,6 +73,7 @@ function announcementFormData({
     isPublished = false,
     title = "서비스 공지",
     content = "공지 내용입니다.",
+    banner = true,
 }: {
     id?: number | string;
     publicSlug?: string;
@@ -72,6 +85,7 @@ function announcementFormData({
     isPublished?: boolean;
     title?: string;
     content?: string;
+    banner?: boolean;
 } = {}) {
     const formData = new FormData();
     if (id !== undefined) formData.set("id", String(id));
@@ -85,6 +99,7 @@ function announcementFormData({
     for (const locale of locales) {
         formData.set(`title.${locale}`, `${title} ${locale}`);
         formData.set(`content.${locale}`, `${content} ${locale}`);
+        if (banner) formData.set(`bannerUrl.${locale}`, bannerUrl(locale));
     }
     return formData;
 }
@@ -93,6 +108,7 @@ const translationRows = locales.map((locale) => ({
     locale,
     title: `서비스 공지 ${locale}`,
     content: `공지 내용입니다. ${locale}`,
+    bannerUrl: bannerUrl(locale),
 }));
 
 function expectAnnouncementCacheRefresh() {
@@ -155,7 +171,7 @@ describe("관리자 공지사항 액션", () => {
         });
 
         expect(mocks.announcementCreate).toHaveBeenCalledWith({
-            // 본문은 번역 표에만(2026-10-16 D6 — 공지 표의 ko 사본은 쓰지 않는다)
+            // 본문은 번역 표에만(공지 표의 ko 사본은 쓰지 않는다)
             data: {
                 publicSlug: "service-notice",
                 placement: "ROUTINE",
@@ -170,6 +186,12 @@ describe("관리자 공지사항 액션", () => {
             select: { id: true },
         });
         expectAnnouncementCacheRefresh();
+        // 같은 트랜잭션에서 자동 게시 줄을 넣고, 저장이 끝난 뒤 바로 한 번 보내 본다
+        expect(mocks.queueAnnouncementSocial).toHaveBeenCalledWith(
+            expect.anything(),
+            10
+        );
+        expect(mocks.dispatchSocialAfterResponse).toHaveBeenCalledTimes(1);
     });
 
     it("선택한 분류를 저장하고 잘못된 분류는 필드 오류로 돌려준다", async () => {
@@ -260,11 +282,60 @@ describe("관리자 공지사항 액션", () => {
         expect(upserts[1].update).toEqual({
             title: "서비스 공지 ja",
             content: "공지 내용입니다. ja",
+            bannerUrl: bannerUrl("ja"),
             modifiedAt: expect.any(Date),
         });
         expect(upserts[2].create).toEqual(translationRows[2]);
         expect(upserts[2].update.modifiedAt).toEqual(expect.any(Date));
         expectAnnouncementCacheRefresh();
+        expect(mocks.queueAnnouncementSocial).toHaveBeenCalledWith(
+            expect.anything(),
+            10
+        );
+        expect(mocks.dispatchSocialAfterResponse).toHaveBeenCalledTimes(1);
+    });
+
+    it("배너가 없는 언어가 있으면 게시하지 못하고 그 언어 칸 오류로 돌려준다", async () => {
+        const formData = announcementFormData({ isPublished: true });
+        formData.set("bannerUrl.ja", "");
+        const result = await createAnnouncement(formData);
+        expect(result).toMatchObject({
+            success: false,
+            message: "배너 이미지를 넣어야 게시할 수 있습니다.",
+            fieldErrors: {
+                "translations.ja.bannerUrl": [
+                    "배너 이미지를 넣어야 게시할 수 있습니다.",
+                ],
+            },
+        });
+        expect(mocks.announcementCreate).not.toHaveBeenCalled();
+    });
+
+    it("임시저장은 배너 없이도 저장한다", async () => {
+        await expect(
+            createAnnouncement(
+                announcementFormData({ isPublished: false, banner: false })
+            )
+        ).resolves.toMatchObject({ success: true });
+    });
+
+    it("수정할 때 배너 칸이 없으면 저장된 배너를 보고, 저장된 배너도 없으면 게시하지 못한다", async () => {
+        mocks.announcementFindUnique.mockResolvedValue({
+            publishedAt: null,
+            translations: [translationRows[0], translationRows[1]],
+        });
+        const result = await updateAnnouncement(
+            announcementFormData({ id: 10, isPublished: true, banner: false })
+        );
+        expect(result).toMatchObject({
+            success: false,
+            fieldErrors: {
+                "translations.en.bannerUrl": [
+                    "배너 이미지를 넣어야 게시할 수 있습니다.",
+                ],
+            },
+        });
+        expect(mocks.announcementUpdate).not.toHaveBeenCalled();
     });
 
     it("공지를 비공개로 바꾸면 공개 시각을 제거한다", async () => {
@@ -316,6 +387,11 @@ describe("관리자 공지사항 액션", () => {
             where: { id: 10 },
         });
         expectAnnouncementCacheRefresh();
+        expect(mocks.queueAnnouncementSocialRemoval).toHaveBeenCalledWith(
+            expect.anything(),
+            10
+        );
+        expect(mocks.dispatchSocialAfterResponse).toHaveBeenCalledTimes(1);
     });
 
     it("DB 오류를 기록하고 실패 결과를 반환한다", async () => {

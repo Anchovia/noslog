@@ -35,7 +35,7 @@ import {
 const CHROME =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36";
 
-// 태그 템플릿 호출 → 어느 표에 무엇을 넣었는지
+// 태그 템플릿 호출, 어느 표에 무엇을 넣었는지
 function inserts() {
     return mocks.executeRaw.mock.calls.map((call) => ({
         sql: (call[0] as string[]).join("?"),
@@ -191,7 +191,7 @@ describe("방문·API 기록", () => {
                 .toISOString()
                 .slice(0, 10);
         };
-        // 새것부터 — 각 버전의 until 은 바로 앞 시행일(맨 앞은 지금 방침 시행일)의 전날
+        // 새것부터: 각 버전의 until 은 바로 앞 시행일(맨 앞은 지금 방침 시행일)의 전날
         const current = getPrivacyCopy("ko").dates.match(
             /시행 (\d+)년 (\d+)월 (\d+)일/
         );
@@ -204,7 +204,7 @@ describe("방문·API 기록", () => {
         }
     });
 
-    // 방문자 기록과 합계를 한 문장으로(2026-10-15 S8)
+    // 방문자 기록과 합계를 한 문장으로
     function pageViewStatement() {
         return inserts().find((row) =>
             row.sql.includes('"analytics_daily_counts"')
@@ -231,13 +231,13 @@ describe("방문·API 기록", () => {
         expect(statement.sql).toContain('"analytics_visitors"');
         const hash = statement.values[1] as string;
         expect(hash).toMatch(/^[0-9a-f]{64}$/);
-        // IP·브라우저 정보 자체는 어디에도 넘기지 않는다
+        // IP, 브라우저 정보 자체는 어디에도 넘기지 않는다
         for (const row of rows)
             for (const value of row.values) {
                 expect(String(value)).not.toContain("203.0.113.7");
                 expect(String(value)).not.toContain("Chrome");
             }
-        // 합계 넷 + 그날 처음이면 둘 — 시각(서울 12시)과 로그인 여부만, 누가 왔는지는 남기지 않는다 (2026-09-20)
+        // 합계 넷 + 그날 처음이면 둘: 시각(서울 12시)과 로그인 여부만, 누가 왔는지는 남기지 않는다
         for (const kind of ["pageviews", "page", "hour", "audience"])
             expect(statement.sql).toContain(`'${kind}'`);
         expect(statement.values).toEqual(
@@ -271,7 +271,7 @@ describe("방문·API 기록", () => {
             now: new Date("2026-09-13T03:10:00Z"),
         });
 
-        // INSERT … DO NOTHING … RETURNING 이 새로 들어간 때만 한 줄 → 그때만 방문자 줄이 생긴다
+        // INSERT … DO NOTHING … RETURNING 이 새로 들어간 때만 한 줄, 그때만 방문자 줄이 생긴다
         const sql = pageViewStatement().sql;
         expect(sql).toMatch(/ON CONFLICT DO NOTHING\s+RETURNING 1/);
         expect(sql).toMatch(/SELECT 'visitors', '' FROM visitor/);

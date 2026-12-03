@@ -10,7 +10,7 @@ export default async function SiteLayout({
 }: Readonly<{
     children: React.ReactNode;
 }>) {
-    // 피드백 새 답변 점 — 실패해도 셸은 그대로. 세션 id 로 User 조회와 함께 시작한다(2026-10-15 S6)
+    // 피드백 새 답변 점: 실패해도 셸은 그대로. 세션 id 로 User 조회와 함께 시작한다
     const session = await getSession();
     const [user, unread] = await Promise.all([
         getUser(),

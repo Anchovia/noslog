@@ -79,17 +79,13 @@ export const VariantsAndSizes: Story = {
     ),
 };
 
-// 좌우 안쪽은 제 높이 ÷ 2(경계 포함). 넓은 폭에서 줄의 컨트롤 높이(32)가 아니라 버튼 높이(40)를 따르는지 본다. 고스트만 12
+// 좌우 안쪽은 크기 단계 값(경계 포함) 14: 모든 폭 같고 고스트도 같다
 const paddingFollowsOwnHeight: Story["play"] = async ({ canvasElement }) => {
     for (const button of within(canvasElement).getAllByRole("button")) {
         const style = getComputedStyle(button);
         const ink =
             parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth);
-        await expect(ink).toBe(
-            button.classList.contains("nl-button--ghost")
-                ? 12
-                : parseFloat(style.height) / 2
-        );
+        await expect(ink).toBe(14);
         await expect(style.paddingRight).toBe(style.paddingLeft);
     }
 };
@@ -103,7 +99,7 @@ export const PaddingFollowsOwnHeightWide: Story = {
     play: paddingFollowsOwnHeight,
 };
 
-// 아이콘 버튼은 자기 줄의 단계 — icon-lg 는 기본 주 · 보조 버튼 줄에서 옆 버튼과 같은 높이
+// 아이콘 버튼은 자기 줄의 단계: icon-lg 는 기본 주, 보조 버튼 줄에서 옆 버튼과 같은 높이
 export const IconSizes: Story = {
     render: () => (
         <div className="nl-stack">
@@ -147,5 +143,5 @@ export const IconSizes: Story = {
         }
     },
 };
-// 넓은 폭은 기본(32)과 크게(40)가 갈라져 icon · icon-lg 차이가 드러난다
+// 넓은 폭은 기본(32)과 크게(40)가 갈라져 icon, icon-lg 차이가 드러난다
 export const IconSizesWide: Story = { ...IconSizes, ...contractStory(1056) };

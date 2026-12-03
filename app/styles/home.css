@@ -1,21 +1,15 @@
 .noslog-ui .nl-home {
-    --nl-home-search-width: var(--nl-container-compact);
-    gap: var(--nl-section-gap);
+    --nl-home-search-width: var(--nl-container-reading);
+    gap: var(--nl-space-section);
 }
-/* 묶음(2026-09-28 인상 점검 B4 — 근접의 법칙): 검색 · 타일은 「어디로 갈지 찾기」 한 묶음이라 16,
-   새 소식(공지 · 이벤트 · 공식 소식)은 다른 덩어리라 48. 구역끼리는 32 그대로 */
+/* 검색, 타일은 「어디로 갈지 찾기」 한 묶음이라 구역 사이(40)보다 좁은 16 */
 .noslog-ui .nl-home > .nl-home-navigation {
-    margin-top: calc(var(--nl-spacing-16) - var(--nl-section-gap));
-}
-.noslog-ui .nl-home > .nl-home-updates {
-    margin-top: calc(var(--nl-spacing-48) - var(--nl-section-gap));
+    margin-top: calc(var(--nl-space-box-gap) - var(--nl-space-section));
 }
 .noslog-ui .nl-home-hero,
 .noslog-ui .nl-home-navigation,
 .noslog-ui .nl-home-updates {
     width: 100%;
-    max-width: var(--nl-home-search-width);
-    margin-inline: auto;
 }
 .noslog-ui .nl-home-hero {
     container: home-hero / inline-size;
@@ -30,13 +24,13 @@
     gap: var(--nl-spacing-12);
     text-align: center;
 }
-/* 홈 머리 마크 = 앱 아이콘과 같은 고양이 원(2026-10-15 B) — 크기 40 은 예전 N 원 그대로(큰 아바타와 같은 토큰) */
+/* 홈 머리 마크 = 앱 아이콘과 같은 고양이 원: 크기 40 은 예전 N 원 그대로(큰 아바타와 같은 토큰) */
 .noslog-ui .nl-home-mark {
     display: flex;
-    width: var(--nl-control-height-large);
-    height: var(--nl-control-height-large);
+    width: var(--nl-control-height-medium);
+    height: var(--nl-control-height-medium);
 }
-/* 제목 → 설명 글줄 8(가이드 역할값 — 2026-10-01 규칙 맞춤) */
+/* 제목, 설명 글줄 8(가이드 역할값: 규칙 맞춤) */
 .noslog-ui .nl-home-identity__copy {
     display: flex;
     flex-direction: column;
@@ -45,11 +39,22 @@
 .noslog-ui .nl-home-search {
     position: relative;
     width: 100%;
+    max-width: var(--nl-home-search-width);
+    margin-inline: auto;
+}
+.noslog-ui .nl-home-search .nl-search:has(> .nl-compact-select:first-child) {
+    padding-left: calc(var(--nl-spacing-2) + var(--nl-stroke-default));
+}
+.noslog-ui .nl-home .nl-heading-link {
+    color: var(--nl-content-strong);
 }
 .noslog-ui .nl-home-destinations {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--nl-grid-gutter-compact);
+    gap: var(--nl-space-box-gap);
+    width: 100%;
+    max-width: var(--nl-home-search-width);
+    margin-inline: auto;
 }
 .noslog-ui .nl-home-tile {
     display: flex;
@@ -59,11 +64,13 @@
     gap: var(--nl-spacing-8);
     /* 피드백 칸은 버튼이라 링크처럼 칸 폭을 저절로 채우지 않는다 */
     width: 100%;
-    min-height: var(--nl-control-height);
+    min-height: var(--nl-control-height-large);
     padding: var(--nl-spacing-12);
-    /* 면은 바탕보다 한 단계(surface) · 글자 medium, 올림 면 gray-200 · 글자 gray-900 */
-    border-radius: var(--nl-radius-control);
+    /* 면은 바탕보다 한 단계(surface), 글자 medium, 올림 면 gray-200, 글자 gray-900 */
+    border-radius: var(--nl-radius-box);
+    color: var(--nl-content-strong);
     background: var(--nl-surface-surface);
+    box-shadow: var(--nl-card-shadow);
     font-weight: var(--nl-type-weight-medium);
 }
 .noslog-ui .nl-home-tile__label {
@@ -73,7 +80,7 @@
 }
 .noslog-ui .nl-home-tile__label[data-fit="compact"],
 .noslog-ui .nl-home-tile__label[data-fit="wrap"] {
-    /* 좁을 때는 한 줄에 맞추려고 줄인 글자라 굵기 · 자간을 더하지 않는다(medium 이면 칸 밖으로 넘친다) */
+    /* 좁을 때는 한 줄에 맞추려고 줄인 글자라 굵기, 자간을 더하지 않는다(medium 이면 칸 밖으로 넘친다) */
     font-size: var(--nl-type-size-12);
     line-height: var(--nl-type-line-height-16);
     font-weight: var(--nl-type-weight-regular);
@@ -83,51 +90,75 @@
     overflow-wrap: anywhere;
 }
 .noslog-ui .nl-home-tile:is(:focus-visible, :active) {
-    background: var(--nl-surface-control-hover);
+    background: var(--nl-press-surface);
     color: var(--nl-content-strong);
 }
 @media (hover: hover) {
     .noslog-ui .nl-home-tile:hover {
-        background: var(--nl-surface-control-hover);
+        background: var(--nl-press-surface);
         color: var(--nl-content-strong);
     }
 }
 .noslog-ui .nl-home-updates {
     display: grid;
-    gap: var(--nl-section-gap);
+    gap: var(--nl-space-section);
 }
-/* 새 소식 구역 — 사이 · 제목 → 내용 = 구역 간격 토큰(2026-10-01 D1) */
 .noslog-ui .nl-home-update {
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: var(--nl-section-title-gap);
+    gap: var(--nl-space-group);
 }
-/* 홈 공지는 폭과 상관없이 「태그 · 제목 · 날짜」 한 줄. 좁은 폭에서 두 줄이면 새 소식 구역이 길어져서, 제목만 한 줄 말줄임 */
-.noslog-ui .nl-home-announcements > ul {
+.noslog-ui .nl-home-announcements__list {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--nl-space-box-gap);
 }
-.noslog-ui .nl-home-announcements > ul > li,
-.noslog-ui .nl-home-announcements .nl-announcement-row {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    grid-template-areas: "meta title date";
+@media (min-width: 672px) {
+    .noslog-ui .nl-home-announcements__list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
-/* 말줄임은 링크에 건다. 제목 칸이 자르면 링크 바깥 포커스 선(+2)까지 잘린다 */
-.noslog-ui .nl-home-announcements .nl-announcement-row__title > a {
-    display: inline-block;
-    max-width: 100%;
-    vertical-align: top;
+.noslog-ui .nl-event-card.nl-home-announcement-card {
+    background: none;
+    box-shadow: none;
+}
+.noslog-ui .nl-event-card.nl-home-announcement-card > .nl-event-banner {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--nl-radius-large);
+    background: var(--nl-surface-elevated);
+}
+/* 공지 배너는 3.93 : 1 이라 cover 로 채우면 양옆이 잘린다. 그림 전체를 넣고 남는 위아래는 그림 자리 면 */
+.noslog-ui .nl-event-card.nl-home-announcement-card > .nl-event-banner img {
+    object-fit: contain;
+}
+.noslog-ui .nl-home-announcement-card__body {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--nl-spacing-4);
+    padding-block: var(--nl-spacing-12) 0;
+}
+.noslog-ui .nl-home-announcement-card__body > .nl-announcement-meta {
+    margin-block-end: var(--nl-spacing-4);
+}
+.noslog-ui .nl-home-announcement-card__body > :is(.nl-entity-title, .nl-body) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-/* 공식 소식 · 상태 상자 = 바탕보다 한 단계 밝은 면 · 둘레 · 그림자 없음 · 모서리 control.
+.noslog-ui .nl-home-announcement-card__body > .nl-body {
+    color: var(--nl-content-strong);
+}
+.noslog-ui .nl-home-announcement-card__pinned {
+    position: absolute;
+    top: var(--nl-spacing-12);
+    inset-inline-end: var(--nl-spacing-16);
+}
+/* 공식 소식, 상태 상자 = 바탕보다 한 단계 밝은 면, 둘레, 그림자가 없다, 모서리 control.
    상태 상자는 소식 카드 자리를 대신하므로 같은 값 */
 .noslog-ui .nl-home-news-state {
-    padding: var(--nl-spacing-16);
+    padding: var(--nl-box-padding);
     border-radius: var(--nl-radius-control);
     background: var(--nl-surface-surface);
 }
@@ -135,10 +166,11 @@
     container: official-post / inline-size;
     display: flex;
     flex-direction: column;
-    gap: var(--nl-spacing-12);
-    padding: var(--nl-spacing-16);
+    gap: var(--nl-space-group);
+    padding: var(--nl-box-padding);
     border-radius: var(--nl-radius-control);
     background: var(--nl-surface-surface);
+    box-shadow: var(--nl-card-shadow);
 }
 .noslog-ui .nl-official-post__author {
     display: flex;
@@ -146,9 +178,11 @@
     gap: var(--nl-spacing-12);
     min-width: 0;
 }
-/* 원 32 · 빈 면은 공용 아바타(nl-avatar--compact) */
+/* 원 50: 크기 토큰 밖 그림 크기 */
 .noslog-ui .nl-official-post__avatar {
     flex: none;
+    width: 50px;
+    height: 50px;
     object-fit: cover;
 }
 .noslog-ui .nl-official-post__identity {
@@ -157,32 +191,15 @@
     flex: 1 1 auto;
     min-width: 0;
 }
-/* 이름·핸들은 부가 정보라 좁은 폭에서 한 줄 말줄임으로 줄이고 토글은 행에 남긴다.
-   핸들을 먼저 줄이고 시각은 끝까지 남긴다 (2026-09-10 사용자 결정) */
+/* 이름, 핸들은 부가 정보라 좁은 폭에서 한 줄 말줄임으로 줄이고 토글은 행에 남긴다 */
 .noslog-ui .nl-official-post__identity > a,
 .noslog-ui .nl-official-post__handle {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
-.noslog-ui .nl-official-post__meta {
-    display: flex;
-    min-width: 0;
-    white-space: pre;
-}
-.noslog-ui .nl-official-post__handle {
-    flex: 0 1 auto;
-    min-width: 0;
-}
-.noslog-ui .nl-official-post__meta > time {
-    flex: none;
-}
-/* 핸들이 남을 자리가 없는 폭(카드 안폭 < 320)에서는 핸들·구분점과 토글 아이콘을 빼고 시각을 온전히 남긴다 */
+/* 카드 안폭이 좁으면 토글 아이콘을 빼고 글자만 남긴다 */
 @container official-post (width < 320px) {
-    .noslog-ui .nl-official-post__handle,
-    .noslog-ui .nl-official-post__handle + span {
-        display: none;
-    }
     .noslog-ui .nl-official-post__toggle > svg {
         display: none;
     }
@@ -195,7 +212,7 @@
     text-decoration: underline;
     text-underline-position: under;
 }
-/* 이름 링크는 단독 링크(nl-link) — 밑줄은 올림 · 누름 · 키 포커스에만 */
+/* 이름 링크는 단독 링크(nl-link): 밑줄은 올림, 누름, 키 포커스에만 */
 .noslog-ui .nl-official-post__identity > a {
     text-underline-position: under;
 }
@@ -218,26 +235,43 @@
 }
 .noslog-ui .nl-official-post__footer {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nl-spacing-12);
 }
-/* 「게시물 보기」 = 단독 링크(Spectrum 2 secondary 링크, .nl-link 와 같은 값) */
+/* 672 이상 + 그림이 있으면 그림 왼쪽, 글 오른쪽(그림 438.4 : 글 649.6, 사이 24) */
+@media (min-width: 672px) {
+    .noslog-ui .nl-official-post--media {
+        display: grid;
+        grid-template-columns: minmax(0, 0.675fr) minmax(0, 1fr);
+        grid-template-areas:
+            "media author"
+            "media text"
+            "media footer";
+        grid-template-rows: auto auto 1fr;
+        column-gap: var(--nl-space-column);
+        row-gap: var(--nl-space-group);
+    }
+    .noslog-ui .nl-official-post--media .nl-official-post__author {
+        grid-area: author;
+    }
+    .noslog-ui .nl-official-post--media .nl-official-post__text {
+        grid-area: text;
+    }
+    .noslog-ui .nl-official-post--media .nl-official-post__media {
+        grid-area: media;
+        align-self: start;
+    }
+    .noslog-ui .nl-official-post--media .nl-official-post__footer {
+        grid-area: footer;
+        align-self: end;
+    }
+}
+/* 「게시물 보기」 = 단독 링크(nl-link): 글자, 밑줄 값은 공용, 여기서는 줄 안 자리만 */
 .noslog-ui .nl-official-post__footer a {
     display: flex;
     align-items: center;
     gap: var(--nl-spacing-4);
-    color: var(--nl-content-default);
-    font-weight: var(--nl-type-weight-medium);
-    text-underline-offset: var(--nl-underline-offset);
-}
-.noslog-ui .nl-official-post__footer a:focus-visible {
-    color: var(--nl-content-strong);
-    text-decoration: underline;
-}
-@media (hover: hover) {
-    .noslog-ui .nl-official-post__footer a:hover {
-        color: var(--nl-content-strong);
-        text-decoration: underline;
-    }
 }
 .noslog-ui .nl-official-post__footer svg {
     width: var(--nl-icon-small);
@@ -247,13 +281,27 @@
     position: absolute;
     top: calc(100% + var(--nl-spacing-8));
     inset-inline: 0;
-    z-index: var(--nl-layer-search-preview);
     padding: var(--nl-spacing-16);
     border-radius: var(--nl-radius-large);
-    background: var(--nl-surface-elevated);
-    box-shadow:
-        inset 0 0 0 var(--nl-stroke-default) var(--nl-border-elevated),
-        var(--nl-overlay-shadow);
+    /* ③ 떠 있는 메뉴와 같은 움직임: 원점은 검색칸 쪽(위 가운데) */
+    transform-origin: top center;
+    transition:
+        opacity var(--nl-motion-duration-d3) var(--nl-ease-enter),
+        scale var(--nl-motion-duration-d3) var(--nl-ease-enter),
+        display var(--nl-motion-duration-d3) allow-discrete;
+}
+.noslog-ui .nl-search-preview[hidden] {
+    display: none;
+    opacity: 0;
+    scale: var(--nl-motion-scale-popup);
+    transition-duration: var(--nl-motion-duration-d2);
+    transition-timing-function: var(--nl-ease-exit);
+}
+@starting-style {
+    .noslog-ui .nl-search-preview:not([hidden]) {
+        opacity: 0;
+        scale: var(--nl-motion-scale-popup);
+    }
 }
 .noslog-ui .nl-search-preview__list {
     display: flex;
@@ -262,20 +310,20 @@
 }
 .noslog-ui .nl-search-preview__all {
     display: flex;
-    min-height: var(--nl-control-height);
+    min-height: var(--nl-control-height-medium);
     align-items: center;
     justify-content: center;
-    /* Spectrum 2 메뉴 항목 — 모서리 medium · 글자 medium, 올림 = 면 gray-200 · 글자 gray-900 */
+    /* Spectrum 2 메뉴 항목: 모서리 medium, 글자 medium, 올림 = 면 gray-200, 글자 gray-900 */
     border-radius: var(--nl-radius-control);
     font-weight: var(--nl-type-weight-medium);
 }
 .noslog-ui .nl-search-preview__all:active {
-    background: var(--nl-surface-control-hover);
+    background: var(--nl-press-row);
     color: var(--nl-content-strong);
 }
 @media (hover: hover) {
     .noslog-ui .nl-search-preview__all:hover {
-        background: var(--nl-surface-control-hover);
+        background: var(--nl-press-row);
         color: var(--nl-content-strong);
     }
 }
@@ -287,25 +335,21 @@
 @media (min-width: 672px) {
     .noslog-ui .nl-home-destinations {
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: var(--nl-grid-gutter-wide);
-    }
-    /* 4열은 8칸이 두 줄로 꽉 찬다 — 피드백 칸은 3열에서만 */
-    .noslog-ui .nl-home-destinations__compact-only {
-        display: none;
     }
     .noslog-ui .nl-home-tile {
-        padding: var(--nl-spacing-24);
+        padding: var(--nl-box-padding);
     }
 }
-/* 진행 중인 이벤트 — 큰 배너 카드(2.4 : 1 · 카드 모서리) 위에 제목 · 기간. 카드 사이 8.
-   글자 자리 = 어두운 층 media-scrim(60%) — 흰 사진 위에서도 흰 글자 5.7 : 1. 층 위 32 는 투명 → 층으로 번지게 해
-   경계가 딱딱하게 서지 않는다. 흐림은 두지 않는다 */
+/* 진행 중인 이벤트: 이벤트 카드(events.css `nl-event-card`) 2열, 카드 사이 16 */
 .noslog-ui .nl-home-events__list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-8);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--nl-space-box-gap);
 }
-/* 진행 중인 이벤트가 없을 때 — 빈 상자 대신 안내 한 줄 */
+.noslog-ui .nl-home-events__list .nl-event-card__caption {
+    padding-inline: var(--nl-spacing-16);
+}
+/* 진행 중인 이벤트가 없을 때: 빈 상자 대신 안내 한 줄 */
 .noslog-ui .nl-home-events__empty {
     display: flex;
     flex-wrap: wrap;
@@ -316,55 +360,34 @@
 .noslog-ui .nl-home-events__empty p {
     margin: 0;
 }
-.noslog-ui .nl-home-event {
-    position: relative;
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    aspect-ratio: 2.4 / 1;
-    overflow: hidden;
-    /* 누르는 카드 = Spectrum 2 primary 카드 — elevated 면 · 둘레 없음 · emphasized 그림자 · 모서리 large */
-    border-radius: var(--nl-radius-large);
-    background: var(--nl-surface-elevated);
-    box-shadow: var(--nl-card-shadow);
-}
-.noslog-ui .nl-home-event img {
-    object-fit: cover;
-}
-.noslog-ui .nl-home-event__caption {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-4);
-    padding: var(--nl-spacing-32) var(--nl-spacing-12) var(--nl-spacing-12);
-    color: var(--nl-content-on-media);
-    background: linear-gradient(
-        to bottom,
-        transparent,
-        var(--nl-surface-media-scrim) var(--nl-spacing-32)
-    );
-}
-.noslog-ui .nl-home-event__caption > * {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-/* 제목 클래스의 기본 글자색 대신 미디어 위 흰 글자 */
-.noslog-ui .nl-home-event__caption > .nl-entity-title {
-    color: var(--nl-content-on-media);
-}
-/* 누르는 카드 올림 · 누름 · 키 포커스 = 그림자 overlay */
-.noslog-ui .nl-home-event:is(:active, :focus-visible) {
-    box-shadow: var(--nl-overlay-shadow);
-}
-@media (hover: hover) {
-    .noslog-ui .nl-home-event:hover {
-        box-shadow: var(--nl-overlay-shadow);
+
+/* 폰 폭(672 미만, 2열)은 공지 카드를 앞 두 장만 두고 요약 줄을 뺀다(제목만). 홈 이벤트 카드 제목은 한 줄 말줄임. display: none 이라 화면 읽기, 키 이동에서도 빠진다 */
+@media (max-width: 671.98px) {
+    .noslog-ui .nl-home-announcements__list > li:nth-child(n + 3) {
+        display: none;
     }
-    .noslog-ui .nl-home-event:hover .nl-entity-title {
-        text-decoration: underline;
-        text-underline-position: under;
+    .noslog-ui .nl-home-announcement-card__body > .nl-body {
+        display: none;
+    }
+    .noslog-ui .nl-home-events__list .nl-event-card__caption .nl-entity-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+/* 폰 폭(672 미만) 3열에서 한 칸 남는 자리에 「설정」 타일: 4열(672 이상)은 8칸 그대로라 숨긴다 */
+@media (min-width: 672px) {
+    .noslog-ui .nl-home-destinations__phone {
+        display: none;
+    }
+}
+
+/* 폰 폭(672 미만) 홈 카드 격자 사이는 8: 바로가기 타일, 공지 카드, 이벤트 카드. 다른 화면의 카드 격자는 그대로 */
+@media (max-width: 671.98px) {
+    .noslog-ui .nl-home-destinations,
+    .noslog-ui .nl-home-announcements__list,
+    .noslog-ui .nl-home-events__list {
+        gap: var(--nl-spacing-8);
     }
 }

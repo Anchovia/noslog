@@ -1,16 +1,19 @@
 /**
- * 스냅 확인 — 에디터 스냅(1/1 ~ 1/32) 어느 격자에도 올라가지 않은 노트 찾기(2026-09-24 C).
+ * 스냅 확인: 에디터 스냅(1/1 ~ 1/32) 어느 격자에도 올라가지 않은 노트 찾기.
  * osu! 에디터 검사 「Unsnapped hitobjects」 와 같은 생각: 가장 가까운 격자에서 벗어난 노트를 목록으로 보이고 한 번에 맞춘다.
- * 영상 추출은 박마다 격자를 골라 맞추고, 어느 격자에도 안 맞는 노트만 영상 위치 그대로 넣는다 — 그 노트가 여기 걸린다.
+ * 영상 추출은 박마다 격자를 골라 맞추고, 어느 격자에도 안 맞는 노트만 영상 위치 그대로 넣는다. 그 노트가 여기 걸린다.
  * 노트 시작만 본다(길이는 가져올 때 격자 단위로 맞춘다).
  */
 import type { ChartDocument, ChartNote, ChartTimingPoint } from "./schema";
-import { sortTimingPoints, tickToMilliseconds } from "./timing";
+import {
+    activeTimingPoint,
+    beatTicksOf,
+    sortTimingPoints,
+    tickToMilliseconds,
+} from "./timing";
 
 /** 에디터 스냅 선택지와 같은 격자 */
-export const CHART_SNAP_CHECK_DIVISORS = [
-    1, 2, 3, 4, 6, 8, 12, 16, 24, 32,
-] as const;
+const CHART_SNAP_CHECK_DIVISORS = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32] as const;
 
 export interface OffGridNote {
     id: string;
@@ -22,22 +25,13 @@ export interface OffGridNote {
     offsetMs: number;
 }
 
-function activePoint(sorted: ChartTimingPoint[], tick: number) {
-    let point = sorted[0];
-    for (const candidate of sorted) {
-        if (candidate.tick <= tick) point = candidate;
-        else break;
-    }
-    return point;
-}
-
 function nearestGrid(
     tick: number,
     sorted: ChartTimingPoint[],
     ticksPerQuarter: number
 ) {
-    const point = activePoint(sorted, tick);
-    const beatTicks = (ticksPerQuarter * 4) / point.denominator;
+    const point = activeTimingPoint(sorted, tick);
+    const beatTicks = beatTicksOf(point, ticksPerQuarter);
     const offset = tick - point.tick;
     let best = { tick, divisor: 1, distance: Number.POSITIVE_INFINITY };
     for (const divisor of CHART_SNAP_CHECK_DIVISORS) {
@@ -87,7 +81,7 @@ export function findOffGridNotes(
     return result.sort((a, b) => a.tick - b.tick || a.id.localeCompare(b.id));
 }
 
-/** 고른 노트를 가장 가까운 격자로(길이 · 칸은 그대로) */
+/** 고른 노트를 가장 가까운 격자로(길이, 칸은 그대로) */
 export function snapNotesToNearestGrid(
     document: Pick<ChartDocument, "notes" | "timingPoints" | "ticksPerQuarter">,
     ids: ReadonlySet<string>

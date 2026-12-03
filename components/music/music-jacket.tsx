@@ -5,7 +5,7 @@
 import { Music, Music2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
-import { getJacketCandidates, getLocalJacketSrcSet } from "@/lib/music-jackets";
+import { getJacketCandidates, getLocalJacketSrcSet } from "@/lib/music/jackets";
 import { cn } from "@/lib/cn";
 import { useTranslations } from "@/components/i18n/locale-provider";
 
@@ -19,7 +19,7 @@ interface MusicJacketProps {
     appearance?: "legacy" | "foundation";
 }
 
-// 저장된 자켓이 없거나 로딩에 실패하면 공통 대체 이미지를 표시함
+// 저장된 자켓이 없거나 로딩에 실패하면 공통 대체 이미지를 표한다
 export default function MusicJacket({
     index,
     background,
@@ -35,7 +35,7 @@ export default function MusicJacket({
     const jacketUrl = jacketCandidates.find(
         (candidate) => !failedUrls.includes(candidate)
     );
-    // 작은 칸은 축소판을 받는다 — sizes="auto" 는 그려지는 폭으로 고르고, 모르는 브라우저는 지금처럼 512px(2026-10-15 S11)
+    // 작은 칸은 축소판을 받는다. sizes=auto 는 그려지는 폭으로 고르고, 모르는 브라우저는 지금처럼 512px
     const srcSet = jacketUrl ? getLocalJacketSrcSet(jacketUrl) : null;
 
     return (

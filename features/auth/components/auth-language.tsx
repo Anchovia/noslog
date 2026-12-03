@@ -1,5 +1,6 @@
 "use client";
 
+import { Globe } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 
@@ -26,7 +27,9 @@ export default function AuthLanguage() {
                 options={PROFILE_LANGUAGES.map((option) => ({
                     value: option.value,
                     label: option.label,
+                    shortLabel: `${t("header.language")}: ${option.label}`,
                 }))}
+                icon={<Globe aria-hidden />}
                 onValueChange={(value) => {
                     if (!isLocale(value) || value === locale) return;
                     startTransition(async () => {

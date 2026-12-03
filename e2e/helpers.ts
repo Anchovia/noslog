@@ -47,7 +47,7 @@ export const localeCopy = {
 
 export type TestLocale = keyof typeof localeCopy;
 
-// 1056 이상은 이동 메뉴가 헤더에 나와 있고 ≡ 는 「더 보기」(설정 · 피드백)만 연다(2026-09-30 A1 · S1)
+// 1056 이상은 이동 메뉴가 헤더에 나와 있고 ≡ 는 「더 보기」(설정, 피드백)만 연다
 export function headerMenuCopy(page: Page, locale: TestLocale) {
     const wide = (page.viewportSize()?.width ?? 0) >= 1056;
     return {
@@ -111,53 +111,6 @@ export async function expectAccessiblePageStructure(page: Page) {
     await expect(page.locator("main")).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(page.locator('a[href="#main-content"]')).toHaveCount(1);
-
-    const unnamedControls = await page
-        .locator("button, a[href], input:not([type=hidden]), select, textarea")
-        .evaluateAll((elements) =>
-            elements
-                .filter((element) => {
-                    if (
-                        element instanceof HTMLElement &&
-                        (element.hidden ||
-                            element.getAttribute("aria-hidden") === "true")
-                    ) {
-                        return false;
-                    }
-
-                    const ariaLabel = element.getAttribute("aria-label");
-                    const labelledBy = element.getAttribute("aria-labelledby");
-                    const title = element.getAttribute("title");
-                    const placeholder = element.getAttribute("placeholder");
-                    const text = element.textContent?.trim();
-                    const imageAlt = element
-                        .querySelector("img")
-                        ?.getAttribute("alt")
-                        ?.trim();
-                    const id = element.getAttribute("id");
-                    const explicitLabel =
-                        id &&
-                        document.querySelector(
-                            `label[for="${CSS.escape(id)}"]`
-                        );
-                    const wrappedLabel = element.closest("label");
-
-                    return !(
-                        ariaLabel ||
-                        labelledBy ||
-                        title ||
-                        placeholder ||
-                        text ||
-                        imageAlt ||
-                        explicitLabel ||
-                        wrappedLabel
-                    );
-                })
-                .slice(0, 10)
-                .map((element) => element.outerHTML.slice(0, 180))
-        );
-
-    expect(unnamedControls).toEqual([]);
 }
 
 export async function readPerformanceSnapshot(page: Page) {

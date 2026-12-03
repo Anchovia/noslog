@@ -1,4 +1,4 @@
-// 악곡 · 채보 · 번역 · 카탈로그 · 채보 패턴
+// 악곡, 채보, 번역, 카탈로그, 채보 패턴
 
 model Music {
   id            Int                @id @default(autoincrement())
@@ -25,8 +25,8 @@ model Music {
   @@map("music")
 }
 
-// 악곡 · 채보 데이터 칸(노트 수 · 공식 레벨 · BPM · 길이 · 수록일 · 해금 조건)에 값을 넣을 때마다 출처를 한 줄씩 쌓음
-// source: play_records(사용자 기록 역산) · bemaniwiki · remywiki · manual. 위키 값은 기록으로 다시 구한 값이 생기면 바꿀 수 있다
+// 악곡, 채보 데이터 칸(노트 수, 공식 레벨, BPM, 길이, 수록일, 해금 조건)에 값을 넣을 때마다 출처를 한 줄씩 쌓음
+// source: play_records(사용자 기록 역산), bemaniwiki, remywiki, manual. 위키 값은 기록으로 다시 구한 값이 생기면 바꿀 수 있다
 model ChartFieldSource {
   id         Int                 @id @default(autoincrement())
   chartId    Int?                @map("chart_id")
@@ -38,7 +38,7 @@ model ChartFieldSource {
   source     String
   sourceUrl  String?             @map("source_url")
   note       String?
-  // 유저 기여로 반영된 값이면 그 제안(누가 · 근거) — 「출처 보기」 가 여기로 이어진다(2026-09-23)
+  // 유저 기여로 반영된 값이면 그 제안(누가, 근거): 「출처 보기」 가 여기로 이어진다
   proposalId Int?                @unique @map("proposal_id")
   proposal   ChartFieldProposal? @relation(fields: [proposalId], references: [id], onDelete: SetNull)
   createdAt  DateTime            @default(now()) @map("created_at")
@@ -48,7 +48,7 @@ model ChartFieldSource {
   @@map("chart_field_sources")
 }
 
-// 해금 조건 원문(이벤트 · 곡 묶음 이름, 일본어)의 언어별 번역 사전 — 이름 하나를 한 번만 번역한다
+// 해금 조건 원문(이벤트, 곡 묶음 이름, 일본어)의 언어별 번역 사전: 이름 하나를 한 번만 번역한다
 model UnlockConditionTranslation {
   id         Int      @id @default(autoincrement())
   sourceText String   @map("source_text")
@@ -61,7 +61,7 @@ model UnlockConditionTranslation {
   @@map("unlock_condition_translations")
 }
 
-// 검수 상태를 포함한 악곡 번역 제목을 언어별로 관리함
+// 검수 상태를 포함한 악곡 번역 제목을 언어별로 관한다
 model MusicTranslation {
   id         Int                    @id @default(autoincrement())
   musicIndex String                 @map("music_index")
@@ -78,7 +78,7 @@ model MusicTranslation {
   @@map("music_translations")
 }
 
-// 사용자 연동에서 감지한 공식 악곡 카탈로그 변경 후보와 처리 이력을 보존함
+// 사용자 연동에서 감지한 공식 악곡 카탈로그 변경 후보와 처리 이력을 보한다
 model MusicCatalogCandidate {
   id             Int                    @id @default(autoincrement())
   musicIndex     String                 @map("music_index")
@@ -90,7 +90,7 @@ model MusicCatalogCandidate {
   lastSeenAt     DateTime               @default(now()) @map("last_seen_at")
   reviewedAt     DateTime?              @map("reviewed_at")
   appliedAt      DateTime?              @map("applied_at")
-  // 일반 사용자 동기화가 만든 후보의 제출자 — 사람별 24시간 상한을 센다
+  // 일반 사용자 동기화가 만든 후보의 제출자: 사람별 24시간 상한을 센다
   submittedById  Int?                   @map("submitted_by_id")
   submittedBy    User?                  @relation(fields: [submittedById], references: [id], onDelete: SetNull)
   createdAt      DateTime               @default(now()) @map("created_at")
@@ -102,7 +102,7 @@ model MusicCatalogCandidate {
   @@map("music_catalog_candidates")
 }
 
-// 악곡별 채보 정보를 난이도 컬럼과 분리해 관리함
+// 악곡별 채보 정보를 난이도 컬럼과 분리해 관한다
 model MusicChart {
   id              Int             @id @default(autoincrement())
   difficulty      ChartDifficulty
@@ -145,7 +145,7 @@ model MusicChart {
   @@map("music_charts")
 }
 
-// 악곡 채보 편집기의 현재 초안과 공개 스냅샷을 관리함
+// 악곡 채보 편집기의 현재 초안과 공개 스냅샷을 관한다
 model ChartPattern {
   id                Int                    @id @default(autoincrement())
   chartId           Int                    @unique @map("chart_id")
@@ -162,7 +162,7 @@ model ChartPattern {
   updatedBy         User?                  @relation("ChartPatternUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
   publishedById     Int?                   @map("published_by_id")
   publishedBy       User?                  @relation("ChartPatternPublishedBy", fields: [publishedById], references: [id], onDelete: SetNull)
-  // 유저 초안을 공개한 채보의 실제 작성자(2026-09-24 3단계) — 비어 있으면 작성자 줄은 공개한 사람
+  // 유저 초안을 공개한 채보의 실제 작성자: 비어 있으면 작성자 줄은 공개한 사람
   authorId          Int?                   @map("author_id")
   author            User?                  @relation("ChartPatternAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   publishedAt       DateTime?              @map("published_at")
@@ -178,7 +178,7 @@ model ChartPattern {
   @@map("chart_patterns")
 }
 
-// 공개 채보에서 계산한 패턴 경향 원점수(lib/chart-pattern/patternMetrics) — 공개할 때마다 그 채보만 다시 계산함
+// 공개 채보에서 계산한 패턴 경향 원점수(lib/chart-pattern/patternMetrics): 공개할 때마다 그 채보만 다시 계한다
 // 칸 이름은 패턴 투표와 같다(offset = 즈레, chords = 변박). chords 는 박자표를 믿을 수 없는 채보(영상 추출 그대로)면 null
 model ChartPatternMetric {
   chartId           Int        @id @map("chart_id")
@@ -199,7 +199,7 @@ model ChartPatternMetric {
   @@map("chart_pattern_metrics")
 }
 
-// 명시적 저장과 공개 시점의 채보 문서를 복구 가능한 버전으로 보존함
+// 명시적 저장과 공개 시점의 채보 문서를 복구 가능한 버전으로 보한다
 model ChartPatternRevision {
   id          Int                      @id @default(autoincrement())
   patternId   Int                      @map("pattern_id")
@@ -218,7 +218,7 @@ model ChartPatternRevision {
   @@map("chart_pattern_revisions")
 }
 
-// 공식 레벨 상수 변경 이력을 시점별로 관리함
+// 공식 레벨 상수 변경 이력을 시점별로 관한다
 model ChartLevelConstantHistory {
   id          Int        @id @default(autoincrement())
   value       Float
@@ -246,7 +246,7 @@ enum CatalogCandidateStatus {
   @@map("catalog_candidate_status")
 }
 
-// 채보 난이도 — 공식 표기(첫 글자 대문자) 그대로
+// 채보 난이도: 공식 표기(첫 글자 대문자) 그대로
 enum ChartDifficulty {
   Expert
   Hard
