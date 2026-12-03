@@ -152,7 +152,7 @@ export default function SyncPage({
         />
     ) : null;
     const help = (
-        <Disclosure row title={t("sync.help")} heading="section">
+        <Disclosure title={t("sync.help")} heading="section">
             <div className="nl-sync-zone">
                 <p className="nl-body-secondary nl-muted">
                     {t("sync.security")}
@@ -207,11 +207,7 @@ export default function SyncPage({
                                 {t("sync.sentDescription")}
                             </p>
                         </section>
-                        <Disclosure
-                            row
-                            title={t("sync.help")}
-                            heading="section"
-                        >
+                        <Disclosure title={t("sync.help")} heading="section">
                             <p className="nl-body-secondary nl-muted">
                                 {t("sync.security")}
                             </p>
