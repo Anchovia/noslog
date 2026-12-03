@@ -6,6 +6,10 @@ import {
     reviewUpdate,
 } from "@/features/events/schemas/event-schema";
 import { invalidateEvents } from "@/features/events/server/event-service";
+import {
+    dispatchSocialAfterResponse,
+    queueEventSocial,
+} from "@/features/social/server/social-publish";
 import type { ActionResult } from "@/lib/actions/result";
 import { actionValidationFailure } from "@/lib/actions/validation";
 import { requireAdmin } from "@/lib/admin";
@@ -122,17 +126,25 @@ export async function reviewEvent(
             event.publishedAt
         );
         // 위에서 읽은 판을 공개본으로 옮기므로, 그사이 작성자가 고친 글이면 처리하지 않는다
-        const changed = await db.communityEvent.updateMany({
-            where: {
-                id: parsed.data.id,
-                status: "pending",
-                updatedAt: reviewedAt,
-            },
-            data: update,
+        const changed = await db.$transaction(async (tx) => {
+            const result = await tx.communityEvent.updateMany({
+                where: {
+                    id: parsed.data.id,
+                    status: "pending",
+                    updatedAt: reviewedAt,
+                },
+                data: update,
+            });
+            // 승인 · 반려로 공개판이 생기거나 사라졌을 때만 밖에 알린다(수정 요청은 공개판 그대로)
+            if (result.count && parsed.data.decision !== "requestChanges") {
+                await queueEventSocial(tx, parsed.data.id);
+            }
+            return result;
         });
         if (!changed.count)
             return { success: false, message: EVENT_CHANGED_MESSAGE };
         invalidateEvents();
+        dispatchSocialAfterResponse();
         return {
             success: true,
             message:

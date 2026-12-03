@@ -20,6 +20,10 @@ import {
     savePollWithPost,
     savePublishedPoll,
 } from "@/features/polls/server/poll-service";
+import {
+    dispatchSocialAfterResponse,
+    queueEventSocialRemoval,
+} from "@/features/social/server/social-publish";
 import type { ActionResult } from "@/lib/actions/result";
 import { actionValidationFailure } from "@/lib/actions/validation";
 import {
@@ -450,7 +454,10 @@ export async function deleteOwnEvent(
     });
     if (!event) return { success: false, message: t("events.notFound") };
     try {
-        await db.communityEvent.delete({ where: { id } });
+        await db.$transaction(async (tx) => {
+            await tx.communityEvent.delete({ where: { id } });
+            await queueEventSocialRemoval(tx, id);
+        });
         const files = [
             ...new Set([event.bannerUrl, event.publishedBannerUrl]),
         ].filter((url): url is string => Boolean(url));
@@ -465,6 +472,7 @@ export async function deleteOwnEvent(
             if (!inUse) await deleteBlobIfOwned(url);
         }
         invalidateEvents();
+        dispatchSocialAfterResponse();
         return { success: true, message: t("events.delete.done") };
     } catch (error) {
         logServerError(error, {

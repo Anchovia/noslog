@@ -10,6 +10,9 @@ const mocks = vi.hoisted(() => ({
     updateTag: vi.fn(),
     revalidatePath: vi.fn(),
     logServerError: vi.fn(),
+    queueAnnouncementSocial: vi.fn(),
+    queueAnnouncementSocialRemoval: vi.fn(),
+    dispatchSocialAfterResponse: vi.fn(),
 }));
 
 vi.mock("@/lib/admin", () => ({
@@ -30,6 +33,12 @@ vi.mock("@/lib/db", () => {
     };
     return { default: client };
 });
+
+vi.mock("@/features/social/server/social-publish", () => ({
+    queueAnnouncementSocial: mocks.queueAnnouncementSocial,
+    queueAnnouncementSocialRemoval: mocks.queueAnnouncementSocialRemoval,
+    dispatchSocialAfterResponse: mocks.dispatchSocialAfterResponse,
+}));
 
 vi.mock("next/cache", () => ({
     updateTag: mocks.updateTag,
@@ -177,6 +186,12 @@ describe("관리자 공지사항 액션", () => {
             select: { id: true },
         });
         expectAnnouncementCacheRefresh();
+        // 같은 트랜잭션에서 자동 게시 줄을 넣고, 저장이 끝난 뒤 바로 한 번 보내 본다
+        expect(mocks.queueAnnouncementSocial).toHaveBeenCalledWith(
+            expect.anything(),
+            10
+        );
+        expect(mocks.dispatchSocialAfterResponse).toHaveBeenCalledTimes(1);
     });
 
     it("선택한 분류를 저장하고 잘못된 분류는 필드 오류로 돌려준다", async () => {
@@ -273,6 +288,11 @@ describe("관리자 공지사항 액션", () => {
         expect(upserts[2].create).toEqual(translationRows[2]);
         expect(upserts[2].update.modifiedAt).toEqual(expect.any(Date));
         expectAnnouncementCacheRefresh();
+        expect(mocks.queueAnnouncementSocial).toHaveBeenCalledWith(
+            expect.anything(),
+            10
+        );
+        expect(mocks.dispatchSocialAfterResponse).toHaveBeenCalledTimes(1);
     });
 
     it("배너가 없는 언어가 있으면 게시하지 못하고 그 언어 칸 오류로 돌려준다", async () => {
@@ -367,6 +387,11 @@ describe("관리자 공지사항 액션", () => {
             where: { id: 10 },
         });
         expectAnnouncementCacheRefresh();
+        expect(mocks.queueAnnouncementSocialRemoval).toHaveBeenCalledWith(
+            expect.anything(),
+            10
+        );
+        expect(mocks.dispatchSocialAfterResponse).toHaveBeenCalledTimes(1);
     });
 
     it("DB 오류를 기록하고 실패 결과를 반환한다", async () => {

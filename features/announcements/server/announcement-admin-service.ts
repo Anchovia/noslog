@@ -20,6 +20,11 @@ import {
     type PollSaveError,
     savePollWithPost,
 } from "@/features/polls/server/poll-service";
+import {
+    dispatchSocialAfterResponse,
+    queueAnnouncementSocial,
+    queueAnnouncementSocialRemoval,
+} from "@/features/social/server/social-publish";
 import type { ActionResult } from "@/lib/actions/result";
 import { actionValidationFailure } from "@/lib/actions/validation";
 import { requireAdmin } from "@/lib/admin";
@@ -198,9 +203,11 @@ export async function createAnnouncement(
                 input.poll ?? null
             );
             if (failed) throw new PollSaveAbort(failed);
+            await queueAnnouncementSocial(tx, row.id);
             return row;
         });
         refreshAnnouncements();
+        dispatchSocialAfterResponse();
         return {
             success: true,
             message: "공지사항을 등록했습니다.",
@@ -318,8 +325,10 @@ export async function updateAnnouncement(
                 input.poll ?? null
             );
             if (failed) throw new PollSaveAbort(failed);
+            await queueAnnouncementSocial(tx, id);
         });
         refreshAnnouncements();
+        dispatchSocialAfterResponse();
         return { success: true, message: "공지사항을 저장했습니다.", id };
     } catch (error) {
         if (error instanceof PollSaveAbort)
@@ -352,7 +361,10 @@ export async function deleteAnnouncement(
     const { id } = result.data;
 
     try {
-        await db.announcement.delete({ where: { id } });
+        await db.$transaction(async (tx) => {
+            await tx.announcement.delete({ where: { id } });
+            await queueAnnouncementSocialRemoval(tx, id);
+        });
     } catch (error) {
         logServerError(error, {
             event: "admin.announcement.delete.failed",
@@ -365,6 +377,7 @@ export async function deleteAnnouncement(
         };
     }
     refreshAnnouncements();
+    dispatchSocialAfterResponse();
     return { success: true, message: "공지사항을 삭제했습니다.", id };
 }
 
