@@ -13,7 +13,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-/** 토큰 엔드포인트 — client_secret_basic 만, 응답에는 늘 scope(뮤즈캣 spec) */
+/** 토큰 엔드포인트: client_secret_basic 만, 응답에는 늘 scope(뮤즈캣 spec) */
 export async function POST(request: Request) {
     const client = await authenticateOAuthClient(
         request.headers.get("authorization")

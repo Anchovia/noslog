@@ -1,8 +1,9 @@
 "use client";
 
+import * as Popover from "@radix-ui/react-popover";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight, MessageSquare, X } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 import {
@@ -10,7 +11,6 @@ import {
     deleteMyChartComment,
     hideChartComment,
     listChartComments,
-    resolveChartComment,
 } from "@/app/(site)/music/[index]/[difficulty]/draft-actions";
 import {
     formatCommentTime,
@@ -25,20 +25,15 @@ import ActionButton from "@/components/ui/action-button";
 import ActionMenu from "@/components/ui/action-menu";
 import Avatar from "@/components/ui/avatar";
 import { foundationButtonClass } from "@/components/ui/button";
-import CompactSelect from "@/components/ui/compact-select";
 import IntentLink from "@/components/ui/intent-link";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { overlayPosition } from "@/components/ui/overlay-position";
 import { StatusMessage } from "@/components/ui/status-message";
 import { contributionKeys } from "@/features/contributions/api/contribution-query-keys";
 import ContributionLabel from "@/features/contributions/components/contribution-label";
 import { CHART_COMMENT_MAX_LENGTH } from "@/features/contributions/schemas/chart-draft-schema";
-import {
-    CHART_COMMENT_KINDS,
-    type ChartCommentKind,
-    isChartCommentKind,
-} from "@/features/contributions/schemas/chart-draft-schema";
 import type { ChartCommentItem } from "@/features/contributions/server/chart-comment-service";
 import { formatProfileDate } from "@/features/profile/profile-utils";
+import useMediaQuery from "@/lib/hooks/use-media-query";
 
 /** 뷰어(진행 막대 눈금)와 의견 구역이 같은 목록을 나눠 쓴다 */
 export function chartCommentsOptions(
@@ -47,7 +42,7 @@ export function chartCommentsOptions(
 ) {
     return {
         queryKey: contributionKeys.chartComments(chartId),
-        // 읽을 수 없으면(null) 빈 목록 — 공개 채보 댓글은 누구나 읽으므로 실제로는 오지 않는다
+        // 읽을 수 없으면(null) 빈 목록: 공개 채보 댓글은 누구나 읽으므로 실제로는 오지 않는다
         queryFn: async () => (await listChartComments({ chartId })) ?? [],
         initialData: initialComments,
         staleTime: 30_000,
@@ -55,9 +50,9 @@ export function chartCommentsOptions(
 }
 
 /**
- * 공개 채보 뷰어의 「채보 의견」 구역 — 머리 아래 구역 하나.
- * 제목 줄 →16→ 목록(Frame.io 카드). 쓰기는 무대 오른쪽 위 의견 말풍선이 연다.
- * 시각을 누르면 뷰어가 그 시각으로 가고 주소에 `?t=` 가 붙는다. 「해결」 · 가리기는 운영자만.
+ * 공개 채보 뷰어의 「채보 의견」 구역: 머리 아래 구역 하나.
+ * 제목 줄, 간격 16, 목록(Frame.io 카드). 쓰기는 무대 오른쪽 위 의견 말풍선이 연다.
+ * 시각을 누르면 뷰어가 그 시각으로 가고 주소에 `?t=` 가 붙는다. 가리기는 운영자만.
  */
 export default function ChartComments({
     chartId,
@@ -78,16 +73,7 @@ export default function ChartComments({
     const href = useLocalizedHref();
     const id = useId();
     const query = useQuery(chartCommentsOptions(chartId, initialComments));
-    // 한 단어 필터(2026-10-01 H2, osu! discussion 의 Pending · Resolved · All)
-    const [filter, setFilter] = useState<"all" | "open" | "resolved">("all");
-    const all = query.data;
-    const comments = all.filter((comment) =>
-        filter === "all"
-            ? true
-            : filter === "open"
-              ? !comment.resolved
-              : comment.resolved
-    );
+    const comments = query.data;
     return (
         <section
             className="nl-chart-comments nl-stack"
@@ -96,26 +82,9 @@ export default function ChartComments({
             <div className="nl-heading-row">
                 <h2 id={`${id}-title`} className="nl-section-title">
                     {t("contribution.comment.title", {
-                        count: all.length,
+                        count: comments.length,
                     })}
                 </h2>
-                {/* 로그아웃이면 필터 자리에 로그인 링크 */}
-                {signedIn && all.length ? (
-                    <SegmentedControl
-                        size="sm"
-                        label={t("contribution.comment.filterLabel")}
-                        value={filter}
-                        onValueChange={setFilter}
-                        options={(["all", "open", "resolved"] as const).map(
-                            (value) => ({
-                                value,
-                                label: t(
-                                    `contribution.comment.filter.${value}`
-                                ),
-                            })
-                        )}
-                    />
-                ) : null}
                 {signedIn ? null : (
                     <IntentLink
                         className="nl-heading-link nl-control nl-chart-comments__login"
@@ -152,25 +121,22 @@ export default function ChartComments({
 }
 
 /**
- * 쓰기 칸 상태 — 무대 아래(1056 이상)와 의견 구역(1055 이하) 두 자리가 나눠 쓴다(2026-10-15 L2).
- * 폭을 바꿔 자리가 바뀌어도 쓰던 글 · 종류 · 고정한 시각이 유지된다.
+ * 쓰기 칸 상태: 무대 아래(1056 이상)와 의견 구역(1055 이하) 두 자리가 나눠 쓴다.
+ * 폭을 바꿔 자리가 바뀌어도 쓰던 글이 유지된다.
  */
 export function useChartCommentDraft(chartId: number) {
     const locale = useLocale();
     const queryClient = useQueryClient();
-    const [pinned, setPinned] = useState<number | null>(null);
     const [body, setBody] = useState("");
-    const [kind, setKind] = useState<ChartCommentKind>("problem");
     const [error, setError] = useState<string | null>(null);
     const reset = () => {
         setBody("");
-        setPinned(null);
         setError(null);
     };
     const mutation = useMutation({
         mutationFn: async (timeMs: number) => {
             const result = await addChartComment(
-                { chartId, timeMs: Math.round(timeMs), body, kind },
+                { chartId, timeMs: Math.round(timeMs), body },
                 locale
             );
             if (!result.success) throw new Error(result.message);
@@ -188,10 +154,6 @@ export function useChartCommentDraft(chartId: number) {
     return {
         body,
         setBody,
-        kind,
-        setKind,
-        pinned,
-        setPinned,
         error,
         reset,
         mutation,
@@ -201,10 +163,12 @@ export function useChartCommentDraft(chartId: number) {
 export type ChartCommentDraft = ReturnType<typeof useChartCommentDraft>;
 
 /**
- * 의견 말풍선(니코니코 한 줄 + Frame.io 핀) — 보기 전환 아래 8 · 오른쪽 끝 맞춤의 원 단추(전환 높이 32).
- * 누르면 재생을 멈추고 그 자리에 쓰기 상자(최대 480 · 모서리 large · 면 elevated)가 열린다: 첫 줄 [시각 + 「에 의견 남기기」 | ✕], 둘째 줄 [종류 ▾ | 입력 | 남기기].
- * 시각은 열 때의 재생 위치로 고정하고, 시각을 누르면 지금 위치로 다시 맞춘다. 로그아웃이면 같은 자리 단추가 로그인으로 간다.
- * `sheet` 는 전체 악보 도구 줄 안 — 전환 왼쪽 단추에서 왼쪽으로 펼친 쓰기 줄(최대 600)이다.
+ * 의견 말풍선(니코니코 한 줄 + Frame.io 핀): 머리 도구 줄의 보기 전환 왼쪽 단추(전환과 같은 높이).
+ * 누르면 재생을 멈추고 단추 아래로 쓰기 창(떠 있는 창, 최대 480, 전체 악보 600)이 열린다. 창 오른쪽 끝이 단추 오른쪽 끝이고 왼쪽 아래로 뻗으며(폰 폭은 단추가 왼쪽 끝이라 왼쪽 끝 맞춤, 오른쪽 아래로),
+ * 단추, 머리 줄은 그대로다. 첫 줄 [시각 + 「에 의견 남기기」 | ✕], 둘째 줄 [입력 | 남기기].
+ * 시각은 열려 있는 동안 늘 지금 재생 위치(0.1초 단위)이고 저장되는 값도 같다. 쓰던 글은 시각이 바뀌어도 그대로다.
+ * 닫기는 ✕, Esc, 바깥 누르기, 단추 다시 누르기이고 닫으면 쓰던 값은 버린다. 로그아웃이면 같은 자리 단추가 로그인으로 간다.
+ * 전체화면이면 창을 전체화면 요소 안에 그려야 보인다.
  */
 export function ChartCommentBubble({
     signedIn,
@@ -218,27 +182,30 @@ export function ChartCommentBubble({
     returnTo: string;
     draft: ChartCommentDraft;
     clock: PlaybackClock;
-    /** 상자를 열 때 — 재생 중이면 멈춘다 */
+    /** 상자를 열 때: 재생 중이면 멈춘다 */
     onOpen: () => void;
     placement: "stage" | "sheet";
 }) {
     const t = useTranslations();
     const href = useLocalizedHref();
     const id = useId();
-    const container = useRef<HTMLFormElement>(null);
+    // 폰 폭(672 미만)은 말풍선이 줄 왼쪽 끝이라 창이 단추 왼쪽 끝에서 오른쪽 아래로 뻗는다
+    const phone = !useMediaQuery("(min-width: 672px)");
     const input = useRef<HTMLInputElement>(null);
     const [open, setOpen] = useState(false);
-    const { body, setBody, kind, setKind, pinned, setPinned, error, mutation } =
-        draft;
-    const timeMs = pinned ?? Math.round(clock.get());
+    const { body, setBody, error, mutation } = draft;
+    // 표시 단위(0.1초)가 바뀔 때만 다시 그린다. 재생 중 60ms 마다 그리지 않고 입력 칸 포커스도 그대로
+    const tenths = useSyncExternalStore(
+        clock.subscribe,
+        () => Math.round(clock.get() / 100),
+        () => 0
+    );
+    const timeMs = tenths * 100;
     const trimmed = body.trim();
     const bubbleClass = foundationButtonClass({
         variant: "secondary",
         size: "icon-sm",
     });
-    useEffect(() => {
-        if (open) input.current?.focus();
-    }, [open]);
     if (!signedIn)
         return (
             <IntentLink
@@ -253,108 +220,113 @@ export function ChartCommentBubble({
         draft.reset();
         setOpen(false);
     };
-    if (!open)
-        return (
-            <button
-                type="button"
-                className={`${bubbleClass} nl-comment-bubble`}
-                aria-label={t("contribution.comment.open")}
-                onClick={() => {
-                    onOpen();
-                    setPinned(Math.round(clock.get()));
-                    setOpen(true);
-                }}
-            >
-                <MessageSquare className="nl-icon" aria-hidden />
-            </button>
-        );
     const fullscreenRoot =
         typeof document === "undefined"
             ? null
             : (document.fullscreenElement as HTMLElement | null);
     return (
-        <form
-            ref={container}
-            className="nl-comment-box"
-            data-placement={placement}
-            onSubmit={(event) => {
-                event.preventDefault();
-                if (trimmed && !mutation.isPending)
-                    mutation.mutate(timeMs, {
-                        onSuccess: () => setOpen(false),
-                    });
-            }}
-            onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                    event.preventDefault();
-                    close();
-                }
+        <Popover.Root
+            open={open}
+            onOpenChange={(next) => {
+                if (next) onOpen();
+                else draft.reset();
+                setOpen(next);
             }}
         >
-            <div className="nl-comment-box__head">
-                <p className="nl-comment-box__time">
-                    <button
-                        type="button"
-                        className="nl-link nl-metric-value nl-chart-comments__time"
-                        aria-label={t("contribution.comment.timeSync", {
-                            time: formatCommentTime(timeMs),
-                        })}
-                        onClick={() => setPinned(Math.round(clock.get()))}
-                    >
-                        {formatCommentTime(timeMs)}
-                    </button>
-                    <span className="nl-control nl-muted">
-                        {t("contribution.comment.atTime")}
-                    </span>
-                </p>
+            <Popover.Trigger asChild>
                 <button
                     type="button"
-                    className={foundationButtonClass({
-                        variant: "ghost",
-                        size: "icon-sm",
-                    })}
-                    aria-label={t("common.close")}
-                    onClick={close}
+                    className={`${bubbleClass} nl-comment-bubble`}
+                    aria-label={t("contribution.comment.open")}
                 >
-                    <X className="nl-icon" aria-hidden />
+                    <MessageSquare className="nl-icon" aria-hidden />
                 </button>
-            </div>
-            <div className="nl-comment-box__row">
-                <CompactSelect
-                    label={t("contribution.comment.kindLabel")}
-                    value={kind}
-                    onValueChange={setKind}
-                    container={fullscreenRoot}
-                    options={CHART_COMMENT_KINDS.map((value) => ({
-                        value,
-                        label: t(`contribution.comment.kind.${value}`),
-                    }))}
-                />
-                <input
-                    ref={input}
-                    id={`${id}-input`}
-                    className="nl-input nl-chart-comments__input"
-                    value={body}
-                    maxLength={CHART_COMMENT_MAX_LENGTH}
-                    placeholder={t("contribution.comment.placeholder")}
-                    aria-label={t("contribution.comment.label")}
-                    aria-invalid={Boolean(error) || undefined}
-                    readOnly={mutation.isPending}
-                    onChange={(event) => setBody(event.target.value)}
-                />
-                <ActionButton
-                    type="submit"
-                    disabled={!trimmed}
-                    busy={mutation.isPending}
-                    busyLabel={t("contribution.comment.sending")}
-                >
-                    {t("contribution.comment.send")}
-                </ActionButton>
-            </div>
-            {error ? (
-                <StatusMessage severity="danger" role="alert" title={error} />
-            ) : null}
-        </form>
+            </Popover.Trigger>
+            <Popover.Portal container={fullscreenRoot}>
+                <div className="noslog-ui">
+                    <Popover.Content
+                        side="bottom"
+                        align={phone ? "start" : "end"}
+                        sideOffset={overlayPosition.sideOffset}
+                        collisionPadding={overlayPosition.collisionPadding}
+                        className="nl-floating-panel nl-comment-box"
+                        data-placement={placement}
+                        onOpenAutoFocus={(event) => {
+                            event.preventDefault();
+                            input.current?.focus();
+                        }}
+                    >
+                        <form
+                            className="nl-comment-box__form"
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                if (trimmed && !mutation.isPending)
+                                    mutation.mutate(timeMs, {
+                                        onSuccess: () => setOpen(false),
+                                    });
+                            }}
+                        >
+                            <div className="nl-comment-box__head">
+                                <p className="nl-comment-box__time">
+                                    <span className="nl-metric-value nl-chart-comments__time">
+                                        {formatCommentTime(timeMs)}
+                                    </span>
+                                    <span className="nl-control nl-muted">
+                                        {t("contribution.comment.atTime")}
+                                    </span>
+                                </p>
+                                <button
+                                    type="button"
+                                    className={foundationButtonClass({
+                                        variant: "ghost",
+                                        size: "icon-sm",
+                                    })}
+                                    aria-label={t("common.close")}
+                                    onClick={close}
+                                >
+                                    <X className="nl-icon" aria-hidden />
+                                </button>
+                            </div>
+                            <div className="nl-comment-box__row">
+                                <input
+                                    ref={input}
+                                    id={`${id}-input`}
+                                    className="nl-input nl-chart-comments__input"
+                                    value={body}
+                                    maxLength={CHART_COMMENT_MAX_LENGTH}
+                                    placeholder={t(
+                                        "contribution.comment.placeholder"
+                                    )}
+                                    aria-label={t("contribution.comment.label")}
+                                    aria-invalid={Boolean(error) || undefined}
+                                    readOnly={mutation.isPending}
+                                    onChange={(event) =>
+                                        setBody(event.target.value)
+                                    }
+                                />
+                                <ActionButton
+                                    type="submit"
+                                    disabled={!trimmed}
+                                    busy={mutation.isPending}
+                                    busyLabel={t(
+                                        "contribution.comment.sending"
+                                    )}
+                                >
+                                    {t("contribution.comment.send")}
+                                </ActionButton>
+                            </div>
+                            {error ? (
+                                <StatusMessage
+                                    severity="danger"
+                                    role="alert"
+                                    title={error}
+                                />
+                            ) : null}
+                        </form>
+                    </Popover.Content>
+                </div>
+            </Popover.Portal>
+        </Popover.Root>
     );
 }
 
@@ -375,13 +347,11 @@ function ChartCommentRow({
     const id = useId();
     const queryClient = useQueryClient();
     const mutation = useMutation({
-        mutationFn: async (action: "delete" | "resolve" | "hide") => {
+        mutationFn: async (action: "delete" | "hide") => {
             const result =
                 action === "delete"
                     ? await deleteMyChartComment(comment.id, locale)
-                    : action === "resolve"
-                      ? await resolveChartComment(comment.id)
-                      : await hideChartComment(comment.id);
+                    : await hideChartComment(comment.id);
             if (!result.success) throw new Error(result.message);
             return result;
         },
@@ -396,15 +366,7 @@ function ChartCommentRow({
     const name = comment.user.username ?? t("ranking.unknownPlayer");
     const writtenAt = new Date(comment.createdAt);
     const actions = [
-        ...(canModerate && !comment.resolved
-            ? [
-                  {
-                      label: t("contribution.comment.resolve"),
-                      onSelect: () => mutation.mutate("resolve"),
-                  },
-              ]
-            : []),
-        ...(comment.own && !comment.resolved
+        ...(comment.own
             ? [
                   {
                       label: t("contribution.comment.delete"),
@@ -462,19 +424,6 @@ function ChartCommentRow({
                               })}
                     </time>
                 </span>
-                {comment.resolved ? (
-                    <span className="nl-tag nl-tag--status" data-tone="success">
-                        {t("contribution.comment.resolved")}
-                    </span>
-                ) : (
-                    <span className="nl-tag">
-                        {t(
-                            isChartCommentKind(comment.kind)
-                                ? `contribution.comment.kind.${comment.kind}`
-                                : "contribution.comment.kind.problem"
-                        )}
-                    </span>
-                )}
                 {actions.length ? (
                     <ActionMenu
                         label={t("contribution.comment.actions", { name })}

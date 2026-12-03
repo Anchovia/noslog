@@ -20,10 +20,10 @@ import {
     withStatsGrades,
 } from "@/lib/profile/player-stats";
 
-// 모든 탭에서 공통으로 사용하는 악곡과 채보 정보만 캐시함
+// 모든 탭에서 공통으로 사용하는 악곡과 채보 정보만 캐한다
 export const getCachedMusicDetail = unstable_cache(
     async (index: string, difficulty: string) => {
-        // 난이도는 enum — 모르는 난이도면 채보 없음(2026-10-16 D4-C 2차)
+        // 난이도는 enum: 모르는 난이도면 채보가 없다
         const chartDifficulty = parseChartDifficulty(difficulty);
         const [music, chart] = await Promise.all([
             db.music.findUnique({
@@ -78,7 +78,7 @@ export const getCachedMusicDetail = unstable_cache(
                                   publishedRevision: true,
                               },
                           },
-                          // 출처가 있는 칸(2026-10-01 E2) — 출처가 없는 값은 「확인 전」 으로 흐리게 보여 준다
+                          // 출처가 있는 칸: 출처가 없는 값은 「확인 전」 으로 흐리게 보여 준다
                           fieldSources: { select: { field: true } },
                       },
                   }),
@@ -86,7 +86,7 @@ export const getCachedMusicDetail = unstable_cache(
 
         return {
             music,
-            // 응답의 채보 모양은 예전 이름 그대로(2026-10-16 D1-B — Prisma 이름만 camelCase)
+            // 응답의 채보 모양은 예전 이름 그대로(Prisma 이름만 camelCase)
             chart: chart
                 ? {
                       id: chart.id,
@@ -119,8 +119,8 @@ export const getCachedMusicDetail = unstable_cache(
     }
 );
 
-// 상세 탭에서 사용하는 점수 분포를 캐시함
-// 점수 분포(점수 자 위 점)도 점수 비공개 플레이어를 뺀다 — 비공개인 본인이 볼 때만 자기 점수를 넣는다
+// 상세 탭에서 사용하는 점수 분포를 캐한다
+// 점수 분포(점수 자 위 점)도 점수 비공개 플레이어를 뺀다. 비공개인 본인이 볼 때만 자기 점수를 넣는다
 const queryChartDetailStats = async (chartId: number, includeUserId = 0) => {
     const scores = await db.playData.findMany({
         where: {
@@ -154,7 +154,7 @@ export async function getUserChartRecord(userId: number, chartId: number) {
                     id: true,
                     username: true,
                     avatar: true,
-                    // 사람 Grd 는 player_stats 에서(2026-10-16 DB 재설계 P4) — 화면에는 예전 이름으로
+                    // 사람 Grd 는 player_stats 에서: 화면에는 예전 이름으로
                     stats: { select: STATS_GRADE_SELECT },
                     hidePlayScores: true,
                 },
@@ -183,7 +183,7 @@ export async function getUserChartRecord(userId: number, chartId: number) {
         },
     });
     if (!record) return record;
-    // 응답 모양은 예전 이름 그대로(2026-10-16 D1-B) · besttime 글자는 best_at 에서(P5-1)
+    // 응답 모양은 예전 이름 그대로, besttime 글자는 best_at 에서
     const { stats, hidePlayScores, ...user } = record.user;
     return {
         user_id: record.userId,
@@ -219,7 +219,7 @@ export async function getUserChartRecord(userId: number, chartId: number) {
 export async function getUserChartPeerScoreComparison(
     userId: number,
     chartId: number,
-    /** undefined = 이 곡 기록이 없어 모름 — 유저 Grd 를 따로 읽는다 */
+    /** undefined = 이 곡 기록이 없어 모름: 유저 Grd 를 따로 읽는다 */
     gradeBasic: number | null | undefined
 ) {
     if (gradeBasic === undefined)
@@ -263,7 +263,7 @@ export async function getUserChartPeerScoreComparison(
         },
     });
 
-    // 비교 결과는 응답 이름(judge_sjust 등) 그대로 — Prisma 이름을 옮겨 넣는다(2026-10-16 D1-B)
+    // 비교 결과는 응답 이름(judge_sjust 등) 그대로: Prisma 이름을 옮겨 넣는다
     return buildPeerScoreComparison(
         records.map((record) => ({
             score: record.score,
@@ -280,7 +280,7 @@ export async function getUserChartPeerScoreComparison(
     );
 }
 
-// 기록 탭의 최근 4판 · 판정 추이 30판 · 점수 추이가 같은 최근 플레이를 쓴다 — 한 요청에서 한 번만 읽는다(2026-10-16 D8 · Q4)
+// 기록 탭의 최근 4판, 판정 추이 30판, 점수 추이가 같은 최근 플레이를 쓴다. 한 요청에서 한 번만 읽는다
 const loadChartPlayHistory = cache(async (userId: number, chartId: number) =>
     db.chartPlayHistory.findMany({
         where: { userId, chartId },
@@ -410,7 +410,7 @@ export async function getUserChartScoreTrend(
     return selectScoreImprovements(ordered);
 }
 
-// 해금 조건 이벤트 이름 번역(원문 일본어 → 언어별) — 90개 남짓이라 언어마다 통째로 캐시 (2026-09-18)
+// 해금 조건 이벤트 이름 번역(원문 일본어, 언어별): 90개 남짓이라 언어마다 통째로 캐시
 export const getCachedUnlockTranslations = unstable_cache(
     async (locale: string) => {
         const rows = await db.unlockConditionTranslation.findMany({

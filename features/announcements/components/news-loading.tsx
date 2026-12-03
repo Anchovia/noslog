@@ -16,7 +16,7 @@ import AnnouncementSearch from "./announcement-search";
 import AnnouncementSort from "./announcement-sort";
 import NewsTabs from "./news-tabs";
 
-// 소식 목록 · 글 상세 불러오기 — 제목 · 탭 · 칩 · 검색은 실제 부품, 줄 · 카드 · 본문 자리만 스켈레톤
+// 소식 목록, 글 상세 불러오기: 제목, 탭, 칩, 검색은 실제 부품, 줄, 카드, 본문 자리만 스켈레톤
 export async function AnnouncementArchiveLoading() {
     const { locale, t } = await getServerI18n();
     const base = localizePath("/announcements", locale);
@@ -33,6 +33,7 @@ export async function AnnouncementArchiveLoading() {
             />
             <NewsTabs current="announcements" />
             <div className="nl-announcements__controls">
+                <AnnouncementSort />
                 <FilterChipLinks
                     className="nl-chips--wrapped"
                     label={t("announcements.filter")}
@@ -47,7 +48,6 @@ export async function AnnouncementArchiveLoading() {
                         })
                     )}
                 />
-                <AnnouncementSort />
             </div>
             <div className="nl-announcements__rows" aria-hidden="true">
                 <ul className="nl-announcements__list">
@@ -91,6 +91,7 @@ export async function EventBoardLoading() {
             />
             <NewsTabs current="events" />
             <div className="nl-events__filters">
+                <AnnouncementSort />
                 <FilterChipLinks
                     className="nl-chips--wrapped"
                     label={t("events.tabs")}
@@ -106,7 +107,6 @@ export async function EventBoardLoading() {
                         selected: item === "live",
                     }))}
                 />
-                <AnnouncementSort />
             </div>
             <ul className="nl-events__cards" aria-hidden="true">
                 {Array.from({ length: 6 }, (_, index) => (
@@ -119,7 +119,7 @@ export async function EventBoardLoading() {
     );
 }
 
-// 공지 · 이벤트 상세 — 같은 머리(태그 → 제목 → 한 줄)와 본문 단락
+// 공지, 이벤트 상세: 같은 머리(태그, 제목, 한 줄)와 본문 단락
 export async function PostDetailLoading({
     kind,
 }: {

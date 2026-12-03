@@ -50,7 +50,7 @@ export interface FeedbackDialogViewProps {
     onCloseAutoFocus?: (event: Event) => void;
     /** 생략하면 기본 버튼, null이면 트리거 없는 외부 제어 창이다. */
     trigger?: ReactNode;
-    /** 검증된 값과 선택한 파일을 전달한다. 업로드·저장은 호출부 책임이다. */
+    /** 검증된 값과 선택한 파일을 전달한다. 업로드, 저장은 호출부 책임이다. */
     submitReport: (
         values: FeedbackReportValues,
         file: File | null
@@ -82,7 +82,7 @@ export default function FeedbackDialogView({
     const open = controlledOpen ?? internalOpen;
     const [file, setFile] = useState<File | null>(null);
     const [submitted, setSubmitted] = useState(false);
-    // 창 안 두 탭 — 새로 쓰기 · 내 제보(2026-09-18 F1)
+    // 창 안 두 탭: 새로 쓰기, 내 제보
     const [view, setView] = useState<"write" | "mine">("write");
     const formId = useId();
     const submitLock = useRef(false);
@@ -114,7 +114,7 @@ export default function FeedbackDialogView({
     const content = useWatch({ control, name: "content" });
     const category =
         (useWatch({ control, name: "category" }) as FeedbackCategory) ?? "bug";
-    // 내용 오류는 칸 아래에, 그 밖(첨부 · 서버)은 폼 끝 상태 메시지로
+    // 내용 오류는 칸 아래에, 그 밖(첨부, 서버)은 폼 끝 상태 메시지로
     const serverError =
         errors.imageUrl?.message ??
         errors.root?.file?.message ??
@@ -199,8 +199,8 @@ export default function FeedbackDialogView({
                   </button>
               ));
 
-    // 창 안 세 상태: 로그인 필요 · 보낸 뒤 · 작성 (2026-09-18 — 보낸 뒤는 창 안에 남긴다)
-    // 창 안 두 탭(2026-09-19 C) — 창의 구역이라 1단 밑줄 탭. 종류는 입력이라 셀렉트
+    // 창 안 세 상태: 로그인 필요, 보낸 뒤, 작성 (보낸 뒤는 창 안에 남긴다)
+    // 창 안 두 탭: 창의 구역이라 1단 밑줄 탭. 종류는 입력이라 셀렉트
     const viewTabs = (panel: ReactNode) => (
         <AreaTabs<"write" | "mine">
             label={t("feedback.title")}
@@ -262,7 +262,7 @@ export default function FeedbackDialogView({
                         }))}
                     />
                 </FormField>
-                {/* 오류는 안내 문구 자리를 대신하고 글자 수는 그대로 — 작은 글자가 두 줄로 쌓이지 않게 (시안 D2 · M3 · Carbon · Primer) */}
+                {/* 오류는 안내 문구 자리를 대신하고 글자 수는 그대로: 작은 글자가 두 줄로 쌓이지 않게 (Carbon, Primer) */}
                 <FormField
                     id="feedback-content"
                     label={t("feedback.contentLabel")}
@@ -285,7 +285,7 @@ export default function FeedbackDialogView({
                     <TextArea
                         id="feedback-content"
                         maxLength={1000}
-                        // 5줄 = 줄 높이 20 × 5 + 공용 여러 줄 입력칸 안쪽 11 × 2 + 경계 2 = 124 — 높이는 줄 수로만 정한다(부품 규격을 덮어쓰지 않는다)
+                        // 5줄 = 줄 높이 20 × 5 + 공용 여러 줄 입력칸 안쪽 11 × 2 + 경계 2 = 124: 높이는 줄 수로만 정한다(부품 규격을 덮어쓰지 않는다)
                         rows={5}
                         readOnly={isSubmitting}
                         aria-invalid={Boolean(errors.content)}
@@ -304,7 +304,7 @@ export default function FeedbackDialogView({
                         </span>
                     </span>
                     {file ? (
-                        // 붙인 파일 = 썸네일 · 이름 · 크기 · 지우기 한 줄(공용 파일 줄 — 오락실 제보와 같음)
+                        // 붙인 파일 = 썸네일, 이름, 크기, 지우기 한 줄(공용 파일 줄: 오락실 제보와 같다)
                         <FileRow
                             file={file}
                             removeLabel={t("feedback.removeImage")}
@@ -314,7 +314,7 @@ export default function FeedbackDialogView({
                     ) : (
                         <label
                             aria-disabled={isSubmitting}
-                            // 첨부 = 입력 칸 역할이라 L — 붙인 뒤 파일 줄(L)과 높이가 같아 자리가 튀지 않는다 (2026-09-18 사용자 결정)
+                            // 첨부 = 입력 칸 역할이라 L: 붙인 뒤 파일 줄(L)과 높이가 같아 자리가 튀지 않는다
                             className={foundationButtonClass({
                                 variant: "secondary",
                             })}
@@ -342,7 +342,7 @@ export default function FeedbackDialogView({
         )
     );
 
-    // 버튼 — 폰(전체 화면)은 닫기가 머리 ×라 주 액션 하나, 창은 취소 · 주 액션. 보내기는 늘 켜 둔다(비면 칸 아래 오류, D2).
+    // 버튼: 폰(전체 화면)은 닫기가 머리 ×라 주 액션 하나, 창은 취소, 주 액션. 보내기는 늘 켜 둔다(비면 칸 아래 오류).
     // 「내 제보」 는 읽기만 하는 창이라 발이 없고 머리 × 가 닫는다
     const closeAction = (
         <ActionButton onClick={() => changeOpen(false)}>

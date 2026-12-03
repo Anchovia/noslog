@@ -43,7 +43,7 @@ async function sendToDiscord(
             ? deleteDiscordMessage(post.externalId)
             : { kind: "skipped", reason: "nothing_to_delete" };
     }
-    // 올리기 뒤에 내림이 이미 들어 있으면(deletedAt) 올리지 않는다 — 곧 지울 글이다
+    // 올리기 뒤에 내림이 이미 들어 있으면(deletedAt) 올리지 않는다. 곧 지울 글이다
     if (post.deletedAt) return { kind: "skipped", reason: "removed" };
     if (!content) return NO_CONTENT;
     const body = buildDiscordMessage(content, SITE_URL);
@@ -74,7 +74,7 @@ async function sendToX(
             ? repostOnX(content.postId)
             : NO_CONTENT;
     }
-    // X 글은 고치지 않는다 — 고치기 줄은 만들지 않지만 들어와도 올리지 않는다
+    // X 글은 고치지 않는다. 고치기 줄은 만들지 않지만 들어와도 올리지 않는다
     if (action !== "create" || post.externalId) {
         return { kind: "skipped", reason: "x_edit_not_supported" };
     }

@@ -20,13 +20,13 @@ export default function SelectionList<Value extends string>({
         label: ReactNode;
         disabled?: boolean;
         description?: string;
-        /** 글자 색 — 칩(FilterChips)과 같은 값. 체크 상자가 선택을 말하므로 선택돼도 색을 유지한다 */
+        /** 글자 색: 칩(FilterChips)과 같은 값. 체크 상자가 선택을 말하므로 선택돼도 색을 유지한다 */
         tone?: ChoiceTone;
     }[];
     value: readonly Value[];
     onValueChange: (values: Value[]) => void;
     multiple?: boolean;
-    /** 바깥(FilterGroup)이 제목을 이미 그렸을 때 — legend 는 접근성 트리에만 남긴다 */
+    /** 바깥(FilterGroup)이 제목을 이미 그렸을 때: legend 는 접근성 트리에만 남긴다 */
     hideLabel?: boolean;
 }) {
     const id = useId();

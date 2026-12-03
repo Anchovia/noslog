@@ -113,7 +113,7 @@
 @import "./styles/admin.css";
 
 @theme {
-    /* 폰트 — 셸 밖 글자도 셸 안과 같이 화면 글꼴(분할판) 다음 기기 글꼴로(2026-10-15 D1).
+    /* 폰트: 셸 밖 글자도 셸 안과 같이 화면 글꼴(분할판) 다음 기기 글꼴로.
        분할판에 없는 기호 때문에 2MB 글꼴 파일을 따로 받지 않게 웹 글꼴을 하나만 둔다 */
     --font-sans:
         "Pretendard JP Variable", "Pretendard Variable", Pretendard, system-ui,
@@ -142,7 +142,7 @@ html[data-theme="light"] {
     html,
     body {
         min-height: 100vh;
-        /* 셸(.noslog-ui) 바깥이라 토큰을 못 읽는다 — surface/canvas · content/default 다크 값(테스트가 tokens/colors.css 와 대조) */
+        /* 셸(.noslog-ui) 바깥이라 토큰을 못 읽는다. surface/canvas, content/default 다크 값(테스트가 tokens/colors.css 와 대조) */
         background: #000000;
         color: #dcdee3;
         font-family: var(--font-sans);
@@ -169,7 +169,7 @@ html[data-theme="light"] {
     }
 
     /* 입력 안내 문구는 크기를 유지하고 색과 굵기로 위계를 낮춤.
-       셸 바깥(관리자 · 에디터)은 토큰을 못 읽어 content/tertiary · weight-regular 값을 쓴다. 셸 안은 base.css 가 토큰으로 덮는다 */
+       셸 바깥(관리자, 에디터)은 토큰을 못 읽어 content/tertiary, weight-regular 값을 쓴다. 셸 안은 base.css 가 토큰으로 덮는다 */
     input::placeholder,
     textarea::placeholder {
         color: #868b94;

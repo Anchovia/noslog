@@ -10,7 +10,7 @@ import {
     withStatsGrades,
 } from "@/lib/profile/player-stats";
 
-// 검정 정의, 과제곡과 보상은 모든 사용자에게 동일하므로 캐시함
+// 검정 정의, 과제곡과 보상은 모든 사용자에게 동일하므로 캐한다
 export const getCachedPublishedExams = unstable_cache(
     async () =>
         db.exam.findMany({
@@ -82,7 +82,7 @@ export const getCachedPublishedExams = unstable_cache(
     }
 );
 
-// 합격, 심사, 플레이 기록은 로그인 사용자마다 달라 공유 캐시하지 않음
+// 합격, 심사, 플레이 기록은 로그인 사용자마다 달라 공유 캐시하지 않는다
 export async function getUserExamState(
     userId: number,
     examIds: number[],
@@ -92,10 +92,10 @@ export async function getUserExamState(
         db.user.findUnique({
             where: { id: userId },
             select: {
-                // 지금 Grd 는 player_stats 에서(2026-10-16 DB 재설계 P4)
+                // 지금 Grd 는 player_stats 에서
                 stats: { select: STATS_GRADE_SELECT },
                 nostalgiaName: true,
-                // 합격 기록은 여기서 한 번만 읽는다 — 이 검정들의 합격 여부도 이 목록에서(2026-10-15 S6)
+                // 합격 기록은 여기서 한 번만 읽는다. 이 검정들의 합격 여부도 이 목록에서
                 examAchievements: {
                     select: {
                         examId: true,

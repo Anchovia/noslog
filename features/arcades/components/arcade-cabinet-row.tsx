@@ -34,7 +34,7 @@ export function cabinetLabel(
     );
 }
 
-/** 색 점의 단계 — 가동 중이면 상태(양호 · 보통 · 주의)를 따르고, 보통은 노랑 · 주의는 이용 불가와 같은 빨강(2026-09-15) */
+/** 색 점의 단계: 가동 중이면 상태(양호, 보통, 주의)를 따르고, 보통은 노랑, 주의는 이용 불가와 같은 빨강 */
 export type CabinetState =
     "unknown" | "unavailable" | "caution" | "normal" | "available";
 
@@ -45,14 +45,14 @@ export function cabinetState(cabinet: ArcadeCabinet): CabinetState {
     return cabinet.condition === "normal" ? "normal" : "available";
 }
 
-/** 상태 점 색 — 가동 · 양호 초록 · 보통 노랑 · 주의 · 이용 불가 빨강 · 미확인 빈 원 */
+/** 상태 점 색: 가동, 양호 초록, 보통 노랑, 주의, 이용 불가 빨강, 미확인 빈 원 */
 export function cabinetDotTone(state: CabinetState): StatusDotTone {
     if (state === "unknown") return "empty";
     if (state === "caution" || state === "unavailable") return "danger";
     return state === "normal" ? "warning" : "success";
 }
 
-/** 「가동 · 양호」·「가동 · 주의」·「이용 불가」·「미확인」 */
+/** 「가동 · 양호」, 「가동 · 주의」, 「이용 불가」, 「미확인」 */
 function cabinetStateLabel(
     cabinet: ArcadeCabinet,
     t: ReturnType<typeof useTranslations>
@@ -66,9 +66,9 @@ function cabinetStateLabel(
 }
 
 /**
- * 상태 글자. 관리자가 적은 상태 이유가 있으면 점선 밑줄 → 팝오버로 이유를 보여 준다.
- * 물음표 아이콘은 끈다 — 라벨이 행 오른쪽 끝에 붙어 있어 아이콘만큼 밀리면 줄끼리 끝이 어긋난다.
- * 상태가 미확인·이용 불가로 내려가면(condition unknown) 옛 이유는 보이지 않는다.
+ * 상태 글자. 관리자가 적은 상태 이유가 있으면 점선 밑줄, 팝오버로 이유를 보여 준다.
+ * 물음표 아이콘은 끈다. 라벨이 행 오른쪽 끝에 붙어 있어 아이콘만큼 밀리면 줄끼리 끝이 어긋난다.
+ * 상태가 미확인, 이용 불가로 내려가면(condition unknown) 옛 이유는 보이지 않는다.
  */
 export function CabinetStateText({ cabinet }: { cabinet: ArcadeCabinet }) {
     const t = useTranslations();
@@ -92,10 +92,10 @@ export function CabinetStateText({ cabinet }: { cabinet: ArcadeCabinet }) {
 }
 
 /**
- * 기체 한 대 = 면 카드 하나. 실제 오락실 표기(1번기·2번기)를 따르고, 위치 메모·상태(색 점 + 글자)·신선도를 같이 둔다.
- * 「가동 확인」 은 로그인 이용자의 한 번 누르기 — 카드의 주 액션이라 흰 버튼(목록 카드 「자세히 보기」 와 같은 서열),
+ * 기체 한 대: 면 카드 하나. 실제 오락실 표기(1번기, 2번기)를 따르고, 위치 메모, 상태(색 점 + 글자), 신선도를 같이 둔다.
+ * 「가동 확인」 은 로그인 이용자의 한 번 누르기: 카드의 주 액션이라 흰 버튼(목록 카드 「자세히 보기」 와 같은 서열),
  * 「고장 신고」 는 이 기체를 대상으로 신고 창을 여는 보조 버튼. 둘 다 글자만.
- * 확인한 사람 수·신고 건수는 각 버튼 글자 오른쪽 숫자(버튼 글자색) — 시각 줄에는 시각만 남긴다.
+ * 확인한 사람 수, 신고 건수는 각 버튼 글자 오른쪽 숫자(버튼 글자색): 시각 줄에는 시각만 남긴다.
  */
 export default function ArcadeCabinetRow({
     arcade,
@@ -117,7 +117,7 @@ export default function ArcadeCabinetRow({
     const href = useLocalizedHref();
     const [busy, startTransition] = useTransition();
     const [error, setError] = useState<string | null>(null);
-    // 로그아웃 상태에서 잠긴 「가동 확인」 을 탭했을 때 — 터치에는 hover(title)가 없어 행 안에 같은 안내를 띄운다
+    // 로그아웃 상태에서 잠긴 「가동 확인」 을 탭했을 때: 터치에는 hover(title)가 없어 행 안에 같은 안내를 띄운다
     const [loginHint, setLoginHint] = useState(false);
     const label = cabinetLabel(cabinet, t);
     const state = cabinetState(cabinet);
@@ -168,7 +168,7 @@ export default function ArcadeCabinetRow({
     }
     return (
         <li className="nl-arcade-cabinet" data-tone={tone}>
-            {/* 두 열 — 왼쪽 이름 / 위치 메모, 오른쪽 상태 / 확인 시각(상태의 근거라 상태 밑) · 2026-09-16 */}
+            {/* 두 열: 왼쪽 이름 / 위치 메모, 오른쪽 상태 / 확인 시각(상태의 근거라 상태 밑) */}
             <div className="nl-arcade-cabinet__row">
                 <span className="nl-stack nl-stack--4">
                     <IntentLink
@@ -193,17 +193,18 @@ export default function ArcadeCabinetRow({
                         <StatusDot tone={cabinetDotTone(state)} />
                         <CabinetStateText cabinet={cabinet} />
                     </span>
-                    {/* 한 줄 글로 이어 쓴다 — 조각마다 간격을 주고 「· 」 까지 붙이면 점 앞이 더 벌어진다 */}
+                    {/* 한 줄 글로 이어 쓴다. 조각마다 간격을 주고 「· 」 까지 붙이면 점 앞이 더 벌어진다 */}
                     <span className="nl-arcade-cabinet__meta nl-metadata nl-muted">
                         {meta.join(" · ")}
                     </span>
                 </span>
             </div>
-            {/* 태그(있다 / 없다) → 특징(정도) → 버튼 (2026-09-22 S1 · L1) */}
+            {/* 태그(있다 / 없다), 특징(정도), 버튼 */}
             <CabinetTags tags={cabinet.tags} />
             <CabinetFeatures
                 features={cabinet.features}
                 note={cabinet.featureNote}
+                cameraNote={cabinet.cameraNote}
             />
             <div className="nl-arcade-cabinet__actions">
                 {isAuthenticated ? (
@@ -226,7 +227,7 @@ export default function ArcadeCabinetRow({
                         {checkCount}
                     </ActionButton>
                 ) : (
-                    // 로그아웃 — 비활성처럼 어둡게(data-locked) · hover 에 이유(title). 진짜 disabled 는 hover 를 막아 title 이 안 뜬다
+                    // 로그아웃: 비활성처럼 어둡게(data-locked), hover 에 이유(title). 진짜 disabled 는 hover 를 막아 title 이 안 뜬다
                     <Button
                         variant="secondary"
                         size="sm"

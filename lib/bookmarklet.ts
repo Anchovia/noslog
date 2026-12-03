@@ -28,7 +28,7 @@ export const LEGACY_SYNC_TOKEN_EXPIRES_AT = new Date(
     "2027-04-27T00:00:00+09:00"
 );
 
-// /api/receiveJacket 의 상한(MAX_COLLECTED_JACKET_BYTES)과 같은 값 — 넘는 파일은 보내지 않는다
+// /api/receiveJacket 의 상한(MAX_COLLECTED_JACKET_BYTES)과 같은 값: 넘는 파일은 보내지 않는다
 const MAX_JACKET_BYTES = 1024 * 1024;
 
 const bookmarkletCopy = {
@@ -121,7 +121,7 @@ export function createSyncToken(
     return `${encodedPayload}.${sign(encodedPayload)}`;
 }
 
-/** 역할별 만료 — 관리자는 사용자 행을 읽어야 알 수 있어 서명 확인과 따로 묻는다 */
+/** 역할별 만료: 관리자는 사용자 행을 읽어야 알 수 있어 서명 확인과 따로 묻는다 */
 export function isSyncTokenExpired(
     payload: SyncTokenPayload,
     role: UserRole,
@@ -186,9 +186,9 @@ export function verifySyncToken(
     return { status: "valid", payload: payload as SyncTokenPayload };
 }
 
-// 북마크에는 짧은 로더만 담는다 — 모바일 Chrome 은 붙여 넣은 북마크 주소를 5,000자에서 잘라
+// 북마크에는 짧은 로더만 담는다. 모바일 Chrome 은 붙여 넣은 북마크 주소를 5,000자에서 잘라
 // 본체를 통째로 담던 1만 자짜리 북마클릿이 실행조차 되지 않았다. 본체는 /api/bookmarklet 이 내려주고,
-// 토큰은 주소가 아니라 스크립트 태그의 data-token 으로 넘겨 요청 주소·서버 로그에 남지 않게 한다
+// 토큰은 주소가 아니라 스크립트 태그의 data-token 으로 넘겨 요청 주소, 서버 로그에 남지 않게 한다
 export function createBookmarkletHref(
     appOrigin: string,
     token: string,
@@ -201,9 +201,9 @@ export function createBookmarkletHref(
     return `javascript:${encodeURIComponent(code)}`;
 }
 
-// 로더가 불러오는 동기화 본체 — 토큰은 담지 않고, 자기를 불러온 스크립트 태그에서 읽는다
-// 창 모양은 공용 규칙 값을 그대로 옮긴다(공식 사이트 위라 CSS 변수를 못 읽음). 크기 · 굵기는 TOKEN_VALUES, 색은 tokens/colors.css 다크 값을
-// 글자로 적었다 — 떠 있는 창(elevated · overlay-shadow · radius/large), 결과 링크 = 주 버튼 · 닫기 = 보조 버튼,
+// 로더가 불러오는 동기화 본체: 토큰은 담지 않고, 자기를 불러온 스크립트 태그에서 읽는다
+// 창 모양은 공용 규칙 값을 그대로 옮긴다(공식 사이트 위라 CSS 변수를 못 읽음). 크기, 굵기는 TOKEN_VALUES, 색은 tokens/colors.css 다크 값을
+// 글자로 적었다. 떠 있는 창(elevated, overlay-shadow, radius/large), 결과 링크 = 주 버튼, 닫기 = 보조 버튼,
 // 상태는 글자만(실패만 위험 글자색, 바쁠 때만 공용 스피너와 같은 270° 호)
 export function createBookmarkletScript(
     appOrigin: string,

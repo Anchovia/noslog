@@ -39,8 +39,8 @@ export const ACCOUNT_UPLOADS_SELECT = {
 } as const;
 
 /**
- * 계정과 딸린 데이터 삭제 — 탈퇴와 가입을 끝내지 않은 계정 정리가 함께 쓴다.
- * 재인증 · 세션 · 기록은 부르는 쪽이 맡는다
+ * 계정과 딸린 데이터 삭제: 탈퇴와 가입을 끝내지 않은 계정 정리가 함께 쓴다.
+ * 재인증, 세션, 기록은 부르는 쪽이 맡는다
  */
 export async function deleteAccountData(
     userId: number,
@@ -60,7 +60,7 @@ export async function deleteAccountData(
         ].filter((url): url is string => Boolean(url))
     );
     // DB를 먼저 지우면 Blob 정리에 실패해도 파일을 다시 찾을 수 없으므로
-    // 파일 삭제가 모두 성공한 뒤 계정과 연관 데이터를 삭제함
+    // 파일 삭제가 모두 성공한 뒤 계정과 연관 데이터를 삭한다
     for (const url of uploadedUrls) {
         await deleteBlobStrict(url);
     }

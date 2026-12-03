@@ -15,7 +15,7 @@ import type { Vid2bmapResult } from "./vid2bmapFile";
 import { FIRST_NOTE_EARLY_BEATS } from "./vid2bmapShared";
 import type { Vid2bmapTempoChange, Vid2bmapTempoPoint } from "./vid2bmapTempo";
 
-/** 박자 추정에서 테누토 · 트릴 시작의 무게 — 긴 음은 센박에 온다(Altale · アルストロメリア 둘 다 이 값에서 박자 · 마디 첫 박이 맞음, 노트 수만이면 アルストロメリア 마디 첫 박이 틀림) */
+/** 박자 추정에서 테누토, 트릴 시작의 무게: 긴 음은 센박에 온다(Altale, アルストロメリア 둘 다 이 값에서 박자, 마디 첫 박이 맞음, 노트 수만이면 アルストロメリア 마디 첫 박이 틀림) */
 const METER_LONG_NOTE_WEIGHT = 3;
 /** 「뚜렷함」: 고른 주기 강세가 이 값 이상이고 다른 주기의 2배 이상 */
 const METER_CLEAR_SCORE = 0.15;
@@ -29,8 +29,8 @@ export interface Vid2bmapMeter {
 }
 
 /**
- * 박자표 · 마디 첫 박 추정(2026-09-24 A) — 게임은 박마다 같은 선을 그려 마디선이 없어, 박 머리 강세가 몇 박마다 되풀이되는지로 본다.
- * 강세 = 박자선 ±3프레임 안 노트 수(테누토 · 트릴 시작은 ×3). 주기마다 「가장 센 위치 − 평균」 ÷ 평균을 비교(3 vs 4).
+ * 박자표, 마디 첫 박 추정: 게임은 박마다 같은 선을 그려 마디선이 없어, 박 머리 강세가 몇 박마다 되풀이되는지로 본다.
+ * 강세: 박자선 ±3프레임 안 노트 수(테누토, 트릴 시작은 ×3). 주기마다 「가장 센 위치 − 평균」 ÷ 평균을 비교(3 vs 4).
  */
 export function estimateVid2bmapMeter(
     result: Vid2bmapResult,
@@ -86,7 +86,7 @@ export function estimateVid2bmapMeter(
     };
 }
 
-/** 추정한 마디 첫 박으로 첫 박자선 — 첫 노트가 든 박 이하의 마지막 마디 첫 박이 1마디 1박(없으면 첫 마디 첫 박, 첫 노트는 0마디 못갖춘마디) */
+/** 추정한 마디 첫 박으로 첫 박자선: 첫 노트가 든 박 이하의 마지막 마디 첫 박이 1마디 1박(없으면 첫 마디 첫 박, 첫 노트는 0마디 못갖춘마디) */
 export function vid2bmapMeterFirstBarTick(
     barRows: number[],
     notes: Vid2bmapRawNote[],
@@ -110,9 +110,9 @@ export function vid2bmapMeterFirstBarTick(
 }
 
 /**
- * 마디선 맞춤 포인트(2026-09-25 마, osu! 식) — 에디터는 타이밍 포인트마다 마디를 새로 시작하므로, 카드의 마지막 포인트가
+ * 마디선 맞춤 포인트(마, osu! 식): 에디터는 타이밍 포인트마다 마디를 새로 시작하므로, 카드의 마지막 포인트가
  * 곡의 마디 첫 박이 아니면 다음 마디 첫 박에 같은 BPM 포인트를 하나 더 둬 마디선을 곡에 다시 맞춘다.
- * 곡의 마디 = 넣기 전 타이밍(시작 박자 제안 포함)의 마디. 다음 마디 첫 박까지 다른 포인트가 있으면 그 포인트에 맡긴다
+ * 곡의 마디: 넣기 전 타이밍(시작 박자 제안 포함)의 마디. 다음 마디 첫 박까지 다른 포인트가 있으면 그 포인트에 맡긴다
  */
 export function vid2bmapBarRestore(
     change: Vid2bmapTempoChange,
@@ -139,7 +139,7 @@ export function vid2bmapBarRestore(
     return { tick, bpm: last.bpm };
 }
 
-/** 제안 카드의 포인트(마디선 맞춤 포함)를 타이밍 포인트로 — 시각(ms)은 앞 타이밍(앞 제안 포함)에서 이어 계산, 박자표는 앞 구간을 잇는다 */
+/** 제안 카드의 포인트(마디선 맞춤 포함)를 타이밍 포인트로: 시각(ms)은 앞 타이밍(앞 제안 포함)에서 이어 계산, 박자표는 앞 구간을 잇는다 */
 export function applyVid2bmapTempoChanges(
     timingPoints: ChartTimingPoint[],
     changes: Vid2bmapTempoChange[],
@@ -155,7 +155,7 @@ export function applyVid2bmapTempoChanges(
         ...restores,
     ].sort((a, b) => a.tick - b.tick)) {
         const previous = activeTimingPoint(points, change.tick);
-        // 에디터와 같은 계산(앞 타이밍 · 앞 제안 기준)
+        // 에디터와 같은 계산(앞 타이밍, 앞 제안 기준)
         const timeMs = tickToMilliseconds(
             change.tick,
             points,

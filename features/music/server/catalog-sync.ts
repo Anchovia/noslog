@@ -15,11 +15,11 @@ import db from "@/lib/db";
 import { logServerError } from "@/lib/observability/server";
 
 const difficultySchema = z.enum(["Normal", "Hard", "Expert", "Real"]);
-// 일반 사용자 동기화가 새로 만드는 곡 후보 상한 — 동기화 한 번 · 사람별 24시간
+// 일반 사용자 동기화가 새로 만드는 곡 후보 상한: 동기화 한 번, 사람별 24시간
 const NEW_CANDIDATES_PER_SYNC = 20;
 const NEW_CANDIDATES_PER_DAY = 100;
 const CANDIDATE_WINDOW_MS = 24 * 60 * 60 * 1000;
-// 검토 대기 후보 전체 상한 — 계정을 여럿 써도 표가 끝없이 자라지 않게. 전곡이 한꺼번에 바뀌어도 들어가는 크기
+// 검토 대기 후보 전체 상한: 계정을 여럿 써도 표가 끝없이 자라지 않게. 전곡이 한꺼번에 바뀌어도 들어가는 크기
 const MAX_PENDING_CANDIDATES = 1000;
 // 한 사람이 전체 상한을 혼자 채우지 못하게
 const MAX_PENDING_CANDIDATES_PER_SUBMITTER = 200;
@@ -248,7 +248,7 @@ async function recordCatalogCandidate(
 }
 
 /**
- * 일반 사용자 동기화가 본 카탈로그 차이 — 한 번 읽고 묶어서 쓴다(2026-10-15 S9, 예전에는 곡마다 읽기 + 쓰기를 동시에).
+ * 일반 사용자 동기화가 본 카탈로그 차이: 한 번 읽고 묶어서 쓴다(예전에는 곡마다 읽기 + 쓰기를 동시에).
  * 같은 지문이면 payload 도 같아(지문 = payload 해시) 다시 쓰지 않는다. 상태 규칙은 recordCatalogCandidate 와 같다.
  * 새 후보만 상한을 센다. 넘친 수를 돌려준다
  */
@@ -277,7 +277,7 @@ async function recordPendingCatalogCandidates(
     const pending = existing
         .filter((item) => item.status === "pending")
         .map((item) => item.id);
-    // 반려 · 반영한 후보는 다시 봐도 검토 대기로 되돌리지 않는다
+    // 반려, 반영한 후보는 다시 봐도 검토 대기로 되돌리지 않는다
     const settled = existing
         .filter((item) => item.status !== "pending")
         .map((item) => item.id);
@@ -342,7 +342,7 @@ async function recordPendingCatalogCandidates(
             });
         if (pending.length)
             await tx.musicCatalogCandidate.updateMany({
-                // 읽은 뒤 운영자가 반려 · 반영했으면 대기로 되돌리지 않는다
+                // 읽은 뒤 운영자가 반려, 반영했으면 대기로 되돌리지 않는다
                 where: { id: { in: pending }, status: "pending" },
                 data: {
                     seenCount: { increment: 1 },

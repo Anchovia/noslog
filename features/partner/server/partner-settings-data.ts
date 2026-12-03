@@ -5,13 +5,13 @@ import { getMusecatMode } from "@/features/musecat/server/musecat-mode";
 import { findActiveGrant } from "@/features/partner/server/oauth-grant-service";
 import { getPendingPartnerKinds } from "@/features/partner/server/partner-outbox";
 
-/** NosLog 가 뮤즈캣에 발급한 OAuth 클라이언트 id(B 방향) — 운영자가 등록한다 */
+/** NosLog 가 뮤즈캣에 발급한 OAuth 클라이언트 id(B 방향): 운영자가 등록한다 */
 export const MUSECAT_OAUTH_CLIENT_ID = "musecat";
 
 export interface MusecatSettings {
-    /** 뮤즈캣 줄을 보일지 — MUSECAT_MODE 가 켜졌거나 실제 연결이 있을 때만(운영 설정 화면은 그대로) */
+    /** 뮤즈캣 줄을 보일지: MUSECAT_MODE 가 켜졌거나 실제 연결이 있을 때만(운영 설정 화면은 그대로) */
     visible: boolean;
-    /** A — NosLog 가 쓰는 내 뮤즈캣 계정 */
+    /** A: NosLog 가 쓰는 내 뮤즈캣 계정 */
     account:
         | { status: "none" }
         | {
@@ -20,9 +20,9 @@ export interface MusecatSettings {
               connectedAt: string;
               familyExpiresAt: string | null;
           };
-    /** A 연결을 다시 해야 하기까지 남은 날(뮤즈캣 refresh 절대 수명 30일) — 렌더 중 시계를 읽지 않게 서버에서 센다 */
+    /** A 연결을 다시 해야 하기까지 남은 날(뮤즈캣 refresh 절대 수명 30일): 렌더 중 시계를 읽지 않게 서버에서 센다 */
     reconnectDays: number | null;
-    /** B — 뮤즈캣이 읽는 내 NosLog 기록 */
+    /** B: 뮤즈캣이 읽는 내 NosLog 기록 */
     records: {
         sharedItems: string[];
         connectedAt: string;

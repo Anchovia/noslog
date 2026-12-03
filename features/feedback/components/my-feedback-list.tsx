@@ -21,11 +21,11 @@ function formatDate(value: string, locale: string) {
     }).format(new Date(value));
 }
 
-// 피드백 창 「내 제보」 — 상태 태그 · 날짜 · 종류 →4→ 내용 →8→ 답변 상자
+// 피드백 창 「내 제보」: 상태 태그, 날짜, 종류, 간격 4, 내용, 간격 8, 답변 상자
 export default function MyFeedbackList({
     onLoaded,
 }: {
-    /** 불러오면서 새 답변을 읽음으로 바꿨을 때 — 헤더 점을 끈다 */
+    /** 불러오면서 새 답변을 읽음으로 바꿨을 때: 헤더 점을 끈다 */
     onLoaded?: () => void;
 }) {
     const t = useTranslations();
@@ -58,7 +58,7 @@ export default function MyFeedbackList({
             />
         );
     if (!items)
-        // 불러오는 동안 — 같은 목록 줄 틀(상태 · 날짜 줄 →4→ 내용)의 스켈레톤, 안내는 화면 읽기에만
+        // 불러오는 동안: 같은 목록 줄 틀(상태, 날짜 줄, 간격 4, 내용)의 스켈레톤, 안내는 화면 읽기에만
         return (
             <div aria-busy="true">
                 <LoadingStatus label={t("feedback.mine.loading")} />

@@ -14,7 +14,7 @@ import PolicyBlockSkeleton, {
 } from "./policy-skeleton-blocks";
 import PrivacyContents from "./privacy-contents";
 
-// 문서 불러오기 — 제목 · 「이 페이지에서」 목차는 실제 글자, 날짜 줄 · 소제목 · 단락 자리만 막대
+// 문서 불러오기: 제목, 「이 페이지에서」 목차는 실제 글자, 날짜 줄, 소제목, 단락 자리만 막대
 export default async function PolicyLoading({
     kind,
 }: {
@@ -121,7 +121,7 @@ function fromCopy(block: RealBlock): PolicySkeletonBlock {
     }
 }
 
-// 개발자 문서(마크다운) — `## ` 소제목 아래 블록을 종류별로 나눈다(문단 · 목록 · 표 · 코드)
+// 개발자 문서(마크다운): `## ` 소제목 아래 블록을 종류별로 나눈다(문단, 목록, 표, 코드)
 function fromMarkdown(body: string) {
     const parts = body.split(/^## .+$/gm).slice(1);
     return parts.map((part) => {

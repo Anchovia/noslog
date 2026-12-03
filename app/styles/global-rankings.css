@@ -1,5 +1,5 @@
-/* 랭킹 페이지 — 2026-09-13 재설계. 정보가 적은 목록이라 폭을 채우지 않고 640 가운데에 둔다.
-   상단(제목 · 모드 세그먼트 · 지표 탭과 지역)은 이전 그대로, 표는 모든 폭에서 한 규격이다. */
+/* 랭킹 페이지: 정보가 적은 목록이라 폭을 채우지 않고 640 가운데에 둔다.
+   상단(제목, 모드 세그먼트, 지표 탭과 지역)은 이전 그대로, 표는 모든 폭에서 한 규격이다. */
 .noslog-ui :is(.nl-global-rankings, .nl-chart-leaderboard) {
     --nl-ranking-inset: var(--nl-spacing-12);
 }
@@ -9,14 +9,13 @@
 .noslog-ui .nl-global-rankings__measure {
     display: flex;
     flex-direction: column;
-    /* 조작 줄 → 조작 줄 → 순위표 12 */
+    /* 조작 줄, 조작 줄, 순위표 12 */
     gap: var(--nl-space-group);
     width: 100%;
     max-width: var(--nl-container-reading);
     margin-inline: auto;
 }
-/* 페이지 제목 → 첫 내용(세그먼트) 16 — 폭 · 가운데 정렬은 이 줄이 아니라 위 묶음이 맡는다(2026-09-23:
-   2026-09-16 간격 통일 때 폭 선언이 제목으로 옮겨 가 목록만 폭을 채우고 제목만 640 가운데에 남았다) */
+/* 페이지 제목, 첫 내용(세그먼트) 16: 폭, 가운데 정렬은 이 줄이 아니라 위 묶음이 맡는다(간격 통일 때 폭 선언이 제목으로 옮겨 가 목록만 폭을 채우고 제목만 640 가운데에 남았다) */
 .noslog-ui .nl-global-rankings__measure > .nl-global-rankings__title-row {
     margin-bottom: 0;
 }
@@ -34,7 +33,7 @@
 .noslog-ui .nl-global-rankings__title-row > .nl-segments > * {
     flex: 0 0 auto;
 }
-/* 순위표 → 쪽 번호 24 */
+/* 순위표, 쪽 번호 24 */
 .noslog-ui .nl-global-rankings__measure > .nl-pagination {
     margin-top: calc(var(--nl-spacing-24) - var(--nl-space-group));
 }
@@ -49,7 +48,7 @@
     max-width: 100%;
     margin-left: auto;
 }
-/* 폰(672 미만)은 검색칸이 전폭으로 모드 줄 바로 아래, 지표 · 지역은 그 아래 왼쪽부터 */
+/* 폰(672 미만)은 검색칸이 전폭으로 모드 줄 바로 아래, 지표, 지역은 그 아래 왼쪽부터 */
 @media (max-width: 671px) {
     .noslog-ui .nl-global-ranking-controls .nl-search {
         order: -1;
@@ -62,8 +61,8 @@
     flex-direction: column;
     gap: var(--nl-space-box-gap);
 }
-/* 표 — 모든 폭 같은 규격: 행 48 · 아바타 32 · 글자 14 · 줄 높이 ui(18, CJK 21).
-   묶음 사이 12(순위 → 아바타 → 이름 묶음), 묶음 안 8(국기 → 이름 → 명판) */
+/* 표: 모든 폭 같은 규격: 행 48, 아바타 32, 글자 14, 줄 높이 ui(18, CJK 21).
+   묶음 사이 12(순위, 아바타, 이름 묶음), 묶음 안 8(국기, 이름, 명판) */
 .noslog-ui .nl-ranking-head,
 .noslog-ui .nl-player-row {
     display: flex;
@@ -138,7 +137,7 @@
     gap: var(--nl-spacing-8);
     min-width: 0;
 }
-/* 이름 칸이 남는 폭을 모두 가져야 그 폭이 곧 명판·닉네임이 쓸 수 있는 폭이 된다 */
+/* 이름 칸이 남는 폭을 모두 가져야 그 폭이 곧 명판, 닉네임이 쓸 수 있는 폭이 된다 */
 .noslog-ui .nl-player-row__identity {
     flex: 1 1 auto;
 }
@@ -146,8 +145,8 @@
 .noslog-ui .nl-player-row__identity > .nl-exam-badge {
     flex-shrink: 0;
 }
-/* 명판 뒤 기여 라벨(2026-09-24) — 줄지 않고, 명판처럼 이름 글줄(ui) 높이로.
-   이름 · 명판(B·R)까지 넣고 남는 자리가 없으면 라벨을 숨긴다 — 폭은 계속 재도록 보이지 않게 겹쳐 둔다 */
+/* 명판 뒤 기여 라벨: 줄지 않고, 명판처럼 이름 글줄(ui) 높이로.
+   이름, 명판(B, R)까지 넣고 남는 자리가 없으면 라벨을 숨긴다. 폭은 계속 재도록 보이지 않게 겹쳐 둔다 */
 .noslog-ui .nl-player-row__identity > .nl-term {
     flex-shrink: 0;
 }
@@ -157,7 +156,7 @@
     visibility: hidden;
     pointer-events: none;
 }
-/* 랭킹 행의 명판은 이름 글줄(ui — 18, CJK 21)과 같은 높이 — 글자 12/16 그대로, 높이만 글줄에 맞추고 좌우 여백 6 */
+/* 랭킹 행의 명판은 이름 글줄(ui: 18, CJK 21)과 같은 높이: 글자 12/16 그대로, 높이만 글줄에 맞추고 좌우 여백 6 */
 .noslog-ui .nl-player-row .nl-exam-badge {
     min-height: var(--nl-type-line-height-ui);
     padding: 0 calc(var(--nl-spacing-4) + var(--nl-spacing-2));
@@ -168,7 +167,7 @@
     .nl-exam-badge__divider::before {
     top: var(--nl-spacing-2);
 }
-/* 줄 전체 = 프로필 링크(2026-10-01 사용자) — 이름 링크의 누르는 자리를 줄 전체로 넓힌다.
+/* 줄 전체 = 프로필 링크: 이름 링크의 누르는 자리를 줄 전체로 넓힌다.
    기여 라벨 도움말만 그 위에서 따로 눌린다. 올림은 줄 전체 면(가이드 「올림 = 줄 전체」) */
 .noslog-ui .nl-player-row {
     position: relative;
@@ -186,7 +185,7 @@
     position: relative;
     z-index: var(--nl-layer-above);
 }
-/* 폰 폭(672 미만)은 순위 · 사용자 · 점수 세 열만 — 명판 · 기여 라벨을 숨긴다 */
+/* 폰 폭(672 미만)은 순위, 사용자, 점수 세 열만: 명판, 기여 라벨을 숨긴다 */
 @media (max-width: 671px) {
     .noslog-ui .nl-player-row__identity > :is(.nl-exam-badge, .nl-term) {
         display: none;
@@ -243,11 +242,11 @@
 .noslog-ui .nl-player-row[data-current="true"] {
     background: var(--nl-surface-surface);
 }
-/* 줄무늬 짝수 줄 면이 스켈레톤 채움과 같은 색이라 막대가 사라진다 — 올림 규칙처럼 한 단계 위 면 */
+/* 줄무늬 짝수 줄 면이 스켈레톤 채움과 같은 색이라 막대가 사라진다. 올림 규칙처럼 한 단계 위 면 */
 .noslog-ui .nl-player-row:nth-child(even) .nl-skeleton.nl-skeleton {
     background: var(--nl-surface-control);
 }
-/* 다시 불러오는 동안 이전 표는 흐린 글자 — 순위 시상 색 · 값 구간 색도 흐린다 */
+/* 다시 불러오는 동안 이전 표는 흐린 글자: 순위 시상 색, 값 구간 색도 흐린다 */
 .noslog-ui
     .nl-global-ranking-content[aria-busy="true"]
     .nl-player-row

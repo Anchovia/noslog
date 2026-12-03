@@ -56,7 +56,7 @@ export default function PerformanceChart({
                 value,
                 secondaryValue:
                     metric === "timing" ? point.slow_count! : undefined,
-                // 툴팁 아래 「N일 전」 — 위 날짜 줄 대신 (2026-09-17)
+                // 툴팁 아래 「N일 전」: 위 날짜 줄 대신
                 detail: formatDaysAgo(dimension, locale),
             },
         ];
@@ -72,7 +72,7 @@ export default function PerformanceChart({
             ? `${value.toLocaleString(locale, { maximumFractionDigits: 1 })}%`
             : value.toLocaleString(locale);
     return (
-        // 선 색 = 판정 색(◆JUST 분홍 · MISS 빨강 · FAST 판정 NEAR 파랑 · SLOW 주황) (2026-09-17 B)
+        // 선 색: 판정 색(◆JUST 분홍, MISS 빨강, FAST 판정 NEAR 파랑, SLOW 주황)
         <div className="nl-stack nl-performance-chart" data-metric={metric}>
             <div className="nl-heading-row">
                 <h3 className="nl-component-title">{title}</h3>
@@ -104,12 +104,12 @@ export default function PerformanceChart({
                         ? 100
                         : Math.max(2, Math.ceil(maximum / 2) * 2),
                 ]}
-                // 기록이 없으면 빈 틀 + 가운데 「기록 없음」 (2026-09-16 E2)
+                // 기록이 없으면 빈 틀 + 가운데 「기록 없음」
                 emptyMessage={t("music.record.noRecord")}
                 keepPlotGeometry
-                // 바닥선만 — 성장 추이와 같은 격자 (2026-09-19 G1). 선 색은 판정 색 그대로
+                // 바닥선만: 성장 추이와 같은 격자. 선 색은 판정 색 그대로
                 baselineOnly
-                // 점 값은 툴팁 · 최근 플레이가 말하므로 표는 화면 읽기용으로만 (2026-09-16)
+                // 점 값은 툴팁, 최근 플레이가 말하므로 표는 화면 읽기용으로만
                 tableVisibility="screen-reader"
             />
         </div>

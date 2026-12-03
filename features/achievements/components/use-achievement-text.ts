@@ -19,7 +19,7 @@ const CATEGORY_NAMES: Record<string, string> = {
     "category-var": "VARIETY",
 };
 
-/** 업적 이름 · 단계 · 조건 글 — 목록 · 머리 · 동기화 결과가 같은 말을 쓴다 */
+/** 업적 이름, 단계, 조건 글: 목록, 머리, 동기화 결과가 같은 말을 쓴다 */
 export function useAchievementText() {
     const t = useTranslations();
     const locale = useLocale();
@@ -28,11 +28,11 @@ export function useAchievementText() {
     /** 「피아니스트 III」 */
     const titled = (key: string, tier: number) =>
         tier ? `${name(key)} ${roman(tier)}` : name(key);
-    /** 그 단계의 조건 — 「S 이상 200곡」 */
+    /** 그 단계의 조건: 「S 이상 200곡」 */
     const condition = (key: string, tier: number) => {
         const definition = getAchievementDefinition(key);
         if (!definition) return "";
-        // 그 등급의 기준 — 이 업적에 없는 등급이면 첫 단계 기준
+        // 그 등급의 기준: 이 업적에 없는 등급이면 첫 단계 기준
         const threshold =
             definition.thresholds[tier as AchievementTier] ??
             achievementSteps(definition)[0]?.threshold ??
@@ -53,7 +53,7 @@ export function useAchievementText() {
             count: threshold.toLocaleString(locale),
         });
     };
-    /** 그림 접근 이름 — 「피아니스트 3단계 · 금」, 없으면 「· 아직 얻지 않음」 */
+    /** 그림 접근 이름: 「피아니스트 3단계 · 금」, 없으면 「· 아직 얻지 않음」 */
     const aria = (key: string, tier: number) =>
         tier
             ? t("achievement.tierAria", {

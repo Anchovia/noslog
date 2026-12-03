@@ -38,13 +38,13 @@ export const Default: Story = {
                 screen.queryByText("악곡의 기존 성취 설명")
             ).not.toBeInTheDocument()
         );
-        // 다시 열기 막음(200ms)은 누름 닫기에만 — Escape 뒤 곧바로 Enter 로 다시 연다
+        // 다시 열기 막음(200ms)은 누름 닫기에만: Escape 뒤 곧바로 Enter 로 다시 연다
         await userEvent.keyboard("{Enter}");
         // 툴팁은 불투명 0 에서 나타나므로 페이드가 끝날 때까지 기다린다
         await waitFor(() =>
             expect(screen.getByText("악곡의 기존 성취 설명")).toBeVisible()
         );
-        // 창 제목 = 상자 제목 18/24 · 700
+        // 창 제목: 상자 제목 18/24, 700
         const title = screen.getByText("Pianist", { selector: "strong" });
         await expect(title).toHaveClass("nl-component-title");
         const style = getComputedStyle(title);

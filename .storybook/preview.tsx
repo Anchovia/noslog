@@ -30,7 +30,7 @@ const preview: Preview = {
         viewport: { options: contractViewports },
         a11y: {
             test: "error",
-            // 색 대비 기준 3 : 1 — axe 기본 검사의 비율만 바꾸고 나머지 값은 기본 그대로
+            // 색 대비 기준 3 : 1: axe 기본 검사의 비율만 바꾸고 나머지 값은 기본 그대로
             config: {
                 checks: [
                     {

@@ -69,7 +69,7 @@ export default async function LoginPage({
             </div>
             <div className="nl-auth-actions">
                 <DiscordAction returnPath={returnPath} />
-                {/* 오류는 누른 버튼 바로 아래(2026-10-01 D5) */}
+                {/* 오류는 누른 버튼 바로 아래 */}
                 {errorKey ? (
                     <StatusMessage
                         severity="danger"

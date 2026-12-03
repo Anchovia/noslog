@@ -11,8 +11,8 @@ import { logServerError } from "@/lib/observability/server";
 const cursorSchema = z.number().int().min(0);
 
 /**
- * 업적 다시 판정 한 묶음(2026-09-25 B1) — 관리자만. 화면이 nextCursor 가 null 이 될 때까지 이어 부른다.
- * 단계가 바뀐 사람의 프로필 캐시를 비운다. prune = 「기준에 못 미치는 단계도 빼기」(2026-09-25 R1).
+ * 업적 다시 판정 한 묶음: 관리자만. 화면이 nextCursor 가 null 이 될 때까지 이어 부른다.
+ * 단계가 바뀐 사람의 프로필 캐시를 비운다. prune: 「기준에 못 미치는 단계도 빼기」.
  */
 export async function rejudgeAchievements(cursor: number, prune = false) {
     await requireAdmin();

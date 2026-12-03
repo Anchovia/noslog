@@ -7,7 +7,7 @@ import getSession from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-/** 뮤즈캣 연결 시작(A 방향) — 로그인한 사용자만. mock 은 바로 돌아가고, live 는 뮤즈캣 동의 화면으로 */
+/** 뮤즈캣 연결 시작(A 방향): 로그인한 사용자만. mock 은 바로 돌아가고, live 는 뮤즈캣 동의 화면으로 */
 export async function GET(request: NextRequest) {
     const returnTo =
         getSafeAuthReturnPath(

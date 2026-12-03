@@ -10,10 +10,7 @@ import { judgementLabels } from "@/components/ui/judgement-marker";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { StatStripSkeleton } from "@/components/ui/stat-strip";
-import {
-    PATTERN_AXES,
-    PATTERN_STEPS,
-} from "@/features/music/schemas/community-schema";
+import { PATTERN_AXES } from "@/features/music/schemas/community-schema";
 
 import ChartLeaderboard from "./chart-leaderboard";
 import { CommunityOpinionRowSkeleton } from "./community-opinion-row";
@@ -40,9 +37,9 @@ const scopes = [
 ] as const;
 
 /**
- * 악곡 상세 탭 불러오기(2026-09-19 로딩 시안 S1) — 탭마다 실제 패널과 같은 구역 · 클래스 · 순서.
- * 고정 부분(구역 제목 · 항목 이름 · 척도 · 세그먼트 · 순위표 머리)은 실제 글자와 부품, 값 · 막대 · 그래프 · 줄만 스켈레톤.
- * 곡마다 있거나 없는 구역(서열 변경 이력 · 해금 조건 · 의견 작성 칸)은 그리지 않는다. 안내 문장은 탭의 상태 문장이 맡는다
+ * 악곡 상세 탭 불러오기: 탭마다 실제 패널과 같은 구역, 클래스, 순서.
+ * 고정 부분(구역 제목, 항목 이름, 척도, 세그먼트, 순위표 머리)은 실제 글자와 부품, 값, 막대, 그래프, 줄만 스켈레톤.
+ * 곡마다 있거나 없는 구역(서열 변경 이력, 해금 조건, 의견 작성 칸)은 그리지 않는다. 안내 문장은 탭의 상태 문장이 맡는다
  */
 export default function MusicDetailLoading({
     tab,
@@ -325,7 +322,7 @@ function RecordLoading() {
                                                 ]}
                                             />
                                         </div>
-                                        {/* 선 그래프 틀 — 플롯 → 날짜 줄 */}
+                                        {/* 선 그래프 틀: 플롯, 날짜 줄 */}
                                         <figure className="nl-line-chart">
                                             <div className="nl-line-chart__plot">
                                                 <div className="nl-line-chart__area">
@@ -385,7 +382,7 @@ function RankingLoading({ signedIn }: { signedIn: boolean }) {
                     </span>
                 )}
             </div>
-            {/* 점수 자(높이 72 = 핀 줄 48 + 8 + 라벨 16) 자리 — 참가자 · 범위가 곡마다 달라 통째로 */}
+            {/* 점수 자(높이 72 = 핀 줄 48 + 8 + 라벨 16) 자리: 참가자, 범위가 곡마다 달라 통째로 */}
             <div className="nl-score-scatter">
                 <div className="nl-score-scatter__plot">
                     <div className="nl-detail-loading__ruler nl-skeleton" />
@@ -422,23 +419,12 @@ function CommunityLoading({ signedIn }: { signedIn: boolean }) {
                                                 {t(`pattern.axis.${axis}`)}
                                             </span>
                                             <span className="nl-pattern-axis__track" />
-                                            <SegmentedControl
-                                                className="nl-pattern-axis__vote"
-                                                size="sm"
-                                                label={t(
-                                                    `pattern.axis.${axis}`
-                                                )}
-                                                value={null}
-                                                onValueChange={noop}
-                                                options={PATTERN_STEPS.map(
-                                                    (step) => ({
-                                                        value: step,
-                                                        label: t(
-                                                            `pattern.vote.${step}`
-                                                        ),
-                                                    })
-                                                )}
-                                            />
+                                            <span className="nl-pattern-axis__vote">
+                                                <span
+                                                    className="nl-range__thumb nl-pattern-axis__pin"
+                                                    data-unset=""
+                                                />
+                                            </span>
                                         </div>
                                     ))}
                                 </div>
@@ -501,28 +487,35 @@ function CommunityLoading({ signedIn }: { signedIn: boolean }) {
                     </section>
                 </div>
                 <section className="nl-opinions nl-detail-box">
-                    <div className="nl-heading-row nl-opinions__head">
-                        <h2 className="nl-section-title">
-                            {t("community.opinionLabel")}
-                        </h2>
-                        <SkeletonText
-                            className="nl-filter-count nl-metadata"
-                            sample="0"
-                        />
-                        {signedIn ? null : (
-                            <span className="nl-heading-link nl-control">
-                                {t("community.opinionLoginAction")}
-                                <ChevronRight aria-hidden />
+                    <Disclosure
+                        heading="section"
+                        open
+                        title={
+                            <span className="nl-opinions__title">
+                                {t("community.opinionLabel")}
+                                <SkeletonText
+                                    className="nl-filter-count nl-metadata"
+                                    sample="0"
+                                />
                             </span>
-                        )}
-                    </div>
-                    <div className="nl-opinions__body nl-stack nl-stack--8">
-                        <div className="nl-opinions__list">
-                            {[0, 1].map((index) => (
-                                <CommunityOpinionRowSkeleton key={index} />
-                            ))}
+                        }
+                        action={
+                            signedIn ? undefined : (
+                                <span className="nl-heading-link nl-control">
+                                    {t("community.opinionLoginAction")}
+                                    <ChevronRight aria-hidden />
+                                </span>
+                            )
+                        }
+                    >
+                        <div className="nl-opinions__body nl-stack nl-stack--8">
+                            <div className="nl-opinions__list">
+                                {[0, 1].map((index) => (
+                                    <CommunityOpinionRowSkeleton key={index} />
+                                ))}
+                            </div>
                         </div>
-                    </div>
+                    </Disclosure>
                 </section>
             </div>
         </div>

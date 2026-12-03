@@ -46,7 +46,7 @@ export function recentPlayTimestamp(value: string): number | null {
     return timestamp;
 }
 
-// 기록 시각을 timestamptz 로(2026-10-16 DB 재설계 P3) — 모르면 null. 「1970-01-01 09:00」(= 0) 은 시각 없음 자리표시다
+// 기록 시각을 timestamptz 로: 모르면 null. 「1970-01-01 09:00」(= 0) 은 시각이 없다 자리표시다
 export function recordBestAt(besttime: string): Date | null {
     const timestamp = recentPlayTimestamp(besttime);
     return timestamp === null || timestamp <= 0 ? null : new Date(timestamp);
@@ -67,7 +67,7 @@ export function mergeRecentRecord(
         (chart.noteCount !== null &&
             chart.noteCount > 0 &&
             play.maxCombo >= chart.noteCount);
-    // 공식 램프와 같게(2026-10-16 K1): NEAR 가 섞이면 1(노란 F, FC 로 세지 않음), 없으면 2(무지개 F)
+    // 공식 램프와 같게: NEAR 가 섞이면 1(노란 F, FC 로 세지 않는다), 없으면 2(무지개 F)
     const nearFullCombo = comboKept && !pianist && (play.judgeNear ?? 0) > 0;
     const fullCombo = comboKept && !nearFullCombo;
     const improved = previous === null || play.score > previous.score;
@@ -101,7 +101,7 @@ export function mergeRecentRecord(
         noteRateTenuto: previous?.noteRateTenuto ?? null,
         noteRateGlissando: previous?.noteRateGlissando ?? null,
         noteRateTrill: previous?.noteRateTrill ?? null,
-        // 기록 시각은 timestamptz 하나로(2026-10-16 P5-1 — 문자열 besttime 은 쓰지 않는다)
+        // 기록 시각은 timestamptz 하나로(문자열 besttime 은 쓰지 않는다)
         bestAt: improved ? play.playedAt : previous!.bestAt,
     };
 }

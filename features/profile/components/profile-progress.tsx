@@ -50,7 +50,7 @@ export default function ProfileProgress({
     if (result.data && !result.isPlaceholderData && result.data !== committed)
         setCommitted(result.data);
     const data = result.data ?? committed;
-    // 지표 · 기간 · 모드 전환은 값의 뜻이 바뀐다 — 새 값을 받는 동안 이전 선을 두지 않고 같은 틀의 스켈레톤(2026-09-19 S1).
+    // 지표, 기간, 모드 전환은 값의 뜻이 바뀐다. 새 값을 받는 동안 이전 선을 두지 않고 같은 틀의 스켈레톤.
     // 짧게 끝나면(--nl-motion-delay-skeleton 안) 스켈레톤 없이 바로 새 선
     const switching = useDelayedFlag(
         result.isPlaceholderData && result.isFetching
@@ -138,7 +138,7 @@ export default function ProfileProgress({
                     </>
                 ) : (
                     <>
-                        {/* 플롯 기하 유지 (2026-09-10 사용자 결정): 기록이 없거나 부족해도 플롯 틀을 그대로 두고 그 안에 상태를 적는다 */}
+                        {/* 플롯 기하 유지: 기록이 없거나 부족해도 플롯 틀을 그대로 두고 그 안에 상태를 적는다 */}
                         {
                             <LineChart
                                 label={`${data?.query.mode === "recital" ? "Recital" : "Basic"} · ${metricLabel} · ${t("profile.progress")}`}
@@ -146,7 +146,7 @@ export default function ProfileProgress({
                                 valueLabel={metricLabel}
                                 keepPlotGeometry
                                 verticalInset={14}
-                                // 면 없음 · 바닥선만 · 주황 선 (2026-09-19 B1 · G1 · C1)
+                                // 면이 없다, 바닥선만, 주황 선
                                 baselineOnly
                                 tone="growth"
                                 points={(current === null ? [] : points).map(
@@ -194,7 +194,7 @@ export default function ProfileProgress({
                                 dimensionTickIndices={[
                                     ...new Set([0, points.length - 1]),
                                 ]}
-                                // 툴팁 = 「5,723.05 Grd」 위 · 「N일 전」 아래 — 악곡 상세 성장 추이와 같음(osu!, 2026-09-17)
+                                // 툴팁 = 「5,723.05 Grd」 위, 「N일 전」 아래: 악곡 상세 성장 추이와 같음(osu!)
                                 tooltipValueLabel={false}
                                 tableVisibility="screen-reader"
                             />
@@ -224,7 +224,7 @@ export default function ProfileProgress({
 }
 
 /**
- * 성장 추이 스켈레톤(2026-09-19 로딩 시안 S1) — 선 그래프 틀(플롯 200 →16→ 날짜 줄). 프로필 로딩 화면과 지표 · 기간 · 모드 전환이 함께 쓴다
+ * 성장 추이 스켈레톤: 선 그래프 틀(플롯 200, 간격 16, 날짜 줄). 프로필 로딩 화면과 지표, 기간, 모드 전환이 함께 쓴다
  */
 export function ProfileProgressSkeleton() {
     return (

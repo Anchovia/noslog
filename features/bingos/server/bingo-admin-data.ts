@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/admin";
 import { adminPageArgs } from "@/lib/admin/page";
 import db from "@/lib/db";
 
-/** 관리자 빙고 목록 한 쪽과 전체 수 — 표지 곡 · 칸 수(2026-10-16 D8 — 화면에서 옮김) */
+/** 관리자 빙고 목록 한 쪽과 전체 수: 표지 곡, 칸 수(화면에서 옮김) */
 export async function listAdminBingos(page = 1) {
     await requireAdmin();
     const [bingos, totalCount] = await Promise.all([
@@ -30,7 +30,7 @@ export async function listBingoMusicOptions() {
     });
 }
 
-/** 편집할 빙고 — 칸은 위치 순 */
+/** 편집할 빙고: 칸은 위치 순 */
 export async function getAdminBingo(bingoId: number) {
     await requireAdmin();
     return db.bingo.findUnique({

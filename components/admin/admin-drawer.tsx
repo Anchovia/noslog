@@ -6,8 +6,8 @@ import type { ReactNode } from "react";
 
 import IconButton from "@/components/ui/icon-button";
 
-// 오른쪽 서랍(판 3 Medusa Drawer) — 머리(제목 · 닫기) · 본문(여기만 스크롤) · 바닥(오른쪽 버튼).
-// 나타날 때는 대화상자와 같은 페이드만 쓴다(새 움직임 없음, 2026-11-17 결정)
+// 오른쪽 서랍(Medusa Drawer): 머리(제목, 닫기), 본문(여기만 스크롤), 바닥(오른쪽 버튼).
+// 나타날 때는 대화상자와 같은 페이드만 쓴다(새 움직임이 없다)
 export default function AdminDrawer({
     open,
     onOpenChange,

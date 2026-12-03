@@ -73,7 +73,7 @@ export function describeItem(
     return `가져온 것에만 · 칸 ${ranges(item.incoming)}`;
 }
 
-/** 정수가 아닌 BPM 을 고른 이유(2026-09-25 B′) — 정수로 두면 구간 끝에서 몇 프레임 어긋나는지 */
+/** 정수가 아닌 BPM 을 고른 이유: 정수로 두면 구간 끝에서 몇 프레임 어긋나는지 */
 export function bpmPrecisionText(
     bpm: number,
     measuredBpm: number,
@@ -88,7 +88,7 @@ export function bpmPrecisionText(
     return ` · 정수 ${Math.round(measuredBpm)} 는 끝에서 ${integerDriftFrames.toFixed(1)}프레임 어긋나 ${unit}`;
 }
 
-/** 템포 제안 카드 제목(2026-09-25 B) — 한 번 바뀜 · 몇 박만 바뀌고 돌아옴 · 박마다 바뀜 */
+/** 템포 제안 카드 제목: 한 번 바뀜, 몇 박만 바뀌고 돌아옴, 박마다 바뀜 */
 export function tempoTitle(
     change: Vid2bmapTempoChange,
     timingPoints: ChartTimingPoint[]
@@ -165,7 +165,7 @@ export function warningText(
     }
 }
 
-/** 자리 목록 — 앞 3곳과 나머지 수 */
+/** 자리 목록: 앞 3곳과 나머지 수 */
 export function positionList(
     ticks: number[],
     timingPoints: ChartTimingPoint[]

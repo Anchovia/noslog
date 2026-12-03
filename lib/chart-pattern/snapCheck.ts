@@ -1,7 +1,7 @@
 /**
- * 스냅 확인 — 에디터 스냅(1/1 ~ 1/32) 어느 격자에도 올라가지 않은 노트 찾기(2026-09-24 C).
+ * 스냅 확인: 에디터 스냅(1/1 ~ 1/32) 어느 격자에도 올라가지 않은 노트 찾기.
  * osu! 에디터 검사 「Unsnapped hitobjects」 와 같은 생각: 가장 가까운 격자에서 벗어난 노트를 목록으로 보이고 한 번에 맞춘다.
- * 영상 추출은 박마다 격자를 골라 맞추고, 어느 격자에도 안 맞는 노트만 영상 위치 그대로 넣는다 — 그 노트가 여기 걸린다.
+ * 영상 추출은 박마다 격자를 골라 맞추고, 어느 격자에도 안 맞는 노트만 영상 위치 그대로 넣는다. 그 노트가 여기 걸린다.
  * 노트 시작만 본다(길이는 가져올 때 격자 단위로 맞춘다).
  */
 import type { ChartDocument, ChartNote, ChartTimingPoint } from "./schema";
@@ -81,7 +81,7 @@ export function findOffGridNotes(
     return result.sort((a, b) => a.tick - b.tick || a.id.localeCompare(b.id));
 }
 
-/** 고른 노트를 가장 가까운 격자로(길이 · 칸은 그대로) */
+/** 고른 노트를 가장 가까운 격자로(길이, 칸은 그대로) */
 export function snapNotesToNearestGrid(
     document: Pick<ChartDocument, "notes" | "timingPoints" | "ticksPerQuarter">,
     ids: ReadonlySet<string>

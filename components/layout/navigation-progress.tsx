@@ -7,13 +7,13 @@ import { parseDuration } from "@/lib/motion";
 
 type Phase = "idle" | "running" | "done";
 
-// 사이트 안 이동이 이 시간 넘게 끝나지 않으면(실패 · 막힌 이동) 막대를 거둔다
+// 사이트 안 이동이 이 시간 넘게 끝나지 않으면(실패, 막힌 이동) 막대를 거둔다
 const GIVE_UP_MS = 15_000;
 
 /**
- * 사이트 안 이동 — 위쪽 진행 막대(2026-09-19 로딩 시안 N1). 사이트 안 링크를 누르고 `--nl-motion-delay-progress`
+ * 사이트 안 이동: 위쪽 진행 막대. 사이트 안 링크를 누르고 `--nl-motion-delay-progress`
  * 안에 이동이 끝나지 않으면 맨 위 2px 막대가 차오르고, 새 화면이 들어오면 채우고 사라진다. 이전 화면은 그대로 둔다.
- * 링크를 공용 부품으로 바꾸지 않고 셸 한 곳에서 클릭을 본다 — 다른 처리가 클릭을 가로채 이동을 막으면
+ * 링크를 공용 부품으로 바꾸지 않고 셸 한 곳에서 클릭을 본다. 다른 처리가 클릭을 가로채 이동을 막으면
  * (저장 안 한 변경 안내 등) 전파가 멈춰 여기까지 오지 않는다.
  */
 export default function NavigationProgress() {
@@ -74,7 +74,7 @@ export default function NavigationProgress() {
                 return;
             begin();
         };
-        // 거품 단계 — 링크의 이동 처리가 끝난 뒤에 본다(Next 링크는 기본 동작만 막고 전파는 두므로 여기로 온다)
+        // 거품 단계: 링크의 이동 처리가 끝난 뒤에 본다(Next 링크는 기본 동작만 막고 전파는 두므로 여기로 온다)
         window.addEventListener("click", onClick);
         return () => {
             window.removeEventListener("click", onClick);
@@ -83,7 +83,7 @@ export default function NavigationProgress() {
         };
     }, []);
 
-    // 새 화면(주소)이 들어오면 끝 — 막대가 떠 있었으면 채우고 사라진다
+    // 새 화면(주소)이 들어오면 끝: 막대가 떠 있었으면 채우고 사라진다
     const [seenRoute, setSeenRoute] = useState(route);
     if (seenRoute !== route) {
         setSeenRoute(route);

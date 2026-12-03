@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/admin";
 import { adminPageArgs } from "@/lib/admin/page";
 import db from "@/lib/db";
 
-/** 관리자 오락실 편집 목록 — 공개 페이지가 읽는 기체 · 영업시간 · 공개 정보(2026-10-16 D8 — 화면에서 옮김) */
+/** 관리자 오락실 편집 목록: 공개 페이지가 읽는 기체, 영업시간, 공개 정보(화면에서 옮김) */
 export async function listAdminArcades(page = 1) {
     await requireAdmin();
     const [arcades, total] = await Promise.all([
@@ -19,7 +19,7 @@ function listAdminArcadePage(page: number) {
         ...adminPageArgs(page),
         include: {
             _count: { select: { users: true } },
-            // 공개 페이지가 읽는 기체·영업시간을 그대로 편집한다
+            // 공개 페이지가 읽는 기체, 영업시간을 그대로 편집한다
             cabinets: {
                 where: { isActive: true },
                 orderBy: { position: "asc" },
@@ -33,6 +33,7 @@ function listAdminArcadePage(page: number) {
                     screenLag: true,
                     soundVolume: true,
                     featureNote: true,
+                    cameraNote: true,
                     availability: true,
                     condition: true,
                     position: true,
@@ -50,7 +51,7 @@ function listAdminArcadePage(page: number) {
                     facilities: true,
                 },
             },
-            // 공개 상세 맨 위 사진 — 자리(slot) 순서가 공개 순서
+            // 공개 상세 맨 위 사진: 자리(slot) 순서가 공개 순서
             publicPhotos: {
                 orderBy: { slot: "asc" },
                 select: { id: true, url: true, alt: true },

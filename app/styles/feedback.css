@@ -1,6 +1,6 @@
-/* 피드백 · 제보 창 — 672 이상 공용 nl-dialog(Wide 768 · 안쪽 24), 672 미만 공용 전체 화면 창(nl-full-dialog).
-   여기엔 본문 전용 규칙만 (2026-09-16 예외 7개 제거 · 2026-09-18 F2 다시 그림) */
-/* 도움말 줄 = 왼쪽 안내 · 오른쪽 「쓴 수 / 1,000」 하나 (한도를 두 번 말하지 않는다) */
+/* 피드백, 제보 창: 672 이상 공용 nl-dialog(Wide 768, 안쪽 24), 672 미만 공용 전체 화면 창(nl-full-dialog).
+   여기엔 본문 전용 규칙만 (예외 7개 제거, 다시 그림) */
+/* 도움말 줄: 왼쪽 안내, 오른쪽 「쓴 수 / 1,000」 하나 (한도를 두 번 말하지 않는다) */
 .noslog-ui .nl-feedback-form .nl-field__help:not(.nl-field__error) {
     display: flex;
     justify-content: space-between;
@@ -16,7 +16,7 @@
 .noslog-ui .nl-feedback-form label.nl-button {
     align-self: flex-start;
 }
-/* 보낸 뒤 — 창 안에 한 줄 · 설명 (2026-09-18 결정 3). 제목 →4→ 설명, 아이콘 없음(2026-10-01 상태 메시지 = 글자만) */
+/* 보낸 뒤: 창 안에 한 줄, 설명 (3). 제목, 간격 4, 설명, 아이콘 없음(상태 메시지 = 글자만) */
 .noslog-ui .nl-feedback-done {
     display: flex;
     flex-direction: column;
@@ -26,7 +26,7 @@
 .noslog-ui .nl-feedback-done p {
     margin: 0;
 }
-/* 내 제보 — 줄 위아래 12 · 아래 줄 선, 상태 · 날짜 한 줄 →4→ 내용 →8→ 답변 상자(면 surface · 모서리 8 · 안쪽 = 상자 안쪽) */
+/* 내 제보: 줄 위아래 12, 아래 줄 선, 상태, 날짜 한 줄, 간격 4, 내용, 간격 8, 답변 상자(면 surface, 모서리 8, 안쪽 = 상자 안쪽) */
 .noslog-ui .nl-feedback-mine__row {
     display: flex;
     flex-direction: column;

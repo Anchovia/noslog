@@ -354,7 +354,7 @@ export function getGlissandoSnapRenderPoints(
         });
 }
 
-/** 판정 수 = 게임 결과 화면의 노트 수 — 글리산도는 가로대 하나가 판정 하나, 나머지는 노트 하나가 하나 */
+/** 판정 수 = 게임 결과 화면의 노트 수: 글리산도는 가로대 하나가 판정 하나, 나머지는 노트 하나가 하나 */
 export function countChartJudgments(
     notes: ChartNote[],
     ticksPerQuarter: number
@@ -621,7 +621,7 @@ export function chartNotesOverlap(
         fromTick,
         toTick
     );
-    // 구간은 시작 · 끝 틱 모두 오름차순이라, 시간이 겹치는 쌍만 앞으로 훑으면 된다
+    // 구간은 시작, 끝 틱 모두 오름차순이라, 시간이 겹치는 쌍만 앞으로 훑으면 된다
     let secondStart = 0;
     for (const firstSegment of firstSegments) {
         while (

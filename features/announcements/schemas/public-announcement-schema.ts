@@ -19,7 +19,7 @@ export const ANNOUNCEMENT_CATEGORIES = [
 ] as const;
 export type AnnouncementCategory = (typeof ANNOUNCEMENT_CATEGORIES)[number];
 
-// 목록 분류 필터 주소 — ?category=update (소문자). 없으면 전체(null), 모르는 값이면 undefined
+// 목록 분류 필터 주소: ?category=update (소문자). 없으면 전체(null), 모르는 값이면 undefined
 export function announcementCategoryFromQuery(
     value: string | undefined
 ): AnnouncementCategory | null | undefined {
@@ -233,7 +233,7 @@ function eligibleRecords<T extends SummaryBase>(
         );
 }
 
-// 활성 중대 공지 — 목록 맨 위에 고정되는 항목(홈 배너는 2026-09-28 인상 점검 A2 에서 뺌 — 같은 글이 두 번 나와서)
+// 활성 중대 공지: 목록 맨 위에 고정되는 항목(홈 배너는 에서 뺌: 같은 글이 두 번 나와서)
 function activeCriticalAnnouncements<T extends SummaryBase>(
     records: T[],
     now: Date
@@ -270,7 +270,7 @@ export function selectHomeAnnouncements<T extends SummaryBase>(
     };
 }
 
-// 전체 공지 한 페이지 (2026-09-18 B1) — 고른 분류 안에서, 활성 중대 공지는 1페이지 맨 위에 고정하고
+// 전체 공지 한 페이지: 고른 분류 안에서, 활성 중대 공지는 1페이지 맨 위에 고정하고
 // 날짜 목록에서는 빼서 두 번 보이지 않게 한다. 쪽수는 고정을 뺀 목록으로 센다.
 export function selectArchivePage<T extends SummaryBase>(
     records: T[],
@@ -300,7 +300,7 @@ export function selectArchivePage<T extends SummaryBase>(
     };
 }
 
-// 상세 끝 이전 · 다음 글 (2026-09-18) — 분류와 관계없이 게시 순서. 이전 = 더 오래된 글, 다음 = 더 새 글
+// 상세 끝 이전, 다음 글: 분류와 관계없이 게시 순서. 이전 = 더 오래된 글, 다음 = 더 새 글
 export function adjacentAnnouncements<T extends SummaryBase>(
     records: T[],
     id: number

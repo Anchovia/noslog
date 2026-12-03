@@ -1,7 +1,6 @@
 import "server-only";
 
 import type { NameLabel } from "@/features/contributions/contribution-level";
-import { CONTRIBUTION_POINTS } from "@/features/contributions/contribution-level";
 import {
     CHART_COMMENT_DAILY_LIMIT,
     chartCommentInputSchema,
@@ -9,10 +8,7 @@ import {
     chartRowIdSchema,
 } from "@/features/contributions/schemas/chart-draft-schema";
 import { logDraftError } from "@/features/contributions/server/chart-draft-service";
-import {
-    awardContribution,
-    getNameLabels,
-} from "@/features/contributions/server/contribution-point-service";
+import { getNameLabels } from "@/features/contributions/server/contribution-point-service";
 import type { ActionResult } from "@/lib/actions/result";
 import { requireAdmin } from "@/lib/admin";
 import { isWithinDailyLimit } from "@/lib/daily-limit";
@@ -30,10 +26,7 @@ async function isAdminUser() {
 export interface ChartCommentItem {
     id: number;
     timeMs: number;
-    /** problem | suggestion | praise (2026-10-01 H2) */
-    kind: string;
     body: string;
-    resolved: boolean;
     createdAt: string;
     own: boolean;
     user: {
@@ -45,7 +38,7 @@ export interface ChartCommentItem {
 }
 
 /**
- * 시각 댓글 목록 — draftId 가 있으면 그 초안의 작성자와 운영자만, 없으면 공개 채보 댓글(누구나).
+ * 시각 댓글 목록: draftId 가 있으면 그 초안의 작성자와 운영자만, 없으면 공개 채보 댓글(누구나).
  * 운영자가 가린 댓글은 빠진다. 시각 순.
  */
 export async function listChartComments(
@@ -79,9 +72,7 @@ export async function listChartComments(
         select: {
             id: true,
             timeMs: true,
-            kind: true,
             body: true,
-            resolved: true,
             createdAt: true,
             user: { select: { id: true, username: true, avatar: true } },
         },
@@ -90,16 +81,14 @@ export async function listChartComments(
     return rows.map((row) => ({
         id: row.id,
         timeMs: row.timeMs,
-        kind: row.kind,
         body: row.body,
-        resolved: row.resolved,
         createdAt: row.createdAt.toISOString(),
         own: row.user.id === session.id,
         user: { ...row.user, label: labels.get(row.user.id) ?? null },
     }));
 }
 
-/** 시각 댓글 쓰기 — 초안 댓글은 작성자 · 운영자만, 공개 채보 댓글은 로그인한 누구나(하루 한도) */
+/** 시각 댓글 쓰기: 초안 댓글은 작성자, 운영자만, 공개 채보 댓글은 로그인한 누구나(하루 한도) */
 export async function addChartComment(
     input: unknown,
     requestedLocale: string
@@ -111,7 +100,7 @@ export async function addChartComment(
     const parsed = chartCommentInputSchema.safeParse(input);
     if (!parsed.success)
         return { success: false, message: t("contribution.comment.invalid") };
-    const { chartId, draftId, timeMs, body, kind } = parsed.data;
+    const { chartId, draftId, timeMs, body } = parsed.data;
     let ownDraft = false;
     try {
         if (draftId) {
@@ -151,7 +140,6 @@ export async function addChartComment(
             draftId: draftId ?? null,
             userId: session.id,
             timeMs,
-            kind,
             body,
         };
         if (draftId && !ownDraft) {
@@ -194,7 +182,7 @@ export async function addChartComment(
     }
 }
 
-/** 내 댓글 지우기 — 해결되기 전까지만 */
+/** 내 댓글 지우기 */
 export async function deleteMyChartComment(
     commentId: number,
     requestedLocale: string
@@ -206,52 +194,14 @@ export async function deleteMyChartComment(
     if (!chartRowIdSchema.safeParse(commentId).success)
         return { success: false, message: t("contribution.submitError") };
     const deleted = await db.chartComment.deleteMany({
-        where: { id: commentId, userId: session.id, resolved: false },
+        where: { id: commentId, userId: session.id },
     });
     return deleted.count
         ? { success: true, message: t("contribution.comment.deleted") }
         : { success: false, message: t("contribution.submitError") };
 }
 
-/** 댓글 「해결」 — 운영자만. 공개 채보 댓글을 운영자가 아닌 사람이 썼으면 기여 1점 */
-export async function resolveChartComment(
-    commentId: number
-): Promise<ActionResult> {
-    const admin = await requireAdmin();
-    if (!chartRowIdSchema.safeParse(commentId).success)
-        return { success: false, message: "댓글을 찾을 수 없습니다." };
-    const comment = await db.chartComment.findUnique({
-        where: { id: commentId },
-        select: {
-            id: true,
-            resolved: true,
-            draftId: true,
-            userId: true,
-            user: { select: { role: true } },
-        },
-    });
-    if (!comment || comment.resolved)
-        return { success: false, message: "해결할 댓글이 아닙니다." };
-    await db.chartComment.update({
-        where: { id: comment.id },
-        data: {
-            resolved: true,
-            resolvedAt: new Date(),
-            resolvedById: admin.id,
-        },
-    });
-    if (comment.draftId === null && comment.user.role !== "admin") {
-        await awardContribution({
-            userId: comment.userId,
-            kind: "chart_comment",
-            sourceKey: String(comment.id),
-            points: CONTRIBUTION_POINTS.chart_comment,
-        });
-    }
-    return { success: true, message: "해결로 표시했습니다." };
-}
-
-/** 댓글 가리기 — 운영자만(장난 · 신고 대응). 목록에서 빠진다 */
+/** 댓글 가리기: 운영자만(장난, 신고 대응). 목록에서 빠진다 */
 export async function hideChartComment(
     commentId: number
 ): Promise<ActionResult> {

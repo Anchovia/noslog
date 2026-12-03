@@ -38,7 +38,7 @@ function getTierChartWhere(
     };
 }
 
-// 구간별 정적 채보 데이터는 필터 조합별로 공유 캐시함
+// 구간별 정적 채보 데이터는 필터 조합별로 공유 캐한다
 export const getCachedTierBand = unstable_cache(
     async (
         slug: string,

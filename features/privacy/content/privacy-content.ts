@@ -16,13 +16,13 @@ export function getPrivacyCopy(locale: Locale) {
     return privacyCopySchema.parse(copy[locale]);
 }
 
-// 이전 시행 버전 — 새 시행 버전을 낼 때 직전 policyCopy.json 을 versions/{시행일}.json 으로 손대지 않고 보관하고
+// 이전 시행 버전: 새 시행 버전을 낼 때 직전 policyCopy.json 을 versions/{시행일}.json 으로 손대지 않고 보관하고
 // 여기 맨 앞에 한 줄 더한다. until 은 다음 버전 시행 전날(서울 기준). 지어낸 날짜나 지운 문서로 이력을 만들지 않는다
 export const PRIVACY_PREVIOUS_VERSIONS = [
     {
         id: "2026-11-07",
         effective: "2026-11-07",
-        until: "2026-11-24",
+        until: "2026-12-03",
         copy: version20261107,
     },
     {
@@ -86,7 +86,7 @@ export function getPrivacyVersionCopy(version: PrivacyVersion, locale: Locale) {
     return privacyCopySchema.parse(version.copy[locale]);
 }
 
-// 방침 머리의 날짜와 같은 표기 — 2026년 7월 27일 / 2026年7月27日 / July 27, 2026
+// 방침 머리의 날짜와 같은 표기: 2026년 7월 27일 / 2026年7月27日 / July 27, 2026
 function policyDate(key: string, locale: Locale) {
     const [year, month, day] = key.split("-").map(Number);
     if (locale === "ko") return `${year}년 ${month}월 ${day}일`;

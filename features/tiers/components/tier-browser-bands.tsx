@@ -45,8 +45,8 @@ export function tierBrowserSkeletonCount(total: number, visible: boolean) {
 
 /**
  * 구간 안 곡 순서. 구간은 곡 전체를 한 번에 받으므로 20개씩 자르기 전에 정렬한다.
- * 레벨 순 = 높은 레벨 먼저, Real 은 레벨 숫자 단위가 달라(1–3) 맨 끝 한 묶음 · 읽기 순 = 일본어 읽기 가나다 ·
- * 점수 낮은 순 = 기록 없는 곡 먼저, 그다음 낮은 점수. 같은 값끼리는 서열표 순
+ * 레벨 순 = 높은 레벨 먼저, Real 은 레벨 숫자 단위가 달라(1 부터 3) 맨 끝 한 묶음, 읽기 순 = 일본어 읽기 가나다,
+ * 점수 낮은 순: 기록 없는 곡 먼저, 그다음 낮은 점수. 같은 값끼리는 서열표 순
  */
 export function sortTierBrowserEntries(
     entries: readonly TierBrowserEntry[],
@@ -77,7 +77,7 @@ export function nextTierBrowserVisibleCount(current: number, total: number) {
     return Math.min(total, current + TIER_BROWSER_BATCH_SIZE);
 }
 
-// 한 번 화면에 들어온 구간 — 상세에 갔다 돌아오면 바로 그려 스크롤 자리가 그대로 맞는다
+// 한 번 화면에 들어온 구간: 상세에 갔다 돌아오면 바로 그려 스크롤 자리가 그대로 맞는다
 const seenBands = new Set<string>();
 
 function TierBrowserBandSection({
@@ -124,7 +124,7 @@ function TierBrowserBandSection({
     }, [visible, seenKey]);
     const list = query.view === "list";
     const signedIn = overview.viewerId !== null;
-    // 점수 순은 로그인했을 때만 — 주소에 남아 있어도 로그아웃이면 서열표 순
+    // 점수 순은 로그인했을 때만: 주소에 남아 있어도 로그아웃이면 서열표 순
     const sort = query.sort === "score" && !signedIn ? "position" : query.sort;
     const entries = useMemo(
         () => sortTierBrowserEntries(data?.entries ?? [], sort),
@@ -239,6 +239,7 @@ function TierBrowserBandSection({
                         <div className="nl-discovery__progress" ref={progress}>
                             <ActionButton
                                 variant="secondary"
+                                className="nl-button--more"
                                 onClick={appendNext}
                             >
                                 {t("discovery.loadMore", { count: nextAmount })}

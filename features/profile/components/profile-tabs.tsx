@@ -9,8 +9,8 @@ import {
 import AreaTabLinks from "@/components/ui/area-tab-links";
 
 /**
- * 프로필 구역 탭(2026-09-25 D2) — 탭마다 주소가 다르고, 고른 모드(`?mode=recital`)를 그대로 넘긴다.
- * 점수 비공개 프로필을 남이 보면 점수로 만든 탭(기록 · 통계)은 두지 않고, 「플레이 활동 비공개」 면 활동 탭을 두지 않는다(2026-09-26)
+ * 프로필 구역 탭: 탭마다 주소가 다르고, 고른 모드(`?mode=recital`)를 그대로 넘긴다.
+ * 점수 비공개 프로필을 남이 보면 점수로 만든 탭(기록, 통계)은 두지 않고, 「플레이 활동 비공개」 면 활동 탭을 두지 않는다
  */
 const PROFILE_TABS = [
     { key: "overview", path: "", hiddenBy: null },

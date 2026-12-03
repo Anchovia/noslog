@@ -81,9 +81,9 @@ export default function EventEditor({
         id?: number;
         values: EventFormValues;
         submittedBefore: boolean;
-        /** 저장된 글이면 아래 줄 왼쪽에 「삭제」(2026-09-18 D1) */
+        /** 저장된 글이면 아래 줄 왼쪽에 「삭제」 */
         isPublic?: boolean;
-        /** 글에 딸린 투표(2026-09-23 V2) */
+        /** 글에 딸린 투표 */
         poll?: { input: PollInput; votes: number } | null;
     };
     siteUrl: string;
@@ -96,7 +96,7 @@ export default function EventEditor({
     const [previewOpen, setPreviewOpen] = useState(false);
     const body = useRef<EventBodyHandle | null>(null);
     const [pending, setPending] = useState<SaveMode | null>(null);
-    // 저장 상태(2026-09-23 L2)
+    // 저장 상태
     const [saveState, setSaveState] = useState<"saved" | "failed" | null>(null);
     const [file, setFile] = useState<File | null>(null);
     const [poll, setPoll] = useState<PollInput | null>(

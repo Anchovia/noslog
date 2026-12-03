@@ -13,7 +13,7 @@
     gap: var(--nl-space-box-gap);
     min-width: 0;
 }
-/* 급 고르기(세그먼트 → 셀렉트)는 구역이 아니라 조작 줄 사이 12 */
+/* 급 고르기(세그먼트, 셀렉트)는 구역이 아니라 조작 줄 사이 12 */
 .noslog-ui .nl-exam-navigation {
     gap: var(--nl-space-group);
 }
@@ -27,16 +27,19 @@
     margin-inline: calc(50% - 50vw);
     padding-inline: var(--nl-exam-band-inset);
     background: var(--nl-surface-elevated);
+    display: flex;
+    flex-direction: column;
 }
 .noslog-ui .nl-exam-band__body {
     position: relative;
+    flex: 1 0 auto;
     display: flex;
     flex-direction: column;
     gap: var(--nl-spacing-16);
     min-width: 0;
     padding-block: var(--nl-spacing-32) var(--nl-spacing-24);
 }
-.noslog-ui .nl-exam-band__badge {
+.noslog-ui .nl-exam-band .nl-exam-band__cover {
     display: none;
 }
 .noslog-ui .nl-exam-head__title {
@@ -45,8 +48,11 @@
     align-items: center;
     gap: var(--nl-spacing-8);
 }
-/* 급 상태 — 셀렉트 목록 · 레일이 같은 모양(머리는 글자만 있는 상태 태그).
-   합격 = 체크 · Grd. 부족 = 자물쇠(아이콘 16, 사이 4, 흐린 글자) / 응시 가능 · 심사 중 · 반려 = 상태 점 8(사이 8, 기본 글자) */
+.noslog-ui .nl-exam-head__title .nl-display {
+    color: var(--nl-content-strong);
+}
+/* 급 상태: 셀렉트 목록, 레일이 같은 모양(머리는 글자만 있는 상태 태그).
+   합격 = 체크, Grd. 부족 = 자물쇠(아이콘 16, 사이 4, 흐린 글자) / 응시 가능, 심사 중, 반려 = 상태 점 8(사이 8, 기본 글자) */
 .noslog-ui .nl-exam-status {
     display: inline-flex;
     align-items: center;
@@ -83,7 +89,7 @@
 .noslog-ui .nl-exam-status__dot[data-tone="danger"] {
     background: var(--nl-feedback-destructive);
 }
-/* 칸 라벨 → 셀렉트 4(입력 칸 규칙) */
+/* 칸 라벨, 셀렉트 4(입력 칸 규칙) */
 .noslog-ui .nl-exam-select {
     display: flex;
     flex-direction: column;
@@ -95,7 +101,7 @@
     align-items: center;
     width: 100%;
 }
-/* 검정 선택 목록 = 셀렉트 목록과 같은 판 · 행. 폭은 트리거 폭.
+/* 검정 선택 목록: 셀렉트 목록과 같은 판, 행. 폭은 트리거 폭.
    오른쪽 칸은 검정 상태가 쓰므로 체크는 두지 않고, 고른 행은 메뉴 고른 행과 같은 겹침 + 굵기로 표시한다 */
 .noslog-ui.nl-exam-select__popup {
     color: var(--nl-content-default);
@@ -108,10 +114,22 @@
     flex-direction: column;
 }
 .noslog-ui .nl-exam-rail button {
+    justify-content: center;
+    width: var(--nl-chip-height);
+    padding-inline: 0;
     font-weight: var(--nl-type-weight-regular);
 }
-.noslog-ui .nl-exam-rail button:not([aria-current="true"]) {
-    background: transparent;
+.noslog-ui .nl-exam-rail button[data-wide] {
+    width: auto;
+    padding-inline: var(--nl-chip-padding-inline);
+}
+/* 고른 칩이 700 이 돼도 폭이 변하지 않게 700 글자 폭을 안 보이게 깔아 둔다 */
+.noslog-ui .nl-exam-rail button > span[data-label]::after {
+    content: attr(data-label);
+    display: block;
+    height: 0;
+    visibility: hidden;
+    font-weight: var(--nl-type-weight-bold);
 }
 .noslog-ui .nl-exam-select__option {
     justify-content: space-between;
@@ -139,7 +157,7 @@
 :root[data-input="pointer"] .noslog-ui .nl-exam-select__option:focus-visible {
     outline: none;
 }
-/* 레일 줄 = 메뉴 항목 — 올림 · 키 포커스 · 누름 = 옅은 겹침 면 · 글자 strong, 고른 줄 = 셀렉트 목록 고른 줄과 같은 반전 면 + 700 */
+/* 레일 줄 = 메뉴 항목: 올림, 키 포커스, 누름 = 옅은 겹침 면, 글자 strong, 고른 줄 = 셀렉트 목록 고른 줄과 같은 반전 면 + 700 */
 .noslog-ui .nl-exam-rail button:is(:focus-visible, :active) {
     background: var(--nl-press-row);
     color: var(--nl-content-strong);
@@ -170,8 +188,9 @@
     display: none;
 }
 .noslog-ui .nl-exam-stages {
-    --nl-exam-jacket-width: 178px;
-    --nl-exam-stage-height: 114px;
+    --nl-exam-stage-height: auto;
+    --nl-exam-jacket-width: var(--nl-spacing-64);
+    --nl-exam-jacket-height: var(--nl-spacing-64);
     display: flex;
     flex-direction: column;
     gap: var(--nl-space-group);
@@ -213,7 +232,7 @@
 }
 .noslog-ui .nl-exam-stage__jacket {
     width: var(--nl-exam-jacket-width);
-    height: var(--nl-exam-stage-height);
+    height: var(--nl-exam-jacket-height);
     flex-shrink: 0;
 }
 .noslog-ui .nl-exam-stage__identity {
@@ -224,10 +243,18 @@
     padding: var(--nl-spacing-8) var(--nl-spacing-12);
 }
 .noslog-ui .nl-exam-stage__label {
-    font-size: var(--nl-type-size-12);
-    line-height: var(--nl-type-line-height-16);
-    font-weight: var(--nl-type-weight-bold);
-    color: var(--nl-content-default);
+    display: none;
+    align-self: flex-start;
+}
+.noslog-ui .nl-exam-stage__identity {
+    justify-content: center;
+    padding-block: 0;
+}
+/* 난이도 칩(우상단) 왼쪽 8 에서 제목 상자가 끝나 칩과 겹치는 만큼만 끝이 흐려진다 */
+.noslog-ui
+    .nl-exam-stage__row:has(.nl-exam-stage__charts)
+    .nl-exam-stage__title {
+    margin-inline-end: calc(var(--nl-spacing-64) + var(--nl-spacing-24));
 }
 .noslog-ui .nl-exam-stage__title {
     min-width: 0;
@@ -248,6 +275,7 @@
     color: var(--nl-content-strong);
 }
 .noslog-ui .nl-exam-stage__condition {
+    display: none;
     margin-top: auto;
     font-size: var(--nl-type-size-14);
     line-height: var(--nl-type-line-height-20);
@@ -261,10 +289,10 @@
     color: var(--nl-feedback-info-marker);
 }
 .noslog-ui .nl-exam-stage__best-box {
+    display: none;
     position: absolute;
     top: var(--nl-spacing-8);
     inset-inline-end: var(--nl-spacing-12);
-    display: flex;
     flex-direction: column;
     align-items: flex-end;
     text-align: end;
@@ -284,7 +312,7 @@
 }
 .noslog-ui .nl-exam-stage__charts {
     position: absolute;
-    bottom: var(--nl-spacing-8);
+    top: var(--nl-spacing-8);
     inset-inline-end: var(--nl-spacing-12);
     display: flex;
     gap: var(--nl-spacing-4);
@@ -292,7 +320,7 @@
 .noslog-ui .nl-exam-stage__chart {
     display: inline-flex;
     align-items: center;
-    height: var(--nl-spacing-24);
+    height: var(--nl-tag-height);
     padding-inline: var(--nl-spacing-8);
     border-radius: var(--nl-radius-full);
     background: var(--nl-surface-control);
@@ -301,9 +329,9 @@
     font-weight: var(--nl-type-weight-regular);
     white-space: nowrap;
 }
-/* 합격까지(2026-09-22 P2-a) — 상자 surface · 안쪽 20 · 사이 12.
-   막대 = 공용 진행 막대 트랙(8 · 모서리 4 · track) 위에 곡별 베스트 조각(곡 색 exam-song-1 · 2 · 3, 조각 사이 2 틈),
-   합격선 눈금 = 2 × 16 기본 글자색, 아래 눈금 이름 · 값, 범례 「색 · 곡 · 점수」 */
+/* 합격까지: 상자 surface, 안쪽 20, 사이 12.
+   막대 = 공용 진행 막대 트랙(8, 모서리 4, track) 위에 곡별 베스트 조각(곡 색 exam-song-1, 2, 3, 조각 사이 2 틈),
+   합격선 눈금 = 2 × 16 기본 글자색, 아래 눈금 이름, 값, 범례 「색 · 곡 · 점수」 */
 .noslog-ui .nl-exam-practice {
     display: flex;
     flex-direction: column;
@@ -378,7 +406,7 @@
     position: relative;
     height: var(--nl-spacing-48);
 }
-/* 눈금 이름 · 값은 모두 자기 눈금 왼쪽에 오른쪽 맞춤 — 가운데 맞춤은 좁은 폭에서 2차 · 합격 값이 겹쳤다(2026-09-22 실측 330) */
+/* 눈금 이름, 값은 모두 자기 눈금 왼쪽에 오른쪽 맞춤: 가운데 맞춤은 좁은 폭에서 2차, 합격 값이 겹쳤다(실측 330) */
 .noslog-ui .nl-exam-progress__labels li {
     position: absolute;
     top: 0;
@@ -413,6 +441,14 @@
     }
 }
 @media (min-width: 1056px) {
+    .noslog-ui .nl-exam-band .nl-exam-band__cover {
+        display: grid;
+        inset: 0 0 0
+            calc(
+                var(--nl-chip-height) * 10 + var(--nl-spacing-8) * 9 +
+                    var(--nl-spacing-16)
+            );
+    }
     .noslog-ui .nl-exam-select {
         display: none;
     }
@@ -422,32 +458,9 @@
     .noslog-ui .nl-exam-rail {
         display: flex;
         flex-wrap: wrap;
+        max-width: calc(var(--nl-chip-height) * 10 + var(--nl-spacing-8) * 9);
         align-items: center;
         gap: var(--nl-spacing-8);
-    }
-    .noslog-ui .nl-exam-band__body {
-        padding-inline-end: calc(
-            var(--nl-spacing-40) * 4 + var(--nl-spacing-24)
-        );
-    }
-    .noslog-ui .nl-exam-band__badge {
-        position: absolute;
-        top: var(--nl-spacing-12);
-        inset-inline-end: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        width: calc(var(--nl-spacing-40) * 4);
-        height: calc(var(--nl-spacing-40) * 4);
-        border: var(--nl-stroke-strong) solid var(--nl-border-default);
-        border-radius: var(--nl-radius-full);
-        color: var(--nl-content-strong);
-    }
-    .noslog-ui .nl-exam-band__grade {
-        font-size: var(--nl-type-page-title-size);
-        line-height: var(--nl-type-page-title-line-height);
-        font-weight: var(--nl-type-weight-bold);
     }
     .noslog-ui .nl-exam-rail .nl-exam-status {
         display: none;
@@ -455,7 +468,7 @@
     .noslog-ui .nl-exams__personal {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--nl-space-column);
+        gap: var(--nl-space-box-gap);
         align-items: start;
     }
     .noslog-ui .nl-exams__personal > :only-child {
@@ -504,6 +517,52 @@
 }
 .noslog-ui .nl-exam-side {
     gap: var(--nl-space-box-gap);
+}
+.noslog-ui .nl-exams__info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--nl-space-box-gap);
+}
+@media (min-width: 672px) {
+    .noslog-ui .nl-exam-stage__label {
+        display: inline-flex;
+    }
+    .noslog-ui .nl-exam-stage__jacket-label {
+        display: none;
+    }
+    .noslog-ui .nl-exam-stage__identity {
+        justify-content: flex-start;
+        padding-block: var(--nl-spacing-8);
+    }
+    .noslog-ui
+        .nl-exam-stage__row:has(.nl-exam-stage__charts)
+        .nl-exam-stage__title {
+        margin-inline-end: 0;
+    }
+    .noslog-ui .nl-exam-stage__condition {
+        display: block;
+    }
+    .noslog-ui .nl-exam-stage__best-box {
+        display: flex;
+    }
+    .noslog-ui .nl-exam-stage__charts {
+        top: auto;
+        bottom: var(--nl-spacing-8);
+    }
+    .noslog-ui .nl-exam-stage__chart {
+        height: var(--nl-spacing-24);
+    }
+    .noslog-ui .nl-exam-stages {
+        --nl-exam-stage-height: 114px;
+        --nl-exam-jacket-width: 178px;
+        --nl-exam-jacket-height: var(--nl-exam-stage-height);
+    }
+    .noslog-ui .nl-exams__info {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .noslog-ui .nl-exams__info > :only-child {
+        grid-column: 1 / -1;
+    }
 }
 .noslog-ui .nl-exam-side__box {
     padding: var(--nl-box-padding);
@@ -561,17 +620,6 @@
     width: 100%;
     height: 110px;
     color: var(--nl-content-strong);
-}
-@media (min-width: 1056px) {
-    .noslog-ui .nl-exams__layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 360px;
-        column-gap: var(--nl-space-column);
-        align-items: start;
-    }
-    .noslog-ui .nl-exams__personal {
-        grid-template-columns: minmax(0, 1fr);
-    }
 }
 
 .noslog-ui .nl-exam-conditions {

@@ -28,9 +28,9 @@ import getSession from "@/lib/session";
 import { claimUploadTokenQuota } from "@/lib/upload-rate-limit";
 
 /**
- * 바뀐 값이 들어 있는 캐시만 비운다(2026-10-15 S4) — 본인 프로필은 늘.
- * ranking: 랭킹 · 악곡 랭킹 · 점수 분포 줄에 나오는 닉네임 · 아바타 · 국가 · 점수 비공개(2026-09-18)
- * positions: 다른 사람 프로필의 순위 숫자 — 점수 비공개 · 국가가 바뀌면 남의 (국가) 순위가 한 칸 움직인다(2026-10-16 D8 · B6)
+ * 바뀐 값이 들어 있는 캐시만 비운다. 본인 프로필은 늘.
+ * ranking: 랭킹, 악곡 랭킹, 점수 분포 줄에 나오는 닉네임, 아바타, 국가, 점수 비공개
+ * positions: 다른 사람 프로필의 순위 숫자: 점수 비공개, 국가가 바뀌면 남의 (국가) 순위가 한 칸 움직인다
  * arcade: 선호 오락실(오락실 공개 정보)
  */
 function refreshPublicIdentity(
@@ -109,7 +109,7 @@ export async function saveSettingsProfile(
                 },
             };
     }
-    // 업적 진열(2026-09-25 D1) — 얻은 업적 · 3개까지만. 잘못된 값이면 프로필도 저장하지 않는다
+    // 업적 진열: 얻은 업적, 3개까지만. 잘못된 값이면 프로필도 저장하지 않는다
     const showcaseKeys =
         values.achievementShowcase === undefined
             ? null
@@ -129,7 +129,7 @@ export async function saveSettingsProfile(
                     },
                 };
         }
-        // 고정 기록(2026-09-26 S2) — 점수가 있는 채보만. 잘못된 값이면 프로필도 저장하지 않는다
+        // 고정 기록: 점수가 있는 채보만. 잘못된 값이면 프로필도 저장하지 않는다
         for (const mode of ["basic", "recital"] as const) {
             const field =
                 mode === "basic"
@@ -235,13 +235,13 @@ export async function saveSettingsPrivacy(
                     hidePlayCount: !values.showPlayCount,
                     hidePlayActivity: !values.showPlayActivity,
                     hidePlayScores: !values.showPlayScores,
-                    // 처음 동의한 시각을 남긴다 — 다시 저장해도 바꾸지 않는다
+                    // 처음 동의한 시각을 남긴다. 다시 저장해도 바꾸지 않는다
                     translationConsentAt: values.allowTranslation
                         ? (current?.translationConsentAt ?? new Date())
                         : null,
                 },
             });
-            // 동의를 거두면 만들어 둔 번역도 지운다 — 남은 번역문이 보이면 철회가 화면에 드러나지 않는다
+            // 동의를 거두면 만들어 둔 번역도 지운다. 남은 번역문이 보이면 철회가 화면에 드러나지 않는다
             if (current?.translationConsentAt && !values.allowTranslation) {
                 await tx.communityChartEvaluation.updateMany({
                     where: { userId },
@@ -252,7 +252,7 @@ export async function saveSettingsPrivacy(
                     data: { translations: Prisma.DbNull },
                 });
             }
-            // 파트너가 이미 받아 간 기록도 거둬야 하니 공개 → 비공개일 때 무효화를 알린다
+            // 파트너가 이미 받아 간 기록도 거둬야 하니 공개, 비공개일 때 무효화를 알린다
             if (
                 (current?.hidePlayScores === false && !values.showPlayScores) ||
                 (current?.hidePlayActivity === false &&
@@ -270,7 +270,7 @@ export async function saveSettingsPrivacy(
         });
         return { success: false, message: t("settings.privacySaveError") };
     }
-    // 랭킹 줄에 영향을 주는 건 점수 비공개뿐 — 나머지 스위치는 본인 프로필만
+    // 랭킹 줄에 영향을 주는 건 점수 비공개뿐: 나머지 스위치는 본인 프로필만
     refreshPublicIdentity(userId, {
         ranking: scoresVisibilityChanged,
         positions: scoresVisibilityChanged,

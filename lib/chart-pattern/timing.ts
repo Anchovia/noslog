@@ -29,7 +29,7 @@ export const beatTicksOf = (
 const pointsByTick = new WeakMap<ChartTimingPoint[], ChartTimingPoint[]>();
 const pointsByTime = new WeakMap<ChartTimingPoint[], ChartTimingPoint[]>();
 
-/** 정렬했을 때 조건을 만족하는 마지막 포인트(없으면 맨 앞). 노트 · 트릴 조각 · 패널마다 불려서 정렬은 배열마다 한 번만 한다 */
+/** 정렬했을 때 조건을 만족하는 마지막 포인트(없으면 맨 앞). 노트, 트릴 조각, 패널마다 불려서 정렬은 배열마다 한 번만 한다 */
 function findAnchor(
     points: ChartTimingPoint[],
     cache: WeakMap<ChartTimingPoint[], ChartTimingPoint[]>,
@@ -329,7 +329,7 @@ function getMeasureDurationMs(point: ChartTimingPoint) {
     );
 }
 
-/** 뷰어가 만드는 마디 표시 수 — 표시를 만들지 않고 타이밍 구간마다 나눗셈으로 센다 */
+/** 뷰어가 만드는 마디 표시 수: 표시를 만들지 않고 타이밍 구간마다 나눗셈으로 센다 */
 export function countChartMeasures(document: ChartDocument) {
     const sorted = sortTimingPoints(document.timingPoints);
     const endTicks = document.notes

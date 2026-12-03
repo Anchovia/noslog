@@ -7,7 +7,7 @@ import { serverEnv } from "@/lib/env/server";
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
-/** 디스코드 · X 에 못 보낸 공지 · 이벤트 · 공식 X 새 글을 다시 보낸다 — Vercel Cron 이 부른다 */
+/** 디스코드, X 에 못 보낸 공지, 이벤트, 공식 X 새 글을 다시 보낸다. Vercel Cron 이 부른다 */
 export async function GET(request: Request) {
     const headers = { "Cache-Control": "no-store" };
     return runCronRoute(request, {

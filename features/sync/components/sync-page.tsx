@@ -23,7 +23,7 @@ import SyncInvalidation from "./sync-invalidation";
 import SyncSetup from "./sync-setup";
 import SyncStatusHeader from "./sync-status-header";
 
-// 첫 사용 · 로그아웃 화면 — 왼쪽 메뉴(레일 272) + 본문 768. 처리방침 · 개발자 문서와 같은 틀
+// 첫 사용, 로그아웃 화면: 왼쪽 메뉴(레일 272) + 본문 768. 처리방침, 개발자 문서와 같은 틀
 function SyncMenuLayout({
     sections,
     children,
@@ -75,8 +75,8 @@ export default function SyncPage({
     const result = useQuery({
         ...syncStatusOptions(userId),
         initialData: initialData ?? undefined,
-        // 서버가 방금 본 상태를 마운트하자마자 다시 받지 않는다 — 관측 시각 기준 몇 초는 새것(2026-10-15 S5).
-        // 폴링 · 공식 사이트에서 돌아올 때(창 포커스)의 재요청은 그대로
+        // 서버가 방금 본 상태를 마운트하자마자 다시 받지 않는다. 관측 시각 기준 몇 초는 새것.
+        // 폴링, 공식 사이트에서 돌아올 때(창 포커스)의 재요청은 그대로
         initialDataUpdatedAt,
         staleTime: 5_000,
         enabled: Boolean(bookmarklet),
@@ -91,12 +91,12 @@ export default function SyncPage({
             );
             if (latest && latest.id !== watchedAttempt.current && !active)
                 watchUntil.current = 0;
-            // 처리 중이거나 공식 사이트를 연 뒤 2분만 서버에 묻는다 — 쿨다운 초읽기는 아래 화면 타이머로(2026-10-15 S10)
+            // 처리 중이거나 공식 사이트를 연 뒤 2분만 서버에 묻는다. 쿨다운 초읽기는 아래 화면 타이머로
             return active || Date.now() < watchUntil.current ? 5000 : false;
         },
     });
     const data = result.data;
-    // 쿨다운(다시 누를 수 있을 때까지 남은 초)은 받은 시각부터 화면에서 센다 — 예전에는 1초마다 서버에 다시 물었다
+    // 쿨다운(다시 누를 수 있을 때까지 남은 초)은 받은 시각부터 화면에서 센다. 예전에는 1초마다 서버에 다시 물었다
     const cooldownEnd = data?.retryAfter
         ? result.dataUpdatedAt + data.retryAfter * 1000
         : 0;
@@ -120,8 +120,8 @@ export default function SyncPage({
     const firstUse = !attempt;
     const completed =
         attempt?.status === "completed" || attempt?.status === "partial";
-    // 이 화면에서 새로 끝난 동기화를 본 순간 한 번 — 앞서 둘러본 화면(프로필 · 랭킹 등)의 클라이언트 캐시를 비운다.
-    // staleTimes.dynamic(1시간)은 그대로 두고, 기록이 바뀐 때만 새로 받게 한다(2026-10-15 D8)
+    // 이 화면에서 새로 끝난 동기화를 본 순간 한 번: 앞서 둘러본 화면(프로필, 랭킹 등)의 클라이언트 캐시를 비운다.
+    // staleTimes.dynamic(1시간)은 그대로 두고, 기록이 바뀐 때만 새로 받게 한다
     const mountedAttempt = initialData?.attempts[0];
     const refreshedAttempt = useRef(
         mountedAttempt?.status === "completed" ||
@@ -152,7 +152,13 @@ export default function SyncPage({
         />
     ) : null;
     const help = (
-        <Disclosure title={t("sync.help")} heading="section">
+        <Disclosure
+            title={t("sync.help")}
+            heading="section"
+            open
+            id="sync-help"
+            tabIndex={-1}
+        >
             <div className="nl-sync-zone">
                 <p className="nl-body-secondary nl-muted">
                     {t("sync.security")}
@@ -173,9 +179,11 @@ export default function SyncPage({
         return (
             <SyncMenuLayout
                 sections={[
-                    { id: "guide", title: t("sync.guideTitle") },
+                    { id: "install", title: t("sync.step.install") },
+                    { id: "login", title: t("sync.loginStep") },
+                    { id: "run", title: t("sync.step.run") },
                     { id: "limitations", title: t("sync.limitations") },
-                    { id: "sent", title: t("sync.whatSent") },
+                    { id: "help", title: t("sync.help") },
                 ]}
             >
                 <div className="nl-sync-columns">
@@ -183,18 +191,17 @@ export default function SyncPage({
                         <SyncSetup bookmarklet={null} />
                     </div>
                     <div className="nl-sync-column">
-                        <section className="nl-sync-zone nl-sync-zone--divided">
-                            <h2
-                                className="nl-section-title"
-                                id="sync-limitations"
-                                tabIndex={-1}
-                            >
-                                {t("sync.limitations")}
-                            </h2>
+                        <Disclosure
+                            title={t("sync.limitations")}
+                            heading="section"
+                            open
+                            id="sync-limitations"
+                            tabIndex={-1}
+                        >
                             <p className="nl-body-secondary nl-muted">
                                 {t("sync.limitDescription")}
                             </p>
-                        </section>
+                        </Disclosure>
                         <section className="nl-sync-zone">
                             <h2
                                 className="nl-section-title"
@@ -207,7 +214,13 @@ export default function SyncPage({
                                 {t("sync.sentDescription")}
                             </p>
                         </section>
-                        <Disclosure title={t("sync.help")} heading="section">
+                        <Disclosure
+                            title={t("sync.help")}
+                            heading="section"
+                            open
+                            id="sync-help"
+                            tabIndex={-1}
+                        >
                             <p className="nl-body-secondary nl-muted">
                                 {t("sync.security")}
                             </p>
@@ -251,12 +264,10 @@ export default function SyncPage({
                             </Disclosure>
                         </div>
                     ) : null}
-                    {(!completed && !firstUse) || reinstall ? (
+                    {attempt && !completed && !firstUse ? (
                         <SyncStatusHeader
                             attempt={attempt}
                             retryAfter={retryAfter}
-                            reinstall={reinstall}
-                            onReinstall={revealSetup}
                             onOfficial={official}
                         />
                     ) : null}
@@ -269,31 +280,25 @@ export default function SyncPage({
                         <Disclosure
                             title={t("sync.latestResult")}
                             heading="section"
+                            open
                         >
-                            <SyncAttemptSummary
-                                attempt={attempt}
-                                achievementsHref={
-                                    userId
-                                        ? href(
-                                              `/profile/${userId}/achievements`
-                                          )
-                                        : undefined
-                                }
-                            />
+                            <SyncAttemptSummary attempt={attempt} />
                         </Disclosure>
                     ) : null}
                     {data?.firstFullImport ? (
-                        <section className="nl-sync-zone">
-                            <h2 className="nl-section-title">
-                                {t("sync.changes")}
-                            </h2>
+                        <Disclosure
+                            title={t("sync.changes")}
+                            heading="section"
+                            open
+                        >
                             <p className="nl-body">{t("sync.firstFull")}</p>
-                        </section>
+                        </Disclosure>
                     ) : data?.previews.length ? (
-                        <section className="nl-sync-zone">
-                            <h2 className="nl-section-title">
-                                {t("sync.changes")}
-                            </h2>
+                        <Disclosure
+                            title={t("sync.changes")}
+                            heading="section"
+                            open
+                        >
                             <ul className="nl-sync-previews">
                                 {data.previews.map((item, index) => (
                                     <li
@@ -327,7 +332,7 @@ export default function SyncPage({
                                     </li>
                                 ))}
                             </ul>
-                        </section>
+                        </Disclosure>
                     ) : null}
                     {firstUse ? (
                         <div ref={setupRef} tabIndex={-1}>
@@ -341,6 +346,7 @@ export default function SyncPage({
                             <Disclosure
                                 title={t("sync.history")}
                                 heading="section"
+                                open
                             >
                                 <ol className="nl-sync-history">
                                     {data?.attempts.map((entry) => (
@@ -371,18 +377,17 @@ export default function SyncPage({
                         </div>
                     ) : null}
                     {firstUse ? (
-                        <section className="nl-sync-zone nl-sync-zone--divided">
-                            <h2
-                                className="nl-section-title"
-                                id="sync-limitations"
-                                tabIndex={-1}
-                            >
-                                {t("sync.limitations")}
-                            </h2>
+                        <Disclosure
+                            title={t("sync.limitations")}
+                            heading="section"
+                            open
+                            id="sync-limitations"
+                            tabIndex={-1}
+                        >
                             <p className="nl-body-secondary nl-muted">
                                 {t("sync.limitDescription")}
                             </p>
-                        </section>
+                        </Disclosure>
                     ) : null}
                     {help}
                 </div>
@@ -392,8 +397,11 @@ export default function SyncPage({
     return firstUse ? (
         <SyncMenuLayout
             sections={[
-                { id: "guide", title: t("sync.guideTitle") },
+                { id: "install", title: t("sync.step.install") },
+                { id: "login", title: t("sync.loginStep") },
+                { id: "run", title: t("sync.step.run") },
                 { id: "limitations", title: t("sync.limitations") },
+                { id: "help", title: t("sync.help") },
             ]}
         >
             {content}

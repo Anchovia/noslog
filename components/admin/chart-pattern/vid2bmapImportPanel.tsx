@@ -81,7 +81,7 @@ import { cn } from "@/lib/cn";
 
 /** 패널에 보여 줄 격자(한 박 나누기). 추천 격자가 여기 없으면 끝에 더한다 */
 const GRID_OPTIONS = [4, 6, 8, 12];
-/** 에디터 스냅은 온음표 나누기라 「한 박 나누기 × 4」(4분의 박자) — 목록에 있을 때만 맞춘다 */
+/** 에디터 스냅은 온음표 나누기라 「한 박 나누기 × 4」(4분의 박자): 목록에 있을 때만 맞춘다 */
 /** 목록에서 고른 곳이 판정선 위에 보이도록 조금 앞으로 되감는다 */
 const FOCUS_LEAD_MS = 600;
 
@@ -98,11 +98,11 @@ interface Loaded {
     snapDivisor: number;
     /** 초안과 맞춰 첫 박을 자동으로 정했으면 그때 일치한 노트 수 */
     alignedMatches: number | null;
-    /** 강세로 본 박자표 · 마디 첫 박(2026-09-24 A)과 그걸로 잡은 첫 박자선 · 첫 노트 기준 첫 박자선 */
+    /** 강세로 본 박자표, 마디 첫 박과 그걸로 잡은 첫 박자선, 첫 노트 기준 첫 박자선 */
     meter: Vid2bmapMeter | null;
     meterFirstBarTick: number | null;
     defaultFirstBarTick: number;
-    /** 첫 박을 강세 위치로 잡았는지(빈 초안 · 뚜렷함) */
+    /** 첫 박을 강세 위치로 잡았는지(빈 초안, 뚜렷한다) */
     usesMeterFirstBar: boolean;
 }
 
@@ -137,7 +137,7 @@ function Section({
 }
 
 /**
- * 영상 추출(vid2bmap — 김영훈 · 최성희, KAIST · MIT) 결과 가져오기 — 오른쪽 검사기 자리 패널(2026-09-23 L1 · F1 · B1 · D3).
+ * 영상 추출(vid2bmap: 김영훈, 최성희, KAIST, MIT) 결과 가져오기: 오른쪽 검사기 자리 패널.
  * 설정을 바꾸면 캔버스에 노랑 미리보기가 바로 바뀌고, 「초안에 넣기」 를 눌러야 초안이 바뀐다(넣기 전 버전 저장).
  */
 export default function Vid2bmapImportPanel({
@@ -150,14 +150,14 @@ export default function Vid2bmapImportPanel({
     officialNoteCount = null,
 }: {
     file: File;
-    /** 악곡 정보의 노트 수(게임 결과 화면 판정 수) — 있으면 가져올 노트의 판정 수와 비교해 보인다 */
+    /** 악곡 정보의 노트 수(게임 결과 화면 판정 수): 있으면 가져올 노트의 판정 수와 비교해 보인다 */
     officialNoteCount?: number | null;
     onClose: () => void;
     onReplaceFile: () => void;
     onSeek: (timeMs: number) => void;
     /** 넣기 직전 지금 초안을 버전으로 저장. 실패하면 false */
     onBeforeApply: () => Promise<boolean>;
-    /** 넣은 직후 「영상 추출」 버전으로 저장 — 공개 채보 출처 표기의 근거 */
+    /** 넣은 직후 「영상 추출」 버전으로 저장: 공개 채보 출처 표기의 근거 */
     onAfterApply: (message: string) => Promise<boolean>;
 }) {
     const store = useChartEditorStoreApi();
@@ -179,21 +179,21 @@ export default function Vid2bmapImportPanel({
     const [choices, setChoices] = useState<Record<string, Vid2bmapChoice>>({});
     const [focusIndex, setFocusIndex] = useState<number | null>(null);
     const [showAllWarnings, setShowAllWarnings] = useState(false);
-    /** 넣지 않기로 한 템포 제안(틱) — 기본은 모두 넣는다 */
-    /** 시작 BPM 제안을 넣을지 — 고르기 전(null)이면 초안이 비었을 때만 넣는다(시작 BPM 을 바꾸면 기존 노트 시각이 전부 움직임) */
+    /** 넣지 않기로 한 템포 제안(틱): 기본은 모두 넣는다 */
+    /** 시작 BPM 제안을 넣을지: 고르기 전(null)이면 초안이 비었을 때만 넣는다(시작 BPM 을 바꾸면 기존 노트 시각이 전부 움직임) */
     const [startBpmChoice, setStartBpmChoice] = useState<boolean | null>(null);
-    /** 시작 시각을 500ms 로 옮길지 — 시작 시각이 0ms 일 때만, 고르기 전(null)이면 초안에 노트가 없을 때만(2026-09-25 B) */
+    /** 시작 시각을 500ms 로 옮길지: 시작 시각이 0ms 일 때만, 고르기 전(null)이면 초안에 노트가 없을 때만 */
     const [offsetChoice, setOffsetChoice] = useState<boolean | null>(null);
-    /** 박자 제안을 넣을지 — 고르기 전(null)이면 빈 초안 · 강세 뚜렷함일 때만 */
+    /** 박자 제안을 넣을지: 고르기 전(null)이면 빈 초안, 강세 뚜렷함일 때만 */
     const [meterChoice, setMeterChoice] = useState<boolean | null>(null);
     const [skippedTempo, setSkippedTempo] = useState<Record<number, boolean>>(
         {}
     );
-    /** 영상과 어긋난 기존 타이밍 포인트를 영상 타이밍으로 바꿀지 — 고르기 전(null)이면 초안에 노트가 없을 때만(2026-09-25 B) */
+    /** 영상과 어긋난 기존 타이밍 포인트를 영상 타이밍으로 바꿀지: 고르기 전(null)이면 초안에 노트가 없을 때만 */
     const [replaceChoice, setReplaceChoice] = useState<boolean | null>(null);
     const [applying, setApplying] = useState(false);
 
-    // 초안에 시작 타이밍 말고 포인트가 있고 영상과 어긋나면, 없는 것처럼 영상으로 다시 제안하고 넣을 때 지운다(2026-09-25 B)
+    // 초안에 시작 타이밍 말고 포인트가 있고 영상과 어긋나면, 없는 것처럼 영상으로 다시 제안하고 넣을 때 지운다
     const draftOrigin = sortTimingPoints(document.timingPoints)[0];
     const extraTimingPoints = sortTimingPoints(document.timingPoints).slice(1);
     const draftDrift = useMemo(
@@ -212,7 +212,7 @@ export default function Vid2bmapImportPanel({
     const replaceTiming =
         replaceProposal !== null &&
         (replaceChoice ?? document.notes.length === 0);
-    /** 비교 기준 타이밍 — 템포 · 시작 BPM · 박자 제안은 이것과 비교한다. 아래 timingPoints 는 제안을 넣은 뒤의 타이밍 */
+    /** 비교 기준 타이밍: 템포, 시작 BPM, 박자 제안은 이것과 비교한다. 아래 timingPoints 는 제안을 넣은 뒤의 타이밍 */
     const baseTimingPoints = useMemo(
         () => (replaceTiming ? [draftOrigin] : document.timingPoints),
         [replaceTiming, draftOrigin, document.timingPoints]
@@ -244,7 +244,7 @@ export default function Vid2bmapImportPanel({
                           current.timingPoints
                       )
                     : null;
-                // 초안에 노트가 있으면 초안과 가장 많이 맞는 첫 박으로(Altale: 2박 어긋난 기본값 → 229개 일치)
+                // 초안에 노트가 있으면 초안과 가장 많이 맞는 첫 박으로(Altale: 2박 어긋난 기본값, 229개 일치)
                 const aligned = alignVid2bmapFirstBarTick(
                     result,
                     notes,
@@ -256,7 +256,7 @@ export default function Vid2bmapImportPanel({
                     current.notes,
                     start
                 );
-                // 빈 초안이면 강세로 본 마디 첫 박(뚜렷할 때) — 첫 노트가 마디 첫 박이 아닌 곡(Altale 1마디 3½박)도 맞게
+                // 빈 초안이면 강세로 본 마디 첫 박(뚜렷할 때): 첫 노트가 마디 첫 박이 아닌 곡(Altale 1마디 3½박)도 맞게
                 const usesMeterFirstBar =
                     !aligned &&
                     current.notes.length === 0 &&
@@ -300,7 +300,7 @@ export default function Vid2bmapImportPanel({
                 : null,
         [loaded, collected]
     );
-    // 템포 변화 → 타이밍 포인트 제안(영상 원본 프레임으로 잰 박 간격, 2026-09-23 T2)
+    // 템포 변화, 타이밍 포인트 제안(영상 원본 프레임으로 잰 박 간격)
     const tempo = useMemo(
         () =>
             loaded
@@ -316,7 +316,7 @@ export default function Vid2bmapImportPanel({
         tempo?.startMismatch && (startBpmChoice ?? document.notes.length === 0)
             ? tempo.startMismatch.bpm
             : null;
-    // 박자 제안 — 지금 시작 박자와 다를 때만(2026-09-24 A)
+    // 박자 제안: 지금 시작 박자와 다를 때만
     const baseOrigin = sortTimingPoints(baseTimingPoints)[0];
     const meterProposal =
         loaded?.meter &&
@@ -329,7 +329,7 @@ export default function Vid2bmapImportPanel({
         (meterChoice ?? (meterProposal.clear && document.notes.length === 0))
             ? meterProposal.numerator
             : null;
-    // 시작 시각 0ms 면 1마디 1박 노트가 재생과 동시에 판정선에 있어 못 본다 — 새 빈 초안 기본값(500ms)으로
+    // 시작 시각 0ms 면 1마디 1박 노트가 재생과 동시에 판정선에 있어 못 본다. 새 빈 초안 기본값(500ms)으로
     const offsetProposal = baseOrigin.timeMs === 0;
     const proposedStartTimeMs =
         offsetProposal && (offsetChoice ?? document.notes.length === 0)
@@ -392,7 +392,7 @@ export default function Vid2bmapImportPanel({
             ),
         [tempo, skippedTempo]
     );
-    // 마디선 맞춤(2026-09-25 마) — 켜진 카드끼리 보고, 넣기 전 타이밍(시작 박자 제안 포함)의 마디로
+    // 마디선 맞춤: 켜진 카드끼리 보고, 넣기 전 타이밍(시작 박자 제안 포함)의 마디로
     const barRestores = new Map(
         tempoChanges.map((change) => [
             change.tick,
@@ -469,7 +469,7 @@ export default function Vid2bmapImportPanel({
                     )
             ),
         ].sort((a, b) => a - b);
-        // 기존 초안 노트와 가져온 노트의 겹침은 넣기를 막는다 — 가져온 노트끼리(추출 오류)만 선택된 채로 넣기(2026-09-26 A)
+        // 기존 초안 노트와 가져온 노트의 겹침은 넣기를 막는다. 가져온 노트끼리(추출 오류)만 선택된 채로 넣기
         const withDraft = conflicts.filter(
             ({ firstId, secondId }) =>
                 added.has(firstId) !== added.has(secondId)
@@ -491,7 +491,7 @@ export default function Vid2bmapImportPanel({
     const items = plan?.items ?? [];
     const focusItem = focusIndex === null ? null : (items[focusIndex] ?? null);
 
-    // 캔버스 미리보기 — 넣으면 들어갈 노트는 노랑, 빠질 노트는 빨강, 고른 곳은 띠
+    // 캔버스 미리보기: 넣으면 들어갈 노트는 노랑, 빠질 노트는 빨강, 고른 곳은 띠
     useEffect(() => {
         if (!merged || !conversion) {
             setImportPreview(null);
@@ -578,7 +578,7 @@ export default function Vid2bmapImportPanel({
                     ...(selectGridCheck ? conversion.gridCheckIds : []),
                 ]),
             ].filter((id) => added.has(id));
-            // 겹친 채로 넣기(2026-09-26 A) — 겹친 노트(양쪽)를 선택해 두고 사람이 에디터에서 고친다
+            // 겹친 채로 넣기: 겹친 노트(양쪽)를 선택해 두고 사람이 에디터에서 고친다
             const conflictIds =
                 newConflicts.count > 0
                     ? findChartNoteConflicts(
@@ -602,7 +602,7 @@ export default function Vid2bmapImportPanel({
                 );
             }
             if (timingCount > 0 || replaceTiming) {
-                // 노트와 타이밍 포인트를 한 번에 — 실행 취소도 한 번. 노트는 박(틱)이라 위치는 그대로.
+                // 노트와 타이밍 포인트를 한 번에: 실행 취소도 한 번. 노트는 박(틱)이라 위치는 그대로.
                 // 시작 BPM 을 먼저 바꿔야 뒤 제안 포인트의 시각이 새 BPM 으로 이어진다
                 const state = store.getState();
                 state.replaceDocument({
@@ -636,7 +636,7 @@ export default function Vid2bmapImportPanel({
             if (CHART_EDITOR_SNAP_DIVISORS.includes(editorSnap)) {
                 store.getState().setSnapDivisor(editorSnap);
             }
-            // 출처 기록 — 이 버전 이하가 공개되면 뷰어에 「노트 배치 · 영상에서 추출(vid2bmap)」
+            // 출처 기록: 이 버전 이하가 공개되면 뷰어에 「노트 배치 · 영상에서 추출(vid2bmap)」
             await onAfterApply(
                 `vid2bmap · 새로 ${merged.addedIds.length} · 뺌 ${merged.removedIds.length}${timingCount > 0 ? ` · 타이밍 ${timingCount}` : ""}`
             );
@@ -772,7 +772,7 @@ export default function Vid2bmapImportPanel({
                                 </p>
                             ) : null}
                             {replaceProposal ? (
-                                // 영상과 어긋난 기존 타이밍 포인트(2026-09-25 B) — 템포 제안과 같은 카드
+                                // 영상과 어긋난 기존 타이밍 포인트: 템포 제안과 같은 카드
                                 <div className="flex flex-col gap-nl-4">
                                     <p className="nl-metadata">
                                         {replaceTiming
@@ -830,7 +830,7 @@ export default function Vid2bmapImportPanel({
                             {tempo?.startMismatch ||
                             meterProposal ||
                             offsetProposal ? (
-                                // 시작 BPM · 박자 제안(2026-09-24 A) — 템포 변화 제안과 같은 카드
+                                // 시작 BPM, 박자 제안: 템포 변화 제안과 같은 카드
                                 <div className="flex flex-col gap-nl-4">
                                     <p className="nl-metadata">
                                         {chartPositionLabel(

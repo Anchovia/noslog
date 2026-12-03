@@ -32,22 +32,22 @@ export default function MusicRecordPanel({ data }: { data: MusicDetailProps }) {
                 difficulty={data.difficulty}
             />
         );
-    // 기록이 없어도 다섯 구역 틀은 그대로 두고 내 값 자리만 흐린 「—」(E1, 2026-09-19 사용자).
-    // 누적 수치도 「0」 이 아니라 「—」 — 기록을 아직 못 가져온 경우와 구분할 수 없다
+    // 기록이 없어도 다섯 구역 틀은 그대로 두고 내 값 자리만 흐린 「: 」.
+    // 누적 수치도 「0」 이 아니라 「: 」: 기록을 아직 못 가져온 경우와 구분할 수 없다
     const empty = <span className="nl-muted">—</span>;
     const count = (value: number | undefined) =>
         record ? value!.toLocaleString(locale) : empty;
     const pianist = record ? isPianist(record.fc_type, record.score) : false;
-    // 등급 코드(A2 · B2)는 화면 표기(A+ · B+)로
+    // 등급 코드(A2, B2)는 화면 표기(A+, B+)로
     const grade = record
         ? pianist
             ? "P"
             : rankDisplayName(record.rank)
         : null;
-    // 큰 숫자(32px) 대신 수치 띠 16/600 — 새 글자 단계를 만들지 않는다(2026-09-16 사용자 결정)
+    // 큰 숫자(32px) 대신 수치 띠 16/600: 새 글자 단계를 만들지 않는다
     return (
         <div className="nl-record-panel">
-            {/* 다섯 구역 펼침 — 사이는 구분선 없이 구역 간격, 요약 줄 → 내용 16 은 공용 펼침 규칙 */}
+            {/* 다섯 구역 펼침: 사이는 구분선 없이 구역 간격, 요약 줄, 내용 16 은 공용 펼침 규칙 */}
             <div className="nl-record-disclosures nl-stack">
                 <section className="nl-detail-box nl-record-best">
                     <Disclosure heading="section" title={t("record.best")} open>
@@ -182,7 +182,7 @@ export default function MusicRecordPanel({ data }: { data: MusicDetailProps }) {
     );
 }
 
-/** 로그아웃 내 기록 — 데이터가 필요 없어 불러오는 동안에도 그대로 보인다 */
+/** 로그아웃 내 기록: 데이터가 필요 없어 불러오는 동안에도 그대로 보인다 */
 export function MusicRecordGuest({
     musicIndex,
     difficulty,

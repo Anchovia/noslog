@@ -93,7 +93,7 @@ export async function createTierRebalanceImage(
         maxWidth = 1088
     ) => {
         context.font = `${weight} ${size}px ${TIER_IMAGE_FONT_FAMILY}`;
-        // 고정 칸 폭을 넘는 숫자는 축소·잘라내기 대신 입력 오류로 알린다.
+        // 고정 칸 폭을 넘는 숫자는 축소, 잘라내기 대신 입력 오류로 알린다.
         if (context.measureText(value).width > maxWidth)
             throw new Error(
                 "数字が画像の欄に収まりません。集計範囲を分けてください。"

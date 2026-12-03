@@ -20,7 +20,7 @@ type OpinionReportStatusUpdateResult = ActionResult<{
     status: OpinionReportStatus;
 }>;
 
-// 신고 사유 — 관리자 화면은 한국어라 공개 카탈로그(community.report.*)의 ko 문구를 옮겨 쓴다
+// 신고 사유: 관리자 화면은 한국어라 공개 카탈로그(community.report.*)의 ko 문구를 옮겨 쓴다
 const REASON_LABELS: Record<string, string> = {
     spam: "무관한 내용·스팸",
     abuse: "욕설·괴롭힘·혐오",
@@ -47,7 +47,7 @@ function userName(user: {
     return user.username ?? user.nostalgiaName ?? `유저 ${user.id}`;
 }
 
-// range 는 관리자 목록의 쪽(adminPageArgs) — 주지 않으면 최근 100건
+// range 는 관리자 목록의 쪽(adminPageArgs): 주지 않으면 최근 100건
 export async function listOpinionReports(
     status: OpinionReportStatus,
     range: { skip?: number; take: number } = { take: 100 }
@@ -108,7 +108,7 @@ export async function listOpinionReports(
     }
 }
 
-// 상태 탭의 건수 — 상태마다 전체 기준
+// 상태 탭의 건수: 상태마다 전체 기준
 export async function countOpinionReportsByStatus(): Promise<
     Record<OpinionReportStatus, number>
 > {
@@ -182,7 +182,7 @@ export async function updateOpinionReportStatus(
     };
 }
 
-/** 신고된 의견 · 답글을 공개 목록에서 가리거나 되돌린다 */
+/** 신고된 의견, 답글을 공개 목록에서 가리거나 되돌린다 */
 export async function setOpinionReportTargetHidden(
     formData: FormData
 ): Promise<ActionResult> {

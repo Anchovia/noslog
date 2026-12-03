@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
         getSafeAuthReturnPath(
             request.nextUrl.searchParams.get("returnTo") ?? undefined
         ) ?? "/";
-    const session = await getSession();
+    const session = await getSession({ allowIncompleteProfile: true });
     const requestedMode = request.nextUrl.searchParams.get("mode");
     const mode =
         requestedMode === "refresh" ||

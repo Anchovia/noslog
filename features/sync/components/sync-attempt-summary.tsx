@@ -1,7 +1,6 @@
 "use client";
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
-import IntentLink from "@/components/ui/intent-link";
 import { StatusMessage } from "@/components/ui/status-message";
 import AchievementHex from "@/features/achievements/components/achievement-hex";
 import { useAchievementText } from "@/features/achievements/components/use-achievement-text";
@@ -42,15 +41,13 @@ function SyncMetrics({
     );
 }
 
-/** 새 업적 한 줄(2026-09-24 E1) — 3개까지 이름, 넘치면 「외 N개」, 끝에 「업적 보기」 */
+/** 새 업적 한 줄: 3개까지 이름, 넘치면 「외 N개」, 끝에 「업적 보기」 */
 const NEW_ACHIEVEMENTS_SHOWN = 3;
 
 function SyncNewAchievements({
     items,
-    href,
 }: {
     items: SyncAttempt["newAchievements"];
-    href?: string;
 }) {
     const t = useTranslations();
     const text = useAchievementText();
@@ -58,9 +55,6 @@ function SyncNewAchievements({
     const rest = items.length - NEW_ACHIEVEMENTS_SHOWN;
     return (
         <p className="nl-sync-achievements">
-            <span className="nl-metadata nl-muted">
-                {t("achievement.sync.new")}
-            </span>
             {items.slice(0, NEW_ACHIEVEMENTS_SHOWN).map((item) => (
                 <span
                     key={`${item.key}-${item.tier}`}
@@ -81,14 +75,6 @@ function SyncNewAchievements({
                     {t("achievement.sync.more", { count: rest })}
                 </span>
             ) : null}
-            {href ? (
-                <IntentLink
-                    href={href}
-                    className="nl-body-secondary nl-link nl-text-link--underlined"
-                >
-                    {t("achievement.sync.view")}
-                </IntentLink>
-            ) : null}
         </p>
     );
 }
@@ -96,50 +82,31 @@ function SyncNewAchievements({
 export default function SyncAttemptSummary({
     attempt,
     compact = false,
-    achievementsHref,
 }: {
     attempt: SyncAttempt;
     compact?: boolean;
-    /** 새 업적 줄의 「업적 보기」 — 내 업적 페이지 */
-    achievementsHref?: string;
 }) {
     const t = useTranslations();
     const locale = useLocale();
-    const seconds = attempt.completedAt
-        ? Math.max(
-              0,
-              Math.round(
-                  (Date.parse(attempt.completedAt) -
-                      Date.parse(attempt.startedAt)) /
-                      1000
-              )
-          )
-        : null;
-    const duration =
-        seconds === null
-            ? null
-            : seconds < 1
-              ? t("sync.lessThanSecond")
-              : seconds < 60
-                ? t("sync.seconds", { count: seconds })
-                : t("sync.minutesSeconds", {
-                      minutes: Math.floor(seconds / 60),
-                      seconds: seconds % 60,
-                  });
     if (compact)
         return (
             <p className="nl-metadata nl-muted nl-sync-history-facts">
-                {/* 숫자는 라벨과 함께 — 항목 단위로 줄을 바꾼다 */}
+                {/* 숫자는 라벨과 함께: 항목 단위로 줄을 바꾼다 */}
                 {[
                     t(
                         attempt.scope === "full"
                             ? "sync.scope.full"
                             : "sync.scope.recent"
                     ),
-                    duration,
-                    `${t("sync.received")} ${attempt.receivedPlays.toLocaleString(locale)}`,
-                    `${t("sync.newPlays")} ${attempt.insertedPlays.toLocaleString(locale)}`,
-                    `${t("sync.changedCharts")} ${attempt.changedRecords.toLocaleString(locale)}`,
+                    t("sync.historyReceived", {
+                        count: attempt.receivedPlays.toLocaleString(locale),
+                    }),
+                    t("sync.historyNewPlays", {
+                        count: attempt.insertedPlays.toLocaleString(locale),
+                    }),
+                    t("sync.historyChanged", {
+                        count: attempt.changedRecords.toLocaleString(locale),
+                    }),
                 ]
                     .filter(Boolean)
                     .map((part, index) => (
@@ -157,11 +124,6 @@ export default function SyncAttemptSummary({
                             : "sync.scope.recent"
                     )}
                 </span>
-                {duration ? (
-                    <span className="nl-body-secondary nl-muted">
-                        {duration}
-                    </span>
-                ) : null}
             </div>
             <SyncMetrics
                 items={[
@@ -171,7 +133,7 @@ export default function SyncAttemptSummary({
                         label: t("sync.changedCharts"),
                         value: attempt.changedRecords,
                     },
-                    // 새 업적 칸(2026-09-24 E1) — 없으면 칸도 두지 않는다
+                    // 새 업적 칸: 없으면 칸도 두지 않는다
                     ...(attempt.newAchievements.length
                         ? [
                               {
@@ -182,13 +144,7 @@ export default function SyncAttemptSummary({
                         : []),
                 ]}
             />
-            <SyncNewAchievements
-                items={attempt.newAchievements}
-                href={achievementsHref}
-            />
-            {attempt.scope === "recent" ? (
-                <p className="nl-control nl-muted">{t("sync.recentHelp")}</p>
-            ) : null}
+            <SyncNewAchievements items={attempt.newAchievements} />
             {attempt.status === "partial" ? (
                 <StatusMessage severity="info" title={t("sync.excludedTitle")}>
                     <p>

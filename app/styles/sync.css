@@ -2,7 +2,7 @@
     gap: var(--nl-space-section);
     padding-bottom: var(--nl-page-bottom);
 }
-/* 페이지 제목 → 설명 8 · 설명 끝(설명이 없으면 제목) → 첫 내용 16 (컨테이너 간격이 구역 사이라 여기서 맞춘다) */
+/* 페이지 제목, 설명 8, 설명 끝(설명이 없으면 제목), 첫 내용 16 (컨테이너 간격이 구역 사이라 여기서 맞춘다) */
 .noslog-ui .nl-sync-page > .nl-page-title {
     margin-bottom: calc(var(--nl-spacing-16) - var(--nl-space-section));
 }
@@ -12,7 +12,7 @@
 .noslog-ui .nl-sync-page > .nl-page-title + p {
     margin-bottom: calc(var(--nl-spacing-16) - var(--nl-space-section));
 }
-/* 구역 사이 · 구역 제목 → 내용 · 단계 상자 안 세로 = 간격 역할 토큰 */
+/* 구역 사이, 구역 제목, 내용, 단계 상자 안 세로 = 간격 역할 토큰 */
 .noslog-ui .nl-sync-columns,
 .noslog-ui .nl-sync-column {
     display: flex;
@@ -28,13 +28,7 @@
     gap: var(--nl-spacing-16);
     min-width: 0;
 }
-.noslog-ui .nl-sync-zone--divided {
-    width: 100%;
-    margin-top: calc(var(--nl-spacing-24) - var(--nl-space-section));
-    padding-top: var(--nl-spacing-16);
-    border-top: var(--nl-stroke-default) solid var(--nl-border-divider);
-}
-/* 단계 제목 → 본문 8 */
+/* 단계 제목, 본문 8 */
 .noslog-ui .nl-sync-setup {
     gap: var(--nl-spacing-8);
 }
@@ -61,7 +55,7 @@
 .noslog-ui .nl-sync-mobile-guide {
     width: 100%;
 }
-/* 번호 원 28(= 큰 아이콘 24 + 4) · 면 control · 글자 default. 원 아래로 다음 단계까지 세로선 */
+/* 번호 원 28(= 큰 아이콘 24 + 4), 면 control, 글자 default. 원 아래로 다음 단계까지 세로선 */
 .noslog-ui .nl-sync-step__number {
     display: inline-flex;
     align-items: center;
@@ -137,7 +131,7 @@
     overflow: hidden;
     border: var(--nl-stroke-default) solid var(--nl-border-divider);
 }
-/* 그림만 있는 누르는 칸 — 올림은 겹침(interaction/row) + 안쪽 그림 확대(⑰) */
+/* 그림만 있는 누르는 칸: 올림은 겹침(interaction/row) + 안쪽 그림 확대(⑰) */
 .noslog-ui .nl-sync-media {
     position: relative;
 }
@@ -179,7 +173,7 @@
     gap: var(--nl-spacing-8);
     margin-bottom: var(--nl-spacing-8);
 }
-/* 단계 = 면 없이 번호 원 칸 →16→ 내용, 원에서 다음 단계 원까지 세로선 */
+/* 단계: 면 없이 번호 원 칸, 간격 16, 내용, 원에서 다음 단계 원까지 세로선 */
 .noslog-ui .nl-sync-guide-step {
     --nl-sync-step-number: calc(var(--nl-icon-large) + var(--nl-spacing-4));
     position: relative;
@@ -215,12 +209,12 @@
 .noslog-ui .nl-sync-page .nl-sync-guide-detail > summary {
     color: var(--nl-content-subdued);
 }
-/* 페이지 폭 = 읽기 폭 768 · 가운데(2026-10-01 D8 → 사용자) — 컨테이너(nl-container--reading)가 맞춘다 */
+/* 페이지 폭 = 읽기 폭 768, 가운데: 컨테이너(nl-container--reading)가 맞춘다 */
 .noslog-ui .nl-sync-page .nl-sync-columns {
     width: 100%;
 }
 
-/* 넓은 화면에서 주 버튼은 내용 폭 · 왼쪽 */
+/* 넓은 화면에서 주 버튼은 내용 폭, 왼쪽 */
 @media (min-width: 1056px) {
     .noslog-ui .nl-sync-page .nl-sync-primary {
         width: auto;

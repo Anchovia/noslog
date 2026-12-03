@@ -11,7 +11,7 @@ const REENCODE_QUALITY = 90;
 // 작은 파일로 큰 그림을 풀게 하는 사진은 풀기 전에 거절한다. 브라우저는 긴 변 2048 로 줄여 올린다
 const MAX_INPUT_PIXELS = 4096 * 4096;
 
-// 무손실로 저장한 WebP(화면 캡처 등)를 손실로 다시 만들면 흐려지고 파일도 커진다 — 첫 그림 조각 이름으로 가린다
+// 무손실로 저장한 WebP(화면 캡처 등)를 손실로 다시 만들면 흐려지고 파일도 커진다. 첫 그림 조각 이름으로 가린다
 function isLosslessWebp(bytes: Uint8Array) {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     let offset = 12;
@@ -27,14 +27,14 @@ function isLosslessWebp(bytes: Uint8Array) {
 }
 
 /**
- * 사진을 같은 형식으로 다시 만들어 촬영 정보(EXIF · GPS · XMP · IPTC · 색 프로파일 · 주석)를 뺀다.
+ * 사진을 같은 형식으로 다시 만들어 촬영 정보(EXIF, GPS, XMP, IPTC, 색 프로파일, 주석)를 뺀다.
  * sharp 는 따로 요청하지 않으면 결과 파일에 메타데이터를 쓰지 않는다. 회전 값은 버리기 전에 픽셀에 반영해 사진이 돌아가 보이지 않게 한다.
- * 받지 않는 형식이거나 읽지 못하는 파일이면 던진다 — 부르는 쪽은 원본을 대신 쓰지 않는다.
+ * 받지 않는 형식이거나 읽지 못하는 파일이면 던진다. 부르는 쪽은 원본을 대신 쓰지 않는다.
  */
 export async function stripImageMetadata(
     bytes: Uint8Array
 ): Promise<{ data: Buffer; contentType: ImageContentType }> {
-    // sharp 에 든 HEIF · AVIF 해석기(libheif)에 아직 고쳐지지 않은 취약점이 있어, 파일 머리로 받는 형식인지 본 뒤에만 넘긴다
+    // sharp 에 든 HEIF, AVIF 해석기(libheif)에 아직 고쳐지지 않은 취약점이 있어, 파일 머리로 받는 형식인지 본 뒤에만 넘긴다
     const contentType = detectImageContentType(bytes);
     if (!contentType) throw new Error("unsupported image format");
 

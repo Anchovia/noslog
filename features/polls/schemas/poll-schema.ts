@@ -2,12 +2,12 @@ import { z } from "zod";
 
 import { type Locale, SUPPORTED_LOCALES } from "@/lib/i18n/routing";
 
-/** 선택지 수 — Discourse · 네이버 카페 20 을 따른다(2026-09-23 W1) */
+/** 선택지 수: Discourse, 네이버 카페 20 을 따른다 */
 export const POLL_MIN_OPTIONS = 2;
 export const POLL_MAX_OPTIONS = 20;
 export const POLL_QUESTION_MAX_LENGTH = 120;
 export const POLL_OPTION_MAX_LENGTH = 80;
-/** 결과를 언제 보여 줄지 — 항상 · 투표한 뒤 · 마감한 뒤 */
+/** 결과를 언제 보여 줄지: 항상, 투표한 뒤, 마감한 뒤 */
 export const POLL_RESULT_VISIBILITIES = [
     "ALWAYS",
     "AFTER_VOTE",
@@ -20,7 +20,7 @@ const text = (max: number) =>
         .transform((value) => value.replace(/\r\n?/g, "\n").trim())
         .pipe(z.string().max(max));
 
-/** 언어별 글 — 공지는 세 벌, 이벤트는 쓴 언어 한 벌. 빈 벌은 저장하지 않는다 */
+/** 언어별 글: 공지는 세 벌, 이벤트는 쓴 언어 한 벌. 빈 벌은 저장하지 않는다 */
 const localeText = (max: number) =>
     z.partialRecord(z.enum(SUPPORTED_LOCALES), text(max));
 
@@ -32,7 +32,7 @@ export const pollVoteSchema = z.object({
 });
 
 const pollOptionInputSchema = z.object({
-    /** 이미 있는 선택지면 그 번호 — 표를 지키며 글만 고칠 때 쓴다 */
+    /** 이미 있는 선택지면 그 번호: 표를 지키며 글만 고칠 때 쓴다 */
     id: z.number().int().positive().optional(),
     text: localeText(POLL_OPTION_MAX_LENGTH),
 });
@@ -42,7 +42,7 @@ const pollInputSchema = z.object({
     options: z.array(pollOptionInputSchema),
     multiple: z.boolean().default(false),
     maxChoices: z.number().int().positive().nullable().default(null),
-    /** 비우면 마감 없음 — 기본값을 두지 않는다(확인한 곳 2/3) */
+    /** 비우면 마감 없음: 기본값을 두지 않는다(확인한 곳 2/3) */
     closesAt: z.string().trim().nullable().default(null),
     results: z.enum(POLL_RESULT_VISIBILITIES).default("ALWAYS"),
     showVoters: z.boolean().default(false),
@@ -50,7 +50,7 @@ const pollInputSchema = z.object({
 });
 
 /**
- * 폼에 실어 보내는 값 — JSON 한 덩이(없으면 "null" · 빈 문자열).
+ * 폼에 실어 보내는 값: JSON 한 덩이(없으면 null, 빈 문자열).
  * 오류 문구는 부르는 쪽이 넘긴다(이벤트 = 요청 언어 「poll.saveFailed」, 관리자 공지 = 한국어)
  */
 export function createPollFormValueSchema(saveFailedMessage: string) {
@@ -85,7 +85,7 @@ export function emptyPollInput(locale: Locale): PollInput {
     };
 }
 
-/** 글을 쓴 언어 한 벌만 채워도 되게, 채워진 벌 가운데 하나를 고른다(보는 언어 → ko → 아무거나) */
+/** 글을 쓴 언어 한 벌만 채워도 되게, 채워진 벌 가운데 하나를 고른다(보는 언어, ko, 아무거나) */
 export function pickLocaleText(
     texts: Partial<Record<Locale, string>>,
     locale: Locale
@@ -102,8 +102,8 @@ export type PollValidationError =
     "question" | "options" | "duplicate" | "maxChoices" | "closesAt";
 
 /**
- * 만들기 창에서 받은 값이 규칙에 맞는지 — 화면과 서버가 같은 함수를 쓴다.
- * 선택지 2~20개 · 빈 선택지 금지 · 같은 선택지 금지(Discourse 서버 규칙) · 마감은 앞으로.
+ * 만들기 창에서 받은 값이 규칙에 맞는지: 화면과 서버가 같은 함수를 쓴다.
+ * 선택지 2~20개, 빈 선택지 금지, 같은 선택지 금지(Discourse 서버 규칙), 마감은 앞으로.
  */
 export function validatePollInput(
     poll: PollInput,
@@ -138,8 +138,8 @@ export function validatePollInput(
 }
 
 /**
- * 표가 들어온 뒤에 바꿀 수 있는 것 — 마감 시각과(허용했다면) 선택지 추가뿐.
- * 질문 · 기존 선택지 글 · 고르는 방법은 잠근다(네이버 카페 · 디시 규칙, 2026-09-23).
+ * 표가 들어온 뒤에 바꿀 수 있는 것: 마감 시각과(허용했다면) 선택지 추가뿐.
+ * 질문, 기존 선택지 글, 고르는 방법은 잠근다(네이버 카페, 디시 규칙).
  */
 export function pollLockedChange(
     current: {
@@ -171,8 +171,8 @@ export function pollLockedChange(
 }
 
 /**
- * 공개판이 있는 이벤트 글의 투표에서 바꿀 수 있는 것 — 마감 시각뿐.
- * 투표는 글의 공개판과 따로 한 벌만 저장돼 고치는 즉시 공개 화면에 나가므로, 검토를 거치지 않은 질문 · 선택지 · 설정 변경을 막는다.
+ * 공개판이 있는 이벤트 글의 투표에서 바꿀 수 있는 것: 마감 시각뿐.
+ * 투표는 글의 공개판과 따로 한 벌만 저장돼 고치는 즉시 공개 화면에 나가므로, 검토를 거치지 않은 질문, 선택지, 설정 변경을 막는다.
  */
 export function pollPublishedChange(
     current: Omit<PollInput, "options" | "closesAt"> & {

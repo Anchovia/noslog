@@ -12,7 +12,7 @@ import { translatorFor } from "@/lib/i18n/messages";
 import { logServerError } from "@/lib/observability/server";
 import getSession from "@/lib/session";
 
-// 모두에게 같은 캐시(패턴 요약 · 목표 투표)를 바꾸는 쓰기 — 의견 · 답글 · 좋아요 · 신고는 그 캐시에 없다(2026-10-16 K1)
+// 모두에게 같은 캐시(패턴 요약, 목표 투표)를 바꾸는 쓰기: 의견, 답글, 좋아요, 신고는 그 캐시에 없다
 const SHARED_CACHE_ACTIONS = new Set([
     "save-evaluation",
     "delete-evaluation",
@@ -68,7 +68,7 @@ export async function saveChartContribution(
     }
 }
 
-// 의견 · 답글 번역(2026-09-22 T1) — 손님은 저장된 번역만, 새 번역은 로그인한 사람만 만든다. 실패하면 원문을 그대로 둔다
+// 의견, 답글 번역: 손님은 저장된 번역만, 새 번역은 로그인한 사람만 만든다. 실패하면 원문을 그대로 둔다
 export async function translateChartContribution(
     input: unknown,
     requestedLocale: string

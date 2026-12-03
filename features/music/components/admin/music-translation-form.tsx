@@ -151,7 +151,7 @@ function MusicTranslationEditor({
         shouldFocusError: false,
     });
 
-    // 서랍을 열 때마다 저장된 값에서 시작한다 — 취소한 입력이 다음에 남지 않게
+    // 서랍을 열 때마다 저장된 값에서 시작한다. 취소한 입력이 다음에 남지 않게
     function changeOpen(next: boolean) {
         if (next) reset(savedValues);
         onOpenChange(next);

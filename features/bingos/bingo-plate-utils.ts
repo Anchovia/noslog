@@ -3,7 +3,7 @@ import { normalizeMusicCategory } from "@/lib/music/categories";
 
 export function getBingoMissionLink(cell: BingoCellItem) {
     if (cell.missionType === "music" && cell.musicIndex) {
-        // 악곡 목록과 같은 들어가는 난이도 = 그 곡의 가장 높은 난이도 (2026-09-19)
+        // 악곡 목록과 같은 들어가는 난이도: 그 곡의 가장 높은 난이도
         return `/music/${cell.musicIndex}/${cell.musicDifficulty ?? "expert"}`;
     }
 

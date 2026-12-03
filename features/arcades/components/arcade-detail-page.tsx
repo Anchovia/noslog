@@ -10,12 +10,11 @@ import {
     Info,
     MapPin,
     Phone,
-    Play,
     Search,
     X,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import {
@@ -31,7 +30,7 @@ import ActionButton from "@/components/ui/action-button";
 import AreaTabs from "@/components/ui/area-tabs";
 import ButtonLink from "@/components/ui/button-link";
 import DirectionsIcon from "@/components/ui/directions-icon";
-import { StatusMessage } from "@/components/ui/status-message";
+import Disclosure from "@/components/ui/disclosure";
 import { normalizeArcadeBusinessHours } from "@/features/arcades/arcade-details";
 import {
     arcadeCabinetSummary,
@@ -53,7 +52,7 @@ import ArcadePhotos from "./arcade-photos";
 import ArcadeReportDialog from "./arcade-report-dialog";
 
 /**
- * 오락실 상세 — 모든 폭이 같은 패널 틀(사진 + 검색 줄 → 이름 → 개요 · 기체 · 시설 탭, 동작 줄은 몸 안).
+ * 오락실 상세: 모든 폭이 같은 패널 틀(사진 + 검색 줄, 이름, 개요, 기체, 시설 탭, 동작 줄은 몸 안).
  * 1056 이상은 지도 왼쪽 패널 안, 그 아래는 지도 없는 별도 쪽. 선호 인원은 하트 옆 숫자.
  */
 export default function ArcadeDetailPage({
@@ -72,17 +71,11 @@ export default function ArcadeDetailPage({
     const locale = useLocale();
     const href = useLocalizedHref();
     const t = useTranslations();
-    const hoursId = useId();
     const [tab, setTab] = useState<"overview" | "cabinets" | "facilities">(
         "overview"
     );
     const [now, setNow] = useState(() => new Date());
     const [preferred, setPreferred] = useState(preferredArcadeId === arcade.id);
-    const [hoursOpen, setHoursOpen] = useState(false);
-    const [notice, setNotice] = useState<{
-        success: boolean;
-        message: string;
-    } | null>(null);
     const [busy, startTransition] = useTransition();
     useEffect(() => {
         const timer = window.setInterval(() => setNow(new Date()), 60_000);
@@ -113,10 +106,9 @@ export default function ArcadeDetailPage({
             : t("arcades.opensAt", { time: hint.time })
         : null;
     // 누르면 지정, 채운 하트를 다시 누르면 해제.
-    // 결과 알림은 동작 줄 아래 상자
+    // 결과 알림은 공용 토스트
     function togglePreferred() {
         const clearing = preferred;
-        setNotice(null);
         startTransition(async () => {
             const result = await (
                 clearing ? clearPreferredArcade : setPreferredArcade
@@ -128,13 +120,16 @@ export default function ArcadeDetailPage({
                         : "arcades.preferredFailed"
                 ),
             }));
-            setNotice(result);
-            if (!result.success) return;
+            if (!result.success) {
+                toast.error(result.message);
+                return;
+            }
+            toast.success(result.message);
             // 액션이 updateTag 를 불러 같은 응답에 이 페이지를 다시 그려 온다(선호 인원 포함)
             setPreferred(!clearing);
         });
     }
-    // 주소 복사 결과는 공용 토스트 — 정보 행 사이에 글줄을 끼워 배치를 흔들지 않는다
+    // 주소 복사 결과는 공용 토스트: 정보 행 사이에 글줄을 끼워 배치를 흔들지 않는다
     async function copyAddress() {
         if (!arcade.address) return;
         try {
@@ -145,7 +140,7 @@ export default function ArcadeDetailPage({
         }
     }
 
-    // 선호 인원 — 3명 이상일 때만 하트 옆 숫자(개인이 드러나지 않게 서버가 3명 미만은 null)
+    // 선호 인원: 3명 이상일 때만 하트 옆 숫자(개인이 드러나지 않게 서버가 3명 미만은 null)
     const preferredCount = arcade.preferredCount;
     const withPreferredCount = (label: string) =>
         preferredCount === null
@@ -265,47 +260,37 @@ export default function ArcadeDetailPage({
             <li className="nl-arcade-fact">
                 <Clock className="nl-icon-small" aria-hidden />
                 {hasHours ? (
-                    <button
-                        type="button"
-                        className="nl-arcade-fact__action nl-disclosure-row nl-body"
-                        aria-expanded={hoursOpen}
-                        aria-controls={hoursId}
-                        onClick={() => setHoursOpen((value) => !value)}
+                    <Disclosure
+                        compact
+                        className="nl-arcade-fact__value"
+                        title={
+                            <span className="nl-body">
+                                <span className="sr-only">
+                                    {t("arcades.hours")} ·{" "}
+                                </span>
+                                <span
+                                    className="nl-arcade-detail__open"
+                                    data-open={open === "open" || undefined}
+                                >
+                                    {openLabel}
+                                </span>
+                                {hintLabel ? (
+                                    <span className="nl-muted">
+                                        {" "}
+                                        · {hintLabel}
+                                    </span>
+                                ) : null}
+                            </span>
+                        }
                     >
-                        <span className="nl-arcade-fact__value">
-                            <span className="sr-only">
-                                {t("arcades.hours")} ·{" "}
-                            </span>
-                            <span
-                                className="nl-arcade-detail__open"
-                                data-open={open === "open" || undefined}
-                            >
-                                {openLabel}
-                            </span>
-                            {hintLabel ? (
-                                <span className="nl-muted"> · {hintLabel}</span>
-                            ) : null}
-                        </span>
-                        <Play
-                            className="nl-icon-small nl-disclosure__chevron"
-                            aria-hidden
-                        />
-                    </button>
+                        <ArcadeHours arcade={arcade} now={now} />
+                    </Disclosure>
                 ) : (
                     <span className="nl-arcade-fact__value nl-body nl-muted">
                         {t("arcades.hoursUnknown")}
                     </span>
                 )}
             </li>
-            {hasHours ? (
-                <li
-                    id={hoursId}
-                    className="nl-arcade-fact__detail nl-disclosure-panel"
-                    hidden={!hoursOpen}
-                >
-                    <ArcadeHours arcade={arcade} now={now} />
-                </li>
-            ) : null}
             {price ? (
                 <li className="nl-arcade-fact">
                     <Coins className="nl-icon-small" aria-hidden />
@@ -365,45 +350,40 @@ export default function ArcadeDetailPage({
             ) : null}
         </ul>
     );
-    const cabinetNote = summary.total ? (
-        <p className="nl-control">{t("arcades.cabinetNote")}</p>
-    ) : null;
-    const cabinetBlock = (
+    const gameHead = <span className="nl-entity-title">NOSTALGIA</span>;
+    const cabinetTiles = (
+        <ul className="nl-arcade-tiles">
+            {arcade.cabinets.map((cabinet) => (
+                <ArcadeCabinetTile
+                    key={cabinet.id}
+                    arcade={arcade}
+                    cabinet={cabinet}
+                    now={now}
+                />
+            ))}
+        </ul>
+    );
+    const noCabinetInfo = (
+        <p className="nl-body-secondary nl-muted">
+            {t("arcades.noCabinetInfo")} · {t("arcades.reportInfo")}
+        </p>
+    );
+    const cabinetBlock = summary.total ? (
         <>
-            {summary.total ? (
-                <>
-                    <div className="nl-arcade-detail__game">
-                        <h2 className="nl-entity-title">NOSTALGIA</h2>
-                        <p className="nl-control">
-                            <span>
-                                {t("arcades.cabinetSummaryTotal", {
-                                    count: summary.total,
-                                })}
-                            </span>{" "}
-                            <span className="nl-arcade-detail__running">
-                                {t("arcades.cabinetSummaryRunning", {
-                                    count: summary.available,
-                                })}
-                            </span>
-                        </p>
-                    </div>
-                    <ul className="nl-arcade-tiles">
-                        {arcade.cabinets.map((cabinet) => (
-                            <ArcadeCabinetTile
-                                key={cabinet.id}
-                                arcade={arcade}
-                                cabinet={cabinet}
-                                now={now}
-                            />
-                        ))}
-                    </ul>
-                </>
-            ) : (
-                <p className="nl-body-secondary nl-muted">
-                    {t("arcades.noCabinetInfo")} · {t("arcades.reportInfo")}
-                </p>
-            )}
+            <div className="nl-arcade-detail__game">
+                <h2 className="nl-entity-title">NOSTALGIA</h2>
+            </div>
+            {cabinetTiles}
         </>
+    ) : (
+        noCabinetInfo
+    );
+    const cabinetGroups = summary.total ? (
+        <Disclosure title={gameHead} open>
+            {cabinetTiles}
+        </Disclosure>
+    ) : (
+        noCabinetInfo
     );
     return (
         <ArcadePanelFrame appKey={appKey} arcade={arcade} all={all}>
@@ -455,16 +435,7 @@ export default function ArcadeDetailPage({
                         },
                     ]}
                 >
-                    <div className="nl-arcade-panel__actions">
-                        {actions}
-                        {notice ? (
-                            <StatusMessage
-                                severity={notice.success ? "success" : "danger"}
-                                title={notice.message}
-                                role="status"
-                            />
-                        ) : null}
-                    </div>
+                    <div className="nl-arcade-panel__actions">{actions}</div>
                     <div className="nl-arcade-panel__band" aria-hidden />
                     {tab === "overview" ? (
                         <>
@@ -497,8 +468,7 @@ export default function ArcadeDetailPage({
                                 <h2 className="nl-section-title">
                                     {t("arcades.cabinetStatus")}
                                 </h2>
-                                {cabinetBlock}
-                                {cabinetNote}
+                                {cabinetGroups}
                             </div>
                         </>
                     ) : (

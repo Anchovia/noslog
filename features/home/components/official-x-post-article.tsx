@@ -45,7 +45,7 @@ function PostText({
     );
 }
 
-// 카드 본문. 번역이 있으면 번역을 기본으로 두고 작성자 행 오른쪽 토글로 원문과 제자리에서 바꾼다 (2026-09-10 사용자 결정)
+// 카드 본문. 번역이 있으면 번역을 기본으로 두고 작성자 행 오른쪽 토글로 원문과 제자리에서 바꾼다
 export default function OfficialXPostArticle({
     post,
     locale,

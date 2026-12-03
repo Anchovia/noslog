@@ -1,7 +1,7 @@
-// 움직임 토큰을 JS 에서 읽는다 — CSS 로 옮길 수 없는 움직임(SVG 선 모양이 바뀜)도 값은 tokens/animations.css 한 곳에서(2026-09-19).
+// 움직임 토큰을 JS 에서 읽는다. CSS 로 옮길 수 없는 움직임(SVG 선 모양이 바뀜)도 값은 tokens/animations.css 한 곳에서.
 // 동작 줄이기면 토큰이 0ms 라 곧바로 끝난다.
 
-/** CSS 시간 값(「300ms」 · 「0.3s」)을 ms 로. 읽지 못하면 0 */
+/** CSS 시간 값(「300ms」, 「0.3s」)을 ms 로. 읽지 못하면 0 */
 export function parseDuration(value: string) {
     const text = value.trim();
     const number = Number.parseFloat(text);
@@ -13,7 +13,7 @@ export function parseDuration(value: string) {
           : 0;
 }
 
-/** 「cubic-bezier(x1, y1, x2, y2)」 을 진행률(0–1) → 움직임 비율 함수로. 읽지 못하면 그대로(linear) */
+/** 「cubic-bezier(x1, y1, x2, y2)」 을 진행률(0 부터 1), 움직임 비율 함수로. 읽지 못하면 그대로(linear) */
 export function cubicBezier(value: string): (progress: number) => number {
     const match = value.match(/cubic-bezier\(([^)]+)\)/);
     const numbers = match?.[1].split(",").map((part) => Number(part.trim()));
@@ -37,7 +37,7 @@ export function cubicBezier(value: string): (progress: number) => number {
     };
 }
 
-/** 요소에서 시간 · 곡선 토큰을 읽는다 */
+/** 요소에서 시간, 곡선 토큰을 읽는다 */
 export function readMotion(
     element: Element,
     durationToken: string,

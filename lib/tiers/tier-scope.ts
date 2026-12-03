@@ -39,7 +39,7 @@ export type TierMode = (typeof TIER_MODES)[number];
 export type TierGoal = (typeof TIER_GOALS)[number];
 export type TierDifficulty = Difficulty;
 
-// 모드별 서열표 — Basic 은 S·990k·Pianist 세 개, Recital 은 하나(내부 목표는 Pianist 기준)
+// 모드별 서열표: Basic 은 S, 990k, Pianist 세 개, Recital 은 하나(내부 목표는 Pianist 기준)
 export const TIER_MODE_GOALS: Record<TierMode, readonly TierGoal[]> = {
     basic: ["s", "990k", "pianist"],
     recital: ["pianist"],
@@ -68,7 +68,7 @@ export function normalizeTierModeGoal(mode: TierMode, goal: TierGoal) {
     return isTierModeGoal(mode, goal) ? goal : TIER_MODE_GOALS[mode][0];
 }
 
-// 지금 쓰는 서열표인지 — 모드별 목록(TIER_MODE_GOALS)에 있는 목표만. 나머지는 보관 서열표
+// 지금 쓰는 서열표인지: 모드별 목록(TIER_MODE_GOALS)에 있는 목표만. 나머지는 보관 서열표
 export function isCurrentTierScope(
     mode: string,
     goal: string | null | undefined
@@ -81,7 +81,7 @@ export function isCurrentTierScope(
     );
 }
 
-// 서열표 이름 — Recital 은 표가 하나라 목표 없이 모드 이름만
+// 서열표 이름: Recital 은 표가 하나라 목표 없이 모드 이름만
 export function tierListLabel(mode: TierMode, goal: TierGoal) {
     return mode === "recital" ? "Recital" : tierGoalLabels[goal];
 }
@@ -123,12 +123,12 @@ export const TIER_BAND_VALUES = Array.from(
     (_, index) => Math.round((MAX_TIER_VALUE - index * 0.1) * 10) / 10
 );
 
-// 서열표 상수를 소수점 한 자리로 통일함
+// 서열표 상수를 소수점 한 자리로 통한다
 export function formatTierValue(value: number) {
     return value.toFixed(1);
 }
 
-// 게임의 Grd 원본 값을 서열표 추천 중심과 범위로 변환함
+// 게임의 Grd 원본 값을 서열표 추천 중심과 범위로 변한다
 export function getTierRecommendation(rawGrade: number | null | undefined) {
     if (!rawGrade || rawGrade <= 0) return null;
 

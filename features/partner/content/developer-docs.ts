@@ -1,7 +1,7 @@
 import type { Locale } from "@/lib/i18n/routing";
 
 /**
- * 파트너 연동 문서(/developer, 2026-10-20 「가이드식 문서」) — 실제 구현된 엔드포인트 · 값만 적는다.
+ * 파트너 연동 문서(/developer, 「가이드식 문서」): 실제 구현된 엔드포인트, 값만 적는다.
  * 셀프 개발자 센터는 두지 않는다. 클라이언트 등록은 협약 뒤 운영자가 한다.
  * 긴 문서라 메시지 카탈로그 대신 개인정보처리방침처럼 언어별 본문을 둔다.
  */
@@ -376,7 +376,7 @@ export function getDeveloperDocs(locale: Locale) {
     return DOCS[locale];
 }
 
-/** 쪽 목차 — 본문 절 제목(##) 순서 그대로, 아이디는 본문 절 제목과 같은 순번 */
+/** 쪽 목차: 본문 절 제목(##) 순서 그대로, 아이디는 본문 절 제목과 같은 순번 */
 export function getDeveloperSections(locale: Locale) {
     return [...DOCS[locale].body.matchAll(/^## (.+)$/gm)].map(
         (match, index) => ({

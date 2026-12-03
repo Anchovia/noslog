@@ -41,11 +41,9 @@ function PassersBox({ children }: { children: ReactNode }) {
 
 export default function ExamPassersRail({
     examId,
-    conditions,
     children,
 }: {
     examId: number;
-    conditions: ReactNode;
     children?: ReactNode;
 }) {
     const t = useTranslations();
@@ -66,19 +64,6 @@ export default function ExamPassersRail({
         username ?? t("common.unknownUser");
     return (
         <aside className="nl-exam-side" aria-label={t("exams.sideAria")}>
-            <PassersBox>
-                <Disclosure
-                    row
-                    open
-                    title={
-                        <span className="nl-entity-title">
-                            {t("exams.conditions")}
-                        </span>
-                    }
-                >
-                    {conditions}
-                </Disclosure>
-            </PassersBox>
             {query.isError ? (
                 <StatusMessage
                     severity="danger"
@@ -88,37 +73,6 @@ export default function ExamPassersRail({
             ) : null}
             {passers ? (
                 <>
-                    <PassersBox>
-                        <Disclosure
-                            row
-                            open
-                            title={
-                                <span className="nl-entity-title">
-                                    {t("exams.firstPasser")}
-                                </span>
-                            }
-                        >
-                            {passers.first ? (
-                                <p className="nl-exam-side__line nl-control">
-                                    <IntentLink
-                                        className="nl-link"
-                                        href={href(
-                                            `/profile/${passers.first.userId}`
-                                        )}
-                                    >
-                                        {name(passers.first.username)}
-                                    </IntentLink>
-                                    <span className="nl-metadata">
-                                        {dayOf(passers.first.achievedAt)}
-                                    </span>
-                                </p>
-                            ) : (
-                                <p className="nl-control nl-muted">
-                                    {t("exams.passers.empty")}
-                                </p>
-                            )}
-                        </Disclosure>
-                    </PassersBox>
                     {passers.total ? (
                         <>
                             <PassersBox>

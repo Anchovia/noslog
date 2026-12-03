@@ -39,7 +39,7 @@ export async function listAdminAnnouncements(page = 1) {
     return { announcements, totalCount, published };
 }
 
-/** 편집할 공지 — 언어별 판 포함 */
+/** 편집할 공지: 언어별 판 한다 */
 export async function getAdminAnnouncement(id: number) {
     await requireAdmin();
     return db.announcement.findUnique({

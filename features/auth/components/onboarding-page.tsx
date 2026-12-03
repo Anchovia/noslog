@@ -21,7 +21,7 @@ async function OnboardingContent({
     const { t, locale } = await getServerI18n();
     return (
         <AuthShell onboarding>
-            {/* 머리 · 연결된 계정은 단계마다 바뀌어 폼이 그린다(2026-10-01 C) */}
+            {/* 머리, 연결된 계정은 단계마다 바뀌어 폼이 그린다 */}
             {children ?? (
                 <OnboardingForm
                     account={{

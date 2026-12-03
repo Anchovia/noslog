@@ -14,7 +14,7 @@ import {
 
 import { TOKEN_VALUES } from "@/lib/design-token-values";
 
-// 툴팁 = 떠 있는 창 규격(면 elevated · 모서리 large · 그림자 · 안쪽 8) · 본문 14
+// 툴팁: 떠 있는 창 규격(면 elevated, 모서리 large, 그림자, 안쪽 8), 본문 14
 const TOOLTIP_STYLE = {
     background: "var(--nl-surface-elevated)",
     borderRadius: "var(--nl-radius-large)",
@@ -24,21 +24,21 @@ const TOOLTIP_STYLE = {
     fontSize: "var(--nl-type-size-14)",
 };
 
-// recharts 는 여백 · 축 폭을 숫자로만 받는다 — 토큰 값을 옮긴 상수에서 읽는다
+// recharts 는 여백, 축 폭을 숫자로만 받는다. 토큰 값을 옮긴 상수에서 읽는다
 const { spacing: space } = TOKEN_VALUES;
 const CHART_MARGIN = { top: space[8], right: space[12], bottom: 0, left: 0 };
 const AXIS_WIDTH = space[32] + space[8];
 
 const NO_RECORD = "기록 없음";
 
-// 대시보드 추이 그래프 — 한 계열 선 · 격자 border/divider(공용 선 그래프와 같은 값, 2026-10-01 A).
-// 선 색은 보고 있는 수치의 색(2026-09-20 C2), 움직임은 공용 그래프 클래스만 쓴다(2026-09-21)
+// 대시보드 추이 그래프: 한 계열 선, 격자 border/divider(공용 선 그래프와 같은 값).
+// 선 색은 보고 있는 수치의 색, 움직임은 공용 그래프 클래스만 쓴다
 export default function AdminDashboardChart({
     data,
     label,
     color = "var(--nl-local-data-single)",
 }: {
-    // null = 기록이 없는 날(수집 시작 전) — 0 으로 그리지 않고 선을 끊는다(2026-10-17 K2)
+    // null = 기록이 없는 날(수집 시작 전): 0 으로 그리지 않고 선을 끊는다
     data: { date: string; label: string; value: number | null }[];
     label: string;
     color?: string;
@@ -98,7 +98,7 @@ export default function AdminDashboardChart({
                         type="linear"
                         dataKey="value"
                         stroke={color}
-                        // 선 · 점 테두리 두께는 admin.css(--nl-stroke-strong). 점은 가리킨 자리만 — 바탕색 채움 + 테두리(공용 선 그래프와 같은 규격, 2026-10-01)
+                        // 선, 점 테두리 두께는 admin.css(--nl-stroke-strong). 점은 가리킨 자리만: 바탕색 채움 + 테두리(공용 선 그래프와 같은 규격)
                         dot={false}
                         activeDot={{
                             r: 4,
@@ -114,9 +114,9 @@ export default function AdminDashboardChart({
 }
 
 /**
- * 오늘 시간대별 막대(2026-09-20 H1) — 0~23시. 아직 오지 않은 시각은 빈 칸으로 둔다.
- * 색은 보고 있는 수치의 색(페이지뷰 · 가입 · 동기화, 2026-09-22).
- * 시각별로 세지 않는 수치(방문자)는 같은 틀을 비워 두고 가운데 안내 — 수치를 바꿔도 높이가 같다(2026-09-22 B1)
+ * 오늘 시간대별 막대: 0~23시. 아직 오지 않은 시각은 빈 칸으로 둔다.
+ * 색은 보고 있는 수치의 색(페이지뷰, 가입, 동기화).
+ * 시각별로 세지 않는 수치(방문자)는 같은 틀을 비워 두고 가운데 안내: 수치를 바꿔도 높이가 같다
  */
 export function AdminDashboardHours({
     data,
@@ -151,7 +151,7 @@ export function AdminDashboardHours({
                     <CartesianGrid
                         stroke="var(--nl-border-divider)"
                         vertical={false}
-                        // 빈 틀은 위 · 아래 선만 — 가운데 안내와 겹치지 않게(공용 선 그래프 빈 틀과 같음)
+                        // 빈 틀은 위, 아래 선만: 가운데 안내와 겹치지 않게(공용 선 그래프 빈 틀과 같다)
                         horizontalCoordinatesGenerator={
                             emptyMessage
                                 ? ({ offset }) => [
@@ -176,7 +176,7 @@ export function AdminDashboardHours({
                         axisLine={false}
                         tickLine={false}
                         width={AXIS_WIDTH}
-                        // 빈 틀은 숫자 없이 — 자리(폭)는 남겨 수치를 바꿔도 막대 틀이 옆으로 밀리지 않는다
+                        // 빈 틀은 숫자 없이: 자리(폭)는 남겨 수치를 바꿔도 막대 틀이 옆으로 밀리지 않는다
                         tick={
                             emptyMessage
                                 ? false

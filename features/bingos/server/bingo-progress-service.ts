@@ -15,7 +15,7 @@ import { getSessionUser } from "@/lib/user";
 
 export type ToggleBingoCellResult = ActionResult<{ isCompleted: boolean }>;
 
-// 현재 로그인한 사용자의 빙고 칸을 요청한 완료 상태로 저장함
+// 현재 로그인한 사용자의 빙고 칸을 요청한 완료 상태로 저한다
 export async function setBingoCellCompletion(
     bingoCellId: number,
     isCompleted: boolean,

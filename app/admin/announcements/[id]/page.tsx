@@ -16,7 +16,7 @@ import {
 import { SITE_URL } from "@/lib/metadata/site";
 import { requireAdmin } from "@/lib/admin";
 
-// 관리자 화면의 시각은 서버 시간대와 무관하게 한국 시간으로 (2026-09-16)
+// 관리자 화면의 시각은 서버 시간대와 무관하게 한국 시간으로
 const dateFormat = new Intl.DateTimeFormat("ko-KR", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -34,7 +34,7 @@ export default async function EditAnnouncementPage({
     const announcement = await getAdminAnnouncement(parsed.data);
     if (!announcement) notFound();
 
-    // 다국어 모델 이전에 만든 공지는 legacy 제목·본문을 한국어 초안으로 끌어옴
+    // 다국어 모델 이전에 만든 공지는 legacy 제목, 본문을 한국어 초안으로 끌어옴
     const translations = Object.fromEntries(
         ANNOUNCEMENT_LOCALES.map((locale) => {
             const row = announcement.translations.find(

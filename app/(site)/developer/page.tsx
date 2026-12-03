@@ -18,7 +18,7 @@ export async function generateMetadata() {
     });
 }
 
-/** 파트너 연동 문서(2026-10-20) — 공지와 같은 본문 부품으로 그린다. 셀프 등록 · 키 발급 화면은 두지 않는다 */
+/** 파트너 연동 문서: 공지와 같은 본문 부품으로 그린다. 셀프 등록, 키 발급 화면은 두지 않는다 */
 export default async function DeveloperPage() {
     const { locale, t } = await getServerI18n();
     const docs = getDeveloperDocs(locale);

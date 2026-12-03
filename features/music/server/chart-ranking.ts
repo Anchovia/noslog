@@ -11,7 +11,7 @@ import { PUBLIC_DATA_REVALIDATE_SECONDS } from "@/lib/cache-policy";
 import { CACHE_TAGS, getChartRankingTag } from "@/lib/cache-tags";
 import db from "@/lib/db";
 
-// 한 쪽 20명 — 사이트 목록과 같은 단위(공지 · 기록 · 서열표 · 탐색, 2026-10-15)
+// 한 쪽 20명: 사이트 목록과 같은 단위(공지, 기록, 서열표, 탐색)
 export const MUSIC_RANKING_PAGE_SIZE = 20;
 
 export function normalizeRankingPage(page: number, total: number) {
@@ -22,8 +22,8 @@ export function normalizeRankingPage(page: number, total: number) {
         : 1;
 }
 
-// 점수 비공개 플레이어(hide_play_scores)는 랭킹에서 빠진다 — 순위도 나머지 사람끼리 다시 매긴다(2026-09-18 S3).
-// 비공개인 본인이 볼 때만 includeUserId 로 자기 줄을 넣어 「공개된 사람들 사이 내 자리」 를 보여 준다. 0 = 아무도 넣지 않음
+// 점수 비공개 플레이어(hide_play_scores)는 랭킹에서 빠진다. 순위도 나머지 사람끼리 다시 매긴다.
+// 비공개인 본인이 볼 때만 includeUserId 로 자기 줄을 넣어 「공개된 사람들 사이 내 자리」 를 보여 준다. 0 = 아무도 넣지 않는다
 function visiblePlayers(includeUserId: number) {
     return Prisma.sql`(u.hide_play_scores = false OR u.id = ${includeUserId})`;
 }
@@ -46,7 +46,7 @@ const queryChartRanking = (
             });
             const page = normalizeRankingPage(requestedPage, totalCount);
             // Imported besttime is the achievement time; account creation and synchronization times are unrelated.
-            // 같은 점수는 먼저 달성한 사람이 앞 — best_at(2026-10-16 P4). 시각 모름(예전 「1970」 자리표시)은 예전처럼 가장 이른 값으로
+            // 같은 점수는 먼저 달성한 사람이 앞: best_at. 시각 모름(예전 「1970」 자리표시)은 예전처럼 가장 이른 값으로
             const rows = await transaction.$queryRaw<unknown[]>`
             WITH ranked AS (
                 SELECT p.user_id, p.rank, p.score, p.fc_type,
@@ -73,7 +73,7 @@ const queryChartRanking = (
         { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead }
     );
 
-// 채보별 태그는 인자로 정해지므로 부를 때마다 감싼다 — 동기화가 바뀐 채보만 비울 수 있게
+// 채보별 태그는 인자로 정해지므로 부를 때마다 감싼다. 동기화가 바뀐 채보만 비울 수 있게
 export function getChartRanking(
     chartId: number,
     requestedPage: number,
@@ -85,7 +85,7 @@ export function getChartRanking(
     })(chartId, requestedPage, includeUserId);
 }
 
-/** 곡선 위 사진 — 참가자가 이 수 이하면 모두, 넘으면 상위 몇 명(+ 나)만 (2026-09-17 사용자 결정) */
+/** 곡선 위 사진: 참가자가 이 수 이하면 모두, 넘으면 상위 몇 명(+ 나)만 */
 const SCORE_PLAYERS_ALL_LIMIT = 30;
 const SCORE_PLAYERS_TOP = 3;
 
@@ -144,7 +144,7 @@ export function getChartScorePlayers(
     )(chartId, totalCount, includeUserId);
 }
 
-/** 상위 목록에 없는 나 한 줄 — 사람마다 달라 캐시하지 않는다. 순위는 공개된 사람들 사이 내 자리 */
+/** 상위 목록에 없는 나 한 줄: 사람마다 달라 캐시하지 않는다. 순위는 공개된 사람들 사이 내 자리 */
 export async function getChartScorePlayer(chartId: number, userId: number) {
     const rows = await db.$queryRaw<unknown[]>(
         scorePlayersQuery(

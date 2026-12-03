@@ -1,5 +1,5 @@
-// 패턴 경향 원점수 채우기 — 공개 채보마다 chart_pattern_metrics 한 줄을 지금 계산식으로 다시 쓴다.
-// 공개 화면 저장 · 기여 반영은 그때그때 계산하지만, SQL 로 한꺼번에 공개한 채보, 계산식 버전이나 곡별 변박 기록(lib/chart-pattern/meterRecord.json)이 바뀐 코드는 이걸로 채운다.
+// 패턴 경향 원점수 채우기: 공개 채보마다 chart_pattern_metrics 한 줄을 지금 계산식으로 다시 쓴다.
+// 공개 화면 저장, 기여 반영은 그때그때 계산하지만, SQL 로 한꺼번에 공개한 채보, 계산식 버전이나 곡별 변박 기록(lib/chart-pattern/meterRecord.json)이 바뀐 코드는 이걸로 채운다.
 // 배포 빌드(vercel-build)가 마이그레이션 뒤에 돌린다. 개발 DB 는 npm run db:backfill:pattern-metrics(.env 의 DB). 다른 DB 는 --env-file=<파일>
 import { songMeterLevel } from "../lib/chart-pattern/meterRecord";
 import {

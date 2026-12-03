@@ -1,6 +1,6 @@
-// 방문·API 통계의 경로 묶음 — 실제 주소(/ko/music/123/hard)를 라우트 한 칸(/music/[index]/[difficulty])으로 모은다.
-// 목록에 없는 경로는 세지 않는다(오타·공격성 요청이 표를 채우지 않게). 서버·브라우저 어디서나 쓰는 순수 모듈.
-// 방문 신호를 보내는 공개 셸(app/(site))의 페이지는 모두 목록에 있어야 한다 — tests/analytics.test.ts 가 맞춰 본다(2026-10-17 P1)
+// 방문, API 통계의 경로 묶음: 실제 주소(/ko/music/123/hard)를 라우트 한 칸(/music/[index]/[difficulty])으로 모은다.
+// 목록에 없는 경로는 세지 않는다(오타, 공격성 요청이 표를 채우지 않게). 서버, 브라우저 어디서나 쓰는 순수 모듈.
+// 방문 신호를 보내는 공개 셸(app/(site))의 페이지는 모두 목록에 있어야 한다. tests/analytics.test.ts 가 맞춰 본다
 
 export interface AnalyticsRoute {
     pattern: string;
@@ -74,7 +74,7 @@ export const API_ROUTES: readonly AnalyticsRoute[] = [
     },
 ];
 
-// 외부 서비스 호출 — 공식 X 는 서버가 실제로 부를 때, 카카오 지도는 브라우저가 지도를 열 때 센다
+// 외부 서비스 호출: 공식 X 는 서버가 실제로 부를 때, 카카오 지도는 브라우저가 지도를 열 때 센다
 export const EXTERNAL_EVENTS = {
     "x-api": { label: "공식 X 소식", detail: "X API" },
     "kakao-map": { label: "카카오 지도 열기", detail: "지도 SDK" },
@@ -92,7 +92,7 @@ function segments(path: string) {
     return path.split("/").filter(Boolean);
 }
 
-// 고정 칸이 더 많은 패턴이 이긴다 — /profile/settings 가 /profile/[id] 보다 먼저
+// 고정 칸이 더 많은 패턴이 이긴다. /profile/settings 가 /profile/[id] 보다 먼저
 function matchRoute(routes: readonly AnalyticsRoute[], path: string) {
     const parts = segments(path);
     let best: { pattern: string; score: number } | null = null;
@@ -119,7 +119,7 @@ function cleanPath(path: string) {
     return trimmed === "" ? "/" : trimmed;
 }
 
-// 브라우저 주소(/ko/music) → 페이지 라우트 패턴. 언어 경로가 없거나 목록에 없으면 null
+// 브라우저 주소(/ko/music), 페이지 라우트 패턴. 언어 경로가 없거나 목록에 없으면 null
 export function pageRouteFromPath(path: string) {
     const clean = cleanPath(path);
     if (!clean || !LOCALE_PREFIX.test(clean)) return null;
@@ -136,7 +136,7 @@ export function routeLabel(routes: readonly AnalyticsRoute[], pattern: string) {
     return routes.find((route) => route.pattern === pattern)?.label ?? pattern;
 }
 
-// 사람이 아닌 방문 — 검색 로봇·미리보기·자동화 브라우저는 세지 않는다
+// 사람이 아닌 방문: 검색 로봇, 미리보기, 자동화 브라우저는 세지 않는다
 export function isBotUserAgent(userAgent: string | null | undefined) {
     return (
         !userAgent ||

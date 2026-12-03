@@ -19,41 +19,7 @@ const BINGO_LINES = [
     [5, 9, 13, 17, 21],
 ] as const;
 
-/** 줄의 종류 — 상세 카드의 「이 칸만 채우면 {줄} 완성」 문구용 */
-export type BingoLineKind =
-    | { kind: "row"; label: string }
-    | { kind: "column"; index: number }
-    | { kind: "diagonal" };
-
-function describeBingoLine(line: readonly number[]): BingoLineKind {
-    const first = line[0];
-    // 행은 번호(2026-09-22) — 판에 A~E 좌표를 두지 않아 「5행 완성」처럼 위에서부터 센다
-    if (line[1] === first + 1)
-        return {
-            kind: "row",
-            label: String(Math.floor((first - 1) / 5) + 1),
-        };
-    if (line[1] === first + 5) return { kind: "column", index: first };
-    return { kind: "diagonal" };
-}
-
-/** 이 칸을 채우면 완성되는 줄들 (빙고 찬스 칸에서만 비어 있지 않음) */
-export function getBingoLinesCompletedBy(
-    position: number,
-    completedPositions: ReadonlySet<number>
-) {
-    return BINGO_LINES.map((line): readonly number[] => line)
-        .filter(
-            (line) =>
-                line.includes(position) &&
-                line.every(
-                    (item) => item === position || completedPositions.has(item)
-                )
-        )
-        .map(describeBingoLine);
-}
-
-// 빙고판의 완료 칸, 완성 줄, 빙고 찬스 칸을 한곳에서 계산함
+// 빙고판의 완료 칸, 완성 줄, 빙고 찬스 칸을 한곳에서 계한다
 export function getBingoProgress(cells: BingoProgressCell[]) {
     const completedPositions = new Set(
         cells.filter((cell) => cell.isCompleted).map((cell) => cell.position)

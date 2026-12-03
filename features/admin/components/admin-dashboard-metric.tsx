@@ -168,7 +168,7 @@ export function AdminDashboardTrend({
     );
 }
 
-/** 추이 카드 로딩 — 오늘 보기도 수치와 관계없이 같은 그래프 틀이라 그래프 자리 스켈레톤 하나 (2026-09-22 B1) */
+/** 추이 카드 로딩: 오늘 보기도 수치와 관계없이 같은 그래프 틀이라 그래프 자리 스켈레톤 하나 */
 export function AdminDashboardTrendLoading({
     initialMetric,
     hourly,
@@ -201,7 +201,7 @@ export function AdminDashboardTrendLoading({
     );
 }
 
-// 처리할 일 줄 끝 ⋯ — 그 일의 목록으로
+// 처리할 일 줄 끝 ⋯: 그 일의 목록으로
 export function AdminDashboardTodoMenu({
     label,
     href,

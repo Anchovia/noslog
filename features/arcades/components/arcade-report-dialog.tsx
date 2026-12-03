@@ -60,15 +60,15 @@ export default function ArcadeReportDialog({
 }: {
     arcade: PublicArcade;
     isAuthenticated: boolean;
-    /** 기체 줄에서 열 때 — 그 기체·고장 유형이 미리 골라져 있다 */
+    /** 기체 줄에서 열 때: 그 기체, 고장 유형이 미리 골라져 있다 */
     initialCabinetId?: number | null;
     initialReportType?: (typeof ARCADE_REPORT_TYPES)[number];
     triggerLabel?: string;
     triggerIcon?: LucideIcon;
     triggerAriaLabel?: string;
-    /** 글자 오른쪽에 붙는 것 — 기체 카드 「고장 신고」 의 신고 건수 */
+    /** 글자 오른쪽에 붙는 것: 기체 카드 「고장 신고」 의 신고 건수 */
     triggerSuffix?: ReactNode;
-    /** 상세 하단 바·레일 — 선호 하트처럼 말풍선 아이콘만. 이름·툴팁은 「오락실 제보」 */
+    /** 상세 하단 바, 레일: 선호 하트처럼 말풍선 아이콘만. 이름, 툴팁은 「오락실 제보」 */
     iconOnly?: boolean;
 }) {
     const locale = useLocale();
@@ -175,7 +175,7 @@ export default function ArcadeReportDialog({
     );
     const fields = (
         <>
-            {/* 고정 값 칸 = 칸 라벨 모양 →4→ 값(FormField 와 같은 간격) */}
+            {/* 고정 값 칸: 칸 라벨 모양, 간격 4, 값(FormField 와 같은 간격) */}
             <div className="nl-field">
                 <p className="nl-field__label">{t("arcades.reportTarget")}</p>
                 <p className="nl-body">
@@ -221,7 +221,7 @@ export default function ArcadeReportDialog({
                                     value: "",
                                     label: t("arcades.unspecifiedCabinet"),
                                 },
-                                // 기체 행과 같은 이름(「1번기」 · 관리자가 붙인 이름이 있으면 그것)
+                                // 기체 행과 같은 이름(「1번기」, 관리자가 붙인 이름이 있으면 그것)
                                 ...arcade.cabinets.map((cabinet) => ({
                                     value: String(cabinet.id),
                                     label:
@@ -287,7 +287,7 @@ export default function ArcadeReportDialog({
                     form.clearErrors("root");
                 }}
             />
-            {/* 첨부 = 보조 L 버튼 → 붙이면 같은 높이의 파일 줄(피드백 창과 같은 공용 부품) */}
+            {/* 첨부: 보조 L 버튼, 붙이면 같은 높이의 파일 줄(피드백 창과 같은 공용 부품) */}
             {file ? (
                 <FileRow
                     file={file}
@@ -331,13 +331,13 @@ export default function ArcadeReportDialog({
         </ActionButton>
     );
 
-    // 버튼은 모두 창의 발(2026-09-26 F1) — 폰(전체 화면)은 닫기가 머리 ×라 주 액션 하나, 창은 취소 · 주 액션
+    // 버튼은 모두 창의 발: 폰(전체 화면)은 닫기가 머리 ×라 주 액션 하나, 창은 취소, 주 액션
     return (
         <ResponsiveDialog
             open={open}
             onOpenChange={changeOpen}
             title={title}
-            // 로그아웃이면 로그인 안내 한 덩이라 기본 폭(2026-09-26 F1)
+            // 로그아웃이면 로그인 안내 한 덩이라 기본 폭
             size={isAuthenticated ? "large" : "small"}
             trigger={trigger}
             fullScreenFooter={

@@ -3,7 +3,7 @@
 import type { RefObject } from "react";
 import { useLayoutEffect } from "react";
 
-/** 세그먼트는 aria-checked, 하나만 고르는 칩 줄은 aria-pressed(버튼) · aria-current(링크) */
+/** 세그먼트는 aria-checked, 하나만 고르는 칩 줄은 aria-pressed(버튼), aria-current(링크) */
 const CHECKED =
     ':scope > :is([aria-checked="true"], [aria-pressed="true"], [aria-current="page"])';
 

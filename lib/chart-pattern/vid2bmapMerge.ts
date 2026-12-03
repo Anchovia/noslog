@@ -19,8 +19,8 @@ const FRACTION_GLYPHS: Record<string, string> = {
 };
 
 /**
- * 틱 → 「N마디 M박」(박 안 위치는 분수 글자). 타이밍 포인트마다 새 마디가 시작한다고 본다(에디터 마디 번호와 같음).
- * 첫 포인트보다 앞은 0마디 · 음수 마디.
+ * 틱, 「N마디 M박」(박 안 위치는 분수 글자). 타이밍 포인트마다 새 마디가 시작한다고 본다(에디터 마디 번호와 같다).
+ * 첫 포인트보다 앞은 0마디, 음수 마디.
  */
 export function chartPositionLabel(
     tick: number,
@@ -65,21 +65,21 @@ export interface Vid2bmapMergeItem {
     current: ChartNote[];
     incoming: ChartNote[];
     fields: ChartNoteDiffField[];
-    /** 내 초안에만 있는 노트가 가져올 노트와 겹침 — 남기면 넣을 수 없으니 기본은 빼기 */
+    /** 내 초안에만 있는 노트가 가져올 노트와 겹침: 남기면 넣을 수 없으니 기본은 빼기 */
     blocksIncoming?: boolean;
 }
 
 export interface Vid2bmapMergePlan {
     items: Vid2bmapMergeItem[];
-    /** 지금 초안의 마지막 노트 뒤 — 목록 대신 한꺼번에 넣거나 뺀다 */
+    /** 지금 초안의 마지막 노트 뒤: 목록 대신 한꺼번에 넣거나 뺀다 */
     newSection: ChartNote[];
     sameCount: number;
 }
 
 /**
- * 비교 결과 → 고를 항목. 같은 틱에서 칸이 안 겹쳐 「내 초안에만 + 가져온 것에만」 으로 갈린 것은 한 항목(moved)으로 묶는다.
- * 기본 선택(defaultVid2bmapChoice): 달라짐 · 옮겨짐 · 초안 범위 안 새 노트 = 가져온 것, 내 초안에만 = 내 것
- * (가져올 노트와 겹치면 빼기 — 예: 글리산도 가로대를 일반 노트로 두 번 읽어 초안에 들어가 있던 것).
+ * 비교 결과, 고를 항목. 같은 틱에서 칸이 안 겹쳐 「내 초안에만 + 가져온 것에만」 으로 갈린 것은 한 항목(moved)으로 묶는다.
+ * 기본 선택(defaultVid2bmapChoice): 달라짐, 옮겨짐, 초안 범위 안 새 노트 = 가져온 것, 내 초안에만 = 내 것
+ * (가져올 노트와 겹치면 빼기: 예: 글리산도 가로대를 일반 노트로 두 번 읽어 초안에 들어가 있던 것).
  */
 export function planVid2bmapMerge(
     current: ChartNote[],
@@ -176,7 +176,7 @@ export function applyVid2bmapMerge(
     };
 }
 
-/** 틱 길이 → 「⅙박」 · 「1½박」 · 「2박」 (그 자리 박자표의 한 박 기준) */
+/** 틱 길이, 「⅙박」, 「1½박」, 「2박」 (그 자리 박자표의 한 박 기준) */
 export function beatLengthLabel(ticks: number, beatTicks: number) {
     const whole = Math.floor(ticks / beatTicks);
     const remainder = Math.round(ticks - whole * beatTicks);

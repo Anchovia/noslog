@@ -35,11 +35,11 @@ export default function CompactSelect<Value extends string>({
     disabled?: boolean;
     outlined?: boolean;
     pill?: boolean;
-    /** 결과 줄처럼 한 단계 작은 곳 — 높이는 기본과 같은 32 */
+    /** 결과 줄처럼 한 단계 작은 곳: 높이는 기본과 같은 32 */
     size?: "sm";
     id?: string;
     className?: string;
-    /** 목록을 띄울 곳 — 기본은 문서 끝. 브라우저 전체화면 안에서는 그 요소를 넘긴다(밖에 뜨면 안 보임) */
+    /** 목록을 띄울 곳: 기본은 문서 끝. 브라우저 전체화면 안에서는 그 요소를 넘긴다(밖에 뜨면 안 보인다) */
     container?: HTMLElement | null;
     icon?: ReactNode;
 }) {

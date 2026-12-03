@@ -44,15 +44,6 @@ export default function BingoCatalogLoading() {
                     )}
                 />
                 <div className="nl-bingo-catalog__tools">
-                    <SearchField
-                        value=""
-                        onChange={noop}
-                        maxLength={200}
-                        aria-label={t("bingo.search")}
-                        placeholder={t("bingo.searchPlaceholder")}
-                        clearLabel={t("discovery.clearQuery")}
-                        onClear={noop}
-                    />
                     <SortMenu
                         label={t("discovery.sortLabel")}
                         value="release"
@@ -64,6 +55,15 @@ export default function BingoCatalogLoading() {
                         }))}
                         onValueChange={noop}
                         size={wideLayout ? undefined : "sm"}
+                    />
+                    <SearchField
+                        value=""
+                        onChange={noop}
+                        maxLength={200}
+                        aria-label={t("bingo.search")}
+                        placeholder={t("bingo.searchPlaceholder")}
+                        clearLabel={t("discovery.clearQuery")}
+                        onClear={noop}
                     />
                 </div>
             </div>

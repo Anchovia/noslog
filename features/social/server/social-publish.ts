@@ -10,7 +10,7 @@ import {
 } from "@/features/social/server/social-outbox";
 import { logServerError } from "@/lib/observability/server";
 
-/** 공지를 저장한 같은 트랜잭션 안에서 부른다 — 공개 상태면 올리기 · 고치기, 아니면 내리기 줄을 넣는다 */
+/** 공지를 저장한 같은 트랜잭션 안에서 부른다. 공개 상태면 올리기, 고치기, 아니면 내리기 줄을 넣는다 */
 export async function queueAnnouncementSocial(
     tx: Prisma.TransactionClient,
     id: number
@@ -33,7 +33,7 @@ export async function queueAnnouncementSocial(
     if (!announcement) return;
     const sourceId = String(id);
     const ko = announcement.translations.find((row) => row.locale === "ko");
-    // 공개 목록은 공개 주소(publicSlug)가 있는 공지만 센다 — 주소가 없으면 링크가 갈 곳이 없다
+    // 공개 목록은 공개 주소(publicSlug)가 있는 공지만 센다. 주소가 없으면 링크가 갈 곳이 없다
     if (!announcement.isPublished || !announcement.publicSlug || !ko) {
         await enqueueSocialRemoval(tx, "announcement", sourceId);
         return;
@@ -61,7 +61,7 @@ export function queueAnnouncementSocialRemoval(
     return enqueueSocialRemoval(tx, "announcement", String(id));
 }
 
-/** 이벤트 검토 결과를 저장한 같은 트랜잭션 안에서 부른다 — 공개판이 있으면 올리기 · 고치기, 없으면(반려) 내리기 */
+/** 이벤트 검토 결과를 저장한 같은 트랜잭션 안에서 부른다. 공개판이 있으면 올리기, 고치기, 없으면(반려) 내리기 */
 export async function queueEventSocial(
     tx: Prisma.TransactionClient,
     id: number
@@ -101,7 +101,7 @@ export function queueEventSocialRemoval(
     return enqueueSocialRemoval(tx, "event", String(id));
 }
 
-/** 공식 NOSTALGIA X 의 새 글 하나 — 디스코드에는 링크, X 에서는 리포스트 */
+/** 공식 NOSTALGIA X 의 새 글 하나: 디스코드에는 링크, X 에서는 리포스트 */
 export function queueOfficialXSocial(
     tx: Prisma.TransactionClient,
     post: { id: string; url: string }

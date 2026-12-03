@@ -7,9 +7,9 @@ import { rejudgeAchievements } from "@/app/admin/syncs/actions";
 import { adminSecondaryButtonClass } from "@/components/admin/admin-form";
 
 /**
- * 관리자 「업적 다시 판정」(2026-09-25 B1) — 동기화 내역 화면에 기존 관리자 모양으로 칸 하나.
- * 배포 뒤 첫 판정 · 기준 수치를 바꾼 뒤에 누른다. 50명씩 끝까지 이어서 돌고 진행 수를 보인다.
- * 「기준에 못 미치는 단계도 빼기」(2026-09-25 R1, 기본 꺼짐) — 기준을 바꾼 날에만 켠다.
+ * 관리자 「업적 다시 판정」: 동기화 내역 화면에 기존 관리자 모양으로 칸 하나.
+ * 배포 뒤 첫 판정, 기준 수치를 바꾼 뒤에 누른다. 50명씩 끝까지 이어서 돌고 진행 수를 보인다.
+ * 「기준에 못 미치는 단계도 빼기」(기본 꺼짐): 기준을 바꾼 날에만 켠다.
  */
 export default function AchievementRejudgePanel() {
     const [pending, startTransition] = useTransition();

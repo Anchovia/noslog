@@ -7,7 +7,7 @@ const ACTIVE_TAB =
     ':scope > :is([data-state="active"], [aria-pressed="true"], [aria-current="page"])';
 
 /**
- * 고른 탭의 왼쪽 · 폭을 줄 기준으로 잰다. 줄에 확대(scale)가 걸려 있으면(대화상자가 1.3 에서 줄며 나타나는 동안) 상자 값이
+ * 고른 탭의 왼쪽, 폭을 줄 기준으로 잰다. 줄에 확대(scale)가 걸려 있으면(대화상자가 1.3 에서 줄며 나타나는 동안) 상자 값이
  * 그만큼 커 보이므로 줄 상자 폭과 배치 폭(offsetWidth)의 비로 나눠 배치 값으로 돌려 놓는다
  */
 export function indicatorGeometry(
@@ -25,7 +25,7 @@ export function indicatorGeometry(
 
 /**
  * 밑줄 탭(`nl-tabs`)의 고른 표시선을 줄 하나로 그려, 고른 탭이 바뀌면 그 자리로 옮겨 가게 한다(tabs.css).
- * 고른 탭의 왼쪽 · 폭을 재서 줄에 넘긴다. 탭 폭이 글자 폭이라 소수점이 생겨 offset 값 대신 실제 상자로 잰다
+ * 고른 탭의 왼쪽, 폭을 재서 줄에 넘긴다. 탭 폭이 글자 폭이라 소수점이 생겨 offset 값 대신 실제 상자로 잰다
  */
 export default function useTabIndicator(
     list: RefObject<HTMLElement | null>,
@@ -54,7 +54,7 @@ export default function useTabIndicator(
             row.setAttribute("data-indicator", "");
         }
         place();
-        // 줄 폭 · 글자 폭이 바뀌면(글꼴 받기 · 창 크기) 다시 잰다
+        // 줄 폭, 글자 폭이 바뀌면(글꼴 받기, 창 크기) 다시 잰다
         const observer = new ResizeObserver(place);
         observer.observe(row);
         Array.from(row.children).forEach((item) => observer.observe(item));

@@ -105,7 +105,7 @@ export default function ExperienceSettings() {
         setError("");
         if (!setReduceMotion(value)) setError(t("settings.preferenceFailed"));
     };
-    // 줄 목록(2026-10-01 B1) — 라벨 왼쪽 · 드롭다운 오른쪽. 언어는 고르는 즉시 바뀐다
+    // 줄 목록: 라벨 왼쪽, 드롭다운 오른쪽. 언어는 고르는 즉시 바뀐다
     return (
         <div
             className="nl-settings__form nl-stack nl-stack--24"
@@ -203,8 +203,7 @@ export default function ExperienceSettings() {
                     </div>
                     {(
                         [
-                            ["leftHand", "chart.leftHand"],
-                            ["rightHand", "chart.rightHand"],
+                            ["handGuide", "chart.handGuide"],
                             ["metronome", "chart.metronome"],
                         ] as const
                     ).map(([key, label]) => (

@@ -18,9 +18,9 @@ type TierList = Pick<TierBrowserQuery, "mode" | "goal">;
 const encode = ({ mode, goal }: TierList) => `${mode}:${goal}`;
 
 /**
- * 서열표 제목 스위처(2026-09-22 ④) — 페이지 제목 자체가 네 서열표를 고르는 셀렉트.
- * 트리거 = 제목 글자(page-title) + 꺾쇠 24, 목록 = 셀렉트 목록 규격에 Basic · Recital 두 묶음 소제목.
- * 모드 · 목표를 따로 고르지 않아 조합이 많아 보이지 않고, Recital 이어도 같은 자리 · 같은 모양이다
+ * 서열표 제목 스위처: 페이지 제목 자체가 네 서열표를 고르는 셀렉트.
+ * 트리거 = 제목 글자(page-title) + 꺾쇠 24, 목록 = 셀렉트 목록 규격에 Basic, Recital 두 묶음 소제목.
+ * 모드, 목표를 따로 고르지 않아 조합이 많아 보이지 않고, Recital 이어도 같은 자리, 같은 모양이다
  */
 export default function TierListSwitcher({
     value,

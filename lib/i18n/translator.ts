@@ -1,6 +1,6 @@
 import type { ClientMessages, MessageKey } from "./message-types";
 
-// 카탈로그를 import 하지 않는 번역 함수 — 클라 번들에 세 언어 카탈로그가 실리지 않게 따로 둠
+// 카탈로그를 import 하지 않는 번역 함수: 클라 번들에 세 언어 카탈로그가 실리지 않게 따로 둠
 export function createTranslator(messages: ClientMessages) {
     return (
         key: MessageKey,

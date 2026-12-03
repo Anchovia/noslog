@@ -22,13 +22,13 @@ export const X_SCOPES = [
 ] as const;
 /** 액세스 토큰(2시간)이 이만큼 남았으면 쓰기 전에 갱신한다 */
 const REFRESH_SKEW_MS = 5 * 60 * 1000;
-/** 토큰 교환 · 계정 확인 · 갱신 요청 하나의 시간 상한 */
+/** 토큰 교환, 계정 확인, 갱신 요청 하나의 시간 상한 */
 export const X_TOKEN_TIMEOUT_MS = 10_000;
 /** 갱신 트랜잭션을 시작하기까지 기다리는 상한과 트랜잭션(줄 잠금 대기 포함) 전체의 상한 */
 export const X_REFRESH_TX_MAX_WAIT_MS = 2_000;
 export const X_REFRESH_TX_TIMEOUT_MS = 20_000;
 const TOKEN_ROW_ID = 1;
-/** 연결하는 동안 state · PKCE verifier 를 두는 쿠키 */
+/** 연결하는 동안 state, PKCE verifier 를 두는 쿠키 */
 export const X_CONNECT_COOKIE = "noslog-social-x-connect";
 
 const aad = (column: "access" | "refresh") => `social_x|${column}`;
@@ -72,7 +72,7 @@ async function requestToken(body: URLSearchParams) {
     return { status: response.status, json };
 }
 
-/** 관리자 연결 시작: state · PKCE(S256) 를 만들고 X 동의 화면 주소를 돌려준다 */
+/** 관리자 연결 시작: state, PKCE(S256) 를 만들고 X 동의 화면 주소를 돌려준다 */
 export function createXAuthorization(redirectUri: string) {
     const state = randomBytes(24).toString("base64url");
     const verifier = randomBytes(48).toString("base64url");
@@ -169,7 +169,7 @@ export type XAccess =
 
 /**
  * 쓰기에 쓸 액세스 토큰. 만료가 가까우면 갱신하고 새 토큰 한 벌을 통째로 저장한다.
- * refresh token 이 바뀔 수 있어(문서에 회전 여부 없음) 응답의 새 값을 늘 저장한다.
+ * refresh token 이 바뀔 수 있어(문서에 회전 여부가 없다) 응답의 새 값을 늘 저장한다.
  * 두 실행이 함께 갱신하지 않게 줄을 잠근다
  */
 export async function getXAccess(): Promise<XAccess> {

@@ -9,15 +9,15 @@ import type { ChoiceTone } from "@/components/ui/filter-chips";
 export interface AppliedToken {
     key: string;
     label: ReactNode;
-    /** 글자 색 — 필터 칩과 같은 색(난이도 · 분류 · 기록). × 는 기본 글자색 그대로 */
+    /** 글자 색: 필터 칩과 같은 색(난이도, 분류, 기록). × 는 기본 글자색 그대로 */
     tone?: ChoiceTone;
-    /** 접근 이름 — "{조건} 조건 해제" 처럼 완결된 문장 */
+    /** 접근 이름: 「{조건} 조건 해제」 처럼 완결된 문장 */
     removeLabel: string;
     onRemove: () => void;
 }
 
 /**
- * 적용 조건 개요 행(Baymard "applied filters overview") — 토큰마다 × 로 개별 제거, 끝에 전체 지우기.
+ * 적용 조건 개요 행(Baymard applied filters overview): 토큰마다 × 로 개별 제거, 끝에 전체 지우기.
  * 필터 그릇을 다시 열지 않고도 무엇이 걸려 있는지 보이고 풀 수 있게 한다.
  */
 export default function AppliedTokens({

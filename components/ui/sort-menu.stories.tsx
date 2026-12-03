@@ -64,7 +64,7 @@ export const Default: Story = {
         );
     },
 };
-// 메뉴 행 = 높이 40 · 글자 14, 판 둘레는 고대비에서도 남는 실제 border(안쪽을 그만큼 줄여 판 크기 그대로)
+// 메뉴 행: 높이 40, 글자 14, 판 둘레는 고대비에서도 남는 실제 border(안쪽을 그만큼 줄여 판 크기 그대로)
 const menuRowsMatchControls: Story["play"] = async ({ canvasElement }) => {
     await userEvent.click(
         within(canvasElement).getByRole("button", { name: "정렬: 최근 순" })

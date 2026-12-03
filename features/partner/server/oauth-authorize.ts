@@ -13,7 +13,7 @@ export interface OAuthClientRegistration {
 }
 
 export type AuthorizeRequestResult =
-    /** client · redirect 를 믿을 수 없으면 돌려보내지 않고 NosLog 화면에서 멈춘다(RFC 9700 §4.11.2) */
+    /** client, redirect 를 믿을 수 없으면 돌려보내지 않고 NosLog 화면에서 멈춘다(RFC 9700 §4.11.2) */
     | { kind: "stop"; error: "invalid_client" | "invalid_redirect_uri" }
     | {
           kind: "redirect-error";
@@ -48,7 +48,7 @@ export function parseOAuthScope(value: string | null) {
     return [...new Set(scopes)];
 }
 
-/** 응답용 scope 문자열 — 순서를 고정해 같은 권한이면 같은 문자열 */
+/** 응답용 scope 문자열: 순서를 고정해 같은 권한이면 같은 문자열 */
 export function formatOAuthScope(scopes: readonly string[]) {
     return OAUTH_SCOPES.filter((scope) => scopes.includes(scope)).join(" ");
 }
@@ -90,7 +90,7 @@ export function validateAuthorizeRequest(
         description,
     });
 
-    // RFC 6749 §3.1 — 같은 파라미터를 두 번 보내면 거절
+    // RFC 6749 §3.1: 같은 파라미터를 두 번 보내면 거절
     const repeated = SINGLE_PARAMS.find(
         (name) => params.getAll(name).length > 1
     );
@@ -129,7 +129,7 @@ export function validateAuthorizeRequest(
 }
 
 /**
- * 인가 응답 주소. 성공(code) · 오류 모두 iss 를 붙인다(RFC 9207 §2).
+ * 인가 응답 주소. 성공(code), 오류 모두 iss 를 붙인다(RFC 9207 §2).
  * 등록된 redirect_uri 의 기존 query 는 그대로 둔다. 리다이렉트 자체는 303 으로(RFC 9700 §4.12).
  */
 export function buildAuthorizationResponseUrl(

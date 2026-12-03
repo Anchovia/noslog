@@ -42,9 +42,9 @@ export async function getSettingsPageData() {
             },
         }),
         getActiveArcades(),
-        // 프로필 업적 칸(2026-09-25 D1) — 얻은 단계 · 건 업적 · 자동 진열 순서용 달성 인원
+        // 프로필 업적 칸: 얻은 단계, 건 업적, 자동 진열 순서용 달성 인원
         getAchievementRecords(session.id),
-        // 고정 기록 칸(2026-09-26 S2) — 고를 수 있는 기록(점수가 있는 채보) · 지금 고른 값
+        // 고정 기록 칸: 고를 수 있는 기록(점수가 있는 채보), 지금 고른 값
         getPinnableRecords(session.id),
     ]);
     if (!user) return { user: null, arcades: [] };

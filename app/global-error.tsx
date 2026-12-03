@@ -21,7 +21,7 @@ const subscribe = () => () => {};
 const serverPath = () => null;
 const browserPath = () => window.location.pathname;
 
-// 오류가 났을 때만 그 언어 카탈로그를 받음 — 평소 번들에 세 언어 카탈로그가 실리지 않게
+// 오류가 났을 때만 그 언어 카탈로그를 받음: 평소 번들에 세 언어 카탈로그가 실리지 않게
 const loadMessages: Record<Locale, () => Promise<Messages>> = {
     ko: () =>
         import("@/lib/i18n/message-catalogs/ko").then((m) => m.koMessages),
@@ -55,7 +55,7 @@ export default function GlobalError({
     useEffect(() => {
         if (path === null) return;
         let active = true;
-        // 그 언어 카탈로그를 못 받으면 기본 언어 카탈로그로라도 「다시 시도」 · 홈 이동을 보인다
+        // 그 언어 카탈로그를 못 받으면 기본 언어 카탈로그로라도 「다시 시도」, 홈 이동을 보인다
         loadMessages[locale]()
             .then((messages) => ({ messagesLocale: locale, messages }))
             .catch((loadError: unknown) => {

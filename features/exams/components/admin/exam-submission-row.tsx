@@ -16,7 +16,7 @@ import type { AdminExamSubmission } from "@/features/exams/types/exam-submission
 import DeleteExamSubmissionButton from "./delete-exam-submission-button";
 import ExamSubmissionReviewForm from "./exam-submission-review-form";
 
-// 증빙 · 심사(승인 · 반려) · 삭제는 「자세히 보기」 서랍에서
+// 증빙, 심사(승인, 반려), 삭제는 「자세히 보기」 서랍에서
 export default function ExamSubmissionRow({
     submission,
 }: {

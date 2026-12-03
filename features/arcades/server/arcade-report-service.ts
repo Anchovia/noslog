@@ -20,7 +20,7 @@ import { translatorFor } from "@/lib/i18n/messages";
 import { logServerError } from "@/lib/observability/server";
 import getSession from "@/lib/session";
 
-/** 오락실 제보는 사람마다 24시간에 이만큼 — 일반 피드백과 따로 센다 */
+/** 오락실 제보는 사람마다 24시간에 이만큼: 일반 피드백과 따로 센다 */
 const ARCADE_REPORT_DAILY_LIMIT = 30;
 
 export async function submitArcadeReport(

@@ -16,7 +16,7 @@ export async function updateRecentBestRecords(userId: number, syncId: number) {
                 where: { id: syncId, userId: userId, status: "processing" },
                 select: { id: true },
             });
-            // 마지막 전체 기록 시각은 player_stats 에서(2026-10-16 DB 재설계 P4)
+            // 마지막 전체 기록 시각은 player_stats 에서
             const stats = await tx.playerStats.findUnique({
                 where: { userId },
                 select: { lastFullRecordAt: true },
@@ -107,7 +107,7 @@ export async function updateRecentBestRecords(userId: number, syncId: number) {
                 data: { recordApplied: true },
             });
             if (changed.size) {
-                // 랭크별 수는 DB 에서 센다(2026-10-15 S9) — 예전에는 기록 전부를 받아 JS 로 셌다
+                // 랭크별 수는 DB 에서 센다. 예전에는 기록 전부를 받아 JS 로 셌다
                 const [counts] = await tx.$queryRaw<
                     {
                         p: number;

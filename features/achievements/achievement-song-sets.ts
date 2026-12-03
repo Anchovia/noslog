@@ -1,6 +1,6 @@
 /**
- * 곡 묶음 · 계절 업적이 보는 곡 — 곡은 공식 곡 번호(`Music.index`)로 고정한다. 제목은 같은 곡이 둘인 경우가 있고
- * (「トルコ行進曲」 모차르트 · 베토벤) 작곡가 표기도 곡마다 달라서다. 새 곡이 들어와도 묶음은 저절로 바뀌지 않는다.
+ * 곡 묶음, 계절 업적이 보는 곡: 곡은 공식 곡 번호(`Music.index`)로 고정한다. 제목은 같은 곡이 둘인 경우가 있고
+ * (「トルコ行進曲」 모차르트, 베토벤) 작곡가 표기도 곡마다 달라서다. 새 곡이 들어와도 묶음은 저절로 바뀌지 않는다.
  * 묶음 안 곡 중 S 이상(아무 난이도, `difficulty` 가 있으면 그 난이도만)을 받은 곡 수로 판정한다.
  */
 export interface AchievementSongSet {
@@ -8,7 +8,7 @@ export interface AchievementSongSet {
     difficulty?: "Normal" | "Expert";
     /** 곡의 채보 모두가 기준을 넘어야 그 곡을 센다(「모든 난이도」 업적) */
     everyChart?: boolean;
-    /** 곡을 세는 기준 — 없으면 S 이상 */
+    /** 곡을 세는 기준: 없으면 S 이상 */
     lamp?: "fullCombo";
     songs: readonly string[];
 }
@@ -54,9 +54,9 @@ export const ACHIEVEMENT_SONG_SETS = {
             "e941ceb700b8a404311dfa7b55f1271e", // ピアノソナタ「月光」第３楽章
             "337fd6d682e629f3aee7e965214220ec", // ピアノソナタ「熱情」第３楽章
             "44bdb026a87da1995b6dc09897e83e25", // ヴァイオリンソナタ第5番「春」第1楽章
-            "6a95ceea9a19310ed4cb2bcf2e97a707", // 交響曲第5番第1楽章"運命"
+            "6a95ceea9a19310ed4cb2bcf2e97a707", // 交響曲第5番第1楽章「運命」
             "2a3870dc4dc90348fac2619b5faede65", // 交響曲第7番第1楽章
-            "73341c86824c1e41d4dcc7862a8959ce", // 交響曲第9番第4楽章"歓喜の歌"
+            "73341c86824c1e41d4dcc7862a8959ce", // 交響曲第9番第4楽章「歓喜の歌」
         ],
     },
     bach: {
@@ -259,7 +259,7 @@ export const ACHIEVEMENT_SONG_SETS = {
         category: "songSet",
         difficulty: "Normal",
         songs: [
-            "9aa62c3e810f1f7781cafd151e8c0439", // ピアノ独奏無言歌 "灰燼"
+            "9aa62c3e810f1f7781cafd151e8c0439", // ピアノ独奏無言歌 「灰燼」
             "001d90752256720f9c6119f3d47c9c01", // 女神の微睡
             "7b20714052e9aec51a0c8320119b0c0b", // 天使の追放
             "a77f683dceb3449f04c549e6e1f9801a", // 交響詩「悪魔の誕生」
@@ -301,7 +301,7 @@ export const ACHIEVEMENT_SONG_SETS = {
         category: "songSet",
         songs: [
             "818b48940c2d17325904fbab68689046", // ピアノ協奏曲第1番“蠍火”
-            "9aa62c3e810f1f7781cafd151e8c0439", // ピアノ独奏無言歌 "灰燼"
+            "9aa62c3e810f1f7781cafd151e8c0439", // ピアノ独奏無言歌 「灰燼」
         ],
     },
     "bemani-symphony": {
@@ -495,7 +495,7 @@ export const ACHIEVEMENT_SONG_SETS = {
     "fate-motif": {
         category: "songSet",
         songs: [
-            "6a95ceea9a19310ed4cb2bcf2e97a707", // 交響曲第5番第1楽章"運命"
+            "6a95ceea9a19310ed4cb2bcf2e97a707", // 交響曲第5番第1楽章「運命」
         ],
     },
     wedding: {
@@ -546,7 +546,7 @@ export const ACHIEVEMENT_SONG_SETS = {
         category: "songSet",
         songs: [
             "818b48940c2d17325904fbab68689046", // ピアノ協奏曲第1番“蠍火”
-            "9aa62c3e810f1f7781cafd151e8c0439", // ピアノ独奏無言歌 "灰燼"
+            "9aa62c3e810f1f7781cafd151e8c0439", // ピアノ独奏無言歌 「灰燼」
             "dbce4a7b77cb2f0a80a431164bdb6584", // ワルツ第17番 ト短調”大犬のワルツ”
             "2317fc0e71d3f39c6346e15bb21d2fc1", // virkatoの主題によるperson09風超絶技巧変奏曲
         ],

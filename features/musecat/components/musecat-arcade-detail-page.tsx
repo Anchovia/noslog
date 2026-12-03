@@ -80,14 +80,14 @@ const FACILITY_KEYS = new Set([
     "gloves",
 ]);
 
-/** 처음 보이는 게임 수 — 그 뒤는 「게임 더보기」(2026-10-23 게임 목록 시안 — 실측 중앙값 4) */
+/** 처음 보이는 게임 수: 그 뒤는 「게임 더보기」(게임 목록: 실측 중앙값 4) */
 const GAMES_SHOWN = 4;
 
 /**
- * 뮤즈캣 오락실 상세(연동 A, 2026-10-21 전면 대조 ① 2판 — Google 지도 · 카카오맵 · 네이버 장소 화면).
- * 뒤로 · 이름 · 지역 · 게임 수 · 영업 상태 → 사진 줄(2026-10-22 네이버 지도 순서) → 정보 줄(주소 · 오늘 영업시간 · 소셜 · 전화) ─ 게임(NOSTALGIA 카드 · 다른 게임 줄) ─
- * 공지 · 메모 ─ 시설(있는 것만 태그) ─ 위치 지도. 하단 바 = 길찾기 · 즐겨찾기 · 고치기(그대로).
- * 구역 칩 줄은 두지 않는다. 내용이 없는 구역은 뺀다. 값은 모두 토큰 · 공용 부품(IconRow · SurfaceCard · StatusDot)
+ * 뮤즈캣 오락실 상세(Google 지도, 카카오맵, 네이버 장소 화면 순서).
+ * 뒤로, 이름, 지역, 게임 수, 영업 상태, 사진 줄(네이버 지도 순서), 정보 줄(주소, 오늘 영업시간, 소셜, 전화) ─ 게임(NOSTALGIA 카드, 다른 게임 줄) ─
+ * 공지, 메모 ─ 시설(있는 것만 태그) ─ 위치 지도. 하단 바 = 길찾기, 즐겨찾기, 고치기(그대로).
+ * 구역 칩 줄은 두지 않는다. 내용이 없는 구역은 뺀다. 값은 모두 토큰, 공용 부품(IconRow, SurfaceCard, StatusDot)
  */
 export default function MusecatArcadeDetailPage({
     data,
@@ -137,7 +137,7 @@ export default function MusecatArcadeDetailPage({
         ) ?? arcade.countryCode;
     const area = arcade.region ?? country;
     const nostalgia = data.games.filter((game) => game.nostalgia);
-    // 모든 게임(뮤즈캣이 보내는 대로) — NOSTALGIA 를 앞에
+    // 모든 게임(뮤즈캣이 보내는 대로): NOSTALGIA 를 앞에
     const games = [
         ...nostalgia,
         ...data.games.filter((game) => !game.nostalgia),
@@ -150,7 +150,7 @@ export default function MusecatArcadeDetailPage({
     const open = data.closed ? "unknown" : arcadeOpenState(arcade, now);
     const hint = open === "unknown" ? null : arcadeScheduleHint(arcade, now);
     const today = arcadeTodayHours(arcade, now);
-    // 영업 상태 글 — 「영업 종료 · 10:00에 영업 시작」(네이버 지도 · 카카오맵 장소 화면 그대로, 점 없음)
+    // 영업 상태 글: 「영업 종료 · 10:00에 영업 시작」(네이버 지도, 카카오맵 장소 화면 그대로, 점이 없다)
     const statusLine =
         open === "unknown" ? null : (
             <>
@@ -273,7 +273,7 @@ export default function MusecatArcadeDetailPage({
         <PageContainer className="nl-arcade-detail">
             <div className="nl-arcade-detail__layout">
                 <div className="nl-arcade-detail__main">
-                    {/* 머리 — 이름 → 지역 · 게임 수 → 영업 상태 → 사진 줄(네이버 지도 장소 화면 순서, 사용자 2026-10-22) */}
+                    {/* 머리: 이름, 지역, 게임 수, 영업 상태, 사진 줄(네이버 지도 장소 화면 순서) */}
                     <div className="nl-musecat-head">
                         {data.closed ? (
                             <span className="nl-musecat-status">
@@ -312,7 +312,7 @@ export default function MusecatArcadeDetailPage({
                         <div className="nl-musecat-head__actions">
                             {actions}
                         </div>
-                        {/* 사진 줄 — 제목 · 상태 아래(네이버 지도 장소 화면 순서, 사용자 2026-10-22) */}
+                        {/* 사진 줄: 제목, 상태 아래(네이버 지도 장소 화면 순서) */}
                         <ArcadePhotos
                             strip
                             photos={arcade.photos}
@@ -335,7 +335,7 @@ export default function MusecatArcadeDetailPage({
                     </div>
 
                     <div className="nl-stack">
-                        {/* 정보 줄 — 주소(노선) · 오늘 영업시간(펼치면 요일별) · 소셜 · 전화. 구역 제목은 화면 읽기에만 */}
+                        {/* 정보 줄: 주소(노선), 오늘 영업시간(펼치면 요일별), 소셜, 전화. 구역 제목은 화면 읽기에만 */}
                         <section className="nl-musecat-section">
                             <h2 className="sr-only">
                                 {t("musecat.section.basic")}
@@ -543,15 +543,11 @@ export default function MusecatArcadeDetailPage({
                                                 />
                                             ))}
                                     </ul>
-                                    <p className="nl-control">
-                                        {t("arcades.cabinetNote")}
-                                    </p>
                                     {/* 4개 뒤 가운데 보조 버튼 「게임 더보기 (n)」(남은 수를 버튼에) */}
                                     {!allGames && games.length > GAMES_SHOWN ? (
                                         <Button
                                             variant="secondary"
-                                            size="sm"
-                                            className="nl-musecat-games__more"
+                                            className="nl-button--more nl-musecat-games__more"
                                             onClick={() => setAllGames(true)}
                                         >
                                             {t("musecat.game.showMore", {
@@ -564,7 +560,7 @@ export default function MusecatArcadeDetailPage({
                                             />
                                         </Button>
                                     ) : null}
-                                    {/* 연결 안내 — 카드 대신 한 줄 + 보조 버튼(2026-10-21 전면 대조 ①) */}
+                                    {/* 연결 안내: 카드 대신 한 줄 + 보조 버튼 */}
                                     {!viewer.connected && !data.closed ? (
                                         <div className="nl-heading-row">
                                             <p className="nl-body-secondary nl-muted">
@@ -708,7 +704,7 @@ export default function MusecatArcadeDetailPage({
                             </>
                         ) : null}
 
-                        {/* 시설 — 묶음마다 있는 것만 태그, 한 줄에 하나 */}
+                        {/* 시설: 묶음마다 있는 것만 태그, 한 줄에 하나 */}
                         {facilityGroups.length ? (
                             <>
                                 <hr className="nl-musecat-rule" />
@@ -749,7 +745,7 @@ export default function MusecatArcadeDetailPage({
                             </>
                         ) : null}
 
-                        {/* 위치 지도(못 띄우면 구역 없음) */}
+                        {/* 위치 지도(못 띄우면 구역이 없다) */}
                         {hasLocation ? (
                             <>
                                 <hr className="nl-musecat-rule" />
@@ -802,6 +798,7 @@ export default function MusecatArcadeDetailPage({
                         arcade.cabinets.find(
                             (cabinet) =>
                                 cabinet.featureNote ||
+                                cabinet.cameraNote ||
                                 Object.values(cabinet.features).some(Boolean)
                         ) ??
                         arcade.cabinets[0] ??

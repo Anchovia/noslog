@@ -15,7 +15,7 @@ import {
 import type { ChartDocument } from "@/lib/chart-pattern/schema";
 import db from "@/lib/db";
 
-/** 공개 트랜잭션 안에서 부른다 — 이 공개본으로 그 채보의 원점수를 바꾼다 */
+/** 공개 트랜잭션 안에서 부른다. 이 공개본으로 그 채보의 원점수를 바꾼다 */
 export async function savePatternMetrics(
     transaction: Prisma.TransactionClient,
     chartId: number,
@@ -64,7 +64,7 @@ async function getPatternMetricRows() {
     }));
 }
 
-// 원점수 표는 모두에게 같고 100% 기준이 공개 채보 전체에 걸린다 — 채보를 공개할 때 태그로 통째로 비운다
+// 원점수 표는 모두에게 같고 100% 기준이 공개 채보 전체에 걸린다. 채보를 공개할 때 태그로 통째로 비운다
 export const getCachedPatternMetricRows = unstable_cache(
     getPatternMetricRows,
     [`pattern-metrics-v${PATTERN_METRICS_VERSION}`],

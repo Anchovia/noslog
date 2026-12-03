@@ -84,7 +84,7 @@ function wrapTitle(text: string, measure: (value: string) => number) {
     if (line) lines.push(line);
     return lines;
 }
-/** 상향 → 하향 순서. 각 묶음 안의 입력 순서와 긴 곡 제목은 유지한다. */
+/** 상향, 하향 순서. 각 묶음 안의 입력 순서와 긴 곡 제목은 유지한다. */
 export function layoutTierChangeImage(
     data: TierChangeImageData,
     measure: (value: string) => number

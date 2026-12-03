@@ -22,7 +22,7 @@ export function revalidateSyncCaches(
         catalogUpdates,
     }: Awaited<ReturnType<typeof runSync>>
 ) {
-    // 공용 캐시는 이번 동기화로 실제로 바뀐 만큼만 비운다(2026-10-15 S3) — 바뀐 게 없으면 본인 프로필만
+    // 공용 캐시는 이번 동기화로 실제로 바뀐 만큼만 비운다. 바뀐 게 없으면 본인 프로필만
     const gradeChanged =
         grades !== null &&
         (grades.grade_basic !== (user.stats?.gradeBasic ?? null) ||
@@ -34,13 +34,13 @@ export function revalidateSyncCaches(
         for (const chartId of changedChartIds)
             revalidateTag(getChartRankingTag(chartId), "max");
     }
-    // 전체 랭킹 = Grd · 기록에서 나온 레이팅
+    // 전체 랭킹: Grd, 기록에서 나온 레이팅
     if (gradeChanged || changedChartIds.length > 0)
         revalidateTag(CACHE_TAGS.userRankings, "max");
-    // 모든 프로필 = 각자의 Grd 순위 · 업적 달성 인원
+    // 모든 프로필: 각자의 Grd 순위, 업적 달성 인원
     if (gradeChanged || newAchievements.length > 0)
         revalidateTag(CACHE_TAGS.userProfiles, "max");
-    // 빙고 · 악곡 정보는 곡 목록이 바뀐 경우만
+    // 빙고, 악곡 정보는 곡 목록이 바뀐 경우만
     if (catalogUpdates.applied > 0) {
         revalidateTag(CACHE_TAGS.bingos, "max");
         revalidateTag(CACHE_TAGS.musicCatalog, "max");

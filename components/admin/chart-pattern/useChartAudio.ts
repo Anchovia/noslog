@@ -102,7 +102,7 @@ export function useChartAudio(metronomeVolume: number) {
                 try {
                     source.stop();
                 } catch {
-                    // 이미 종료된 소스는 다시 정지할 필요가 없음
+                    // 이미 종료된 소스는 다시 정지할 필요가 없다
                 }
                 source.disconnect();
             }

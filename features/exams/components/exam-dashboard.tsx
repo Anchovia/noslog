@@ -8,6 +8,7 @@ import {
     submitExamProof,
 } from "@/app/(site)/exams/actions";
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
+import MusicJacket from "@/components/music/music-jacket";
 import { LoadingStatus, SkeletonText } from "@/components/ui/skeleton";
 import ExamBadge from "@/features/exams/components/exam-badge";
 import ExamNavigation from "@/features/exams/components/exam-navigation";
@@ -147,19 +148,43 @@ export default function ExamDashboard({
         selected &&
         selected.grade !== null &&
         selected.rewards.length > 0 &&
-        // 보상 종류는 grade · music_unlock 둘뿐(2026-10-16 ExamRewardType)
+        // 보상 종류는 grade, music_unlock 둘뿐
         selected.rewards.every((reward) => reward.type === "grade")
     );
 
+    const hasCover = Boolean(
+        selected && selected.mode !== "event" && selected.stages.length >= 3
+    );
     return (
         <div className="nl-exams">
             <header className="nl-exam-band">
                 <div className="nl-exam-band__body">
+                    {hasCover && selected ? (
+                        <span
+                            className="nl-exam-tile__cover nl-exam-tile__cover--split nl-exam-band__cover"
+                            aria-hidden
+                        >
+                            {selected.stages.slice(0, 3).map((stage, order) => (
+                                <MusicJacket
+                                    key={`${order}-${stage.musicIndex}`}
+                                    appearance="foundation"
+                                    index={stage.musicIndex}
+                                    background={null}
+                                    title=""
+                                    className="nl-exam-tile__piece"
+                                    fallback={<span />}
+                                />
+                            ))}
+                        </span>
+                    ) : null}
                     <div className="nl-exam-head__title">
-                        <h1 className="nl-page-title" id="exam-title">
+                        <h1 className="nl-display" id="exam-title">
                             {selected ? examTitle(selected) : t("exams.title")}
                         </h1>
-                        {selected ? examState(selected, true) : null}
+                        {selected &&
+                        getExamStatus(selected, isAuthenticated) === "passed"
+                            ? examState(selected, true)
+                            : null}
                     </div>
                     <ExamNavigation
                         exams={modeExams}
@@ -168,49 +193,95 @@ export default function ExamDashboard({
                         getLabel={examLabel}
                         getState={examState}
                     />
-                    {selected &&
-                    (selected.mode === "basic" ||
-                        selected.mode === "recital") &&
-                    isExamGrade(selected.grade) ? (
-                        <span
-                            className="nl-exam-band__badge"
-                            role="img"
-                            aria-label={t("rankings.examBadge", {
-                                mode:
-                                    selected.mode === "basic"
-                                        ? "Basic"
-                                        : "Recital",
-                                exam: selected.grade,
-                            })}
-                        >
-                            <span className="nl-control" aria-hidden>
-                                {(selected.mode === "basic"
-                                    ? "Basic"
-                                    : "Recital"
-                                ).toUpperCase()}
-                            </span>
-                            <span className="nl-exam-band__grade" aria-hidden>
-                                {t("rankings.examGrade", {
-                                    exam: selected.grade,
-                                })}
-                            </span>
-                        </span>
-                    ) : null}
                 </div>
             </header>
             <div className="nl-exams__content">
                 {selected ? (
                     <>
-                        {selected.scoringType === "recital_point" ? (
-                            <p className="nl-body-secondary nl-muted">
-                                {t("exams.recital.explanation")}
-                            </p>
-                        ) : null}
                         <div className="nl-exams__layout">
                             <div className="nl-exams__main">
-                                {selected.scoringType === "score" ? (
-                                    <ExamPassConditions exam={selected} />
-                                ) : null}
+                                <div className="nl-exams__info">
+                                    {selected.scoringType === "score" ? (
+                                        <ExamPassConditions exam={selected} />
+                                    ) : null}
+                                    <section className="nl-exam-conditions">
+                                        <h2 className="nl-component-title">
+                                            {t("exams.conditions")}
+                                        </h2>
+                                        <dl className="nl-exam-side__conditions nl-control">
+                                            {selected.requiredGrade ? (
+                                                <div>
+                                                    <dt>
+                                                        {t(
+                                                            "exams.requiredGrade"
+                                                        )}
+                                                    </dt>
+                                                    <dd
+                                                        style={
+                                                            gradeMet
+                                                                ? {
+                                                                      color: "var(--nl-feedback-success-marker)",
+                                                                  }
+                                                                : undefined
+                                                        }
+                                                    >
+                                                        {(
+                                                            selected.requiredGrade /
+                                                            100
+                                                        ).toLocaleString(
+                                                            locale,
+                                                            {
+                                                                minimumFractionDigits: 2,
+                                                                maximumFractionDigits: 2,
+                                                            }
+                                                        )}
+                                                    </dd>
+                                                </div>
+                                            ) : null}
+                                            <div>
+                                                <dt>{t("exams.fee")}</dt>
+                                                <dd>{`${selected.feeNos.toLocaleString(locale)} nos`}</dd>
+                                            </div>
+                                            <div>
+                                                <dt>{t("exams.reward")}</dt>
+                                                <dd>
+                                                    {rewardIsTitle &&
+                                                    (selected.mode ===
+                                                        "basic" ||
+                                                        selected.mode ===
+                                                            "recital") &&
+                                                    isExamGrade(
+                                                        selected.grade
+                                                    ) ? (
+                                                        <span data-exam-label="full">
+                                                            <ExamBadge
+                                                                mode={
+                                                                    selected.mode ===
+                                                                    "recital"
+                                                                        ? "recital"
+                                                                        : "basic"
+                                                                }
+                                                                exam={
+                                                                    selected.grade
+                                                                }
+                                                            />
+                                                        </span>
+                                                    ) : selected.rewards
+                                                          .length ? (
+                                                        selected.rewards
+                                                            .map(
+                                                                (reward) =>
+                                                                    reward.label
+                                                            )
+                                                            .join(" · ")
+                                                    ) : (
+                                                        t("exams.none")
+                                                    )}
+                                                </dd>
+                                            </div>
+                                        </dl>
+                                    </section>
+                                </div>
                                 <ExamStages
                                     exam={selected}
                                     personal={
@@ -233,71 +304,6 @@ export default function ExamDashboard({
                             <ExamPassersRail
                                 key={`side-${selected.id}`}
                                 examId={selected.id}
-                                conditions={
-                                    <dl className="nl-exam-side__conditions nl-control">
-                                        {selected.requiredGrade ? (
-                                            <div>
-                                                <dt>
-                                                    {t("exams.requiredGrade")}
-                                                </dt>
-                                                <dd
-                                                    style={
-                                                        gradeMet
-                                                            ? {
-                                                                  color: "var(--nl-feedback-success-marker)",
-                                                              }
-                                                            : undefined
-                                                    }
-                                                >
-                                                    {(
-                                                        selected.requiredGrade /
-                                                        100
-                                                    ).toLocaleString(locale, {
-                                                        minimumFractionDigits: 2,
-                                                        maximumFractionDigits: 2,
-                                                    })}
-                                                </dd>
-                                            </div>
-                                        ) : null}
-                                        <div>
-                                            <dt>{t("exams.fee")}</dt>
-                                            <dd>{`${selected.feeNos.toLocaleString(locale)} nos`}</dd>
-                                        </div>
-                                        <div>
-                                            <dt>{t("exams.reward")}</dt>
-                                            <dd>
-                                                {rewardIsTitle &&
-                                                (selected.mode === "basic" ||
-                                                    selected.mode ===
-                                                        "recital") &&
-                                                isExamGrade(selected.grade) ? (
-                                                    <span data-exam-label="full">
-                                                        <ExamBadge
-                                                            mode={
-                                                                selected.mode ===
-                                                                "recital"
-                                                                    ? "recital"
-                                                                    : "basic"
-                                                            }
-                                                            exam={
-                                                                selected.grade
-                                                            }
-                                                        />
-                                                    </span>
-                                                ) : selected.rewards.length ? (
-                                                    selected.rewards
-                                                        .map(
-                                                            (reward) =>
-                                                                reward.label
-                                                        )
-                                                        .join(" · ")
-                                                ) : (
-                                                    t("exams.none")
-                                                )}
-                                            </dd>
-                                        </div>
-                                    </dl>
-                                }
                             >
                                 {/* 합격했거나 자격이 없는 급은 인증 구역을 두지 않는다 */}
                                 {selected.mode !== "event" &&
@@ -349,8 +355,8 @@ export function ExamDashboardSkeleton() {
             <header className="nl-exam-band" aria-hidden="true">
                 <div className="nl-exam-band__body">
                     <div className="nl-exam-head__title">
-                        <div className="nl-page-title" style={{ width: "50%" }}>
-                            <SkeletonText className="nl-page-title" />
+                        <div className="nl-display" style={{ width: "50%" }}>
+                            <SkeletonText className="nl-display" />
                         </div>
                     </div>
                 </div>
@@ -358,6 +364,28 @@ export function ExamDashboardSkeleton() {
             <div className="nl-exams__content" aria-hidden="true">
                 <div className="nl-exams__layout">
                     <div className="nl-exams__main">
+                        <div className="nl-exams__info">
+                            <section className="nl-exam-conditions">
+                                <h2 className="nl-component-title">
+                                    {t("exams.conditions")}
+                                </h2>
+                                <dl className="nl-exam-side__conditions nl-control">
+                                    {(
+                                        ["exams.fee", "exams.reward"] as const
+                                    ).map((key) => (
+                                        <div key={key}>
+                                            <dt>{t(key)}</dt>
+                                            <dd>
+                                                <SkeletonText
+                                                    className="nl-control"
+                                                    sample="000 nos"
+                                                />
+                                            </dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                            </section>
+                        </div>
                         <section className="nl-exam-stages">
                             <h3 className="nl-section-title">
                                 {t("exams.stage.title")}
@@ -383,25 +411,6 @@ export function ExamDashboardSkeleton() {
                             </ol>
                         </section>
                     </div>
-                    <aside className="nl-exam-side">
-                        <div className="nl-exam-side__box">
-                            <dl className="nl-exam-side__conditions nl-control">
-                                {(["exams.fee", "exams.reward"] as const).map(
-                                    (key) => (
-                                        <div key={key}>
-                                            <dt>{t(key)}</dt>
-                                            <dd>
-                                                <SkeletonText
-                                                    className="nl-control"
-                                                    sample="000 nos"
-                                                />
-                                            </dd>
-                                        </div>
-                                    )
-                                )}
-                            </dl>
-                        </div>
-                    </aside>
                 </div>
             </div>
         </div>

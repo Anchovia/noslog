@@ -10,7 +10,7 @@ import getSession from "@/lib/session";
 
 export async function getOnboardingPageData() {
     const { locale } = await getServerI18n();
-    const session = await getSession();
+    const session = await getSession({ allowIncompleteProfile: true });
     if (!session.id) redirect(localizePath("/login", locale));
     const user = await db.user.findUnique({
         where: { id: session.id },

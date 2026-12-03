@@ -32,7 +32,7 @@ import {
 } from "@/lib/chart-pattern/schema";
 import db from "@/lib/db";
 
-/** 공개 트랜잭션 안에서 초안이 이미 처리된 것을 알았을 때 — 되돌리고 「대기 중 아님」 으로 답한다 */
+/** 공개 트랜잭션 안에서 초안이 이미 처리된 것을 알았을 때: 되돌리고 「대기 중 아님」 으로 답한다 */
 class DraftAlreadyReviewedError extends Error {}
 
 export interface AdminChartDraft {
@@ -41,7 +41,7 @@ export interface AdminChartDraft {
     submittedAt: Date | null;
     reviewedAt: Date | null;
     noteCount: number;
-    /** 공개본과 다른 노트 수(더하고 뺀 것 합) — 공개본이 없으면 null(새 채보) */
+    /** 공개본과 다른 노트 수(더하고 뺀 것 합): 공개본이 없으면 null(새 채보) */
     changedNotes: number | null;
     publishedNoteCount: number | null;
     user: { id: number; username: string | null; label: NameLabel | null };
@@ -52,14 +52,14 @@ export interface AdminChartDraft {
         musicIndex: string;
         title: string;
     };
-    openComments: number;
+    commentCount: number;
 }
 
 function noteKey(note: ChartDocument["notes"][number]) {
     return `${note.tick}:${note.lane}:${note.width}:${note.type}:${note.hand}:${note.durationTicks}`;
 }
 
-/** 공개본 대비 바뀐 노트 수 — 고친 노트는 「빠진 것 + 생긴 것」 한 쌍이라 둘 중 큰 쪽으로 센다 */
+/** 공개본 대비 바뀐 노트 수: 고친 노트는 「빠진 것 + 생긴 것」 한 쌍이라 둘 중 큰 쪽으로 센다 */
 function changedNoteCount(next: ChartDocument, base: ChartDocument) {
     const before = new Map<string, number>();
     for (const note of base.notes)
@@ -108,7 +108,7 @@ export async function listChartDraftsForReview(
             },
             _count: {
                 select: {
-                    comments: { where: { resolved: false, hidden: false } },
+                    comments: { where: { hidden: false } },
                 },
             },
         },
@@ -141,13 +141,13 @@ export async function listChartDraftsForReview(
                     musicIndex: row.chart.musicIdx,
                     title: row.chart.music.title,
                 },
-                openComments: row._count.comments,
+                commentCount: row._count.comments,
             },
         ];
     });
 }
 
-// 상태 탭의 건수 — 상태마다 전체 기준(작성 중 초안은 세지 않는다)
+// 상태 탭의 건수: 상태마다 전체 기준(작성 중 초안은 세지 않는다)
 export async function countChartDraftsForReview(): Promise<
     Record<"pending" | "changes_requested" | "approved", number>
 > {
@@ -183,9 +183,9 @@ const DRAFT_CHANGED_MESSAGE =
     "검토하는 동안 초안이 바뀌었습니다. 새로고침해 주세요.";
 
 /**
- * 운영자 결정 — 「수정 요청」 은 상태만, 「공개」 는 한 트랜잭션으로:
- * 운영자 에디터에 공개 안 한 변경이 있으면 먼저 이력으로 보관 → 공개본 · 초안을 이 채보로 → 이력 한 줄(kind contribution)
- * → 작성자 기록 → 초안 「공개됨」 → 기여 20점(공개 버전마다 한 번).
+ * 운영자 결정: 「수정 요청」 은 상태만, 「공개」 는 한 트랜잭션으로:
+ * 운영자 에디터에 공개 안 한 변경이 있으면 먼저 이력으로 보관, 공개본, 초안을 이 채보로, 이력 한 줄(kind contribution)
+ *, 작성자 기록, 초안 「공개됨」, 기여 20점(공개 버전마다 한 번).
  */
 export async function reviewChartDraft(
     input: unknown
@@ -215,14 +215,14 @@ export async function reviewChartDraft(
     const now = new Date();
 
     if (decision === "request_changes") {
-        // 대기 중일 때만 — 다른 운영자가 먼저 처리했으면 건너뛴다(2026-10-16 D5)
+        // 대기 중일 때만: 다른 운영자가 먼저 처리했으면 건너뛴다
         const changed = await db.chartDraft.updateMany({
             where: { id: draft.id, status: "pending", version },
             data: {
                 status: "changes_requested",
                 reviewedAt: now,
                 reviewedById: admin.id,
-                // 결과를 새로 알린다 — 전에 결과를 봤어도 다시 점이 뜬다(곡 정보 제안과 같게, 2026-10-16)
+                // 결과를 새로 알린다. 전에 결과를 봤어도 다시 점이 뜬다(곡 정보 제안과 같게)
                 authorSeenAt: null,
             },
         });
@@ -248,7 +248,7 @@ export async function reviewChartDraft(
 
     try {
         const publishedRevision = await db.$transaction(async (tx) => {
-            // 먼저 대기 중인 초안을 차지한다 — 이미 처리됐으면 공개본 · 이력 · 점수를 쓰지 않고 되돌린다(2026-10-16 D5)
+            // 먼저 대기 중인 초안을 차지한다. 이미 처리됐으면 공개본, 이력, 점수를 쓰지 않고 되돌린다
             const claimed = await tx.chartDraft.updateMany({
                 where: { id: draft.id, status: "pending", version },
                 data: {
@@ -319,7 +319,7 @@ export async function reviewChartDraft(
                     patternId: pattern.id,
                     number: nextRevision,
                     kind: "contribution",
-                    // 기준 버전을 남겨 둔다 — 공개 채보 출처(영상 추출 여부)를 줄기로 따진다
+                    // 기준 버전을 남겨 둔다. 공개 채보 출처(영상 추출 여부)를 줄기로 따진다
                     message: contributionRevisionMessage(
                         draft.id,
                         draft.baseRevision
@@ -334,7 +334,7 @@ export async function reviewChartDraft(
                 document.data,
                 nextRevision
             );
-            // 공개 버전마다 한 번 — 같은 트랜잭션에서 적립
+            // 공개 버전마다 한 번: 같은 트랜잭션에서 적립
             await tx.contributionPoint.createMany({
                 data: [
                     {

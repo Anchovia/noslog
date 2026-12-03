@@ -30,7 +30,7 @@ import {
     MusecatFaultDialog,
 } from "./musecat-dialogs";
 
-/** 쓰는 사람이 연결 · 로그인 상태를 알려 준다 — 연결 안 했으면 동작 대신 연결 안내를 띄운다 */
+/** 쓰는 사람이 연결, 로그인 상태를 알려 준다. 연결 안 했으면 동작 대신 연결 안내를 띄운다 */
 export interface MusecatGameViewer {
     connected: boolean;
     username: string | null;
@@ -48,8 +48,8 @@ function worstDisruption(flags: MusecatFlag[]) {
 }
 
 /**
- * 게임 한 줄(구분선 목록) — 이름 · 대수 → 요금 · 위치 → 고장 상태 글자 → 「자세히」.
- * 펼치면 고장 내용(정도 · 내용 · 처음 신고 · 해결 투표, 내 신고는 거두기) → 새 버전 확인 → NosLog 기체 특징 판 → 「고장 신고」(보조 버튼)
+ * 게임 한 줄(구분선 목록): 이름, 대수, 요금, 위치, 고장 상태 글자, 「자세히」.
+ * 펼치면 고장 내용(정도, 내용, 처음 신고, 해결 투표, 내 신고는 거두기), 새 버전 확인, NosLog 기체 특징 판, 「고장 신고」(보조 버튼)
  */
 export default function MusecatGameCard({
     data,
@@ -72,7 +72,9 @@ export default function MusecatGameCard({
     const worst = worstDisruption(game.flags);
     const featured = arcade.cabinets.find(
         (cabinet) =>
-            cabinet.featureNote || Object.values(cabinet.features).some(Boolean)
+            cabinet.featureNote ||
+            cabinet.cameraNote ||
+            Object.values(cabinet.features).some(Boolean)
     );
     function answerCampaign(result: "still_old" | "updated") {
         if (!game.campaign || busy) return;
@@ -124,7 +126,7 @@ export default function MusecatGameCard({
     );
     const detailsId = useId();
     const details = useDisclosurePresence(open);
-    // 금액이 숫자로 오면 보는 사람의 언어 · 통화 형식으로 쓴다(뮤즈캣 글은 한국어 「원」 이라)
+    // 금액이 숫자로 오면 보는 사람의 언어, 통화 형식으로 쓴다(뮤즈캣 글은 한국어 「원」 이라)
     const priceLabel = (price: MusecatGame["prices"][number]) =>
         price.amount === null
             ? price.text
@@ -143,8 +145,7 @@ export default function MusecatGameCard({
     const traits = game.nostalgia ? featured : undefined;
     return (
         <li className="nl-musecat-game">
-            {/* 줄 = 이름(왼쪽) · 대수(오른쪽) → 요금 · 위치 → 고장 상태 색 글자 → 「자세히」 펼침(2026-10-23 게임 목록 시안 안 A —
-                장소 상세 안 항목 목록 21곳 실측: 구분선 줄 · 수량은 오른쪽 · 상태는 이름 아래 · 줄에는 버튼 없음 · Pinball Map 「Machine details」) */}
+            {/* 줄 = 이름(왼쪽), 대수(오른쪽), 요금, 위치, 고장 상태 색 글자, 「자세히」 펼침(게임 목록: 장소 상세 안 항목 목록 21곳 실측: 구분선 줄, 수량은 오른쪽, 상태는 이름 아래, 줄에는 버튼이 없다, Pinball Map 「Machine details」) */}
             <div className="nl-musecat-game__top">
                 <h3 className="nl-entity-title">{game.title}</h3>
                 <span className="nl-control nl-muted">
@@ -240,6 +241,7 @@ export default function MusecatGameCard({
                             <CabinetFeatures
                                 features={traits.features}
                                 note={traits.featureNote}
+                                cameraNote={traits.cameraNote}
                             />
                             <p className="nl-metadata nl-muted">
                                 {t("musecat.noslogTraits")}
@@ -268,7 +270,7 @@ export default function MusecatGameCard({
     );
 }
 
-/** 고장 한 건(시안 PAGE 3 ③ · ④) — 정도(점) · 내용 · 처음 신고, 남의 신고는 해결 투표 두 버튼 + 투표 현황, 내 신고는 거두기 */
+/** 고장 한 건: 정도(점), 내용, 처음 신고, 남의 신고는 해결 투표 두 버튼 + 투표 현황, 내 신고는 거두기 */
 function FlagDetail({
     data,
     game,

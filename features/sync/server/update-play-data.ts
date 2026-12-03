@@ -17,13 +17,13 @@ import { recordBestAt } from "@/features/sync/server/recent-record-merge";
 import { writePlayerStats } from "@/features/sync/server/write-player-stats";
 import db from "@/lib/db";
 
-// 한 문장에 넣는 줄 수 — 줄마다 값 27개라 Postgres 인자 한도(65535) 안에 넉넉히 든다
+// 한 문장에 넣는 줄 수: 줄마다 값 27개라 Postgres 인자 한도(65535) 안에 넉넉히 든다
 const UPSERT_CHUNK = 500;
 
 type PlayDataRow = Prisma.PlayDataCreateManyInput & { chartId: number };
 
 /**
- * 바뀐 기록만 (user_id, chart_id) 기준으로 넣거나 고친다 — id · created_at 은 그대로 남는다(2026-10-15 D6).
+ * 바뀐 기록만 (user_id, chart_id) 기준으로 넣거나 고친다. id, created_at 은 그대로 남는다.
  * 예전에는 동기화마다 그 사람의 기록을 모두 지우고 다시 썼다
  */
 function upsertPlayData(tx: Prisma.TransactionClient, rows: PlayDataRow[]) {
@@ -83,9 +83,9 @@ export async function updatePlayData(
     user_id: number,
     music: SyncMusicInput[],
     sync_id: number,
-    // 동기화 라우트가 곡 목록 반영 뒤 한 번 읽어 넘긴다 — 없으면 여기서 읽는다
+    // 동기화 라우트가 곡 목록 반영 뒤 한 번 읽어 넘긴다. 없으면 여기서 읽는다
     knownChartIds?: ChartIdMap,
-    // 값 검사에 걸려 빠진 채보 — 응답에 있었으니 기존 기록을 지우지 않고 그대로 둔다
+    // 값 검사에 걸려 빠진 채보: 응답에 있었으니 기존 기록을 지우지 않고 그대로 둔다
     keptChartIds: number[] = []
 ) {
     const startTime = Date.now(); // 시작 시간
@@ -163,7 +163,7 @@ export async function updatePlayData(
                     continue;
                 }
                 const normalizedRank = normalizeBemaniRank(sheet.rank);
-                // DB에 등록된 채보만 클리어 랭크와 개인 기록에 반영함
+                // DB에 등록된 채보만 클리어 랭크와 개인 기록에 반한다
                 countClear(normalizedRank, sheet.fc_type);
                 const record = {
                     userId: user_id,
@@ -182,7 +182,7 @@ export async function updatePlayData(
                     gradeRecital: sheet.grade_recital,
                     ...mapBemaniJudgeCounts(sheet.judge),
                     ...mapBemaniNoteSuccessRates(sheet.note_success_rate),
-                    // 공식 문자열 시각은 timestamptz 로만 남긴다(2026-10-16 P5-1)
+                    // 공식 문자열 시각은 timestamptz 로만 남긴다
                     bestAt: recordBestAt(sheet.besttime),
                 };
                 newPlayData.push(record);
@@ -258,7 +258,7 @@ export async function updatePlayData(
                     },
                     select: { startedAt: true },
                 });
-                // 이번 응답에 없는 채보의 기록만 지운다(기록은 채보에 묶여 chart_id 가 비지 않는다 — P5-1)
+                // 이번 응답에 없는 채보의 기록만 지운다(기록은 채보에 묶여 chart_id 가 비지 않는다)
                 await tx.playData.deleteMany({
                     where: {
                         userId: user_id,
@@ -308,7 +308,7 @@ export async function updatePlayData(
 
         const duration = Date.now() - startTime; // 종료 시간
         console.info(`===[플레이 데이터 업데이트 성공(${duration}ms)]===`);
-        // 순위 · 점수 분포 캐시를 비울 채보 — 바뀐 기록과 이번 응답에서 빠져 지워진 기록
+        // 순위, 점수 분포 캐시를 비울 채보: 바뀐 기록과 이번 응답에서 빠져 지워진 기록
         const nextChartIds = new Set([
             ...newPlayData.map((record) => record.chartId),
             ...keptChartIds,

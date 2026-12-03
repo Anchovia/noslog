@@ -104,12 +104,12 @@ export interface ChartDetail {
     duration_seconds: number | null;
     released_at: string | null;
     unlock_condition: string | null;
-    /** 이 난이도의 해금 단계 — 이름은 보는 언어로 번역됨 (2026-09-18) */
+    /** 이 난이도의 해금 단계: 이름은 보는 언어로 번역된다 */
     unlockSteps: UnlockStep[];
     play_video_url: string | null;
     chart_preview_url: string | null;
     has_published_pattern: boolean;
-    /** 출처(`chart_field_sources`)가 있는 칸 — 없으면 「확인 전」(2026-10-01 E2) */
+    /** 출처(`chart_field_sources`)가 있는 칸: 없으면 「확인 전」 */
     sourced_fields?: string[];
     scoreDistribution: {
         key: string;
@@ -117,13 +117,13 @@ export interface ChartDetail {
         count: number;
     }[];
     playerCount: number;
-    /** 공개된 서열표의 이 채보 값 — 머리 수치 띠(2026-09-16). 미등재는 value null */
+    /** 공개된 서열표의 이 채보 값: 머리 수치 띠. 미등재는 value null */
     tierValues: {
         mode: "basic" | "recital";
         goal: "s" | "990k" | "pianist";
         value: number | null;
     }[];
-    /** 서열 변경 이력 — 개요 탭(detail)에서만 채움 */
+    /** 서열 변경 이력: 개요 탭(detail)에서만 채움 */
     tierHistory: {
         id: number;
         mode: "basic" | "recital";
@@ -132,13 +132,13 @@ export interface ChartDetail {
         value: number | null;
         effectiveAt: string;
     }[];
-    /** 참가자 점수(내림차순) — 랭킹 탭 산점도(2026-09-16) */
+    /** 참가자 점수(내림차순): 랭킹 탭 산점도 */
     scoreSeries: number[];
 }
 
 export interface MusicDetailProps {
     community?: CommunityData;
-    /** 개요 탭 패턴 경향 계산값 — null 은 공개 채보 없음, 없으면(undefined) 읽기 실패 */
+    /** 개요 탭 패턴 경향 계산값: null 은 공개 채보가 없다, 없으면(undefined) 읽기 실패 */
     patternTendency?: PatternTendency | null;
     accountId?: number;
     music: MusicInfo;
@@ -157,7 +157,7 @@ export interface MusicDetailProps {
         pageSize: number;
         totalCount: number;
         userRank: number | null;
-        /** 점수 분포 곡선 위 사진 — 참가자 30명 이하면 모두, 넘으면 상위 3명 + 나 */
+        /** 점수 분포 곡선 위 사진: 참가자 30명 이하면 모두, 넘으면 상위 3명 + 나 */
         players: ChartScorePlayer[];
     };
     tier: {

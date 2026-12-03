@@ -66,7 +66,7 @@ export const EscapeReopens: Story = {
         await expect(trigger).toHaveAttribute("aria-expanded", "false");
         // 메뉴가 닫히는 움직임이 끝나면 포커스가 돌아온다
         await waitFor(() => expect(trigger).toHaveFocus());
-        // 다시 열기 막음(200ms)은 누름 닫기에만 — Escape 뒤 곧바로 키보드로 다시 연다
+        // 다시 열기 막음(200ms)은 누름 닫기에만: Escape 뒤 곧바로 키보드로 다시 연다
         await userEvent.keyboard("{ArrowDown}");
         await waitFor(() =>
             expect(trigger).toHaveAttribute("aria-expanded", "true")

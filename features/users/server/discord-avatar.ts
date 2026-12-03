@@ -88,7 +88,7 @@ async function downloadDiscordAvatar(
 }
 
 /**
- * `users.avatar` 에 넣을 값을 돌려준다. Discord 사진은 NosLog 공개 저장소에 복사한 주소로만 저장한다 —
+ * `users.avatar` 에 넣을 값을 돌려준다. Discord 사진은 NosLog 공개 저장소에 복사한 주소로만 저장한다.
  * Discord CDN 주소에는 Discord 사용자 식별자가 들어 있어, 그대로 쓰면 「Discord 비공개」 여도 드러난다.
  * 복사하지 못하면 null(기본 사진)이고 로그인은 그대로 이어진다
  */

@@ -17,8 +17,8 @@
     height: var(--nl-check-box-size);
     opacity: 0;
 }
-/* 체크박스 · 라디오 = Spectrum 2 — 1px 경계 gray-800 · 면 gray-25, 고른 면 gray-800.
-   올림 · 누름 · 키 포커스에도 몸통은 그대로, 비활성 gray-400 */
+/* 체크박스, 라디오 = Spectrum 2: 1px 경계 gray-800, 면 gray-25, 고른 면 gray-800.
+   올림, 누름, 키 포커스에도 몸통은 그대로, 비활성 gray-400 */
 .noslog-ui .nl-check__box {
     display: flex;
     align-items: center;
@@ -33,7 +33,7 @@
     transition: background-color var(--nl-motion-duration-d3)
         var(--nl-ease-easing);
 }
-/* 체크는 상자보다 6 작게(상자 20 → 14). Lucide 모양 그대로 선만 3 */
+/* 체크는 상자보다 6 작게(상자 20, 14). Lucide 모양 그대로 선만 3 */
 .noslog-ui .nl-check__box > svg {
     width: calc(var(--nl-check-box-size) - var(--nl-spacing-6));
     height: calc(var(--nl-check-box-size) - var(--nl-spacing-6));

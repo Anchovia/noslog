@@ -17,18 +17,18 @@ interface ImageUploadTokenRequest {
     access: "public" | "private";
     pathnameWithoutExtension: string;
     contentType: string;
-    /** 한도를 차지하기 전에 보는 조건 — 실패 결과를 돌려주면 차지하지 않고 그대로 답한다 */
+    /** 한도를 차지하기 전에 보는 조건: 실패 결과를 돌려주면 차지하지 않고 그대로 답한다 */
     beforeClaim?: () => Promise<ActionFailure | null>;
     limitMessage: string;
     /** 토큰이 형식 때문에 나오지 않았을 때의 답. null 이면 오류로 다뤄 기록하고 errorMessage 로 답한다 */
     refusedTypeMessage: string | null;
     errorMessage: string;
     logError: (error: unknown) => void;
-    /** 반납이 실패했을 때 — 없으면 넘어간다 */
+    /** 반납이 실패했을 때: 없으면 넘어간다 */
     onReleaseError?: (error: unknown) => void;
 }
 
-// 한도 차지 → 토큰 발급 → 발급하지 못하면 차지한 한도 반납. 로그인 · 형식 확인은 부르는 쪽이 먼저 한다
+// 한도 차지, 토큰 발급, 발급하지 못하면 차지한 한도 반납. 로그인, 형식 확인은 부르는 쪽이 먼저 한다
 export async function requestImageUploadToken({
     userId,
     purpose,

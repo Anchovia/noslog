@@ -13,7 +13,7 @@ import { getUser } from "@/lib/user";
 
 import { EventBanner, eventPeriod, EventStatusTag } from "./event-parts";
 
-// 이벤트 상세 — 공지 상세와 같은 문법(상태 · 기간 한 줄 → 제목) + 대표 이미지 + 본문(공지 렌더러)
+// 이벤트 상세: 공지 상세와 같은 문법(상태, 기간 한 줄, 제목) + 대표 이미지 + 본문(공지 렌더러)
 export default async function EventDetail({
     event,
     own,
@@ -22,7 +22,7 @@ export default async function EventDetail({
         older: PublicEventItem | null;
         newer: PublicEventItem | null;
     };
-    /** 작성자가 보는 중 — 공개판과 다른 고친 판이 있으면 안내, 고치기 링크 */
+    /** 작성자가 보는 중: 공개판과 다른 고친 판이 있으면 안내, 고치기 링크 */
     own: { editing: boolean } | null;
 }) {
     const [{ locale, t }, user] = await Promise.all([
@@ -81,7 +81,7 @@ export default async function EventDetail({
                     siteUrl={SITE_URL}
                     externalLabel={t("shell.externalLink")}
                 />
-                {/* 글에 딸린 투표(2026-09-23 V2) */}
+                {/* 글에 딸린 투표 */}
                 {poll ? (
                     <PollWidget poll={poll} isAuthenticated={Boolean(user)} />
                 ) : null}

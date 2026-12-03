@@ -7,13 +7,17 @@ import SearchField from "@/components/ui/search-field";
 import { LoadingStatus, SkeletonText } from "@/components/ui/skeleton";
 import useMediaQuery from "@/lib/hooks/use-media-query";
 
+import { ArcadeMapSlot, useArcadeMapActive } from "./arcade-map-host";
 import ArcadeMapSheet from "./arcade-map-sheet";
 
 const noop = () => {};
 
-// 지도는 모양을 모르는 한 덩어리 — 지도 자신의 로딩 상태와 같은 가운데 스피너 하나
+// 지도는 모양을 모르는 한 덩어리: 지도 자신의 로딩 상태와 같은 가운데 스피너 하나.
+// 이미 떠 있는 지도가 있으면 스피너 대신 그 지도를 그대로 둔다
 function MapLoading() {
     const t = useTranslations();
+    const mapActive = useArcadeMapActive();
+    if (mapActive) return <ArcadeMapSlot />;
     return (
         <div className="nl-arcade-map" data-state="loading">
             <div className="nl-arcade-map__canvas" />

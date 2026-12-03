@@ -16,13 +16,13 @@ export interface SortMenuOption<Value extends string> {
     label: string;
     description?: string;
     disabled?: boolean;
-    /** 고르면 종속 섹션이 붙는 항목 — 고른 뒤에도 메뉴를 닫지 않는다 */
+    /** 고르면 종속 섹션이 붙는 항목: 고른 뒤에도 메뉴를 닫지 않는다 */
     hasDependent?: boolean;
 }
 
 /**
- * 정렬 메뉴 — 배타 선택이라 팝업 버튼(HIG) / 단일 선택 드롭다운(Carbon) 형태.
- * 전 폭에서 같은 팝오버를 쓰고 즉시 적용한다. 종속 옵션(정렬 난이도·방향)은 children 으로 아래에 붙는다.
+ * 정렬 메뉴: 배타 선택이라 팝업 버튼(HIG) / 단일 선택 드롭다운(Carbon) 형태.
+ * 전 폭에서 같은 팝오버를 쓰고 즉시 적용한다. 종속 옵션(정렬 난이도, 방향)은 children 으로 아래에 붙는다.
  */
 export default function SortMenu<Value extends string>({
     label,
@@ -41,19 +41,19 @@ export default function SortMenu<Value extends string>({
     onOpenChange?: (open: boolean) => void;
     children?: ReactNode;
     className?: string;
-    /** 정렬 트리거는 모든 폭에서 같은 면 · 모서리 full — 높이만 줄 단계를 따른다(폰 M · 1056 이상 L) */
+    /** 정렬 트리거는 모든 폭에서 같은 면, 모서리 full: 높이만 줄 단계를 따른다(폰 M, 1056 이상 L) */
     size?: "sm";
 }) {
     const t = useTranslations();
     const [open, setOpen] = useState(false);
     const current = options.find((option) => option.value === value);
-    // 종속 섹션이 실제로 있을 때만 구분선·영역을 그리고, 없으면 고르는 즉시 닫는다
+    // 종속 섹션이 실제로 있을 때만 구분선, 영역을 그리고, 없으면 고르는 즉시 닫는다
     const dependent = Children.toArray(children).filter(Boolean);
     function changeOpen(next: boolean) {
         setOpen(next);
         onOpenChange?.(next);
     }
-    // 위·아래 화살표로 항목 사이를 옮긴다 (라디오 그룹 관례) — 선택은 Enter/Space
+    // 위, 아래 화살표로 항목 사이를 옮긴다 (라디오 그룹 관례): 선택은 Enter/Space
     function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
         const direction =
             event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
@@ -101,7 +101,7 @@ export default function SortMenu<Value extends string>({
                             className="nl-sort-menu__group"
                             onKeyDown={moveFocus}
                         >
-                            {/* 소제목은 종속 구역이 붙어 그룹이 둘 이상일 때만 — 하나면 트리거 라벨이 이미 이름 (2026-09-16) */}
+                            {/* 소제목은 종속 구역이 붙어 그룹이 둘 이상일 때만: 하나면 트리거 라벨이 이미 이름 */}
                             {dependent.length ? (
                                 <p className="nl-sort-menu__heading nl-metadata">
                                     {label}

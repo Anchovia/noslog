@@ -15,7 +15,7 @@ import { getSyncHealthTagTone } from "@/lib/admin/sync-health";
 
 type AdminSync = Awaited<ReturnType<typeof getAdminSyncs>>["syncs"][number];
 
-// 동기화 표 한 줄(판 2) — 수신 데이터 상태 · 오류 · 완료 시각은 ⋯ 「자세히 보기」 서랍에
+// 동기화 표 한 줄: 수신 데이터 상태, 오류, 완료 시각은 ⋯ 「자세히 보기」 서랍에
 export default function AdminSyncRow({ sync }: { sync: AdminSync }) {
     const [open, setOpen] = useState(false);
     const userName =

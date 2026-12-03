@@ -21,7 +21,7 @@ function imageExtension(contentType: ImageContentType) {
 }
 
 // 클라이언트 토큰은 30초 동안 몇 번이든 쓸 수 있다. 무작위 경로를 여기서 정하고 덮어쓰기를 막아(기본값)
-// 같은 토큰으로 두 번째 파일을 올리면 「이미 있음」 으로 실패하게 한다 — 발급 한도가 실제 업로드 한도가 된다
+// 같은 토큰으로 두 번째 파일을 올리면 「이미 있음」 으로 실패하게 한다. 발급 한도가 실제 업로드 한도가 된다
 function singleUsePathname(
     pathnameWithoutExtension: string,
     contentType: ImageContentType
@@ -29,7 +29,7 @@ function singleUsePathname(
     return `${pathnameWithoutExtension}-${randomUUID()}.${imageExtension(contentType)}`;
 }
 
-// 우리 저장소의 호스트 — 읽기 · 쓰기 토큰(vercel_blob_rw_<저장소 id>_<비밀>)의 저장소 id 로 만든다(next.config.mjs 와 같은 규칙).
+// 우리 저장소의 호스트: 읽기, 쓰기 토큰(vercel_blob_rw_<저장소 id>_<비밀>)의 저장소 id 로 만든다(next.config.mjs 와 같은 규칙).
 // 접미사만 보면 다른 사람의 Vercel Blob 저장소 주소도 통과한다
 function blobHostname(access: "public" | "private") {
     const token =
@@ -63,7 +63,7 @@ function privateBlobToken() {
     return token;
 }
 
-// 로그인 확인을 마친 서버 액션에서 이미지 한 장 전용 토큰을 발급함
+// 로그인 확인을 마친 서버 액션에서 이미지 한 장 전용 토큰을 발한다
 export async function createImageUploadToken(
     pathnameWithoutExtension: string,
     contentType: string
@@ -81,7 +81,7 @@ export async function createImageUploadToken(
     return { pathname, token };
 }
 
-// 검정 증빙과 피드백은 공개 URL로 노출되지 않는 별도 Blob Store를 사용함
+// 검정 증빙과 피드백은 공개 URL로 노출되지 않는 별도 Blob Store를 사한다
 export async function createPrivateImageUploadToken(
     pathnameWithoutExtension: string,
     contentType: string
@@ -102,7 +102,7 @@ export async function createPrivateImageUploadToken(
 
 const IMAGE_SIGNATURE_BYTES = 12;
 
-// 선언한 형식과 실제 파일 머리가 같은지 본다 — 이미지 형식만 붙여 올린 다른 파일을 걸러낸다
+// 선언한 형식과 실제 파일 머리가 같은지 본다. 이미지 형식만 붙여 올린 다른 파일을 걸러낸다
 async function hasDeclaredImageBytes(
     url: string,
     access: "public" | "private",
@@ -128,7 +128,7 @@ async function hasDeclaredImageBytes(
     return detectImageContentType(bytes.subarray(0, filled)) === contentType;
 }
 
-// 저장 전에 현재 Blob Store의 파일과 경로, 형식, 크기, 파일 머리를 다시 검증함
+// 저장 전에 현재 Blob Store의 파일과 경로, 형식, 크기, 파일 머리를 다시 검한다
 export async function isValidImageBlob(url: string, pathnamePrefix: string) {
     if (!hasBlobHostname(url, "public")) return false;
 
@@ -146,11 +146,11 @@ export async function isValidImageBlob(url: string, pathnamePrefix: string) {
     }
 }
 
-// 본문 화면이 그리는 폴더 — features/announcements/components/announcement-body.tsx 의 BODY_IMAGE_PATHS 와 같다
+// 본문 화면이 그리는 폴더: features/announcements/components/announcement-body.tsx 의 BODY_IMAGE_PATHS 와 같다
 const BODY_IMAGE_PREFIXES = ["announcements/", "events/"];
 
 // 본문에 새로 들어온 우리 공개 저장소 이미지가 실제 이미지인지 본다. 올리기 토큰은 형식 선언만 확인하므로 글을 저장할 때 파일 머리를 본다.
-// 고치기 전 본문에 이미 있던 주소는 다시 보지 않는다. 화면이 그리지 않는 주소(다른 호스트 · 다른 폴더)는 건너뛴다
+// 고치기 전 본문에 이미 있던 주소는 다시 보지 않는다. 화면이 그리지 않는 주소(다른 호스트, 다른 폴더)는 건너뛴다
 export async function hasInvalidBodyImage(content: string, previous = "") {
     const host = blobHostname("public");
     if (!host) return false;
@@ -200,8 +200,8 @@ export async function getPrivateImageBlob(url: string) {
     });
 }
 
-// 브라우저가 바로 올린 원본을 촬영 정보를 뺀 파일로 같은 경로에 덮어쓴다 — 주소가 그대로라 기록과 중복 확인이 달라지지 않는다.
-// 읽기 · 다시 만들기 · 덮어쓰기 가운데 하나라도 안 되면 던진다. 부르는 쪽은 그 주소를 기록하지 않는다
+// 브라우저가 바로 올린 원본을 촬영 정보를 뺀 파일로 같은 경로에 덮어쓴다. 주소가 그대로라 기록과 중복 확인이 달라지지 않는다.
+// 읽기, 다시 만들기, 덮어쓰기 가운데 하나라도 안 되면 던진다. 부르는 쪽은 그 주소를 기록하지 않는다
 export async function stripPrivateImageBlobMetadata(url: string) {
     const original = await getPrivateImageBlob(url);
     if (original?.statusCode !== 200)

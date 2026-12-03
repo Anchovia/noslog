@@ -55,8 +55,8 @@ function tabClass(active: boolean) {
 }
 
 /**
- * 유저 기여 검토 — 「곡 정보」 (BPM · 노트 수 · 길이 · 수록일 제안, 2026-09-23)와
- * 「채보」 (유저 채보 초안, 2026-09-24 3단계). 운영자만 반영 · 공개한다
+ * 유저 기여 검토: 「곡 정보」 (BPM, 노트 수, 길이, 수록일 제안)와
+ * 「채보」 (유저 채보 초안). 운영자만 반영, 공개한다
  */
 export default async function AdminContributionsPage({
     searchParams,
@@ -140,7 +140,7 @@ async function FieldProposals({
                 <AdminCardHead
                     title="기여"
                     actions={
-                        // 대기 현황(2026-10-01 G1) — 기여자 쪽 제안 창과 같은 숫자를 운영자도 본다. 대기 건수는 탭에 있다
+                        // 대기 현황: 기여자 쪽 제안 창과 같은 숫자를 운영자도 본다. 대기 건수는 탭에 있다
                         queue.pending ? (
                             <p className="nl-metadata text-nl-subdued">
                                 {queue.oldestDays

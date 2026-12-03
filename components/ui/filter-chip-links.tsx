@@ -9,8 +9,8 @@ import useScrollFade from "@/lib/hooks/use-scroll-fade";
 import useSegmentPill from "@/lib/hooks/use-segment-pill";
 
 /**
- * 목록 위 분류 칩 줄(공지 · 이벤트) — 모양은 FilterChips(작은 컨트롤 높이 · 선택 = 고른 면 · 선 없음 · 체크)와 같고 항목이 링크, 글자는 16/22(고르면 bold).
- * 주소가 곧 상태라 새로고침 · 공유 · 뒤로 가기에 그대로 남는다. 하나만 고른다. 미리 불러오기는 공용 링크(IntentLink) 규칙.
+ * 목록 위 분류 칩 줄(공지, 이벤트): 모양은 FilterChips(작은 컨트롤 높이, 선택 = 고른 면, 선이 없다, 체크)와 같고 항목이 링크, 글자는 16/22(고르면 bold).
+ * 주소가 곧 상태라 새로고침, 공유, 뒤로 가기에 그대로 남는다. 하나만 고른다. 미리 불러오기는 공용 링크(IntentLink) 규칙.
  */
 export default function FilterChipLinks({
     label,

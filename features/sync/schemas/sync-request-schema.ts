@@ -87,7 +87,7 @@ export const syncRequestSchema = syncTokenSchema.extend({
                 z.object({
                     name: z.string().min(1).max(64),
                     play_count: z.number().int().min(0).max(10_000_000),
-                    // 북마클릿이 함께 보내는 NOS(travel_info) · 브로치는 읽는 곳이 없어 받지 않는다(2026-10-16 K5)
+                    // 북마클릿이 함께 보내는 NOS(travel_info), 브로치는 읽는 곳이 없어 받지 않는다
                     last: z.object({
                         playtime: z.string().max(64),
                     }),

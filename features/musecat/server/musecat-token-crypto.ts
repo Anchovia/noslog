@@ -4,7 +4,7 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 import { serverEnv } from "@/lib/env/server";
 
-/** 뮤즈캣 토큰 보관 — AES-256-GCM, 무작위 96비트 IV, AAD 로 다른 줄 · 칸에 옮겨 붙이지 못하게 한다(OWASP · coder dbcrypt 방식) */
+/** 뮤즈캣 토큰 보관: AES-256-GCM, 무작위 96비트 IV, AAD 로 다른 줄, 칸에 옮겨 붙이지 못하게 한다(OWASP, coder dbcrypt 방식) */
 export const MUSECAT_TOKEN_KEY_ID = "k1";
 
 function key() {

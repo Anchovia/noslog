@@ -1,3 +1,14 @@
+/** Discord 말풍선 값: 「닉네임 @사용자명」, 닉네임이 없거나 사용자명과 같으면 「@사용자명」만 */
+export function formatDiscordIdentity(
+    name: string | null | undefined,
+    username: string | null | undefined
+) {
+    const tag = username ? `@${username}` : "";
+    return [name && name !== username ? name : "", tag]
+        .filter(Boolean)
+        .join(" ");
+}
+
 export function formatProfileDate(
     value: string | null,
     locale: "ko" | "ja" | "en" = "ko",

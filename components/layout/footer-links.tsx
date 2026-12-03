@@ -2,7 +2,7 @@ import { ExternalLink } from "lucide-react";
 
 import IntentLink from "@/components/ui/intent-link";
 
-// 셸 푸터와 오락실 시트 끝 푸터가 같이 쓰는 내용 — 링크 줄과 서비스 고지
+// 셸 푸터와 오락실 시트 끝 푸터가 같이 쓰는 내용: 링크 줄과 서비스 고지
 export default function FooterLinks({
     termsHref,
     termsLabel,

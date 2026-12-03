@@ -20,7 +20,7 @@ import type {
 } from "@/features/polls/server/poll-service";
 
 /**
- * 글에 붙는 투표 위젯 — 투표 전에는 선택지 줄, 투표 뒤에는 라벨 오른쪽 퍼센트 + 그 아래 막대.
+ * 글에 붙는 투표 위젯: 투표 전에는 선택지 줄, 투표 뒤에는 라벨 오른쪽 퍼센트 + 그 아래 막대.
  * 한 개만 고르는 투표는 누르면 바로 반영하고, 여러 개는 「투표하기」 로 모아서 낸다(Discourse 규칙).
  * 로그인하지 않았으면 공개된 결과만 보이고, 결과가 아직 비공개면 제목 줄 끝에 로그인 링크를 둔다.
  */
@@ -37,12 +37,12 @@ export default function PollWidget({
     const pathname = usePathname();
     const [state, setState] = useState(poll);
     const [picked, setPicked] = useState<number[]>(poll.myOptionIds);
-    // 고르는 줄은 「투표할 수 있는 사람」 에게만 — 비로그인 · 마감은 결과만 본다
+    // 고르는 줄은 「투표할 수 있는 사람」 에게만: 비로그인, 마감은 결과만 본다
     const [editing, setEditing] = useState(
         isAuthenticated && !poll.closed && poll.myOptionIds.length === 0
     );
     const [pending, startTransition] = useTransition();
-    // 즉시 저장 상태(설정 화면과 같다) — 저장 중 · 저장됨 · 실패 + 다시 시도를 목록 아래 한 곳에
+    // 즉시 저장 상태(설정 화면과 같다). 저장 중, 저장된다, 실패 + 다시 시도를 목록 아래 한 곳에
     const [saved, setSaved] = useState(false);
     const [failed, setFailed] = useState<{
         message: string;
@@ -75,7 +75,7 @@ export default function PollWidget({
                 };
             }
             if (!result.success) {
-                // 한 개 투표는 누른 줄만 되돌린다 — 여러 개는 고르던 것을 두고 「투표하기」 로 다시 낸다
+                // 한 개 투표는 누른 줄만 되돌린다. 여러 개는 고르던 것을 두고 「투표하기」 로 다시 낸다
                 if (!state.multiple) setPicked(state.myOptionIds);
                 setFailed({
                     message: result.message,
@@ -84,7 +84,7 @@ export default function PollWidget({
                 });
                 return;
             }
-            // 서버가 돌려준 값으로 맞춘다 — 새로 고치지 않아도 결과가 바뀐다
+            // 서버가 돌려준 값으로 맞춘다. 새로 고치지 않아도 결과가 바뀐다
             setState(result.poll);
             setEditing(false);
             setSaved(true);
@@ -220,7 +220,7 @@ export default function PollWidget({
                     role="alert"
                     title={failed.message}
                     action={
-                        // 다시 시도는 한 개 투표의 서버 · 연결 실패만 — 여러 개는 「투표하기」 가 지금 고른 것을 다시 낸다
+                        // 다시 시도는 한 개 투표의 서버, 연결 실패만: 여러 개는 「투표하기」 가 지금 고른 것을 다시 낸다
                         failed.retryable && !state.multiple ? (
                             <Button
                                 variant="ghost"
@@ -257,7 +257,7 @@ export default function PollWidget({
                 <span className="nl-metadata nl-muted">
                     {t("poll.voterCount", { count: state.voterCount })}
                 </span>
-                {/* 여러 개 고르기는 「투표하기」 로 모아서 낸다 · 이미 낸 표는 「다시 고르기」 */}
+                {/* 여러 개 고르기는 「투표하기」 로 모아서 낸다, 이미 낸 표는 「다시 고르기」 */}
                 {canVote && (editing || !voted) && state.multiple ? (
                     <ActionButton
                         size="sm"

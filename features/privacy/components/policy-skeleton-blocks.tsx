@@ -4,7 +4,7 @@ import { useLocale } from "@/components/i18n/locale-provider";
 import { SkeletonText } from "@/components/ui/skeleton";
 import useMediaQuery from "@/lib/hooks/use-media-query";
 
-/** 문서 본문 블록 스켈레톤 — 블록 종류 · 표 행 수 · 소제목은 실제와 같고, 줄 수만 글자 수와 폭으로 어림한다(근사) */
+/** 문서 본문 블록 스켈레톤: 블록 종류, 표 행 수, 소제목은 실제와 같고, 줄 수만 글자 수와 폭으로 어림한다(근사) */
 export type PolicySkeletonBlock =
     | { kind: "paragraph"; length: number }
     | { kind: "item"; title: string; length: number }
@@ -13,7 +13,7 @@ export type PolicySkeletonBlock =
     | { kind: "table"; head: string[]; rows: number[][] }
     | { kind: "code"; lines: number };
 
-// 한 줄에 들어가는 글자 수 어림 — 폰(342 안팎)과 읽기 폭, 한글 · 일본어는 글자 폭이 두 배라 절반
+// 한 줄에 들어가는 글자 수 어림: 폰(342 안팎)과 읽기 폭, 한글, 일본어는 글자 폭이 두 배라 절반
 const CHARS_PER_LINE = { phone: 44, wide: 90 };
 
 function useCharsPerLine() {

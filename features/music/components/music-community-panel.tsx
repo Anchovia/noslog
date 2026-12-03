@@ -61,7 +61,7 @@ export default function MusicCommunityPanel({
             ) : null}
             {data ? (
                 <div className="nl-community-columns">
-                    {/* 평가 탭 = 패턴 투표 → 서열 투표 → 의견. 집계 결과(패턴 경향 · 서열 배치)는 개요 · 머리에 (2026-09-16) */}
+                    {/* 평가 탭: 패턴 투표, 서열 투표, 의견. 집계 결과(패턴 경향, 서열 배치)는 개요, 머리에 */}
                     <div className="nl-stack">
                         <PatternEvaluationForm
                             chartId={music.chartDetail.id}
@@ -80,7 +80,7 @@ export default function MusicCommunityPanel({
                             }
                         />
                     </div>
-                    {/* 의견 = 구역 제목 → 작성 칸(새 의견) → 목록. 내 의견이 있으면 작성 칸 대신 내 줄의 「수정」 이 그 자리에서 펼친다 (2026-09-16) */}
+                    {/* 의견: 구역 제목, 작성 칸(새 의견), 목록. 내 의견이 있으면 작성 칸 대신 내 줄의 「수정」 이 그 자리에서 펼친다 */}
                     <CommunityOpinions
                         chartId={music.chartDetail.id}
                         initialData={data.opinions}

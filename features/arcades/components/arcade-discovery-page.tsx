@@ -36,16 +36,16 @@ import { arcadeDiscoverySchema } from "@/features/arcades/schemas/public-arcade-
 import useMediaQuery from "@/lib/hooks/use-media-query";
 import useUrlSearchField from "@/lib/hooks/use-url-search-field";
 
-import ArcadeDiscoveryMap from "./arcade-discovery-map";
+import { ArcadeMapSlot } from "./arcade-map-host";
 import ArcadeMapSheet from "./arcade-map-sheet";
 import ArcadeResultCard from "./arcade-result-card";
 
 const SORTS = ["distance", "name", "preferred"] as const;
 
 /**
- * 오락실 찾기 — 지도와 목록이 한 집합이다.
- * 1056 미만: 페이지는 화면 높이에 고정되고(스크롤 없음) 지도가 남은 높이를 채운다.
- * 목록은 시트 — 내림(손잡이 · 요약 줄 · 첫 카드) / 올림(지도 위쪽 끝까지), 시트 안에서만 스크롤한다.
+ * 오락실 찾기: 지도와 목록이 한 집합이다.
+ * 1056 미만: 페이지는 화면 높이에 고정되고(스크롤이 없다) 지도가 남은 높이를 채운다.
+ * 목록은 시트: 내림(손잡이, 요약 줄, 첫 카드) / 올림(지도 위쪽 끝까지), 시트 안에서만 스크롤한다.
  * 끄는 동안 시트가 손가락을 따라오고, 놓거나 탭하면 그 단계로 움직여 멈춘다.
  * 지도가 못 뜨면 보통 흐름으로 돌아간다.
  * 1056+: 목록 | 지도 1:1, 카드에 올리면 핀이 커지고 지도를 움직이면 「이 지역에서 검색」.
@@ -84,7 +84,7 @@ export default function ArcadeDiscoveryPage({
         select,
         expand,
     } = useArcadeSession();
-    // 지도를 그 핀으로 옮기라는 요청 — seq 로 같은 카드를 다시 눌러도 다시 옮긴다
+    // 지도를 그 핀으로 옮기라는 요청: seq 로 같은 카드를 다시 눌러도 다시 옮긴다
     const [focusRequest, setFocusRequest] = useState<{
         id: number;
         seq: number;
@@ -178,7 +178,7 @@ export default function ArcadeDiscoveryPage({
         if (open) form.reset(values);
         setFilterOpen(open);
     }
-    // 내 주변만 보기·가까운 순 — 위치 권한을 받아 origin 을 잡고, 성공했을 때만 켠다
+    // 내 주변만 보기, 가까운 순: 위치 권한을 받아 origin 을 잡고, 성공했을 때만 켠다
     // URL 로 들고 들어왔는데 위치가 없으면 한 번 요청한다 (실패하면 켜진 상태만 남고 거리 정렬은 빠진다)
     const requestedFromUrl = useRef(false);
     const requestNearbyFromUrl = useEffectEvent(() => nearby(() => undefined));
@@ -251,7 +251,7 @@ export default function ArcadeDiscoveryPage({
         if (sheetLayout) setSheet("expanded");
         setFocusRequest((current) => ({ id, seq: (current?.seq ?? 0) + 1 }));
     }
-    // 1056 미만 — 시트를 내려 지도를 보이고 그 핀으로 옮긴다. 내린 시트에는 그 카드가 보이게 목록을 그 카드부터
+    // 1056 미만: 시트를 내려 지도를 보이고 그 핀으로 옮긴다. 내린 시트에는 그 카드가 보이게 목록을 그 카드부터
     function showOnMap(id: number) {
         select(id);
         setSheet("collapsed");
@@ -319,7 +319,7 @@ export default function ArcadeDiscoveryPage({
             data-sheet-layout={mapState !== "error" || undefined}
             data-sheet={sheet}
         >
-            {/* 검색줄 옆 필터 자리는 CSS 미디어 쿼리가 아니라 같은 판정(popover)으로 — 둘이 엇갈리면 세 개가 한 줄에 낀다 */}
+            {/* 검색줄 옆 필터 자리는 CSS 미디어 쿼리가 아니라 같은 판정(popover)으로: 둘이 엇갈리면 세 개가 한 줄에 낀다 */}
             <div
                 className="nl-arcades__head"
                 data-compact={popover ? undefined : ""}
@@ -333,8 +333,8 @@ export default function ArcadeDiscoveryPage({
                     clearLabel={t("discovery.clearQuery")}
                     onClear={search.clear}
                 />
-                {/* 672 미만: 필터는 검색줄 오른쪽 아이콘 버튼, 정렬은 시트 요약 줄 — 지도가 한 줄 더 보인다(2026-09-15).
-                    672 이상은 다른 목록과 같은 정렬 · 필터 툴바 */}
+                {/* 672 미만: 필터는 검색줄 오른쪽 아이콘 버튼, 정렬은 시트 요약 줄: 지도가 한 줄 더 보인다.
+                    672 이상은 다른 목록과 같은 정렬, 필터 툴바 */}
                 <div className="nl-arcades__controls">
                     <div className="nl-filter-toolbar">
                         {popover ? (
@@ -455,37 +455,6 @@ export default function ArcadeDiscoveryPage({
                                     />
                                 </FilterGroup>
                                 <FilterGroup label={t("arcades.region")}>
-                                    <FilterChips
-                                        label={t("arcades.nearMe")}
-                                        value={
-                                            draft.near ? ["near" as const] : []
-                                        }
-                                        onValueChange={(chosen) => {
-                                            const near =
-                                                chosen.includes("near");
-                                            const apply = () => {
-                                                form.setValue("near", near);
-                                                if (popover)
-                                                    commit({ ...values, near });
-                                            };
-                                            if (near && !origin) nearby(apply);
-                                            else apply();
-                                        }}
-                                        options={[
-                                            {
-                                                value: "near",
-                                                label: t(
-                                                    locationState ===
-                                                        "requesting"
-                                                        ? "arcades.nearMeBusy"
-                                                        : "arcades.nearMe"
-                                                ),
-                                                disabled:
-                                                    locationState ===
-                                                    "requesting",
-                                            },
-                                        ]}
-                                    />
                                     <div className="nl-control nl-arcades__region">
                                         <Controller
                                             control={form.control}
@@ -524,6 +493,37 @@ export default function ArcadeDiscoveryPage({
                                             )}
                                         />
                                     </div>
+                                    <FilterChips
+                                        label={t("arcades.nearMe")}
+                                        value={
+                                            draft.near ? ["near" as const] : []
+                                        }
+                                        onValueChange={(chosen) => {
+                                            const near =
+                                                chosen.includes("near");
+                                            const apply = () => {
+                                                form.setValue("near", near);
+                                                if (popover)
+                                                    commit({ ...values, near });
+                                            };
+                                            if (near && !origin) nearby(apply);
+                                            else apply();
+                                        }}
+                                        options={[
+                                            {
+                                                value: "near",
+                                                label: t(
+                                                    locationState ===
+                                                        "requesting"
+                                                        ? "arcades.nearMeBusy"
+                                                        : "arcades.nearMe"
+                                                ),
+                                                disabled:
+                                                    locationState ===
+                                                    "requesting",
+                                            },
+                                        ]}
+                                    />
                                 </FilterGroup>
                             </form>
                         </FilterSurface>
@@ -549,19 +549,21 @@ export default function ArcadeDiscoveryPage({
                 measureKey={`${result.length}-${tokens.length}-${bounds ? "b" : ""}`}
                 bodyRef={bodyRef}
                 map={
-                    <ArcadeDiscoveryMap
-                        inlineError
-                        appKey={appKey}
-                        arcades={result}
-                        selectedId={selectedId}
-                        highlightedId={highlightedId}
-                        focusRequest={focusRequest}
-                        // 지도 전용 영역 — 휠·두 손가락으로 확대·축소(버튼 없음). 상세 위치 지도는 페이지 스크롤이 걸려 휠을 끔
-                        wheelZoom
-                        labels
-                        onSelect={selectFromMap}
-                        onSearchArea={setBounds}
-                        onStateChange={setMapState}
+                    <ArcadeMapSlot
+                        mapProps={{
+                            inlineError: true,
+                            appKey,
+                            arcades: result,
+                            selectedId,
+                            highlightedId,
+                            focusRequest,
+                            // 지도 전용 영역: 휠, 두 손가락으로 확대, 축소(버튼이 없다). 상세 위치 지도는 페이지 스크롤이 걸려 휠을 끔
+                            wheelZoom: true,
+                            labels: true,
+                            onSelect: selectFromMap,
+                            onSearchArea: setBounds,
+                            onStateChange: setMapState,
+                        }}
                     />
                 }
                 head={

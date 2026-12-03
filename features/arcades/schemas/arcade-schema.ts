@@ -33,7 +33,7 @@ export const ARCADE_CREDIT_LABEL_MAX_LENGTH = 20;
 export const ARCADE_PHONE_MAX_LENGTH = 30;
 export const ARCADE_WEBSITE_MAX_LENGTH = 300;
 export const ARCADE_HOURS_EXCEPTION_MAX = 30;
-// 공개 상세 사진 자리 0·1·2(ArcadePublicPhoto.slot) — 첫 사진이 대표
+// 공개 상세 사진 자리 0, 1, 2(ArcadePublicPhoto.slot): 첫 사진이 대표
 export const ARCADE_PHOTO_MAX = 3;
 export const ARCADE_PHOTO_ALT_MAX_LENGTH = 120;
 
@@ -52,7 +52,7 @@ const conditionValues = ARCADE_CABINET_CONDITIONS.map(({ value }) => value) as [
     ...(typeof ARCADE_CABINET_CONDITIONS)[number]["value"][],
 ];
 
-// 공개 상세가 http·https 주소만 링크로 보여 준다(publicWebsite) — 같은 규칙으로 받는다
+// 공개 상세가 http, https 주소만 링크로 보여 준다(publicWebsite): 같은 규칙으로 받는다
 function isHttpUrl(value: string) {
     try {
         return ["https:", "http:"].includes(new URL(value).protocol);
@@ -105,7 +105,7 @@ const businessHoursSchema = z.object({
     sunday: dayHoursSchema,
 });
 
-// 날짜별 예외 한 줄 — 휴무면 시간은 쓰지 않는다
+// 날짜별 예외 한 줄: 휴무면 시간은 쓰지 않는다
 const hoursExceptionSchema = z.object({
     date: z.string().trim(),
     closed: z.boolean(),
@@ -122,7 +122,7 @@ const facilityValues = ARCADE_FACILITIES.map(({ value }) => value) as [
     ...(typeof ARCADE_FACILITIES)[number]["value"][],
 ];
 
-// 특징 한 칸 — 빈 값(모름) 또는 그 항목의 보기 중 하나
+// 특징 한 칸: 빈 값(모름) 또는 그 항목의 보기 중 하나
 function featureValueSchema(
     key: (typeof ARCADE_CABINET_FEATURES)[number]["key"]
 ) {
@@ -139,7 +139,7 @@ function featureValueSchema(
         .transform((value) => knownFeatureValue(key, value));
 }
 
-// 기체 한 줄 — 공개 기체 행과 같은 규칙: 상태(양호·보통·주의)는 가동일 때만 남기고, 보통·주의는 상태 이유 필수
+// 기체 한 줄: 공개 기체 행과 같은 규칙: 상태(양호, 보통, 주의)는 가동일 때만 남기고, 보통, 주의는 상태 이유 필수
 const cabinetSchema = z
     .object({
         cabinetId: z
@@ -177,7 +177,7 @@ const cabinetSchema = z
         availability: z.enum(availabilityValues, {
             error: "가동 여부를 선택해주세요.",
         }),
-        // 태그 · 특징 — 이 칸을 모르는 옛 화면에서 온 저장은 빈 값으로 받는다
+        // 태그, 특징: 이 칸을 모르는 옛 화면에서 온 저장은 빈 값으로 받는다
         tags: z
             .array(
                 z.enum(cabinetTagValues, { error: "기체 태그를 확인해주세요." })
@@ -195,6 +195,15 @@ const cabinetSchema = z
             .max(
                 ARCADE_CABINET_FEATURE_NOTE_MAX_LENGTH,
                 `기체 특징 기타는 ${ARCADE_CABINET_FEATURE_NOTE_MAX_LENGTH}자 이하로 입력해주세요.`
+            )
+            .default("")
+            .transform((value) => value || null),
+        cameraNote: z
+            .string()
+            .trim()
+            .max(
+                ARCADE_CABINET_FEATURE_NOTE_MAX_LENGTH,
+                `기체 특징 카메라는 ${ARCADE_CABINET_FEATURE_NOTE_MAX_LENGTH}자 이하로 입력해주세요.`
             )
             .default("")
             .transform((value) => value || null),
@@ -252,7 +261,7 @@ const arcadeBaseSchema = z.object({
     longitude: z.string().trim(),
     playPrice: optionalIntegerTextSchema("플레이 요금은", 1, 100000),
     coinCount: optionalIntegerTextSchema("코인 수는", 1, 100),
-    // 공개 요금 줄 「₩500 / 1크레딧」 의 단위 자리 — 비우면 코인 수로 적는다
+    // 공개 요금 줄 「₩500 / 1크레딧」 의 단위 자리: 비우면 코인 수로 적는다
     creditLabel: z
         .string()
         .trim()
@@ -287,7 +296,7 @@ const arcadeBaseSchema = z.object({
         )
         .transform((value) => value || null),
     businessHours: businessHoursSchema,
-    // 시설(주차 · 흡연실 …) — 이 칸을 모르는 옛 화면에서 온 저장은 저장된 시설을 그대로 둔다(null)
+    // 시설(주차, 흡연실 …): 이 칸을 모르는 옛 화면에서 온 저장은 저장된 시설을 그대로 둔다(null)
     facilities: z
         .array(z.enum(facilityValues, { error: "시설을 확인해주세요." }))
         .optional()
@@ -448,7 +457,7 @@ function normalizeArcadeInput(data: ArcadeBaseInput) {
                       openEveryDay: enabledDays === ARCADE_WEEKDAYS.length,
                   }
                 : null,
-        // 공개 영업시간 JSON 의 exceptions 형식(날짜 → 분 단위 영업 · 휴무 null), 날짜순. null 이면 저장된 예외 유지
+        // 공개 영업시간 JSON 의 exceptions 형식(날짜, 분 단위 영업, 휴무 null), 날짜순. null 이면 저장된 예외 유지
         hoursExceptions: data.hoursExceptions
             ? Object.fromEntries(
                   [...data.hoursExceptions]
@@ -496,6 +505,7 @@ interface ArcadeFormCabinetSource {
     screenLag?: string | null;
     soundVolume?: string | null;
     featureNote?: string | null;
+    cameraNote?: string | null;
 }
 
 interface ArcadeFormSource {
@@ -507,7 +517,7 @@ interface ArcadeFormSource {
     playPrice: number | null;
     coinCount: number | null;
     businessHours?: unknown;
-    // 공개 영업시간(ArcadePublicDetails.hours) — 있으면 옛 영업시간보다 먼저 쓴다. 날짜별 예외도 여기서 읽는다
+    // 공개 영업시간(ArcadePublicDetails.hours): 있으면 옛 영업시간보다 먼저 쓴다. 날짜별 예외도 여기서 읽는다
     hours?: unknown;
     phone?: string | null;
     website?: string | null;
@@ -600,6 +610,7 @@ export function createArcadeFormDefaultValues(
             soundVolume:
                 knownFeatureValue("soundVolume", cabinet.soundVolume) ?? "",
             featureNote: cabinet.featureNote ?? "",
+            cameraNote: cabinet.cameraNote ?? "",
             confirm: false,
         })),
         notes: source?.notes ?? "",
@@ -611,7 +622,7 @@ function booleanFromFormData(value: FormDataEntryValue | null) {
     return value === "true" || value === "on";
 }
 
-// 기체·날짜별 예외처럼 여러 줄인 칸은 JSON 한 칸으로 주고받는다
+// 기체, 날짜별 예외처럼 여러 줄인 칸은 JSON 한 칸으로 주고받는다
 function listFromFormData(value: FormDataEntryValue | null): unknown {
     if (typeof value !== "string" || value === "") return [];
     try {
@@ -684,7 +695,7 @@ export function createArcadeFormData(values: ArcadeValues, id?: number) {
         formData.set(`hours_${key}_open`, schedule?.open ?? "");
         formData.set(`hours_${key}_close`, schedule?.close ?? "");
     }
-    // 정규화된 예외(분 단위)를 입력 줄 형식으로 되돌려 보낸다 — 서버가 같은 스키마로 다시 검증한다
+    // 정규화된 예외(분 단위)를 입력 줄 형식으로 되돌려 보낸다. 서버가 같은 스키마로 다시 검증한다
     if (values.hoursExceptions !== null)
         formData.set(
             "hoursExceptions",
@@ -712,6 +723,7 @@ export function createArcadeFormData(values: ArcadeValues, id?: number) {
                 screenLag: cabinet.screenLag ?? "",
                 soundVolume: cabinet.soundVolume ?? "",
                 featureNote: cabinet.featureNote ?? "",
+                cameraNote: cabinet.cameraNote ?? "",
                 confirm: cabinet.confirm,
             }))
         )

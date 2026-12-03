@@ -12,7 +12,7 @@ import ProfilePlaysList from "./profile-plays-list";
 
 const LEVELS = [0, 1, 2, 3, 4] as const;
 
-/** 달력 칸 단계 — 0 = 플레이 없음, 1–4 = 그 사람의 가장 많이 한 날에 대한 비율 */
+/** 달력 칸 단계: 0 = 플레이가 없다, 1 부터 4 = 그 사람의 가장 많이 한 날에 대한 비율 */
 function activityLevel(count: number, max: number) {
     return count > 0 && max > 0 ? Math.min(4, Math.ceil((count / max) * 4)) : 0;
 }
@@ -25,9 +25,9 @@ export default function ProfileActivity({
 }: {
     userId: number;
     activity: ProfileActivityData;
-    /** 점수 비공개 프로필을 남이 보면 null — 목록 없이 달력만 */
+    /** 점수 비공개 프로필을 남이 보면 null: 목록 없이 달력만 */
     initialRecent: ProfileListPayload | null;
-    /** 숨긴 플레이 활동을 본인이 볼 때 — 제목 아래 「나에게만 보입니다」(2026-09-26 P1) */
+    /** 숨긴 플레이 활동을 본인이 볼 때: 제목 아래 「나에게만 보입니다」 */
     onlyMe?: boolean;
 }) {
     const t = useTranslations();
@@ -66,7 +66,7 @@ export default function ProfileActivity({
                 : null;
         }
     );
-    // 월 이름은 두 열 폭 넘게 떨어진 것만 — 첫 열의 달이 바로 다음 달과 겹치면 뺀다
+    // 월 이름은 두 열 폭 넘게 떨어진 것만: 첫 열의 달이 바로 다음 달과 겹치면 뺀다
     const weeks = starts.map((month, index) =>
         month && !starts.slice(index + 1, index + 3).some(Boolean)
             ? month

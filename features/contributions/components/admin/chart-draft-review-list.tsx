@@ -5,7 +5,7 @@ import AdminLinkRow from "@/components/admin/admin-link-row";
 import type { AdminChartDraft } from "@/features/contributions/server/chart-draft-review-service";
 
 /**
- * 채보 초안 검토 표 — 채보 이름을 누르면 에디터 검토 모드로(2026-09-24 C1).
+ * 채보 초안 검토 표: 채보 이름을 누르면 에디터 검토 모드로.
  * 공개본이 있으면 「공개본 대비 바뀐 노트 수」 로 검토 분량을 가늠한다
  */
 export default function ChartDraftReviewList({
@@ -21,7 +21,7 @@ export default function ChartDraftReviewList({
                     <th>기여자</th>
                     <th>노트</th>
                     <th>공개본 대비</th>
-                    <th>남은 댓글</th>
+                    <th>댓글</th>
                     <th>날짜</th>
                 </tr>
             </thead>
@@ -49,7 +49,7 @@ export default function ChartDraftReviewList({
                                     ? "새 채보"
                                     : `바뀐 노트 ${draft.changedNotes.toLocaleString("ko-KR")}`}
                             </td>
-                            <td>{draft.openComments || ""}</td>
+                            <td>{draft.commentCount || ""}</td>
                             <td>{at ? at.toLocaleString("ko-KR") : ""}</td>
                         </AdminLinkRow>
                     );

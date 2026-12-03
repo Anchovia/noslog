@@ -93,7 +93,7 @@ export async function listAdminUsers(
             : undefined;
         // 「점검 필요」 는 사람마다 가장 최근 동기화 한 건의 상태로 정해진다. Prisma where 는 관계의 「가장 최근 한 건」 을
         // 조건으로 쓸 수 없어서, 검색에 맞는 모든 사람의 id 와 최근 동기화 한 건만 읽어 판정하고 쪽은 그 id 로 나눈다.
-        // 기록 누락(전체 기록 없음 · 판정 · 음표 성공률 빈 칸)은 DB 조건으로 거른다
+        // 기록 누락(전체 기록이 없다, 판정, 음표 성공률 빈 칸)은 DB 조건으로 거른다
         const [candidates, coverageGaps] = await Promise.all([
             db.user.findMany({
                 where: searchWhere,
@@ -139,7 +139,7 @@ export async function listAdminUsers(
         const attentionIds = candidates
             .filter((user) => {
                 const latestSync = user.dataSyncs[0] ?? null;
-                // 판정 규칙은 getUserSyncHealth 하나만 쓴다 — 기록 수는 누락 여부만 뜻이 같게 넘긴다
+                // 판정 규칙은 getUserSyncHealth 하나만 쓴다. 기록 수는 누락 여부만 뜻이 같게 넘긴다
                 const hasGap = coverageGapIds.has(user.id);
                 return getUserSyncHealth(
                     {
@@ -171,7 +171,7 @@ export async function listAdminUsers(
                           nostalgiaName: true,
                           country: true,
                           role: true,
-                          // 플레이 수 · 마지막 플레이는 player_stats 에서(2026-10-16 DB 재설계 P4)
+                          // 플레이 수, 마지막 플레이는 player_stats 에서
                           stats: {
                               select: { playCount: true, lastPlayedAt: true },
                           },
@@ -187,7 +187,7 @@ export async function listAdminUsers(
                                   dataSyncs: true,
                                   playData: true,
                                   chartPlayHistory: true,
-                                  // 「평가」 는 지금 쓰는 채보 의견 · 평가(옛 ChartEvaluation 은 지웠다, 2026-10-16 D6)
+                                  // 「평가」 는 지금 쓰는 채보 의견, 평가(옛 ChartEvaluation 은 지웠다)
                                   communityEvaluations: true,
                                   examAchievements: true,
                               },

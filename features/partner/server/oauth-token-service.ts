@@ -20,7 +20,7 @@ import {
 import type { PartnerShareItemName } from "@/features/partner/server/partner-outbox";
 import db from "@/lib/db";
 
-/** access 토큰 — 뮤즈캣 spec 300초 이상 권장 */
+/** access 토큰: 뮤즈캣 spec 300초 이상 권장 */
 const OAUTH_ACCESS_TTL_SECONDS = 60 * 60;
 /** 바뀐 refresh 토큰을, 새 토큰이 아직 한 번도 안 쓰였을 때만 이 시간 안에 한 번 더 받는다(응답을 놓친 재시도) */
 const REFRESH_RETRY_GRACE_MS = 2 * 60 * 1000;
@@ -83,7 +83,7 @@ async function issueTokens(
     };
 }
 
-/** 클라이언트가 지난 1시간에 받은 토큰이 한도에 닿았는지 — 토큰 행을 세므로 따로 기록하지 않는다 */
+/** 클라이언트가 지난 1시간에 받은 토큰이 한도에 닿았는지: 토큰 행을 세므로 따로 기록하지 않는다 */
 export async function isOAuthTokenLimitReached(clientId: string) {
     const issued = await db.oAuthAccessToken.count({
         where: {
@@ -261,7 +261,7 @@ export async function refreshAccessToken(input: {
     });
 }
 
-/** RFC 7009 — 이 클라이언트의 토큰일 때만 효과가 있고, 결과는 늘 200 이다 */
+/** RFC 7009: 이 클라이언트의 토큰일 때만 효과가 있고, 결과는 늘 200 이다 */
 export async function revokeOAuthToken(clientId: string, token: string) {
     const hash = hashOAuthSecret(token);
     const now = new Date();
@@ -271,7 +271,7 @@ export async function revokeOAuthToken(clientId: string, token: string) {
             select: { grant: { select: { id: true, clientId: true } } },
         });
         if (refresh && refresh.grant.clientId === clientId) {
-            // refresh 를 거두면 연결 전체를 끝낸다 — 파트너가 해제한 것
+            // refresh 를 거두면 연결 전체를 끝낸다. 파트너가 해제한 것
             await revokeGrant(tx, refresh.grant.id, "partner", now);
             return;
         }
@@ -300,7 +300,7 @@ export type BearerAuthResult =
       }
     | { ok: false; error: "invalid_token" | "insufficient_scope" };
 
-/** 기록 API · userinfo 의 Bearer 확인. 헤더로만 받는다(쿼리 토큰 없음) */
+/** 기록 API, userinfo 의 Bearer 확인. 헤더로만 받는다(쿼리 토큰이 없다) */
 export async function authenticateBearer(
     authorization: string | null,
     requiredScope: OAuthScope
@@ -362,7 +362,7 @@ export async function authenticateBearer(
     };
 }
 
-/** userinfo 에 싣는 닉네임 — Discord · 공식 게임 이름은 내보내지 않는다 */
+/** userinfo 에 싣는 닉네임: Discord, 공식 게임 이름은 내보내지 않는다 */
 export async function getPartnerUserName(userId: number) {
     const user = await db.user.findUnique({
         where: { id: userId },

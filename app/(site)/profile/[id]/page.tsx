@@ -62,7 +62,7 @@ export default async function ProfilePage({
 
     const isOwner = session.id === profileData.user.id;
     const mode = query.mode === "recital" ? "recital" : "basic";
-    // 점수 비공개(2026-09-18 S3) — 본인이 아니면 점수 · 기록을 아예 불러오지 않고, 넘기는 값에서도 지운다
+    // 점수 비공개: 본인이 아니면 점수, 기록을 아예 불러오지 않고, 넘기는 값에서도 지운다
     if (!isOwner && profileData.user.hide_play_scores)
         return (
             <PublicProfilePage
@@ -97,7 +97,7 @@ export default async function ProfilePage({
             },
             { owner: isOwner }
         ),
-        // 본인에게는 숨긴 최근 플레이도 보인다(2026-09-26 P1)
+        // 본인에게는 숨긴 최근 플레이도 보인다
         getPublicProfilePlays(
             id,
             {
@@ -120,7 +120,7 @@ export default async function ProfilePage({
         ),
         getProfileStats(id),
         getProfilePinnedRecords(id, mode, { owner: isOwner }),
-        // 폰 개요 탭의 수치 띠 면(레이팅 순위) — 머리와 같은 값, 동기화 상태는 쓰지 않아 남의 보기와 같게 부른다
+        // 폰 개요 탭의 수치 띠 면(레이팅 순위): 머리와 같은 값, 동기화 상태는 쓰지 않아 남의 보기와 같게 부른다
         getProfileHeaderContext(id, false, profileData.user.country),
     ]);
 

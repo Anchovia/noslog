@@ -23,12 +23,12 @@ const NOT_FOUND_MESSAGE = "악곡을 찾을 수 없습니다.";
 
 const indexSchema = z.string().trim().regex(JACKET_INDEX_PATTERN);
 
-// 곡마다 따로 둔 공개 Blob 폴더 — 저장할 때 이 곡 폴더로 올린 파일인지 다시 확인한다
+// 곡마다 따로 둔 공개 Blob 폴더: 저장할 때 이 곡 폴더로 올린 파일인지 다시 확인한다
 function jacketFolder(index: string) {
     return `${MANUAL_JACKET_PREFIX}${index}/`;
 }
 
-// 자켓은 목록·상세·서열표·빙고·검정·프로필 캐시에 함께 실린다
+// 자켓은 목록, 상세, 서열표, 빙고, 검정, 프로필 캐시에 함께 실린다
 function refreshJacket(index: string) {
     for (const tag of [
         CACHE_TAGS.musicCatalog,
@@ -51,7 +51,7 @@ function logJacketError(error: unknown, event: string, index: string) {
     });
 }
 
-// 자켓 한 장 전용 공개 업로드 토큰 — 관리자도 시간당 업로드 제한을 따른다
+// 자켓 한 장 전용 공개 업로드 토큰: 관리자도 시간당 업로드 제한을 따른다
 export async function requestMusicJacketUpload(
     musicIndexInput: unknown,
     contentType: string
@@ -98,7 +98,7 @@ export async function saveMusicJacket(
     if (!index.success) return { success: false, message: NOT_FOUND_MESSAGE };
     const url = String(formData.get("url") ?? "").trim();
 
-    // 이 곡 폴더로 올린 공개 이미지인지 저장소에서 다시 확인한다 — 아니면 아무것도 지우지 않는다
+    // 이 곡 폴더로 올린 공개 이미지인지 저장소에서 다시 확인한다. 아니면 아무것도 지우지 않는다
     if (!(await isValidImageBlob(url, jacketFolder(index.data))))
         return {
             success: false,
@@ -126,7 +126,7 @@ export async function saveMusicJacket(
         return { success: false, message: "자켓을 저장하지 못했습니다." };
     }
 
-    // 로컬 주소(/bg)·외부 주소는 Blob 이 아니라 지우지 않는다
+    // 로컬 주소(/bg), 외부 주소는 Blob 이 아니라 지우지 않는다
     if (previous && previous !== url) await deleteBlobIfOwned(previous);
     refreshJacket(index.data);
     return { success: true, message: "자켓을 바꿨습니다." };

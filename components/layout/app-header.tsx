@@ -29,7 +29,7 @@ export interface ShellAccount {
     username: string | null;
     avatar: string | null;
     role: string;
-    /** 읽지 않은 피드백 답변 수 — 메뉴 「피드백 · 오류 제보」 줄의 점(2026-09-18 F1) */
+    /** 읽지 않은 피드백 답변 수: 메뉴 「피드백 · 오류 제보」 줄의 점 */
     feedbackUnread?: number;
 }
 
@@ -51,7 +51,7 @@ export default function AppHeader({
     // ≡ 창은 닫힐 때 줄어드는 움직임이 끝날 때까지 그려 둔다
     const [panelShown, setPanelShown] = useState(false);
     if (open && !panelShown) setPanelShown(true);
-    // 이동하면 메뉴 · 창을 닫는다 — 헤더를 통째로 다시 마운트하지 않고 상태만 되돌린다
+    // 이동하면 메뉴, 창을 닫는다. 헤더를 통째로 다시 마운트하지 않고 상태만 되돌린다
     const route = `${fullPathname}?${searchParams.toString()}`;
     const [seenRoute, setSeenRoute] = useState(route);
     if (seenRoute !== route) {
@@ -148,7 +148,7 @@ export default function AppHeader({
                         >
                             <BrandWordmark />
                         </IntentLink>
-                        {/* 1056 이상에서만 보인다(CSS) — 그 아래 폭은 ≡ 안(2026-09-30 A1 · P1) */}
+                        {/* 1056 이상에서만 보인다(CSS): 그 아래 폭은 ≡ 안 */}
                         <nav
                             className="nl-header__nav"
                             aria-label={t("header.primaryNav")}
@@ -184,7 +184,10 @@ export default function AppHeader({
                                             t("common.unknownUser"),
                                     })}
                                 >
-                                    <Avatar src={account.avatar} />
+                                    <Avatar
+                                        src={account.avatar}
+                                        size="medium"
+                                    />
                                 </IntentLink>
                             ) : (
                                 <IntentLink
@@ -250,7 +253,7 @@ export default function AppHeader({
                                         : "header.fullMenu"
                                 )}
                             >
-                                {/* 1056 이상은 이동 메뉴가 헤더에 나와 있어 나머지(설정 · 피드백 · 관리자)만 담는다(S1) */}
+                                {/* 1056 이상은 이동 메뉴가 헤더에 나와 있어 나머지(설정, 피드백, 관리자)만 담는다 */}
                                 {desktop
                                     ? null
                                     : productDestinations.map(

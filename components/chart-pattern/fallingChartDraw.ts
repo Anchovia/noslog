@@ -31,7 +31,7 @@ import {
     type ChartHand,
 } from "@/lib/chart-pattern/schema";
 
-// 손 색 · 무대 검정은 토큰(`--nl-hand-*` · `--nl-stage-canvas`)과 같은 값(2026-09-26)
+// 손 색, 무대 검정은 토큰(`--nl-hand-*`, `--nl-stage-canvas`)과 같은 값
 const colors = {
     left: hexToNumber(HAND_COLORS.left),
     right: hexToNumber(HAND_COLORS.right),
@@ -44,16 +44,15 @@ const colors = {
     pianoKeyLine: hexToNumber(PIANO_COLORS.keyLine),
 };
 
-// 화면 설정 「왼손 · 오른손 안내」 — 끈 손의 노트는 손 구분 없는 기본 노트색으로 그린다
-const handGuide: Record<ChartHand, boolean> = { left: true, right: true };
+// 화면 설정 「손 구분 켜기」: 끄면 두 손 노트 모두 손 구분 없는 기본 노트색으로 그린다
+let handGuide = true;
 
-export function setHandGuide(next: Record<ChartHand, boolean>) {
-    handGuide.left = next.left;
-    handGuide.right = next.right;
+export function setHandGuide(next: boolean) {
+    handGuide = next;
 }
 
 function colorForHand(hand: ChartHand) {
-    if (!handGuide[hand]) return colors.noteFace;
+    if (!handGuide) return colors.noteFace;
     return hand === "left" ? colors.left : colors.right;
 }
 
@@ -209,7 +208,7 @@ const TRILL_DIAMOND = hexToNumber(SHEET_COLORS.trillDiamond);
 const TRILL_TAIL = hexToNumber(STAGE_CANVAS);
 
 /**
- * 트릴(2026-09-24 B′, 사용자) — 두 자리를 합친 범위 전체에 촘촘한 육각형, 칠 자리 쪽만 진하고 반대편은 옅어진다.
+ * 트릴: 두 자리를 합친 범위 전체에 촘촘한 육각형, 칠 자리 쪽만 진하고 반대편은 옅어진다.
  * 그라데이션 채우기는 텍스처를 매번 만들어 무거워, 옅어지는 부분은 투명도를 줄여 가는 띠 몇 개로 그린다
  */
 function drawTrillShape(
@@ -243,7 +242,7 @@ function drawTrillShape(
             6 * visualScale,
             (middle.right - middle.left) * 0.12
         );
-        // 범위 안 위치(0~1) → 세 높이의 x. 위 · 아래는 육각형 모서리만큼 안쪽으로
+        // 범위 안 위치(0~1), 세 높이의 x. 위, 아래는 육각형 모서리만큼 안쪽으로
         const xAt = (range: ProjectedRange, fraction: number, inset: number) =>
             Math.min(
                 range.right - inset,
@@ -301,7 +300,7 @@ function drawTrillShape(
         }
     }
 
-    // 끝 막대 · 머리(범위 전체) · 마름모
+    // 끝 막대, 머리(범위 전체), 마름모
     if (note.endTimeMs >= currentTimeMs && note.endTimeMs <= visibleEnd) {
         const tail = at(note.endTimeMs);
         const height = (4 + tail.depth * 2) * visualScale;
@@ -341,7 +340,7 @@ function drawTrillShape(
     }
 }
 
-// 바탕은 칠하지 않는다 — 캔버스 아래 무대 칸이 `stage/canvas` 한 색이다
+// 바탕은 칠하지 않는다. 캔버스 아래 무대 칸이 `stage/canvas` 한 색이다
 function drawPlayfield(
     graphics: Graphics,
     width: number,
@@ -372,8 +371,8 @@ function drawPlayfield(
 }
 
 /**
- * 가로 박자선(2026-09-25 G1) — 게임처럼 박마다 같은 선이 노트와 함께 내려온다(노트 뒤).
- * 레인 0–28 끝을 같은 원근으로 잇고, 가까울수록 굵게. 색은 판정선 흰색 30%(레인 안내선과 비슷한 무게, 2026-09-25 O2)
+ * 가로 박자선: 게임처럼 박마다 같은 선이 노트와 함께 내려온다(노트 뒤).
+ * 레인 0 부터 28 끝을 같은 원근으로 잇고, 가까울수록 굵게. 색은 판정선 흰색 30%(레인 안내선과 비슷한 무게)
  */
 function drawBeatLines(
     graphics: Graphics,

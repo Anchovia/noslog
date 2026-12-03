@@ -15,7 +15,7 @@ type ButtonLinkProps = ButtonAppearance &
         | (ComponentPropsWithRef<"a"> & { plain: true })
     );
 
-/** 이동용 버튼 모양 링크. OAuth·외부 주소·북마클릿은 plain으로 네이티브 a를 사용한다. */
+/** 이동용 버튼 모양 링크. OAuth, 외부 주소, 북마클릿은 plain으로 네이티브 a를 사용한다. */
 export default function ButtonLink({
     variant,
     size,

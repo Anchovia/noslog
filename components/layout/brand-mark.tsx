@@ -5,8 +5,8 @@ import {
 } from "@/lib/metadata/brand-mark";
 
 /**
- * NosLog 아이콘(2026-10-15 B) — 채운 원 안의 앉은 고양이. 앱 · 탭 아이콘과 같은 마크.
- * 크기는 감싼 칸이 정하고, 원 = 로고 색 · 고양이 = 바탕색(layout.css `nl-brand-mark`). 이름은 곁의 글자 「NosLog」 가 맡아 장식으로 둔다
+ * NosLog 아이콘: 채운 원 안의 앉은 고양이. 앱, 탭 아이콘과 같은 마크.
+ * 크기는 감싼 칸이 정하고, 원 = 로고 색, 고양이 = 바탕색(layout.css `nl-brand-mark`). 이름은 곁의 글자 「NosLog」 가 맡아 장식으로 둔다
  */
 export default function BrandMark() {
     return (

@@ -1,11 +1,11 @@
-/* 메뉴 한 모양(Spectrum 2 popover · menu) — 셀렉트 목록 · 정렬 메뉴 · 액션 메뉴 · 검정 선택 목록.
-   판 = layer-2 면 · 안쪽 8 · 모서리 large · 다크 둘레 선 · elevated 그림자,
-   항목 = 높이 40(안쪽 10 16) · 글자 컨트롤(14/20) · 모서리 control, 올림 · 누름 · 키 포커스 = 면 gray-200 · 글자 gray-900.
+/* 메뉴 한 모양(Spectrum 2 popover, menu): 셀렉트 목록, 정렬 메뉴, 액션 메뉴, 검정 선택 목록.
+   판 = layer-2 면, 안쪽 8, 모서리 large, 다크 둘레 선, elevated 그림자,
+   항목 = 높이 40(안쪽 10 16), 글자 컨트롤(14/20), 모서리 control, 올림, 누름, 키 포커스 = 면 gray-200, 글자 gray-900.
    둘레는 고대비 모드에서도 남게 그림자가 아닌 실제 border 로 */
 .noslog-ui :is(.nl-select-menu, .nl-sort-menu, .nl-action-menu),
 .noslog-ui.nl-exam-select__popup {
     /* 둘레 선 두께만큼 안쪽을 줄여 판 크기는 안쪽 8 일 때와 같다.
-       outline 이 아닌 border 인 까닭 — Radix 가 판에 outline: none 을 인라인으로 넣어 outline 은 지워진다 */
+       outline 이 아닌 border 인 까닭: Radix 가 판에 outline: none 을 인라인으로 넣어 outline 은 지워진다 */
     padding: calc(var(--nl-spacing-8) - var(--nl-stroke-default));
     border: var(--nl-stroke-default) solid transparent;
     border-radius: var(--nl-radius-large);
@@ -29,7 +29,7 @@
     line-height: var(--nl-type-line-height-ui);
     font-weight: var(--nl-type-weight-regular);
 }
-/* 고른 줄 = 반전 면 + 반전 면 위 글자 + bold. 체크 표시는 그대로 */
+/* 고른 줄: 반전 면 + 반전 면 위 글자 + bold. 체크 표시는 그대로 */
 .noslog-ui
     :is(
         .nl-select-option[data-state="checked"],
@@ -60,8 +60,8 @@
         color: var(--nl-selected-content);
     }
 }
-/* 셀렉트 목록 = 정렬 메뉴와 같은 한 모양(판 · 항목 값은 위 「메뉴 한 모양」) · 행 사이 4
-   선택 = bold + 오른쪽 체크 16(면은 바꾸지 않는다) · 마우스 위치 = 올림 면 · 키보드 위치 = 포커스 선 */
+/* 셀렉트 목록: 정렬 메뉴와 같은 한 모양(판, 항목 값은 위 「메뉴 한 모양」), 행 사이 4
+   선택 = bold + 오른쪽 체크 16(면은 바꾸지 않는다), 마우스 위치 = 올림 면, 키보드 위치 = 포커스 선 */
 .noslog-ui .nl-select-menu {
     width: 240px;
     max-height: var(--radix-select-content-available-height);
@@ -92,7 +92,7 @@
     background-color: var(--nl-press-row);
     color: var(--nl-content-strong);
 }
-/* 마우스로 연 목록은 Radix 가 고른 항목을 가리킨 것으로 둔다 — 마우스가 올라가기 전에는 면 · 글자를 칠하지 않는다 */
+/* 마우스로 연 목록은 Radix 가 고른 항목을 가리킨 것으로 둔다. 마우스가 올라가기 전에는 면, 글자를 칠하지 않는다 */
 :root[data-input="pointer"]
     .noslog-ui
     .nl-select-option[data-highlighted]:not(:hover) {
@@ -105,7 +105,7 @@
     color: var(--nl-selected-content);
     background-color: var(--nl-selected-surface);
 }
-/* 마우스로 연 목록은 선택 항목에 포커스 선을 그리지 않는다 — 키보드 위치 표시는 키보드일 때만(lib/input-modality) */
+/* 마우스로 연 목록은 선택 항목에 포커스 선을 그리지 않는다. 키보드 위치 표시는 키보드일 때만(lib/input-modality) */
 :root[data-input="pointer"] .noslog-ui .nl-select-option:focus-visible {
     outline: none;
 }

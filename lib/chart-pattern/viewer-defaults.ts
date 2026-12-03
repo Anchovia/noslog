@@ -3,12 +3,11 @@ export type ViewerViewMode = "falling" | "sheet";
 export type ViewerDefaults = {
     view: ViewerViewMode;
     noteSpeed: number;
-    leftHand: boolean;
-    rightHand: boolean;
+    handGuide: boolean;
     metronome: boolean;
 };
 
-/** 화면 설정 「채보 뷰어 기본값」 — 이 기기에만 저장한다(테마와 같은 방식) */
+/** 화면 설정 「채보 뷰어 기본값」: 이 기기에만 저장한다(테마와 같은 방식) */
 export const VIEWER_DEFAULTS_STORAGE_KEY = "noslog-viewer-defaults";
 export const VIEWER_DEFAULTS_CHANGE_EVENT = "noslog-viewer-defaults-change";
 
@@ -18,8 +17,7 @@ export const NOTE_SPEED_MAX = 4;
 export const DEFAULT_VIEWER_DEFAULTS: ViewerDefaults = {
     view: "falling",
     noteSpeed: 2,
-    leftHand: true,
-    rightHand: true,
+    handGuide: true,
     metronome: false,
 };
 
@@ -38,6 +36,15 @@ export function normalizeNoteSpeed(value: unknown) {
     );
 }
 
+/** 옛 저장값(leftHand, rightHand)은 둘 중 하나라도 켜져 있었으면 켬으로 이어받는다 */
+function parseHandGuide(value: Partial<Record<string, unknown>>) {
+    if (typeof value.handGuide === "boolean") return value.handGuide;
+    const { leftHand, rightHand } = value;
+    if (typeof leftHand !== "boolean" && typeof rightHand !== "boolean")
+        return DEFAULT_VIEWER_DEFAULTS.handGuide;
+    return leftHand !== false || rightHand !== false;
+}
+
 export function parseViewerDefaults(raw: string | null): ViewerDefaults {
     if (!raw) return DEFAULT_VIEWER_DEFAULTS;
     try {
@@ -45,14 +52,7 @@ export function parseViewerDefaults(raw: string | null): ViewerDefaults {
         return {
             view: value.view === "sheet" ? "sheet" : "falling",
             noteSpeed: normalizeNoteSpeed(value.noteSpeed),
-            leftHand:
-                typeof value.leftHand === "boolean"
-                    ? value.leftHand
-                    : DEFAULT_VIEWER_DEFAULTS.leftHand,
-            rightHand:
-                typeof value.rightHand === "boolean"
-                    ? value.rightHand
-                    : DEFAULT_VIEWER_DEFAULTS.rightHand,
+            handGuide: parseHandGuide(value),
             metronome:
                 typeof value.metronome === "boolean"
                     ? value.metronome

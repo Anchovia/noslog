@@ -22,9 +22,16 @@ export async function generateMetadata({ params }: Props) {
     const { slug } = await params;
     const { locale, t } = await getServerI18n();
     const arcade = await getPublicArcade(slug);
+    if (!arcade)
+        return createPageMetadata({
+            title: t("arcades.title"),
+            path: getLocalizedHref("/gamecenter", locale),
+            noIndex: true,
+        });
     return createPageMetadata({
-        title: arcade?.name ?? t("arcades.title"),
-        path: getLocalizedHref(`/gamecenter/${arcade?.slug ?? slug}`, locale),
+        title: arcade.name,
+        description: t("arcades.detailMetaDescription", { name: arcade.name }),
+        path: getLocalizedHref(`/gamecenter/${arcade.slug}`, locale),
     });
 }
 
@@ -49,7 +56,7 @@ async function ArcadeDetailContent({ params }: Props) {
             getLocalizedHref(`/gamecenter/${arcade.slug}`, locale)
         );
     const all = await getPublicArcades();
-    // 뮤즈캣 연동(2026-10-20 안 1) — MUSECAT_MODE 가 켜져 있고 뮤즈캣 문서를 받았을 때만 새 상세. 못 받으면 지금 상세 그대로
+    // 뮤즈캣 연동: MUSECAT_MODE 가 켜져 있고 뮤즈캣 문서를 받았을 때만 새 상세. 못 받으면 지금 상세 그대로
     const musecat =
         getMusecatMode() === "off"
             ? null

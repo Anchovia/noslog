@@ -1,4 +1,4 @@
-/* 이벤트 게시판(2026-09-18 L1) · 글쓰기(E2). 목록 = 「소식」 입구 탭 → 상태 칩 → 배너 카드(2026-09-26 E1), 상세 = 공지 상세 문법 */
+/* 이벤트 게시판, 글쓰기. 목록 = 「소식」 입구 탭, 상태 칩, 배너 카드, 상세 = 공지 상세 문법 */
 .noslog-ui .nl-events {
     padding-bottom: var(--nl-page-bottom);
 }
@@ -15,12 +15,7 @@
     gap: var(--nl-spacing-12);
     min-width: 0;
 }
-/* 탭 글자 뒤 개수 — 관리자 이벤트 탭(공개 목록은 칩 글자에 개수를 붙인다) */
-.noslog-ui .nl-events__count {
-    margin-inline-start: var(--nl-spacing-4);
-    font-weight: var(--nl-type-weight-regular);
-}
-/* 배너 카드 — 폰 한 열, 672 이상 두 열, 1056 이상 세 열(한 장 376). 카드 사이 12 */
+/* 배너 카드: 폰 한 열, 672 이상 두 열, 1056 이상 세 열(한 장 376). 카드 사이 12 */
 .noslog-ui .nl-events__cards {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -36,7 +31,7 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
-/* 이벤트 카드 한 부품(홈 · 목록) = 면 elevated · 놓인 것 그림자 · 모서리 large. 배너 → 그림 아래 칸(높이 77 · 위 1px 선 · 가운데 · 제목 →4→ 기간) */
+/* 이벤트 카드 한 부품(홈, 목록) = 면 elevated, 놓인 것 그림자, 모서리 large. 배너, 그림 아래 칸(높이 77, 위 1px 선, 가운데, 제목, 간격 4, 기간) */
 .noslog-ui .nl-event-card {
     position: relative;
     display: flex;
@@ -65,7 +60,7 @@
 .noslog-ui .nl-event-card__caption > * {
     max-width: 100%;
 }
-/* 누르는 카드 올림 · 누름 · 키 포커스 = 겹침(interaction/row), 그림자 없음 */
+/* 누르는 카드 올림, 누름, 키 포커스 = 겹침(interaction/row), 그림자가 없다 */
 .noslog-ui .nl-event-card::after {
     content: "";
     position: absolute;
@@ -91,7 +86,7 @@
     border-radius: 0;
     background: var(--nl-surface-control);
 }
-/* 대표 이미지 2.4 : 1 — 모서리 large · 둘레 없음. 없으면 같은 비율의 elevated 면(카드 안에서는 surface/control) */
+/* 대표 이미지 2.4 : 1: 모서리 large, 둘레가 없다. 없으면 같은 비율의 elevated 면(카드 안에서는 surface/control) */
 .noslog-ui .nl-event-banner {
     position: relative;
     width: 100%;
@@ -101,7 +96,7 @@
     border-radius: var(--nl-radius-large);
     background: var(--nl-surface-elevated);
 }
-/* ⑰ 카드 그림 올림 — 카드 틀은 그대로, 안쪽 그림만 커진다 */
+/* ⑰ 카드 그림 올림: 카드 틀은 그대로, 안쪽 그림만 커진다 */
 @media (hover: hover) {
     .noslog-ui .nl-event-card:hover > .nl-event-banner img {
         scale: var(--nl-motion-scale-card-media);
@@ -113,7 +108,7 @@
     height: 100%;
     object-fit: cover;
 }
-/* 상세 — 구역 사이 40(머리 → 배너 → 본문), 본문 글자색 strong. 공지 상세가 같은 틀을 쓴다 */
+/* 상세: 구역 사이 40(머리, 배너, 본문), 본문 글자색 strong. 공지 상세가 같은 틀을 쓴다 */
 .noslog-ui :is(.nl-events__detail, .nl-announcements__detail) {
     display: flex;
     flex-direction: column;
@@ -130,7 +125,7 @@
     .nl-announcement-body {
     color: var(--nl-content-strong);
 }
-/* 머리 — 가운데 정렬: 상태 꼬리표 → 16 → 제목 → 12 → 작성자 · 기간 16/24 기본 글자색 */
+/* 머리: 가운데 정렬: 상태 꼬리표, 16, 제목, 12, 작성자, 기간 16/24 기본 글자색 */
 .noslog-ui :is(.nl-events__heading, .nl-announcements__heading) {
     display: flex;
     flex-direction: column;
@@ -150,32 +145,24 @@
     line-height: var(--nl-type-line-height-24);
     color: var(--nl-content-default);
 }
-/* 글쓰기 — 검토 메모 상자 → 내용 16(열 안 상자 사이). 컨테이너 간격(구역 사이)에서 당긴다 */
+/* 글쓰기: 검토 메모 상자, 내용 16(열 안 상자 사이). 컨테이너 간격(구역 사이)에서 당긴다 */
 .noslog-ui .nl-events > .nl-status + * {
     margin-top: calc(var(--nl-space-box-gap) - var(--nl-space-section));
 }
-/* 반려된 글 — 안내 →16→ 「삭제」 */
+/* 반려된 글: 안내, 간격 16, 「삭제」 */
 .noslog-ui .nl-events__rejected {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--nl-spacing-16);
 }
-.noslog-ui .nl-events__form label.nl-button {
-    align-self: flex-start;
-}
 .noslog-ui .nl-events__help-row {
     display: flex;
     justify-content: space-between;
     gap: var(--nl-spacing-8);
 }
-.noslog-ui .nl-events__banner-field {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--nl-spacing-8);
-}
 
-/* 내 글 — 칩 줄(왼쪽) + 정렬(오른쪽 끝) */
+/* 정렬(왼쪽 끝) + 칩 줄(오른쪽 끝) */
 .noslog-ui .nl-events__filters {
     display: flex;
     align-items: center;
@@ -183,7 +170,7 @@
     gap: var(--nl-spacing-12);
     flex-wrap: wrap;
 }
-/* 내 글 줄 — 높이 44, 제목 · 상태 96 · 날짜 110 */
+/* 내 글 줄: 높이 44, 제목, 상태 96, 날짜 110 */
 .noslog-ui .nl-my-events__row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 96px 110px;
@@ -418,7 +405,7 @@
     margin-inline: auto;
 }
 
-/* 상세 머리 글줄(공지 · 이벤트) — 폰 폭(672 미만)은 「 · 」 없이 항목마다 한 줄 */
+/* 상세 머리 글줄(공지, 이벤트): 폰 폭(672 미만)은 「 · 」 없이 항목마다 한 줄 */
 @media (max-width: 671.98px) {
     .noslog-ui .nl-post-meta__item {
         display: block;
@@ -428,7 +415,7 @@
     }
 }
 
-/* 이벤트 글쓰기 폰 폭(672 미만) — 위 막대는 「게시 요청」 만 남기고 도움말 · 임시저장 · 미리보기를 ⋯ 로, 서식 막대는 소제목 · 굵게 · 기울임 · 취소선만 앞에 두고 나머지를 ⋯ 로 */
+/* 이벤트 글쓰기 폰 폭(672 미만): 위 막대는 「게시 요청」 만 남기고 도움말, 임시저장, 미리보기를 ⋯ 로, 서식 막대는 소제목, 굵게, 기울임, 취소선만 앞에 두고 나머지를 ⋯ 로 */
 .noslog-ui .nl-event-editor__bar-tools {
     display: contents;
 }

@@ -44,7 +44,7 @@ const DISCOVERY_KEYS = [
 ] as const;
 
 /**
- * 기체 한 줄 — 「기체 2대 · 주의 1대」. 가동 대수는 전체와 다를 때만(「기체 2대 · 가동 1대」) — 같으면 같은 말의 반복이다.
+ * 기체 한 줄: 「기체 2대 · 주의 1대」. 가동 대수는 전체와 다를 때만(「기체 2대 · 가동 1대」): 같으면 같은 말의 반복이다.
  * 정보가 없으면 「기체 정보 없음 · 제보하기」
  */
 function ArcadeCabinetLine({ arcade }: { arcade: PublicArcade }) {
@@ -57,14 +57,14 @@ function ArcadeCabinetLine({ arcade }: { arcade: PublicArcade }) {
                 <span className="nl-muted"> · {t("arcades.reportInfo")}</span>
             </>
         );
-    // 대수만 — 가동·주의·미확인은 카드를 펼치면 기체마다 색 점과 상태로 보인다
+    // 대수만: 가동, 주의, 미확인은 카드를 펼치면 기체마다 색 점과 상태로 보인다
     return <>{t("arcades.cabinetTotal", { count: summary.total })}</>;
 }
 
 /**
- * 영업 상태 한 줄 — 「영업 중 · 23:00까지」. 점도 영업 상태를 뜻한다.
- * 영업시간을 모르면 「미확인」 한 단어 — 옆 정보가 오락실이라 무엇이 미확인인지는 읽힌다(스크린 리더에는 「영업시간」 을 붙인다).
- * 확인 신선도(「N일 전 확인」)는 목록에서 뺐다 — 기체 줄마다 상세에 있다
+ * 영업 상태 한 줄: 「영업 중 · 23:00까지」. 점도 영업 상태를 뜻한다.
+ * 영업시간을 모르면 「미확인」 한 단어: 옆 정보가 오락실이라 무엇이 미확인인지는 읽힌다(스크린 리더에는 「영업시간」 을 붙인다).
+ * 확인 신선도(「N일 전 확인」)는 목록에서 뺐다. 기체 줄마다 상세에 있다
  */
 function ArcadeOpenLine({
     arcade,
@@ -134,9 +134,9 @@ function ArcadeOpenLine({
 }
 
 /**
- * 결과 카드 — 누르면 상세로 가지 않고 아래로 펼쳐진다(지도는 페이지가 그 핀으로 옮긴다).
- * 펼친 칸에는 카드에 없는 것만: 주소 · 오늘 영업시간 · 요금 · 기체별 한 줄 + 자세히 보기·지도에서 보기·길찾기.
- * 상세로 가는 길은 「자세히 보기」 링크 하나 — 카카오맵 목록의 「상세보기」 와 같은 역할.
+ * 결과 카드: 누르면 상세로 가지 않고 아래로 펼쳐진다(지도는 페이지가 그 핀으로 옮긴다).
+ * 펼친 칸에는 카드에 없는 것만: 주소, 오늘 영업시간, 요금, 기체별 한 줄 + 자세히 보기, 지도에서 보기, 길찾기.
+ * 상세로 가는 길은 「자세히 보기」 링크 하나: 카카오맵 목록의 「상세보기」 와 같은 역할.
  */
 export default function ArcadeResultCard({
     arcade,
@@ -159,7 +159,7 @@ export default function ArcadeResultCard({
     /** 올리거나 키 포커스한 동안만 지도 핀을 강조한다(null = 강조 풀기). 고름은 누를 때만 */
     onHighlight: (id: number | null) => void;
     onToggle: (id: number) => void;
-    /** 지도가 시트에 가려질 수 있는 폭에서만 넘긴다 — 없으면 버튼을 그리지 않는다 */
+    /** 지도가 시트에 가려질 수 있는 폭에서만 넘긴다. 없으면 버튼을 그리지 않는다 */
     onShowOnMap?: (id: number) => void;
     row?: boolean;
 }) {
@@ -394,7 +394,7 @@ function ArcadeResultMore({
                                     </span>
                                 ) : null}
                             </span>
-                            {/* 상세 기체 줄과 같은 상태 표시 — 색 점 + 글자 */}
+                            {/* 상세 기체 줄과 같은 상태 표시: 색 점 + 글자 */}
                             <span
                                 className="nl-arcade-result__machine-state nl-arcade-cabinet__state"
                                 data-state={cabinetState(cabinet)}

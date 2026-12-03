@@ -27,7 +27,7 @@ export default async function HomeAnnouncements({
                     className="nl-heading-link nl-control"
                 >
                     {t("home.allAnnouncements")}
-                    {/* 공용 제목 링크(nl-heading-link) — 꺾쇠 16 · 간격 4 · 광학 −4 */}
+                    {/* 공용 제목 링크(nl-heading-link): 꺾쇠 16, 간격 4, 광학 −4 */}
                     <ChevronRight aria-hidden />
                 </IntentLink>
             </div>

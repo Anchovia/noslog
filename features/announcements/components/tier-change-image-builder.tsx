@@ -440,7 +440,7 @@ export default function TierChangeImageBuilder({
                 </ActionButton>
                 {preview ? (
                     <div className="nl-stack">
-                        {/* 생성 PNG의 원본 비율만 줄인다. 관리자 UI의 크기·색·간격은 바꾸지 않는다. */}
+                        {/* 생성 PNG의 원본 비율만 줄인다. 관리자 UI의 크기, 색, 간격은 바꾸지 않는다. */}
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                             src={preview.url}

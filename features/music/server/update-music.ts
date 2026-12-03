@@ -9,7 +9,7 @@ import { getLocalJacketUrl, isManualJacketUrl } from "@/lib/music/jackets";
 
 function bemaniMetadata(data: BemaniMusicCatalogInput) {
     return {
-        // 공식 응답(snake) → Prisma 이름(2026-10-16 D1-B)
+        // 공식 응답(snake), Prisma 이름
         title: data.title,
         titleKana: data.title_kana,
         artist: data.artist,

@@ -27,16 +27,16 @@ export const ONBOARDING_PRIVACY_KEYS = [
     "showPlayActivity",
     "showPlayScores",
 ] as const;
-// 가입 때 처음 상태 — 다른 공개 설정은 꺼진 채, 플레이 점수만 켜진 채 시작(2026-09-18 사용자 결정: 기본 공개 · 가입 때 고를 수 있게)
+// 가입 때 처음 상태: 여섯 항목을 모두 켠 채 시작한다. 이미 가입한 사용자의 저장값, DB 기본값은 그대로
 export const ONBOARDING_PRIVACY_DEFAULTS: Record<
     (typeof ONBOARDING_PRIVACY_KEYS)[number],
     boolean
 > = {
-    showNostalgiaName: false,
-    showDiscordIdentity: false,
-    showPreferredArcade: false,
-    showPlayCount: false,
-    showPlayActivity: false,
+    showNostalgiaName: true,
+    showDiscordIdentity: true,
+    showPreferredArcade: true,
+    showPlayCount: true,
+    showPlayActivity: true,
     showPlayScores: true,
 };
 
@@ -55,14 +55,14 @@ export function createOnboardingSchema(t: Translator) {
         country: z.enum(profileCountrySchema.options, {
             error: t("onboarding.error.countryRequired"),
         }),
-        // 만 14세 미만은 법정대리인 동의가 필요해 받지 않는다(개인정보 보호법 제22조의2) — 확인만 받고 저장하지 않는다
+        // 만 14세 미만은 법정대리인 동의가 필요해 받지 않는다(개인정보 보호법 제22조의2): 확인만 받고 저장하지 않는다
         ageConfirmed: z
             .boolean()
             .refine((value) => value, t("onboarding.error.ageRequired")),
         termsAccepted: z
             .boolean()
             .refine((value) => value, t("onboarding.error.termsRequired")),
-        // 가입 직후 공개 설정. 설정 화면과 같은 6개 — 처음 상태는 ONBOARDING_PRIVACY_DEFAULTS
+        // 가입 직후 공개 설정. 설정 화면과 같은 6개: 처음 상태는 ONBOARDING_PRIVACY_DEFAULTS
         ...(Object.fromEntries(
             ONBOARDING_PRIVACY_KEYS.map((key) => [
                 key,
@@ -85,7 +85,7 @@ export function onboardingInputFromFormData(formData: FormData) {
         country: String(formData.get("country") ?? ""),
         ageConfirmed: formData.get("ageConfirmed") === "true",
         termsAccepted: formData.get("termsAccepted") === "true",
-        // 보내지 않은 칸은 처음 상태로(예전 화면 · 새 칸이 없는 요청)
+        // 보내지 않은 칸은 처음 상태로(예전 화면, 새 칸이 없는 요청)
         ...Object.fromEntries(
             ONBOARDING_PRIVACY_KEYS.map((key) => {
                 const value = formData.get(key);

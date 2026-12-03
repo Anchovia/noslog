@@ -10,7 +10,7 @@ import {
     type MusecatSelection,
 } from "@/features/partner/schemas/musecat-records-schema";
 
-/** 동의 화면에서 사용자가 고른 항목(2026-10-20 결정 — 기본 프로필은 필수라 항목이 아니다) */
+/** 동의 화면에서 사용자가 고른 항목(기본 프로필은 필수라 항목이 아니다) */
 interface NostalgiaRecordsShare {
     summary: boolean;
     ranks: boolean;
@@ -25,12 +25,12 @@ export interface NostalgiaRecentPlay {
     musicIndex: string;
     title: string;
     artist: string | null;
-    /** NosLog 난이도 표기(Normal · Hard · Expert · Real) 그대로 — Real 을 Expert 로 바꾸지 않는다 */
+    /** NosLog 난이도 표기(Normal, Hard, Expert, Real) 그대로: Real 을 Expert 로 바꾸지 않는다 */
     difficulty: string;
     level: number;
     playedAt: Date;
     score: number;
-    /** 채보별 Grd — 저장값(×100)이 아니라 소수 */
+    /** 채보별 Grd: 저장값(×100)이 아니라 소수 */
     grdBasic: number | null;
     grdRecital: number | null;
 }
@@ -39,17 +39,17 @@ export interface NostalgiaRecordsInput {
     subject: string;
     playerName: string;
     profileUrl: string;
-    /** 마지막으로 성공한 동기화 시각(요청 시각이 아님) — 플레이 활동을 숨겼거나 동기화한 적이 없으면 null */
+    /** 마지막으로 성공한 동기화 시각(요청 시각이 아님): 플레이 활동을 숨겼거나 동기화한 적이 없으면 null */
     updatedAt: Date | null;
     /** 공개 설정 「플레이 점수」 */
     scoresPublic: boolean;
-    /** 공개 설정 「플레이 활동」 — 최근 플레이 공개를 가진다 */
+    /** 공개 설정 「플레이 활동」: 최근 플레이 공개를 가진다 */
     activityPublic: boolean;
     share: NostalgiaRecordsShare;
     summary: Record<PlayMode, { grade: number | null; rating: number | null }>;
     /** Grade 기준 순위 */
     ranks: { mode: PlayMode; scope: "domestic" | "global"; rank: number }[];
-    /** 북마클릿이 가져온 기간 안의 기록뿐 — 전체 기록처럼 쓰지 않는다 */
+    /** 북마클릿이 가져온 기간 안의 기록뿐: 전체 기록처럼 쓰지 않는다 */
     recentPlays: { total: number; items: NostalgiaRecentPlay[] };
 }
 
@@ -150,9 +150,9 @@ function recentPlays(input: NostalgiaRecordsInput) {
 }
 
 /**
- * NosLog 기록 → 뮤즈캣 기록 봉투. 사용자가 고른 항목과 NosLog 공개 설정을 먼저 적용하고 만든다(뮤즈캣 spec).
+ * NosLog 기록, 뮤즈캣 기록 봉투. 사용자가 고른 항목과 NosLog 공개 설정을 먼저 적용하고 만든다(뮤즈캣 spec).
  * 고르지 않았거나 공개 설정으로 막힌 그룹은 데이터 없이 `selection` 에만 적는다.
- * 「플레이 점수」가 비공개면 봉투 전체를 `private` 로 둔다 — 뮤즈캣은 남에게 보여 주지 않는다.
+ * 「플레이 점수」가 비공개면 봉투 전체를 `private` 로 둔다. 뮤즈캣은 남에게 보여 주지 않는다.
  */
 export function buildNostalgiaRecords(
     input: NostalgiaRecordsInput

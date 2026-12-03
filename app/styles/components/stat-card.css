@@ -13,7 +13,7 @@
 .noslog-ui .nl-stat-card {
     container-type: inline-size;
 }
-/* 다섯 칸이 한 줄(칸 최소 64 · 사이 1 = 324)에 못 들어가면 위 줄은 첫 칸 전폭, 아래 줄은 나머지 네 칸 같은 폭 */
+/* 다섯 칸이 한 줄(칸 최소 64, 사이 1 = 324)에 못 들어가면 위 줄은 첫 칸 전폭, 아래 줄은 나머지 네 칸 같은 폭 */
 @container (max-width: 323.98px) {
     .noslog-ui .nl-stat-strip__cell:first-child:nth-last-child(5) {
         flex-basis: 100%;
@@ -31,6 +31,6 @@
     background: var(--nl-surface-surface);
 }
 .noslog-ui .nl-stat-card .nl-action-group__item {
-    min-height: var(--nl-control-height-small);
+    min-height: var(--nl-control-height-medium);
     color: var(--nl-content-strong);
 }

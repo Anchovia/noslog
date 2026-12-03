@@ -9,7 +9,7 @@ import { createTranslator, getMessages } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/routing";
 import { localizePath } from "@/lib/i18n/routing";
 
-/** 절 제목 + 뒤 앵커(올릴 때 · 키보드 초점에만 보임) — 처리방침 · 약관 공용 */
+/** 절 제목 + 뒤 앵커(올릴 때, 키보드 초점에만 보인다): 처리방침, 약관 공용 */
 export function SectionHeading({
     id,
     title,
@@ -87,7 +87,7 @@ export function PolicyBlock({
             );
         case "table":
             return (
-                // 좁은 폭에서 가로로 미는 상자 — 키보드로도 밀 수 있게 포커스를 받는다
+                // 좁은 폭에서 가로로 미는 상자: 키보드로도 밀 수 있게 포커스를 받는다
                 <div
                     className="nl-privacy-table"
                     role="group"
@@ -129,7 +129,7 @@ export default function PrivacyPage({
 }: {
     locale: Locale;
     isAuthenticated: boolean;
-    // 이전 버전 보기 — 보관한 방침과 그 적용 기간, 목록으로 돌아가는 링크. 없으면 현재 방침
+    // 이전 버전 보기: 보관한 방침과 그 적용 기간, 목록으로 돌아가는 링크. 없으면 현재 방침
     copy?: PrivacyCopy;
     period?: string;
 }) {

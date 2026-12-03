@@ -1,4 +1,4 @@
-/* 글자 클래스 — 크기 · 줄 높이 · 굵기 조합은 여기에서만 정한다. 값은 tokens/typography.css */
+/* 글자 클래스: 크기, 줄 높이, 굵기 조합은 여기에서만 정한다. 값은 tokens/typography.css */
 .noslog-ui .nl-display {
     font-size: var(--nl-type-size-40);
     line-height: var(--nl-type-line-height-48);
@@ -6,7 +6,7 @@
     letter-spacing: var(--nl-type-tracking-title);
     font-variant-numeric: normal;
 }
-/* 쪽 제목 24/32 · 구역 · 상자 제목 18/24, 모두 700. 제목 글자는 content/strong */
+/* 쪽 제목 24/32, 구역, 상자 제목 18/24, 모두 700. 제목 글자는 content/strong */
 .noslog-ui .nl-page-title {
     font-size: var(--nl-type-page-title-size);
     line-height: var(--nl-type-page-title-line-height);
@@ -15,7 +15,7 @@
     font-variant-numeric: normal;
     color: var(--nl-content-strong);
 }
-/* 쪽 제목 바로 아래 설명 한 줄은 본문 크기 — 메타 글줄이어도 쪽 제목 다음 단계로 읽힌다 */
+/* 쪽 제목 바로 아래 설명 한 줄은 본문 크기: 메타 글줄이어도 쪽 제목 다음 단계로 읽힌다 */
 .noslog-ui .nl-page-title + :is(p, .nl-metadata) {
     font-size: var(--nl-type-size-16);
     line-height: var(--nl-type-line-height-22);
@@ -36,7 +36,7 @@
     letter-spacing: var(--nl-type-tracking-title);
     font-variant-numeric: normal;
 }
-/* 색만 레이어 안에 둔다 — 레이어 밖이면 함께 붙인 Tailwind 색(동기화 요약 상태색 · 관리자 난이도 이름)을 덮는다 */
+/* 색만 레이어 안에 둔다. 레이어 밖이면 함께 붙인 Tailwind 색(동기화 요약 상태색, 관리자 난이도 이름)을 덮는다 */
 @layer components {
     .noslog-ui .nl-component-title {
         color: var(--nl-content-strong);
@@ -50,7 +50,7 @@
     font-variant-numeric: normal;
     color: var(--nl-content-strong);
 }
-/* 큰 수치 2단계 = 항목 제목 16/22/700 에 고정폭 숫자만 더한다 */
+/* 큰 수치 2단계: 항목 제목 16/22/700 에 고정폭 숫자만 더한다 */
 .noslog-ui .nl-entity-title--numeric {
     font-variant-numeric: tabular-nums;
 }
@@ -62,7 +62,7 @@
     letter-spacing: 0;
     font-variant-numeric: normal;
 }
-/* 읽기 본문 = 공지 · 이벤트 글 · 개발자 문서 본문 */
+/* 읽기 본문: 공지, 이벤트 글, 개발자 문서 본문 */
 .noslog-ui .nl-body-reading {
     font-size: var(--nl-type-size-16);
     line-height: var(--nl-type-line-height-body);
@@ -77,7 +77,7 @@
     letter-spacing: 0;
     font-variant-numeric: normal;
 }
-/* 3차 정보 = 메타 13/18 — 자간 0 은 영어 좁은 칸(빙고 판 · FC 태그)이 낱말 중간에서 꺾이지 않게 */
+/* 3차 정보 = 메타 13/18: 자간 0 은 영어 좁은 칸(빙고 판, FC 태그)이 낱말 중간에서 꺾이지 않게 */
 .noslog-ui .nl-metadata {
     font-size: var(--nl-type-size-13);
     line-height: var(--nl-type-line-height-18);
@@ -89,7 +89,7 @@
 .noslog-ui .nl-metadata--bold {
     font-weight: var(--nl-type-weight-bold);
 }
-/* 캡션 12/16 = 그래프 라벨 · 큰 수치 아래 라벨 · 단계 번호. 굵기는 수식어로 500 · 700 */
+/* 캡션 12/16: 그래프 라벨, 큰 수치 아래 라벨, 단계 번호. 굵기는 수식어로 500, 700 */
 .noslog-ui .nl-caption {
     font-size: var(--nl-type-size-12);
     line-height: var(--nl-type-line-height-16);
@@ -110,7 +110,7 @@
     letter-spacing: var(--nl-type-tracking-title);
     font-variant-numeric: tabular-nums;
 }
-/* 악곡 상세 「내 기록」 큰 랭크 글자 — 아이콘으로 보고 글자 계층 밖(기초값 — 글자). 96/96 · 900 */
+/* 악곡 상세 「내 기록」 큰 랭크 글자: 아이콘으로 보고 글자 계층 밖(기초값: 글자). 96/96, 900 */
 .noslog-ui .nl-rank-display {
     font-size: 96px;
     line-height: 96px;
@@ -131,7 +131,7 @@
     letter-spacing: 0;
     font-variant-numeric: normal;
 }
-/* 꼬리표 글자 — 태그 · 배지 안에서만. 공용 태그 nl-tag 가 이 조합을 그대로 쓴다 */
+/* 꼬리표 글자: 태그, 배지 안에서만. 공용 태그 nl-tag 가 이 조합을 그대로 쓴다 */
 .noslog-ui .nl-tag-label,
 .noslog-ui .nl-tag {
     font-size: var(--nl-type-size-12);

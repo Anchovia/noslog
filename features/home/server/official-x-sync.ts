@@ -81,8 +81,8 @@ export async function syncOfficialXFeed(): Promise<OfficialXSyncResult> {
             incoming.text !== previous.text ||
             JSON.stringify(incoming.links) !== JSON.stringify(previous.links))
     ) {
-        // 처음 받는 것(기준 글 없음)은 지난 글 5개일 수 있어 자동 게시하지 않는다.
-        // 보낼 줄은 기준 글을 옮기기 전에 넣는다 — 저장이 실패해 다시 받아도 같은 글은 한 번만 들어간다
+        // 처음 받는 것(기준 글이 없다)은 지난 글 5개일 수 있어 자동 게시하지 않는다.
+        // 보낼 줄은 기준 글을 옮기기 전에 넣는다. 저장이 실패해 다시 받아도 같은 글은 한 번만 들어간다
         if (previous && newPosts.length > 0) {
             await db.$transaction(async (tx) => {
                 for (const newPost of newPosts) {

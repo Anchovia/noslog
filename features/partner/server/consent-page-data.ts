@@ -85,7 +85,7 @@ export async function getConsentPageData(
         wantsRecords: (pending.scopes as OAuthScope[]).includes(
             "nostalgia:read"
         ),
-        // 처음이든 다시 묻든 모두 해제 — 동의는 매번 직접 고른 것만(법 · GDPR 기준)
+        // 처음이든 다시 묻든 모두 해제: 동의는 매번 직접 고른 것만(법, GDPR 기준)
         initialItems: [],
         scoresPrivate: user.hidePlayScores,
         activityPrivate: user.hidePlayActivity,

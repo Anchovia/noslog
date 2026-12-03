@@ -80,7 +80,7 @@ function ProfileCardPreview({
 
     const failed = result.isError || previewFailed;
     const preparing = result.isPending || !preview;
-    // 준비 전에만 비활성 — 복사 · 공유 중에는 누른 버튼이 바쁨(스피너)을 보인다(가이드 「바쁨은 비활성이 아니다」)
+    // 준비 전에만 비활성: 복사, 공유 중에는 누른 버튼이 바쁨(스피너)을 보인다(가이드 「바쁨은 비활성이 아니다」)
     const disabled = preparing || result.isFetching;
     function download() {
         if (!preview) return;
@@ -106,7 +106,7 @@ function ProfileCardPreview({
                 />
             ) : (
                 <>
-                    {/* 카드 묶음(2026-09-26 A) — 1055 이하에서 화면 세로 가운데, 아래 한 줄 = 카드에 담긴 모드 · 기준일 */}
+                    {/* 카드 묶음: 1055 이하에서 화면 세로 가운데, 아래 한 줄 = 카드에 담긴 모드, 기준일 */}
                     <div className="nl-profile-share__stage">
                         <div
                             className={cn(
@@ -145,7 +145,7 @@ function ProfileCardPreview({
                             />
                         ) : null}
                     </div>
-                    {/* 복사 성공은 상자 대신 버튼 글자가 잠깐 「✓ 복사됨」(2026-09-28 인상 점검 A1 · GitHub 복사 버튼) — 알림은 화면 읽기로 */}
+                    {/* 복사 성공은 상자 대신 버튼 글자가 잠깐 「✓ 복사됨」(GitHub 복사 버튼): 알림은 화면 읽기로 */}
                     {status === "copied" ? (
                         <span className="sr-only" role="status">
                             {t("profile.copiedImage")}
@@ -226,7 +226,7 @@ export default function ProfileShareDialog({
     user: ProfileUser;
     mode: ProfileMode;
     triggerClassName?: string;
-    /** 메뉴 항목이 여는 쓰임 — 주면 열림을 바깥이 쥐고 트리거 단추는 그리지 않는다 */
+    /** 메뉴 항목이 여는 쓰임: 주면 열림을 바깥이 쥐고 트리거 단추는 그리지 않는다 */
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
 }) {

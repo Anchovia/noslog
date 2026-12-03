@@ -7,7 +7,7 @@ import {
     type PatternStrengthAxis,
 } from "@/lib/chart-pattern/patternMetrics";
 
-/** 항목별 세기 0–1(100% = 기준 안 상위 1% 중앙값). null = 계산할 수 없음 */
+/** 항목별 세기 0 부터 1(100% = 기준 안 상위 1% 중앙값). null = 계산할 수 없다 */
 export type PatternStrengths = Record<PatternStrengthAxis, number | null>;
 
 export interface PatternTendency {
@@ -15,9 +15,9 @@ export interface PatternTendency {
     difficulty: PatternStrengths;
     /** 모든 공개 채보 기준 */
     all: PatternStrengths;
-    /** 변박 단계 — 기준과 상관없이 같다. null = 기록 없음 */
+    /** 변박 단계: 기준과 상관없이 같다. null = 기록이 없다 */
     meter: MeterLevel | null;
-    /** 채보 정보 줄 — 변속 횟수와 노트 종류별 개수. 기준과 상관없이 같다 */
+    /** 채보 정보 줄: 변속 횟수와 노트 종류별 개수. 기준과 상관없이 같다 */
     tempoChanges: number;
     tenutoCount: number;
     glissandoCount: number;
@@ -29,7 +29,7 @@ export interface PatternMetricRow extends PatternMetrics {
     difficulty: string;
 }
 
-/** 그 채보의 원점수를 같은 난이도 · 전곡 두 기준으로 바꾼다 — 원점수가 없으면(공개 채보 없음) null */
+/** 그 채보의 원점수를 같은 난이도, 전곡 두 기준으로 바꾼다. 원점수가 없으면(공개 채보가 없다) null */
 export function buildPatternTendency(
     rows: PatternMetricRow[],
     chartId: number

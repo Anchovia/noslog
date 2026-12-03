@@ -107,7 +107,7 @@ function slugConflict(error: unknown): AnnouncementFailure | null {
 }
 
 // 공개 자격(publishedAt <= activeFrom)을 지키도록 중대 공지의 노출 시작을 공개 시각 이후로 맞춤.
-// 일반 공지는 일정·우선순위를 쓰지 않으므로 비움
+// 일반 공지는 일정, 우선순위를 쓰지 않으므로 비움
 function resolveSchedule(input: AnnouncementValues, publishedAt: Date | null) {
     if (input.placement !== "SERVICE_CRITICAL") {
         return { activeFrom: null, expiresAt: null, priority: 0 };
@@ -150,7 +150,7 @@ async function hasInvalidAnnouncementImage(
     return false;
 }
 
-// 투표 저장이 막힌 이유를 관리자 화면 문구로 (2026-09-23 V2)
+// 투표 저장이 막힌 이유를 관리자 화면 문구로
 class PollSaveAbort extends Error {
     constructor(readonly reason: PollSaveError) {
         super(reason);
@@ -186,7 +186,7 @@ export async function createAnnouncement(
         const created = await db.$transaction(async (tx) => {
             const row = await tx.announcement.create({
                 data: {
-                    // 본문은 번역 표가 정본 — 공지 표에 ko 사본을 쓰지 않는다(2026-10-16 D6)
+                    // 본문은 번역 표가 정본: 공지 표에 ko 사본을 쓰지 않는다
                     publicSlug: input.publicSlug,
                     placement: input.placement,
                     category: input.category,
@@ -277,7 +277,7 @@ export async function updateAnnouncement(
             await tx.announcement.update({
                 where: { id },
                 data: {
-                    // 본문은 번역 표가 정본 — 공지 표에 ko 사본을 쓰지 않는다(2026-10-16 D6)
+                    // 본문은 번역 표가 정본: 공지 표에 ko 사본을 쓰지 않는다
                     publicSlug: input.publicSlug,
                     placement: input.placement,
                     category: input.category,
@@ -318,7 +318,7 @@ export async function updateAnnouncement(
                 },
                 select: { id: true },
             });
-            // 글과 투표를 한 번에 — 투표가 막히면 글 저장도 되돌린다(2026-09-23 V2)
+            // 글과 투표를 한 번에: 투표가 막히면 글 저장도 되돌린다
             const failed = await savePollWithPost(
                 tx,
                 { announcementId: id },
@@ -381,7 +381,7 @@ export async function deleteAnnouncement(
     return { success: true, message: "공지사항을 삭제했습니다.", id };
 }
 
-// 본문 이미지 올리기(2026-09-18) — 관리자만. 공개 저장소 announcements/{관리자}/image 아래 한 장 전용 토큰
+// 본문 이미지 올리기: 관리자만. 공개 저장소 announcements/{관리자}/image 아래 한 장 전용 토큰
 export async function requestAnnouncementImageUpload(
     contentType: string
 ): Promise<ActionResult<{ pathname: string; token: string }>> {

@@ -31,7 +31,7 @@ import { logServerError } from "@/lib/observability/server";
 type ArcadeFieldName = Extract<keyof ArcadeFormValues, string> | "id";
 type ArcadeActionResult = ActionResult<Record<never, never>, ArcadeFieldName>;
 
-// 공개 정보가 없던 오락실에 처음 쓸 때의 기본값 — 공개 페이지가 쓰는 대체값과 같다
+// 공개 정보가 없던 오락실에 처음 쓸 때의 기본값: 공개 페이지가 쓰는 대체값과 같다
 const PUBLIC_DETAILS_DEFAULTS = {
     countryCode: "KR",
     timeZone: "Asia/Seoul",
@@ -71,7 +71,7 @@ function invalidArcadeInput(error: ZodError): ArcadeActionResult {
 function arcadeData(input: ArcadeValues) {
     return {
         name: input.name,
-        // 지역 · 주소는 공개 정보(ArcadePublicDetails)가 정본(2026-10-16 DB 재설계 D6)
+        // 지역, 주소는 공개 정보(ArcadePublicDetails)가 정본
         latitude: input.latitude,
         longitude: input.longitude,
         playPrice: input.playPrice,
@@ -93,7 +93,7 @@ function weeklyKey(weekly: PublicArcadeWeekly | null) {
     );
 }
 
-// 날짜별 예외를 날짜순으로 비교한다 — 입력 순서만 달라도 바뀐 것으로 치지 않는다
+// 날짜별 예외를 날짜순으로 비교한다. 입력 순서만 달라도 바뀐 것으로 치지 않는다
 function exceptionsKey(
     exceptions: Record<string, { open: number; close: number } | null>
 ) {
@@ -102,8 +102,8 @@ function exceptionsKey(
     );
 }
 
-// 기체·영업시간을 공개 페이지가 읽는 표에 쓴다. 기체는 바꿨거나 「오늘 확인」 한 것만 확인 시각을 지금으로 남긴다.
-// 영업시간은 확인 단계 없이 입력값 그대로 — 틀리면 이용자 제보로 고친다
+// 기체, 영업시간을 공개 페이지가 읽는 표에 쓴다. 기체는 바꿨거나 「오늘 확인」 한 것만 확인 시각을 지금으로 남긴다.
+// 영업시간은 확인 단계 없이 입력값 그대로: 틀리면 이용자 제보로 고친다
 async function syncPublicFacts(
     tx: Prisma.TransactionClient,
     arcadeId: number,
@@ -132,12 +132,13 @@ async function syncPublicFacts(
             conditionNote: cabinet.conditionNote,
             availability: cabinet.availability,
             condition: cabinet.condition,
-            // 태그 · 특징은 오래 가는 설명이라 바꿔도 가동 확인 시각은 그대로(아래 changed 에 넣지 않는다)
+            // 태그, 특징은 오래 가는 설명이라 바꿔도 가동 확인 시각은 그대로(아래 changed 에 넣지 않는다)
             tags: cabinet.tags,
             keyWeight: cabinet.keyWeight,
             screenLag: cabinet.screenLag,
             soundVolume: cabinet.soundVolume,
             featureNote: cabinet.featureNote,
+            cameraNote: cabinet.cameraNote,
         };
         const changed =
             !current ||
@@ -176,7 +177,7 @@ async function syncPublicFacts(
         }
     }
 
-    // 목록에서 뺀 기체는 지우지 않고 숨긴다 — 확인·신고 기록과 번호를 보존한다
+    // 목록에서 뺀 기체는 지우지 않고 숨긴다. 확인, 신고 기록과 번호를 보존한다
     const removed = existing
         .filter((cabinet) => cabinet.isActive && !kept.has(cabinet.id))
         .map((cabinet) => cabinet.id);
@@ -221,8 +222,8 @@ async function syncPublicFacts(
     };
     // 시설 칸 없이 온 저장(옛 화면)은 저장된 시설을 그대로 둔다
     const facilities = input.facilities ?? details?.facilities ?? [];
-    // 지역 · 주소(공개 정보가 정본) — 주소는 줄마다 한 칸, 화면은 줄바꿈으로 다시 잇는다.
-    // 공개 지역은 관리자 목록(7개)보다 자세할 수 있어(울산 · 부산 …) 편집 화면은 「기타」 로 보여 준다 —
+    // 지역, 주소(공개 정보가 정본): 주소는 줄마다 한 칸, 화면은 줄바꿈으로 다시 잇는다.
+    // 공개 지역은 관리자 목록(7개)보다 자세할 수 있어(울산, 부산 …) 편집 화면은 「기타」 로 보여 준다.
     // 관리자가 지역을 바꿨을 때만 덮어써서, 다른 칸만 고친 저장이 공개 지역을 「기타」 로 바꾸지 않게 한다
     const storedAddress = (details?.addressLines ?? []).join("\n");
     const shownRegion = inferLegacyArcadeRegion(
@@ -292,7 +293,7 @@ function cabinetMismatch(): ArcadeActionResult {
     };
 }
 
-// 사진 관리(arcadePhotoAdminService)도 같은 캐시·경로를 새로 고친다
+// 사진 관리(arcadePhotoAdminService)도 같은 캐시, 경로를 새로 고친다
 export function refreshArcades(includeProfiles: boolean, slug: string) {
     updateTag(CACHE_TAGS.arcades);
     if (includeProfiles) updateTag(CACHE_TAGS.userProfiles);

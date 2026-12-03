@@ -93,7 +93,7 @@ export async function listMusicCatalogCandidates(
     }
 }
 
-// 상태 탭의 건수 — 상태마다 전체 기준
+// 상태 탭의 건수: 상태마다 전체 기준
 export async function countMusicCatalogCandidatesByStatus(): Promise<
     Record<MusicCatalogStatus, number>
 > {

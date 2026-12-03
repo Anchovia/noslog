@@ -1,5 +1,5 @@
-/* 상태 메시지(2026-09-28 인상 점검 A1 — Carbon 「헷갈리면 약한 대비」 · GOV.UK 오류 글 · Primer 「동작 가까이」).
-   아이콘 · 색 면 없이 글자만(2026-10-01 N1). inline(기본) = 본문 보조 글자, 오류는 오류 글자색.
+/* 상태 메시지(Carbon 「헷갈리면 약한 대비」, GOV.UK 오류 글, Primer 「동작 가까이」).
+   아이콘, 색 면 없이 글자만. inline(기본) = 본문 보조 글자, 오류는 오류 글자색.
    quiet = 흐린 한 줄 + 오른쪽 동작(구역 불러오기 실패). boxed = 면 없이 제목(component-title) + 설명 */
 .noslog-ui .nl-status {
     display: flex;

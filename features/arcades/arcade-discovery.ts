@@ -15,7 +15,7 @@ export function arcadeOpenState(
     arcade: PublicArcade,
     now: Date
 ): "open" | "closed" | "unknown" {
-    // 입력된 영업시간을 그대로 믿는다 — 확인 날짜·유효 기한은 보지 않는다(틀리면 이용자 제보로 고친다)
+    // 입력된 영업시간을 그대로 믿는다. 확인 날짜, 유효 기한은 보지 않는다(틀리면 이용자 제보로 고친다)
     if (!arcade.hours) return "unknown";
     try {
         const parts = new Intl.DateTimeFormat("en-CA", {
@@ -96,7 +96,7 @@ export function arcadeTodayHours(arcade: PublicArcade, now: Date) {
     return arcade.hours.weekly[String(day) as keyof typeof arcade.hours.weekly];
 }
 
-/** 며칠 전인지 — 0 은 오늘. 미래 시각은 0 으로 본다 */
+/** 며칠 전인지: 0 은 오늘. 미래 시각은 0 으로 본다 */
 export function daysAgo(iso: string | null, now: Date) {
     if (!iso) return null;
     const at = new Date(iso).getTime();
@@ -121,7 +121,7 @@ export function arcadeCabinetSummary(arcade: PublicArcade) {
     };
 }
 
-/** 오늘 영업의 끝(영업 중이면 마감, 아니면 다음 개점) — 「23:00까지」·「10:00 개점」 */
+/** 오늘 영업의 끝(영업 중이면 마감, 아니면 다음 개점): 「23:00까지」, 「10:00 개점」 */
 export function arcadeScheduleHint(
     arcade: PublicArcade,
     now: Date
@@ -134,7 +134,7 @@ export function arcadeScheduleHint(
     return { kind: "opens", time: formatArcadeTime(today.open) };
 }
 
-/** 플레이 요금 — 「₩500 / 1코인」. 요금 정보가 없으면 null */
+/** 플레이 요금: 「₩500 / 1코인」. 요금 정보가 없으면 null */
 export function formatArcadePrice(
     arcade: Pick<
         PublicArcade,
@@ -158,7 +158,7 @@ export function formatArcadeTime(minutes: number) {
     return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
-/** 마감 시각 — 자정은 24:00, 자정을 넘기면 다음 날 실제 시각(26:00 → 02:00) */
+/** 마감 시각: 자정은 24:00, 자정을 넘기면 다음 날 실제 시각(26:00, 02:00) */
 export function formatArcadeClose(minutes: number) {
     return formatArcadeTime(minutes === 1440 ? 1440 : minutes % 1440);
 }
@@ -177,7 +177,7 @@ export type ArcadeDayHours = {
 };
 
 /**
- * 오늘부터 7일 — 날짜별 예외가 먼저, 없으면 요일 기본값, 그것도 없으면 옛 영업시간 형식.
+ * 오늘부터 7일: 날짜별 예외가 먼저, 없으면 요일 기본값, 그것도 없으면 옛 영업시간 형식.
  * 영업시간 정보가 전혀 없으면 null
  */
 export function arcadeWeekHours(
@@ -355,7 +355,7 @@ export function arcadeDirections(arcade: PublicArcade) {
 }
 
 /**
- * 길찾기 메뉴 항목(2026-10-20 뮤즈캣 시안 ③) — 국내는 네이버 지도 · 카카오맵, 해외는 Google 지도 · Apple 지도.
+ * 길찾기 메뉴 항목: 국내는 네이버 지도, 카카오맵, 해외는 Google 지도, Apple 지도.
  * 좌표가 있으면 목적지로, 없으면 주소 검색으로 연다. 열 곳이 없으면 빈 목록
  */
 export function arcadeDirectionLinks(arcade: PublicArcade) {
@@ -376,7 +376,7 @@ export function arcadeDirectionLinks(arcade: PublicArcade) {
             href: `https://maps.apple.com/?daddr=${encodeURIComponent(destination)}`,
         },
     ];
-    // 국내는 네이버 · 카카오를 위에 두고 Google · Apple 도 함께(2026-10-21 전면 대조 ⑨). 두 국내 앱은 국내 길찾기만 되어 해외에는 두지 않는다
+    // 국내는 네이버, 카카오를 위에 두고 Google, Apple 도 함께. 두 국내 앱은 국내 길찾기만 되어 해외에는 두지 않는다
     if (arcade.countryCode === "KR") {
         return [
             {

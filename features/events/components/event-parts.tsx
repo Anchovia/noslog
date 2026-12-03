@@ -10,7 +10,7 @@ import type { Locale } from "@/lib/i18n/routing";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// 기간 한 줄 — 「2026. 9. 20. ~ 10. 3.」: 끝 날은 시작과 같은 해면 연도를 빼고(시안 L1 · H1), 해가 넘어가면 둘 다.
+// 기간 한 줄: 「2026. 9. 20. ~ 10. 3.」: 끝 날은 시작과 같은 해면 연도를 빼고, 해가 넘어가면 둘 다.
 // 끝은 저장된 다음 날 0시에서 하루 뺀 날
 export function eventPeriod(startsAt: string, endsAt: string, locale: Locale) {
     const options = {
@@ -40,7 +40,7 @@ export function eventPeriod(startsAt: string, endsAt: string, locale: Locale) {
     return `${full.format(start)} ~ ${(year(start) === year(end) ? short : full).format(end)}`;
 }
 
-// 상태 태그 = 공용 상태 태그(nl-tag--status). 면은 카드 면 + 둘레 선, 상태는 글자색과 글자로만 말한다
+// 상태 태그: 공용 상태 태그(nl-tag--status). 면은 카드 면 + 둘레 선, 상태는 글자색과 글자로만 말한다
 const STATUS_TONE: Record<EventStatus | EventPhase, string> = {
     draft: "neutral",
     pending: "warning",
@@ -68,7 +68,7 @@ export function EventStatusTag({
     );
 }
 
-// 대표 이미지 2.4 : 1 · 모서리 6. 이미지가 없으면 같은 비율의 바탕 면
+// 대표 이미지 2.4 : 1, 모서리 6. 이미지가 없으면 같은 비율의 바탕 면
 export function EventBanner({
     src,
     sizes,

@@ -3,7 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { listMyPendingChartFields } from "@/app/(site)/music/[index]/[difficulty]/proposal-actions";
 import { contributionKeys } from "@/features/contributions/api/contribution-query-keys";
 
-/** 이 채보에서 내가 낸 대기 중 제안 — 로그인했을 때만 묻는다 */
+/** 이 채보에서 내가 낸 대기 중 제안: 로그인했을 때만 묻는다 */
 export function myPendingChartFieldsOptions(
     chartId: number,
     accountId?: number

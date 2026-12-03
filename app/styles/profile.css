@@ -54,7 +54,7 @@
     gap: var(--nl-spacing-8);
     min-width: 0;
 }
-/* 폰(672 미만) — 카드 위 「프로필」 제목 행에 모드 세그먼트가 오른쪽 끝으로 가고, 카드 안 모드는 숨긴다 */
+/* 폰(672 미만): 카드 위 「프로필」 제목 행에 모드 세그먼트가 오른쪽 끝으로 가고, 카드 안 모드는 숨긴다 */
 .noslog-ui .nl-page-heading.nl-profile-phone-head {
     display: none;
     flex-wrap: nowrap;
@@ -86,13 +86,13 @@
     .noslog-ui .nl-profile-identity__mode {
         display: none;
     }
-    /* 탭 줄은 카드 밖(악곡 상세 탭 줄과 같다) — 카드 안 구분선 · 탭 줄은 없앤다 */
+    /* 탭 줄은 카드 밖(악곡 상세 탭 줄과 같다). 카드 안 구분선, 탭 줄은 없앤다 */
     .noslog-ui .nl-profile-identity__rule,
     .noslog-ui .nl-profile-identity__nav {
         display: none;
     }
-    /* 계정 아이콘 단추는 카드 오른쪽 위 구석, 이름 행 오른쪽 끝에 겹쳐 놓는다(아래 줄 없음).
-       이름 행만 단추 폭(개수 n → n × 32 + (n − 1) × 8 + 16)만큼 오른쪽을 비워 다른 줄은 전체 폭을 쓴다 */
+    /* 계정 아이콘 단추는 카드 오른쪽 위 구석, 이름 행 오른쪽 끝에 겹쳐 놓는다(아래 줄이 없다).
+       이름 행만 단추 폭(개수 n, n × 32 + (n − 1) × 8 + 16)만큼 오른쪽을 비워 다른 줄은 전체 폭을 쓴다 */
     .noslog-ui .nl-profile-identity__row {
         grid-template-areas: "avatar identity";
     }
@@ -155,6 +155,7 @@
 }
 .noslog-ui .nl-profile-identity__account {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
     width: var(--nl-control-height-xsmall);
@@ -213,7 +214,7 @@
     line-height: var(--nl-type-line-height-20);
     font-weight: var(--nl-type-weight-medium);
 }
-/* 본인에게만 보이는 값(2026-09-26 P1) — 원래 아이콘 대신 자물쇠 16, 값은 흐린 채로 */
+/* 본인에게만 보이는 값: 원래 아이콘 대신 자물쇠 16, 값은 흐린 채로 */
 .noslog-ui .nl-profile-identity__value[data-private] {
     color: var(--nl-content-subdued);
 }
@@ -229,7 +230,7 @@
     width: var(--nl-icon-small);
     height: var(--nl-icon-small);
 }
-/* 「나에게만 보입니다」 한 줄 — 자물쇠 16 + metadata 흐림(숨긴 구역을 본인이 볼 때) */
+/* 「나에게만 보입니다」 한 줄: 자물쇠 16 + metadata 흐림(숨긴 구역을 본인이 볼 때) */
 .noslog-ui .nl-profile-only-me {
     display: flex;
     align-items: center;
@@ -248,10 +249,17 @@
 .noslog-ui .nl-profile-headline__cells {
     display: flex;
     justify-content: flex-start;
-    gap: var(--nl-spacing-32);
+    gap: var(--nl-spacing-16);
     margin: 0;
 }
-/* 폰(672 미만) — 세 수치 묶음을 상자 안 좌우 가운데에(칸 폭 · 칸 사이 32 그대로) */
+/* 순위 칸 앞에 세로선 하나씩: 수치 띠와 같은 길이(칸 내용 + 위아래 12), 선 양옆 16. 음수 바깥 여백으로 머리 높이는 그대로 */
+.noslog-ui .nl-profile-headline__rank {
+    padding-block: var(--nl-spacing-12);
+    margin-block: calc(var(--nl-spacing-12) * -1);
+    padding-inline-start: var(--nl-spacing-16);
+    border-inline-start: var(--nl-stroke-default) solid var(--nl-border-divider);
+}
+/* 폰(672 미만): 세 수치 묶음을 상자 안 좌우 가운데에(칸 폭, 칸 사이 32 그대로) */
 @media (max-width: 671px) {
     .noslog-ui .nl-profile-headline__cells {
         justify-content: center;
@@ -260,18 +268,25 @@
 .noslog-ui .nl-profile-headline__cells > div {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    align-items: center;
     gap: var(--nl-spacing-4);
     min-width: 0;
 }
 .noslog-ui .nl-profile-headline dt {
     white-space: nowrap;
 }
-/* 폰 개요 면 — 세 칸이 한 줄에 안 들어가는 칸 폭(상자 안쪽 302 이하, en 이 가장 넓은 302)에서는 그레이드 1행, 순위 둘 2행 */
+/* 폰 개요 면: 세 칸이 한 줄에 안 들어가는 칸 폭(상자 안쪽 302 이하, en 이 가장 넓은 302)에서는 그레이드 1행, 순위 둘 2행 */
 @container profile-section (max-width: 302px) {
     .noslog-ui .nl-profile-headline-face .nl-profile-headline__cells {
         flex-wrap: wrap;
         row-gap: var(--nl-spacing-16);
+    }
+    .noslog-ui
+        .nl-profile-headline-face
+        .nl-profile-headline__grade
+        + .nl-profile-headline__rank {
+        padding-inline-start: 0;
+        border-inline-start: 0;
     }
     .noslog-ui .nl-profile-headline-face .nl-profile-headline__grade {
         flex: 0 0 100%;
@@ -289,7 +304,6 @@
     margin-block: calc(
         (var(--nl-control-height-xsmall) - var(--nl-type-line-height-ui)) / -2
     );
-    margin-inline-end: calc(var(--nl-spacing-8) * -1);
 }
 .noslog-ui .nl-profile-headline > p {
     margin: 0;
@@ -361,7 +375,7 @@
 .noslog-ui .nl-profile-identity__avatar {
     background: var(--nl-surface-control);
 }
-/* 프로필 머리 사진(Avatar size="profile")과 불러오는 동안의 사진 자리 — 같은 변수 크기 */
+/* 프로필 머리 사진(Avatar size=profile)과 불러오는 동안의 사진 자리: 같은 변수 크기 */
 .noslog-ui .nl-avatar--profile,
 .noslog-ui .nl-profile-identity__avatar.nl-skeleton {
     width: var(--nl-profile-avatar-size);
@@ -369,7 +383,7 @@
 }
 .noslog-ui .nl-profile {
     gap: var(--nl-space-section);
-    /* 위 = 머리 띠 → 첫 요소 · 아래 = 쪽 아래 끝 */
+    /* 위 = 머리 띠, 첫 요소, 아래 = 쪽 아래 끝 */
     padding-block: var(--nl-space-header-title) var(--nl-page-bottom);
 }
 .noslog-ui .nl-profile > .nl-profile-identity + * {
@@ -378,7 +392,7 @@
 .noslog-ui .nl-profile-tabs-out {
     min-width: 0;
 }
-/* 탭 줄 아래 = 악곡 상세와 같은 24, 672 이상은 카드 안 탭이라 이 줄이 숨고 카드 아래 16 을 그대로 둔다 */
+/* 탭 줄 아래: 악곡 상세와 같은 24, 672 이상은 카드 안 탭이라 이 줄이 숨고 카드 아래 16 을 그대로 둔다 */
 @media (max-width: 671px) {
     .noslog-ui .nl-profile > .nl-profile-tabs-out + * {
         margin-top: calc(var(--nl-spacing-24) - var(--nl-space-section));
@@ -424,7 +438,7 @@
 .noslog-ui .nl-profile-contribution {
     order: 7;
 }
-/* 태블릿 — 성장 추이 → 베스트 → 최근, 그 아래 옆 열이 두 칸(레벨별 달성 | 업적 · 기여) */
+/* 태블릿: 성장 추이, 베스트, 최근, 그 아래 옆 열이 두 칸(레벨별 달성 | 업적, 기여) */
 @media (min-width: 672px) {
     .noslog-ui .nl-profile-progress {
         order: 1;
@@ -442,7 +456,7 @@
         gap: var(--nl-spacing-16);
         order: 4;
     }
-    /* 폰 순서(order)는 672 이상 옆 열 안에서 풀어 코드 순서(레벨별 달성 → 업적 → 기여)대로 */
+    /* 폰 순서(order)는 672 이상 옆 열 안에서 풀어 코드 순서(레벨별 달성, 업적, 기여)대로 */
     .noslog-ui .nl-profile-body .nl-profile-side > * {
         order: 0;
     }
@@ -513,7 +527,7 @@
     box-shadow: var(--nl-box-shadow);
     container: profile-section / inline-size;
 }
-/* 폰(672 미만) 개요 탭 수치 띠 면 — 고정 기록 위. 672 이상은 머리 안 띠를 쓴다 */
+/* 폰(672 미만) 개요 탭 수치 띠 면: 고정 기록 위. 672 이상은 머리 안 띠를 쓴다 */
 .noslog-ui .nl-profile-headline-face {
     order: -1;
 }
@@ -540,8 +554,8 @@
     gap: var(--nl-spacing-8);
     min-width: 0;
 }
-/* 기록 줄(2026-09-25 B2) — 구분선 목록. 좁은 칸 = 두 줄(자켓 44 · 곡 / 난이도 · 점수 · 등급 · 오른쪽 값),
-   넓은 칸(560 이상) = 열 고정 표 행(자켓 36 · 높이 52) + 표 머리 */
+/* 기록 줄: 구분선 목록. 좁은 칸 = 두 줄(자켓 44, 곡 / 난이도, 점수, 등급, 오른쪽 값),
+   넓은 칸(560 이상) = 열 고정 표 행(자켓 36, 높이 52) + 표 머리 */
 .noslog-ui .nl-profile-play-list {
     display: flex;
     flex-direction: column;
@@ -565,7 +579,7 @@
     min-height: var(--nl-spacing-64);
     padding-block: var(--nl-spacing-8);
 }
-/* 베스트 · 기록 탭 줄 — 좁으면 오른쪽 위 Grd · 아래 곡 순위(날짜는 표에서만) */
+/* 베스트, 기록 탭 줄: 좁으면 오른쪽 위 Grd, 아래 곡 순위(날짜는 표에서만) */
 .noslog-ui
     :is(.nl-profile-plays, .nl-profile-records):is(
         [data-kind="best"],
@@ -590,17 +604,12 @@
     justify-self: end;
     white-space: nowrap;
 }
-/* 올림 = 좌우 12 를 넓혀 칠한 면(nl-bleed-row) — 글자 선 · 구분선은 그대로(가이드 펼침 줄 규칙, 2026-10-15 hover 점검).
+/* 올림 = 좌우 12 를 넓혀 칠한 면(nl-bleed-row): 글자 선, 구분선은 그대로(가이드 펼침 줄 규칙, hover).
    링크가 아닌 뼈대 줄(span)에도 올림 면이 걸리던 것을 그대로 두려고 이 규칙만 남긴다 */
 @media (hover: hover) {
     .noslog-ui .nl-profile-play-row:hover::before {
         background-color: var(--nl-press-row);
     }
-}
-.noslog-ui .nl-profile-play-row__position {
-    display: none;
-    grid-area: position;
-    text-align: right;
 }
 .noslog-ui .nl-profile-play-row__jacket {
     grid-area: jacket;
@@ -638,8 +647,8 @@
     justify-self: end;
     white-space: nowrap;
 }
-/* 최근 플레이 「New」(2026-09-26 T5) — 공용 꼬리표(nl-tag, 상태 색 없음), 그 판이 직전 최고를 넘었을 때만.
-   좁으면 오른쪽 아래 · 표는 등급 뒤 칸 */
+/* 최근 플레이 「New」: 공용 꼬리표(nl-tag, 상태 색이 없다), 그 판이 직전 최고를 넘었을 때만.
+   좁으면 오른쪽 아래, 표는 등급 뒤 칸 */
 .noslog-ui .nl-profile-play-row__new {
     grid-area: value;
     justify-self: end;
@@ -667,24 +676,7 @@
         justify-self: start;
     }
     .noslog-ui
-        :is(.nl-profile-plays, .nl-profile-records)[data-kind="best"]
-        :is(.nl-profile-play-head, .nl-profile-play-row) {
-        grid-template-columns:
-            var(--nl-spacing-24) calc(
-                var(--nl-spacing-32) + var(--nl-spacing-4)
-            )
-            minmax(0, 1fr) calc(var(--nl-spacing-64) + var(--nl-spacing-8))
-            calc(var(--nl-spacing-32) + var(--nl-spacing-20)) var(
-                --nl-spacing-64
-            )
-            calc(var(--nl-spacing-64) + var(--nl-spacing-32))
-            calc(var(--nl-spacing-64) + var(--nl-spacing-32));
-        grid-template-areas:
-            "position jacket title score grade chart time value"
-            "position jacket difficulty score grade chart time value";
-    }
-    .noslog-ui
-        .nl-profile-records[data-kind="all"]
+        :is(.nl-profile-plays[data-kind="best"], .nl-profile-records)
         :is(.nl-profile-play-head, .nl-profile-play-row) {
         grid-template-columns:
             calc(var(--nl-spacing-32) + var(--nl-spacing-4)) minmax(0, 1fr)
@@ -707,13 +699,11 @@
         > .nl-profile-play-row__time {
         display: block;
     }
-    .noslog-ui
-        :is(
-            .nl-profile-play-row__chart,
-            .nl-profile-play-row__time,
-            .nl-profile-play-row__contribution
-        ) {
+    .noslog-ui :is(.nl-profile-play-row__chart, .nl-profile-play-row__time) {
         justify-self: end;
+    }
+    .noslog-ui .nl-profile-play-row__contribution {
+        justify-self: center;
     }
     .noslog-ui .nl-profile-play-head {
         display: grid;
@@ -723,26 +713,23 @@
         border-bottom: var(--nl-stroke-default) solid var(--nl-border-divider);
         font-weight: var(--nl-type-weight-medium);
     }
-    /* 「곡」 은 곡 이름 위(자켓 위 아님, 2026-09-30 사용자) */
+    /* 「곡」 은 곡 이름 위(자켓 위 아님) */
     .noslog-ui .nl-profile-play-head__song {
         grid-column: title;
         grid-row: 1 / -1;
     }
-    /* 행 52 — 곡 칸이 두 줄(24 + 16 = 40)이라 위아래 4 에 가운데 맞춤(구분선 두께를 뺌) */
+    /* 행 52: 곡 칸이 두 줄(24 + 16 = 40)이라 위아래 4 에 가운데 맞춤(구분선 두께를 뺌) */
     .noslog-ui .nl-profile-play-row {
         min-height: calc(var(--nl-spacing-48) + var(--nl-spacing-4));
         padding-top: var(--nl-spacing-4);
         padding-bottom: calc(var(--nl-spacing-4) - var(--nl-stroke-default));
         align-content: center;
     }
-    .noslog-ui .nl-profile-play-row__position {
-        display: block;
-    }
     .noslog-ui .nl-profile-play-row__jacket {
         width: calc(var(--nl-spacing-32) + var(--nl-spacing-4));
         height: calc(var(--nl-spacing-32) + var(--nl-spacing-4));
     }
-    /* 기록 표 줄만 격자 칸으로 푼다 — 같은 meta 를 쓰는 고정 기록 줄은 한 줄 flex 그대로 */
+    /* 기록 표 줄만 격자 칸으로 푼다. 같은 meta 를 쓰는 고정 기록 줄은 한 줄 flex 그대로 */
     .noslog-ui .nl-profile-play-row > .nl-profile-play-row__meta {
         display: contents;
     }
@@ -794,12 +781,12 @@
     white-space: nowrap;
     text-align: right;
 }
-/* 트랙 = 공용 막대 목록 트랙(nl-bar-list__track) */
+/* 트랙: 공용 막대 목록 트랙(nl-bar-list__track) */
 .noslog-ui .nl-profile-distribution__track {
     flex: 1;
     min-width: 0;
 }
-/* 막대 색 = 등급 색(2026-09-26 D7 · C2a) — P 분홍 · S 노랑 · A+ · A 빨강 두 단계 · B+ · B 파랑 · FC 초록, 색을 정하지 않은 C · D 는 흐린 글자색 */
+/* 막대 색 = 등급 색: P 분홍, S 노랑, A+, A 빨강 두 단계, B+, B 파랑, FC 초록, 색을 정하지 않은 C, D 는 흐린 글자색 */
 .noslog-ui .nl-profile-distribution__track > span {
     background: var(--nl-content-subdued);
 }
@@ -857,7 +844,7 @@
     align-items: center;
     gap: var(--nl-spacing-8);
 }
-/* 판정 요약 — 누적 막대 →8→ 판정 줄(한 묶음이라 상자 안 세로 간격에서 당긴다) */
+/* 판정 요약: 누적 막대, 간격 8, 판정 줄(한 묶음이라 상자 안 세로 간격에서 당긴다) */
 .noslog-ui .nl-profile-judgement .nl-stacked-bar + .nl-profile-judgements {
     margin-top: calc(var(--nl-spacing-8) - var(--nl-space-group));
 }
@@ -869,7 +856,7 @@
     align-items: center;
     gap: var(--nl-spacing-6);
 }
-/* 판정 색 표시 = 원 8(악곡 상세 판정 분석과 같음) */
+/* 판정 색 표시: 원 8(악곡 상세 판정 분석과 같다) */
 .noslog-ui .nl-judgement-marker i {
     display: inline-block;
     width: var(--nl-spacing-8);
@@ -900,7 +887,7 @@
     gap: var(--nl-space-group);
     min-width: 0;
 }
-/* 제목 + 조작부는 어떤 폭에서도 한 행(사용자 2026-12-02). 제목은 줄바꿈 없이 그대로이고, 폭이 모자라면 조작부 안에서 가로로 민다 */
+/* 제목 + 조작부는 어떤 폭에서도 한 행. 제목은 줄바꿈 없이 그대로이고, 폭이 모자라면 조작부 안에서 가로로 민다 */
 .noslog-ui .nl-profile-progress__header {
     display: flex;
     align-items: center;
@@ -913,7 +900,7 @@
 .noslog-ui .nl-profile-progress__title h2 {
     white-space: nowrap;
 }
-/* 조작부(2026-09-26 D3) = 지표 세그먼트 M + 기간 CompactSelect M. 세그먼트는 칸 내용 폭 그대로, 둘이 한 덩어리로 오른쪽 끝 */
+/* 조작부: 지표 세그먼트 M + 기간 CompactSelect M. 세그먼트는 칸 내용 폭 그대로, 둘이 한 덩어리로 오른쪽 끝 */
 .noslog-ui .nl-profile-progress__controls {
     display: flex;
     justify-content: flex-start;
@@ -950,7 +937,7 @@
 .noslog-ui .nl-profile-progress__content[aria-busy="true"] {
     color: var(--nl-content-subdued);
 }
-/* 프로필 카드 미리보기 = 카드 비율(1200×630) 자리를 먼저 잡는다. 창 규격은 공용 nl-image-share(components/image-share.css) */
+/* 프로필 카드 미리보기: 카드 비율(1200×630) 자리를 먼저 잡는다. 창 규격은 공용 nl-image-share(components/image-share.css) */
 .noslog-ui .nl-profile-card-preview {
     aspect-ratio: 1200 / 630;
 }
@@ -967,10 +954,15 @@
 .noslog-ui .nl-profile-empty > .nl-status {
     width: 100%;
 }
+/* 개요, 통계 탭의 「동기화된 기록 없음」: 구역 상자 하나에 글 가운데 + 아래 단추(상자 안 세로 12) */
+.noslog-ui .nl-profile-section.nl-profile-empty {
+    gap: var(--nl-space-group);
+    text-align: center;
+}
 .noslog-ui .nl-profile-loading__plot {
     height: calc(var(--nl-spacing-64) * 3 + var(--nl-spacing-8));
 }
-/* 업적 한 줄(2026-09-25 A2 · 2026-09-26 A1) — 육각 44 × 48, 구역 폭에 들어가는 만큼(칸 수는 스크립트가 잼), 더 있으면 마지막 칸 「⋯」 */
+/* 업적 한 줄: 육각 44 × 48, 구역 폭에 들어가는 만큼(칸 수는 스크립트가 잼), 더 있으면 마지막 칸 「⋯」 */
 .noslog-ui .nl-profile-achievements__strip[data-measured] {
     overflow: visible;
 }
@@ -995,8 +987,8 @@
     inset: 0 0 auto auto;
     margin: 0;
 }
-/* 더 있음 「⋯」(2026-09-26 A1) — 육각 칸 크기 자리에 아이콘 20, 누르면 업적 탭.
-   Spectrum 2 ActionButton quiet — 면 없음 → 올림 · 키 포커스 · 누름 control-hover 면 + 밝은 아이콘 */
+/* 더 있음 「⋯」: 육각 칸 크기 자리에 아이콘 20, 누르면 업적 탭.
+   Spectrum 2 ActionButton quiet: 면이 없다, 올림, 키 포커스, 누름 control-hover 면 + 밝은 아이콘 */
 .noslog-ui .nl-profile-achievements__more a {
     display: flex;
     align-items: center;
@@ -1022,7 +1014,7 @@
     color: var(--nl-content-strong);
 }
 
-/* 오른쪽 열 묶음 — 폰에서는 본문 흐름 그대로(구역 사이) */
+/* 오른쪽 열 묶음: 폰에서는 본문 흐름 그대로(구역 사이) */
 .noslog-ui .nl-profile-side {
     display: flex;
     flex-direction: column;
@@ -1032,7 +1024,7 @@
 .noslog-ui .nl-profile-side:empty {
     display: none;
 }
-/* 기여 구역(2026-09-24 P1) — 등급 줄(태그 · 점수 · 다음 등급까지) →8→ 진행 막대 →12→ 종류별 수치 띠,
+/* 기여 구역: 등급 줄(태그, 점수, 다음 등급까지), 간격 8, 진행 막대, 간격 12, 종류별 수치 띠,
    본인에게만 그 아래 「내 제안」 선 목록(반려 사유는 오류 글자색) */
 .noslog-ui .nl-profile-contribution__level {
     display: flex;
@@ -1080,7 +1072,7 @@
 .noslog-ui .nl-profile-contribution__reason {
     color: var(--nl-feedback-destructive);
 }
-/* 제목 링크가 있는 구역(2026-09-26 A) — 제목 줄(제목 · 오른쪽 끝 「모두 보기 ›」) →12→ 전환 */
+/* 제목 링크가 있는 구역: 제목 줄(제목, 오른쪽 끝 「모두 보기 ›」), 간격 12, 전환 */
 .noslog-ui .nl-profile-section__header[data-linked] {
     flex-direction: column;
     align-items: stretch;
@@ -1091,7 +1083,7 @@
 .noslog-ui .nl-profile-plays[data-kind="best"] .nl-heading-row > .nl-segments {
     margin-left: auto;
 }
-/* 구역 안 보기 전환 세그먼트는 글자를 꺾지 않는다 — 칸이 내용 폭만큼(2026-09-26, 사용자) */
+/* 구역 안 보기 전환 세그먼트는 글자를 꺾지 않는다. 칸이 내용 폭만큼 */
 .noslog-ui .nl-profile-section .nl-segments__item {
     white-space: nowrap;
 }
@@ -1115,9 +1107,52 @@
     gap: var(--nl-spacing-8) var(--nl-spacing-16);
     min-width: 0;
 }
-.noslog-ui .nl-profile-records__controls .nl-search {
+.noslog-ui .nl-profile-records__toolbar > .nl-search {
     width: 251px;
     max-width: 100%;
+    margin-left: auto;
+}
+.noslog-ui .nl-profile-records__title {
+    display: none;
+}
+@media (max-width: 671px) {
+    .noslog-ui .nl-profile-records__toolbar {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas:
+            "title view"
+            "sort search";
+        align-items: center;
+    }
+    .noslog-ui .nl-profile-records__title {
+        display: block;
+        grid-area: title;
+    }
+    .noslog-ui .nl-profile-records__controls {
+        grid-area: sort;
+    }
+    .noslog-ui .nl-profile-records__toolbar > .nl-search {
+        grid-area: search;
+        width: auto;
+        max-width: none;
+        margin-left: 0;
+    }
+    .noslog-ui .nl-profile-records__toolbar > .nl-segments {
+        grid-area: view;
+        grid-column: 1 / -1;
+        justify-self: end;
+        max-width: 100%;
+    }
+    .noslog-ui .nl-profile-records__toolbar > .nl-segments:lang(en) {
+        --nl-segments-gap: var(--nl-spacing-4);
+    }
+    .noslog-ui
+        .nl-profile-records__toolbar
+        > .nl-segments:lang(en)
+        .nl-segments__item {
+        font-size: var(--nl-type-size-14);
+        line-height: var(--nl-type-line-height-ui);
+    }
 }
 
 .noslog-ui .nl-profile-levels__difficulty {
@@ -1143,7 +1178,7 @@
         display: none;
     }
 }
-/* 범례 — 칸 12 · 모서리 4(small), 항목 사이 12. 레벨별 달성 · 활동 달력 범례가 함께 쓴다 */
+/* 범례: 칸 12, 모서리 4(small), 항목 사이 12. 레벨별 달성, 활동 달력 범례가 함께 쓴다 */
 .noslog-ui .nl-profile-legend {
     --nl-profile-legend-swatch: var(--nl-spacing-12);
     display: flex;
@@ -1164,7 +1199,7 @@
     height: var(--nl-profile-legend-swatch);
     border-radius: var(--nl-radius-small);
 }
-/* 레벨별 달성 범례 = 칸 강조 전환(2026-09-26 L1) — 글자 그대로 누르는 버튼, 고른 항목만 기본 글자색 */
+/* 레벨별 달성 범례 = 칸 강조 전환: 글자 그대로 누르는 버튼, 고른 항목만 기본 글자색 */
 .noslog-ui .nl-profile-legend__item {
     display: inline-flex;
     align-items: center;
@@ -1223,8 +1258,8 @@
     }
 }
 
-/* 「활동」 탭 — 제목 →12→ 요약 띠 →12→ 달력 →8→ 안내 · 범례 →구역 사이→ 최근 플레이 */
-/* 칸 16 · 사이 4 · 모서리 4(small). 한 주 20 = 폰 약 17주 · 태블릿 약 36주 · 넓은 화면 53주 */
+/* 「활동」 탭: 제목, 간격 12, 요약 띠, 간격 12, 달력, 간격 8, 안내, 범례, 구역 사이, 최근 플레이 */
+/* 칸 16, 사이 4, 모서리 4(small). 한 주 20 = 폰 약 17주, 태블릿 약 36주, 넓은 화면 53주 */
 .noslog-ui .nl-profile-calendar {
     --nl-profile-calendar-cell: var(--nl-spacing-16);
 }
@@ -1302,7 +1337,7 @@
 .noslog-ui .nl-profile-calendar__cell[data-level="4"] {
     background: var(--nl-activity-4);
 }
-/* 달력 칸을 누르면(PC 는 올려도) 그날 날짜 · 횟수 도움말 — 칸 크기는 그대로, 누르는 단추가 칸을 채운다 */
+/* 달력 칸을 누르면(PC 는 올려도) 그날 날짜, 횟수 도움말: 칸 크기는 그대로, 누르는 단추가 칸을 채운다 */
 .noslog-ui .nl-profile-calendar__grid > .nl-term {
     display: block;
 }
@@ -1328,7 +1363,7 @@
     justify-content: space-between;
     gap: var(--nl-spacing-8);
 }
-/* 제목 줄: 제목 왼쪽 · 범례 오른쪽 끝, 늘 한 줄 — 모자라면 범례 쪽이 가로로 넘어간다 */
+/* 제목 줄: 제목 왼쪽, 범례 오른쪽 끝, 늘 한 줄: 모자라면 범례 쪽이 가로로 넘어간다 */
 .noslog-ui .nl-profile-calendar__head {
     display: flex;
     flex-wrap: nowrap;
@@ -1378,10 +1413,6 @@
 }
 .noslog-ui .nl-profile-calendar__values dd {
     margin: 0;
-}
-.noslog-ui .nl-profile-calendar__skeleton {
-    height: calc(var(--nl-profile-calendar-cell) * 8 + var(--nl-spacing-4) * 7);
-    border-radius: var(--nl-radius-small);
 }
 
 .noslog-ui .nl-profile-pinned__list {
@@ -1438,6 +1469,32 @@
     flex-shrink: 0;
     display: flex;
 }
+/* 카드 어디를 눌러도 곡으로: 카드를 덮는 투명 링크(같은 목적지). 「더 보기」 단추만 그 위에 둔다 */
+.noslog-ui .nl-profile-pinned__link {
+    position: absolute;
+    inset: 0;
+}
+.noslog-ui .nl-profile-pinned__toggle {
+    position: relative;
+    z-index: var(--nl-layer-above);
+}
+.noslog-ui .nl-profile-pinned__title:focus-visible {
+    outline: none;
+}
+.noslog-ui
+    .nl-profile-pinned__card:has(.nl-profile-pinned__title:focus-visible) {
+    outline: var(--nl-stroke-strong) solid var(--nl-focus-ring);
+    outline-offset: calc(var(--nl-stroke-strong) * -1);
+}
+/* ⑰ 카드 그림 올림: 카드 틀은 그대로, 안쪽 자켓만 커진다 */
+.noslog-ui .nl-profile-pinned__jacket img {
+    transition: scale var(--nl-motion-duration-d6) var(--nl-ease-card-media);
+}
+@media (hover: hover) {
+    .noslog-ui .nl-profile-pinned__card:hover .nl-profile-pinned__jacket img {
+        scale: var(--nl-motion-scale-card-media);
+    }
+}
 .noslog-ui .nl-profile-pinned__jacket {
     width: calc(
         var(--nl-spacing-64) + var(--nl-spacing-32) + var(--nl-spacing-16)
@@ -1452,7 +1509,11 @@
     flex: 1;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: center;
     min-width: 0;
+    min-height: calc(
+        var(--nl-spacing-64) + var(--nl-spacing-32) + var(--nl-spacing-16)
+    );
     padding-inline: var(--nl-spacing-12);
 }
 .noslog-ui .nl-profile-pinned__title {
@@ -1479,9 +1540,6 @@
 .noslog-ui .nl-profile-pinned__grd > .nl-metric-display {
     color: var(--nl-content-on-media);
 }
-.noslog-ui .nl-profile-pinned__rank {
-    white-space: nowrap;
-}
 .noslog-ui .nl-profile-pinned__comment {
     max-width: 100%;
     margin: 0;
@@ -1495,7 +1553,7 @@
     text-underline-offset: var(--nl-underline-offset);
     cursor: pointer;
 }
-/* 줄 수를 재는 숨은 사본 — 자리를 차지하지 않는다 */
+/* 줄 수를 재는 숨은 사본: 자리를 차지하지 않는다 */
 .noslog-ui .nl-profile-pinned__probe {
     position: absolute;
     inset-inline: var(--nl-spacing-12);
@@ -1503,8 +1561,8 @@
     pointer-events: none;
 }
 
-/* 프로필 카드 내보내기 창(2026-09-26 A) — 카드 →8→ 아래 한 줄(크기 · 모드 · 기준일). 1055 이하 전체 화면에서는 카드 묶음을 세로 가운데로,
-   1056 이상 가운데 창은 이전 모양 그대로(한 줄 없음) */
+/* 프로필 카드 내보내기 창: 카드, 간격 8, 아래 한 줄(크기, 모드, 기준일). 1055 이하 전체 화면에서는 카드 묶음을 세로 가운데로,
+   1056 이상 가운데 창은 이전 모양 그대로(한 줄이 없다) */
 .noslog-ui .nl-profile-share__stage {
     display: flex;
     flex-direction: column;
@@ -1534,14 +1592,6 @@
 }
 .noslog-ui .nl-profile-levels .nl-profile-legend {
     column-gap: var(--nl-spacing-8);
-}
-.noslog-ui .nl-profile-contribution .nl-stat-strip {
-    gap: 0;
-    background: var(--nl-surface-control);
-    border-radius: var(--nl-radius-control);
-}
-.noslog-ui .nl-profile-contribution .nl-stat-strip__cell {
-    background: none;
 }
 .noslog-ui .nl-profile-contribution .nl-stat-strip__cell > dt {
     color: var(--nl-content-default);

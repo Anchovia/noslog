@@ -61,7 +61,7 @@ export const metadata: Metadata = {
             "max-video-preview": -1,
         },
     },
-    // url 은 페이지마다(createPageMetadata) — 여기 두면 404 등 페이지가 홈 주소를 공유 주소로 내보낸다
+    // url 은 페이지마다(createPageMetadata): 여기 두면 404 등 페이지가 홈 주소를 공유 주소로 내보낸다
     openGraph: {
         type: "website",
         locale: "ko_KR",
@@ -80,7 +80,7 @@ export const metadata: Metadata = {
     manifest: "/manifest.webmanifest",
 };
 
-// 다크 전용(2026-10-01 메타데이터 점검 E2) — 주소창 색 = 바탕 토큰 surface/canvas, color-scheme 으로 스크롤바 · 기본 컨트롤도 어둡게
+// 다크 전용: 주소창 색 = 바탕 토큰 surface/canvas, color-scheme 으로 스크롤바, 기본 컨트롤도 어둡게
 export const viewport: Viewport = {
     themeColor: "#000000",
     colorScheme: "dark",

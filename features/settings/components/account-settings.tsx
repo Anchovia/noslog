@@ -27,8 +27,8 @@ import { createAccountDeletionSchema } from "@/features/settings/schemas/account
 import { announceSessionEnded } from "@/lib/session-broadcast";
 
 /**
- * 계정 설정 — 회원 탈퇴. 탈퇴 창은 입력 칸이 있는 폼 창(닫기 · 발 버튼, 2026-09-26 확인 창에서 옮김):
- * 지워지는 것 상자 → 1. Discord 다시 인증 → 2. 확인 글자 입력(인증 전엔 잠김)
+ * 계정 설정: 회원 탈퇴. 탈퇴 창은 입력 칸이 있는 폼 창(닫기, 발 버튼, 확인 창에서 옮김):
+ * 지워지는 것 상자, 1. Discord 다시 인증, 2. 확인 글자 입력(인증 전엔 잠김)
  */
 export default function AccountSettings({
     summary,
@@ -109,7 +109,7 @@ export default function AccountSettings({
     }
     return (
         <div className="nl-settings__form nl-stack nl-stack--24">
-            {/* 회원 탈퇴(2026-10-01 E1) — 네이버 · 치지직 · note · 당근 식 보통 줄 + 꺾쇠. 빨간 채운 버튼은 확인 창의 확정 버튼에만 */}
+            {/* 회원 탈퇴: 네이버, 치지직, note, 당근 식 보통 줄 + 꺾쇠. 빨간 채운 버튼은 확인 창의 확정 버튼에만 */}
             <section className="nl-settings__zone">
                 <div className="nl-settings__rows">
                     <ModalDialog
@@ -212,7 +212,7 @@ export default function AccountSettings({
                             <div className="nl-account-reauth">
                                 {!verified ? (
                                     <ButtonLink
-                                        // 로그인 화면과 같은 Discord 색 버튼(2026-10-01 사용자) — 어디로 가는지 색이 먼저 말한다
+                                        // 로그인 화면과 같은 Discord 색 버튼: 어디로 가는지 색이 먼저 말한다
                                         plain
                                         variant="secondary"
                                         className="nl-auth-discord"
@@ -221,18 +221,11 @@ export default function AccountSettings({
                                         {t("settings.reauthenticate")}
                                     </ButtonLink>
                                 ) : null}
-                                <p
-                                    className={
-                                        verified ? "nl-control" : "nl-metadata"
-                                    }
-                                    role="status"
-                                >
-                                    {t(
-                                        verified
-                                            ? "settings.reauthenticated"
-                                            : "settings.reauthenticateNext"
-                                    )}
-                                </p>
+                                {verified ? (
+                                    <p className="nl-control" role="status">
+                                        {t("settings.reauthenticated")}
+                                    </p>
+                                ) : null}
                             </div>
                         </section>
                         <form
@@ -246,10 +239,14 @@ export default function AccountSettings({
                         >
                             <FormField
                                 id={id}
-                                // 단계 제목은 emphasis-label(2026-09-26 점검 C2, 시안)
+                                // 단계 제목은 emphasis-label
                                 label={
                                     <span className="nl-emphasis-label">
-                                        {t("settings.deleteStepConfirm")}
+                                        {t("settings.deleteStepConfirm", {
+                                            confirmation: t(
+                                                "settings.deleteConfirmation"
+                                            ),
+                                        })}
                                     </span>
                                 }
                                 help={t("settings.deletePrompt", {

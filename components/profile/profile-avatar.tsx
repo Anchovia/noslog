@@ -9,7 +9,7 @@ interface ProfileAvatarProps {
     className?: string;
 }
 
-// 등록된 이미지가 없으면 NosLog의 원형 N 로고를 공통 기본 아바타로 사용함
+// 등록된 이미지가 없으면 NosLog의 원형 N 로고를 공통 기본 아바타로 사한다
 export default function ProfileAvatar({
     avatar,
     username,

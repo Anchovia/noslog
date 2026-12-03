@@ -30,7 +30,7 @@ function roundedBpm(value: number) {
 
 export default function TimingInspector() {
     const t = useTranslations();
-    // 검토 모드(2026-09-24 C1)는 읽기 전용 — 고르기만 되고 입력은 잠근다
+    // 검토 모드는 읽기 전용: 고르기만 되고 입력은 잠근다
     const readOnly = useChartEditorStore((state) => state.readOnly);
     const document = useChartEditorStore((state) => state.document);
     const currentTimeMs = useChartEditorStore((state) => state.currentTimeMs);

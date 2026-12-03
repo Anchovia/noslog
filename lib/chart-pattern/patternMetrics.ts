@@ -1,19 +1,19 @@
 /**
- * 패턴 경향 원점수 — 공개 채보 문서에서 계단 · 연타 · 폴리리듬 · 즈레의 처리 부담을 재고, 변박은 단계로 정하고, 변속은 횟수를 센다.
+ * 패턴 경향 원점수: 공개 채보 문서에서 계단, 연타, 폴리리듬, 즈레의 처리 부담을 재고, 변박은 단계로 정하고, 변속은 횟수를 센다.
  * 집계는 max-scouter 패턴 경향과 같다: 손마다 처리량을 1초로 줄여 가며 쌓고, 가장 센 누적 8초의 RMS 와 최고점을
- * 0.8 : 0.2 로 합친다. 0–100% 변환은 patternStrength 가 한다. 무엇을 셀지는 NOSTALGIA 손 영상과
- * ノスしるべ · 나무위키 공략 글의 쓰임에 맞췄다(레인 하나 = 흰건반 하나, hand 칸 = 실제로 치는 손).
+ * 0.8 : 0.2 로 합친다. 0 부터 100% 변환은 patternStrength 가 한다. 무엇을 셀지는 NOSTALGIA 손 영상과
+ * ノスしるべ, 나무위키 공략 글의 쓰임에 맞췄다(레인 하나 = 흰건반 하나, hand 칸 = 실제로 치는 손).
  */
 import type { ChartDocument, ChartHand, ChartNoteType } from "./schema";
 import { sortTimingPoints, tickToMilliseconds } from "./timing";
 
-/** 식이나 계수를 바꾸면 올린다 — 다른 버전 값끼리는 비교하지 않는다 */
+/** 식이나 계수를 바꾸면 올린다. 다른 버전 값끼리는 비교하지 않는다 */
 export const PATTERN_METRICS_VERSION = 3;
 
-/** 변박 단계 0 없음 · 1 적음 · 2 보통 · 3 많음 */
+/** 변박 단계 0가 없다, 1 적음, 2 보통, 3 많음 */
 export type MeterLevel = 0 | 1 | 2 | 3;
 
-/** 칸 이름은 패턴 투표와 같다 — offset = 즈레, chords = 변박 */
+/** 칸 이름은 패턴 투표와 같다. offset = 즈레, chords = 변박 */
 export interface PatternMetrics {
     stairs: number;
     repetition: number;
@@ -21,14 +21,14 @@ export interface PatternMetrics {
     offset: number;
     /** 곡별 기록도 사람이 넣은 박자표도 없으면 null */
     chords: MeterLevel | null;
-    /** 변속 횟수 — 세기로 바꾸지 않고 횟수 그대로 보인다 */
+    /** 변속 횟수: 세기로 바꾸지 않고 횟수 그대로 보인다 */
     tempoChanges: number;
     tenutoCount: number;
     glissandoCount: number;
     trillCount: number;
 }
 
-/** 0–100% 로 보이는 축 — 변박은 단계라 빠진다 */
+/** 0 부터 100% 로 보이는 축: 변박은 단계라 빠진다 */
 export const PATTERN_STRENGTH_AXES = [
     "stairs",
     "repetition",
@@ -41,14 +41,14 @@ export type PatternStrengthAxis = (typeof PATTERN_STRENGTH_AXES)[number];
 const RECOVERY_MS = 1000;
 const TOP_MS = 8000;
 const ROW_MS = 1;
-/** 계단 한 걸음 = 1–3건반, 걸음 사이 0.3초까지, 서로 다른 자리 3곳부터(用語集 「最低3つ」) */
+/** 계단 한 걸음: 1 부터 3건반, 걸음 사이 0.3초까지, 서로 다른 자리 3곳부터(用語集 「最低3つ」) */
 const STAIR_MAX_STEP = 3;
 const STAIR_MAX_GAP_MS = 300;
 const STAIR_MIN_POSITIONS = 3;
-/** 연타 = 같은 손이 0.25초 안에 같은 건반을 다시 치는 일이 두 번 이상 이어질 때 */
+/** 연타: 같은 손이 0.25초 안에 같은 건반을 다시 치는 일이 두 번 이상 이어질 때 */
 const REPEAT_MAX_GAP_MS = 250;
 const REPEAT_MIN_RUN = 2;
-/** 즈레 = 8–120ms 차로 붙은 두 시각, 앞뒤 간격은 그 차의 두 배 이상 */
+/** 즈레: 8 부터 120ms 차로 붙은 두 시각, 앞뒤 간격은 그 차의 두 배 이상 */
 const OFFSET_MIN_MS = 8;
 const OFFSET_MAX_MS = 120;
 const OFFSET_ISOLATION = 2;
@@ -78,7 +78,7 @@ interface Load {
 const sliding = (head: Head) =>
     head.type === "glissando" || head.type === "trill";
 
-/** 손마다 1초 감쇠로 쌓은 부담에서 최고점 · 누적 8초 RMS 를 합친다 */
+/** 손마다 1초 감쇠로 쌓은 부담에서 최고점, 누적 8초 RMS 를 합친다 */
 function summarize(loads: Load[]) {
     if (!loads.length) return 0;
     loads.sort((a, b) => a.t - b.t);
@@ -143,8 +143,8 @@ function handRows(heads: Head[]) {
 }
 
 /**
- * 한 손의 1–2음 줄이 같은 방향으로 1–3건반씩 옮겨 가는 구간. 같은 자리를 다시 치는 줄은 한 칸으로 접어
- * 칸마다 2연타 계단도 계단으로 센다. 글리산도 · 트릴은 손을 미끄러뜨리는 동작이라 뺀다.
+ * 한 손의 1 부터 2음 줄이 같은 방향으로 1 부터 3건반씩 옮겨 가는 구간. 같은 자리를 다시 치는 줄은 한 칸으로 접어
+ * 칸마다 2연타 계단도 계단으로 센다. 글리산도, 트릴은 손을 미끄러뜨리는 동작이라 뺀다.
  * 빠른 계단은 미끄러뜨려 치고 느린 계단이 더 어렵다는 평이 많아 속도로 가중하지 않는다.
  */
 function stairs(rows: Record<ChartHand, Row[]>) {
@@ -240,7 +240,7 @@ function repetition(rows: Record<ChartHand, Row[]>) {
 }
 
 /**
- * 두 박 안에서 한 손은 2분할 계열(8 · 16분), 다른 손은 3분할 계열(셋잇단)을 칠 때(8分 대 12分).
+ * 두 박 안에서 한 손은 2분할 계열(8, 16분), 다른 손은 3분할 계열(셋잇단)을 칠 때(8分 대 12分).
  * 두 손을 함께 보는 축이라 한 흐름으로 쌓는다.
  */
 function polyrhythm(heads: Head[], ticksPerQuarter: number) {
@@ -314,8 +314,8 @@ function offset(heads: Head[]) {
 }
 
 /**
- * 가장 오래 이어진 BPM · 박자표에서 벗어난 시간의 비율. 한 박이 안 되는 구간은 박 보정이라 빼고,
- * 2배 · 절반은 영상 추출이 박자선을 두 배로 잡은 것과 구분되지 않아 같은 BPM 으로 본다.
+ * 가장 오래 이어진 BPM, 박자표에서 벗어난 시간의 비율. 한 박이 안 되는 구간은 박 보정이라 빼고,
+ * 2배, 절반은 영상 추출이 박자선을 두 배로 잡은 것과 구분되지 않아 같은 BPM 으로 본다.
  */
 function meterChanges(document: ChartDocument) {
     const points = sortTimingPoints(document.timingPoints);
@@ -348,7 +348,7 @@ function meterChanges(document: ChartDocument) {
 
 /**
  * 한 박 넘게 이어진 BPM 구간끼리 2% 넘게 바뀐 횟수. 한 박이 안 되는 구간은 박 보정이라 세지 않고,
- * 2배 · 절반은 영상 추출이 박자선을 두 배로 잡은 것과 구분되지 않아 세지 않는다.
+ * 2배, 절반은 영상 추출이 박자선을 두 배로 잡은 것과 구분되지 않아 세지 않는다.
  */
 function tempoChanges(document: ChartDocument) {
     const points = sortTimingPoints(document.timingPoints);
@@ -370,7 +370,7 @@ function tempoChanges(document: ChartDocument) {
     }).length;
 }
 
-/** 벗어난 시간 0 없음 · 10% 미만 적음 · 30% 미만 보통 · 그 위 많음 */
+/** 벗어난 시간 0가 없다, 10% 미만 적음, 30% 미만 보통, 그 위 많음 */
 function meterLevel(ratio: number): MeterLevel {
     if (ratio === 0) return 0;
     if (ratio < 0.1) return 1;
@@ -415,7 +415,7 @@ export function computePatternMetrics(
 }
 
 /**
- * 같은 기준(난이도 · 전곡) 채보 가운데 상위 1% 의 중앙값을 100% 로 둔 비율(0–1, 넘으면 1).
+ * 같은 기준(난이도, 전곡) 채보 가운데 상위 1% 의 중앙값을 100% 로 둔 비율(0 부터 1, 넘으면 1).
  * 가장 센 채보 하나가 기준을 끌고 가지 않게 한 개가 아니라 상위 1% 중앙값을 쓴다(max-scouter 와 같다).
  */
 export function patternReference(values: number[]) {

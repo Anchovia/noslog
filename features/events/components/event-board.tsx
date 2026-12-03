@@ -18,7 +18,7 @@ import { getServerI18n } from "@/lib/i18n/server";
 
 import { EventBanner, eventPeriod } from "./event-parts";
 
-// 이벤트 목록 L1 (2026-09-18) — 「소식」 입구 탭 아래 상태 칩(진행 중 · 예정 · 종료, 2026-09-26 E1) + 배너 카드. 칩이 상태를 말하므로 카드엔 상태 태그 없음
+// 이벤트 목록: 「소식」 입구 탭 아래 상태 칩(진행 중, 예정, 종료) + 배너 카드. 칩이 상태를 말하므로 카드엔 상태 태그가 없다
 export default async function EventBoard({
     phase,
     board,
@@ -54,7 +54,7 @@ export default async function EventBoard({
                             <div className="nl-events__actions">
                                 <ButtonLink
                                     href={localizePath("/events/mine", locale)}
-                                    variant="ghost"
+                                    variant="secondary"
                                     size="sm"
                                 >
                                     {t("events.mine")}
@@ -62,7 +62,7 @@ export default async function EventBoard({
                                 {writer.eligible ? (
                                     <ButtonLink
                                         href={newPath}
-                                        variant="secondary"
+                                        variant="primary"
                                         size="sm"
                                     >
                                         {t("events.write")}
@@ -92,6 +92,7 @@ export default async function EventBoard({
             ) : null}
             <NewsTabs current="events" />
             <div className="nl-events__filters">
+                <AnnouncementSort />
                 <FilterChipLinks
                     className="nl-chips--wrapped"
                     label={t("events.tabs")}
@@ -108,7 +109,6 @@ export default async function EventBoard({
                         };
                     })}
                 />
-                <AnnouncementSort />
             </div>
             {events.length ? (
                 <ul className="nl-events__cards">

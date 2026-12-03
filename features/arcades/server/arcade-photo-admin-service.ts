@@ -25,7 +25,7 @@ const PHOTO_LIMIT_MESSAGE = `사진은 ${ARCADE_PHOTO_MAX}장까지 올릴 수 �
 
 const idSchema = z.coerce.number().int().positive();
 
-// 공개 Blob 저장소의 오락실별 경로 — 저장할 때 이 경로로 올린 파일인지 다시 확인한다
+// 공개 Blob 저장소의 오락실별 경로: 저장할 때 이 경로로 올린 파일인지 다시 확인한다
 function photoPath(arcadeId: number) {
     return `arcades/${arcadeId}/photo`;
 }
@@ -50,7 +50,7 @@ const savePhotoSchema = z.object({
             ARCADE_PHOTO_ALT_MAX_LENGTH,
             `사진 설명은 ${ARCADE_PHOTO_ALT_MAX_LENGTH}자 이하로 입력해주세요.`
         ),
-    // 촬영 날짜(선택) — 서울 기준 그날 0시로 적는다
+    // 촬영 날짜(선택): 서울 기준 그날 0시로 적는다
     capturedAt: z
         .string()
         .trim()
@@ -61,7 +61,7 @@ const savePhotoSchema = z.object({
         .transform((value) =>
             value ? new Date(`${value}T00:00:00+09:00`) : null
         ),
-    // 공개 사진은 촬영자의 게시 권리와 공개 동의가 있어야 한다(rightsConfirmedAt·publicConsentAt 은 필수 칸)
+    // 공개 사진은 촬영자의 게시 권리와 공개 동의가 있어야 한다(rightsConfirmedAt, publicConsentAt 은 필수 칸)
     consent: z.literal(true, {
         error: "촬영자의 게시 권리와 공개 동의를 확인해주세요.",
     }),
@@ -83,7 +83,7 @@ function logPhotoError(error: unknown, event: string) {
     });
 }
 
-// 사진 한 장 전용 공개 업로드 토큰 — 오락실마다 3장까지, 관리자도 시간당 업로드 제한을 따른다
+// 사진 한 장 전용 공개 업로드 토큰: 오락실마다 3장까지, 관리자도 시간당 업로드 제한을 따른다
 export async function requestArcadePhotoUpload(
     arcadeIdInput: unknown,
     contentType: string
@@ -137,7 +137,7 @@ export async function saveArcadePhoto(
         });
     const { arcadeId, url, alt, capturedAt } = parsed.data;
 
-    // 이 오락실 경로로 올린 공개 이미지인지 저장소에서 다시 확인한다 — 아니면 아무것도 지우지 않는다
+    // 이 오락실 경로로 올린 공개 이미지인지 저장소에서 다시 확인한다. 아니면 아무것도 지우지 않는다
     if (!(await isValidImageBlob(url, photoPath(arcadeId))))
         return {
             success: false,
@@ -225,7 +225,7 @@ export async function deleteArcadePhoto(
     return { success: true, message: "사진을 지웠습니다." };
 }
 
-// 고른 사진을 맨 앞(대표)으로 — 나머지 사진의 순서는 그대로 한 칸씩 뒤로
+// 고른 사진을 맨 앞(대표)으로: 나머지 사진의 순서는 그대로 한 칸씩 뒤로
 export async function setArcadeMainPhoto(
     formData: FormData
 ): Promise<ActionResult> {

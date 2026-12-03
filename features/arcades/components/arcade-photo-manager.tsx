@@ -39,7 +39,7 @@ export interface ArcadeFormPhoto {
 }
 
 /**
- * 공개 상세 맨 위 사진 관리 — 올리기·지우기·대표로. 오락실 저장 버튼과 따로 바로 저장한다.
+ * 공개 상세 맨 위 사진 관리: 올리기, 지우기, 대표로. 오락실 저장 버튼과 따로 바로 저장한다.
  * 올릴 때 촬영자의 게시 권리와 공개 동의 확인이 필수다
  */
 export default function ArcadePhotoManager({
@@ -240,7 +240,7 @@ export default function ArcadePhotoManager({
                             value={alt}
                             maxLength={ARCADE_PHOTO_ALT_MAX_LENGTH}
                             onChange={(event) => setAlt(event.target.value)}
-                            // 사진 칸은 오락실 저장 폼 안에 있다 — Enter 가 오락실 저장을 누르지 않게
+                            // 사진 칸은 오락실 저장 폼 안에 있다. Enter 가 오락실 저장을 누르지 않게
                             onKeyDown={(event) => {
                                 if (event.key === "Enter")
                                     event.preventDefault();

@@ -34,7 +34,7 @@ import {
 } from "@/lib/music/jackets";
 import { uploadGrantedImage } from "@/lib/uploads/client-image-upload";
 
-// 지금 화면에 보이는 자켓이 어디서 왔는지 — 잘못된 자켓을 고칠 때 원인을 알 수 있게
+// 지금 화면에 보이는 자켓이 어디서 왔는지: 잘못된 자켓을 고칠 때 원인을 알 수 있게
 function jacketSource(index: string, background: string | null) {
     if (isManualJacketUrl(background)) return "직접 올린 자켓";
     if (getLocalJacketUrl(index)) return "로컬 파일 (public/bg)";
@@ -59,7 +59,7 @@ function JacketBox({ src }: { src: string | null }) {
     );
 }
 
-/** 악곡 자켓 교체 — 올린 자켓은 로컬 파일·수집한 자켓보다 먼저 보이고 바로 반영된다 */
+/** 악곡 자켓 교체: 올린 자켓은 로컬 파일, 수집한 자켓보다 먼저 보이고 바로 반영된다 */
 export default function MusicJacketForm({
     musicIndex,
     background,

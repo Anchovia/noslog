@@ -38,11 +38,11 @@ const profilePlaySchema = z.object({
     fullCombo: z.boolean(),
     contribution: z.number().nullable(),
     playedAt: z.string().nullable(),
-    /** 그 채보에서의 순위 — 점수를 공개한 플레이어 사이(곡 상세 순위표와 같은 RANK). 최근 플레이는 없음 */
+    /** 그 채보에서의 순위: 점수를 공개한 플레이어 사이(곡 상세 순위표와 같은 RANK). 최근 플레이는 없다 */
     chartRank: z.number().int().positive().nullable().default(null),
-    /** 베스트 50 안의 순번(Grd 기여 순) — 거르거나 다른 순으로 봐도 그대로. 베스트가 아니면 없음 */
+    /** 베스트 50 안의 순번(Grd 기여 순): 거르거나 다른 순으로 봐도 그대로. 베스트가 아니면 없다 */
     position: z.number().int().positive().nullable().default(null),
-    /** 최근 플레이 — 그 판이 그때까지의 최고 점수를 넘었는지(첫 플레이 포함, 2026-09-26) */
+    /** 최근 플레이: 그 판이 그때까지의 최고 점수를 넘었는지(첫 플레이 포함) */
     newBest: z.boolean().default(false),
 });
 export const profileListPayloadSchema = z.object({

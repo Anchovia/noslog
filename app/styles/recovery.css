@@ -1,4 +1,4 @@
-/* 머리와 푸터 사이 상하 가운데 · 글 묶음은 가운데 맞춤, 제목 한 줄. 창이 낮으면 위아래 32 */
+/* 머리와 푸터 사이 상하 가운데, 글 묶음은 가운데 맞춤, 제목 한 줄. 창이 낮으면 위아래 32 */
 .noslog-ui .nl-main:has(.nl-recovery) {
     display: flex;
 }
@@ -21,12 +21,6 @@
 }
 .noslog-ui .nl-recovery > .nl-control {
     font-weight: var(--nl-type-weight-medium);
-}
-.noslog-ui .nl-recovery__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--nl-spacing-8);
 }
 .noslog-ui.nl-recovery-minimal {
     min-height: 100dvh;

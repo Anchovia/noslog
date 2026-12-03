@@ -9,7 +9,7 @@ import {
 } from "@/lib/chart-pattern/patternMetrics";
 
 // 공식 Grd 는 ×100 정수로 저장한다
-export const PEER_GRADE_RANGE = 200 * 100;
+export const PEER_GRADE_RANGE = 100 * 100;
 export const PATTERN_SKILL_RECORDS = 50;
 
 type Strengths = (number | null)[];

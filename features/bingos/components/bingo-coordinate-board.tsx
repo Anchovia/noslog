@@ -3,7 +3,7 @@
 import { useTranslations } from "@/components/i18n/locale-provider";
 import type { BingoMission } from "@/features/bingos/schemas/public-bingo-schema";
 
-/** 칸 위치 글 — 보이는 좌표 없이 화면 읽기에만 「5행 1열」 */
+/** 칸 위치 글: 보이는 좌표 없이 화면 읽기에만 「5행 1열」 */
 export function useBingoPosition() {
     const t = useTranslations();
     return (position: number) =>

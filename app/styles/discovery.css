@@ -12,7 +12,7 @@
     display: flex;
     flex-direction: column;
     height: 100dvh;
-    /* 전체 화면 창 = GitHub 필터 창 — 바탕 면 · 머리 아래 · 발 위 구분선 */
+    /* 전체 화면 창 = GitHub 필터 창: 바탕 면, 머리 아래, 발 위 구분선 */
     background: var(--nl-surface-canvas);
 }
 .noslog-ui .nl-full-dialog__header {
@@ -44,11 +44,11 @@
     align-items: center;
     gap: var(--nl-spacing-8);
 }
-/* 발 버튼이 없는 읽기 창은 머리 × 만 닫는다 — 빈 발 막대를 남기지 않는다 */
+/* 발 버튼이 없는 읽기 창은 머리 × 만 닫는다. 빈 발 막대를 남기지 않는다 */
 .noslog-ui .nl-full-dialog__footer:empty {
     display: none;
 }
-/* 발 = 왼쪽 「초기화」 고스트 L + 남는 폭의 주 액션. 「초기화」 는 버튼 안쪽(11 + 경계 1)만큼 당겨 잉크를 발 안쪽 16 선에 맞춘다 */
+/* 발: 왼쪽 「초기화」 고스트 L + 남는 폭의 주 액션. 「초기화」 는 버튼 안쪽(11 + 경계 1)만큼 당겨 잉크를 발 안쪽 16 선에 맞춘다 */
 .noslog-ui .nl-full-dialog__footer > .nl-button {
     flex: 1 1 0;
     min-width: 0;
@@ -57,7 +57,7 @@
     flex: none;
     margin-left: calc(-1 * var(--nl-spacing-12));
 }
-/* 글 쓰는 입력 창 = 주 액션 오른쪽 글자 폭(Google 피드백 보내기 폰 실측, 2026-10-26 사용자) */
+/* 글 쓰는 입력 창: 주 액션 오른쪽 글자 폭(Google 피드백 보내기 폰 실측) */
 .noslog-ui .nl-full-dialog--form > .nl-full-dialog__footer {
     justify-content: flex-end;
 }
@@ -69,7 +69,7 @@
     flex-direction: column;
     gap: var(--nl-spacing-16);
 }
-/* 제목 → 개수(메타 글줄) 8 → 검색 16 (역할값). 검색줄 = 검색(남는 폭) + 폰에서는 ☰ 필터 버튼 */
+/* 제목, 개수(메타 글줄) 8, 검색 16 (역할값). 검색줄 = 검색(남는 폭) + 폰에서는 ☰ 필터 버튼 */
 .noslog-ui .nl-discovery__heading {
     display: flex;
     flex-direction: column;
@@ -78,7 +78,7 @@
 .noslog-ui .nl-discovery__heading > .nl-discovery__search-row {
     margin-top: var(--nl-spacing-8);
 }
-/* 폰(672 미만)은 큰 제목을 화면 읽기에만 둔다(소식 · 빙고 목록 머리와 같은 숨김) */
+/* 폰(672 미만)은 큰 제목을 화면 읽기에만 둔다(소식, 빙고 목록 머리와 같은 숨김) */
 @media (max-width: 671px) {
     .noslog-ui .nl-discovery__heading > .nl-page-title {
         position: absolute;
@@ -108,14 +108,14 @@
 .noslog-ui .nl-discovery[data-layout="wide"] > .nl-discovery__heading {
     margin-bottom: calc(-1 * var(--nl-space-section));
 }
-/* 검색 → 결과 줄 12 · 결과 줄 → 목록 12 (조작 줄 사이 12). 컨테이너 간격(구역 사이)에서 당긴다 */
+/* 검색, 결과 줄 12, 결과 줄, 목록 12 (조작 줄 사이 12). 컨테이너 간격(구역 사이)에서 당긴다 */
 .noslog-ui .nl-discovery > .nl-discovery__heading {
     margin-bottom: calc(var(--nl-space-group) - var(--nl-space-section));
 }
 .noslog-ui .nl-discovery__summary-row--compact {
     min-height: var(--nl-control-height-xsmall);
 }
-/* 좁은 폭(320 · en)에서는 정렬 라벨이 말줄임되고 보기 전환은 줄지 않는다 */
+/* 좁은 폭(320, en)에서는 정렬 라벨이 말줄임되고 보기 전환은 줄지 않는다 */
 .noslog-ui .nl-discovery__summary-row--compact > .nl-filter-trigger {
     flex: 0 1 auto;
     min-width: 0;
@@ -142,7 +142,7 @@
 }
 .noslog-ui .nl-discovery__rail > .nl-filter-group {
     gap: var(--nl-spacing-6);
-    padding: 0 var(--nl-box-padding) var(--nl-spacing-8);
+    padding: 0 0 var(--nl-spacing-8);
     border-radius: var(--nl-box-radius);
     background: var(--nl-surface-surface);
     box-shadow: var(--nl-box-shadow);
@@ -155,7 +155,7 @@
     ) {
     padding-bottom: 0;
 }
-/* 닫힌 상자는 머리 줄만 — 아래 여백 없음(서열표 레일 닫힘과 같은 높이) */
+/* 닫힌 상자는 머리 줄만: 아래 여백 없음(서열표 레일 닫힘과 같은 높이) */
 .noslog-ui
     .nl-discovery__rail
     > .nl-filter-group:has(.nl-filter-group__toggle[aria-expanded="false"]) {
@@ -167,6 +167,10 @@
 }
 .noslog-ui .nl-discovery__rail > .nl-filter-group > .nl-filter-group__head {
     min-height: calc(var(--nl-spacing-40));
+    padding-inline: var(--nl-box-padding);
+}
+.noslog-ui .nl-discovery__rail > .nl-filter-group > .nl-filter-group__body > * {
+    margin-inline: var(--nl-box-padding);
 }
 .noslog-ui .nl-discovery__results {
     display: flex;
@@ -215,7 +219,7 @@
 .noslog-ui .nl-discovery__items--grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-/* 목록 보기 줄 = 줄무늬 · 줄 사이 0 · 줄 위 1px 선 · 자켓 56(랭킹 줄과 같은 줄무늬 칸) */
+/* 목록 보기 줄: 줄무늬, 줄 사이 0, 줄 위 1px 선, 자켓 56(랭킹 줄과 같은 줄무늬 칸) */
 .noslog-ui .nl-discovery__items:not(.nl-discovery__items--grid) {
     gap: var(--nl-spacing-0);
 }
@@ -251,7 +255,7 @@
     height: calc(var(--nl-spacing-48) + var(--nl-spacing-8));
     border-radius: var(--nl-radius-small);
 }
-/* 올림 · 눌림 = 투명 줄은 interaction/row, 줄무늬 줄은 surface/control(랭킹 줄과 같다) */
+/* 올림, 눌림 = 투명 줄은 interaction/row, 줄무늬 줄은 surface/control(랭킹 줄과 같다) */
 @media (hover: hover) {
     .noslog-ui
         .nl-discovery__items:not(.nl-discovery__items--grid)
@@ -294,13 +298,13 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
-/* 4열은 672(Intermediate 경계)부터 — 카드 최소 156. 5열 단계는 Intermediate 상단 → Wide(레일 등장) 역전 때문에 두지 않는다 */
+/* 4열은 672(Intermediate 경계)부터: 카드 최소 156. 5열 단계는 Intermediate 상단, Wide(레일 등장) 역전 때문에 두지 않는다 */
 @container results (min-width: 672px) {
     .noslog-ui .nl-discovery__items--grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
-/* 촘촘한 격자 = 같은 폭에서 한 열 더 */
+/* 촘촘한 격자: 같은 폭에서 한 열 더 */
 .noslog-ui .nl-discovery__items--dense {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }

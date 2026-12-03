@@ -50,7 +50,7 @@ export default async function SettingsLayout({
     category?: SettingsCategory;
     authenticated: boolean;
     accountHref?: string;
-    /** 분류 안 한 단계 아래(연결 › 뮤즈캣) — 뒤로 링크는 그 분류로, 제목은 하위 쪽이 로고와 함께 그린다(시안) */
+    /** 분류 안 한 단계 아래(연결 › 뮤즈캣): 뒤로 링크는 그 분류로, 제목은 하위 쪽이 로고와 함께 그린다 */
     subpage?: boolean;
     children: ReactNode;
 }) {
@@ -103,7 +103,7 @@ export default async function SettingsLayout({
                                     <span className="nl-entity-title nl-settings__name">
                                         {t(titles[item])}
                                     </span>
-                                    {/* 넓은 화면 분류 이름 = 메뉴 줄 글자(control · 현재 emphasis-label) */}
+                                    {/* 넓은 화면 분류 이름: 메뉴 줄 글자(control, 현재 emphasis-label) */}
                                     <span
                                         className={cn(
                                             "nl-settings__name--wide",

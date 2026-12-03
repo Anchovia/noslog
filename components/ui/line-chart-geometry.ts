@@ -1,4 +1,4 @@
-/** 가로 위치 비율(0 = 왼쪽 · 1 = 오른쪽). coordinate 가 있으면 그 간격대로, 없으면 고르게 놓는다 */
+/** 가로 위치 비율(0 = 왼쪽, 1 = 오른쪽). coordinate 가 있으면 그 간격대로, 없으면 고르게 놓는다 */
 export function pointFraction(
     points: readonly { coordinate?: number }[],
     index: number
@@ -6,7 +6,7 @@ export function pointFraction(
     const firstCoordinate = points[0]?.coordinate;
     const coordinateRange =
         (points.at(-1)?.coordinate ?? 0) - (firstCoordinate ?? 0);
-    // 점이 하나면 가운데 — AtCoder · Codeforces 처럼 틀 · 축 · 표는 그대로 두고 점만 찍는다 (2026-09-16)
+    // 점이 하나면 가운데: AtCoder, Codeforces 처럼 틀, 축, 표는 그대로 두고 점만 찍는다
     return points.length === 1
         ? 0.5
         : firstCoordinate !== undefined && coordinateRange > 0
@@ -30,7 +30,7 @@ export function valueHeight(
     return (index + (clamped - knots[index]) / span) / (knots.length - 1);
 }
 
-/** 값의 높이 비율(0 = 바닥 · 1 = 위) */
+/** 값의 높이 비율(0 = 바닥, 1 = 위) */
 export function valueHeights(
     points: readonly { value: number; secondaryValue?: number }[],
     domain: readonly [number, number],
@@ -46,7 +46,7 @@ export function valueHeights(
     );
 }
 
-/** 값 축 눈금 — 위(최댓값)에서 아래(최솟값)로 같은 간격 */
+/** 값 축 눈금: 위(최댓값)에서 아래(최솟값)로 같은 간격 */
 export function valueTicks(domain: readonly [number, number], count: number) {
     const range = domain[1] - domain[0] || 1;
     return Array.from(
@@ -55,7 +55,7 @@ export function valueTicks(domain: readonly [number, number], count: number) {
     );
 }
 
-/** 가로축에 적을 라벨의 점 번호. 후보를 주면 다음 라벨과 겹치는 것을 빼고, 안 주면 처음 · 가운데 · 끝 */
+/** 가로축에 적을 라벨의 점 번호. 후보를 주면 다음 라벨과 겹치는 것을 빼고, 안 주면 처음, 가운데, 끝 */
 export function dimensionLabelIndices(
     points: readonly { shortDimension: string }[],
     candidates: readonly number[] | undefined,

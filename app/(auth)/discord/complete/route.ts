@@ -55,7 +55,7 @@ function errorRedirect(
 export async function GET(request: NextRequest) {
     const code = request.nextUrl.searchParams.get("code");
     const state = request.nextUrl.searchParams.get("state");
-    const session = await getSession();
+    const session = await getSession({ allowIncompleteProfile: true });
     const currentUser = session.id
         ? await getDiscordLinkingUser(session.id)
         : null;
@@ -91,7 +91,7 @@ export async function GET(request: NextRequest) {
         );
     };
 
-    // state 가 맞을 때만 진행 값을 지운다 — 다른 사이트가 이 주소를 열게 해 진행 중인 인증을 끊지 못한다
+    // state 가 맞을 때만 진행 값을 지운다. 다른 사이트가 이 주소를 열게 해 진행 중인 인증을 끊지 못한다
     if (!state || !expectedState || state !== expectedState) {
         return errorResponse("invalid_state");
     }
@@ -245,7 +245,7 @@ export async function GET(request: NextRequest) {
             });
             if (avatar !== currentUser.avatar)
                 await deleteBlobIfOwned(currentUser.avatar);
-            // 이름 · 아바타는 랭킹 줄과 악곡 순위 줄에도 나온다(2026-10-16 D8 · B6 — 설정 저장과 같게)
+            // 이름, 아바타는 랭킹 줄과 악곡 순위 줄에도 나온다(설정 저장과 같게)
             revalidateTag(getUserProfileTag(currentUser.id), "max");
             revalidateTag(CACHE_TAGS.userRankings, "max");
             revalidateTag(CACHE_TAGS.chartRankings, "max");
@@ -266,7 +266,7 @@ export async function GET(request: NextRequest) {
             return NextResponse.redirect(destination);
         }
 
-        // 다시 로그인할 때 값이 그대로면 쓰지 않는다 — 랭킹 줄에 나오는 아바타가 바뀐 경우만 랭킹을 비운다(2026-10-15 S4)
+        // 다시 로그인할 때 값이 그대로면 쓰지 않는다. 랭킹 줄에 나오는 아바타가 바뀐 경우만 랭킹을 비운다
         const linkedValues = linkedUser
             ? {
                   discordName: linkedUser.discordName ?? discordName,

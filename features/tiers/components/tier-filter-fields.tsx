@@ -83,7 +83,7 @@ export default function TierFilterFields({
     defaultCollapsed?: boolean;
 }) {
     const t = useTranslations();
-    // 지금 조건에서 0곡인 구간은 목록에서 뺀다(2026-09-22) — 이미 고른 구간은 해제할 수 있게 남긴다.
+    // 지금 조건에서 0곡인 구간은 목록에서 뺀다. 이미 고른 구간은 해제할 수 있게 남긴다.
     const bands = allBands.filter(
         (band) => band.totalCount > 0 || query.bands.includes(band.value)
     );
@@ -97,7 +97,7 @@ export default function TierFilterFields({
     }
     const reset = (field: "difficulties" | "levels" | "bands") =>
         onChange({ ...query, [field]: [] });
-    // 그룹 오른쪽: 선택이 있을 때만 「전체 선택」(= 조건 해제) — 값이 비면 제약 없음이 기본 상태
+    // 그룹 오른쪽: 선택이 있을 때만 「전체 선택」(= 조건 해제): 값이 비면 제약 없음이 기본 상태
     const clearAction = (field: "difficulties" | "levels") =>
         query[field].length ? (
             <button type="button" onClick={() => reset(field)}>

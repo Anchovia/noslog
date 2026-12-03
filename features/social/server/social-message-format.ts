@@ -1,10 +1,10 @@
 import type { SocialContent } from "@/features/social/types/social-content";
 import { type Locale, localizePath } from "@/lib/i18n/routing";
 
-// Discord 공식 한도: 제목 256 · 설명 4096 · 임베드 전체 글자 합 6000 · content 2000
+// Discord 공식 한도: 제목 256, 설명 4096, 임베드 전체 글자 합 6000, content 2000
 const DISCORD_TITLE_MAX = 256;
 const DISCORD_DESCRIPTION_MAX = 1800;
-// X 는 글자마다 가중치를 두어 280 을 센다: 라틴 문자 등은 1, 한글 · 한자 · 가나 등은 2, 링크는 길이와 상관없이 23
+// X 는 글자마다 가중치를 두어 280 을 센다: 라틴 문자 등은 1, 한글, 한자, 가나 등은 2, 링크는 길이와 상관없이 23
 const X_POST_MAX = 280;
 const X_LINK_LENGTH = 23;
 
@@ -66,7 +66,7 @@ function truncateForX(value: string, maxWeight: number) {
     return `${kept.trimEnd()}…`;
 }
 
-/** 공지 · 이벤트 본문(마크다운)을 글자만 남긴다 — 이미지는 빼고 링크는 글자만 둔다 */
+/** 공지, 이벤트 본문(마크다운)을 글자만 남긴다. 이미지는 빼고 링크는 글자만 둔다 */
 export function markdownToPlainText(markdown: string) {
     return markdown
         .replace(/```[\s\S]*?```/g, " ")
@@ -89,7 +89,7 @@ function pageUrl(base: string, content: SocialContent, locale: Locale) {
     return `${base.replace(/\/$/, "")}${localizePath(path, locale)}`;
 }
 
-/** 한국어 전문으로 쓰는 제목 · 본문 · 배너. 공식 X 새 글에는 없다 */
+/** 한국어 전문으로 쓰는 제목, 본문, 배너. 공식 X 새 글에는 없다 */
 function koreanView(content: SocialContent) {
     if (content.kind === "announcement") {
         return {
@@ -108,7 +108,7 @@ function koreanView(content: SocialContent) {
     return null;
 }
 
-/** 디스코드 메시지 본문. 공지는 한국어 임베드(제목 · 본문 · 그림) 뒤에 일본어 · 영어 제목 임베드를 붙인다 */
+/** 디스코드 메시지 본문. 공지는 한국어 임베드(제목, 본문, 그림) 뒤에 일본어, 영어 제목 임베드를 붙인다 */
 export function buildDiscordMessage(
     content: SocialContent,
     base: string

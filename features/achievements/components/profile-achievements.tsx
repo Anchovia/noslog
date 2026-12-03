@@ -13,6 +13,7 @@ import {
     ACHIEVEMENT_DEFINITIONS,
     type AchievementSummary,
     highestAchievementTiers,
+    isRecentAchievement,
     recipientKey,
 } from "@/features/achievements/achievement-definitions";
 import AchievementInfoBadge from "@/features/achievements/components/achievement-info-badge";
@@ -32,8 +33,8 @@ const fitCount = (size: number, cell: number, gap: number) =>
     Math.max(1, Math.floor((size + gap) / (cell + gap)));
 
 /**
- * 프로필 「업적」 구역(2026-09-25 A2) — 넓은 화면은 옆 열(기록 개요 아래 · 기여 위), 폰은 기여 위.
- * 금 · 은 · 동 개수는 두지 않는다(2026-09-25). 남의 프로필에서 얻은 업적이 없으면 구역을 두지 않는다.
+ * 프로필 「업적」 구역: 넓은 화면은 옆 열(기록 개요 아래, 기여 위), 폰은 기여 위.
+ * 금, 은, 동 개수는 두지 않는다. 남의 프로필에서 얻은 업적이 없으면 구역을 두지 않는다.
  */
 export default function ProfileAchievements({
     userId,
@@ -47,6 +48,8 @@ export default function ProfileAchievements({
     const t = useTranslations();
     const locale = useLocale();
     const href = useLocalizedHref();
+    // 서버와 첫 그리기가 같은 시각을 쓰게 한 번만 잡는다
+    const [now] = useState(() => new Date());
     const stripRef = useRef<HTMLUListElement>(null);
     const [slots, setSlots] = useState(DEFAULT_SLOTS);
     const [measured, setMeasured] = useState(false);
@@ -80,6 +83,11 @@ export default function ProfileAchievements({
         return () => observer.disconnect();
     }, []);
     if (!summary.earned && !isOwner) return null;
+    const recentKeys = new Set(
+        summary.earnedRecords
+            .filter((item) => isRecentAchievement(item.achievedAt, now))
+            .map((item) => item.key)
+    );
     const latest = new Map(
         summary.earnedRecords.map((item) => [item.key, item.achievedAt])
     );
@@ -156,8 +164,11 @@ export default function ProfileAchievements({
                                         ]
                                     }
                                     size="row"
+                                    href={href(
+                                        `/profile/${userId}/achievements#achievement-${key}`
+                                    )}
                                 />
-                                {key === summary.recent[0]?.key ? (
+                                {recentKeys.has(key) ? (
                                     <span
                                         className="nl-unread-dot nl-profile-achievements__recent-dot"
                                         role="img"

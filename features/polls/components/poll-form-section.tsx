@@ -29,7 +29,7 @@ export interface PollSectionLabels extends PollBuilderLabels {
 }
 
 /**
- * 글쓰기 화면의 투표 구역 (2026-09-23 V2) — 본문 밖에 두고 글과 함께 저장한다.
+ * 글쓰기 화면의 투표 구역: 본문 밖에 두고 글과 함께 저장한다.
  * 만들기 전에는 「투표 만들기」 버튼만, 만든 뒤에는 요약 카드 + 「고치기 · 지우기」.
  */
 export default function PollFormSection({
@@ -47,9 +47,9 @@ export default function PollFormSection({
     locales: Locale[];
     /** 요약을 보여 줄 언어 */
     locale: Locale;
-    /** 이미 들어온 표 — 1 이상이면 질문 · 선택지가 잠긴다 */
+    /** 이미 들어온 표: 1 이상이면 질문, 선택지가 잠긴다 */
     votes?: number;
-    /** 공개판이 있는 이벤트 글 — 투표를 새로 달거나 지우지 못하고 마감만 바꾼다 */
+    /** 공개판이 있는 이벤트 글: 투표를 새로 달거나 지우지 못하고 마감만 바꾼다 */
     published?: boolean;
 }) {
     const [open, setOpen] = useState(false);

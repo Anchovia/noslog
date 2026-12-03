@@ -2,11 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 
-import {
-    useLocalizedHref,
-    useTranslations,
-} from "@/components/i18n/locale-provider";
-import ButtonLink from "@/components/ui/button-link";
+import { useTranslations } from "@/components/i18n/locale-provider";
 import { StatusMessage } from "@/components/ui/status-message";
 import { summarizeAchievements } from "@/features/achievements/achievement-definitions";
 import ProfileAchievements from "@/features/achievements/components/profile-achievements";
@@ -29,6 +25,7 @@ import ProfileLevels from "./profile-levels";
 import ProfilePinned from "./profile-pinned";
 import ProfilePlaysList from "./profile-plays-list";
 import ProfileProgress from "./profile-progress";
+import ProfileSyncEmpty from "./profile-sync-empty";
 
 export default function PublicProfilePage({
     user,
@@ -45,22 +42,21 @@ export default function PublicProfilePage({
 }: {
     user: ProfileUser;
     isOwner: boolean;
-    /** 점수 비공개 플레이어를 남이 볼 때 — 점수 · 기록 없이 잠금 한 줄(2026-09-18 S3) */
+    /** 점수 비공개 플레이어를 남이 볼 때: 점수, 기록 없이 잠금 한 줄 */
     scoresHidden?: boolean;
     overview: ProfileOverviewContext | null;
     initialBest: ProfileListPayload | null;
     initialRecent: ProfileListPayload | null;
     initialProgress: ProfileProgressPayload | null;
-    /** 레벨별 달성 요약(옆 열, 2026-09-26 R2) */
+    /** 레벨별 달성 요약(옆 열) */
     levels?: readonly ProfileLevelRow[];
     pinned?: ProfilePinnedRecords | null;
-    /** 숨긴 최근 플레이를 본인이 볼 때(2026-09-26 P1) */
+    /** 숨긴 최근 플레이를 본인이 볼 때 */
     recentOnlyMe?: boolean;
     /** 폰 개요 탭의 수치 띠 면에 쓰는 모드별 레이팅 순위. 개요 탭만 넘긴다 */
     standings?: ProfileHeaderContext["ratingStandings"];
 }) {
     const t = useTranslations();
-    const href = useLocalizedHref();
     const params = useSearchParams();
     const achievements = user.achievements
         ? summarizeAchievements(user.achievements, Boolean(scoresHidden))
@@ -74,7 +70,7 @@ export default function PublicProfilePage({
                     isOwner={isOwner}
                 />
             ) : null}
-            {/* 기여는 점수 비공개와 별개로 보인다(2026-09-24) */}
+            {/* 기여는 점수 비공개와 별개로 보인다 */}
             <ProfileContribution totals={user.contribution} isOwner={isOwner} />
         </>
     );
@@ -102,17 +98,7 @@ export default function PublicProfilePage({
     if (!hasRecords)
         return (
             <div className="nl-profile-body nl-profile-body--single">
-                <div className="nl-profile-empty">
-                    <StatusMessage title={t("profile.noSyncedRecords")} />
-                    {isOwner ? (
-                        <ButtonLink
-                            href={href("/bookmarklet")}
-                            variant="primary"
-                        >
-                            {t("sync.title")}
-                        </ButtonLink>
-                    ) : null}
-                </div>
+                <ProfileSyncEmpty isOwner={isOwner} />
                 {side}
             </div>
         );
@@ -127,7 +113,9 @@ export default function PublicProfilePage({
                     />
                 </section>
             ) : null}
-            {pinned ? <ProfilePinned pinned={pinned} /> : null}
+            {pinned ? (
+                <ProfilePinned pinned={pinned} isOwner={isOwner} />
+            ) : null}
             <div className="nl-profile-main">
                 <ProfileProgress
                     userId={user.id}

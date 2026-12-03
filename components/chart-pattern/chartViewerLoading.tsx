@@ -2,7 +2,7 @@ import PageContainer from "@/components/layout/page-container";
 import { LoadingStatus, SkeletonText } from "@/components/ui/skeleton";
 import { getServerI18n } from "@/lib/i18n/server";
 
-// 채보 뷰어 불러오기 — 머리 글자 자리는 막대, 모양을 모르는 무대 한 덩어리는 가운데 스피너 하나
+// 채보 뷰어 불러오기: 머리 글자 자리는 막대, 모양을 모르는 무대 한 덩어리는 가운데 스피너 하나
 export default async function ChartViewerLoading() {
     const { t } = await getServerI18n();
     return (

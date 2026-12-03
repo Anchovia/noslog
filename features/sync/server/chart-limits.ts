@@ -7,7 +7,7 @@ type Difficulty = Parameters<typeof getMaxBasicGrade>[2];
 
 type ChartLimit = { noteCount: number | null; levelConstant: number | null };
 
-/** 「곡 index:난이도」 → 노트 수 · 상수. 모르는 값은 null 이고 판정 · 콤보 검사를 건너뛴다 */
+/** 「곡 index:난이도」, 노트 수, 상수. 모르는 값은 null 이고 판정, 콤보 검사를 건너뛴다 */
 export type ChartLimitMap = Map<string, ChartLimit>;
 
 export type SyncedChartValues = {
@@ -64,7 +64,7 @@ export function isWithinChartLimits(
     return isGradeWithinLimit(limit, values);
 }
 
-// 등급은 점수로 정해진다(P = 1,000,000 · S = 950,000 이상). 점수와 어긋난 등급은 꾸민 값으로 본다
+// 등급은 점수로 정해진다(P = 1,000,000, S = 950,000 이상). 점수와 어긋난 등급은 꾸민 값으로 본다
 function isRankConsistent(score: number, rank: string) {
     const top = rank.toUpperCase();
     if (score === 1_000_000) return top === "P";
@@ -91,7 +91,7 @@ function isGradeWithinLimit(
     );
 }
 
-/** 값 검사에 걸린 채보 중 저장된 기록이 범위 안인 것만 — 값이 빈 동안 들어온 위조 기록은 남기지 않는다 */
+/** 값 검사에 걸린 채보 중 저장된 기록이 범위 안인 것만: 값이 빈 동안 들어온 위조 기록은 남기지 않는다 */
 export async function selectKeptChartIds(userId: number, chartIds: number[]) {
     const records = await db.playData.findMany({
         where: { userId, chartId: { in: chartIds } },

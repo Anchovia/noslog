@@ -22,7 +22,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {
     play: async ({ canvasElement }) => {
-        // 안내 제목 = 상자 제목 18/24 · 700
+        // 안내 제목: 상자 제목 18/24, 700
         const title = within(canvasElement).getByText("로그인이 필요합니다.");
         await expect(title).toHaveClass("nl-component-title");
         const style = getComputedStyle(title);

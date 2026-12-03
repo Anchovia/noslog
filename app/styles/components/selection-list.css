@@ -1,4 +1,4 @@
-/* 체크 목록 SelectionList — 줄 = 컨트롤 높이, 줄 사이 0(체크 · 라디오 줄과 같다). 올림 = 목록 줄 겹침 */
+/* 체크 목록 SelectionList: 줄 = 컨트롤 높이, 줄 사이 0(체크, 라디오 줄과 같다). 올림 = 목록 줄 겹침 */
 .noslog-ui .nl-selection-list {
     display: flex;
     flex-direction: column;
@@ -8,7 +8,7 @@
     padding: 0;
     margin: 0;
 }
-/* 보이는 제목만 줄을 채운다 — sr-only 제목에 폭 100% 가 걸리면 절대배치 기준(뷰포트) 폭으로 늘어나 가로 스크롤이 생긴다 */
+/* 보이는 제목만 줄을 채운다. sr-only 제목에 폭 100% 가 걸리면 절대배치 기준(뷰포트) 폭으로 늘어나 가로 스크롤이 생긴다 */
 .noslog-ui .nl-selection-list legend:not(.sr-only) {
     float: left;
     width: 100%;
@@ -24,7 +24,7 @@
     cursor: pointer;
     border-radius: var(--nl-radius-control);
 }
-/* 올림 · 누름 · 키 포커스 = 면 없는 줄의 옅은 면 + 글자. 체크 상자는 그대로 */
+/* 올림, 누름, 키 포커스 = 면 없는 줄의 옅은 면 + 글자. 체크 상자는 그대로 */
 @media (hover: hover) {
     .noslog-ui .nl-selection-list__option:not([data-disabled="true"]):hover {
         background: var(--nl-press-row);
@@ -46,7 +46,7 @@
 .noslog-ui .nl-selection-list__option[data-selected="true"] {
     font-weight: var(--nl-type-weight-bold);
 }
-/* 비활성 = 글자 · 상자 gray-400(투명도 대신 색). 칸 색(난이도 · 분류) 규칙보다 앞서게 목록 안으로 좁힌다 */
+/* 비활성: 글자, 상자 gray-400(투명도 대신 색). 칸 색(난이도, 분류) 규칙보다 앞서게 목록 안으로 좁힌다 */
 .noslog-ui .nl-selection-list .nl-selection-list__option[data-disabled="true"],
 .noslog-ui
     .nl-selection-list
@@ -79,7 +79,7 @@
     .nl-selection-list__label {
     color: var(--nl-tone);
 }
-/* 레일(Wide)의 세로 목록 — 체크박스 16 상시 노출, 행 = 컨트롤 높이, 우측 개수 */
+/* 레일(Wide)의 세로 목록: 체크박스 16 상시 노출, 행 = 컨트롤 높이, 우측 개수 */
 .noslog-ui .nl-selection-list__option .nl-check__box {
     margin-right: var(--nl-spacing-4);
 }

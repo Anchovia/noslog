@@ -89,7 +89,7 @@ export const draftSelect = {
     updatedAt: true,
 } as const;
 
-/** 이 채보에서 내 초안 — 없으면 null(곡 상세 · 뷰어의 「고치기」 · 「내 초안」 상태에 쓴다) */
+/** 이 채보에서 내 초안: 없으면 null(곡 상세, 뷰어의 「고치기」, 「내 초안」 상태에 쓴다) */
 export async function getMyChartDraftStatus(
     chartId: number
 ): Promise<{ id: number; status: ChartDraftStatus } | null> {
@@ -105,7 +105,7 @@ export async function getMyChartDraftStatus(
         : null;
 }
 
-/** 지금 고칠 수 있는 내 초안 — 쓰지 않으므로 GET 화면이 부른다. 없거나 공개까지 끝났으면 null(openMyChartDraft 로 연다) */
+/** 지금 고칠 수 있는 내 초안: 쓰지 않으므로 GET 화면이 부른다. 없거나 공개까지 끝났으면 null(openMyChartDraft 로 연다) */
 export async function findMyOpenChartDraft(
     chartId: number
 ): Promise<MyChartDraft | null> {
@@ -202,7 +202,7 @@ export async function openMyChartDraft(
     return toMyDraft(row);
 }
 
-/** 자동 저장 결과 — 관리자 에디터 결과처럼 충돌(conflict)을 따로 알린다 */
+/** 자동 저장 결과: 관리자 에디터 결과처럼 충돌(conflict)을 따로 알린다 */
 export interface SaveMyDraftResult {
     success: boolean;
     message: string;
@@ -210,7 +210,7 @@ export interface SaveMyDraftResult {
     conflict?: boolean;
 }
 
-/** 자동 저장 — 고칠 수 있는 상태에서만, 버전이 맞을 때만(다른 탭에서 고쳤으면 충돌) */
+/** 자동 저장: 고칠 수 있는 상태에서만, 버전이 맞을 때만(다른 탭에서 고쳤으면 충돌) */
 export async function saveMyChartDraft(
     input: unknown,
     requestedLocale: string
@@ -233,14 +233,14 @@ export async function saveMyChartDraft(
         const quota = await claimUploadTokenQuota(session.id, "draft-save");
         if (!quota.allowed)
             return { success: false, message: t("common.tooManyRequests") };
-        // 초당 1번으로 막되 거절하지 않고 기다린다 — 검토 요청 직전 저장은 자동 저장 바로 뒤에 올 수 있다. 수를 세지 않으니 행도 늘지 않고, 동시 요청은 아래 버전 조건이 막는다
+        // 초당 1번으로 막되 거절하지 않고 기다린다. 검토 요청 직전 저장은 자동 저장 바로 뒤에 올 수 있다. 수를 세지 않으니 행도 늘지 않고, 동시 요청은 아래 버전 조건이 막는다
         const wait = Math.min(
             draft.updatedAt.getTime() + DRAFT_SAVE_MIN_INTERVAL_MS - Date.now(),
             DRAFT_SAVE_MIN_INTERVAL_MS
         );
         if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
         const updated = await db.chartDraft.updateMany({
-            // 기다리는 동안 검토 요청 · 삭제가 끝났을 수 있어 상태도 다시 본다
+            // 기다리는 동안 검토 요청, 삭제가 끝났을 수 있어 상태도 다시 본다
             where: {
                 id: draft.id,
                 version: baseVersion,
@@ -269,7 +269,7 @@ export async function saveMyChartDraft(
     }
 }
 
-/** 검토 요청 — 겹치는 노트가 없어야 한다. 요청 뒤에는 잠긴다 */
+/** 검토 요청: 겹치는 노트가 없어야 한다. 요청 뒤에는 잠긴다 */
 export async function submitMyChartDraft(
     chartId: number,
     requestedLocale: string
@@ -337,7 +337,7 @@ export async function submitMyChartDraft(
     }
 }
 
-/** 검토 요청 취소 — 다시 고칠 수 있게 */
+/** 검토 요청 취소: 다시 고칠 수 있게 */
 export async function withdrawMyChartDraft(
     chartId: number,
     requestedLocale: string
@@ -358,7 +358,7 @@ export async function withdrawMyChartDraft(
     return { success: true, message: t("contribution.draft.withdrawn") };
 }
 
-/** 초안 삭제 — 고칠 수 있는 내 초안만. 검토 댓글은 함께 지워진다 */
+/** 초안 삭제: 고칠 수 있는 내 초안만. 검토 댓글은 함께 지워진다 */
 export async function deleteMyChartDraft(
     draftId: number,
     requestedLocale: string
@@ -387,7 +387,7 @@ export interface MyChartDraftItem {
     status: ChartDraftStatus;
     updatedAt: string;
     publishedAt: string | null;
-    openComments: number;
+    commentCount: number;
     chart: {
         difficulty: string;
         level: number;
@@ -396,7 +396,7 @@ export interface MyChartDraftItem {
     };
 }
 
-/** 내 채보 초안 목록(최근 순) — 본인만. 프로필 「내 제안」 에 곡 정보 제안과 함께 보인다 */
+/** 내 채보 초안 목록(최근 순): 본인만. 프로필 「내 제안」 에 곡 정보 제안과 함께 보인다 */
 export async function listMyChartDrafts(
     limit: number
 ): Promise<MyChartDraftItem[]> {
@@ -421,7 +421,7 @@ export async function listMyChartDrafts(
             },
             _count: {
                 select: {
-                    comments: { where: { resolved: false, hidden: false } },
+                    comments: { where: { hidden: false } },
                 },
             },
         },
@@ -431,7 +431,7 @@ export async function listMyChartDrafts(
         status: row.status as ChartDraftStatus,
         updatedAt: row.updatedAt.toISOString(),
         publishedAt: row.publishedAt?.toISOString() ?? null,
-        openComments: row._count.comments,
+        commentCount: row._count.comments,
         chart: {
             difficulty: row.chart.difficulty,
             level: row.chart.level,

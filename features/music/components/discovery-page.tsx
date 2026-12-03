@@ -57,7 +57,7 @@ import useMediaQuery from "@/lib/hooks/use-media-query";
 import useWideLayout from "@/lib/hooks/use-wide-layout";
 import { difficultyKey } from "@/lib/music/difficulty";
 
-// 스크롤 자동 로딩은 첫 묶음 뒤 세 번까지 — 그다음은 버튼이라 푸터에 닿을 수 있다
+// 스크롤 자동 로딩은 첫 묶음 뒤 세 번까지: 그다음은 버튼이라 푸터에 닿을 수 있다
 const AUTO_LOAD_BATCHES = 3;
 
 export default function DiscoveryPage({
@@ -89,7 +89,7 @@ export default function DiscoveryPage({
               };
     }, [serialized, accountId]);
     const wide = useWideLayout();
-    // 결과 수 줄은 672 이상(중간 · 넓은 폭)에 있고 좁은 폭에만 없다
+    // 결과 수 줄은 672 이상(중간, 넓은 폭)에 있고 좁은 폭에만 없다
     const summaryShown = useMediaQuery("(min-width: 672px)");
     const [open, setOpen] = useState(false);
     if (wide && open) setOpen(false);
@@ -141,11 +141,11 @@ export default function DiscoveryPage({
     const items = collection.data?.pages.flatMap((page) => page.items) ?? [];
     const total = collection.data?.pages[0]?.total ?? 0;
     const replacing = collection.isFetching && !collection.isFetchingNextPage;
-    // 화면 안 다시 불러오기 — 스켈레톤 지연 토큰 한 번만 기다린다(스켈레톤에 nl-loading-delay 를 겹치지 않는다)
+    // 화면 안 다시 불러오기: 스켈레톤 지연 토큰 한 번만 기다린다(스켈레톤에 nl-loading-delay 를 겹치지 않는다)
     const pending = useDelayedFlag(replacing, queryKey);
     const appliedCount = discoveryFilterCount(query);
     const nextAmount = Math.min(20, total - items.length);
-    // 불러온 묶음 수로 센다 — 뒤로가기로 캐시된 목록이 돌아와도 다시 세지 않는다
+    // 불러온 묶음 수로 센다. 뒤로가기로 캐시된 목록이 돌아와도 다시 세지 않는다
     const loadedBatches = collection.data?.pages.length ?? 0;
     const autoLoad =
         loadedBatches > 0 &&
@@ -292,7 +292,7 @@ export default function DiscoveryPage({
             ]}
         />
     );
-    // 폰 필터 트리거 — 검색줄 오른쪽 아이콘 버튼(컨트롤 높이 정사각), 적용 개수는 오른쪽 위 배지(오락실과 같은 부품)
+    // 폰 필터 트리거: 검색줄 오른쪽 아이콘 버튼(컨트롤 높이 정사각), 적용 개수는 오른쪽 위 배지(오락실과 같은 부품)
     const viewSwitchCompact = (
         <SegmentedControl
             label={t("discovery.view")}
@@ -477,7 +477,7 @@ export default function DiscoveryPage({
                         className="nl-discovery__rail"
                         aria-label={t("music.filter")}
                     >
-                        {/* 필터 그룹 제목(h3) 위 단계 — 창 · 팝오버의 h2 「필터」 와 같은 자리, 레일은 화면에 안 보이게(2026-10-01 접근성 heading-order) */}
+                        {/* 필터 그룹 제목(h3) 위 단계: 창, 팝오버의 h2 「필터」 와 같은 자리, 레일은 화면에 안 보이게(접근성 heading-order) */}
                         <h2 className="sr-only">{t("music.filter")}</h2>
                         <DiscoveryFilters
                             query={rangeDraft ?? query}
@@ -507,7 +507,7 @@ export default function DiscoveryPage({
                         </>
                     ) : (
                         <>
-                            {/* Compact: 결과 줄 하나 — 정렬(고스트 M) 왼쪽 · 보기 전환(M) 오른쪽, 필터는 검색줄 옆. 672 이상이면 아래에 결과 수 줄 */}
+                            {/* Compact: 결과 줄 하나: 정렬(고스트 M) 왼쪽, 보기 전환(M) 오른쪽, 필터는 검색줄 옆. 672 이상이면 아래에 결과 수 줄 */}
                             <div className="nl-discovery__summary-row nl-discovery__summary-row--compact">
                                 <DiscoverySortMenu
                                     query={query}
@@ -614,7 +614,7 @@ export default function DiscoveryPage({
                         className="nl-discovery__collection"
                         data-pending={pending || undefined}
                     >
-                        {/* 로딩 안내는 화면 읽기에만 — 보이는 쪽은 이전 결과(흐린 색) 또는 스켈레톤이 말한다 */}
+                        {/* 로딩 안내는 화면 읽기에만: 보이는 쪽은 이전 결과(흐린 색) 또는 스켈레톤이 말한다 */}
                         {pending ? (
                             <LoadingStatus label={t("discovery.loading")} />
                         ) : null}
@@ -638,7 +638,7 @@ export default function DiscoveryPage({
                                 }
                             />
                         ) : collection.isPending && pending ? (
-                            // 결과가 아직 하나도 없을 때 — 결과 목록과 같은 틀 · 같은 보기(목록 · 격자 · 촘촘)의 스켈레톤.
+                            // 결과가 아직 하나도 없을 때: 결과 목록과 같은 틀, 같은 보기(목록, 격자, 촘촘)의 스켈레톤.
                             // 화면 안 다시 불러오기라 짧게 끝나면 보이지 않는다(pending 이 이미 지연을 기다림)
                             <div
                                 className={cn(
@@ -705,6 +705,7 @@ export default function DiscoveryPage({
                             ) : collection.hasNextPage ? (
                                 <ActionButton
                                     variant="secondary"
+                                    className="nl-button--more"
                                     busy={collection.isFetchingNextPage}
                                     busyLabel={t("discovery.loading")}
                                     onClick={() => void loadMore()}

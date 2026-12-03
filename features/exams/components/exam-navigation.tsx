@@ -22,7 +22,7 @@ export default function ExamNavigation({
     selected: ExamDashboardItem | null;
     onSelect: (exam: ExamDashboardItem) => void;
     getLabel: (exam: ExamDashboardItem) => string;
-    /** 급 상태(2026-09-22 G1-a) — 셀렉트 목록 · 레일이 같은 모양 */
+    /** 급 상태: 셀렉트 목록, 레일이 같은 모양 */
     getState: (exam: ExamDashboardItem) => ReactNode;
 }) {
     const t = useTranslations();
@@ -51,7 +51,7 @@ export default function ExamNavigation({
                                 className="nl-input nl-select nl-exam-select__trigger"
                                 id="exam-select"
                             >
-                                {/* 고른 급의 상태는 급 머리 태그에 있어 트리거에는 두지 않는다(2026-09-22 사용자) */}
+                                {/* 고른 급의 상태는 급 머리 태그에 있어 트리거에는 두지 않는다 */}
                                 <Select.Value />
                                 <Select.Icon>
                                     <ChevronDown
@@ -79,28 +79,31 @@ export default function ExamNavigation({
                 </div>
             ) : null}
             <nav className="nl-exam-rail" aria-label={t("exams.select")}>
-                {exams.map((exam) => (
-                    <button
-                        type="button"
-                        key={exam.id}
-                        className={cn(
-                            "nl-chip nl-control",
-                            exam.id === selected?.id && "nl-selected--inverse"
-                        )}
-                        aria-current={
-                            exam.id === selected?.id ? "true" : undefined
-                        }
-                        onClick={() => onSelect(exam)}
-                    >
-                        <span>
-                            {exam.grade !== null &&
-                            (exam.mode === "basic" || exam.mode === "recital")
-                                ? exam.grade
-                                : getLabel(exam)}
-                        </span>
-                        {getState(exam)}
-                    </button>
-                ))}
+                {exams.map((exam) => {
+                    const isGrade =
+                        exam.grade !== null &&
+                        (exam.mode === "basic" || exam.mode === "recital");
+                    const label = isGrade ? String(exam.grade) : getLabel(exam);
+                    return (
+                        <button
+                            type="button"
+                            key={exam.id}
+                            className={cn(
+                                "nl-chip nl-control",
+                                exam.id === selected?.id &&
+                                    "nl-selected--inverse"
+                            )}
+                            data-wide={isGrade ? undefined : ""}
+                            aria-current={
+                                exam.id === selected?.id ? "true" : undefined
+                            }
+                            onClick={() => onSelect(exam)}
+                        >
+                            <span data-label={label}>{label}</span>
+                            {getState(exam)}
+                        </button>
+                    );
+                })}
             </nav>
         </div>
     );

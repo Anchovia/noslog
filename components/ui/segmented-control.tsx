@@ -4,25 +4,26 @@ import { type KeyboardEvent, type ReactNode, useRef } from "react";
 
 import { rovingIndex } from "@/components/ui/roving-index";
 import { cn } from "@/lib/cn";
+import useScrollFade from "@/lib/hooks/use-scroll-fade";
 import useSegmentPill from "@/lib/hooks/use-segment-pill";
 
 interface SegmentOption<Value extends string> {
     value: Value;
     label: ReactNode;
-    /** 아이콘 전용일 때 보이는 내용. label 은 접근 이름·툴팁으로 남는다 */
+    /** 아이콘 전용일 때 보이는 내용. label 은 접근 이름, 툴팁으로 남는다 */
     icon?: ReactNode;
     disabled?: boolean;
 }
 
 interface SegmentedControlProps<Value extends string> {
     label: string;
-    /** null = 고른 칸 없음 — 첫 칸이 탭 순서에 든다 */
+    /** null = 고른 칸 없음: 첫 칸이 탭 순서에 든다 */
     value: Value | null;
     onValueChange: (value: Value) => void;
     options: readonly SegmentOption<Value>[];
-    /** 세그먼트를 아이콘만으로 그린다 — 라벨은 aria-label·title 로 유지 (Material 3·HIG: 한 컨트롤 안에서 아이콘·텍스트 혼용 금지) */
+    /** 세그먼트를 아이콘만으로 그린다. 라벨은 aria-label, title 로 유지 (Material 3, HIG: 한 컨트롤 안에서 아이콘, 텍스트 혼용 금지) */
     iconOnly?: boolean;
-    /** 작은 단계(작은 컨트롤 높이) — 결과 줄처럼 상자 없는 인라인 자리 */
+    /** 작은 단계(작은 컨트롤 높이): 결과 줄처럼 상자 없는 인라인 자리 */
     size?: "sm";
     className?: string;
 }
@@ -38,6 +39,7 @@ export function SegmentedControl<Value extends string>({
 }: SegmentedControlProps<Value>) {
     const list = useRef<HTMLDivElement>(null);
     useSegmentPill(list, value);
+    useScrollFade(list);
     function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
         const enabled = options.filter((option) => !option.disabled);
         const index = enabled.findIndex((option) => option.value === value);

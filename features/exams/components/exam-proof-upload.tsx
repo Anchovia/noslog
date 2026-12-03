@@ -39,7 +39,7 @@ export default function ExamProofUpload({
 }: ExamProofUploadProps) {
     const t = useTranslations();
     const locale = useLocale();
-    // 1056 이상 두 열에서는 상자 안 제목이라 상자 제목(component-title), 그 밖은 구역 제목(2026-10-01 D6)
+    // 1056 이상 두 열에서는 상자 안 제목이라 상자 제목(component-title), 그 밖은 구역 제목
     const wide = useWideLayout();
     const inputId = `exam-proof-${exam.id}`;
     const inputRef = useRef<HTMLInputElement | null>(null);
@@ -105,7 +105,7 @@ export default function ExamProofUpload({
 
     return (
         <section className="nl-exam-proof" aria-labelledby={`${inputId}-title`}>
-            {/* 로그아웃이면 구역 동작을 제목 줄 끝 제목 링크로 권한다(로그아웃 상태 규칙 · 빙고 · 이벤트와 같다) */}
+            {/* 로그아웃이면 구역 동작을 제목 줄 끝 제목 링크로 권한다(로그아웃 상태 규칙, 빙고, 이벤트와 같다) */}
             <div className="nl-heading-row">
                 <h3
                     id={`${inputId}-title`}
@@ -127,7 +127,7 @@ export default function ExamProofUpload({
                 ) : null}
             </div>
             {!isAuthenticated ? null : complete || pending ? (
-                // 결과 한 줄 = 상태 메시지 inline — 완료는 성공, 심사 중은 안내
+                // 결과 한 줄 = 상태 메시지 inline: 완료는 성공, 심사 중은 안내
                 <StatusMessage
                     severity={complete ? "success" : "info"}
                     role="status"

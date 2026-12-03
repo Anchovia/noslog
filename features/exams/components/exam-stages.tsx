@@ -69,9 +69,13 @@ function StageRow({
                 appearance="foundation"
                 className="nl-exam-stage__jacket"
                 fallback={<span />}
-            />
+            >
+                <span className="nl-jacket__category nl-tag-label nl-exam-stage__jacket-label">
+                    {label}
+                </span>
+            </MusicJacket>
             <span className="nl-exam-stage__identity">
-                <span className="nl-exam-stage__label">{label}</span>
+                <span className="nl-tag nl-exam-stage__label">{label}</span>
                 <span className="nl-exam-stage__title nl-fade-end">
                     {stage.title}
                 </span>
@@ -103,7 +107,7 @@ function StageRow({
                     <span className="nl-exam-stage__best-label">
                         {t("exams.stage.myBest")}
                     </span>
-                    {/* 기록이 없으면 값 자리만 흐린 「—」 */}
+                    {/* 기록이 없으면 값 자리만 흐린 「: 」 */}
                     <span
                         className={cn(
                             "nl-exam-stage__best",
@@ -116,16 +120,15 @@ function StageRow({
                     </span>
                 </span>
             ) : null}
-            <span className="nl-exam-stage__charts">
-                {stage.charts.map((chart) => (
+            {stage.charts.length === 1 ? (
+                <span className="nl-exam-stage__charts">
                     <span
-                        className={`nl-exam-stage__chart nl-level--${chart.difficulty.toLowerCase()}`}
-                        key={chart.chartId}
+                        className={`nl-exam-stage__chart nl-level--${stage.charts[0].difficulty.toLowerCase()}`}
                     >
-                        {chart.difficulty} {chart.level}
+                        {stage.charts[0].difficulty} {stage.charts[0].level}
                     </span>
-                ))}
-            </span>
+                </span>
+            ) : null}
         </>
     );
     return (
@@ -162,7 +165,7 @@ function StageRow({
                     trigger.current?.focus();
                 }}
             >
-                {/* 채보 고르기(2026-09-26 P1) — 고르기 목록 줄: 난이도(글자색) · 레벨 */}
+                {/* 채보 고르기: 고르기 목록 줄: 난이도(글자색), 레벨 */}
                 <div className="nl-pick-list">
                     {stage.charts.map((chart) => (
                         <IntentLink
@@ -190,7 +193,7 @@ export default function ExamStages({
     personal = false,
 }: {
     exam: ExamDashboardItem;
-    /** 내 베스트 · 여유를 보일지 — 로그인한 점수형(Basic · 이벤트) 검정만 */
+    /** 내 베스트, 여유를 보일지: 로그인한 점수형(Basic, 이벤트) 검정만 */
     personal?: boolean;
 }) {
     const t = useTranslations();

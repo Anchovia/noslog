@@ -10,7 +10,7 @@ import { getXAccess } from "@/features/social/server/x-token-store";
 const X_API = "https://api.x.com/2";
 /** X 요청 하나의 시간 상한 */
 export const X_TIMEOUT_MS = 15_000;
-/** 글에 붙이는 이미지(tweet_image) 한도 5MB — X 공식 문서 */
+/** 글에 붙이는 이미지(tweet_image) 한도 5MB: X 공식 문서 */
 const X_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 const X_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
@@ -45,8 +45,8 @@ async function xFetch(
 }
 
 /**
- * 배너를 내려받아 올린다. 이미지 문제(없음 · 5MB 초과 · 형식)는 글만 올리도록 null,
- * 429 · 5xx 같은 일시 실패는 throw 로 알려 글 올리기 전체를 다시 하게 한다
+ * 배너를 내려받아 올린다. 이미지 문제(없음, 5MB 초과, 형식)는 글만 올리도록 null,
+ * 429, 5xx 같은 일시 실패는 throw 로 알려 글 올리기 전체를 다시 하게 한다
  */
 async function uploadImage(accessToken: string, imageUrl: string) {
     if (!imageUrl.startsWith("https://")) return null;

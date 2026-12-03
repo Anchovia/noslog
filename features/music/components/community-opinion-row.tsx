@@ -66,8 +66,8 @@ export default function CommunityOpinionRow({
     });
     const name = item.user.username ?? t("ranking.unknownPlayer");
     const writtenAt = new Date(item.updatedAt);
-    // 상자 없는 목록 줄 — 아바타 32 열 + 내용 열(사이 12). 첫 줄 = 이름 · 날짜 · ⋯, 아래 본문,
-    // 그 아래 동작 줄(좋아요 — 2026-09-22 L1, 2026-09-16 에 뺐던 추천을 좋아요로 되살림)
+    // 상자 없는 목록 줄: 아바타 32 열 + 내용 열(사이 12). 첫 줄 = 이름, 날짜, ⋯, 아래 본문,
+    // 그 아래 동작 줄(좋아요: 한때 뺐던 추천을 되살림)
     return (
         <article
             className="nl-opinion-row"
@@ -228,7 +228,7 @@ export default function CommunityOpinionRow({
     );
 }
 
-/** 의견 줄 스켈레톤(2026-09-19 로딩 시안 S1) — 같은 줄 틀(사진 32 열 + 내용 열 사이 12 · 이름 줄 →4→ 본문) */
+/** 의견 줄 스켈레톤: 같은 줄 틀(사진 32 열 + 내용 열 사이 12, 이름 줄, 간격 4, 본문) */
 export function CommunityOpinionRowSkeleton() {
     return (
         <div className="nl-opinion-row" aria-hidden="true">

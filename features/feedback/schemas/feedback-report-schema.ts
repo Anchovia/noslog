@@ -5,7 +5,7 @@ import type { Locale } from "@/lib/i18n/routing";
 
 type Translator = ReturnType<typeof createTranslator>;
 
-/** 제보 종류 — 오류 제보 · 제안 의견 (2026-09-18). 오락실 제보처럼 다른 경로로 들어온 제보는 종류가 비어 있다 */
+/** 제보 종류: 오류 제보, 제안 의견. 오락실 제보처럼 다른 경로로 들어온 제보는 종류가 비어 있다 */
 export const FEEDBACK_CATEGORIES = ["bug", "idea"] as const;
 export type FeedbackCategory = (typeof FEEDBACK_CATEGORIES)[number];
 
@@ -14,7 +14,7 @@ export function createFeedbackReportSchema(t: Translator) {
         category: z.enum(FEEDBACK_CATEGORIES, {
             error: t("feedback.categoryError"),
         }),
-        // 최소 글자 없이 빈 칸만 막는다 — 짧은 제보도 받는다 (2026-09-18 사용자 결정)
+        // 최소 글자 없이 빈 칸만 막는다. 짧은 제보도 받는다
         content: z
             .string()
             .trim()

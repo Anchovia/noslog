@@ -27,9 +27,9 @@ export default function FullScreenDialog({
     footer: ReactNode;
     /** 바깥에서 open 을 다룰 때(메뉴 항목에서 여는 창 등)는 비운다 */
     trigger?: ReactNode;
-    /** 「초기화」 — 발 왼쪽 고스트 L, 오른쪽 주 액션과 한 줄 (2026-09-16: 폰 필터 22곳 중 발 왼쪽 9 · 머리 오른쪽 1) */
+    /** 「초기화」: 발 왼쪽 고스트 L, 오른쪽 주 액션과 한 줄 (폰 필터 22곳 중 발 왼쪽 9, 머리 오른쪽 1) */
     onReset?: () => void;
-    /** 글 쓰는 입력 창 — 발의 주 액션을 오른쪽 글자 폭으로(Google 피드백 보내기). 기본은 필터처럼 남은 폭 가득 */
+    /** 글 쓰는 입력 창: 발의 주 액션을 오른쪽 글자 폭으로(Google 피드백 보내기). 기본은 필터처럼 남은 폭 가득 */
     form?: boolean;
     onCloseAutoFocus?: (event: Event) => void;
 }) {
@@ -56,7 +56,7 @@ export default function FullScreenDialog({
                             <Dialog.Title className="nl-component-title">
                                 {title}
                             </Dialog.Title>
-                            {/* 가장자리 닫기 — 아이콘 24 · 머리 오른쪽 패딩 8 (레이어 머리 광학 여백 결정) */}
+                            {/* 가장자리 닫기: 아이콘 24, 머리 오른쪽 패딩 8 (레이어 머리 광학 여백) */}
                             <Dialog.Close asChild>
                                 <IconButton label={t("common.close")}>
                                     <X

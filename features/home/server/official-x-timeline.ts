@@ -59,8 +59,8 @@ export interface OfficialXNewPost {
 }
 
 /**
- * @param onNewPosts 이번 요청이 받은 새 글을 모두(오래된 순) 알린다 — 홈에는 최신 하나만 보관하지만
- *   디스코드 · X 자동 게시는 주기 사이에 올라온 글을 빠뜨리지 않는다
+ * @param onNewPosts 이번 요청이 받은 새 글을 모두(오래된 순) 알린다. 홈에는 최신 하나만 보관하지만
+ *   디스코드, X 자동 게시는 주기 사이에 올라온 글을 빠뜨리지 않는다
  */
 export async function fetchOfficialXLatestPost(
     sinceId?: string,
@@ -82,7 +82,7 @@ export async function fetchOfficialXLatestPost(
         "type,url,preview_image_url,width,height,alt_text"
     );
     url.searchParams.set("user.fields", "name,username,profile_image_url");
-    // 외부 API 통계 — 실제로 부른 횟수만 센다(캐시에서 꺼낼 때는 이 함수가 돌지 않는다)
+    // 외부 API 통계: 실제로 부른 횟수만 센다(캐시에서 꺼낼 때는 이 함수가 돌지 않는다)
     void recordExternalCall("x-api").catch(() => null);
     const response = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },

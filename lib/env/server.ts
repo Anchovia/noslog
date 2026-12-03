@@ -29,18 +29,18 @@ export const serverEnv = createEnv({
         OFFICIAL_X_SYNC_SECRET: z.string().min(32).optional(),
         GEMINI_API_KEY: optionalSecret,
         VERCEL_ENV: z.enum(["development", "preview", "production"]).optional(),
-        // 뮤즈캣 연동(2026-10-20) — 없으면 지금 오락실 화면, mock 은 흉내 데이터, live 는 실제 뮤즈캣
+        // 뮤즈캣 연동: 없으면 지금 오락실 화면, mock 은 흉내 데이터, live 는 실제 뮤즈캣
         MUSECAT_MODE: z.enum(["mock", "live"]).optional(),
         MUSECAT_API_ORIGIN: z.url().optional(),
         MUSECAT_WEB_ORIGIN: z.url().optional(),
         // 뮤즈캣이 발급한 기록 무효화 키(PARTNER_TO_MUSECAT_KEY)
         MUSECAT_PARTNER_KEY: optionalSecret,
-        // NosLog 가 뮤즈캣 앱으로 등록돼 받은 값(A 방향 · live) — 토큰 암호화 키는 32바이트 base64
+        // NosLog 가 뮤즈캣 앱으로 등록돼 받은 값(A 방향, live): 토큰 암호화 키는 32바이트 base64
         MUSECAT_CLIENT_ID: optionalSecret,
         MUSECAT_CLIENT_SECRET: optionalSecret,
         MUSECAT_REDIRECT_URI: z.url().optional(),
         MUSECAT_TOKEN_KEY: optionalSecret,
-        // 공지 · 이벤트 · 공식 X 새 글 자동 게시. 없으면 그 채널에는 보내지 않는다
+        // 공지, 이벤트, 공식 X 새 글 자동 게시. 없으면 그 채널에는 보내지 않는다
         DISCORD_WEBHOOK_URL: z
             .url()
             .refine(
@@ -101,8 +101,8 @@ if (discordValues.some(Boolean) && !discordValues.every(Boolean)) {
     );
 }
 
-// 흉내 데이터가 운영 화면 · 협업 기록에 섞이지 않게 운영 배포에서는 시작하지 않는다.
-// 배포 주소(VERCEL_URL)가 있을 때만 본다 — 로컬 빌드는 내려받은 .env.production.local 의 VERCEL_ENV 와
+// 흉내 데이터가 운영 화면, 협업 기록에 섞이지 않게 운영 배포에서는 시작하지 않는다.
+// 배포 주소(VERCEL_URL)가 있을 때만 본다. 로컬 빌드는 내려받은 .env.production.local 의 VERCEL_ENV 와
 // 개발용 .env 의 mock 을 함께 읽어, 배포가 아닌데도 멈추게 된다
 if (
     process.env.VERCEL_URL &&

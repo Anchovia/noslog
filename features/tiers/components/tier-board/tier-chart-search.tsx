@@ -19,7 +19,7 @@ interface TierChartSearchProps {
     onAdd: (chartId: number) => void;
 }
 
-// 상수 구간에 추가할 채보 검색과 결과를 한곳에서 관리함
+// 상수 구간에 추가할 채보 검색과 결과를 한곳에서 관한다
 export default function TierChartSearch({
     query,
     results,

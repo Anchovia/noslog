@@ -9,8 +9,8 @@
     gap: var(--nl-space-column);
     align-items: flex-start;
 }
-/* 제목 = 서열표 스위처(2026-09-22 ④) — 글자는 페이지 제목 그대로 + 꺾쇠 24 흐림.
-   올림 · 열림 = Spectrum 2 ActionButton quiet(면 control-hover · 꺾쇠 content-strong). 키 포커스 · 누름도 같은 면.
+/* 제목 = 서열표 스위처: 글자는 페이지 제목 그대로 + 꺾쇠 24 흐림.
+   올림, 열림 = Spectrum 2 ActionButton quiet(면 control-hover, 꺾쇠 content-strong). 키 포커스, 누름도 같은 면.
    누르는 영역은 컨트롤 높이(제목 줄 높이 40), 올림 면이 칠해질 좌우 8 은 잉크가 제목 선에 서게 왼쪽으로 당긴다.
    테두리 없는 컨트롤이라 포커스에서만 흰 선(stroke-strong) */
 .noslog-ui .nl-tier-heading {
@@ -60,8 +60,8 @@
     > svg {
     color: var(--nl-content-strong);
 }
-/* 목록 소제목(Basic · Recital) — 목록 메뉴 소제목 규격: metadata · 흐림 · 400 */
-/* 제목 아래 메타 글줄(2026-09-22 A) — 곡 수 · 업데이트 · 「안내」 글자 링크. 좁으면 항목 단위로 줄바꿈 */
+/* 목록 소제목(Basic, Recital): 목록 메뉴 소제목 규격: metadata, 흐림, 400 */
+/* 제목 아래 메타 글줄: 곡 수, 업데이트, 「안내」 글자 링크. 좁으면 항목 단위로 줄바꿈 */
 .noslog-ui .nl-tier-meta {
     display: flex;
     flex-wrap: wrap;
@@ -88,7 +88,7 @@
     padding: var(--nl-spacing-8) var(--nl-spacing-12) var(--nl-spacing-4);
     color: var(--nl-content-subdued);
 }
-/* 머리(악곡 목록 폰 머리와 같은 틀) — 검색줄: 검색 남는 폭 + ☰ 필터 아이콘 버튼(컨트롤 높이 정사각 · 적용 개수 배지).
+/* 머리(악곡 목록 폰 머리와 같은 틀): 검색줄: 검색 남는 폭 + ☰ 필터 아이콘 버튼(컨트롤 높이 정사각, 적용 개수 배지).
    Wide 는 제목 아래 검색 전체 폭 */
 .noslog-ui .nl-tier-search {
     display: flex;
@@ -99,7 +99,7 @@
 .noslog-ui .nl-tier-search--title {
     flex: 1 1 auto;
 }
-/* 넓은 폭 머리 오른쪽 열 — 아래 결과 열과 같은 폭(왼쪽 레일 바로 오른쪽부터 끝까지). 검색은 남는 폭을 채우고 그 아래에 정렬 · 악곡 이름 · 보기 전환 줄이 놓인다 */
+/* 넓은 폭 머리 오른쪽 열: 아래 결과 열과 같은 폭(왼쪽 레일 바로 오른쪽부터 끝까지). 검색은 남는 폭을 채우고 그 아래에 정렬, 악곡 이름, 보기 전환 줄이 놓인다 */
 .noslog-ui .nl-tier-head-side {
     display: flex;
     flex: 0 0 calc(100% - var(--nl-sidebar-width) - var(--nl-space-column));
@@ -118,7 +118,7 @@
     gap: var(--nl-spacing-8);
     flex: none;
 }
-/* 검색칸 옆 아이콘 단추(이미지 저장 · 링크 복사)는 검색칸과 같은 높이 · 폭의 정사각 */
+/* 검색칸 옆 아이콘 단추(이미지 저장, 링크 복사)는 검색칸과 같은 높이, 폭의 정사각 */
 .noslog-ui .nl-tier-actions {
     --nl-button-height: var(--nl-search-height);
     --nl-icon-button-size: var(--nl-search-height);
@@ -127,7 +127,7 @@
     flex: 1;
     min-width: 0;
 }
-/* 폰 결과 줄: 왼쪽 정렬(고스트 M) · 띠 값 셀렉트 · 오른쪽 보기 전환 M */
+/* 폰 결과 줄: 왼쪽 정렬(고스트 M), 띠 값 셀렉트, 오른쪽 보기 전환 M */
 .noslog-ui .nl-tier-scope {
     display: flex;
     justify-content: space-between;
@@ -135,7 +135,7 @@
     gap: var(--nl-spacing-8);
     min-width: 0;
 }
-/* 폰 결과 줄 = 악곡 목록과 같은 규칙 — 좁은 폭에서는 정렬 라벨이 말줄임되며 보기 전환은 줄지 않는다 */
+/* 폰 결과 줄 = 악곡 목록과 같은 규칙: 좁은 폭에서는 정렬 라벨이 말줄임되며 보기 전환은 줄지 않는다 */
 .noslog-ui .nl-tier-scope {
     min-height: var(--nl-control-height-xsmall);
 }
@@ -147,7 +147,7 @@
     flex: none;
     margin-left: auto;
 }
-/* 폰 · 중간 폭 — 악곡 이름 체크는 정렬 칩 바로 오른쪽. 칩과 체크 사이는 체크 상자와 글자 사이와 같은 8(줄 간격 8, 체크 왼쪽 여백 없음) */
+/* 폰, 중간 폭: 악곡 이름 체크는 정렬 칩 바로 오른쪽. 칩과 체크 사이는 체크 상자와 글자 사이와 같은 8(줄 간격 8, 체크 왼쪽 여백이 없다) */
 .noslog-ui .nl-tier-scope > .nl-check {
     flex: none;
 }
@@ -161,7 +161,7 @@
     width: var(--nl-sidebar-width);
     flex: none;
     flex-direction: column;
-    /* 필터 그룹 사이 16 — 그룹 padding 16 과 합쳐 선 위아래가 같다(악곡 레일과 같은 값) */
+    /* 필터 그룹 사이 16: 그룹 padding 16 과 합쳐 선 위아래가 같다(악곡 레일과 같은 값) */
     gap: var(--nl-space-box-gap);
 }
 .noslog-ui .nl-tier-rail .nl-filter-group {
@@ -238,7 +238,7 @@
     flex-direction: column;
     gap: var(--nl-spacing-24);
 }
-/* 높이는 줄 수로 — 줄(컨트롤 높이)이 목록 끝에서 반만 보이지 않게 폰 8줄 · 넓은 폭 11줄 */
+/* 높이는 줄 수로: 줄(컨트롤 높이)이 목록 끝에서 반만 보이지 않게 폰 8줄, 넓은 폭 11줄 */
 .noslog-ui .nl-tier-band-options {
     height: calc(var(--nl-control-height-medium) * 8);
     overflow-y: auto;
@@ -289,7 +289,7 @@
     justify-content: space-between;
     align-items: center;
     gap: var(--nl-spacing-8);
-    /* 면 · 선 색은 구간 색이라 tsx 에서 지정한다 */
+    /* 면, 선 색은 구간 색이라 tsx 에서 지정한다 */
     padding: var(--nl-spacing-4) var(--nl-spacing-8);
     border-left: calc(var(--nl-spacing-4) + var(--nl-stroke-default)) solid
         transparent;
@@ -302,8 +302,11 @@
 .noslog-ui .nl-tier-band__header .nl-control {
     color: var(--nl-primary-on-primary);
 }
-/* 구간 머리 = 접힘 줄(요약) — 줄 맨 앞 ▶ 가 열리면 ▼. 내용은 지금 자리 그대로 */
+/* 구간 머리 = 접힘 줄(요약): 줄 맨 앞 ▶ 가 열리면 ▼. 내용은 지금 자리 그대로. 스크롤하면 사이트 머리 아래에 붙고 구간(details) 안에서만 따라온다 */
 .noslog-ui summary.nl-tier-band__header {
+    position: sticky;
+    top: var(--nl-header-height);
+    z-index: var(--nl-layer-above);
     list-style: none;
     cursor: pointer;
 }
@@ -322,7 +325,9 @@
     .nl-disclosure__chevron {
     transform: rotate(90deg);
 }
+/* 카드 안 쌓임(띠, 난이도, 윤곽선, 1, 2)이 붙은 구간 머리(1) 위로 올라오지 않게 본문 안에 가둔다 */
 .noslog-ui .nl-tier-band__body {
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     gap: var(--nl-spacing-8);
@@ -372,7 +377,7 @@
     )[data-empty="true"] {
     box-shadow: none;
 }
-/* 그 표의 기준 색(2026-09-14) — S 표 = JUST 노랑 · 990k 표 = 노랑과 ◆JUST 분홍 사이 살구 · Pianist 표 = ◆JUST 분홍.
+/* 그 표의 기준 색: S 표 = JUST 노랑, 990k 표 = 노랑과 ◆JUST 분홍 사이 살구, Pianist 표 = ◆JUST 분홍.
    테두리와 점수 색이 같이 쓴다 */
 .noslog-ui .nl-tier-card[data-goal="s"],
 .noslog-ui .nl-tier-row[data-goal="s"] .nl-tier-row__record {
@@ -386,8 +391,8 @@
 .noslog-ui .nl-tier-row[data-goal="pianist"] .nl-tier-row__record {
     --nl-tier-goal: var(--nl-score-goal-pianist);
 }
-/* 테두리 = 이 표 달성(2026-09-14): 달성 = 기준 색 · 달성 + FC = 좌상단 FC 초록 → 우하단 기준 색 그라데이션
-   (가운데 절반 25–75% 에서 전환) · Pianist 는 퍼펙트라 FC 여도 기준 색 하나 · 달성 못 한 FC 는 테두리 없음(2026-09-17) */
+/* 테두리 = 이 표 달성: 달성 = 기준 색, 달성 + FC = 좌상단 FC 초록, 우하단 기준 색 그라데이션
+   (가운데 절반 25 부터 75% 에서 전환), Pianist 는 퍼펙트라 FC 여도 기준 색 하나, 달성 못 한 FC 는 테두리가 없다 */
 .noslog-ui
     .nl-tier-card[data-goal="pianist"]
     .nl-tier-card__outline[data-achievement] {
@@ -421,8 +426,8 @@
         linear-gradient(#000 0 0) content-box exclude,
         linear-gradient(#000 0 0);
 }
-/* 기본 보기 자켓 오른쪽 아래 난이도 판 — 자켓 카테고리 레이블과 같은 불투명 판. 판 글자는 난이도 글자색 그대로
-   (2026-10-01 D12 — 흰색 섞기 삭제, 악곡 카드 판과 같게). 여백 8 은 2px 테두리와 떨어지게 */
+/* 기본 보기 자켓 오른쪽 아래 난이도 판: 자켓 카테고리 레이블과 같은 불투명 판. 판 글자는 난이도 글자색 그대로
+   (흰색 섞기 삭제, 악곡 카드 판과 같게). 여백 8 은 2px 테두리와 떨어지게 */
 .noslog-ui .nl-tier-card__difficulty {
     position: absolute;
     right: var(--nl-spacing-8);
@@ -448,8 +453,8 @@
 .noslog-ui .nl-tier-card__difficulty[data-difficulty="real"] {
     color: var(--nl-difficulty-real);
 }
-/* 자켓 위 띠(2026-09-22 A) — 고른 값(공식 Grd · NosLog 레이팅). 이미지 위 글자 토큰(media-scrim · on-media),
-   글자 · 여백은 오른쪽 아래 난이도 판과 같게. 테두리(z 2) 아래에 둔다 */
+/* 자켓 위 띠: 고른 값(공식 Grd, NosLog 레이팅). 이미지 위 글자 토큰(media-scrim, on-media),
+   글자, 여백은 오른쪽 아래 난이도 판과 같게. 테두리(z 2) 아래에 둔다 */
 .noslog-ui .nl-tier-card__strip {
     position: absolute;
     inset-inline: 0;
@@ -461,7 +466,7 @@
     text-align: center;
     white-space: nowrap;
 }
-/* 목표 미달성 = 자켓 그림만 흑백(2026-09-22 B) — 판 · 띠 · 점수 글자 · 누름 반응은 그대로(disabled 아님) */
+/* 목표 미달성 = 자켓 그림만 흑백: 판, 띠, 점수 글자, 누름 반응은 그대로(disabled 아님) */
 .noslog-ui :is(.nl-tier-card, .nl-tier-row)[data-unachieved] .nl-jacket > img {
     filter: grayscale(1);
 }
@@ -471,7 +476,7 @@
     gap: var(--nl-spacing-4);
     white-space: nowrap;
 }
-/* 이 표 기준을 달성한 곡의 점수 = 그 표의 기준 색(2026-09-14 B안).
+/* 이 표 기준을 달성한 곡의 점수: 그 표의 기준 색.
    상세 보기 점수 띠(자켓 위 반투명 판)는 밝은 자켓에서 대비가 모자라 흰색 그대로 둔다 */
 .noslog-ui .nl-tier-card__score[data-achieved="true"],
 .noslog-ui .nl-tier-row__contribution[data-achieved="true"] {
@@ -493,7 +498,7 @@
     :is(.nl-tier-card__score, .nl-tier-row__contribution)[data-achieved] {
     color: inherit;
 }
-/* 격자 카드 올림 = 자켓 위 겹침(interaction/row) + 안쪽 그림만 확대(⑰), 선 · 그림자 없음 */
+/* 격자 카드 올림: 자켓 위 겹침(interaction/row) + 안쪽 그림만 확대(⑰), 선, 그림자가 없다 */
 .noslog-ui .nl-tier-card__jacket::after {
     content: "";
     position: absolute;
@@ -519,7 +524,7 @@
     .nl-tier-card__jacket::after {
     background: var(--nl-press-row);
 }
-/* 375 미만(4열 카드 66)은 판 글자를 약칭 N · H · EX · R 로 — 악곡 상세 난이도 선택과 같은 규칙 */
+/* 375 미만(4열 카드 66)은 판 글자를 약칭 N, H, EX, R 로: 악곡 상세 난이도 선택과 같은 규칙 */
 @media (max-width: 374px) {
     .noslog-ui .nl-tier-card__difficulty-name {
         font-size: 0;
@@ -529,8 +534,8 @@
         font-size: var(--nl-type-size-12);
     }
 }
-/* 목록 보기 — 행 = 자켓 48(채보 발견 채보 묶음과 같은 크기 · 모서리 4) + 위아래 8, 아래 줄 선.
-   이름 · 난이도는 한 줄씩(넘치면 말줄임), 로그인하면 오른쪽 점수 · 기여 */
+/* 목록 보기: 행 = 자켓 48(채보 발견 채보 묶음과 같은 크기, 모서리 4) + 위아래 8, 아래 줄 선.
+   이름, 난이도는 한 줄씩(넘치면 말줄임), 로그인하면 오른쪽 점수, 기여 */
 .noslog-ui .nl-tier-list {
     display: flex;
     flex-direction: column;
@@ -542,7 +547,7 @@
     gap: var(--nl-spacing-12);
     padding-block: var(--nl-spacing-8);
 }
-/* 목록 줄 올림 = 줄 면 겹침(nl-bleed-row), 좌우 12 를 넓혀 칠하고 자켓 · 글자 선 · 아래 줄 선은 그대로 */
+/* 목록 줄 올림: 줄 면 겹침(nl-bleed-row), 좌우 12 를 넓혀 칠하고 자켓, 글자 선, 아래 줄 선은 그대로 */
 .noslog-ui .nl-tier-row::before {
     inset-block: 0 var(--nl-stroke-default);
     border-radius: var(--nl-radius-control);
@@ -561,7 +566,7 @@
     flex-direction: column;
     min-width: 0;
 }
-/* 한 줄 말줄임 — 같은 자켓 48 을 쓰는 채보 발견 채보 묶음과 같은 방식 */
+/* 한 줄 말줄임: 같은 자켓 48 을 쓰는 채보 발견 채보 묶음과 같은 방식 */
 .noslog-ui .nl-tier-row__name > * {
     white-space: nowrap;
     overflow: hidden;
@@ -634,9 +639,12 @@
     .noslog-ui .nl-tier-grid {
         grid-template-columns: repeat(
             auto-fill,
-            calc(
-                var(--nl-spacing-64) + var(--nl-spacing-24) +
-                    var(--nl-spacing-2)
+            minmax(
+                calc(
+                    var(--nl-spacing-64) + var(--nl-spacing-24) +
+                        var(--nl-spacing-2)
+                ),
+                1fr
             )
         );
     }
@@ -644,13 +652,13 @@
 .noslog-ui .nl-tiers[data-layout="wide"] .nl-tier-rail .nl-field {
     gap: var(--nl-spacing-12);
 }
-/* 제목 줄 오른쪽 ⋯ 메뉴(2026-09-22 S7-a) — 스위처와 같은 방법으로 제목 글줄(1lh) 가운데에 선다.
+/* 제목 줄 오른쪽 ⋯ 메뉴: 스위처와 같은 방법으로 제목 글줄(1lh) 가운데에 선다.
    감싸는 칸에 page-title 글자 규격을 붙여 1lh 를 제목 줄 높이로 읽는다(안은 아이콘 버튼뿐) */
 .noslog-ui .nl-tier-more {
     display: flex;
     margin-block: calc((1lh - var(--nl-icon-button-size)) / 2);
 }
-/* 내보내기 창 구간 고르기(2026-09-22 R2) — 「담기는 것」 줄 오른쪽 끝 「구간 고르기」, 펼치면 레일과 같은 구간 체크 목록 →8→ 선택 곡 수 */
+/* 내보내기 창 구간 고르기: 「담기는 것」 줄 오른쪽 끝 「구간 고르기」, 펼치면 레일과 같은 구간 체크 목록, 간격 8, 선택 곡 수 */
 .noslog-ui .nl-tier-export__scope {
     display: flex;
     align-items: baseline;
@@ -676,8 +684,8 @@
     justify-content: space-between;
     gap: var(--nl-spacing-8);
 }
-/* 이미지 내보내기 창(2026-09-22 D1) — 공용 nl-image-share 안에서 서열표만의 표시 선택 두 줄.
-   체크 줄 사이 0 — 줄 높이(컨트롤 높이)가 간격(2026-10-01) */
+/* 이미지 내보내기 창: 공용 nl-image-share 안에서 서열표만의 표시 선택 두 줄.
+   체크 줄 사이 0: 줄 높이(컨트롤 높이)가 간격 */
 .noslog-ui .nl-tier-export__options {
     display: flex;
     flex-direction: column;

@@ -23,7 +23,7 @@ import getSession from "@/lib/session";
 export const dynamic = "force-dynamic";
 
 /**
- * 파트너 인가 요청(뮤즈캣 연동 B). 검사 → 로그인 확인 → 동의 화면(/{언어}/authorize).
+ * 파트너 인가 요청(뮤즈캣 연동 B). 검사, 로그인 확인, 동의 화면(/{언어}/authorize).
  * 같은 범위를 이미 허락한 연결이면 다시 묻지 않고 code 를 낸다(prompt=consent 면 늘 묻는다).
  * 모든 리다이렉트는 303(RFC 9700 §4.12), 응답에는 iss(RFC 9207).
  */

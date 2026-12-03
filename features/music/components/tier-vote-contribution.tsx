@@ -99,7 +99,7 @@ export default function TierVoteContribution({
             className="nl-vote-contribution"
             aria-label={t("community.contributeScope", { scope: name })}
         >
-            {/* 로그아웃 · 기록 없음 · 목표 미달성은 입력을 두지 않는다(이유 문장도 없음 — 2026-09-16 A). 이미 한 투표만 보여 주고 지울 수 있게 */}
+            {/* 로그아웃, 기록이 없다, 목표 미달성은 입력을 두지 않는다(이유 문장도가 없다). 이미 한 투표만 보여 주고 지울 수 있게 */}
             {!accountId ? null : !hasRecord || !scope.eligible ? (
                 scope.ownVote !== null ? (
                     <div className="nl-vote-form__row nl-inline">
@@ -124,7 +124,7 @@ export default function TierVoteContribution({
                             deleteAction
                         ) : (
                             <ActionButton
-                                variant="ghost"
+                                variant="primary"
                                 disabled={picked === null || mutation.isPending}
                                 onClick={() =>
                                     picked === null

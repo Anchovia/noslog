@@ -26,12 +26,12 @@ import getSession from "@/lib/session";
 import { getUser } from "@/lib/user";
 
 /*
- * 공개 채보 · 곡 정보는 모두에게 같다 — 채보 공개(musicDetails) · 곡 정보 변경(musicCatalog) 때 비운다(2026-10-15 S7).
- * 작성자 이름 · 아바타는 최대 한 시간 늦게 바뀔 수 있다
+ * 공개 채보, 곡 정보는 모두에게 같다. 채보 공개(musicDetails), 곡 정보 변경(musicCatalog) 때 비운다.
+ * 작성자 이름, 아바타는 최대 한 시간 늦게 바뀔 수 있다
  */
 const getPublishedChartPattern = unstable_cache(
     async (musicIndex: string, difficulty: string) => {
-        // 난이도는 enum — 주소의 소문자 난이도를 값으로 바꿔 찾는다(2026-10-16 D4-C 2차)
+        // 난이도는 enum: 주소의 소문자 난이도를 값으로 바꿔 찾는다
         const chartDifficulty = parseChartDifficulty(difficulty);
         if (!chartDifficulty) return null;
         const chart = await getPublicChartPattern(musicIndex, chartDifficulty);
@@ -152,7 +152,7 @@ export default async function PublicChartPatternPage({
                             label: null,
                         }
                       : null,
-                // 유저 기여 채보만 — 출처 창에 「공개 · 운영자 이름」 을 따로 적는다
+                // 유저 기여 채보만: 출처 창에 「공개 · 운영자 이름」 을 따로 적는다
                 publisher:
                     author && pattern.publishedBy?.username
                         ? { name: pattern.publishedBy.username }

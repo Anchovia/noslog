@@ -28,7 +28,7 @@
     max-width: calc(var(--nl-spacing-64) * 4);
     min-width: 0;
 }
-/* 폰(672 미만) — 검색칸이 맨 위 전폭, 그 아래 한 행에 정렬(왼쪽) · 상태 칩(오른쪽, 가로로 넘김) */
+/* 폰(672 미만): 검색칸이 맨 위 전폭, 그 아래 한 행에 정렬(왼쪽), 상태 칩(오른쪽, 가로로 넘김) */
 @media (max-width: 671px) {
     /* 큰 제목은 화면 읽기에만 둔다(소식 목록 머리와 같은 숨김) */
     .noslog-ui .nl-bingo-catalog > .nl-page-title {
@@ -89,6 +89,15 @@
     box-shadow: var(--nl-box-shadow);
     min-width: 0;
 }
+/* 누르는 카드: 구역 면 위 한 단계 면이라 올림, 누름, 키 포커스에 한 단계 위 면(악곡 카드와 같다) */
+@media (hover: hover) {
+    .noslog-ui a.nl-bingo-card:hover {
+        background: var(--nl-surface-elevated);
+    }
+}
+.noslog-ui a.nl-bingo-card:is(:active, :focus-visible) {
+    background: var(--nl-surface-elevated);
+}
 .noslog-ui .nl-bingo-card__title {
     display: flex;
     align-items: center;
@@ -139,32 +148,6 @@
 .noslog-ui .nl-bingo-card__count strong {
     font-weight: var(--nl-type-weight-bold);
 }
-.noslog-ui .nl-bingo-card__chance {
-    color: var(--nl-content-default);
-}
-.noslog-ui .nl-bingo-mini {
-    display: grid;
-    grid-template-columns: repeat(
-        5,
-        calc(var(--nl-spacing-4) + var(--nl-spacing-2))
-    );
-    gap: var(--nl-spacing-2);
-    padding: var(--nl-spacing-4);
-    border-radius: var(--nl-radius-small);
-    background: var(--nl-surface-surface);
-    position: absolute;
-    right: var(--nl-spacing-8);
-    bottom: calc(var(--nl-spacing-8) + var(--nl-spacing-4));
-}
-.noslog-ui .nl-bingo-mini > span {
-    width: calc(var(--nl-spacing-4) + var(--nl-spacing-2));
-    height: calc(var(--nl-spacing-4) + var(--nl-spacing-2));
-    border-radius: 1px;
-    background: var(--nl-border-divider);
-}
-.noslog-ui .nl-bingo-mini > [data-completed="true"] {
-    background: var(--nl-content-default);
-}
 .noslog-ui .nl-bingo-card__track {
     display: block;
     height: var(--nl-spacing-4);
@@ -205,36 +188,6 @@
 .noslog-ui .nl-bingo-received strong {
     color: var(--nl-content-strong);
     font-weight: var(--nl-type-weight-bold);
-}
-.noslog-ui .nl-bingo-cell-popover {
-    width: min(334px, calc(100vw - var(--nl-spacing-32)));
-    max-height: var(--radix-popover-content-available-height);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-radius: var(--nl-radius-large);
-    z-index: var(--nl-floating-layer);
-}
-.noslog-ui .nl-bingo-cell-detail {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-12);
-    padding: var(--nl-spacing-16);
-}
-.noslog-ui .nl-bingo-cell-detail[data-pending="true"] .nl-body {
-    color: var(--nl-content-subdued);
-}
-.noslog-ui .nl-bingo-cell-detail__head {
-    display: flex;
-    align-items: center;
-    gap: var(--nl-spacing-8);
-    flex-wrap: wrap;
-}
-.noslog-ui .nl-bingo-cell-detail__nav {
-    display: inline-flex;
-    margin-left: auto;
-    margin-right: calc(
-        (var(--nl-icon-medium) - var(--nl-icon-button-size)) / 2
-    );
 }
 .noslog-ui .nl-bingo-cell-detail__actions {
     display: flex;
@@ -280,7 +233,7 @@
     .nl-bingo-board__cell:not([data-line="true"], [aria-pressed="true"]):not(
         [data-completed="true"]
     ):is(:active, :focus-visible) {
-    background-color: var(--nl-surface-elevated);
+    background-color: var(--nl-surface-control);
 }
 @media (hover: hover) {
     .noslog-ui
@@ -288,21 +241,15 @@
             [data-line="true"],
             [aria-pressed="true"]
         ):not([data-completed="true"]):hover {
-        background-color: var(--nl-surface-elevated);
+        background-color: var(--nl-surface-control);
     }
 }
 .noslog-ui .nl-bingo-board__text {
-    display: -webkit-box;
+    display: none;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
     overflow: hidden;
     word-break: keep-all;
     overflow-wrap: anywhere;
-}
-@media (max-width: 374px) {
-    .noslog-ui .nl-bingo-board__text {
-        -webkit-line-clamp: 2;
-    }
 }
 .noslog-ui .nl-bingo-board__cell[data-line="true"] {
     background-color: var(--nl-surface-control);
@@ -332,21 +279,6 @@
 }
 .noslog-ui .nl-bingo-board__cell[aria-pressed="true"] .nl-bingo-board__tag {
     color: inherit;
-}
-.noslog-ui .nl-bingo-position {
-    display: inline-flex;
-    flex-shrink: 0;
-}
-.noslog-ui .nl-bingo-position > .nl-bingo-mini {
-    position: static;
-    padding: 0;
-    background: none;
-}
-.noslog-ui .nl-bingo-position > .nl-bingo-mini > span {
-    background: var(--nl-press-row);
-}
-.noslog-ui .nl-bingo-position > .nl-bingo-mini > [data-completed="true"] {
-    background: var(--nl-primary-default);
 }
 .noslog-ui .nl-bingo-sheetcard {
     display: grid;
@@ -526,6 +458,9 @@
     .noslog-ui .nl-bingo-sheetcard {
         grid-template-columns: 588fr 564fr;
     }
+    .noslog-ui .nl-bingo-sheetcard__unlock > .nl-button {
+        align-self: flex-start;
+    }
     .noslog-ui .nl-bingo-sheetcard__unlock {
         border-right: var(--nl-stroke-default) solid var(--nl-border-default);
         border-bottom: 0;
@@ -534,6 +469,7 @@
         max-width: none;
     }
     .noslog-ui .nl-bingo-board__text {
+        display: -webkit-box;
         -webkit-line-clamp: 4;
     }
     .noslog-ui .nl-bingo-missions__list {

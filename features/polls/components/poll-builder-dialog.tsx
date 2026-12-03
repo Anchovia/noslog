@@ -53,8 +53,8 @@ export interface PollBuilderLabels {
 }
 
 /**
- * 투표 만들기 창 — 고르는 방법 → 질문 → 선택지 → 익명 → 「자세히」(마감 · 결과 공개 · 선택지 추가).
- * 미리보기는 두지 않는다(Discourse · Strawpoll 둘 다 없음). 엔터 · 「선택지 추가」 · 여러 줄 붙여넣기 세 경로를 모두 준다.
+ * 투표 만들기 창: 고르는 방법, 질문, 선택지, 익명, 「자세히」(마감, 결과 공개, 선택지 추가).
+ * 미리보기는 두지 않는다(Discourse, Strawpoll 둘 다가 없다). 엔터, 「선택지 추가」, 여러 줄 붙여넣기 세 경로를 모두 준다.
  * 표가 들어온 뒤(`locked`)에는 마감 시각과 선택지 추가만, 공개판이 있는 이벤트 글(`published`)은 마감 시각만 열어 둔다.
  */
 export default function PollBuilderDialog({
@@ -72,10 +72,10 @@ export default function PollBuilderDialog({
     onOpenChange: (open: boolean) => void;
     value: PollInput;
     onSave: (poll: PollInput) => void;
-    /** 저장하지 않고 닫았을 때 — 만들다 만 빈 투표를 여는 쪽이 치운다 */
+    /** 저장하지 않고 닫았을 때: 만들다 만 빈 투표를 여는 쪽이 치운다 */
     onCancel?: () => void;
     labels: PollBuilderLabels;
-    /** 공지는 ko · ja · en 세 벌, 이벤트는 쓴 언어 한 벌 */
+    /** 공지는 ko, ja, en 세 벌, 이벤트는 쓴 언어 한 벌 */
     locales: Locale[];
     locked?: boolean;
     published?: boolean;
@@ -88,7 +88,7 @@ export default function PollBuilderDialog({
     const [error, setError] = useState<PollValidationError | null>(null);
     const [paste, setPaste] = useState(false);
     const [pasted, setPasted] = useState("");
-    // 엔터로 만든 칸으로 커서를 옮긴다 — 안 옮기면 앞 칸에 계속 써진다
+    // 엔터로 만든 칸으로 커서를 옮긴다. 안 옮기면 앞 칸에 계속 써진다
     const [focusIndex, setFocusIndex] = useState<number | null>(null);
 
     const setOption = (index: number, text: string) =>

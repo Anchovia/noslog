@@ -22,8 +22,8 @@ function splitKeys(value: string) {
 }
 
 /**
- * 설정 「프로필」 탭의 「프로필 업적」 칸 — 선호 오락실 칸과 같은 모양(값 + 「변경」 → 창).
- * 창에서 「적용」 하는 순간 그 칸이 저장된다. 빈 값 = 자동(높은 단계 → 달성 인원 적은 순).
+ * 설정 「프로필」 탭의 「프로필 업적」 칸: 선호 오락실 칸과 같은 모양(값 + 「변경」, 창).
+ * 창에서 「적용」 하는 순간 그 칸이 저장된다. 빈 값 = 자동(높은 단계, 달성 인원 적은 순).
  */
 export default function AchievementShowcasePicker({
     records,
@@ -49,7 +49,7 @@ export default function AchievementShowcasePicker({
         highest.has(definition.key)
     );
     const selected = splitKeys(value).filter((key) => highest.has(key));
-    // 지금 머리에 보이는 것 — 고른 것이 없으면 자동 진열
+    // 지금 머리에 보이는 것: 고른 것이 없으면 자동 진열
     const shown = summarizeAchievements({
         ...records,
         pins: selected,
@@ -67,7 +67,7 @@ export default function AchievementShowcasePicker({
 
     return (
         <div className="nl-settings__zone">
-            <p className="nl-control">{t("achievement.settings.label")}</p>
+            <p className="nl-field__label">{t("achievement.settings.label")}</p>
             <div className="nl-settings__arcade-row">
                 {earned.length ? (
                     <p className="nl-achievement-settings__value">
@@ -123,7 +123,7 @@ export default function AchievementShowcasePicker({
                 }}
                 footer={
                     <>
-                        {/* 고정 기록 창과 같은 발(2026-10-01 사용자) — 고른 것만 비우고 창은 그대로 */}
+                        {/* 고정 기록 창과 같은 발: 고른 것만 비우고 창은 그대로 */}
                         <Button
                             variant="secondary"
                             disabled={!draft.length}

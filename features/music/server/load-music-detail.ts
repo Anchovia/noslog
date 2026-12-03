@@ -46,7 +46,7 @@ import { getPatternTendency } from "./pattern-metrics";
 const MUSIC_DETAIL_TABS: DetailTab[] = ["record", "detail", "ranking", "tier"];
 const EMPTY_UNLOCK_NAMES: Record<string, string> = {};
 
-// 서열 값 · 서열 이력은 모두에게 같다 — 서열표 저장 때 비워지는 tierLists 태그로 캐시(2026-10-15 S7)
+// 서열 값, 서열 이력은 모두에게 같다. 서열표 저장 때 비워지는 tierLists 태그로 캐시
 const getCachedChartTierLists = unstable_cache(
     (chartId: number) =>
         db.tierList.findMany({
@@ -122,7 +122,7 @@ export async function loadMusicDetail(
         ),
     };
 
-    // 해금 조건 — 이 난이도 몫만, 이름은 사전으로 번역(일본어는 원문 · 사전에 없으면 원문)
+    // 해금 조건: 이 난이도 몫만, 이름은 사전으로 번역(일본어는 원문, 사전에 없으면 원문)
     const unlockSources = unlockStepsFor(chart.unlock_condition, difficulty);
     // 본인 공개 설정을 읽은 뒤 필요한 조회만 이어 붙인다. 서로 독립인 조회는 함께 시작한다.
     const userRecord = userId
@@ -154,7 +154,7 @@ export async function loadMusicDetail(
                       getCommunityData(
                           chart.id,
                           userId,
-                          // 위에서 읽은 기록을 그대로 — 점수가 있는 기록만 오므로 없으면 null
+                          // 위에서 읽은 기록을 그대로: 점수가 있는 기록만 오므로 없으면 null
                           userId
                               ? record && {
                                     score: record.score,
@@ -172,7 +172,7 @@ export async function loadMusicDetail(
                       return undefined;
                   })
             : undefined,
-        // 개요의 패턴 경향 — 채보마다 고정된 계산값이라 탭을 옮겨도 다시 받지 않게 늘 함께 읽는다
+        // 개요의 패턴 경향: 채보마다 고정된 계산값이라 탭을 옮겨도 다시 받지 않게 늘 함께 읽는다
         getPatternTendency(chart.id).catch((error) => {
             logServerError(error, {
                 event: "music-detail.pattern-tendency.failed",
@@ -278,7 +278,7 @@ export async function loadMusicDetail(
         activeTab === "ranking"
             ? stats.scores.map((record) => record.score).sort((a, b) => b - a)
             : [];
-    // 같은 모드 · 목표의 공개 표가 여럿이면 최신 하나(communityData 와 같은 규칙), 순서는 Basic S · 990k · Pianist · Recital
+    // 같은 모드, 목표의 공개 표가 여럿이면 최신 하나(communityData 와 같은 규칙), 순서는 Basic S, 990k, Pianist, Recital
     const tierValues = TIER_MODES.flatMap((mode) =>
         TIER_MODE_GOALS[mode].map((goal) => ({
             mode,
@@ -361,7 +361,7 @@ async function loadRanking(
     };
 }
 
-// 공개 서열표의 배치 변경 이력 — communityData 와 같은 계산(이전 값 → 새 값)
+// 공개 서열표의 배치 변경 이력: communityData 와 같은 계산(이전 값, 새 값)
 const getCachedTierHistory = unstable_cache(
     (chartId: number) => loadTierHistory(chartId),
     ["music-detail-tier-history-v1"],

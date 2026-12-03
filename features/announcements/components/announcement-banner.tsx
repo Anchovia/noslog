@@ -15,7 +15,7 @@ export default function AnnouncementBanner({
     const src = url ? announcementImage(url) : null;
     if (!src) return null;
     return (
-        // eslint-disable-next-line @next/next/no-img-element -- 이미 1100 폭으로 만든 그림 · 저장소 주소 그대로
+        // eslint-disable-next-line @next/next/no-img-element -- 이미 1100 폭으로 만든 그림, 저장소 주소 그대로
         <img
             src={src}
             alt={title}

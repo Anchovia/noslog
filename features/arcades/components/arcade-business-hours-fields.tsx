@@ -31,7 +31,7 @@ function businessHoursErrorMessage(errors: FieldErrors<ArcadeFormValues>) {
     return undefined;
 }
 
-// 영업시간은 확인 단계 없이 입력값 그대로 공개된다 — 틀리면 이용자 제보를 받아 고친다
+// 영업시간은 확인 단계 없이 입력값 그대로 공개된다. 틀리면 이용자 제보를 받아 고친다
 export default function ArcadeBusinessHoursFields({
     formKey,
     register,

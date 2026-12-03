@@ -29,7 +29,7 @@ const GIVE_UP_AFTER_MS = 24 * 60 * 60 * 1000;
 const BACKOFF_BASE_MS = 10_000;
 const BACKOFF_CAP_MS = 60 * 60 * 1000;
 // 한 번 실행은 cron 의 maxDuration 안에 끝나야 한다. 끊기면 올라간 뒤 기록 전인 줄이 다시 나가 중복된다.
-// 줄 하나가 가장 오래 걸리는 경우(X: 토큰 갱신 트랜잭션의 대기 · 잠금 대기 포함 상한 + 트랜잭션 timeout 이 끊지 못하는 갱신 요청 + 이미지 내려받기 + 업로드 + 글쓰기가 모두 시간 상한까지)보다
+// 줄 하나가 가장 오래 걸리는 경우(X: 토큰 갱신 트랜잭션의 대기, 잠금 대기 포함 상한 + 트랜잭션 timeout 이 끊지 못하는 갱신 요청 + 이미지 내려받기 + 업로드 + 글쓰기가 모두 시간 상한까지)보다
 // 남은 시간이 클 때만 새 줄을 시작한다. 디스코드는 한 번 호출이라 이보다 짧다
 // route.ts 의 maxDuration 은 정적 값이라 여기서 가져다 쓸 수 없다. 두 값이 같은지는 테스트가 지킨다
 export const CRON_MAX_DURATION_MS = 120_000;
@@ -38,12 +38,12 @@ export const LINE_WORST_MS =
     X_REFRESH_TX_TIMEOUT_MS +
     X_TOKEN_TIMEOUT_MS +
     3 * X_TIMEOUT_MS;
-// DB 쿼리(줄 가져오기 · 결과 기록)에는 시간 상한이 없다(풀러 연결에는 세션 SET 을 쓰지 않는다). 그만큼을 여유로 덮는다
+// DB 쿼리(줄 가져오기, 결과 기록)에는 시간 상한이 없다(풀러 연결에는 세션 SET 을 쓰지 않는다). 그만큼을 여유로 덮는다
 export const CRON_SAFETY_MARGIN_MS = 20_000;
 // 예산을 넘겨 못 처리한 줄도 다음 실행이 집지 못하는 시간
 const LOCK_SECONDS = 300;
 
-/** AWS Full Jitter — 0 부터 min(상한, 기본 × 2^시도) 사이 무작위 */
+/** AWS Full Jitter: 0 부터 min(상한, 기본 × 2^시도) 사이 무작위 */
 export function nextSocialAttemptDelay(attempts: number, random = Math.random) {
     const ceiling = Math.min(BACKOFF_CAP_MS, BACKOFF_BASE_MS * 2 ** attempts);
     return Math.round(random() * ceiling);
@@ -97,7 +97,7 @@ async function addMessage(
 }
 
 /**
- * 원본이 공개 상태일 때(처음 공개 · 공개 중 수정) 보낼 줄을 넣는다. 상태를 바꾸는 같은 트랜잭션 안에서 부른다.
+ * 원본이 공개 상태일 때(처음 공개, 공개 중 수정) 보낼 줄을 넣는다. 상태를 바꾸는 같은 트랜잭션 안에서 부른다.
  * 처음이거나 내렸다가 다시 공개한 글은 새로 올리고, 이미 올라간 글은 디스코드만 고친다(X 글은 고치지 않고 삭제만 반영한다)
  */
 export async function enqueueSocialPublish(
@@ -196,7 +196,7 @@ export type SocialSender = (
 
 /**
  * 보낼 때가 된 줄을 잠그고 가져온다(FOR UPDATE SKIP LOCKED, 여러 실행이 같은 줄을 집지 않게).
- * 같은 글에 앞선 줄(올리기)이 아직 대기 중이면 뒤 줄(고치기 · 지우기)은 집지 않는다. 올리기 전에 고치는 일을 막는다
+ * 같은 글에 앞선 줄(올리기)이 아직 대기 중이면 뒤 줄(고치기, 지우기)은 집지 않는다. 올리기 전에 고치는 일을 막는다
  */
 async function claimDueMessages(limit: number) {
     const rows = await db.$queryRaw<{ id: string }[]>`

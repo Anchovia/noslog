@@ -16,7 +16,7 @@ export type OnboardingFormProps = Omit<
     checkAction?: OnboardingFormViewProps["checkAction"];
 };
 
-/** 실제 Server Action을 연결하는 입구. 화면·검증은 View와 Storybook에서 같은 부품을 쓴다. */
+/** 실제 Server Action을 연결하는 입구. 화면, 검증은 View와 Storybook에서 같은 부품을 쓴다. */
 export default function OnboardingForm({
     submitAction = completeOnboarding,
     checkAction = checkNickname,

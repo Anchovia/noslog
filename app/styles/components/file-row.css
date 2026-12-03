@@ -1,4 +1,4 @@
-/* 붙인 파일 한 줄(공용 FileRow — 피드백 · 오락실 제보) — 썸네일 · 이름(말줄임) · 크기 · 지우기. 선 없는 줄, 지우기는 잉크가 오른쪽 12 에 서게 당김 */
+/* 붙인 파일 한 줄(공용 FileRow: 피드백, 오락실 제보): 썸네일, 이름(말줄임), 크기, 지우기. 선 없는 줄, 지우기는 잉크가 오른쪽 12 에 서게 당김 */
 .noslog-ui .nl-file-row {
     display: flex;
     align-items: center;
@@ -8,7 +8,7 @@
     border-radius: var(--nl-radius-control);
     background: transparent;
 }
-/* 썸네일 = 줄 높이(medium 40) − 8 → 위아래 4 · 모서리 4(상자 안 항목) · 비율 유지 채움 */
+/* 썸네일: 줄 높이(medium 40) − 8, 위아래 4, 모서리 4(상자 안 항목), 비율 유지 채움 */
 .noslog-ui .nl-file-row__thumb {
     flex: none;
     width: calc(var(--nl-control-height-medium) - var(--nl-spacing-8));

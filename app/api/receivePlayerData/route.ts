@@ -99,7 +99,7 @@ export async function POST(request: NextRequest) {
         return json(copy[read.reason], read.status);
     }
 
-    // 서명이 맞는 토큰일 때만 큰 본문을 검사한다 — 로그인 없이 보낸 본문에 스키마 검사 비용을 쓰지 않는다
+    // 서명이 맞는 토큰일 때만 큰 본문을 검사한다. 로그인 없이 보낸 본문에 스키마 검사 비용을 쓰지 않는다
     const token = syncTokenSchema.safeParse(read.body);
     if (!token.success) {
         return json(copy.invalidPayload, 400);
@@ -213,7 +213,7 @@ export async function POST(request: NextRequest) {
 
         revalidateSyncCaches(user, result);
 
-        // 관리자 동기화만 자켓 없는 곡 목록을 받아 북마클릿이 공식 사이트에서 채운다 — 목록 실패가 동기화 결과를 뒤집지 않게
+        // 관리자 동기화만 자켓 없는 곡 목록을 받아 북마클릿이 공식 사이트에서 채운다. 목록 실패가 동기화 결과를 뒤집지 않게
         const missingJackets = adminSync
             ? await getMissingJacketIndexes().catch((error) => {
                   console.error("Missing jacket lookup failed", error);

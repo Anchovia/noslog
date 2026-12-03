@@ -2,7 +2,7 @@
     --nl-home-search-width: var(--nl-container-reading);
     gap: var(--nl-space-section);
 }
-/* 검색 · 타일은 「어디로 갈지 찾기」 한 묶음이라 구역 사이(40)보다 좁은 16 */
+/* 검색, 타일은 「어디로 갈지 찾기」 한 묶음이라 구역 사이(40)보다 좁은 16 */
 .noslog-ui .nl-home > .nl-home-navigation {
     margin-top: calc(var(--nl-space-box-gap) - var(--nl-space-section));
 }
@@ -24,13 +24,13 @@
     gap: var(--nl-spacing-12);
     text-align: center;
 }
-/* 홈 머리 마크 = 앱 아이콘과 같은 고양이 원(2026-10-15 B) — 크기 40 은 예전 N 원 그대로(큰 아바타와 같은 토큰) */
+/* 홈 머리 마크 = 앱 아이콘과 같은 고양이 원: 크기 40 은 예전 N 원 그대로(큰 아바타와 같은 토큰) */
 .noslog-ui .nl-home-mark {
     display: flex;
     width: var(--nl-control-height-medium);
     height: var(--nl-control-height-medium);
 }
-/* 제목 → 설명 글줄 8(가이드 역할값 — 2026-10-01 규칙 맞춤) */
+/* 제목, 설명 글줄 8(가이드 역할값: 규칙 맞춤) */
 .noslog-ui .nl-home-identity__copy {
     display: flex;
     flex-direction: column;
@@ -66,7 +66,7 @@
     width: 100%;
     min-height: var(--nl-control-height-large);
     padding: var(--nl-spacing-12);
-    /* 면은 바탕보다 한 단계(surface) · 글자 medium, 올림 면 gray-200 · 글자 gray-900 */
+    /* 면은 바탕보다 한 단계(surface), 글자 medium, 올림 면 gray-200, 글자 gray-900 */
     border-radius: var(--nl-radius-box);
     color: var(--nl-content-strong);
     background: var(--nl-surface-surface);
@@ -80,7 +80,7 @@
 }
 .noslog-ui .nl-home-tile__label[data-fit="compact"],
 .noslog-ui .nl-home-tile__label[data-fit="wrap"] {
-    /* 좁을 때는 한 줄에 맞추려고 줄인 글자라 굵기 · 자간을 더하지 않는다(medium 이면 칸 밖으로 넘친다) */
+    /* 좁을 때는 한 줄에 맞추려고 줄인 글자라 굵기, 자간을 더하지 않는다(medium 이면 칸 밖으로 넘친다) */
     font-size: var(--nl-type-size-12);
     line-height: var(--nl-type-line-height-16);
     font-weight: var(--nl-type-weight-regular);
@@ -128,7 +128,7 @@
     border-radius: var(--nl-radius-large);
     background: var(--nl-surface-elevated);
 }
-/* 공지 배너는 3.93 : 1 이라 cover 로 채우면 양옆이 잘린다 — 그림 전체를 넣고 남는 위아래는 그림 자리 면 */
+/* 공지 배너는 3.93 : 1 이라 cover 로 채우면 양옆이 잘린다. 그림 전체를 넣고 남는 위아래는 그림 자리 면 */
 .noslog-ui .nl-event-card.nl-home-announcement-card > .nl-event-banner img {
     object-fit: contain;
 }
@@ -155,7 +155,7 @@
     top: var(--nl-spacing-12);
     inset-inline-end: var(--nl-spacing-16);
 }
-/* 공식 소식 · 상태 상자 = 바탕보다 한 단계 밝은 면 · 둘레 · 그림자 없음 · 모서리 control.
+/* 공식 소식, 상태 상자 = 바탕보다 한 단계 밝은 면, 둘레, 그림자가 없다, 모서리 control.
    상태 상자는 소식 카드 자리를 대신하므로 같은 값 */
 .noslog-ui .nl-home-news-state {
     padding: var(--nl-box-padding);
@@ -178,7 +178,7 @@
     gap: var(--nl-spacing-12);
     min-width: 0;
 }
-/* 원 50 — 크기 토큰 밖 그림 크기(결정본 값) */
+/* 원 50: 크기 토큰 밖 그림 크기 */
 .noslog-ui .nl-official-post__avatar {
     flex: none;
     width: 50px;
@@ -191,7 +191,7 @@
     flex: 1 1 auto;
     min-width: 0;
 }
-/* 이름·핸들은 부가 정보라 좁은 폭에서 한 줄 말줄임으로 줄이고 토글은 행에 남긴다 */
+/* 이름, 핸들은 부가 정보라 좁은 폭에서 한 줄 말줄임으로 줄이고 토글은 행에 남긴다 */
 .noslog-ui .nl-official-post__identity > a,
 .noslog-ui .nl-official-post__handle {
     overflow: hidden;
@@ -212,7 +212,7 @@
     text-decoration: underline;
     text-underline-position: under;
 }
-/* 이름 링크는 단독 링크(nl-link) — 밑줄은 올림 · 누름 · 키 포커스에만 */
+/* 이름 링크는 단독 링크(nl-link): 밑줄은 올림, 누름, 키 포커스에만 */
 .noslog-ui .nl-official-post__identity > a {
     text-underline-position: under;
 }
@@ -239,7 +239,7 @@
     justify-content: space-between;
     gap: var(--nl-spacing-12);
 }
-/* 672 이상 + 그림이 있으면 그림 왼쪽 · 글 오른쪽(그림 438.4 : 글 649.6, 사이 24) */
+/* 672 이상 + 그림이 있으면 그림 왼쪽, 글 오른쪽(그림 438.4 : 글 649.6, 사이 24) */
 @media (min-width: 672px) {
     .noslog-ui .nl-official-post--media {
         display: grid;
@@ -267,7 +267,7 @@
         align-self: end;
     }
 }
-/* 「게시물 보기」 = 단독 링크(nl-link) — 글자 · 밑줄 값은 공용, 여기서는 줄 안 자리만 */
+/* 「게시물 보기」 = 단독 링크(nl-link): 글자, 밑줄 값은 공용, 여기서는 줄 안 자리만 */
 .noslog-ui .nl-official-post__footer a {
     display: flex;
     align-items: center;
@@ -283,7 +283,7 @@
     inset-inline: 0;
     padding: var(--nl-spacing-16);
     border-radius: var(--nl-radius-large);
-    /* ③ 떠 있는 메뉴와 같은 움직임 — 원점은 검색칸 쪽(위 가운데) */
+    /* ③ 떠 있는 메뉴와 같은 움직임: 원점은 검색칸 쪽(위 가운데) */
     transform-origin: top center;
     transition:
         opacity var(--nl-motion-duration-d3) var(--nl-ease-enter),
@@ -313,7 +313,7 @@
     min-height: var(--nl-control-height-medium);
     align-items: center;
     justify-content: center;
-    /* Spectrum 2 메뉴 항목 — 모서리 medium · 글자 medium, 올림 = 면 gray-200 · 글자 gray-900 */
+    /* Spectrum 2 메뉴 항목: 모서리 medium, 글자 medium, 올림 = 면 gray-200, 글자 gray-900 */
     border-radius: var(--nl-radius-control);
     font-weight: var(--nl-type-weight-medium);
 }
@@ -340,7 +340,7 @@
         padding: var(--nl-box-padding);
     }
 }
-/* 진행 중인 이벤트 — 이벤트 카드(events.css `nl-event-card`) 2열, 카드 사이 16 */
+/* 진행 중인 이벤트: 이벤트 카드(events.css `nl-event-card`) 2열, 카드 사이 16 */
 .noslog-ui .nl-home-events__list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -349,7 +349,7 @@
 .noslog-ui .nl-home-events__list .nl-event-card__caption {
     padding-inline: var(--nl-spacing-16);
 }
-/* 진행 중인 이벤트가 없을 때 — 빈 상자 대신 안내 한 줄 */
+/* 진행 중인 이벤트가 없을 때: 빈 상자 대신 안내 한 줄 */
 .noslog-ui .nl-home-events__empty {
     display: flex;
     flex-wrap: wrap;
@@ -361,7 +361,7 @@
     margin: 0;
 }
 
-/* 폰 폭(672 미만, 2열)은 공지 카드를 앞 두 장만 두고 요약 줄을 뺀다(제목만). 홈 이벤트 카드 제목은 한 줄 말줄임. display: none 이라 화면 읽기 · 키 이동에서도 빠진다 */
+/* 폰 폭(672 미만, 2열)은 공지 카드를 앞 두 장만 두고 요약 줄을 뺀다(제목만). 홈 이벤트 카드 제목은 한 줄 말줄임. display: none 이라 화면 읽기, 키 이동에서도 빠진다 */
 @media (max-width: 671.98px) {
     .noslog-ui .nl-home-announcements__list > li:nth-child(n + 3) {
         display: none;
@@ -376,14 +376,14 @@
     }
 }
 
-/* 폰 폭(672 미만) 3열에서 한 칸 남는 자리에 「설정」 타일 — 4열(672 이상)은 8칸 그대로라 숨긴다 */
+/* 폰 폭(672 미만) 3열에서 한 칸 남는 자리에 「설정」 타일: 4열(672 이상)은 8칸 그대로라 숨긴다 */
 @media (min-width: 672px) {
     .noslog-ui .nl-home-destinations__phone {
         display: none;
     }
 }
 
-/* 폰 폭(672 미만) 홈 카드 격자 사이는 8 — 바로가기 타일 · 공지 카드 · 이벤트 카드. 다른 화면의 카드 격자는 그대로 */
+/* 폰 폭(672 미만) 홈 카드 격자 사이는 8: 바로가기 타일, 공지 카드, 이벤트 카드. 다른 화면의 카드 격자는 그대로 */
 @media (max-width: 671.98px) {
     .noslog-ui .nl-home-destinations,
     .noslog-ui .nl-home-announcements__list,

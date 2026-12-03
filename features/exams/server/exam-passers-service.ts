@@ -2,7 +2,7 @@ import "server-only";
 
 import db from "@/lib/db";
 
-// 합격 기록은 랭킹 · 프로필 명판에 이미 공개라 이름을 따로 거르지 않고 목록 길이만 제한한다
+// 합격 기록은 랭킹, 프로필 명판에 이미 공개라 이름을 따로 거르지 않고 목록 길이만 제한한다
 const PASSER_LIST_LIMIT = 100;
 
 export type ExamPassers = {

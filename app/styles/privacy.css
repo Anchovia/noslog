@@ -7,14 +7,14 @@
     margin-inline: auto;
     overflow-wrap: anywhere;
 }
-/* 제목 → 메타 글줄 8 · 제목 묶음 → 다음 내용 24(격자 간격 구역 사이 40 에서 당긴다) */
+/* 제목, 메타 글줄 8, 제목 묶음, 다음 내용 24(격자 간격 구역 사이 40 에서 당긴다) */
 .noslog-ui .nl-privacy-identity {
     display: flex;
     flex-direction: column;
     gap: var(--nl-spacing-8);
     margin-bottom: calc(var(--nl-space-column) - var(--nl-space-section));
 }
-/* 절 사이 = 구역 사이 · 절 제목 → 첫 문단 = 상자 안 세로 · 문단 사이 = 글 문단 · 항목 제목 → 내용 8 */
+/* 절 사이 = 구역 사이, 절 제목, 첫 문단 = 상자 안 세로, 문단 사이 = 글 문단, 항목 제목, 내용 8 */
 .noslog-ui .nl-privacy-prose {
     display: flex;
     flex-direction: column;
@@ -79,7 +79,7 @@
     padding: 0 var(--nl-spacing-16);
     border-radius: var(--nl-radius-control);
 }
-/* 지금 위치 = 면 없이 굵기 700(목차 · 레일의 고른 상태) */
+/* 지금 위치: 면 없이 굵기 700(목차, 레일의 고른 상태) */
 .noslog-ui .nl-privacy-contents a[aria-current] {
     font-weight: var(--nl-type-weight-bold);
 }
@@ -91,7 +91,7 @@
     flex-wrap: wrap;
     gap: var(--nl-spacing-16);
 }
-/* 머리 띠 → 제목 32 · 제목 → 목록 16 — 다른 상세 페이지 머리와 같게 */
+/* 머리 띠, 제목 32, 제목, 목록 16: 다른 상세 페이지 머리와 같게 */
 .noslog-ui .nl-privacy-history {
     display: flex;
     flex-direction: column;
@@ -130,7 +130,7 @@
         );
         overflow-y: auto;
     }
-    /* 레일 목차 — 상자 제목 →8→ 줄, 줄 = 목록 행(컨트롤 높이) */
+    /* 레일 목차: 상자 제목, 간격 8, 줄, 줄 = 목록 행(컨트롤 높이) */
     .noslog-ui .nl-privacy-contents__wide > .nl-component-title {
         margin-bottom: var(--nl-spacing-8);
     }
@@ -217,7 +217,7 @@
         color: black;
         break-inside: avoid;
     }
-    /* 링크(nl-link) · 제목도 검정 — 낮으면 인쇄에서 흰 종이 위 흰 글자가 된다 */
+    /* 링크(nl-link), 제목도 검정: 낮으면 인쇄에서 흰 종이 위 흰 글자가 된다 */
     .noslog-ui .nl-privacy a,
     .noslog-ui
         .nl-privacy
@@ -231,7 +231,7 @@
     .noslog-ui .nl-privacy-table :is(th, td) {
         color: black;
     }
-    /* 종이에는 가로로 밀 곳이 없다 — 표를 폭에 맞춰 줄바꿈하고 칸 선을 검정으로 */
+    /* 종이에는 가로로 밀 곳이 없다. 표를 폭에 맞춰 줄바꿈하고 칸 선을 검정으로 */
     .noslog-ui .nl-privacy-table {
         overflow: visible;
     }

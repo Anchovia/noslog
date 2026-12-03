@@ -25,7 +25,7 @@ import type { CabinetCheckHistory } from "@/features/arcades/server/cabinet-chec
 import { cabinetLabel, CabinetStateText } from "./arcade-cabinet-row";
 import ArcadePanelFrame from "./arcade-panel-frame";
 import ArcadeReportDialog from "./arcade-report-dialog";
-import { CabinetFeatures, CabinetTags } from "./arcade-traits";
+import { CabinetFeatures } from "./arcade-traits";
 
 type Tab = "info" | "recent";
 
@@ -179,6 +179,9 @@ export default function ArcadeCabinetPage({
                 >
                     {tab === "info" ? (
                         <div className="nl-arcade-cabinet-screen__body">
+                            <h2 className="nl-section-title">
+                                {t("arcades.cabinetOverview")}
+                            </h2>
                             <div className="nl-arcade-cabinet-screen__box nl-control">
                                 <p className="nl-arcade-cabinet-screen__line">
                                     <MapPin
@@ -207,18 +210,22 @@ export default function ArcadeCabinetPage({
                                 </p>
                             </div>
                             {actions}
-                            <CabinetTags tags={cabinet.tags} />
                             <CabinetFeatures
+                                tags={cabinet.tags}
                                 features={cabinet.features}
                                 note={cabinet.featureNote}
+                                cameraNote={cabinet.cameraNote}
                                 heading
                             />
-                            <p className="nl-control">
-                                {t("arcades.cabinetNote")}
-                            </p>
                         </div>
                     ) : (
-                        <div className="nl-arcade-cabinet-screen__body nl-arcade-cabinet-screen__body--flush">
+                        <div
+                            className={
+                                times.length
+                                    ? "nl-arcade-cabinet-screen__body nl-arcade-cabinet-screen__body--flush"
+                                    : "nl-arcade-cabinet-screen__body"
+                            }
+                        >
                             {times.length ? (
                                 <ul className="nl-arcade-cabinet-screen__checks">
                                     {times.map((time) => (
@@ -244,9 +251,6 @@ export default function ArcadeCabinetPage({
                                     {t("arcades.noRecentChecks")}
                                 </p>
                             )}
-                            <p className="nl-control">
-                                {t("arcades.cabinetNote")}
-                            </p>
                         </div>
                     )}
                 </AreaTabs>

@@ -19,9 +19,9 @@ export default function RadioGroup<Value extends string>({
     value: Value;
     onValueChange: (value: Value) => void;
     disabled?: boolean;
-    /** 고르지 않고 보냈을 때 — 묶음 아래 오류 한 줄(FormField 와 같은 자리 · 모양) */
+    /** 고르지 않고 보냈을 때: 묶음 아래 오류 한 줄(FormField 와 같은 자리, 모양) */
     error?: ReactNode;
-    /** 제목 모양 — section = 설정 구역 제목(component-title), field = 창 안 폼의 칸 라벨(2026-09-26 점검 C1) */
+    /** 제목 모양: section = 설정 구역 제목(component-title), field = 창 안 폼의 칸 라벨 */
     labelStyle?: "section" | "field";
 }) {
     const id = useId();

@@ -1,4 +1,4 @@
-/* 검정 명판 — 금속 사다리 · 급이 오를수록 안쪽 선·면·장식이 붙는다(2026-09-13).
+/* 검정 명판: 금속 사다리, 급이 오를수록 안쪽 선, 면, 장식이 붙는다.
    Basic 은 직각, Recital 은 모서리가 radius/small 만큼 안으로 파인다. */
 .noslog-ui .nl-exam-badge {
     --nl-exam-badge-ground: var(--nl-surface-canvas);
@@ -162,7 +162,7 @@
 .noslog-ui .nl-exam-badge[data-tier="none"] {
     --nl-exam-badge-metal: var(--nl-border-divider);
 }
-/* 기여 라벨(2026-09-24 N1 · L2) — 기존 태그 안에서 「기여」 는 한 단계 흐린 글자 · 보통 굵기, 「Lv.N」 만 굵게.
+/* 기여 라벨: 기존 태그 안에서 「기여」 는 한 단계 흐린 글자, 보통 굵기, 「Lv.N」 만 굵게.
    태그 면 위 대비 4.5 : 1 을 넘는 가장 흐린 글자가 content/default 다(subdued 는 4.44) */
 .noslog-ui .nl-contribution-label__prefix {
     margin-inline-end: var(--nl-spacing-4);

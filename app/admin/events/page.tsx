@@ -31,7 +31,7 @@ const LABELS: Record<EventStatus, string> = {
     approved: "공개",
     rejected: "반려",
 };
-// 관리자 화면의 시각은 한국 시간으로 (2026-09-16)
+// 관리자 화면의 시각은 한국 시간으로
 const dateFormat = new Intl.DateTimeFormat("ko-KR", {
     dateStyle: "medium",
     timeStyle: "short",

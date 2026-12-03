@@ -29,7 +29,7 @@ export default function UserRoleToggleButton({
             : `${userLabel}님에게 관리자 권한을 부여하시겠습니까?`;
         if (!window.confirm(message)) return;
 
-        // 액션의 revalidatePath 가 같은 응답에 목록을 다시 그려 보낸다 — router.refresh 를 또 부르면 목록 조회가 두 번(2026-10-15 HOME-19)
+        // 액션의 revalidatePath 가 같은 응답에 목록을 다시 그려 보낸다. router.refresh 를 또 부르면 목록 조회가 두 번
         run(() => updateUserRole(createUserRoleUpdateFormData(userId, role)), {
             errorMessage: "사용자 권한을 변경하지 못했습니다.",
             onFailure: (result) => {

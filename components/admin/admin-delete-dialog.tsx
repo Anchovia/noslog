@@ -5,8 +5,8 @@ import { type ReactNode, useId, useState } from "react";
 import Button from "@/components/ui/button";
 import ModalDialog from "@/components/ui/modal-dialog";
 
-// 삭제 확인(판 4 Supabase Text Confirm) — 지워지는 것 설명 → 이름 입력 → 전폭 위험 버튼. 취소 버튼 없이 닫기 · 바깥 누르기로 닫는다.
-// 딸린 줄이 함께 지워지는 삭제만 confirmText 를 넘겨 이름을 입력하게 한다(2026-11-17 결정)
+// 삭제 확인(Supabase Text Confirm): 지워지는 것 설명, 이름 입력, 전폭 위험 버튼. 취소 버튼 없이 닫기, 바깥 누르기로 닫는다.
+// 딸린 줄이 함께 지워지는 삭제만 confirmText 를 넘겨 이름을 입력하게 한다
 export default function AdminDeleteDialog({
     title,
     description,

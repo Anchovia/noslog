@@ -185,7 +185,7 @@ export default function FeedbackReportRow({
                             </p>
                         </div>
                     ) : null}
-                    {/* 접수 상태에서만 답변 칸 — 쓰고 「처리 완료」 를 누르면 제보한 사람에게 보인다(2026-09-18) */}
+                    {/* 접수 상태에서만 답변 칸: 쓰고 「처리 완료」 를 누르면 제보한 사람에게 보인다 */}
                     {report.status === "open" ? (
                         <div className="flex flex-col gap-nl-8">
                             <label

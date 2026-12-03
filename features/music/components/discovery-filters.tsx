@@ -31,7 +31,7 @@ import { MUSIC_CATEGORY_VALUES } from "@/lib/music/categories";
 import { difficultyKey } from "@/lib/music/difficulty";
 
 type Difficulty = (typeof discoveryDifficulties)[number];
-// 카테고리 → 글자 색(자켓 카테고리 레이블과 같은 색)
+// 카테고리, 글자 색(자켓 카테고리 레이블과 같은 색)
 export const categoryTone = {
     pops: "pops",
     anime: "anime",
@@ -42,8 +42,7 @@ export const categoryTone = {
 } as const satisfies Record<(typeof MUSIC_CATEGORY_VALUES)[number], ChoiceTone>;
 
 /**
- * 정렬 메뉴 — 전 폭 공통 · 즉시 적용. 방향은 따로 고르지 않고 항목에 녹인다(2026-09-23 D2 —
- * 「레벨 높은 순 / 레벨 낮은 순」). 레벨 순은 정렬할 난이도가 종속 섹션으로 붙는다
+ * 정렬 메뉴: 전 폭 공통, 즉시 적용. 방향은 따로 고르지 않고 항목에 녹인다(「레벨 높은 순 / 레벨 낮은 순」). 레벨 순은 정렬할 난이도가 종속 섹션으로 붙는다
  */
 export function DiscoverySortMenu({
     query,
@@ -57,10 +56,10 @@ export function DiscoverySortMenu({
     size?: "sm";
 }) {
     const t = useTranslations();
-    // 레벨 순은 정렬할 난이도가 있어야 성립한다 — 난이도를 고를 때까지 메뉴 안에서만 보류하고, 닫으면 버린다
+    // 레벨 순은 정렬할 난이도가 있어야 성립한다. 난이도를 고를 때까지 메뉴 안에서만 보류하고, 닫으면 버린다
     const [pendingLevel, setPendingLevel] = useState(false);
     const unplayed = query.records.includes("unplayed");
-    // 항목 = 기준 + 방향 한 쌍. 자연스러운 방향을 먼저 둔다(관련도는 방향이 없다)
+    // 항목: 기준 + 방향 한 쌍. 자연스러운 방향을 먼저 둔다(관련도는 방향이 없다)
     const entries: {
         key: string;
         sort: DiscoverySort;
@@ -192,8 +191,8 @@ export function DiscoverySortMenu({
 }
 
 /**
- * 필터 본문 — variant="layer" 는 전체 레이어(칩 · 배치 적용), variant="rail" 은 Wide 레일
- * (세로 체크박스 목록 · 즉시 적용). 두 변이는 같은 FilterGroup 문법을 쓰고 선택지 그림만 다르다.
+ * 필터 본문: variant=layer 는 전체 레이어(칩, 배치 적용), variant=rail 은 Wide 레일
+ * (세로 체크박스 목록, 즉시 적용). 두 변이는 같은 FilterGroup 문법을 쓰고 선택지 그림만 다르다.
  */
 export default function DiscoveryFilters({
     query,
@@ -282,7 +281,7 @@ export default function DiscoveryFilters({
                 {t("discovery.selectedCount", { count })}
             </span>
         );
-    // 항목 글자 색 — 카테고리는 자켓 레이블 색, 성취는 S = 판정 JUST 노랑 · FC·Pianist = achievement 색(2026-09-14 사용자 결정)
+    // 항목 글자 색: 카테고리는 자켓 레이블 색, 성취는 S = 판정 JUST 노랑, FC, Pianist = achievement 색
     const categoryOptions = MUSIC_CATEGORY_VALUES.map((category) => ({
         value: category,
         label: category,
@@ -422,7 +421,7 @@ export default function DiscoveryFilters({
                     )
                 ) : null}
             </FilterGroup>
-            {/* MISS 수는 「내 기록」 과 다른 조건이라 제 구역으로(2026-10-01 사용자) — 카테고리 · 난이도와 같은 제목 · 간격 */}
+            {/* MISS 수는 「내 기록」 과 다른 조건이라 제 구역으로: 카테고리, 난이도와 같은 제목, 간격 */}
             {signedIn && !query.records.includes("unplayed") ? (
                 <FilterGroup
                     collapsible={rail}

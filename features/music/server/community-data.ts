@@ -51,7 +51,7 @@ export async function getCommunityPattern(chartId: number) {
     return patternSummarySchema.parse(aggregatePatternRatings(evaluations));
 }
 
-// 패턴 평가 요약은 모두에게 같다 — 그 채보의 평가를 저장 · 정리할 때 채보 태그로 비운다(2026-10-15 S7, 채보별 2026-10-16)
+// 패턴 평가 요약은 모두에게 같다. 그 채보의 평가를 저장, 정리할 때 채보 태그로 비운다
 export const getCachedCommunityPattern = (chartId: number) =>
     unstable_cache(
         () => getCommunityPattern(chartId),
@@ -62,13 +62,13 @@ export const getCachedCommunityPattern = (chartId: number) =>
         }
     )();
 
-/** hasRecord: 부른 쪽이 이미 이 사람 기록을 읽었으면 넘긴다 — 같은 요청에서 다시 읽지 않는다(2026-10-16 D8 · Q4) */
+/** hasRecord: 부른 쪽이 이미 이 사람 기록을 읽었으면 넘긴다. 같은 요청에서 다시 읽지 않는다 */
 export async function getCommunityOpinions(
     query: OpinionQuery,
     userId?: number,
     hasRecord?: boolean
 ) {
-    // 지운 의견이라도 남의 답글이 남아 있으면 자리를 남긴다(2026-09-22)
+    // 지운 의견이라도 남의 답글이 남아 있으면 자리를 남긴다
     const where: Prisma.CommunityChartEvaluationWhereInput = {
         chartId: query.chartId,
         excluded: false,
@@ -152,7 +152,7 @@ export async function getCommunityOpinions(
             helpfulCount: row._count.helpful,
             viewerHelpful: row.helpful.length > 0,
             own: row.user.id === userId,
-            // 지운 의견 자리에는 좋아요 · 신고를 받지 않는다
+            // 지운 의견 자리에는 좋아요, 신고를 받지 않는다
             canReact: Boolean(
                 record && row.opinion !== null && row.user.id !== userId
             ),
@@ -175,7 +175,7 @@ export async function getCommunityOpinions(
 }
 
 /*
- * 모두에게 같은 부분 — 서열 값 · 목표 투표 · 서열 이력(2026-10-15 S7). 서열표 저장(tierLists)과 그 채보의 목표 투표 저장(채보 태그) 때 비운다.
+ * 모두에게 같은 부분: 서열 값, 목표 투표, 서열 이력. 서열표 저장(tierLists)과 그 채보의 목표 투표 저장(채보 태그) 때 비운다.
  * 투표 행의 userId 는 「내 투표」 를 고르는 데만 쓰고 응답에는 싣지 않는다
  */
 const getCachedCommunityPublic = (chartId: number) =>
@@ -258,7 +258,7 @@ const getCachedCommunityPublic = (chartId: number) =>
         }
     )();
 
-/** 곡 상세 서열 탭에서 부를 때는 이미 읽은 이 사람 기록을 넘긴다(없으면 null) — 같은 PlayData 를 세 번 읽지 않는다(2026-10-16 D8 · Q4) */
+/** 곡 상세 서열 탭에서 부를 때는 이미 읽은 이 사람 기록을 넘긴다(없으면 null): 같은 PlayData 를 세 번 읽지 않는다 */
 export interface CommunityViewerRecord {
     score: number;
     fcType: number;
@@ -353,7 +353,7 @@ export async function getCommunityData(
     });
 }
 
-// 의견 하나의 답글 — 한 단계, 오래된 것부터(대화 순서). 한 의견에 많아야 수십 개라 한 번에 준다(2026-09-22 R1)
+// 의견 하나의 답글: 한 단계, 오래된 것부터(대화 순서). 한 의견에 많아야 수십 개라 한 번에 준다
 export async function getOpinionReplies(
     query: OpinionReplyQuery,
     userId?: number
@@ -419,7 +419,7 @@ export async function getOpinionReplies(
             body: row.body,
             createdAt: row.createdAt.toISOString(),
             updatedAt: row.updatedAt.toISOString(),
-            // 좋아요만 눌려도 updatedAt 은 바뀌지 않는다(본문 고침에만) — 1초 여유
+            // 좋아요만 눌려도 updatedAt 은 바뀌지 않는다(본문 고침에만): 1초 여유
             edited: row.updatedAt.getTime() - row.createdAt.getTime() > 1000,
             user: { ...row.user, label: labels.get(row.user.id) ?? null },
             likeCount: row._count.likes,

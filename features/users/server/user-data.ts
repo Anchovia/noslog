@@ -4,9 +4,9 @@ import type { Prisma } from "@prisma/client";
 
 import db from "@/lib/db";
 
-// 라우트(로그인 · 연동 · 관리자 확인)가 쓰는 User 읽기 · 쓰기 — 라우트에서 옮김(2026-10-16 D8)
+// 라우트(로그인, 연동, 관리자 확인)가 쓰는 User 읽기, 쓰기: 라우트에서 옮김
 
-/** 권한 확인용 역할 — 관리자 전용 라우트 · 통계 제외 */
+/** 권한 확인용 역할: 관리자 전용 라우트, 통계 제외 */
 export function getUserRole(userId: number) {
     return db.user.findUnique({
         where: { id: userId },
@@ -14,7 +14,7 @@ export function getUserRole(userId: number) {
     });
 }
 
-/** 연동 토큰 판(무효화 확인)과 역할 — 자켓 수집 라우트 */
+/** 연동 토큰 판(무효화 확인)과 역할: 자켓 수집 라우트 */
 export function getUserSyncAuth(userId: number) {
     return db.user.findUnique({
         where: { id: userId },
@@ -62,7 +62,7 @@ export function findUserByDiscordId(discordId: string) {
     });
 }
 
-/** Discord 이름 · 아바타 · 연동 id 저장 — 세션에 넣을 값을 돌려준다 */
+/** Discord 이름, 아바타, 연동 id 저장: 세션에 넣을 값을 돌려준다 */
 export function updateDiscordIdentity(
     userId: number,
     data: Pick<

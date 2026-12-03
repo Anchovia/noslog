@@ -34,8 +34,8 @@ import ReportOpinionDialog from "./report-opinion-dialog";
 type Opinion = OpinionPage["items"][number];
 
 /**
- * 의견 답글(2026-09-22 R1) — 한 단계. 의견 본문 아래 동작 줄(좋아요 · 답글) →
- * 「답글 N개 ⌄」 로 접어 두고, 펼치면 아바타 24 · 본문 열에 맞춘 들여쓰기로 오래된 것부터.
+ * 의견 답글: 한 단계. 의견 본문 아래 동작 줄(좋아요, 답글),
+ * 「답글 N개 ⌄」 로 접어 두고, 펼치면 아바타 24, 본문 열에 맞춘 들여쓰기로 오래된 것부터.
  * 답글에 답하면 같은 줄에 @이름 을 붙여 이어 쓴다. 작성 칸은 그 자리(목록 끝)
  */
 export default function OpinionReplies({
@@ -52,9 +52,9 @@ export default function OpinionReplies({
     accountId?: number;
     canReply: boolean;
     returnTo: string;
-    /** 의견 좋아요 — 지운 의견 자리에는 없다 */
+    /** 의견 좋아요: 지운 의견 자리에는 없다 */
     like: ReactNode;
-    /** 의견 번역 보기 — 보는 사람 언어와 다른 글에만 */
+    /** 의견 번역 보기: 보는 사람 언어와 다른 글에만 */
     translate?: ReactNode;
 }) {
     const t = useTranslations();
@@ -400,7 +400,7 @@ function ReplyRow({
     );
 }
 
-// 답글 작성 · 고치기 칸 — 의견 작성 칸과 같은 부품 모양(아바타 없이 본문 열에), 글자 수는 의견과 같은 120
+// 답글 작성, 고치기 칸: 의견 작성 칸과 같은 부품 모양(아바타 없이 본문 열에), 글자 수는 의견과 같은 120
 function ReplyComposer({
     chartId,
     evaluationId,
@@ -423,7 +423,7 @@ function ReplyComposer({
     const [error, setError] = useState<string | null>(null);
     const trimmed = value.trim();
     const save = async () => {
-        // 버튼은 늘 켜 두고 빈 값 · 넘친 값은 칸 아래 오류로 알린다
+        // 버튼은 늘 켜 두고 빈 값, 넘친 값은 칸 아래 오류로 알린다
         if (!trimmed) {
             setError(t("community.replyEmpty"));
             return;
@@ -521,7 +521,7 @@ function ReplyComposer({
     );
 }
 
-// 답글 줄 스켈레톤 — 같은 줄 틀(사진 24 열 + 내용 열 사이 12 · 이름 줄 →4→ 본문)
+// 답글 줄 스켈레톤: 같은 줄 틀(사진 24 열 + 내용 열 사이 12, 이름 줄, 간격 4, 본문)
 function ReplySkeleton() {
     return (
         <div className="nl-opinion-row" data-reply="" aria-hidden="true">

@@ -3,8 +3,8 @@
 import { useEffect, useEffectEvent, useId } from "react";
 
 /**
- * 전체 화면 레이어의 뒤로 가기 닫기(U2 · 2026-09-23) — 열 때 기록을 하나 쌓고, 뒤로 가기를 그 레이어를 닫는 데 쓴다.
- * 주소는 그대로 두므로 링크 공유는 하지 않는다. 전체 화면 창 · 사진 뷰어가 같이 쓴다
+ * 전체 화면 레이어의 뒤로 가기 닫기: 열 때 기록을 하나 쌓고, 뒤로 가기를 그 레이어를 닫는 데 쓴다.
+ * 주소는 그대로 두므로 링크 공유는 하지 않는다. 전체 화면 창, 사진 뷰어가 같이 쓴다
  */
 export default function useOverlayHistory(open: boolean, onClose: () => void) {
     const historyId = useId();

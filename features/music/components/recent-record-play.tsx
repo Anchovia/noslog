@@ -26,7 +26,7 @@ const COLUMNS = [
 type Column = (typeof COLUMNS)[number];
 const STORAGE_KEY = "noslog.recentPlayColumns";
 
-/** 고른 열은 이 브라우저에만 기억한다 — 서버 · 읽지 못할 때(차단 · 옛 값)는 모두 보인다 */
+/** 고른 열은 이 브라우저에만 기억한다. 서버, 읽지 못할 때(차단, 옛 값)는 모두 보인다 */
 const CHANGE_EVENT = "noslog:recent-columns";
 function subscribe(callback: () => void) {
     window.addEventListener("storage", callback);

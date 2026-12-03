@@ -158,7 +158,7 @@ export default function ExamList({
     );
 }
 
-// 구역마다 지금 열린 검정 수(어림) — 실제도 마지막 줄이 덜 차므로 열 수의 배수로 맞추지 않는다
+// 구역마다 지금 열린 검정 수(어림): 실제도 마지막 줄이 덜 차므로 열 수의 배수로 맞추지 않는다
 const SKELETON_TILES: Record<ExamMode, number> = {
     basic: 10,
     recital: 10,

@@ -3,7 +3,7 @@ import { type ComponentPropsWithRef } from "react";
 import { cn } from "@/lib/cn";
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
-// sm · md = 32 · lg = 혼자 놓인 주 버튼 48. icon · icon-sm · icon-lg = 32 정사각
+// sm, md = 32, lg = 혼자 놓인 주 버튼 48. icon, icon-sm, icon-lg = 32 정사각
 type ButtonSize = "sm" | "md" | "lg" | "icon" | "icon-sm" | "icon-lg";
 
 interface ButtonProps extends ComponentPropsWithRef<"button"> {

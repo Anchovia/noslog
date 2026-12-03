@@ -7,7 +7,7 @@ import {
 } from "@/features/polls/schemas/poll-schema";
 import type { createTranslator } from "@/lib/i18n/messages";
 
-// 유저 이벤트 글 규칙 (2026-09-18). 서버 · 브라우저 어디서나 쓰는 순수 모듈
+// 유저 이벤트 글 규칙. 서버, 브라우저 어디서나 쓰는 순수 모듈
 export const EVENT_TITLE_MAX_LENGTH = 80;
 export const EVENT_CONTENT_MAX_LENGTH = 5000;
 export const EVENT_REVIEW_NOTE_MAX_LENGTH = 500;
@@ -124,7 +124,7 @@ export function eventFormData(
     formData.set("startDate", values.startDate);
     formData.set("endDate", values.endDate);
     formData.set("bannerUrl", values.bannerUrl);
-    // 글에 딸린 투표(2026-09-23 V2) — JSON 한 덩이, 지우면 "null"
+    // 글에 딸린 투표: JSON 한 덩이, 지우면 null
     if (options.poll !== undefined)
         formData.set("poll", JSON.stringify(options.poll));
     return formData;
@@ -157,7 +157,7 @@ export const eventReviewSchema = z
             ),
     })
     .superRefine((value, ctx) => {
-        // 수정 요청 · 반려는 사유가 필수 — 작성자 편집 화면 맨 위에 그대로 보인다
+        // 수정 요청, 반려는 사유가 필수: 작성자 편집 화면 맨 위에 그대로 보인다
         if (value.decision !== "approve" && !value.note) {
             ctx.addIssue({
                 code: "custom",
@@ -167,7 +167,7 @@ export const eventReviewSchema = z
         }
     });
 
-// 작성자가 고칠 수 있는 상태 — 반려된 글은 다시 요청할 수 없다(2026-09-18 결정 1)
+// 작성자가 고칠 수 있는 상태: 반려된 글은 다시 요청할 수 없다
 export function canAuthorEdit(status: EventStatus) {
     return status !== "rejected";
 }
@@ -180,8 +180,8 @@ export interface EventWorkingCopy {
     bannerUrl: string | null;
 }
 
-// 검토 결과가 바꾸는 칸 — 승인 = 작성 중인 판을 공개판으로 복사, 수정 요청 = 공개판 유지,
-// 반려 = 글 전체를 내린다(공개판도 지움)
+// 검토 결과가 바꾸는 칸: 승인 = 작성 중인 판을 공개판으로 복사, 수정 요청 = 공개판 유지,
+// 반려: 글 전체를 내린다(공개판도 지움)
 export function reviewUpdate(
     decision: EventReviewDecision,
     working: EventWorkingCopy,
@@ -236,7 +236,7 @@ export interface PublishedEventRecord {
     publishedAt: Date | null;
 }
 
-// 공개판이 있는 글만 공개 화면에 — 작성 중인 판의 상태(검토 대기 · 수정 요청)와 관계없이
+// 공개판이 있는 글만 공개 화면에: 작성 중인 판의 상태(검토 대기, 수정 요청)와 관계없이
 export function publicEvent(record: PublishedEventRecord, now: Date) {
     if (
         record.status === "rejected" ||
@@ -264,7 +264,7 @@ export function publicEvent(record: PublishedEventRecord, now: Date) {
 }
 export type PublicEvent = NonNullable<ReturnType<typeof publicEvent>>;
 
-// 탭별 정렬 — 진행 중 = 끝나는 순, 예정 = 시작하는 순, 종료 = 최근에 끝난 순
+// 탭별 정렬: 진행 중 = 끝나는 순, 예정 = 시작하는 순, 종료 = 최근에 끝난 순
 export function groupPublicEvents(events: PublicEvent[]) {
     const by = (phase: EventPhase) => events.filter((e) => e.phase === phase);
     return {
@@ -276,7 +276,7 @@ export function groupPublicEvents(events: PublicEvent[]) {
     };
 }
 
-// 상세 끝 이전 · 다음 글 — 공지와 같은 기준(게시 순서). 이전 = 더 먼저 게시된 글, 다음 = 더 나중에 게시된 글
+// 상세 끝 이전, 다음 글: 공지와 같은 기준(게시 순서). 이전 = 더 먼저 게시된 글, 다음 = 더 나중에 게시된 글
 export function adjacentEvents<T extends { id: number; publishedAt: string }>(
     events: T[],
     id: number

@@ -44,7 +44,7 @@ const titleSchema = z
         ANNOUNCEMENT_TITLE_MAX_LENGTH,
         `공지 제목은 ${ANNOUNCEMENT_TITLE_MAX_LENGTH}자 이하로 입력해주세요.`
     );
-// 브라우저가 textarea 값을 CRLF 로 보내므로 LF 로 통일해 무의미한 수정 시각을 막음
+// 브라우저가 textarea 값을 CRLF 로 보내므로 LF 로 통일해 무의미한 수정 시각을 막는다
 const contentSchema = z
     .string()
     .transform((value) => value.replace(/\r\n?/g, "\n"))
@@ -72,9 +72,9 @@ const translationSchema = z.object({
     content: contentSchema,
     bannerUrl: bannerUrlSchema,
 });
-// 관리자 화면은 한국어 전용 — datetime-local 값(시간대 없는 `YYYY-MM-DDTHH:mm`)은 서버 시간대와 무관하게
+// 관리자 화면은 한국어 전용: datetime-local 값(시간대 없는 `YYYY-MM-DDTHH:mm`)은 서버 시간대와 무관하게
 // 한국 시간(UTC+9)으로 읽고 쓴다. 운영 서버(UTC)에서 `new Date("…T10:00")` 이 9시간 뒤로 밀려
-// 중대 공지가 예정보다 늦게 활성화되던 문제 (2026-09-16)
+// 중대 공지가 예정보다 늦게 활성화되던 문제
 const ADMIN_TIME_ZONE = "Asia/Seoul";
 const ADMIN_UTC_OFFSET = "+09:00";
 const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/;
@@ -83,7 +83,7 @@ function parseAdminDateTime(value: string) {
         LOCAL_DATE_TIME.test(value) ? `${value}${ADMIN_UTC_OFFSET}` : value
     );
 }
-// datetime-local 입력값(빈 문자열 = 미지정)을 Date | null 로 정규화함
+// datetime-local 입력값(빈 문자열 = 미지정)을 Date | null 로 정규한다
 const optionalDateTimeSchema = z
     .string()
     .trim()
@@ -141,7 +141,7 @@ export const announcementFormSchema = z
             ja: translationSchema,
             en: translationSchema,
         }),
-        // 글에 딸린 투표 — 화면은 JSON 한 덩이로 싣고, 칸이 없으면 그대로 둔다 (2026-09-23 V2)
+        // 글에 딸린 투표: 화면은 JSON 한 덩이로 싣고, 칸이 없으면 그대로 둔다
         poll: createPollFormValueSchema(
             "투표를 저장하지 못했습니다."
         ).optional(),
@@ -227,7 +227,7 @@ export function announcementFormInputFromFormData(formData: FormData) {
                 },
             ])
         ),
-        // 글에 딸린 투표(2026-09-23 V2) — 칸이 없으면 undefined(그대로 둠), 지우면 "null"
+        // 글에 딸린 투표: 칸이 없으면 undefined(그대로 둠), 지우면 null
         poll: formData.has("poll") ? readString(formData, "poll") : undefined,
     };
 }
@@ -243,7 +243,7 @@ export function announcementDeleteInputFromFormData(formData: FormData) {
     return { id: formData.get("id") };
 }
 
-// Date 는 FormData 로 넘길 수 없으므로 ISO 문자열로 직렬화함
+// Date 는 FormData 로 넘길 수 없으므로 ISO 문자열로 직렬한다
 export function createAnnouncementFormData(
     values: AnnouncementValues,
     id?: number
@@ -276,7 +276,7 @@ export function createAnnouncementDeleteFormData(id: number) {
     return formData;
 }
 
-// datetime-local 입력값 `YYYY-MM-DDTHH:mm` — 한국 시간으로 쓴다(parseAdminDateTime 의 역방향)
+// datetime-local 입력값 `YYYY-MM-DDTHH:mm`: 한국 시간으로 쓴다(parseAdminDateTime 의 역방향)
 const adminDateTimeFormat = new Intl.DateTimeFormat("sv-SE", {
     timeZone: ADMIN_TIME_ZONE,
     year: "numeric",
@@ -291,7 +291,7 @@ export function toDateTimeLocalValue(date: Date | null | undefined) {
     return adminDateTimeFormat.format(date).replace(" ", "T");
 }
 
-// 제목에서 공개 주소 초안을 만든다 — 라틴 문자가 없으면 빈 문자열
+// 제목에서 공개 주소 초안을 만든다. 라틴 문자가 없으면 빈 문자열
 export function suggestAnnouncementSlug(title: string) {
     return title
         .normalize("NFKD")

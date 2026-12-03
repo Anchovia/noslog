@@ -1,5 +1,5 @@
-/* 고르는 칸 = 그릇 50 · 안쪽 6 · 칸 사이 2, 칸 38 · 안쪽 8 12 · 글자 16/22.
-   판 surface 면 · 선 없음, 고른 칸 = 반전 면 + 반전 면 위 글자 · 700, 안 고른 칸 400 */
+/* 고르는 칸: 그릇 50, 안쪽 6, 칸 사이 2, 칸 38, 안쪽 8 12, 글자 16/22.
+   판 surface 면, 선이 없다, 고른 칸 = 반전 면 + 반전 면 위 글자, 700, 안 고른 칸 400 */
 .noslog-ui .nl-segments {
     display: flex;
     gap: var(--nl-segments-gap);
@@ -51,7 +51,7 @@
     content: attr(data-label);
     grid-area: 1 / 1;
 }
-/* 올림 · 누름 · 키 포커스 = 글자 한 단계 밝게(안 고른 칸 default → strong, 고른 칸은 면만) */
+/* 올림, 누름, 키 포커스 = 글자 한 단계 밝게(안 고른 칸 default, strong, 고른 칸은 면만) */
 @media (hover: hover) {
     .noslog-ui .nl-segments__item:not([aria-checked="true"], :disabled):hover {
         color: var(--nl-content-strong);
@@ -76,7 +76,7 @@
     background: var(--nl-press-inverse);
     color: var(--nl-primary-on-primary);
 }
-/* 고른 칸 = 반전 면(primary) · 반전 면 위 글자 · bold · 선 없음, 칸과 같은 자리 · 크기 */
+/* 고른 칸: 반전 면(primary), 반전 면 위 글자, bold, 선이 없다, 칸과 같은 자리, 크기 */
 .noslog-ui .nl-segments__item[aria-checked="true"] {
     background: var(--nl-primary-default);
     color: var(--nl-primary-on-primary);
@@ -130,18 +130,18 @@
     )::before {
     background: var(--nl-press-inverse);
 }
-/* 고른 칸 안의 색 글자(난이도 레벨 숫자)는 기본 글자색으로 — 고른 칩과 같은 규칙. 고른 면 위에서는 색 글자 대비가 모자란다(2026-09-30 A) */
+/* 고른 칸 안의 색 글자(난이도 레벨 숫자)는 기본 글자색으로: 고른 칩과 같은 규칙. 고른 면 위에서는 색 글자 대비가 모자란다 */
 .noslog-ui .nl-segments__item[aria-checked="true"] [class*="nl-level--"] {
     color: inherit;
 }
 .noslog-ui .nl-segments__item:disabled {
     color: var(--nl-content-disabled);
 }
-/* 촘촘한 세그먼트 — 좁은 자리(검정 레일 · 악곡 상세 판정 추이)에서 칸 이름이 줄바꿈되지 않게 */
+/* 촘촘한 세그먼트: 좁은 자리(검정 레일, 악곡 상세 판정 추이)에서 칸 이름이 줄바꿈되지 않게 */
 .noslog-ui .nl-segments--dense .nl-segments__item {
     white-space: nowrap;
 }
-/* 아이콘 전용 세그먼트 — 칸 = 컨트롤 높이 정사각 · 아이콘 20 · 폭은 내용만큼 */
+/* 아이콘 전용 세그먼트: 칸 = 컨트롤 높이 정사각, 아이콘 20, 폭은 내용만큼 */
 .noslog-ui .nl-segments--icons {
     width: fit-content;
 }
@@ -154,7 +154,7 @@
     width: var(--nl-icon-medium);
     height: var(--nl-icon-medium);
 }
-/* 작은 세그먼트(size="sm") — 결과 줄 같은 인라인 자리. 높이는 기본과 같은 32, 칸 사이 4 · 글자 14/20 */
+/* 작은 세그먼트(size=sm): 결과 줄 같은 인라인 자리. 높이는 기본과 같은 32, 칸 사이 4, 글자 14/20 */
 .noslog-ui .nl-segments--compact {
     --nl-segments-gap: var(--nl-spacing-4);
 }

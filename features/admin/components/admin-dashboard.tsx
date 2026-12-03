@@ -49,8 +49,8 @@ const UNITS: Record<DashboardMetric, string> = {
     syncs: "명",
 };
 
-// 앞 같은 길이 기간 대비 증감 — 「많음 · 적음」 글자로 말한다(색만으로 말하지 않는다).
-// 비교할 기록이 없으면(오늘 방문자 · 수집 전 · 보관 기간 밖) 빈 값 「-」 (2026-10-17 K2)
+// 앞 같은 길이 기간 대비 증감: 「많음 · 적음」 글자로 말한다(색만으로 말하지 않는다).
+// 비교할 기록이 없으면(오늘 방문자, 수집 전, 보관 기간 밖) 빈 값 「-」
 function Delta({
     value,
     previous,
@@ -108,7 +108,7 @@ function CountList({ rows, empty }: { rows: DashboardRow[]; empty: string }) {
     );
 }
 
-// 가입자 · 손님 — 페이지뷰 비율 막대 한 줄과 방문자 · 페이지뷰 수. 누가 왔는지는 세지 않는다 (2026-09-20)
+// 가입자, 손님: 페이지뷰 비율 막대 한 줄과 방문자, 페이지뷰 수. 누가 왔는지는 세지 않는다
 function AudienceSplit({
     audience,
 }: {
@@ -121,7 +121,7 @@ function AudienceSplit({
                 아직 방문 기록이 없습니다.
             </p>
         );
-    // 색은 admin.css 의 data-side 규칙(데이터 색 토큰) — 인라인으로 칠하지 않는다
+    // 색은 admin.css 의 data-side 규칙(데이터 색 토큰): 인라인으로 칠하지 않는다
     const sides = [
         { key: "member" as const, label: "가입자" },
         { key: "guest" as const, label: "손님" },
@@ -168,7 +168,7 @@ function AudienceSplit({
     );
 }
 
-// 활성 사용자 — 7일 · 28일 · 그 비율. 비율은 28일 활성이 없으면 「-」
+// 활성 사용자: 7일, 28일, 그 비율. 비율은 28일 활성이 없으면 「-」
 function ActiveUsers({ active }: { active: AdminDashboardData["active"] }) {
     const stats = [
         {
@@ -199,7 +199,7 @@ function ActiveUsers({ active }: { active: AdminDashboardData["active"] }) {
     );
 }
 
-// 처리할 일(판 5 Nova) — 종류 · 대기 건수 · ⋯. 이름을 누르면 그 탭 목록으로
+// 처리할 일(Nova): 종류, 대기 건수, ⋯. 이름을 누르면 그 탭 목록으로
 function TodoTable({ todo }: { todo: AdminDashboardData["todo"] }) {
     const rows = [
         ...todo.filter((item) => item.count > 0),
@@ -240,9 +240,9 @@ function TodoTable({ todo }: { todo: AdminDashboardData["todo"] }) {
 }
 
 /**
- * 관리자 대시보드 — 판 5(Laravel Nova 배치): 지표 4칸 → 그래프 카드(기간 고르기는 머리 줄 오른쪽) → 처리할 일 표.
+ * 관리자 대시보드: Laravel Nova 배치: 지표 4칸, 그래프 카드(기간 고르기는 머리 줄 오른쪽), 처리할 일 표.
  * 나머지 패널은 자리를 정하기 전까지 그 아래에 옛 C안 틀(본문 8 : 레일 4) 그대로 둔다.
- * 기간·그래프 지표는 주소(?range=·?metric=)로 바꾼다
+ * 기간, 그래프 지표는 주소(?range=, ?metric=)로 바꾼다
  */
 export default function AdminDashboard({ data }: { data: AdminDashboardData }) {
     const rangeLabel = DASHBOARD_RANGES[data.range].label;
@@ -253,8 +253,8 @@ export default function AdminDashboard({ data }: { data: AdminDashboardData }) {
         data.comparison.untilHour !== null
             ? "어제 같은 시각"
             : `직전 ${data.days}일`;
-    // 오늘은 어제 같은 시각까지(T1), 방문 합계가 없는 직전 기간은 비교하지 않는다(K2).
-    // 여러 날 방문자는 하루 방문자의 합 — 다른 날 다시 오면 다시 센다는 정의를 보이는 줄로 둔다(2026-10-17 V1)
+    // 오늘은 어제 같은 시각까지, 방문 합계가 없는 직전 기간은 비교하지 않는다.
+    // 여러 날 방문자는 하루 방문자의 합: 다른 날 다시 오면 다시 센다는 정의를 보이는 줄로 둔다
     const comparison = [
         data.days > 1
             ? "방문자는 하루 방문자의 합 · 다른 날 다시 오면 다시 셉니다"

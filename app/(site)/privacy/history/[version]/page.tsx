@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     });
 }
 
-// 이전 시행 버전 — 보관한 방침을 현재 방침과 같은 모양으로 보여 주고 머리에 적용 기간을 적는다
+// 이전 시행 버전: 보관한 방침을 현재 방침과 같은 모양으로 보여 주고 머리에 적용 기간을 적는다
 export default async function PrivacyVersionPage({ params }: Props) {
     const [{ version: id }, { locale }, session] = await Promise.all([
         params,

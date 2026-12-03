@@ -14,9 +14,9 @@ import { serverEnv } from "@/lib/env/server";
 
 const RETENTION_MONTHS = 6;
 const BATCH_SIZE = 500;
-// 프로필 사진 · 이벤트 대표 · 본문 이미지는 올린 뒤 저장해야 주소가 DB 에 남는다
+// 프로필 사진, 이벤트 대표, 본문 이미지는 올린 뒤 저장해야 주소가 DB 에 남는다
 const UPLOAD_PREFIXES = ["avatars/", "events/"];
-// 피드백 · 제보 사진과 검정 증빙도 올린 뒤 제출해야 주소가 DB 에 남는다
+// 피드백, 제보 사진과 검정 증빙도 올린 뒤 제출해야 주소가 DB 에 남는다
 const PRIVATE_UPLOAD_PREFIXES = ["feedback/", "exam-proofs/"];
 const UPLOAD_GRACE_HOURS = 24;
 const UPLOAD_DELETE_CHUNK = 100;
@@ -43,7 +43,7 @@ export interface PrivacyRetentionResult {
     failed: number;
 }
 
-// 방문 통계 — 방문자 해시와 그날의 무작위 값은 오늘(서울) 이전 것을 전부, 날짜별 합계는 90일이 지난 것을 지운다
+// 방문 통계: 방문자 해시와 그날의 무작위 값은 오늘(서울) 이전 것을 전부, 날짜별 합계는 90일이 지난 것을 지운다
 async function cleanAnalytics(now: Date, result: PrivacyRetentionResult) {
     const today = analyticsDateKey(now);
     const countsCutoff = analyticsDateKey(
@@ -62,8 +62,8 @@ async function cleanAnalytics(now: Date, result: PrivacyRetentionResult) {
     }
 }
 
-// 처리방침 「보유 기간」 에 적은 나머지 기록 — 처리한 신고(신고된 글 사본 포함)는 처리한 시각부터, 뮤즈캣에 보낸 요청 · 파트너 알림은 만든 시각부터 6개월,
-// 만료된 OAuth 코드 · 토큰과 뮤즈캣 연결 토큰은 만료 하루 뒤(만료 직후 들어온 요청을 거절 사유로 구분하려고 하루를 둔다)
+// 처리방침 「보유 기간」 에 적은 나머지 기록: 처리한 신고(신고된 글 사본 포함)는 처리한 시각부터, 뮤즈캣에 보낸 요청, 파트너 알림은 만든 시각부터 6개월,
+// 만료된 OAuth 코드, 토큰과 뮤즈캣 연결 토큰은 만료 하루 뒤(만료 직후 들어온 요청을 거절 사유로 구분하려고 하루를 둔다)
 async function cleanExpiredRecords(
     now: Date,
     cutoff: Date,
@@ -201,8 +201,8 @@ async function uploadReferences() {
         .join("\n");
 }
 
-// 올리고 저장하지 않은 공개 업로드 — 올린 지 24시간이 지났고 DB 어디에도 주소가 없는 파일만 지운다.
-// 로컬 · 미리보기는 다른 DB 를 보면서 같은 저장소 토큰을 쓸 수 있어 운영 배포에서만 돈다
+// 올리고 저장하지 않은 공개 업로드: 올린 지 24시간이 지났고 DB 어디에도 주소가 없는 파일만 지운다.
+// 로컬, 미리보기는 다른 DB 를 보면서 같은 저장소 토큰을 쓸 수 있어 운영 배포에서만 돈다
 async function cleanOrphanUploads(now: Date, result: PrivacyRetentionResult) {
     if (process.env.VERCEL_ENV !== "production") return;
     let orphans: string[];
@@ -231,7 +231,7 @@ async function cleanOrphanUploads(now: Date, result: PrivacyRetentionResult) {
     }
 }
 
-// 올리고 제출하지 않은 비공개 업로드 — 공개 업로드와 같은 기준으로 지운다
+// 올리고 제출하지 않은 비공개 업로드: 공개 업로드와 같은 기준으로 지운다
 async function cleanOrphanPrivateUploads(
     now: Date,
     result: PrivacyRetentionResult
@@ -281,7 +281,7 @@ async function cleanOrphanPrivateUploads(
     }
 }
 
-// 가입을 끝내지 않은 계정 — 온보딩을 마치지 않은 채 만든 지 7일이 지나면 탈퇴와 같은 순서(업로드 파일 → 계정)로 지운다
+// 가입을 끝내지 않은 계정: 온보딩을 마치지 않은 채 만든 지 7일이 지나면 탈퇴와 같은 순서(업로드 파일, 계정)로 지운다
 async function cleanIncompleteAccounts(
     now: Date,
     result: PrivacyRetentionResult

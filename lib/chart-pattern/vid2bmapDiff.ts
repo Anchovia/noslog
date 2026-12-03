@@ -5,13 +5,13 @@ export type ChartNoteDiffField =
     "tick" | "type" | "lane" | "width" | "duration" | "pair" | "path" | "hand";
 
 /**
- * 같은 틱에 짝이 없을 때, 같은 칸 · 폭 · 종류로 이만큼 안에 있으면 박 위치만 옮겨진 같은 노트로 본다(1/8 사분음표 = 60틱).
- * 예전 1/6박 한 격자로 넣은 초안(¼ 자리가 ⅙ · ⅓ 로 갈림)을 박마다 격자로 다시 가져올 때 「내 초안에만 + 가져온 것에만」 으로 갈리지 않게
+ * 같은 틱에 짝이 없을 때, 같은 칸, 폭, 종류로 이만큼 안에 있으면 박 위치만 옮겨진 같은 노트로 본다(1/8 사분음표 = 60틱).
+ * 예전 1/6박 한 격자로 넣은 초안(¼ 자리가 ⅙, ⅓ 로 갈림)을 박마다 격자로 다시 가져올 때 「내 초안에만 + 가져온 것에만」 으로 갈리지 않게
  */
 const VID2BMAP_NEARBY_TICKS = CHART_TICKS_PER_QUARTER / 8;
 
 export interface ChartNoteDiff {
-    /** 틱 · 칸 · 폭 · 종류 · 길이가 같음(손은 영상에서 읽은 노트만 본다 — 칸 위치 추정은 보지 않음) */
+    /** 틱, 칸, 폭, 종류, 길이가 같음(손은 영상에서 읽은 노트만 본다. 칸 위치 추정은 보지 않는다) */
     same: [ChartNote, ChartNote][];
     /** 같은 틱에서 칸이 겹치지만 속성이 다름 */
     changed: {
@@ -27,8 +27,8 @@ const overlaps = (a: ChartNote, b: ChartNote) =>
     a.lane <= b.lane + b.width - 1 && b.lane <= a.lane + a.width - 1;
 
 /**
- * 지금 초안과 가져올 노트 비교 — 같은 틱에서 칸이 겹치는 것끼리, 칸이 가장 가까운 짝부터.
- * handKnownIds: 손을 영상에서 읽은 가져올 노트 — 손만 달라도 「달라짐」
+ * 지금 초안과 가져올 노트 비교: 같은 틱에서 칸이 겹치는 것끼리, 칸이 가장 가까운 짝부터.
+ * handKnownIds: 손을 영상에서 읽은 가져올 노트: 손만 달라도 「달라짐」
  */
 export function diffChartNotes(
     current: ChartNote[],
@@ -68,7 +68,7 @@ export function diffChartNotes(
         }
         diff.changed.push({ current: match, incoming: note, fields });
     }
-    // 남은 것끼리: 같은 칸 · 폭 · 종류가 가까운 박에 있으면 박 위치만 옮겨진 것(가장 가까운 짝부터)
+    // 남은 것끼리: 같은 칸, 폭, 종류가 가까운 박에 있으면 박 위치만 옮겨진 것(가장 가까운 짝부터)
     const pairs = diff.onlyIncoming
         .flatMap((note) =>
             current
@@ -134,7 +134,7 @@ function noteDiffFields(
                 width,
             ])
         );
-    // 가로대 간격도 경로의 일부(2026-09-24 — 빠져서 가로대만 바뀐 글리산도가 「같음」 으로 남았다)
+    // 가로대 간격도 경로의 일부(빠져서 가로대만 바뀐 글리산도가 「같음」 으로 남았다)
     if (
         pathOf(current) !== pathOf(incoming) ||
         current.glissandoSnapDivisor !== incoming.glissandoSnapDivisor

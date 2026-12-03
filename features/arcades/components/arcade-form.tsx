@@ -53,7 +53,7 @@ import ArcadePhotoManager, {
 
 const textareaClass = "nl-input min-w-0 resize-y";
 
-// 관리자 화면은 서버·브라우저 시간대가 달라도 같은 날짜가 나오도록 서울 기준으로 적는다
+// 관리자 화면은 서버, 브라우저 시간대가 달라도 같은 날짜가 나오도록 서울 기준으로 적는다
 const verifiedDateFormat = new Intl.DateTimeFormat("ko-KR", {
     timeZone: "Asia/Seoul",
     year: "numeric",
@@ -77,6 +77,7 @@ interface ArcadeFormCabinet {
     screenLag: string | null;
     soundVolume: string | null;
     featureNote: string | null;
+    cameraNote: string | null;
     availability: string;
     condition: string;
     position: number;
@@ -180,7 +181,7 @@ export default function ArcadeForm(props: ArcadeFormProps) {
     });
     const cabinetValues = useWatch({ control, name: "cabinets" });
 
-    // 저장 뒤 새로고침으로 받은 기체 ID·확인 날짜로 폼을 다시 맞춘다 — 방금 추가한 기체가 다음 저장에서 또 생기지 않게
+    // 저장 뒤 새로고침으로 받은 기체 ID, 확인 날짜로 폼을 다시 맞춘다. 방금 추가한 기체가 다음 저장에서 또 생기지 않게
     useEffect(() => {
         reset(defaultValues);
     }, [defaultValues, reset]);
@@ -384,7 +385,7 @@ export default function ArcadeForm(props: ArcadeFormProps) {
                         <FieldError message={errors.coinCount?.message} />
                     </label>
                 </div>
-                {/* 공개 요금 줄 「₩500 / 1크레딧」 의 단위 자리 — 비우면 코인 수로 적는다 */}
+                {/* 공개 요금 줄 「₩500 / 1크레딧」 의 단위 자리: 비우면 코인 수로 적는다 */}
                 <label className="nl-metadata flex min-w-0 flex-col gap-nl-4 text-nl-subdued">
                     요금 단위 표기 (선택)
                     <input
@@ -424,7 +425,7 @@ export default function ArcadeForm(props: ArcadeFormProps) {
                         <FieldError message={errors.website?.message} />
                     </label>
                 </div>
-                {/* 시설 — 공개 상세 「시설」 구역(아이콘 + 글자)에 보인다 */}
+                {/* 시설: 공개 상세 「시설」 구역(아이콘 + 글자)에 보인다 */}
                 <fieldset className="grid min-w-0 grid-cols-1 gap-nl-8 rounded-nl-control border-nl-stroke border-nl-divider p-nl-12">
                     <legend className="nl-emphasis-label px-nl-4 text-nl-content">
                         시설 (선택)
@@ -586,7 +587,7 @@ export default function ArcadeForm(props: ArcadeFormProps) {
                                         )}
                                     />
                                 ) : null}
-                                {/* 태그 · 특징은 공개 기체 카드에 보인다 — 바꿔도 확인 날짜는 그대로 */}
+                                {/* 태그, 특징은 공개 기체 카드에 보인다. 바꿔도 확인 날짜는 그대로 */}
                                 <div className="grid grid-cols-2 gap-nl-8">
                                     {ARCADE_CABINET_TAGS.map((option) => (
                                         <label
@@ -633,7 +634,7 @@ export default function ArcadeForm(props: ArcadeFormProps) {
                                     maxLength={
                                         ARCADE_CABINET_FEATURE_NOTE_MAX_LENGTH
                                     }
-                                    placeholder="기체 특징 기타 (선택) · 예: 방송용 카메라는 오른쪽 위"
+                                    placeholder="기체 특징 기타 (선택)"
                                     aria-label={`${name} 기체 특징 기타`}
                                     aria-invalid={Boolean(
                                         rowErrors?.featureNote
@@ -643,12 +644,27 @@ export default function ArcadeForm(props: ArcadeFormProps) {
                                         `cabinets.${index}.featureNote`
                                     )}
                                 />
+                                <input
+                                    maxLength={
+                                        ARCADE_CABINET_FEATURE_NOTE_MAX_LENGTH
+                                    }
+                                    placeholder="기체 특징 카메라 (선택) · 예: 방송용 카메라는 오른쪽 위"
+                                    aria-label={`${name} 기체 특징 카메라`}
+                                    aria-invalid={Boolean(
+                                        rowErrors?.cameraNote
+                                    )}
+                                    className={inputClass}
+                                    {...register(
+                                        `cabinets.${index}.cameraNote`
+                                    )}
+                                />
                                 <FieldError
                                     message={
                                         rowErrors?.conditionNote?.message ??
                                         rowErrors?.note?.message ??
                                         rowErrors?.label?.message ??
                                         rowErrors?.featureNote?.message ??
+                                        rowErrors?.cameraNote?.message ??
                                         rowErrors?.tags?.message ??
                                         rowErrors?.keyWeight?.message ??
                                         rowErrors?.screenLag?.message ??
@@ -690,6 +706,7 @@ export default function ArcadeForm(props: ArcadeFormProps) {
                                 screenLag: "",
                                 soundVolume: "",
                                 featureNote: "",
+                                cameraNote: "",
                                 confirm: false,
                             })
                         }
@@ -704,7 +721,7 @@ export default function ArcadeForm(props: ArcadeFormProps) {
                         }
                     />
                 </fieldset>
-                {/* 사진은 오락실 id 가 있어야 올릴 수 있어 수정 폼에만 — 추가·삭제는 저장 버튼과 따로 바로 반영 */}
+                {/* 사진은 오락실 id 가 있어야 올릴 수 있어 수정 폼에만: 추가, 삭제는 저장 버튼과 따로 바로 반영 */}
                 {props.mode === "update" ? (
                     <ArcadePhotoManager
                         arcadeId={props.arcade.id}

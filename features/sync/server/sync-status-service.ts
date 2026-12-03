@@ -159,7 +159,7 @@ export async function getSyncStatus(userId: number, now = new Date()) {
                     take: 3,
                     select: { score: true, chart },
                 });
-    // 새 업적(2026-09-24 E1) — 판정은 동기화 끝에서 하므로 그 시도의 시작 ~ 완료 사이에 얻은 단계
+    // 새 업적: 판정은 동기화 끝에서 하므로 그 시도의 시작 ~ 완료 사이에 얻은 단계
     const newAchievements =
         latest?.status === "completed" && latest.completedAt
             ? await db.userAchievement.findMany({

@@ -38,7 +38,7 @@ const playerFields = {
     hidePlayScores: true,
     examAchievements: examAchievementGradeSelect,
 } as const;
-// hidden = 점수 비공개 — 캐시에는 담아 두되 응답 전에 뺀다(본인이 볼 때만 남김, 2026-09-18 S3)
+// hidden = 점수 비공개: 캐시에는 담아 두되 응답 전에 뺀다(본인이 볼 때만 남김)
 type PopulationRow = Omit<GlobalRankingRow, "rank"> & {
     rawValue: number;
     hidden: boolean;
@@ -76,8 +76,8 @@ const getPublicRankingPopulation = unstable_cache(
                 })),
             };
         }
-        // 레이팅은 사람마다 저장해 둔 값을 읽는다(2026-10-15 L2-A2). 표가 비었거나 기준(서열 상수 · 계산식)이
-        // 바뀌었으면 여기서 한 번 모두 다시 센다 — 배포 뒤 첫 방문 · 서열표 저장 뒤 after() 가 끝나기 전
+        // 레이팅은 사람마다 저장해 둔 값을 읽는다. 표가 비었거나 기준(서열 상수, 계산식)이
+        // 바뀌었으면 여기서 한 번 모두 다시 센다. 배포 뒤 첫 방문, 서열표 저장 뒤 after() 가 끝나기 전
         const basis = await getRatingBasis(mode);
         if (!basis) return { status: "unavailable", rows: [] };
         const readStored = () =>
@@ -177,7 +177,7 @@ export async function getGlobalRankingPage(
         (page - 1) * GLOBAL_RANKING_PAGE_SIZE,
         page * GLOBAL_RANKING_PAGE_SIZE
     );
-    // 기여 라벨은 캐시 밖에서 보이는 줄만 — 적립되면 바로 바뀐다
+    // 기여 라벨은 캐시 밖에서 보이는 줄만: 적립되면 바로 바뀐다
     const labels = await getNameLabels([
         ...pageRows.map((row) => row.id),
         ...(myIndex < 0 ? [] : [shownRows[myIndex].id]),
@@ -205,9 +205,9 @@ export async function getGlobalRankingPage(
 }
 
 /**
- * 프로필 머리 수치 상자 「NosLog 레이팅」(2026-09-26 T1) — 랭킹 페이지와 같은 캐시된 레이팅 집계에서 내 값 · 자리만.
- * 순위 = 점수를 공개한 다른 플레이어 중 반올림 레이팅이 나보다 높은 수 + 1(공동 순위는 랭킹 표와 같음),
- * 국가는 같은 국가 코드끼리. 집계에 없으면(레이팅 0 · 기준표 없음) null
+ * 프로필 머리 수치 상자 「NosLog 레이팅」: 랭킹 페이지와 같은 캐시된 레이팅 집계에서 내 값, 자리만.
+ * 순위: 점수를 공개한 다른 플레이어 중 반올림 레이팅이 나보다 높은 수 + 1(공동 순위는 랭킹 표와 같다),
+ * 국가는 같은 국가 코드끼리. 집계에 없으면(레이팅 0, 기준표가 없다) null
  */
 export async function getProfileRatingStanding(
     userId: number,
@@ -225,7 +225,7 @@ export async function getProfileRatingStanding(
         rows.filter((row) => row.value > me.value).length + 1;
     return {
         value: me.value,
-        /** 프로필 머리는 Grd 처럼 소수 둘째 자리까지 보여 준다(2026-10-01 사용자) — 순위 계산은 반올림 값 그대로 */
+        /** 프로필 머리는 Grd 처럼 소수 둘째 자리까지 보여 준다. 순위 계산은 반올림 값 그대로 */
         exactValue: me.rawValue,
         world: position(others),
         country: country

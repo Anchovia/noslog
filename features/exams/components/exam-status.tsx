@@ -9,7 +9,7 @@ import type { ExamDashboardItem } from "@/features/exams/types/exam-dashboard";
 export type ExamStatusKind =
     "passed" | "pending" | "rejected" | "available" | "insufficient" | "sync";
 
-/** 급 상태(2026-09-22 G1-a) — 이벤트 · 로그아웃은 상태 없음 */
+/** 급 상태: 이벤트, 로그아웃은 상태가 없다 */
 export function getExamStatus(
     exam: ExamDashboardItem,
     isAuthenticated: boolean
@@ -29,15 +29,15 @@ const DOT_TONE = {
     rejected: "danger",
 } as const;
 
-// 머리 태그는 상태 태그 규격이라 아이콘 없이 글자색만 쓴다. Grd. 부족 · 동기화 필요는 중립(기본 글자색)
+// 머리 태그는 상태 태그 규격이라 아이콘 없이 글자색만 쓴다. Grd. 부족, 동기화 필요는 중립(기본 글자색)
 const TAG_TONE: Partial<Record<ExamStatusKind, string>> = {
     passed: "success",
     ...DOT_TONE,
 };
 
 /**
- * 셀렉트 목록 · 레일이 같이 쓰는 상태 글자(detailed 면 급 머리 상태 태그).
- * 합격 = 체크(성공 표시색) · Grd. 부족 = 자물쇠 — 흐린 글자, 응시 가능 · 심사 중 · 반려 = 상태 점 + 기본 글자
+ * 셀렉트 목록, 레일이 같이 쓰는 상태 글자(detailed 면 급 머리 상태 태그).
+ * 합격 = 체크(성공 표시색), Grd. 부족 = 자물쇠: 흐린 글자, 응시 가능, 심사 중, 반려 = 상태 점 + 기본 글자
  */
 export default function ExamStatus({
     exam,
@@ -46,7 +46,7 @@ export default function ExamStatus({
 }: {
     exam: ExamDashboardItem;
     kind: ExamStatusKind;
-    /** 급 머리 상태 태그 — Grd. 부족에 모자란 값까지 */
+    /** 급 머리 상태 태그: Grd. 부족에 모자란 값까지 */
     detailed?: boolean;
 }) {
     const t = useTranslations();

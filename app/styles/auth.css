@@ -27,6 +27,20 @@
     gap: var(--nl-spacing-8);
     text-align: center;
 }
+/* 온보딩 제목 위 NosLog 아이콘: 홈 머리 아이콘과 같은 크기(--nl-control-height-medium) */
+.noslog-ui .nl-auth-mark {
+    display: flex;
+    width: var(--nl-control-height-medium);
+    height: var(--nl-control-height-medium);
+}
+/* 「NosLog」 + 화면 제목은 한 줄 */
+.noslog-ui .nl-auth-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: var(--nl-spacing-8);
+    white-space: nowrap;
+}
 .noslog-ui .nl-auth-actions {
     margin-top: var(--nl-spacing-16);
     display: flex;
@@ -34,8 +48,8 @@
     gap: var(--nl-spacing-12);
     text-align: center;
 }
-/* Discord 로 가는 버튼(로그인 · 연결 다시 인증 · 탈퇴 다시 인증) — 공용 보조 버튼 위에 면 · 글자색만 Discord 로.
-   크기 · 안쪽 · 모서리는 공용 버튼 그대로. 올림 · 누름 · 키 포커스도 이 면 그대로다 — 토큰 안의 밝은 겹침은
+/* Discord 로 가는 버튼(로그인, 연결 다시 인증, 탈퇴 다시 인증): 공용 보조 버튼 위에 면, 글자색만 Discord 로.
+   크기, 안쪽, 모서리는 공용 버튼 그대로. 올림, 누름, 키 포커스도 이 면 그대로다. 토큰 안의 밝은 겹침은
    모두 흰 글자 대비를 4.5 : 1 아래로 떨어뜨린다. 보조 버튼 상태 규칙과 선택자 무게가 같아 뒤에 읽히는 이 규칙이 이긴다 */
 .noslog-ui .nl-button.nl-auth-discord:not(:disabled) {
     background-color: var(--nl-brand-discord);
@@ -69,25 +83,28 @@
     min-width: 0;
     overflow-wrap: anywhere;
 }
-/* 폼 묶음 사이 24 — 공용 폼 칸 사이와 같다. 온보딩 닉네임은 설명 줄 때문에 div 로 감싸 공용 규칙이 안 걸린다 */
+/* 폼 묶음 사이 24: 공용 폼 칸 사이와 같다. 온보딩 닉네임은 설명 줄 때문에 div 로 감싸 공용 규칙이 안 걸린다 */
 .noslog-ui .nl-auth-form {
     display: flex;
     flex-direction: column;
     gap: var(--nl-spacing-24);
     margin-top: var(--nl-spacing-24);
 }
-/* 머리(제목 · 설명) 바로 다음이면 설명 끝 → 첫 내용 16(가입 2단계 · 동의 오류) */
+/* 머리(제목, 설명) 바로 다음이면 설명 끝, 첫 내용 16(가입 2단계, 동의 오류) */
 .noslog-ui .nl-auth-head + :is(.nl-auth-form, .nl-auth-browse) {
     margin-top: var(--nl-spacing-16);
 }
-.noslog-ui .nl-auth-field-description {
-    margin-top: var(--nl-spacing-8);
-}
-/* 가입 공개 설정 — 지역 라디오처럼 줄 사이 간격 없이 행 높이로만 쌓는다 */
+/* 같은 구역의 체크박스 묶음(가입 1단계 동의 두 줄, 2단계 공개 설정): 줄 사이 12 */
 .noslog-ui .nl-auth-privacy {
     display: flex;
     flex-direction: column;
     gap: var(--nl-spacing-12);
+}
+/* 체크박스 줄 + 도움말 ⓘ 한 줄: 사이 8 */
+.noslog-ui .nl-auth-privacy__row {
+    display: flex;
+    align-items: center;
+    gap: var(--nl-spacing-8);
 }
 .noslog-ui .nl-auth-submit {
     width: 100%;
@@ -97,7 +114,7 @@
     margin-top: var(--nl-spacing-16);
     text-align: center;
 }
-/* 발 버튼 — 주 버튼 아래 「이전」 · 「취소」, 사이 12. 폼 묶음 사이 24 를 그대로 쓴다 */
+/* 발 버튼: 주 버튼 아래 「이전」, 「취소」, 사이 12. 폼 묶음 사이 24 를 그대로 쓴다 */
 .noslog-ui .nl-auth-steps {
     display: flex;
     flex-direction: column;
@@ -107,7 +124,7 @@
     margin-top: 0;
 }
 
-/* 파트너 동의 화면(2026-10-21 전면 대조 ⑪) — 항목 묶음 = 소제목(metadata) →8→ 내용, 모두 선택 아래 구분선, 계정 줄 이름은 남는 폭, 믿을 곳 두 줄 */
+/* 파트너 동의 화면: 항목 묶음 = 소제목(metadata), 간격 8, 내용, 모두 선택 아래 구분선, 계정 줄 이름은 남는 폭, 믿을 곳 두 줄 */
 .noslog-ui .nl-consent-group {
     display: flex;
     flex-direction: column;

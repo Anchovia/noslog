@@ -30,9 +30,9 @@ function parse(value: string): Draft[] {
 }
 
 /**
- * 설정 「프로필」 탭의 「고정 기록」 칸 — 「프로필 업적」 칸과 같은 모양(값 + 「변경」 → 창, 「적용」 하는 순간 저장).
- * 창 = 고른 것 순번 알약 한 줄(× 로 빼기 · 누르면 그 기록의 한 줄 소감 칸) →16→ 기록 찾기(검색 칸 + 고르기 목록).
- * 빈 값 = 자동(베스트 상위 3곡)
+ * 설정 「프로필」 탭의 「고정 기록」 칸: 「프로필 업적」 칸과 같은 모양(값 + 「변경」, 창, 「적용」 하는 순간 저장).
+ * 창: 고른 것 순번 알약 한 줄(× 로 빼기, 누르면 그 기록의 한 줄 소감 칸), 간격 16, 기록 찾기(검색 칸 + 고르기 목록).
+ * 빈 값: 자동(베스트 상위 3곡)
  */
 export default function PinnedRecordsPicker({
     mode,
@@ -57,7 +57,7 @@ export default function PinnedRecordsPicker({
     const [draft, setDraft] = useState<Draft[]>([]);
     const [query, setQuery] = useState("");
     const [active, setActive] = useState(0);
-    // 소감을 적는 알약(고른 기록 chartId) — 새로 고르면 그 기록으로
+    // 소감을 적는 알약(고른 기록 chartId): 새로 고르면 그 기록으로
     const [editing, setEditing] = useState<number | null>(null);
     const listId = useId();
     const commentId = useId();
@@ -99,10 +99,10 @@ export default function PinnedRecordsPicker({
 
     return (
         <div className="nl-settings__zone">
-            <p className="nl-control">{title}</p>
+            <p className="nl-field__label">{title}</p>
             <div className="nl-settings__arcade-row">
                 {records.length ? (
-                    // 고른 것이 없으면 값 자리는 비워 둔다(자동 = 베스트 상위 3곡, 글자 설명 없음 — 2026-10-01 사용자)
+                    // 고른 것이 없으면 값 자리는 비워 둔다(자동 = 베스트 상위 3곡, 글자 설명이 없다)
                     <p className="nl-control nl-muted">
                         {selected
                             .map((item) => byChart.get(item.chartId)!.title)
@@ -271,7 +271,7 @@ export default function PinnedRecordsPicker({
                             )}
                         </ol>
                     </div>
-                    {/* 소감 칸 = 어느 곡인지 보이는 라벨 위(2026-09-26 점검 D3 — 폼 「라벨 위」) */}
+                    {/* 소감 칸: 어느 곡인지 보이는 라벨 위(폼 「라벨 위」) */}
                     {editingRecord ? (
                         <FormField
                             id={commentId}

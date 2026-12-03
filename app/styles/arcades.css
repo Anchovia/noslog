@@ -1,12 +1,10 @@
-/* ─────────────────────────────────────────────────────────────────────────────
-   오락실 찾기 — 지도와 목록이 한 집합
+/* 오락실 찾기: 지도와 목록이 한 집합
    1056 미만: 페이지는 화면 높이에 고정, 지도 위로 목록 시트(내림/올림). 지도가 못 뜨면 보통 흐름.
-   1056+: 목록 | 지도 1:1, 지도는 sticky.
-   ───────────────────────────────────────────────────────────────────────────── */
+   1056+: 목록 | 지도 1:1, 지도는 sticky. */
 .noslog-ui .nl-arcades {
-    /* 1056 미만 시트의 내린 높이 — 페이지가 첫 카드까지 재서 덮어쓴다. 재기 전 첫 그림에만 쓰인다 */
+    /* 1056 미만 시트의 내린 높이: 페이지가 첫 카드까지 재서 덮어쓴다. 재기 전 첫 그림에만 쓰인다 */
     --nl-sheet-peek: 40%;
-    /* 검색 · 조작 줄 → 결과 = 조작 줄 사이 */
+    /* 검색, 조작 줄, 결과 = 조작 줄 사이 */
     gap: var(--nl-space-group);
     padding-bottom: var(--nl-page-bottom);
 }
@@ -22,8 +20,8 @@
     align-items: center;
     gap: var(--nl-spacing-8);
 }
-/* 672 미만 — 필터는 검색줄 오른쪽 아이콘 버튼(컨트롤 높이), 정렬은 시트 요약 줄 오른쪽 ghost.
-   지도 · 시트는 좌우 끝까지. 다른 목록 페이지의 정렬 | 필터 툴바는 그대로 */
+/* 672 미만: 필터는 검색줄 오른쪽 아이콘 버튼(컨트롤 높이), 정렬은 시트 요약 줄 오른쪽 ghost.
+   지도, 시트는 좌우 끝까지. 다른 목록 페이지의 정렬 | 필터 툴바는 그대로 */
 .noslog-ui .nl-arcades__head[data-compact] {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -53,7 +51,7 @@
     flex-direction: column;
     min-width: 0;
 }
-/* 아래 시트 — 지도 위로 위 모서리(radius/large)만큼 겹쳐 올라오고, 손잡이 40 × 4 */
+/* 아래 시트: 지도 위로 위 모서리(radius/large)만큼 겹쳐 올라오고, 손잡이 40 × 4 */
 .noslog-ui .nl-arcades__map-region {
     min-width: 0;
     position: sticky;
@@ -85,28 +83,27 @@
     flex-direction: column;
     gap: var(--nl-spacing-8);
 }
-/* 요약 줄 — 시트 안쪽 inset 12(카드 안 텍스트와 같은 값) */
+/* 요약 줄: 시트 안쪽 좌우 여백(page-margin)만 두어 정렬 칩 바깥 선이 카드 줄과 같다 */
 .noslog-ui .nl-arcades__summary-row {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: var(--nl-spacing-8);
-    padding-inline: var(--nl-spacing-12);
 }
-/* 요약 줄의 정렬 — 손잡이 줄을 덮는 투명 버튼 위에 있어야 눌린다 */
+/* 요약 줄의 정렬: 손잡이 줄을 덮는 투명 버튼 위에 있어야 눌린다 */
 .noslog-ui .nl-arcades__sort {
     position: relative;
     z-index: calc(var(--nl-layer-above) + 1);
     flex-shrink: 0;
 }
-/* 시트 머리(손잡이 · 요약 줄)와 몸(적용 조건 · 목록 · 푸터) — 1056+ 와 지도 실패 시에는 보통 흐름 */
+/* 시트 머리(손잡이, 요약 줄)와 몸(적용 조건, 목록, 푸터): 1056+ 와 지도 실패 시에는 보통 흐름 */
 .noslog-ui .nl-arcades__sheet-head {
     position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--nl-spacing-8);
 }
-/* 손잡이 줄을 덮는 투명 버튼 — 시트 위 여백 8 까지 포함해 머리 전체(44)가 누르는 자리 */
+/* 손잡이 줄을 덮는 투명 버튼: 시트 위 여백 8 까지 포함해 머리 전체(44)가 누르는 자리 */
 .noslog-ui .nl-arcades__sheet-toggle {
     display: none;
     position: absolute;
@@ -123,7 +120,7 @@
     flex-direction: column;
     gap: var(--nl-spacing-8);
 }
-/* 시트 끝 푸터 — 셸 푸터와 같은 내용·같은 줄 규칙(가운데 · 16) */
+/* 시트 끝 푸터: 셸 푸터와 같은 내용, 같은 줄 규칙(가운데, 16) */
 .noslog-ui .nl-arcades__footer {
     display: none;
     flex-direction: column;
@@ -134,14 +131,14 @@
     border-top: var(--nl-stroke-default) solid var(--nl-border-divider);
 }
 
-/* 결과 카드 — 요약 줄(사진 64 · 이름/거리 · 기체 한 줄 · 영업 상태) 이 펼침 버튼, 아래로 펼침 칸 */
-/* 누르는 카드 = Spectrum 2 primary 카드 — elevated 면 · 둘레 없음 · emphasized 그림자 · 모서리 box */
+/* 결과 카드: 요약 줄(사진 64, 이름/거리, 기체 한 줄, 영업 상태) 이 펼침 버튼, 아래로 펼침 칸 */
+/* 누르는 카드 = Spectrum 2 primary 카드: elevated 면, 둘레가 없다, emphasized 그림자, 모서리 box */
 .noslog-ui .nl-arcade-result {
     display: flex;
     flex-direction: column;
     border-radius: var(--nl-box-radius);
     background: var(--nl-surface-surface);
-    /* 둘레 1px 은 안쪽 그림자로 — 카드 크기가 늘지 않는다 */
+    /* 둘레 1px 은 안쪽 그림자로: 카드 크기가 늘지 않는다 */
     box-shadow:
         var(--nl-box-shadow),
         inset 0 0 0 var(--nl-stroke-default) var(--nl-border-divider);
@@ -161,7 +158,7 @@
     ) {
     background: var(--nl-surface-elevated);
 }
-/* 고른 카드 = 면은 그대로, 안쪽 2 content/strong 선 + 떠 있는 그림자(가이드). 반전 면을 쓰지 않는다 */
+/* 고른 카드: 면은 그대로, 안쪽 2 content/strong 선 + 떠 있는 그림자(가이드). 반전 면을 쓰지 않는다 */
 .noslog-ui .nl-arcade-result[data-selected] {
     box-shadow:
         var(--nl-overlay-shadow),
@@ -194,7 +191,7 @@
     flex-shrink: 0;
     color: var(--nl-content-subdued);
 }
-/* 펼침 칸 — 카드 안쪽에 맞춘 구분선 아래 12 · 칸 끝 = 상자 안쪽 */
+/* 펼침 칸: 카드 안쪽에 맞춘 구분선 아래 12, 칸 끝 = 상자 안쪽 */
 .noslog-ui .nl-arcade-result__more {
     display: flex;
     flex-direction: column;
@@ -216,7 +213,7 @@
     flex-direction: column;
     gap: var(--nl-spacing-4);
 }
-/* 이름과 상태는 같은 14 · ui 줄 높이(18, CJK 21) — 위 맞춤이 곧 첫 줄 글자선 맞춤이고, 상태의 색 점은 글자 가운데에 선다(글자선 맞춤이면 점이 기준이 돼 어긋난다) */
+/* 이름과 상태는 같은 14, ui 줄 높이(18, CJK 21): 위 맞춤이 곧 첫 줄 글자선 맞춤이고, 상태의 색 점은 글자 가운데에 선다(글자선 맞춤이면 점이 기준이 돼 어긋난다) */
 .noslog-ui .nl-arcade-result__machines > li {
     display: flex;
     justify-content: space-between;
@@ -234,11 +231,11 @@
 .noslog-ui .nl-arcade-result__actions[data-count="1"] {
     --count: 1;
 }
-/* 셋이면 주 액션 한 줄 + 보조 2열(SET-47) — 3등폭은 320 영어에서 칸이 80 이라 라벨이 두 줄로 접힌다 */
+/* 셋이면 주 액션 한 줄 + 보조 2열(SET-47): 3등폭은 320 영어에서 칸이 80 이라 라벨이 두 줄로 접힌다 */
 .noslog-ui .nl-arcade-result__actions[data-count="3"] > :first-child {
     grid-column: 1 / -1;
 }
-/* 버튼은 공용 규격 그대로(컨트롤 높이 · 원 끝) — 칸 폭만 채운다 */
+/* 버튼은 공용 규격 그대로(컨트롤 높이, 원 끝): 칸 폭만 채운다 */
 .noslog-ui .nl-arcade-result__actions > * {
     min-width: 0;
 }
@@ -260,7 +257,7 @@
     object-fit: cover;
     transition: scale var(--nl-motion-duration-d6) var(--nl-ease-card-media);
 }
-/* ⑰ 카드 그림 올림 — 카드 틀은 그대로, 안쪽 사진만 커진다 */
+/* ⑰ 카드 그림 올림: 카드 틀은 그대로, 안쪽 사진만 커진다 */
 @media (hover: hover) {
     .noslog-ui
         .nl-arcade-result:has(> button.nl-arcade-result__summary:hover)
@@ -296,13 +293,17 @@
     align-items: center;
     gap: var(--nl-spacing-8);
 }
-/* 상세의 「영업 중」 글자 — 영업시간 행. 사이트는 다크만이라 marker 초록이 글자 대비 7.7:1(canvas)로 통과한다.
-   「영업 종료」·「미확인」 은 중립 그대로 */
+/* 상세의 「영업 중」 글자: 영업시간 행. 사이트는 다크만이라 marker 초록이 글자 대비 7.7:1(canvas)로 통과한다.
+   「영업 종료」, 「미확인」 은 중립 그대로 */
 .noslog-ui .nl-arcade-detail__open[data-open] {
     color: var(--nl-feedback-success-marker);
 }
 
 /* 지도 */
+.noslog-ui .nl-arcade-map-slot,
+.noslog-ui .nl-arcade-map-host {
+    display: contents;
+}
 .noslog-ui .nl-arcade-map {
     height: 300px;
     position: relative;
@@ -327,14 +328,14 @@
     background: var(--nl-surface-surface);
     text-align: center;
 }
-/* 지도 위 떠 있는 버튼 — 떠 있는 창 규격(elevated 면 · 다크 둘레 · 그림자). 「이 지역에서 검색」 은 떠 있는 창 모서리 large · 컨트롤 높이, 범례는 원 */
+/* 지도 위 떠 있는 버튼: 떠 있는 창 규격(elevated 면, 다크 둘레, 그림자). 「이 지역에서 검색」 은 떠 있는 창 모서리 large, 컨트롤 높이, 범례는 원 */
 .noslog-ui .nl-arcade-map__area,
 .noslog-ui .nl-arcade-map__legend {
     position: absolute;
     background: var(--nl-surface-elevated);
     box-shadow: var(--nl-overlay-shadow);
 }
-/* 면(elevated)이 있는 버튼이라 올림 · 키 포커스 · 누름 = 한 단계 위 면 surface/control */
+/* 면(elevated)이 있는 버튼이라 올림, 키 포커스, 누름 = 한 단계 위 면 surface/control */
 .noslog-ui .nl-arcade-map__area:is(:focus-visible, :active),
 .noslog-ui .nl-arcade-map .nl-arcade-map__legend:is(:focus-visible, :active) {
     background: var(--nl-press-surface);
@@ -354,11 +355,11 @@
     min-height: var(--nl-button-height);
     border-radius: var(--nl-radius-large);
     padding-inline: var(--nl-spacing-12);
-    /* 좌우 8 씩만 비운다 — 위 여백 8 · 범례 오른쪽 8 과 같은 값 */
+    /* 좌우 8 씩만 비운다. 위 여백 8, 범례 오른쪽 8 과 같은 값 */
     max-width: calc(100% - 2 * var(--nl-spacing-8));
     white-space: nowrap;
 }
-/* 범례 — 오른쪽 아래 둥근 물음표 버튼(아이콘 버튼 크기). 아래 시트가 지도 아래를 위 모서리만큼 덮으므로 바닥 컨트롤은 24 위에 둔다 */
+/* 범례: 오른쪽 아래 둥근 물음표 버튼(아이콘 버튼 크기). 아래 시트가 지도 아래를 위 모서리만큼 덮으므로 바닥 컨트롤은 24 위에 둔다 */
 .noslog-ui .nl-arcade-map__legend {
     display: inline-flex;
     width: var(--nl-icon-button-size);
@@ -375,7 +376,7 @@
     color: var(--nl-content-default);
     cursor: pointer;
 }
-/* 오른쪽 아래 둥근 버튼 묶음(2026-10-21) — 내 위치 위 · 범례 아래, 사이 8. 자리는 범례가 있던 그대로(아래 24 · 오른쪽 8) */
+/* 오른쪽 아래 둥근 버튼 묶음: 내 위치 위, 범례 아래, 사이 8. 자리는 범례가 있던 그대로(아래 24, 오른쪽 8) */
 .noslog-ui .nl-arcade-map__controls {
     position: absolute;
     right: var(--nl-spacing-8);
@@ -387,7 +388,7 @@
 .noslog-ui .nl-arcade-map__controls > .nl-arcade-map__legend {
     position: static;
 }
-/* 내 위치 — 내 위치를 보고 있으면 채운 조준선 · my-position 색, 찾는 중 · 거부는 흐림 */
+/* 내 위치: 내 위치를 보고 있으면 채운 조준선, my-position 색, 찾는 중, 거부는 흐림 */
 .noslog-ui .nl-arcade-map .nl-arcade-map__locate[data-state="active"] {
     color: var(--nl-my-position);
 }
@@ -396,7 +397,7 @@
     .nl-arcade-map__locate:is([data-state="busy"], [data-state="denied"]) {
     color: var(--nl-content-subdued);
 }
-/* 범례 팝오버 — 버튼 위 오른쪽 맞춤 · 떠 있는 창 규격(면 · 경계 · 모서리 large · 그림자) */
+/* 범례 팝오버: 버튼 위 오른쪽 맞춤, 떠 있는 창 규격(면, 경계, 모서리 large, 그림자) */
 .noslog-ui.nl-arcade-map__legend-popover {
     display: flex;
     flex-direction: column;
@@ -411,7 +412,7 @@
     flex-direction: column;
     gap: var(--nl-spacing-4);
 }
-/* 마커 — 핀(오락실 하나) · 버블(범위 안 개수, 코로나 맵 언어). 타겟 44 · 핀 = 아이콘 강조 24(선택 40) */
+/* 마커: 핀(오락실 하나), 버블(범위 안 개수, 코로나 맵 언어). 타겟 44, 핀 = 아이콘 강조 24(선택 40) */
 .noslog-ui .nl-arcade-marker {
     display: flex;
     min-width: calc(var(--nl-control-height-xsmall) + var(--nl-spacing-12));
@@ -454,7 +455,7 @@
     outline: var(--nl-stroke-strong) solid var(--nl-content-on-media);
     outline-offset: var(--nl-stroke-strong);
 }
-/* 핀 이름 판(2026-10-21 전면 대조 ③) — 핀 오른쪽 위, 떠 있는 면 · 12 글자. 누르는 자리는 핀 버튼 그대로 */
+/* 핀 이름 판: 핀 오른쪽 위, 떠 있는 면, 12 글자. 누르는 자리는 핀 버튼 그대로 */
 .noslog-ui .nl-arcade-marker--pin {
     position: relative;
 }
@@ -465,7 +466,7 @@
     max-width: calc(var(--nl-spacing-64) * 2);
     overflow: hidden;
     padding: var(--nl-spacing-2) var(--nl-spacing-4);
-    /* 떠 있는 창 규격 — elevated 면 · 다크 둘레 1px · 그림자 · 모서리 large */
+    /* 떠 있는 창 규격: elevated 면, 다크 둘레 1px, 그림자, 모서리 large */
     border-radius: var(--nl-radius-large);
     color: var(--nl-content-default);
     text-overflow: ellipsis;
@@ -512,7 +513,7 @@
     background: var(--nl-map-pin);
     box-shadow: 0 0 0 var(--nl-stroke-default) var(--nl-content-on-media);
 }
-/* 올림 · 키 포커스 때만 뜨는 이름 판 — 핀은 이름, 묶음은 이름 목록(네이버 지도). 핀 크기는 그대로 */
+/* 올림, 키 포커스 때만 뜨는 이름 판: 핀은 이름, 묶음은 이름 목록(네이버 지도). 핀 크기는 그대로 */
 .noslog-ui .nl-arcade-marker--bubble {
     position: relative;
 }
@@ -536,7 +537,7 @@
 .noslog-ui .nl-arcade-marker:focus-visible .nl-arcade-marker__label {
     display: block;
 }
-/* 목록 카드에 올린 동안의 핀 강조(카카오맵 · Airbnb) — 흰 핀 · 이름 판, 크기는 그대로 */
+/* 목록 카드에 올린 동안의 핀 강조(카카오맵, Airbnb): 흰 핀, 이름 판, 크기는 그대로 */
 .noslog-ui .nl-arcade-marker--pin[data-highlighted] .nl-arcade-marker__pin {
     fill: var(--nl-content-on-media);
 }
@@ -565,12 +566,12 @@
 .noslog-ui .nl-arcade-map[data-inline-error] .nl-arcade-map__canvas {
     display: none;
 }
-/* 실패 — 공용 상태 메시지를 지도 자리 폭대로(가운데 정렬 없이) 세로 가운데에 */
+/* 실패: 공용 상태 메시지를 지도 자리 폭대로(가운데 정렬 없이) 세로 가운데에 */
 .noslog-ui .nl-arcade-map[data-state="error"] .nl-arcade-map__status {
     align-items: stretch;
     text-align: start;
 }
-/* 목록 지도 실패 — 지도 상자 없이 상태 메시지(오류 글자) 한 줄만(N1) */
+/* 목록 지도 실패: 지도 상자 없이 상태 메시지(오류 글자) 한 줄만 */
 .noslog-ui .nl-arcade-map[data-inline-error] {
     background: none;
 }
@@ -597,16 +598,16 @@
     .nl-arcades__handle {
     display: none;
 }
-/* 1056 미만 · 지도가 떠 있을 때 — 페이지는 화면 높이(헤더 60 을 뺀)에 고정되어 스크롤되지 않는다.
+/* 1056 미만, 지도가 떠 있을 때: 페이지는 화면 높이(헤더 60 을 뺀)에 고정되어 스크롤되지 않는다.
    지도는 내린 시트가 시작하는 곳까지 채우고 시트가 지금처럼 10(radius/large) 겹쳐 올라온다.
    내림 높이(--nl-sheet-peek)는 페이지가 첫 카드까지 재서 넣는다.
-   올림은 지도 위쪽 끝까지 — 검색·정렬·필터는 그대로 보인다. 목록은 시트 안에서만 스크롤하고,
+   올림은 지도 위쪽 끝까지: 검색, 정렬, 필터는 그대로 보인다. 목록은 시트 안에서만 스크롤하고,
    셸 푸터는 숨겨 시트 목록 끝에 같은 푸터를 둔다 */
 @media (max-width: 1055px) {
     .noslog-ui:has(.nl-arcades[data-sheet-layout]) .nl-footer {
         display: none;
     }
-    /* 세로만 자른다 — 가로까지 자르면 가장자리에 붙은 검색창·버튼의 포커스 후광(바깥 4)이 잘린다 */
+    /* 세로만 자른다. 가로까지 자르면 가장자리에 붙은 검색창, 버튼의 포커스 후광(바깥 4)이 잘린다 */
     .noslog-ui .nl-arcades[data-sheet-layout] {
         height: calc(100dvh - var(--nl-header-height));
         padding-bottom: 0;
@@ -626,9 +627,9 @@
     .noslog-ui .nl-arcades[data-sheet-layout] .nl-arcade-map {
         height: 100%;
     }
-    /* 시트는 늘 올린 높이로 두고 내림은 아래로 밀어 둔다 — 두 단계 사이를 ⑫ 위치 이동으로 움직인다(화면 안 이동 = 감속).
+    /* 시트는 늘 올린 높이로 두고 내림은 아래로 밀어 둔다. 두 단계 사이를 ⑫ 위치 이동으로 움직인다(화면 안 이동 = 감속).
        끄는 동안은 손가락을 따라가야 하므로 움직임 없이 페이지가 위치를 인라인으로 넣는다 */
-    /* 시트 = 떠 있는 창 규격(면 · 위 모서리 · 위 둘레 · 그림자). 좌우 · 아래는 화면 끝에 닿아 위 둘레만 긋는다 */
+    /* 시트: 떠 있는 창 규격(면, 위 모서리, 위 둘레, 그림자). 좌우, 아래는 화면 끝에 닿아 위 둘레만 긋는다 */
     .noslog-ui .nl-arcades[data-sheet-layout] .nl-arcades__catalog {
         position: absolute;
         inset: 0;
@@ -658,7 +659,7 @@
     .noslog-ui .nl-arcades[data-sheet-layout] .nl-arcades__footer {
         display: flex;
     }
-    /* 올림 — 시트가 다 올라온 뒤(이동 시간이 지나면) 지도를 숨긴다: 둥근 모서리가 시트 옆으로 비치지 않고
+    /* 올림: 시트가 다 올라온 뒤(이동 시간이 지나면) 지도를 숨긴다: 둥근 모서리가 시트 옆으로 비치지 않고
        지도 컨트롤도 초점 순서에서 빠진다. 내릴 때와 끄는 동안은 곧바로 보인다 */
     .noslog-ui
         .nl-arcades[data-sheet-layout][data-sheet="expanded"]
@@ -680,7 +681,7 @@
         touch-action: pan-y;
     }
 }
-/* 오락실 상세 패널 틀 — 모든 폭이 같다. 1056 이상은 지도 왼쪽 패널 안, 그 아래는 지도 없는 별도 쪽 */
+/* 오락실 상세 패널 틀: 모든 폭이 같다. 1056 이상은 지도 왼쪽 패널 안, 그 아래는 지도 없는 별도 쪽 */
 .noslog-ui .nl-arcade-panel__photo {
     position: relative;
     height: calc(var(--nl-spacing-64) * 4 - var(--nl-spacing-16));
@@ -740,7 +741,8 @@
     gap: 0;
 }
 .noslog-ui .nl-arcade-panel__actions {
-    padding: var(--nl-spacing-20);
+    /* 아래는 area 패널 갭(12)이 더해져 위(20)와 같아진다 */
+    padding: var(--nl-spacing-20) var(--nl-spacing-20) var(--nl-spacing-8);
 }
 .noslog-ui
     .nl-arcade-panel
@@ -755,7 +757,7 @@
     gap: var(--nl-space-group);
     padding: var(--nl-spacing-16);
 }
-/* 바탕이 검정(canvas)이라 구역 띠는 한 단계 위 면, 구분선은 한 단계 위 선(border/default)으로 보이게 한다 — 오락실 상세 · 기체 화면 안에서만 */
+/* 바탕이 검정(canvas)이라 구역 띠는 한 단계 위 면, 구분선은 한 단계 위 선(border/default)으로 보이게 한다. 오락실 상세, 기체 화면 안에서만 */
 .noslog-ui .nl-arcade-panel__band {
     height: var(--nl-spacing-8);
     background: var(--nl-surface-surface);
@@ -800,12 +802,28 @@
 .noslog-ui .nl-arcade-panel .nl-arcade-fact {
     min-height: var(--nl-spacing-24);
 }
+/* 세 줄(위치, 영업시간, 가격) 높이를 24 로 같게: 누르는 자리는 위아래로 (40 − 24) / 2 만큼 번진 투명 면으로 40 을 지킨다 */
+.noslog-ui .nl-arcade-panel .nl-arcade-fact__action {
+    position: relative;
+    min-height: var(--nl-spacing-24);
+}
+.noslog-ui .nl-arcade-panel .nl-arcade-fact__action::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block: calc(
+        (var(--nl-control-height-medium) - var(--nl-spacing-24)) / -2
+    );
+}
+.noslog-ui .nl-arcade-panel .nl-arcade-fact__tail {
+    height: var(--nl-spacing-24);
+}
 @media (max-width: 671px) {
     .noslog-ui:has(.nl-arcade-panel) .nl-main__content {
         padding-inline: 0;
     }
 }
-/* 폰(672 미만) 오락실 목록 — 제목 글자는 화면 읽기에만 두고, 지도가 헤더 바로 밑부터 채우며 검색칸 · 필터는 지도 위에 얹는다.
+/* 폰(672 미만) 오락실 목록: 제목 글자는 화면 읽기에만 두고, 지도가 헤더 바로 밑부터 채우며 검색칸, 필터는 지도 위에 얹는다.
    올린 시트는 얹힌 검색 줄 아래에서 시작한다 */
 @media (max-width: 671px) {
     .noslog-ui .nl-arcades[data-sheet-layout]:not(.nl-musecat-arcades) {
@@ -816,7 +834,8 @@
         .nl-arcades[data-sheet-layout]:not(.nl-musecat-arcades)
         .nl-arcades__head {
         position: absolute;
-        inset: var(--nl-spacing-12) var(--nl-page-margin) auto;
+        /* 기준 상자가 이미 좌우 page-margin 안쪽이라 0 이다. 카드 줄, 정렬 칩과 바깥 선이 같다 */
+        inset: var(--nl-spacing-12) 0 auto;
         z-index: calc(var(--nl-layer-above) + 1);
     }
     .noslog-ui
@@ -851,6 +870,7 @@
     }
     .noslog-ui .nl-arcade-frame {
         position: relative;
+        padding: var(--nl-spacing-16);
         height: max(
             calc(100dvh - var(--nl-header-height)),
             calc(var(--nl-spacing-64) * 5)
@@ -875,22 +895,20 @@
         width: var(--nl-arcade-panel-width);
         height: 100%;
         overflow-y: auto;
+        scrollbar-width: none;
         overscroll-behavior: contain;
+        /* 지도 위에 떠 있는 패널: 떠 있는 창 모서리, 그림자, 바탕은 왼쪽 패널 기본 바탕 */
+        border-radius: var(--nl-radius-large);
         background: var(--nl-surface-canvas);
-        box-shadow: inset calc(var(--nl-stroke-default) * -1) 0 0
-            var(--nl-border-default);
+        box-shadow: var(--nl-overlay-shadow);
+    }
+    .noslog-ui .nl-arcade-frame__panel .nl-arcade-panel {
+        padding-bottom: var(--nl-page-bottom);
     }
     .noslog-ui .nl-arcade-frame__panel .nl-container {
         max-width: none;
         gap: 0;
-        padding: 0;
-    }
-    .noslog-ui .nl-arcade-frame__panel .nl-arcade-cabinet-screen .nl-area {
-        gap: 0;
-    }
-    .noslog-ui .nl-arcade-frame__panel .nl-arcade-cabinet-screen__body--flush {
-        margin-top: 0;
-        padding-top: 0;
+        padding: 0 0 var(--nl-page-bottom);
     }
     .noslog-ui
         .nl-arcade-frame__panel
@@ -908,7 +926,19 @@
             calc(var(--nl-spacing-64) * 5)
         );
         gap: 0;
-        padding: 0;
+        padding: var(--nl-spacing-16);
+    }
+    /* 지도 위에 떠 있는 패널 면: 머리, 목록이 이 위에 놓인다. 면이 지도 위라 패널 위에서는 지도가 반응하지 않는다 */
+    .noslog-ui .nl-arcades::before {
+        content: "";
+        position: absolute;
+        inset: var(--nl-spacing-16) auto var(--nl-spacing-16)
+            var(--nl-spacing-16);
+        width: var(--nl-arcade-panel-width);
+        z-index: var(--nl-layer-above);
+        border-radius: var(--nl-radius-large);
+        background: var(--nl-surface-canvas);
+        box-shadow: var(--nl-overlay-shadow);
     }
     .noslog-ui .nl-arcades__results {
         display: contents;
@@ -929,13 +959,9 @@
         grid-column: 1;
         grid-row: 1;
         gap: var(--nl-spacing-12);
-        padding: var(--nl-spacing-12) var(--nl-spacing-16);
-        background: var(--nl-surface-canvas);
-        box-shadow:
-            inset calc(var(--nl-stroke-default) * -1) 0 0
-                var(--nl-border-default),
-            inset 0 calc(var(--nl-stroke-default) * -1) 0
-                var(--nl-border-default);
+        padding: var(--nl-spacing-16);
+        box-shadow: inset 0 calc(var(--nl-stroke-default) * -1) 0
+            var(--nl-border-default);
     }
     .noslog-ui .nl-arcades__head .nl-page-heading {
         position: absolute;
@@ -955,10 +981,7 @@
         gap: 0;
         min-height: 0;
         overflow: hidden;
-        border-radius: 0;
-        background: var(--nl-surface-canvas);
-        box-shadow: inset calc(var(--nl-stroke-default) * -1) 0 0
-            var(--nl-border-default);
+        border-radius: 0 0 var(--nl-radius-large) var(--nl-radius-large);
     }
     .noslog-ui .nl-arcades__handle {
         display: none;
@@ -1022,7 +1045,9 @@
     }
     .noslog-ui .nl-arcades .nl-arcade-map__area {
         top: var(--nl-spacing-16);
-        left: calc((100% + var(--nl-arcade-panel-width)) / 2);
+        left: calc(
+            (100% + var(--nl-arcade-panel-width) + var(--nl-spacing-16)) / 2
+        );
     }
     .noslog-ui .nl-arcade-map__legend,
     .noslog-ui .nl-arcade-map__controls {
@@ -1030,10 +1055,8 @@
     }
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   오락실 상세 — 사진(없으면 자리표시자) → 이름·상태 → 정보 행 → 위치 → 기체 → 선호 플레이어
-   구분선 섹션. 액션은 1056 미만 하단 고정 바, 1056+ 는 본문 | 레일(액션·선호·최근 확인) 2:1.
-   ───────────────────────────────────────────────────────────────────────────── */
+/* 오락실 상세: 사진(없으면 자리표시자), 이름, 상태, 정보 행, 위치, 기체, 선호 플레이어
+   구분선 섹션. 액션은 1056 미만 하단 고정 바, 1056+ 는 본문 | 레일(액션, 선호, 최근 확인) 2:1. */
 .noslog-ui .nl-arcade-detail {
     padding-bottom: var(--nl-page-bottom);
     overflow-wrap: anywhere;
@@ -1078,67 +1101,9 @@
     flex: 1 1 0;
     min-width: 0;
 }
-/* 선호 지정됨 — 채운 하트. 다시 누르면 해제 */
+/* 선호 지정됨: 채운 하트. 다시 누르면 해제 */
 .noslog-ui .nl-arcade-detail__actions [data-active] svg {
     fill: currentColor;
-}
-/* 제목이 있는 구역(위치·기체·선호) — 제목이 구획을 말하므로 구분선 없이 위 여백(+ 간격 16 = 구역 사이)으로만 나눈다.
-   구분선은 목록 줄 사이와, 제목 없는 정보 구역 아래 하나에만 쓴다 */
-/* 구역 사이 = 부모 간격 16 + 위 여백(구역 사이 − 16) · 구역 제목 → 내용 = 상자 안 세로 */
-.noslog-ui .nl-arcade-detail__section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-space-group);
-    padding-top: calc(var(--nl-space-section) - var(--nl-spacing-16));
-}
-/* 제목 바로 아래 정보 구역 — 위는 간격 16 하나로(예전엔 여기 액션 줄이 있었다), 아래는 여백 16 + 구분선 */
-.noslog-ui .nl-arcade-detail__head + .nl-arcade-detail__section {
-    padding-top: 0;
-    padding-bottom: var(--nl-spacing-16);
-    box-shadow: inset 0 calc(var(--nl-stroke-default) * -1)
-        var(--nl-border-divider);
-}
-/* 구분선 아래 첫 구역(시설) — 선 아래 16 + 부모 간격 16 이 이미 있어 그만큼 빼고 구역 사이에 맞춘다 */
-.noslog-ui
-    .nl-arcade-detail__head
-    + .nl-arcade-detail__section
-    + .nl-arcade-detail__section {
-    padding-top: calc(var(--nl-space-section) - var(--nl-spacing-32));
-}
-.noslog-ui .nl-arcade-detail__section-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--nl-spacing-8);
-}
-.noslog-ui .nl-arcade-detail__section-head > h2 {
-    min-width: 0;
-}
-/* 시설 — 아이콘 20 흐림 + 글자 본문 보조 기본색, 두 열 · 사이 세로 12 · 가로 16 (2026-09-22 B2) */
-.noslog-ui .nl-arcade-facilities {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--nl-spacing-12) var(--nl-spacing-16);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-.noslog-ui .nl-arcade-facilities > li {
-    display: flex;
-    align-items: center;
-    gap: var(--nl-spacing-12);
-    min-width: 0;
-}
-.noslog-ui .nl-arcade-facilities .nl-icon {
-    color: var(--nl-content-subdued);
-}
-/* 기체 카드 — 번호·위치 | 상태 · 신선도 · 액션 2개가 한 덩어리. 누르지 않는 묶음이라 Spectrum 2 secondary 카드
-   (layer-1 면 · 둘레 없음 · emphasized 그림자 · 모서리 box) · 안쪽 = 상자 안쪽 · 사이 8. 선 자리는 크기를 지키려 투명 */
-.noslog-ui .nl-arcade-cabinets {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-8);
 }
 .noslog-ui .nl-arcade-cabinet {
     display: flex;
@@ -1150,7 +1115,7 @@
     background: var(--nl-surface-surface);
     box-shadow: var(--nl-box-shadow);
 }
-/* 두 열 — 왼쪽 이름(14 · ui 줄) 아래 위치 메모(12/16), 오른쪽 상태(14 · ui 줄) 아래 확인 시각(12/16). 첫 줄끼리 같은 줄 높이라 위 맞춤 = 글자선 맞춤 */
+/* 두 열: 왼쪽 이름(14, ui 줄) 아래 위치 메모(12/16), 오른쪽 상태(14, ui 줄) 아래 확인 시각(12/16). 첫 줄끼리 같은 줄 높이라 위 맞춤 = 글자선 맞춤 */
 .noslog-ui .nl-arcade-cabinet__row {
     display: flex;
     align-items: flex-start;
@@ -1174,7 +1139,7 @@
     gap: var(--nl-spacing-8);
 }
 /* 상태 라벨은 중립 글자, 색은 앞의 상태 점(StatusDot)만 */
-/* 기체 태그 — 아이콘 16 + 글자 metadata 흐림, 사이 가로 12 · 세로 4 (2026-09-22 S1) */
+/* 기체 태그: 아이콘 16 + 글자 metadata 흐림, 사이 가로 12, 세로 4 */
 .noslog-ui .nl-arcade-cabinet__tags {
     display: flex;
     flex-wrap: wrap;
@@ -1192,11 +1157,8 @@
     display: flex;
     flex-direction: column;
 }
-.noslog-ui .nl-arcade-detail__game .nl-control {
-    color: var(--nl-content-default);
-}
-.noslog-ui .nl-arcade-detail__running {
-    color: var(--nl-content-strong);
+.noslog-ui .nl-disclosure__body > .nl-arcade-tiles {
+    padding-top: 0;
 }
 .noslog-ui .nl-arcade-tiles {
     display: grid;
@@ -1271,8 +1233,7 @@
 .noslog-ui .nl-arcade-cabinet-screen .nl-arcade-cabinet__features {
     background: var(--nl-surface-surface);
 }
-.noslog-ui .nl-arcade-cabinet__feature + .nl-arcade-cabinet__feature,
-.noslog-ui .nl-arcade-cabinet__feature + .nl-arcade-cabinet__feature-note {
+.noslog-ui .nl-arcade-cabinet__feature + .nl-arcade-cabinet__feature {
     border-top: var(--nl-stroke-default) solid var(--nl-border-default);
 }
 .noslog-ui .nl-arcade-cabinet__feature > span:first-child {
@@ -1287,16 +1248,22 @@
 .noslog-ui .nl-arcade-cabinet__feature-value {
     display: inline-flex;
     align-items: center;
-    height: var(--nl-spacing-24);
+    min-height: var(--nl-spacing-24);
     padding-inline: var(--nl-spacing-8);
     border-radius: var(--nl-radius-full);
     background: var(--nl-surface-control);
     color: var(--nl-content-strong);
+    min-width: 0;
+    text-align: end;
+    overflow-wrap: anywhere;
 }
-.noslog-ui .nl-arcade-cabinet__feature-note {
-    padding: var(--nl-spacing-12) var(--nl-spacing-16);
+.noslog-ui .nl-arcade-cabinet__feature {
+    gap: var(--nl-spacing-12);
 }
-/* 한 줄에 같은 폭 둘 — 보조 버튼 32 둘(가동 확인 · 고장 신고) */
+.noslog-ui .nl-arcade-cabinet__feature > span:first-child {
+    flex-shrink: 0;
+}
+/* 한 줄에 같은 폭 둘: 보조 버튼 32 둘(가동 확인, 고장 신고) */
 .noslog-ui .nl-arcade-cabinet__actions {
     display: flex;
     gap: var(--nl-spacing-8);
@@ -1305,7 +1272,7 @@
     flex: 1 1 0;
     min-width: 0;
 }
-/* 버튼 글자 오른쪽 건수(확인한 사람 · 신고) — 버튼 글자 색을 그대로 따른다 */
+/* 버튼 글자 오른쪽 건수(확인한 사람, 신고): 버튼 글자 색을 그대로 따른다 */
 .noslog-ui .nl-arcade-cabinet__count {
     color: inherit;
 }
@@ -1313,7 +1280,7 @@
     height: calc(var(--nl-spacing-64) * 2 + var(--nl-spacing-32));
     min-height: calc(var(--nl-spacing-64) * 2 + var(--nl-spacing-32));
 }
-/* 정보 행 — 아이콘 20 + 값 한 줄(행 = 컨트롤 높이). 누를 수 있는 행(주소 복사·영업시간 펼침)은 행 전체가 버튼, 끝 아이콘 잉크는 본문 오른쪽 선에 맞춘다 */
+/* 정보 행: 아이콘 20 + 값 한 줄(행 = 컨트롤 높이). 누를 수 있는 행(주소 복사, 영업시간 펼침)은 행 전체가 버튼, 끝 아이콘 잉크는 본문 오른쪽 선에 맞춘다 */
 .noslog-ui .nl-arcade-facts {
     display: flex;
     flex-direction: column;
@@ -1323,7 +1290,7 @@
     display: flex;
     align-items: center;
     gap: var(--nl-spacing-12);
-    /* 목록 행 = 컨트롤 높이(medium 40) */
+    /* 목록 행: 컨트롤 높이(medium 40) */
     min-height: var(--nl-control-height-medium);
     min-width: 0;
 }
@@ -1351,23 +1318,37 @@
     place-items: center;
     width: var(--nl-control-height-medium);
     height: var(--nl-control-height-medium);
-    /* 칸 안 아이콘 잉크를 본문 오른쪽 선에 — (컨트롤 − 20) / 2 만큼 밖으로 */
+    /* 칸 안 아이콘 잉크를 본문 오른쪽 선에: (컨트롤 − 20) / 2 만큼 밖으로 */
     margin-inline-end: calc(
         (var(--nl-control-height-medium) - var(--nl-icon-medium)) / -2
     );
     flex-shrink: 0;
+}
+/* 영업시간 줄: 공용 펼침(보조). 행 높이는 다른 정보 행처럼 24 이고 누르는 자리는 위아래로 번진 투명 면으로 40 을 지킨다. 펼치면 아이콘은 요약 줄 가운데에 둔다 */
+.noslog-ui .nl-arcade-fact:has(> .nl-disclosure) {
+    align-items: flex-start;
+}
+.noslog-ui .nl-arcade-fact:has(> .nl-disclosure) > svg {
+    margin-top: calc((var(--nl-spacing-24) - var(--nl-icon-small)) / 2);
+}
+.noslog-ui .nl-arcade-fact > .nl-disclosure > summary {
+    position: relative;
+    min-height: var(--nl-spacing-24);
+}
+.noslog-ui .nl-arcade-fact > .nl-disclosure > summary::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block: calc(
+        (var(--nl-control-height-medium) - var(--nl-spacing-24)) / -2
+    );
 }
 .noslog-ui .nl-arcade-fact__link {
     display: inline-flex;
     align-items: center;
     gap: var(--nl-spacing-4);
 }
-/* 펼친 7일 표 — 보조 펼침 간격(위 8 · 아래 8), 들여쓰기는 아이콘 폭(20) + 간격(12) 만큼 값과 같은 선(Google 지도 · 캐치테이블과 같음) */
-.noslog-ui .nl-arcade-fact__detail {
-    padding: var(--nl-spacing-8) 0 var(--nl-spacing-8)
-        calc(var(--nl-icon-medium) + var(--nl-spacing-12));
-}
-/* 펼친 7일 — 요일·날짜 칸(가장 긴 줄 폭) 바로 뒤에 시간. 휴무·미확인 줄은 흐리게 */
+/* 펼친 7일: 요일, 날짜 칸(가장 긴 줄 폭) 바로 뒤에 시간. 휴무, 미확인 줄은 흐리게 */
 .noslog-ui .nl-arcade-hours {
     display: grid;
     grid-template-columns: max-content 1fr;
@@ -1383,15 +1364,15 @@
 .noslog-ui .nl-arcade-hours > [data-muted] {
     color: var(--nl-content-subdued);
 }
-/* 토 · 일 = 줄 전체(요일 · 날짜 · 시간) 파랑 · 빨강(지도 서비스 관례) — 기존 글자용 토큰을 빌림, 캔버스 위 대비 4.5 이상.
-   휴무 · 미확인 줄보다 뒤에 두어 주말 색이 이긴다 (2026-09-22) */
+/* 토, 일 = 줄 전체(요일, 날짜, 시간) 파랑, 빨강(지도 서비스 관례): 기존 글자용 토큰을 빌림, 캔버스 위 대비 4.5 이상.
+   휴무, 미확인 줄보다 뒤에 두어 주말 색이 이긴다 */
 .noslog-ui .nl-arcade-hours > [data-weekend="sat"] {
     color: var(--nl-judgement-near);
 }
 .noslog-ui .nl-arcade-hours > [data-weekend="sun"] {
     color: var(--nl-feedback-destructive);
 }
-/* 상세 판 = Spectrum 2 secondary 카드(누르지 않는 묶음) */
+/* 상세 판: Spectrum 2 secondary 카드(누르지 않는 묶음) */
 .noslog-ui .nl-arcade-detail__rail-box {
     display: flex;
     flex-direction: column;
@@ -1404,11 +1385,6 @@
 .noslog-ui .nl-arcade-detail__rail-only {
     display: none;
 }
-.noslog-ui .nl-arcade-detail__checks {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-4);
-}
 /* 사진 */
 .noslog-ui .nl-arcade-photos {
     position: relative;
@@ -1418,7 +1394,7 @@
     overflow: hidden;
     background: var(--nl-surface-canvas);
 }
-/* 제목 아래 사진 줄(2026-10-22 사용자 — 네이버 지도 장소 화면): 정사각 160(64 × 2 + 32) · 모서리 그릇 · 사이 8, 옆으로 밀고 오른쪽은 화면 끝까지 */
+/* 제목 아래 사진 줄(네이버 지도 장소 화면): 정사각 160(64 × 2 + 32), 모서리 그릇, 사이 8, 옆으로 밀고 오른쪽은 화면 끝까지 */
 .noslog-ui .nl-arcade-photos-strip {
     display: flex;
     gap: var(--nl-spacing-8);
@@ -1446,7 +1422,7 @@
     object-fit: cover;
 }
 
-/* 무대 = 큰 사진 + 카운터 + 넘김 버튼 — 1056+ 격자에서 썸네일 열과 나뉜다 */
+/* 무대 = 큰 사진 + 카운터 + 넘김 버튼: 1056+ 격자에서 썸네일 열과 나뉜다 */
 .noslog-ui .nl-arcade-photos__stage {
     position: relative;
     min-width: 0;
@@ -1470,8 +1446,8 @@
     color: var(--nl-content-on-media);
     background: var(--nl-surface-media-scrim);
 }
-/* 사진 위 넘김 — 모든 폭에서 좌우 가장자리 세로 가운데(N2 · 2026-09-23 — 밀어 넘김만 두면 WCAG 2.5.7 위반).
-   미디어 위 버튼이라 공용 아이콘 버튼과 따로 둔다(어두운 판 안 44 · 2026-09-14 부품 결정 ①) */
+/* 사진 위 넘김: 모든 폭에서 좌우 가장자리 세로 가운데(밀어 넘김만 두면 WCAG 2.5.7 위반).
+   미디어 위 버튼이라 공용 아이콘 버튼과 따로 둔다(어두운 판 안 44, 부품) */
 .noslog-ui .nl-arcade-photos__nav {
     position: absolute;
     top: 50%;
@@ -1494,7 +1470,7 @@
 .noslog-ui .nl-arcade-photos__thumbnails {
     display: none;
 }
-/* 모자이크 오른쪽 아래 「사진 N장 모두 보기」 — 카운터와 같은 사진 위 어두운 판, 글자만 · 컨트롤 작게 높이 */
+/* 모자이크 오른쪽 아래 「사진 N장 모두 보기」: 카운터와 같은 사진 위 어두운 판, 글자만, 컨트롤 작게 높이 */
 .noslog-ui .nl-arcade-photos__all {
     position: absolute;
     right: var(--nl-spacing-12);
@@ -1527,7 +1503,7 @@
     .noslog-ui .nl-arcade-detail__rail-only {
         display: flex;
     }
-    /* 넓은 폭 240 은 꺼진 오락실 상세만 — 뮤즈캣 상세 위치 지도는 모든 폭 160 */
+    /* 넓은 폭 240 은 꺼진 오락실 상세만: 뮤즈캣 상세 위치 지도는 모든 폭 160 */
     .noslog-ui
         :not(.nl-musecat-section)
         > .nl-arcade-detail__map
@@ -1551,7 +1527,7 @@
         flex: 1;
     }
 }
-/* 사진 없음 — 같은 자리(220)에 문구. 672+ 는 빈 자켓과 같은 1px 경계 상자 */
+/* 사진 없음: 같은 자리(220)에 문구. 672+ 는 빈 자켓과 같은 1px 경계 상자 */
 .noslog-ui .nl-arcade-photos--empty {
     display: flex;
     flex-direction: column;
@@ -1562,7 +1538,7 @@
     background: transparent;
     box-shadow: inset 0 0 0 var(--nl-stroke-default) var(--nl-border-divider);
 }
-/* 672 미만 — 사진 자리는 화면 좌우 끝까지(모서리 없음). 끝에 닿는 상자라 경계 대신 면으로 채운다 */
+/* 672 미만: 사진 자리는 화면 좌우 끝까지(모서리가 없다). 끝에 닿는 상자라 경계 대신 면으로 채운다 */
 @media (max-width: 671px) {
     .noslog-ui .nl-arcade-photos {
         margin-inline: calc(var(--nl-page-margin) * -1);
@@ -1573,20 +1549,20 @@
         box-shadow: none;
     }
 }
-/* 사진 줄의 자리표시자 — 사진 한 칸 높이(160) · 모서리 그릇 · 화면 여백 안(네이버 사진 줄 자리) */
+/* 사진 줄의 자리표시자: 사진 한 칸 높이(160), 모서리 그릇, 화면 여백 안(네이버 사진 줄 자리) */
 .noslog-ui .nl-arcade-photos.nl-arcade-photos--strip-empty {
     height: calc(var(--nl-spacing-64) * 2 + var(--nl-spacing-32));
     margin-inline: 0;
     border-radius: var(--nl-radius-control);
 }
-/* 1056 미만 뮤즈캣 상세 — 동작 줄은 머리 안(사진 줄 위). 1056 이상은 레일 첫 상자가 대신한다 */
+/* 1056 미만 뮤즈캣 상세: 동작 줄은 머리 안(사진 줄 위). 1056 이상은 레일 첫 상자가 대신한다 */
 @media (min-width: 1056px) {
     .noslog-ui .nl-musecat-head__actions {
         display: none;
     }
 }
 
-/* 사진 출처 칩(뮤즈캣 시안) — 사진 왼쪽 아래, 장 수 표시와 같은 여백 12 */
+/* 사진 출처 칩(뮤즈캣): 사진 왼쪽 아래, 장 수 표시와 같은 여백 12 */
 .noslog-ui .nl-arcade-photos__credit {
     position: absolute;
     left: var(--nl-spacing-12);
@@ -1596,6 +1572,8 @@
 .noslog-ui .nl-arcade-cabinet-screen {
     display: flex;
     flex-direction: column;
+    /* 머리 줄과 탭 줄은 붙는다(오락실 상세 패널과 같다) */
+    gap: 0;
     padding-bottom: var(--nl-page-bottom);
     overflow-wrap: anywhere;
 }
@@ -1621,9 +1599,11 @@
     display: flex;
     flex-direction: column;
     gap: var(--nl-space-box-gap);
-    padding-top: var(--nl-spacing-24);
 }
-/* 버튼 줄을 탭 줄에 붙이려고 탭 아래 간격을 되돌린다 */
+.noslog-ui .nl-arcade-cabinet-screen > [role="alert"] {
+    margin-top: var(--nl-space-box-gap);
+}
+/* 기록 목록은 줄 안쪽이 있어 탭 줄에 붙인다. 탭 아래 간격(24)을 되돌린다 */
 .noslog-ui .nl-arcade-cabinet-screen__body--flush {
     margin-top: calc(var(--nl-spacing-24) * -1);
     padding-top: 0;

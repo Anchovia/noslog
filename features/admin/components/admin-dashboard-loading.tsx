@@ -19,7 +19,7 @@ function shortDate(key: string) {
     return `${Number(key.slice(5, 7))}/${Number(key.slice(8, 10))}`;
 }
 
-/** 그래프 카드 제목의 기간 — 대시보드와 로딩이 함께 쓴다 */
+/** 그래프 카드 제목의 기간: 대시보드와 로딩이 함께 쓴다 */
 export function dashboardPeriod(data: AdminDashboardData) {
     return data.days === 1
         ? `오늘 ${shortDate(data.to)} · 서울 기준`
@@ -100,7 +100,7 @@ function TodoLoading({ data }: { data: AdminDashboardData }) {
     );
 }
 
-// 로딩 겹 위의 기간 칸 — 누르는 링크가 아니라 고른 칸만 보여 준다
+// 로딩 겹 위의 기간 칸: 누르는 링크가 아니라 고른 칸만 보여 준다
 function RangesLoading({ range }: { range: DashboardRange }) {
     return (
         <div className="nl-segments nl-dashboard__ranges">
@@ -268,7 +268,7 @@ function ListPanelLoading({
     );
 }
 
-/** 대시보드 값 영역의 로딩 — 실제 패널·행·그래프 틀과 같은 클래스와 현재 행 수를 쓴다. */
+/** 대시보드 값 영역의 로딩: 실제 패널, 행, 그래프 틀과 같은 클래스와 현재 행 수를 쓴다. */
 export default function AdminDashboardLoading({
     data,
 }: {

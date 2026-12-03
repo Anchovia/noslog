@@ -1,7 +1,7 @@
 /**
- * vid2bmap(김영훈 · 최성희, KAIST · MIT) 추출 결과 zip 읽기 — 브라우저 · Node 공통, 새 의존성 없이.
- * zip 은 중앙 디렉터리만 읽고(ZIP64 · 암호화 없음), 압축은 내장 DecompressionStream("deflate-raw") 로 푼다.
- * .npy 는 NumPy 고정 형식(v1~v3, C 순서) 중 vid2bmap 이 쓰는 정수 · 불리언 · 실수만 읽는다.
+ * vid2bmap(김영훈, 최성희, KAIST, MIT) 추출 결과 zip 읽기: 브라우저, Node 공통, 새 의존성 없이.
+ * zip 은 중앙 디렉터리만 읽고(ZIP64, 암호화가 없다), 압축은 내장 DecompressionStream(deflate-raw) 로 푼다.
+ * .npy 는 NumPy 고정 형식(v1~v3, C 순서) 중 vid2bmap 이 쓰는 정수, 불리언, 실수만 읽는다.
  */
 
 export interface NpyArray {
@@ -10,13 +10,13 @@ export interface NpyArray {
 }
 
 export interface Vid2bmapResult {
-    /** 영상 fps 와 추출 시작 시각(초) — meta JSON 이 없으면 null */
+    /** 영상 fps 와 추출 시작 시각(초): meta JSON 이 없으면 null */
     fps: number | null;
     startSec: number | null;
     /** 박자선이 있는 줄(y). 붙어 있는 줄은 하나로 합친 가운데 값 */
     barRows: number[];
     /**
-     * [y, x1, x2, 손?] — 손 열은 실행 스크립트가 LR_classification 결과에서 붙인 것(0 왼손 · 1 오른손 · -1 모름).
+     * [y, x1, x2, 손?]: 손 열은 실행 스크립트가 LR_classification 결과에서 붙인 것(0 왼손, 1 오른손, -1 모름).
      * 옛 zip 에는 없다
      */
     simple: number[][];
@@ -24,14 +24,14 @@ export interface Vid2bmapResult {
     tenuto: number[][];
     /** [y1, y2, x1, x2, 손?] */
     trill: number[][];
-    /** [y, x1, x2, 손?] — 대각선 노트를 조각으로 읽은 것 */
+    /** [y, x1, x2, 손?]: 대각선 노트를 조각으로 읽은 것 */
     glissando: number[][];
     /**
-     * 박자선이 격자 한 줄(row)을 지난 실제 영상 프레임(시작 프레임 기준, vid2bmap 보정 전) — 템포 측정용.
+     * 박자선이 격자 한 줄(row)을 지난 실제 영상 프레임(시작 프레임 기준, vid2bmap 보정 전): 템포 측정용.
      * 실행 스크립트가 labels.npy 에서 뽑아 넣는다. 옛 zip 에는 없다(null)
      */
     beatFrames: { frames: number[]; row: number; gridRows: number } | null;
-    /** 읽을 때 바로잡은 박자선(2026-09-25) — AI 가 놓친 선을 메우거나 두 번 잡은 선을 뺀 자리(y) */
+    /** 읽을 때 바로잡은 박자선: AI 가 놓친 선을 메우거나 두 번 잡은 선을 뺀 자리(y) */
     barRepairs?: Vid2bmapBarRepair[];
 }
 
@@ -61,8 +61,8 @@ const localMedian = (values: number[], index: number) => {
 const BEAT_MATCH_RATIO = 0.35;
 
 /**
- * AI 박자선(보정된 시간축의 y)마다 짝이 되는 원본 프레임 박자선(beat_frames) — 없으면 null(2026-09-25).
- * 첫 짝은 격자 줄에서 판정선 줄까지 줄 수만큼(한 줄 = 한 프레임) 뒤, 그다음은 앞 짝의 차이(프레임 빠짐 보정으로 조금씩 변함)를 따라간다
+ * AI 박자선(보정된 시간축의 y)마다 짝이 되는 원본 프레임 박자선(beat_frames): 없으면 null.
+ * 첫 짝은 격자 줄에서 판정선 줄까지 줄 수만큼(한 줄 = 한 프레임) 뒤, 그다음은 앞 짝의 차이(프레임 빠짐 보정으로 조금씩 변한다)를 따라간다
  */
 export function matchBeatFrames(
     rows: number[],
@@ -114,8 +114,8 @@ export function matchBeatFrames(
 }
 
 /**
- * 짝이 없는 줄의 원본 프레임 시각 — 앞뒤 짝 사이 원본 시간을 박 수로 고르게 나눈다(AI 박자선 위치는 ±8프레임 흔들려
- * 그대로 쓰면 템포가 튄다, Towards the TOWER 48마디 427 BPM). 처음 · 마지막 짝 바깥은 가장 가까운 짝의 차이로
+ * 짝이 없는 줄의 원본 프레임 시각: 앞뒤 짝 사이 원본 시간을 박 수로 고르게 나눈다(AI 박자선 위치는 ±8프레임 흔들려
+ * 그대로 쓰면 템포가 튄다, Towards the TOWER 48마디 427 BPM). 처음, 마지막 짝 바깥은 가장 가까운 짝의 차이로
  */
 export function beatFrameTimes(rows: number[], matched: (number | null)[]) {
     const known = matched
@@ -140,7 +140,7 @@ export function beatFrameTimes(rows: number[], matched: (number | null)[]) {
 }
 
 /**
- * AI 박자선 바로잡기(2026-09-25) — 노트 배치 · 템포 · 박자 추정이 같은 박자선을 쓰게.
+ * AI 박자선 바로잡기: 노트 배치, 템포, 박자 추정이 같은 박자선을 쓰게.
  * 간격이 주변의 1.5배 넘으면 그 안에 원본 프레임 박자선이 있을 때 그 자리에 메우고, 둘 다 없으면 1.8배 넘을 때만
  * 고르게 메운다(그 아래는 한 박을 길게 끄는 페르마타일 수 있어 그대로). 절반 아래로 붙은 선은 두 번 잡은 것으로 보고 뺀다
  */
@@ -150,7 +150,7 @@ export function repairVid2bmapBarRows(
 ): { rows: number[]; repairs: Vid2bmapBarRepair[] } {
     const repairs: Vid2bmapBarRepair[] = [];
     if (rows.length < 3) return { rows, repairs };
-    // 두 번 잡은 선 — 짧은 간격 둘을 합쳐 한 박에 가까우면 가운데 선을 뺀다(원본 프레임에 그 선이 있으면 두지 않는다)
+    // 두 번 잡은 선: 짧은 간격 둘을 합쳐 한 박에 가까우면 가운데 선을 뺀다(원본 프레임에 그 선이 있으면 두지 않는다)
     const matched = matchBeatFrames(rows, beatFrames);
     let kept = [...rows];
     let keptMatched = [...matched];
@@ -189,7 +189,7 @@ export function repairVid2bmapBarRows(
                     ? []
                     : frames
                           .map((frame) => {
-                              // 앞 줄의 시간 차이로 원본 프레임 → y
+                              // 앞 줄의 시간 차이로 원본 프레임, y
                               const offset = start - times[index];
                               return frame + offset;
                           })
@@ -251,7 +251,7 @@ export function parseNpy(bytes: Uint8Array): NpyArray {
         .map(Number);
     const count = shape.reduce((product, size) => product * size, 1);
     const dataStart = headerStart + headerLength;
-    // 형식별 읽기 — 정렬이 맞지 않을 수 있어 필요한 만큼 새 버퍼로 복사한다
+    // 형식별 읽기: 정렬이 맞지 않을 수 있어 필요한 만큼 새 버퍼로 복사한다
     const data = bytes.slice(dataStart);
     const dataView = new DataView(data.buffer);
     const values: number[] = new Array(count);
@@ -391,7 +391,7 @@ const RESULT_FILES = {
     glissando: "chart_glissando.npy",
 } as const;
 
-/** 데스크탑 결과 zip(폴더 구조와 무관하게 파일 이름으로 찾음) → 추출 결과 */
+/** 데스크탑 결과 zip(폴더 구조와 무관하게 파일 이름으로 찾음), 추출 결과 */
 export async function readVid2bmapZip(
     input: ArrayBuffer | Uint8Array
 ): Promise<Vid2bmapResult> {

@@ -3,6 +3,8 @@ import { ChevronRight } from "lucide-react";
 import { foundationButtonClass } from "@/components/ui/button";
 import DiscordIcon from "@/components/ui/discord-icon";
 import { LoadingStatus, SkeletonText } from "@/components/ui/skeleton";
+import { ACHIEVEMENT_SHOWCASE_SIZE } from "@/features/achievements/achievement-definitions";
+import { PINNED_RECORD_LIMIT } from "@/features/profile/schemas/pinned-record-schema";
 import type { SettingsPrivacyValues } from "@/features/settings/schemas/settings-schema";
 import {
     PRIVACY_HELP,
@@ -13,7 +15,7 @@ import { getServerI18n } from "@/lib/i18n/server";
 
 type Translate = Awaited<ReturnType<typeof getServerI18n>>["t"];
 
-/** 버튼 자리 — 실제 버튼 클래스 · 글자로 크기를 잡고 글자는 숨긴다(글자 길이에 따라 폭이 달라 줄이 튀지 않게) */
+/** 버튼 자리: 실제 버튼 클래스, 글자로 크기를 잡고 글자는 숨긴다(글자 길이에 따라 폭이 달라 줄이 튀지 않게) */
 function ButtonSkeleton({ label }: { label: string }) {
     return (
         <span
@@ -29,27 +31,120 @@ function ButtonSkeleton({ label }: { label: string }) {
 
 function ProfileRows({ t }: { t: Translate }) {
     return (
-        <div className="nl-settings__rows">
-            <div className="nl-settings__row nl-settings__row--stack nl-focus-inset nl-forced-press">
-                <div className="nl-settings__row-lead">
-                    <span className="nl-avatar nl-skeleton nl-settings__skeleton-avatar" />
-                    <div className="nl-settings__row-copy">
-                        <p className="nl-control">{t("settings.avatar")}</p>
-                        <p className="nl-metadata nl-muted">
-                            {t("settings.avatarFormat")}
-                        </p>
+        <>
+            <div className="nl-settings__rows">
+                <div className="nl-settings__row nl-settings__row--stack nl-focus-inset nl-forced-press">
+                    <div className="nl-settings__row-lead">
+                        <span className="nl-avatar nl-avatar--medium nl-skeleton" />
+                        <div className="nl-settings__row-copy">
+                            <div className="nl-field">
+                                <p className="nl-field__label">
+                                    {t("settings.avatar")}
+                                </p>
+                                <p className="nl-field__help">
+                                    {t("settings.avatarFormat")}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="nl-settings__actions">
+                        <ButtonSkeleton label={t("settings.changePhoto")} />
                     </div>
                 </div>
-                <div className="nl-settings__actions">
-                    <ButtonSkeleton label={t("settings.changePhoto")} />
+                <div className="nl-field">
+                    <p className="nl-field__label">
+                        {t("onboarding.nickname")}
+                    </p>
+                    <div className="nl-settings__inline-save">
+                        <span className="nl-input nl-skeleton nl-skeleton-control" />
+                    </div>
+                    <p className="nl-field__help">
+                        {t("onboarding.nicknameHelp")}
+                    </p>
+                </div>
+                <div className="nl-settings__row">
+                    <p className="nl-control">{t("settings.nostalgiaName")}</p>
+                    <SkeletonText className="nl-control" width="m" />
+                </div>
+                <div className="nl-settings__row">
+                    <p className="nl-control">{t("onboarding.country")}</p>
+                    <ButtonSkeleton label={t("onboarding.country.global")} />
+                </div>
+                <div className="nl-settings__zone">
+                    <p className="nl-control">
+                        {t("settings.preferredArcade")}
+                    </p>
+                    <div className="nl-settings__arcade-row">
+                        <p className="nl-control nl-muted">
+                            <SkeletonText
+                                className="nl-control"
+                                sample={t("settings.none")}
+                            />
+                        </p>
+                        <div className="nl-settings__actions">
+                            <ButtonSkeleton
+                                label={t("settings.changeArcade")}
+                            />
+                        </div>
+                    </div>
+                </div>
+                <div className="nl-settings__zone">
+                    <p className="nl-field__label">
+                        {t("achievement.settings.label")}
+                    </p>
+                    <div className="nl-settings__arcade-row">
+                        <p className="nl-achievement-settings__value">
+                            <span
+                                className="nl-achievement-hex nl-skeleton"
+                                data-size="inline"
+                            />
+                        </p>
+                        <div className="nl-settings__actions">
+                            <ButtonSkeleton
+                                label={t("achievement.settings.change")}
+                            />
+                        </div>
+                    </div>
+                    <p className="nl-field__help">
+                        {t("achievement.settings.help", {
+                            max: ACHIEVEMENT_SHOWCASE_SIZE,
+                        })}
+                    </p>
+                </div>
+                {(["basic", "recital"] as const).map((mode) => (
+                    <div key={mode} className="nl-settings__zone">
+                        <p className="nl-field__label">
+                            {t(`profile.pinned.title.${mode}`)}
+                        </p>
+                        <div className="nl-settings__arcade-row">
+                            <p className="nl-control nl-muted">
+                                <SkeletonText
+                                    className="nl-control"
+                                    sample={t("settings.none")}
+                                />
+                            </p>
+                            <div className="nl-settings__actions">
+                                <ButtonSkeleton
+                                    label={t("achievement.settings.change")}
+                                />
+                            </div>
+                        </div>
+                        <p className="nl-field__help">
+                            {t("profile.pinned.help", {
+                                max: PINNED_RECORD_LIMIT,
+                            })}
+                        </p>
+                    </div>
+                ))}
+            </div>
+            <div className="nl-settings__save">
+                <div className="nl-settings__foot">
+                    <span className="nl-control nl-link">
+                        {t("settings.viewProfile")}
+                    </span>
                 </div>
             </div>
-            <div className="nl-field">
-                <p className="nl-field__label">{t("onboarding.nickname")}</p>
-                <span className="nl-skeleton nl-skeleton-control" />
-                <p className="nl-field__help">{t("onboarding.nicknameHelp")}</p>
-            </div>
-        </div>
+        </>
     );
 }
 
@@ -82,7 +177,7 @@ function PrivacyRows({ t }: { t: Translate }) {
     );
 }
 
-function ConnectionRows() {
+function ConnectionRows({ t }: { t: Translate }) {
     return (
         <div className="nl-settings__rows">
             <div className="nl-settings__row nl-focus-inset nl-forced-press">
@@ -100,7 +195,149 @@ function ConnectionRows() {
                     aria-hidden
                 />
             </div>
+            <div className="nl-settings__row nl-focus-inset nl-forced-press">
+                <div className="nl-settings__row-lead">
+                    <span className="nl-settings__logo nl-settings__logo--mark nl-emphasis-label">
+                        M
+                    </span>
+                    <div className="nl-settings__row-copy">
+                        <p className="nl-control">
+                            {t("partner.settings.musecat")}
+                        </p>
+                        <SkeletonText className="nl-metadata" width="m" />
+                    </div>
+                </div>
+                <ChevronRight
+                    className="nl-settings__row-chevron"
+                    aria-hidden
+                />
+            </div>
         </div>
+    );
+}
+
+/** 연결 상세 머리: 로고 원, 이름(고정 글자), 메타 줄 자리 */
+function ConnectionDetailHead({
+    partner,
+    t,
+}: {
+    partner: "discord" | "musecat";
+    t: Translate;
+}) {
+    return (
+        <div className="nl-settings__row-lead">
+            {partner === "discord" ? (
+                <span className="nl-settings__logo">
+                    <DiscordIcon />
+                </span>
+            ) : (
+                <span className="nl-settings__logo nl-settings__logo--mark nl-emphasis-label">
+                    M
+                </span>
+            )}
+            <div className="nl-settings__row-copy">
+                <p className="nl-section-title">
+                    {partner === "discord"
+                        ? "Discord"
+                        : t("partner.settings.musecat")}
+                </p>
+                <SkeletonText className="nl-metadata" width="l" />
+            </div>
+        </div>
+    );
+}
+
+/** 상세 항목 상자: 항목 이름은 실제 글자, 오른쪽 값만 스켈레톤(값이 없는 줄은 이름만) */
+function DetailRows({
+    labels,
+    withValue,
+}: {
+    labels: string[];
+    withValue: boolean;
+}) {
+    return (
+        <ul className="nl-settings__rows">
+            {labels.map((label) => (
+                <li
+                    key={label}
+                    className="nl-settings__row nl-focus-inset nl-forced-press"
+                >
+                    <span className="nl-control">{label}</span>
+                    {withValue ? (
+                        <SkeletonText className="nl-control" width="s" />
+                    ) : null}
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+function DiscordDetail({ t }: { t: Translate }) {
+    return (
+        <>
+            <ConnectionDetailHead partner="discord" t={t} />
+            <section className="nl-settings__zone nl-settings__zone--compact">
+                <p className="nl-component-title">
+                    {t("settings.discordScopeTitle")}
+                </p>
+                <DetailRows
+                    labels={(["id", "name", "avatar"] as const).map((scope) =>
+                        t(`settings.discordScope.${scope}`)
+                    )}
+                    withValue={false}
+                />
+            </section>
+            <div className="nl-settings__zone nl-settings__zone--compact">
+                <div className="nl-button-row">
+                    <ButtonSkeleton label={t("settings.refreshDiscord")} />
+                </div>
+                <div className="nl-button-row">
+                    <ButtonSkeleton label={t("settings.changeLoginAccount")} />
+                </div>
+            </div>
+        </>
+    );
+}
+
+function MusecatDetail({ t }: { t: Translate }) {
+    return (
+        <>
+            <ConnectionDetailHead partner="musecat" t={t} />
+            <section className="nl-settings__zone nl-settings__zone--compact">
+                <p className="nl-component-title">
+                    {t("partner.settings.sharedTitle")}
+                </p>
+                <DetailRows
+                    labels={(["summary", "ranks", "recent_plays"] as const).map(
+                        (item) => t(`partner.consent.item.${item}`)
+                    )}
+                    withValue
+                />
+                <p className="nl-metadata nl-muted">
+                    {t("partner.settings.followsPrivacy")}
+                </p>
+                <div className="nl-button-row">
+                    <ButtonSkeleton label={t("partner.settings.editShared")} />
+                </div>
+            </section>
+            <hr className="nl-musecat-rule" />
+            <section className="nl-settings__zone nl-settings__zone--compact">
+                <p className="nl-component-title">
+                    {t("partner.settings.musecatAccountTitle")}
+                </p>
+                <DetailRows
+                    labels={(["arcades", "reports", "favorites"] as const).map(
+                        (scope) => t(`partner.settings.scope.${scope}`)
+                    )}
+                    withValue
+                />
+                <SkeletonText className="nl-metadata" width="m" />
+            </section>
+            <hr className="nl-musecat-rule" />
+            <div className="nl-button-row">
+                <ButtonSkeleton label={t("partner.settings.disconnect")} />
+            </div>
+        </>
     );
 }
 
@@ -129,14 +366,16 @@ function AccountRows({ t }: { t: Translate }) {
 }
 
 /**
- * 설정 분류 불러오기(2026-10-01) — 상세와 같은 줄 목록 틀(`nl-settings__rows` · `nl-settings__row`)을 그대로 쓴다.
- * 고정된 라벨 · 설명 · 로고는 실제 글자, 값 · 사진 · 조작부 자리만 스켈레톤. 프로필은 닉네임 칸(라벨 위)까지.
+ * 설정 분류 불러오기: 상세와 같은 줄 목록 틀(`nl-settings__rows`, `nl-settings__row`)을 그대로 쓴다.
+ * 고정된 라벨, 설명, 로고는 실제 글자, 값, 사진, 조작부 자리만 스켈레톤. 프로필은 닉네임 칸(라벨 위)까지.
  * 안내 문장은 화면 읽기에만
  */
 export default async function SettingsLoading({
     category,
+    partner,
 }: {
     category: "profile" | "privacy" | "connections" | "account";
+    partner?: string;
 }) {
     const { t } = await getServerI18n();
     return (
@@ -159,8 +398,12 @@ export default async function SettingsLoading({
                     <ProfileRows t={t} />
                 ) : category === "privacy" ? (
                     <PrivacyRows t={t} />
+                ) : category === "connections" && partner === "discord" ? (
+                    <DiscordDetail t={t} />
+                ) : category === "connections" && partner === "musecat" ? (
+                    <MusecatDetail t={t} />
                 ) : category === "connections" ? (
-                    <ConnectionRows />
+                    <ConnectionRows t={t} />
                 ) : (
                     <AccountRows t={t} />
                 )}

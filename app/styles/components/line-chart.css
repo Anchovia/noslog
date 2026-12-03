@@ -9,7 +9,7 @@
     gap: var(--nl-spacing-8);
     min-width: 0;
 }
-/* 세로 값 축 높이 = 그래프 틀 높이(LineChart 가 인라인으로 준다) — 축 숫자가 격자 틀과 같은 높이에 나뉜다 */
+/* 세로 값 축 높이: 그래프 틀 높이(LineChart 가 인라인으로 준다). 축 숫자가 격자 틀과 같은 높이에 나뉜다 */
 .noslog-ui .nl-line-chart__y {
     display: flex;
     flex-direction: column;
@@ -48,7 +48,7 @@
 .noslog-ui .nl-line-chart__state[data-placement="center"] {
     transform: translateY(-50%);
 }
-/* 선 색 = 선이 하나인 그래프(성장 추이 · 레이팅 곡선 · 점수 향상)는 series-single. 판정 추이는 지표마다 --nl-line-color 로 덮는다 */
+/* 선 색: 선이 하나인 그래프(성장 추이, 레이팅 곡선, 점수 향상)는 series-single. 판정 추이는 지표마다 --nl-line-color 로 덮는다 */
 .noslog-ui .nl-line-chart__grid {
     stroke: var(--nl-border-default);
     stroke-width: var(--nl-stroke-default);
@@ -116,7 +116,7 @@
     white-space: nowrap;
     width: max-content;
 }
-/* 눈금 자리를 정한 축 = 라벨 한 줄 높이 틀 안에 라벨마다 절대 위치(가로 위치만 그래프가 정한다) */
+/* 눈금 자리를 정한 축: 라벨 한 줄 높이 틀 안에 라벨마다 절대 위치(가로 위치만 그래프가 정한다) */
 .noslog-ui .nl-line-chart__x[data-ticks] {
     position: relative;
     height: var(--nl-type-line-height-16);
@@ -124,11 +124,11 @@
 .noslog-ui .nl-line-chart__x[data-ticks] > span {
     position: absolute;
 }
-/* 점 하나 = 라벨 가운데 */
+/* 점 하나: 라벨 가운데 */
 .noslog-ui .nl-line-chart__x[data-single] {
     justify-content: center;
 }
-/* 점마다 놓인 보이지 않는 버튼 — 키보드 · 화면 읽기로 점을 옮기는 용도. 마우스는 올리기만 해도 툴팁이 뜨고
+/* 점마다 놓인 보이지 않는 버튼: 키보드, 화면 읽기로 점을 옮기는 용도. 마우스는 올리기만 해도 툴팁이 뜨고
    누를 동작이 없으므로 손가락 커서를 쓰지 않는다(전역 button 규칙을 끈다) */
 .noslog-ui .nl-line-chart__target {
     position: absolute;
@@ -138,7 +138,7 @@
     border-radius: var(--nl-radius-small);
     cursor: default;
 }
-/* 툴팁 속 선 이름 = 기본 글자색 + 앞에 그 선의 색 점 8(선 색 글자는 툴팁 면 위 대비 4.5 미달,
+/* 툴팁 속 선 이름: 기본 글자색 + 앞에 그 선의 색 점 8(선 색 글자는 툴팁 면 위 대비 4.5 미달,
    점은 글자 아닌 단서라 3 : 1). 선과 같은 변수라 판정 추이의 지표별 색도 따라간다 */
 .noslog-ui .nl-line-chart__series-name {
     display: inline-flex;
@@ -172,7 +172,7 @@
     z-index: calc(var(--nl-layer-above) + 1);
     transform-origin: center bottom;
 }
-/* ⑧ 툴팁 — 나타날 때 .9 에서 커지며 페이드, 사라질 때 페이드만(당근 help-bubble). 점 아래에 뜨면 원점이 위 */
+/* ⑧ 툴팁: 나타날 때 .9 에서 커지며 페이드, 사라질 때 페이드만(당근 help-bubble). 점 아래에 뜨면 원점이 위 */
 .noslog-ui .nl-line-chart__tooltip[data-side="bottom"] {
     transform-origin: center top;
 }

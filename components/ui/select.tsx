@@ -9,7 +9,7 @@ import type { Ref } from "react";
 import { SelectFrame } from "@/components/ui/select-frame";
 import { cn } from "@/lib/cn";
 
-// Radix 항목은 빈 문자열 값을 쓸 수 없어서 "" 선택지(전국 · — 등)는 안에서만 이 값으로 바꿔 쓴다
+// Radix 항목은 빈 문자열 값을 쓸 수 없어서 "" 선택지(전국, : 등)는 안에서만 이 값으로 바꿔 쓴다
 const EMPTY = "__nl-select-empty__";
 const toItem = (value: string) => (value === "" ? EMPTY : value);
 const fromItem = (value: string) => (value === EMPTY ? "" : value);
@@ -21,8 +21,8 @@ export interface SelectOption {
 }
 
 /**
- * 폼 셀렉트 — 트리거는 입력칸과 같은 모양, 목록은 정렬 메뉴와 같은 한 모양
- * (선택 = 면 + 굵기 + 오른쪽 체크). 2026-09-14 M2
+ * 폼 셀렉트: 트리거는 입력칸과 같은 모양, 목록은 정렬 메뉴와 같은 한 모양
+ * (선택 = 면 + 굵기 + 오른쪽 체크).
  */
 export function Select({
     value,

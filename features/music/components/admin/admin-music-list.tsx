@@ -22,8 +22,8 @@ import { ADMIN_PAGE_SIZE, adminPageHref } from "@/lib/admin/page";
 import useDebouncedValue from "@/lib/hooks/use-debounced-value";
 
 /**
- * 관리자 악곡 목록(판 2) — 입력하면 300ms 뒤 자동 검색(대소문자 무시 · 번역 제목 · 가나 읽기)하고 1쪽으로 돌아간다.
- * 쪽 · 검색어 · 필터(상수 없음 · 번역 상태)는 모두 주소 값이라 새로고침 · 뒤로 가기에 그대로 남는다.
+ * 관리자 악곡 목록: 입력하면 300ms 뒤 자동 검색(대소문자 무시, 번역 제목, 가나 읽기)하고 1쪽으로 돌아간다.
+ * 쪽, 검색어, 필터(상수가 없다, 번역 상태)는 모두 주소 값이라 새로고침, 뒤로 가기에 그대로 남는다.
  */
 export default function AdminMusicList({
     data,

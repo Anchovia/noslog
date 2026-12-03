@@ -17,10 +17,10 @@ interface TierBandDropAreaProps {
     onOpenSearch: () => void;
 }
 
-// 끄는 동안 다른 채보는 비켜나지 않는다 — 놓을 때 한 번에 바뀌고 놓일 구간만 강조한다
+// 끄는 동안 다른 채보는 비켜나지 않는다. 놓을 때 한 번에 바뀌고 놓일 구간만 강조한다
 const stayInPlace: SortingStrategy = () => null;
 
-// 상수 구간의 채보 배치와 추가 슬롯을 한곳에서 관리함
+// 상수 구간의 채보 배치와 추가 슬롯을 한곳에서 관한다
 export default function TierBandDropArea({
     band,
     selectedEntryId,

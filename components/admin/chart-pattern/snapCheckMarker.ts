@@ -3,12 +3,12 @@ import type { Graphics } from "pixi.js";
 import type { ChartNote } from "@/lib/chart-pattern/schema";
 import { EDITOR_COLORS, hexToNumber } from "@/lib/chart-pattern/stageColors";
 
-/** 격자 밖 노트 표시 색 = 경고 표시색 — 선택(노랑) · 충돌(빨강) 과 구분되는 점선 */
+/** 격자 밖 노트 표시 색 = 경고 표시색: 선택(노랑), 충돌(빨강) 과 구분되는 점선 */
 const OFF_GRID_COLOR = hexToNumber(EDITOR_COLORS.warning);
 const DASH = 4;
 const GAP = 3;
 
-/** 점선 다각형(닫힘) — Pixi 에는 점선 획이 없어 변마다 잘라 그린다 */
+/** 점선 다각형(닫힘): Pixi 에는 점선 획이 없어 변마다 잘라 그린다 */
 function dashedPolygon(graphics: Graphics, points: number[]) {
     for (let index = 0; index < points.length; index += 2) {
         const x1 = points[index];
@@ -32,7 +32,7 @@ function dashedPolygon(graphics: Graphics, points: number[]) {
     graphics.stroke({ color: OFF_GRID_COLOR, width: 2, alpha: 0.95 });
 }
 
-/** 시각 댓글 자리(2026-09-24 B1) — 캔버스 가로 전체에 같은 경고 표시색 점선 2px */
+/** 시각 댓글 자리: 캔버스 가로 전체에 같은 경고 표시색 점선 2px */
 export function drawCommentLine(graphics: Graphics, width: number, y: number) {
     for (let start = 0; start < width; start += DASH + GAP) {
         graphics

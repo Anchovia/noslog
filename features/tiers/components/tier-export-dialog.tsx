@@ -33,7 +33,7 @@ import { formatTierValue } from "@/lib/tiers/tier-scope";
 import { sortTierBrowserEntries } from "./tier-browser-bands";
 import { tierStripValue } from "./tier-browser-card";
 
-// 창의 표시 선택(곡 이름 · 내 달성)은 이 브라우저에 기억한다(2026-09-22, PIU Scores 「Remembered for next time」)
+// 창의 표시 선택(곡 이름, 내 달성)은 이 브라우저에 기억한다(PIU Scores 「Remembered for next time」)
 const OPTIONS_KEY = "noslog-tier-export";
 type ExportOptions = { names: boolean; achievement: boolean };
 const DEFAULT_OPTIONS: ExportOptions = { names: false, achievement: true };
@@ -101,7 +101,7 @@ function TierExportPreview({
     }, [status]);
     const signedIn = overview.viewerId !== null;
     const showAchievement = signedIn && options.achievement;
-    // 지금 조건(필터 · 구간)의 구간 — 창에서 이 안의 구간을 골라 이미지에만 쓴다(페이지 필터는 그대로)
+    // 지금 조건(필터, 구간)의 구간: 창에서 이 안의 구간을 골라 이미지에만 쓴다(페이지 필터는 그대로)
     const available =
         overview.list?.bands.filter(
             (band) =>
@@ -113,7 +113,7 @@ function TierExportPreview({
         0
     );
     const [picked, setPicked] = useState(() => defaultExportBands(available));
-    // 500을 넘으면 처음부터 펼친 채 연다 — 막힌 자리에서 바로 고른다
+    // 500을 넘으면 처음부터 펼친 채 연다. 막힌 자리에서 바로 고른다
     const [picking, setPicking] = useState(
         () => availableTotal > TIER_EXPORT_MAX
     );
@@ -123,7 +123,7 @@ function TierExportPreview({
     const listBandCount =
         overview.list?.bands.filter((band) => band.totalCount > 0).length ?? 0;
     // 서열표의 모든 구간이 아니면 제목에 구간을 적는다(페이지 필터 대신 창에서 고른 구간)
-    // 곡이 있는 구간끼리 이어져 있으면 「12.5–13.5」(빈 구간은 끊긴 것으로 보지 않는다), 아니면 페이지 조건 토큰 표기
+    // 곡이 있는 구간끼리 이어져 있으면 「12.5 부터 13.5」(빈 구간은 끊긴 것으로 보지 않는다), 아니면 페이지 조건 토큰 표기
     const firstIndex = available.indexOf(bands[0]);
     const contiguous =
         bands.length > 1 &&
@@ -166,7 +166,7 @@ function TierExportPreview({
         if (blocked || !host.current) return;
         let cancelled = false;
         let objectUrl: string | null = null;
-        // 새 조건 · 표시로 다시 그리는 동안 이전 미리보기를 걷는다(외부 캔버스 · 주소 자원을 이 효과가 소유)
+        // 새 조건, 표시로 다시 그리는 동안 이전 미리보기를 걷는다(외부 캔버스, 주소 자원을 이 효과가 소유)
         setRendered(null);
         setFailed(false);
         void (async () => {
@@ -249,7 +249,7 @@ function TierExportPreview({
             cancelled = true;
             if (objectUrl) URL.revokeObjectURL(objectUrl);
         };
-        // bands · heading 은 query · overview 에서 나온다
+        // bands, heading 은 query, overview 에서 나온다
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [query, overview, options, attempt, locale, blocked, pickedKey]);
 
@@ -285,7 +285,7 @@ function TierExportPreview({
 
     return (
         <div className="nl-image-share__body" ref={host}>
-            {/* 담기는 것 — 지금 서열표 · 필터 조건 + 창에서 고른 구간. 오른쪽 「구간 고르기」 로 목록을 펼친다(R2) */}
+            {/* 담기는 것: 지금 서열표, 필터 조건 + 창에서 고른 구간. 오른쪽 「구간 고르기」 로 목록을 펼친다 */}
             <div className="nl-tier-export__scope">
                 <p className="nl-control nl-muted">
                     {t("tiers.export.scope", {
@@ -499,8 +499,8 @@ function TierExportPreview({
 }
 
 /**
- * 서열표 이미지 내보내기 — 제목 줄 ⋯ 메뉴 「이미지로 내보내기」 가 여는 창.
- * 프로필 카드 내보내기와 같은 창(nl-image-share): 담기는 범위 한 줄 → 미리보기 → 표시 선택 → 저장 · 복사 · 공유
+ * 서열표 이미지 내보내기: 제목 줄 ⋯ 메뉴 「이미지로 내보내기」 가 여는 창.
+ * 프로필 카드 내보내기와 같은 창(nl-image-share): 담기는 범위 한 줄, 미리보기, 표시 선택, 저장, 복사, 공유
  */
 export default function TierExportDialog({
     query,
@@ -516,9 +516,9 @@ export default function TierExportDialog({
     overview: TierBrowserOverview;
     title: string;
     conditions: string[];
-    /** 구간 값 목록 → 조건 글자(「12.5–13.5」 · 「13.5 외 2」) — 페이지 조건 토큰과 같은 표기 */
+    /** 구간 값 목록, 조건 글자(「12.5 부터 13.5」, 「13.5 외 2」): 페이지 조건 토큰과 같은 표기 */
     formatBands: (values: number[]) => string;
-    /** 제목 줄 ⋯ 메뉴 「이미지로 내보내기」 가 연다(2026-09-22 S7-a) — 창만 있고 여는 버튼은 없다 */
+    /** 제목 줄 ⋯ 메뉴 「이미지로 내보내기」 가 연다. 창만 있고 여는 버튼은 없다 */
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onCloseAutoFocus?: (event: Event) => void;

@@ -44,7 +44,7 @@ import ChartLeaderboard from "./chart-leaderboard";
 import PatternCriteriaDialog from "./pattern-criteria-dialog";
 import TierHistory from "./tier-history";
 
-/** 공개 채보가 없을 때 흐림 뒤에 둘 막대 — 읽히지 않는 자리표시라 값에 뜻이 없다 */
+/** 공개 채보가 없을 때 흐림 뒤에 둘 막대: 읽히지 않는 자리표시라 값에 뜻이 없다 */
 const PLACEHOLDER_STRENGTHS: PatternStrengths = {
     stairs: 0.6,
     repetition: 0.35,
@@ -54,9 +54,9 @@ const PLACEHOLDER_STRENGTHS: PatternStrengths = {
 const PLACEHOLDER_METER = 1;
 
 /**
- * 개요 탭 — ① 패턴 경향(가로 막대 4줄 + 변박 칸 막대 · 제목 줄 오른쪽 기준 전환) ② 내 기록 요약 띠 ③ 채보 정보
- * ④ 서열 변경 이력(접힘). 값이 없는 구역은 두지 않는다 (2026-09-16).
- * 채보 정보의 BPM · 노트 수 · 길이 · 수록일은 비어 있어도 줄을 두고 「추가」 로 기여를 받는다(2026-09-23)
+ * 개요 탭: ① 패턴 경향(가로 막대 4줄 + 변박 칸 막대, 제목 줄 오른쪽 기준 전환) ② 내 기록 요약 띠 ③ 채보 정보
+ * ④ 서열 변경 이력(접힘). 값이 없는 구역은 두지 않는다.
+ * 채보 정보의 BPM, 노트 수, 길이, 수록일은 비어 있어도 줄을 두고 「추가」 로 기여를 받는다
  */
 export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
     const t = useTranslations();
@@ -105,7 +105,7 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
                       ? `${chart.bpm_min}–${chart.bpm_max}`
                       : String(chart.bpm_min),
         },
-        // 공개 채보로 세는 값이라 채보가 없으면 「—」
+        // 공개 채보로 세는 값이라 채보가 없으면 「: 」
         {
             label: t("music.info.tempoChanges"),
             band: "values",
@@ -175,7 +175,7 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
                   band: "list" as const,
                   icon: LockKeyholeOpen,
                   numeric: false,
-                  // 한 단계 = 한 줄: 「→」 옮겨 간 이벤트 · 이 난이도의 별가루 수 (2026-09-18)
+                  // 한 단계 = 한 줄: 「, 」 옮겨 간 이벤트 이름
                   value: chart.unlockSteps.map((step, index) => (
                       <Fragment key={index}>
                           {index ? <br /> : null}
@@ -184,15 +184,7 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
                                     title: step.requires.title,
                                     difficulty: step.requires.difficulty,
                                 })
-                              : `${step.moved ? "→ " : ""}${step.name}${
-                                    step.stardust !== null
-                                        ? ` · ${t("music.info.stardust", {
-                                              count: step.stardust.toLocaleString(
-                                                  locale
-                                              ),
-                                          })}`
-                                        : ""
-                                }`}
+                              : `${step.moved ? "→ " : ""}${step.name}`}
                       </Fragment>
                   )),
               }
@@ -257,7 +249,7 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
                     </h2>
                     <PatternCriteriaDialog />
                     {tendency ? (
-                        // 지금 기준을 글자로, 누르면 다른 기준 — max-scouter 패턴 경향 기준 단추와 같다
+                        // 지금 기준을 글자로, 누르면 다른 기준: max-scouter 패턴 경향 기준 단추와 같다
                         <ActionButton
                             variant="ghost"
                             size="sm"
@@ -321,7 +313,7 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
                                                 value === null
                                                     ? undefined
                                                     : `${Math.round(value * 100)}%`,
-                                            // 0–4 단계 색을 25% 마다(파랑 → 하늘 → 노랑 → 주황 → 빨강)
+                                            // 0 부터 4 단계 색을 25% 마다(파랑, 하늘, 노랑, 주황, 빨강)
                                             color:
                                                 value === null
                                                     ? undefined
@@ -337,7 +329,7 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
                                             meter === null
                                                 ? undefined
                                                 : t(`pattern.meter.${meter}`),
-                                        // 막대와 같은 단계 색 — 3단계를 0–4 색에 비례로 맞춘다
+                                        // 막대와 같은 단계 색: 3단계를 0 부터 4 색에 비례로 맞춘다
                                         color:
                                             meter === null
                                                 ? undefined
@@ -363,7 +355,7 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
                 className="nl-overview__section nl-overview__card"
                 aria-labelledby={`${id}-record`}
             >
-                {/* 로그아웃이면 구역 행동을 제목 줄 오른쪽 끝 제목 링크로 권한다(가이드 2절 · 2026-09-18) */}
+                {/* 로그아웃이면 구역 행동을 제목 줄 오른쪽 끝 제목 링크로 권한다(가이드 2절) */}
                 <div className="nl-heading-row">
                     <h2 id={`${id}-record`} className="nl-section-title">
                         {t("detail.record")}

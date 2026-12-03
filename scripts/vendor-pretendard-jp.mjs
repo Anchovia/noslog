@@ -18,7 +18,7 @@ const argument = (name) =>
         .find((value) => value.startsWith("--" + name + "="))
         ?.slice(name.length + 3);
 const archive = argument("archive");
-// 화면용 공식 분할판(2026-10-15 D1) — 저장소 v1.3.9 태그의 dist/web/variable 분할 CSS 와
+// 화면용 공식 분할판: 저장소 v1.3.9 태그의 dist/web/variable 분할 CSS 와
 // packages/pretendard-jp/dist/web/variable/woff2-dynamic-subset 조각을 받은 폴더(jp-dynamic.css + subset/*.woff2)
 const subsetDirectory = argument("subset");
 if (!archive || !subsetDirectory) {
@@ -54,7 +54,7 @@ const directory = new URL(
     import.meta.url
 );
 const cssTarget = new URL("../app/styles/pretendard-jp.css", import.meta.url);
-// 화면 글꼴 — 저작권자가 배포한 분할판(unicode-range 조각) 그대로, 주소만 우리 경로로. 쓰는 글자 묶음만 받는다(2026-10-15 D1).
+// 화면 글꼴: 저작권자가 배포한 분할판(unicode-range 조각) 그대로, 주소만 우리 경로로. 쓰는 글자 묶음만 받는다.
 // 한 파일 원본은 북마클릿 오버레이(공식 사이트)용으로 그대로 둔다
 const subsetCss = await readFile(
     path.join(subsetDirectory, "jp-dynamic.css"),

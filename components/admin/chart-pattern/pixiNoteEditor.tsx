@@ -143,7 +143,7 @@ export default function PixiNoteEditor({
         }
         return ids;
     }, [document.notes, document.ticksPerQuarter]);
-    // 스냅 확인(격자 밖 노트) 점선 — 목록은 노트 검사기 아래 SnapCheckSection
+    // 스냅 확인(격자 밖 노트) 점선: 목록은 노트 검사기 아래 SnapCheckSection
     const offGridNoteIds = useMemo(
         () => new Set(findOffGridNotes(document).map((item) => item.id)),
         [document]
@@ -492,7 +492,7 @@ export default function PixiNoteEditor({
                 .lineTo(width, judgmentY + 0.5)
                 .stroke({ color: colors.judgment, width: 2 });
         }
-        // 시각 댓글 자리는 판정선 위에도 보이게 맨 마지막에(2026-09-24 B1)
+        // 시각 댓글 자리는 판정선 위에도 보이게 맨 마지막에
         for (const timeMs of commentTimes) {
             if (timeMs < startMs || timeMs > endMs) continue;
             drawCommentLine(

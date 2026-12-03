@@ -35,7 +35,7 @@ export default function GlobalError({
     useEffect(() => {
         recordClientError(error, "global-error-boundary");
         const documentLocale = document.documentElement.lang;
-        // 전역 오류 경계는 LocaleProvider 밖에 있어 문서 언어를 마운트 후 반영함
+        // 전역 오류 경계는 LocaleProvider 밖에 있어 문서 언어를 마운트 후 반한다
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setLocale(
             documentLocale === "ko" || documentLocale === "ja"

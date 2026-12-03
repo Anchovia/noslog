@@ -86,7 +86,7 @@ const queryPublished = unstable_cache(
 
 async function publishedEvents() {
     const now = new Date();
-    // unstable_cache 를 거치면 Date 가 ISO 문자열로 돌아온다 — 다시 Date 로
+    // unstable_cache 를 거치면 Date 가 ISO 문자열로 돌아온다. 다시 Date 로
     const date = (value: Date | string | null) =>
         value === null ? null : new Date(value);
     return (await queryPublished()).flatMap((record) => {
@@ -114,7 +114,7 @@ export async function getEventBoard() {
         PublicEventItem[]
     >;
 }
-// 사이트맵 — 공개판이 있는 글 전부(진행 중 · 예정 · 종료). 마지막 수정 = 공개판이 마지막으로 바뀐 때
+// 사이트맵: 공개판이 있는 글 전부(진행 중, 예정, 종료). 마지막 수정 = 공개판이 마지막으로 바뀐 때
 // (승인 상태면 마지막 검토 시각, 고친 판을 검토 중이면 그 전 공개 시각을 알 수 없어 처음 공개 시각)
 export async function getSitemapEvents() {
     const rows = await db.communityEvent.findMany({
@@ -130,7 +130,7 @@ export async function getSitemapEvents() {
     }));
 }
 
-// 홈 — 진행 중 가운데 끝나는 순 2개. 이벤트 조회가 실패해도 홈은 그대로 뜨고, 실패는 빈 목록과 따로 알린다
+// 홈: 진행 중 가운데 끝나는 순 2개. 이벤트 조회가 실패해도 홈은 그대로 뜨고, 실패는 빈 목록과 따로 알린다
 export async function getHomeLiveEvents(): Promise<
     { status: "ready"; events: PublicEventItem[] } | { status: "error" }
 > {
@@ -155,7 +155,7 @@ export async function getPublicEventDetail(id: number) {
     return { ...event, ...adjacentEvents(events, id) };
 }
 
-// 쓸 수 있는 사람 = 로그인 + 기록을 한 번 이상 동기화(2026-09-18 결정 3)
+// 쓸 수 있는 사람: 로그인 + 기록을 한 번 이상 동기화
 export async function getEventWriter() {
     const session = await getSession();
     if (!session.id) return { userId: null, eligible: false } as const;
@@ -203,9 +203,9 @@ function localeFrom(formData: FormData): Locale {
     return resolveLocale(value);
 }
 
-// 임시저장 · 게시 요청 — 한 액션. 게시 요청이면 검토 대기로, 아니면 임시저장.
+// 임시저장, 게시 요청: 한 액션. 게시 요청이면 검토 대기로, 아니면 임시저장.
 // 공개판은 건드리지 않는다(승인 때만 바뀐다)
-// 투표 저장이 막힌 이유 → 화면 문구 키 (2026-09-23 V2)
+// 투표 저장이 막힌 이유, 화면 문구 키
 class PollSaveAbort extends Error {
     constructor(readonly reason: PublishedPollSaveError) {
         super(reason);
@@ -290,7 +290,7 @@ export async function saveEvent(
         startsAt: eventDateStart(parsed.data.startDate),
         endsAt: eventDateEnd(parsed.data.endDate),
         bannerUrl,
-        // 임시저장은 「수정 요청」 을 그대로 둔다 — 사유가 다시 요청할 때까지 편집 화면 맨 위에 남는다
+        // 임시저장은 「수정 요청」 을 그대로 둔다. 사유가 다시 요청할 때까지 편집 화면 맨 위에 남는다
         status: (submit
             ? "pending"
             : existing?.status === "changes_requested"
@@ -302,7 +302,7 @@ export async function saveEvent(
         const quota = await claimUploadTokenQuota(writer.userId, "event-save");
         if (!quota.allowed)
             return { success: false, message: t("common.tooManyRequests") };
-        // 글과 투표를 한 번에 — 투표가 규칙에 막히면 글 저장도 되돌린다(2026-09-23 V2)
+        // 글과 투표를 한 번에: 투표가 규칙에 막히면 글 저장도 되돌린다
         const saved = await db.$transaction(async (tx) => {
             // 앞서 읽은 뒤에 반려됐으면 행을 찾지 못해 대기로 되돌리지 않는다
             const row = existing
@@ -315,7 +315,7 @@ export async function saveEvent(
                       data: { ...data, authorId: writer.userId },
                       select: { id: true, publishedAt: true },
                   });
-            // 공개판이 있으면 투표는 이미 공개 화면에 나가 있다 — 검토 없이 바뀌지 않게 마감 날짜만 받는다.
+            // 공개판이 있으면 투표는 이미 공개 화면에 나가 있다. 검토 없이 바뀌지 않게 마감 날짜만 받는다.
             // 공개 여부는 이 트랜잭션에서 고친 행으로 본다. 앞서 읽은 뒤에 승인됐어도 막는다
             const save = row.publishedAt ? savePublishedPoll : savePollWithPost;
             const failed = await save(
@@ -421,7 +421,7 @@ export async function requestEventBannerUpload(
 ) {
     return requestEventUpload("banner", contentType, requestedLocale);
 }
-// 본문 이미지(2026-09-18) — 대표 이미지와 같은 규칙 · 한도, 폴더만 events/{작성자}/image
+// 본문 이미지: 대표 이미지와 같은 규칙, 한도, 폴더만 events/{작성자}/image
 export async function requestEventImageUpload(
     contentType: string,
     requestedLocale?: string
@@ -429,7 +429,7 @@ export async function requestEventImageUpload(
     return requestEventUpload("image", contentType, requestedLocale);
 }
 
-// 저장하지 않고 버린 새 배너 — 내 폴더의 파일이고 어떤 글도 쓰지 않을 때만 지운다
+// 저장하지 않고 버린 새 배너: 내 폴더의 파일이고 어떤 글도 쓰지 않을 때만 지운다
 export async function discardEventBanner(url: string) {
     const writer = await getEventWriter();
     if (!writer.userId || !url) return;
@@ -440,7 +440,7 @@ export async function discardEventBanner(url: string) {
     if (!inUse) await deleteBlobIfOwned(url);
 }
 
-// 작성자 삭제(2026-09-18 D1 · P1) — 상태와 관계없이 자기 글은 지운다. 공개 중이면 목록 · 홈에서도 바로 사라진다.
+// 작성자 삭제: 상태와 관계없이 자기 글은 지운다. 공개 중이면 목록, 홈에서도 바로 사라진다.
 // 배너 파일은 작성자 폴더의 파일이고 다른 글이 쓰지 않을 때만 함께 지운다
 export async function deleteOwnEvent(
     id: number,

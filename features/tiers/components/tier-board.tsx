@@ -44,7 +44,7 @@ import TierDragOverlay from "./tier-board/tier-drag-overlay";
 
 export type { TierBandData } from "./tier-board/tier-board-types";
 
-// 서열표 검색, 선택과 드래그 변경 액션을 하위 구간 카드에 연결함
+// 서열표 검색, 선택과 드래그 변경 액션을 하위 구간 카드에 연한다
 export default function TierBoard({
     tierListId,
     bands,

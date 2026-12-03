@@ -12,7 +12,7 @@ import { contributionKeys } from "@/features/contributions/api/contribution-quer
 
 import ChartDraftCopyButton from "./chart-draft-copy-button";
 
-/** 에디터는 넓은 화면 도구 — 이 폭 아래에서는 들어가는 대신 안내(2026-09-24 F1) */
+/** 에디터는 넓은 화면 도구: 이 폭 아래에서는 들어가는 대신 안내 */
 const EDITOR_MIN_WIDTH = 1056;
 
 function myChartDraftOptions(chartId: number, signedIn: boolean) {
@@ -25,8 +25,58 @@ function myChartDraftOptions(chartId: number, signedIn: boolean) {
     } as const;
 }
 
+/** 내 초안 상태가 있으면 글자가 상태를 말한다. 없으면 기본 글자 */
+export function useChartDraftText(
+    chartId: number,
+    signedIn: boolean,
+    label: string
+) {
+    const t = useTranslations();
+    // 공개까지 끝난 초안은 다시 열면 지금 공개본으로 새로 시작하므로 상태 대신 원래 글(「고치기」)
+    const found = useQuery(myChartDraftOptions(chartId, signedIn)).data;
+    const draft = found?.status === "approved" ? null : found;
+    const text = draft
+        ? t("contribution.entry.myDraft", {
+              status: t(`contribution.draftStatus.${draft.status}`),
+          })
+        : label;
+    return { draft, text };
+}
+
+/** 좁은 화면에서 에디터 대신 보이는 「넓은 화면에서」 안내 창(주소 복사) */
+export function ChartDraftNarrowDialog({
+    open,
+    onOpenChange,
+    href,
+}: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    href: string;
+}) {
+    const t = useTranslations();
+    return (
+        <ModalDialog
+            open={open}
+            onOpenChange={onOpenChange}
+            title={t("contribution.entry.wideTitle")}
+            description={t("contribution.entry.wideBody")}
+            footer={
+                <>
+                    <Button
+                        variant="secondary"
+                        onClick={() => onOpenChange(false)}
+                    >
+                        {t("common.close")}
+                    </Button>
+                    <ChartDraftCopyButton href={href} />
+                </>
+            }
+        />
+    );
+}
+
 /**
- * 채보 초안으로 들어가는 링크(2026-09-24 A1) — 곡 상세 「채보 만들기 ›」 · 뷰어 머리 「고치기 ›」.
+ * 채보 초안으로 들어가는 링크: 곡 상세 「채보 만들기 ›」, 뷰어 머리 「고치기 ›」.
  * 내 초안이 있으면 글자가 상태를 말한다(「내 초안 · 수정 요청 ›」). 로그아웃이면 로그인으로,
  * 좁은 화면이면 에디터 대신 「넓은 화면에서」 안내 창(주소 복사).
  */
@@ -38,41 +88,27 @@ export default function ChartDraftEntry({
     label,
     className,
     icon,
-    iconOnly = false,
     chevron,
 }: {
     chartId: number;
     draftHref: string;
     loginHref: string;
     signedIn: boolean;
-    /** 초안이 없을 때 글자 — 「채보 만들기」 · 「고치기」 */
+    /** 초안이 없을 때 글자: 「채보 만들기」, 「고치기」 */
     label: string;
     className: string;
-    /** 글자 앞 아이콘 — 채보 뷰어 동작 버튼(2026-09-26) */
+    /** 글자 앞 아이콘: 채보 뷰어 동작 버튼 */
     icon?: ReactNode;
-    /** 아이콘만 보이고 글자는 스크린리더용(채보 뷰어 폰 동작 줄, 2026-09-26 Y1) */
-    iconOnly?: boolean;
     chevron?: ReactNode;
 }) {
-    const t = useTranslations();
     const [narrow, setNarrow] = useState(false);
     // 공개까지 끝난 초안은 다시 열면 지금 공개본으로 새로 시작하므로 상태 대신 원래 글(「고치기」)
-    const found = useQuery(myChartDraftOptions(chartId, signedIn)).data;
-    const draft = found?.status === "approved" ? null : found;
-    const text = draft
-        ? t("contribution.entry.myDraft", {
-              status: t(`contribution.draftStatus.${draft.status}`),
-          })
-        : label;
+    const { draft, text } = useChartDraftText(chartId, signedIn, label);
     if (!signedIn)
         return (
-            <IntentLink
-                href={loginHref}
-                className={className}
-                title={iconOnly ? label : undefined}
-            >
+            <IntentLink href={loginHref} className={className}>
                 {icon}
-                {iconOnly ? <span className="sr-only">{label}</span> : label}
+                {label}
                 {chevron}
             </IntentLink>
         );
@@ -81,7 +117,6 @@ export default function ChartDraftEntry({
             <IntentLink
                 href={draftHref}
                 className={className}
-                title={iconOnly ? text : undefined}
                 data-status={draft?.status}
                 onClick={(event) => {
                     if (window.innerWidth >= EDITOR_MIN_WIDTH) return;
@@ -90,25 +125,13 @@ export default function ChartDraftEntry({
                 }}
             >
                 {icon}
-                {iconOnly ? <span className="sr-only">{text}</span> : text}
+                {text}
                 {chevron}
             </IntentLink>
-            <ModalDialog
+            <ChartDraftNarrowDialog
                 open={narrow}
                 onOpenChange={setNarrow}
-                title={t("contribution.entry.wideTitle")}
-                description={t("contribution.entry.wideBody")}
-                footer={
-                    <>
-                        <Button
-                            variant="secondary"
-                            onClick={() => setNarrow(false)}
-                        >
-                            {t("common.close")}
-                        </Button>
-                        <ChartDraftCopyButton href={draftHref} />
-                    </>
-                }
+                href={draftHref}
             />
         </>
     );

@@ -27,7 +27,7 @@ interface Routes {
 
 const CSP_REPORT_PATH = "/api/csp-report";
 
-// 요청마다 새 nonce 를 요청 헤더의 CSP 에 넣으면 Next 가 읽어 프레임워크 · 페이지 스크립트에 붙인다.
+// 요청마다 새 nonce 를 요청 헤더의 CSP 에 넣으면 Next 가 읽어 프레임워크, 페이지 스크립트에 붙인다.
 // 스크립트만 강제하고(저장형 XSS 를 막는 층) 나머지 지시는 next.config 의 Report-Only 로 지켜본다
 function applyScriptPolicy(requestHeaders: Headers) {
     const nonce = btoa(crypto.randomUUID());
@@ -37,7 +37,7 @@ function applyScriptPolicy(requestHeaders: Headers) {
         `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${devEval}`,
         "object-src 'none'",
         "base-uri 'self'",
-        // 같은 이름의 헤더는 이 응답 값이 next.config 의 것을 덮는다 — 끼워 넣기 금지를 여기서도 적는다
+        // 같은 이름의 헤더는 이 응답 값이 next.config 의 것을 덮는다. 끼워 넣기 금지를 여기서도 적는다
         "frame-ancestors 'none'",
         `report-uri ${CSP_REPORT_PATH}`,
     ].join("; ");
@@ -86,7 +86,7 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
         request.method !== "HEAD"
     );
 
-    // Vercel Cron은 자체 Bearer 토큰으로 인증하고 사용자 세션을 사용하지 않음
+    // Vercel Cron은 자체 Bearer 토큰으로 인증하고 사용자 세션을 사용하지 않는다
     if (pathname.startsWith("/api/cron/")) {
         return;
     }
@@ -114,7 +114,7 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
             pathname === "/twitter-image";
 
         if (isMaintenanceBypass) {
-            // 점검 중에도 로그인 · 관리자 화면은 스크립트 정책을 받는다
+            // 점검 중에도 로그인, 관리자 화면은 스크립트 정책을 받는다
             return pathname === "/login" || pathname.startsWith("/admin")
                 ? nextWithScriptPolicy(request)
                 : undefined;
@@ -156,7 +156,7 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
     }
 
     const session = await getUncheckedSession();
-    // 언어 · 통계용 역할이 세션에 없을 때만 DB 를 읽어 세션에 채운다 — 로그인 API 호출마다 읽지 않게(2026-10-15 S8)
+    // 언어, 통계용 역할이 세션에 없을 때만 DB 를 읽어 세션에 채운다. 로그인 API 호출마다 읽지 않게
     const needsLocale = Boolean(session.id) && !isLocale(session.locale);
     const needsRole =
         shouldRecordApiCall && Boolean(session.id) && !session.role;
@@ -192,6 +192,10 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
         if (
             session.profileCompleted === false &&
             !pathname.startsWith("/onboarding") &&
+            pathname !== "/terms" &&
+            !pathname.startsWith("/terms/") &&
+            pathname !== "/privacy" &&
+            !pathname.startsWith("/privacy/") &&
             !pathname.startsWith("/discord/")
         ) {
             const destination = getSafeAuthReturnPath(
@@ -253,8 +257,8 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
     return response;
 }
 
-// 빼는 것은 public/ 의 실제 폴더 · 파일과 정적 아이콘 라우트뿐이다. 확장자로 빼면 /tiers/x.png 같은 페이지 주소가
-// 점검 · 온보딩 확인 없이 열린다
+// 빼는 것은 public/ 의 실제 폴더, 파일과 정적 아이콘 라우트뿐이다. 확장자로 빼면 /tiers/x.png 같은 페이지 주소가
+// 점검, 온보딩 확인 없이 열린다
 export const config = {
     matcher: [
         "/((?!_next/static|_next/image|fonts/|bg/|brand/|flag/|flags/|grade/|icon/|icons/|images/|.well-known/security.txt$|favicon.ico$|icon-192.png$).*)",

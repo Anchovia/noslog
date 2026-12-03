@@ -27,8 +27,8 @@ import {
 type FieldName = "value" | "evidenceUrl" | "evidenceNote";
 
 /**
- * 대기 현황(2026-10-01 G1) — 안내 문장 뒤에 「검토 대기 N건 · 가장 오래 기다린 제안 N일」.
- * 운영자가 한 명이라 처리 시점을 개인 알림 대신 공개 숫자로 말한다(IMDb · Wikipedia AfC · Yelp)
+ * 대기 현황: 안내 문장 뒤에 「검토 대기 N건 · 가장 오래 기다린 제안 N일」.
+ * 운영자가 한 명이라 처리 시점을 개인 알림 대신 공개 숫자로 말한다(IMDb, Wikipedia AfC, Yelp)
  */
 function QueueStatus({ open }: { open: boolean }) {
     const t = useTranslations();
@@ -54,16 +54,16 @@ function QueueStatus({ open }: { open: boolean }) {
     );
 }
 
-/** 입력 칸의 처음 글자 — 지금 값을 고치기 쉬운 모양으로(길이는 m:ss) */
+/** 입력 칸의 처음 글자: 지금 값을 고치기 쉬운 모양으로(길이는 m:ss) */
 function initialInput(field: ChartFieldProposalField, value: string | null) {
     if (value === null) return "";
     return field === "duration" ? formatProposalValue(field, value) : value;
 }
 
 /**
- * 채보 정보 제안 창(Compact, 2026-09-23 S2) — 값 + 근거(영상 · 공식 사이트 · 직접 확인).
+ * 채보 정보 제안 창(Compact): 값 + 근거(영상, 공식 사이트, 직접 확인).
  * 누구의 제안이든 운영자가 확인한 뒤 반영한다. 대기 중인 내 제안이 있으면 다시 내면 바뀐다고 알린다.
- * 지금 값 = 이름 → 값 줄, 발 = 취소 · 제안하기(2026-09-26 F1)
+ * 지금 값 = 이름, 값 줄, 발 = 취소, 제안하기
  */
 export default function ChartFieldProposalDialog({
     open,

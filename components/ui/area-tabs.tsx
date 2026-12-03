@@ -4,11 +4,12 @@ import * as Tabs from "@radix-ui/react-tabs";
 import type { ReactNode } from "react";
 import { useEffect, useId, useRef } from "react";
 
+import useScrollFade from "@/lib/hooks/use-scroll-fade";
 import useTabIndicator from "@/lib/hooks/use-tab-indicator";
 
 /**
- * 페이지 안 큰 구역을 바꾸는 1단 밑줄 탭(악곡 상세). 항목이 줄 폭을 나눠 채우고(2026-09-16), 모든 폭에서 탭이며 넘치면 가로로 스크롤한다 —
- * 높이 48 · 콘텐츠 폭 전체 구분선 · 글자와 밑줄은 2단 메트릭 탭과 같은 공용 `nl-tabs`. 부품 결정 ② (2026-09-14)
+ * 페이지 안 큰 구역을 바꾸는 1단 밑줄 탭(악곡 상세). 항목이 줄 폭을 나눠 채우고, 모든 폭에서 탭이며 넘치면 가로로 스크롤한다.
+ * 높이 48, 콘텐츠 폭 전체 구분선, 글자와 밑줄은 2단 메트릭 탭과 같은 공용 `nl-tabs`.
  */
 export default function AreaTabs<Value extends string>({
     value,
@@ -28,12 +29,13 @@ export default function AreaTabs<Value extends string>({
     const id = useId();
     const list = useRef<HTMLDivElement>(null);
     useTabIndicator(list, value);
-    // 선택된 탭이 가로 스크롤 밖에 있으면 보이는 곳으로 옮긴다 — 페이지는 세로로 움직이지 않는다
+    useScrollFade(list);
+    // 선택된 탭이 가로 스크롤 밖에 있으면 보이는 곳으로 옮긴다. 페이지는 세로로 움직이지 않는다
     useEffect(() => {
         const row = list.current;
         const active = row?.querySelector<HTMLElement>('[data-state="active"]');
         if (!row || !active) return;
-        // 탭 폭이 글자 폭이라 소수점이 생긴다 — 반올림하는 offset 값 대신 실제 상자로 잰다
+        // 탭 폭이 글자 폭이라 소수점이 생긴다. 반올림하는 offset 값 대신 실제 상자로 잰다
         const rowBox = row.getBoundingClientRect();
         const box = active.getBoundingClientRect();
         const left = box.left - rowBox.left + row.scrollLeft;

@@ -30,7 +30,7 @@ export const Default: Story = {
         ).toHaveValue(1);
     },
 };
-// 잘못된 칸 = 안 입력의 aria-invalid 를 겉 상자가 받아 빨간 경계. 포커스해도 흰 경계로 덮이지 않는다
+// 잘못된 칸: 안 입력의 aria-invalid 를 겉 상자가 받아 빨간 경계. 포커스해도 흰 경계로 덮이지 않는다
 export const Invalid: Story = {
     args: { "aria-invalid": true },
     play: async ({ canvasElement }) => {

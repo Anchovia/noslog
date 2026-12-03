@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
@@ -14,9 +15,9 @@ import { useAchievementText } from "@/features/achievements/components/use-achie
 import type { MessageKey } from "@/lib/i18n/message-types";
 
 /**
- * 누르거나 올리면 정보 카드가 뜨는 업적 배지(2026-09-25 M1) — 프로필 머리 진열 · 업적 페이지 촘촘한 격자가 같이 쓴다.
- * 카드 = osu! 메달 창 순서: 분류 → 큰 육각 → 제목 → 조건 → 구분선 → 달성 인원 · 달성일. 창 동작은 `TermHelp`.
- * 못 얻은 업적은 흐린 육각 · 첫 단계 조건만(달성 정보 없음).
+ * 누르거나 올리면 정보 카드가 뜨는 업적 배지: 프로필 머리 진열, 업적 페이지 촘촘한 격자가 같이 쓴다.
+ * 카드 = osu! 메달 창 순서: 분류, 큰 육각, 제목, 조건, 구분선, 달성 인원, 달성일. 창 동작은 `TermHelp`.
+ * 못 얻은 업적은 흐린 육각, 첫 단계 조건만(달성 정보가 없다).
  */
 export default function AchievementInfoBadge({
     achievementKey,
@@ -25,15 +26,19 @@ export default function AchievementInfoBadge({
     recipients,
     size,
     cell,
+    href,
 }: {
     achievementKey: string;
-    /** 0 = 아직 없음 */
+    /** 0 = 아직 없다 */
     tier: number;
     achievedAt?: string;
     recipients?: number;
     size: "inline" | "row";
     cell?: ReactNode;
+    /** 주면 누를 때 정보 카드를 고정하지 않고 이 주소로 간다(올리면 카드는 그대로 뜬다) */
+    href?: string;
 }) {
+    const router = useRouter();
     const t = useTranslations();
     const locale = useLocale();
     const text = useAchievementText();
@@ -87,6 +92,7 @@ export default function AchievementInfoBadge({
         <TermHelp
             plain
             ariaLabel={text.aria(achievementKey, tier)}
+            onActivate={href ? () => router.push(href) : undefined}
             content={card}
             popoverClassName="nl-floating-panel nl-achievement-card-popover"
         >

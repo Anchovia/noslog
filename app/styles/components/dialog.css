@@ -4,8 +4,8 @@
     z-index: var(--nl-window-layer);
     background: var(--nl-window-scrim);
 }
-/* 대화상자(GitHub · Primer 3칸 창) — 머리 · 본문 · 발. 면 · 모서리 · 그림자 없음은 아래 Spectrum 2 대화상자 규칙.
-   크기 = small 440 · medium 600(기본) · large 768(읽기 폭), 화면 가장자리 16 은 늘 비운다. 672 미만 입력 칸이 있는 창은 아래에서 전체 화면 */
+/* 대화상자(GitHub, Primer 3칸 창): 머리, 본문, 발. 면, 모서리, 그림자 없음은 아래 Spectrum 2 대화상자 규칙.
+   크기 = small 440, medium 600(기본), large 768(읽기 폭), 화면 가장자리 16 은 늘 비운다. 672 미만 입력 칸이 있는 창은 아래에서 전체 화면 */
 .noslog-ui .nl-dialog {
     --nl-dialog-width: 600px;
     position: fixed;
@@ -19,7 +19,7 @@
     overflow: hidden;
     transform: translate(-50%, -50%);
     border-radius: var(--nl-radius-overlay);
-    /* Spectrum 2 대화상자 = layer-2 면 · 모서리 extra-large · 그림자 없음(가림막이 높이를 보여 준다).
+    /* Spectrum 2 대화상자: layer-2 면, 모서리 extra-large, 그림자 없음(가림막이 높이를 보여 준다).
        투명 둘레는 고대비 모드에서 창 둘레를 그린다 */
     outline: var(--nl-stroke-default) solid transparent;
     background: var(--nl-surface-elevated);
@@ -30,7 +30,7 @@
 .noslog-ui .nl-dialog--large {
     --nl-dialog-width: var(--nl-container-reading);
 }
-/* 머리 = 제목(component-title) + 오른쪽 닫기(아이콘 버튼 M · 아이콘 20), 구분선 없음. 안쪽 12 · 오른쪽 16 · 왼쪽 24 */
+/* 머리: 제목(component-title) + 오른쪽 닫기(아이콘 버튼 M, 아이콘 20), 구분선이 없다. 안쪽 12, 오른쪽 16, 왼쪽 24 */
 .noslog-ui .nl-dialog__header {
     display: flex;
     flex: none;
@@ -41,7 +41,7 @@
     padding: var(--nl-spacing-12) var(--nl-spacing-16) var(--nl-spacing-12)
         var(--nl-spacing-24);
 }
-/* 대화상자 제목 20/28 · bold, 본문 14/20 */
+/* 대화상자 제목 20/28, bold, 본문 14/20 */
 .noslog-ui .nl-dialog__header :is(.nl-component-title, .nl-section-title) {
     font-size: var(--nl-type-size-20);
     line-height: var(--nl-type-dialog-title-line-height);
@@ -50,7 +50,7 @@
 .noslog-ui .nl-dialog__close {
     flex: none;
 }
-/* 본문 = 여기만 스크롤 · 안쪽 24 · 세로 간격 16 */
+/* 본문: 여기만 스크롤, 안쪽 24, 세로 간격 16 */
 .noslog-ui .nl-dialog__body {
     display: flex;
     flex: 1;
@@ -63,26 +63,26 @@
     font-size: var(--nl-type-size-14);
     line-height: var(--nl-type-line-height-ui);
 }
-/* 본문 칸은 줄지 않고 창이 낮으면 본문이 스크롤한다 — 검색 칸처럼 높이를 정한 칸이 글줄 높이로 눌리지 않게(2026-10-01 사용자).
+/* 본문 칸은 줄지 않고 창이 낮으면 본문이 스크롤한다. 검색 칸처럼 높이를 정한 칸이 글줄 높이로 눌리지 않게.
    남는 높이를 받아 제 목록만 줄이는 묶음(고정 기록 창)은 그 CSS 가 다시 줄게 한다 */
 .noslog-ui .nl-dialog__body > * {
     flex-shrink: 0;
 }
-/* 버튼 줄 = 오른쪽 끝에 「보조 → 주」(Primer · Atlassian · Apple · Fluent · Material 3) */
+/* 버튼 줄: 오른쪽 끝에 「보조, 주」(Primer, Atlassian, Apple, Fluent, Material 3) */
 .noslog-ui .nl-dialog__actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--nl-spacing-8);
     justify-content: flex-end;
 }
-/* 발 = 구분선 없음 · 안쪽 16 · 24, 버튼은 기본 크기 */
+/* 발: 구분선이 없다, 안쪽 16, 24, 버튼은 기본 크기 */
 .noslog-ui .nl-dialog__footer {
     flex: none;
     padding: var(--nl-spacing-16) var(--nl-spacing-24);
 }
-/* 떠 있는 대화상자(672 이상) = Spectrum 2 Dialog 여백 — 머리 위 · 좌우 32, 제목 → 본문 16, 발 위아래 32, 버튼 사이 12,
-   닫기 = 컨트롤 높이 정사각(모서리 control, 아이콘 버튼과 같다). 폰 전체 화면 창은 아래 폰 규칙 그대로(S2 터치 여백은 확인하지 못함).
-   이미지 내보내기 창은 머리 · 본문 · 닫기를 제 규칙(.nl-image-share)으로 그려서 뺀다 */
+/* 떠 있는 대화상자(672 이상) = Spectrum 2 Dialog 여백: 머리 위, 좌우 32, 제목, 본문 16, 발 위아래 32, 버튼 사이 12,
+   닫기 = 컨트롤 높이 정사각(모서리 control, 아이콘 버튼과 같다). 폰 전체 화면 창은 아래 폰 규칙 그대로(S2 터치 여백은 확인하지 못한다).
+   이미지 내보내기 창은 머리, 본문, 닫기를 제 규칙(.nl-image-share)으로 그려서 뺀다 */
 @media (min-width: 672px) {
     .noslog-ui
         .nl-dialog:not(.nl-dialog--confirm, .nl-image-share)
@@ -117,7 +117,7 @@
         border-radius: var(--nl-radius-control);
     }
 }
-/* 확인 창 — 큰 제목(section-title) · 구분선 없음 · 한 판(안쪽 24 · 제목 → 본문 12 · 본문 → 버튼 24) */
+/* 확인 창: 큰 제목(section-title), 구분선이 없다, 한 판(안쪽 24, 제목, 본문 12, 본문, 버튼 24) */
 .noslog-ui .nl-dialog--confirm {
     gap: var(--nl-spacing-12);
     padding: var(--nl-spacing-24);
@@ -132,8 +132,8 @@
 .noslog-ui .nl-dialog--confirm > .nl-dialog__footer {
     padding-top: var(--nl-spacing-12);
 }
-/* 672 미만 입력 칸이 있는 창 = 전체 화면(Primer 좁은 화면 규칙). 면 · 머리 · 구분선 · 창 제목 · 본문 간격 · 발은 전체 화면 창과 같고,
-   발 버튼은 오른쪽 글자 폭(Google 피드백 보내기). 이미지 내보내기 창 · 확인 창은 따로 */
+/* 672 미만 입력 칸이 있는 창: 전체 화면(Primer 좁은 화면 규칙). 면, 머리, 구분선, 창 제목, 본문 간격, 발은 전체 화면 창과 같고,
+   발 버튼은 오른쪽 글자 폭(Google 피드백 보내기). 이미지 내보내기 창, 확인 창은 따로 */
 @media (max-width: 671px) {
     .noslog-ui
         .nl-dialog:not(.nl-image-share, .nl-dialog--confirm):has(
@@ -251,13 +251,18 @@
         height: var(--nl-icon-large);
     }
 }
-/* 창 안에서는 목록이 창 높이를 채운다(2026-10-01 사용자) — 320 고정이면 큰 창에서 목록만 짧게 끊기고
+/* 창 안에서는 목록이 창 높이를 채운다. 320 고정이면 큰 창에서 목록만 짧게 끊기고
    빈 자리가 남는다. 창 본문이 스크롤을 넘겨주고 목록이 남는 높이를 모두 쓴다 */
 .noslog-ui .nl-dialog__body .nl-pick-list {
     flex: 1;
     max-height: none;
 }
-/* ④ 대화상자 · 전체 화면 창 — 가림막은 페이드, 상자는 1.3 에서 줄며 나타남(강조 곡선), 사라질 때 둘 다 페이드만.
+/* 창 면(surface-elevated)과 검색칸 면(surface-search)이 같은 값이라 창 안 검색칸이 입력칸으로 안 보인다.
+   창 본문 안에서는 한 단계 높은 surface-control 로 칠한다 */
+.noslog-ui .nl-dialog__body .nl-search {
+    background: var(--nl-surface-control);
+}
+/* ④ 대화상자, 전체 화면 창: 가림막은 페이드, 상자는 1.3 에서 줄며 나타남(강조 곡선), 사라질 때 둘 다 페이드만.
    크기는 scale 속성으로(가운데 맞춤 transform 과 따로) */
 .noslog-ui .nl-dialog-overlay[data-state="open"] {
     animation: nl-fade-in var(--nl-motion-duration-d2) var(--nl-ease-enter);
@@ -278,7 +283,7 @@
         forwards;
 }
 /* 창 부품은 포털 안에 셸 겹(div.noslog-ui)을 두므로 Radix 포털이 그 겹의 움직임만 보고 떼어 낸다.
-   창이 닫히는 동안 셸 겹도 같은 시간 버티게 해 페이드가 끝난 뒤 사라지게 한다(보이는 변화 없음) */
+   창이 닫히는 동안 셸 겹도 같은 시간 버티게 해 페이드가 끝난 뒤 사라지게 한다(보이는 변화가 없다) */
 .noslog-ui:has(
     > :is(.nl-dialog, .nl-full-dialog, .nl-photo-viewer)[data-state="closed"]
 ) {

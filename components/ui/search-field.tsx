@@ -19,9 +19,9 @@ export default function SearchField({
     ...props
 }: Omit<ComponentProps<"input">, "value"> & {
     leading?: ReactNode;
-    /** 지도 위에 떠 있는 검색 — 떠 있는 창 경계 · 그림자(2026-10-21 전면 대조 ③) */
+    /** 지도 위에 떠 있는 검색: 떠 있는 창 경계, 그림자 */
     floating?: boolean;
-    /** 같은 줄에 셀렉트와 놓일 때 — 혼자 놓일 때와 같은 40 */
+    /** 같은 줄에 셀렉트와 놓일 때: 혼자 놓일 때와 같은 40 */
     inline?: boolean;
     /** false 면 칸 안 돋보기 단추를 두지 않는다 */
     submit?: boolean;

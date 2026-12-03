@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronDown, Lock, MapPin } from "lucide-react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { Check, ChevronDown, Lock, MapPin } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import {
     useLocale,
@@ -25,16 +26,20 @@ import { contributionLevel } from "@/features/contributions/contribution-level";
 import ExamBadge from "@/features/exams/components/exam-badge";
 import ExamBadgeGroup from "@/features/exams/components/exam-badge-group";
 import ProfileShareDialog from "@/features/profile/components/profile-share-dialog";
-import { formatProfileDate } from "@/features/profile/profile-utils";
+import {
+    formatDiscordIdentity,
+    formatProfileDate,
+} from "@/features/profile/profile-utils";
 import type { OwnerPrivateFields } from "@/features/profile/server/owner-private-service";
 import type { ProfileHeaderContext } from "@/features/profile/server/profile-overview-service";
 import type {
     ProfileMode,
     ProfileUser,
 } from "@/features/profile/types/profile";
+import { serializeGlobalRankingQuery } from "@/features/rankings/schemas/global-ranking-schema";
 import { gradeBandTone, rankTone } from "@/lib/music/score-tone";
 
-/** 정보 줄 값 — 공개면 기본 글자색, 본인에게만 보이는 값은 흐린 채로 두고 화면 읽기에 「나에게만 보입니다」 */
+/** 정보 줄 값: 공개면 기본 글자색, 본인에게만 보이는 값은 흐린 채로 두고 화면 읽기에 「나에게만 보입니다」 */
 function MetaValue({
     item,
     onlyMe,
@@ -56,10 +61,10 @@ function MetaValue({
 }
 
 /**
- * 프로필 머리(2026-09-25 H3 · K2 · M2 · CM1) — 신원(아바타 · 이름 · 명판 · 라벨 · 업적 진열) · 정보 두 줄(2026-09-26 H1 —
- * 활동: 마지막 플레이 · (본인) 동기화, 계정: Discord · 오락실 · NOSTALGIA) · 모드 세그먼트 · 핵심 수치(공식 Grd 크게 + 세계 · 국가 · 레이팅).
- * 모드 이름 · 상위 % · 90일 변화는 두지 않는다(2026-09-26, 사용자 — 모드는 세그먼트가 말하고, 변화는 성장 추이에 있다).
- * 넓은 화면은 수치가 머리 오른쪽, 좁으면 메타 줄 아래로 쌓인다(폰은 세그먼트가 폭 전체). 점수 비공개면 모드 · 수치가 없다
+ * 프로필 머리: 신원(아바타, 이름, 명판, 라벨, 업적 진열), 정보 두 줄:
+ * 활동: 마지막 플레이, (본인) 동기화, 계정: Discord, 오락실, NOSTALGIA), 모드 세그먼트, 핵심 수치(공식 Grd 크게 + 세계, 국가, 레이팅).
+ * 모드 이름, 상위 %, 90일 변화는 두지 않는다(모드는 세그먼트가 말하고, 변화는 성장 추이에 있다).
+ * 넓은 화면은 수치가 머리 오른쪽, 좁으면 메타 줄 아래로 쌓인다(폰은 세그먼트가 폭 전체). 점수 비공개면 모드, 수치가 없다
  */
 export default function ProfileIdentity({
     user,
@@ -73,16 +78,16 @@ export default function ProfileIdentity({
 }: {
     user: ProfileUser;
     isOwner: boolean;
-    /** 본인에게만 — 공개 설정으로 숨긴 항목(자물쇠와 함께 보인다, 2026-09-26 P1) */
+    /** 본인에게만: 공개 설정으로 숨긴 항목(자물쇠와 함께 보인다) */
     privateFields?: OwnerPrivateFields | null;
-    /** 본인에게만 — 마지막 동기화: 끝났으면 「N일 전」(값), 아니면 상태 문장 */
+    /** 본인에게만: 마지막 동기화: 끝났으면 「N일 전」(값), 아니면 상태 문장 */
     sync?: { distance: string } | { message: string };
     showSyncAction?: boolean;
-    /** 업적 요약 — 머리 진열(2026-09-24 P5 · B1) */
+    /** 업적 요약: 머리 진열 */
     achievements?: AchievementSummary | null;
     /** 모드별 레이팅. 점수 비공개면 null */
     header: ProfileHeaderContext | null;
-    /** 구역 탭 — 1056 이상에서 머리 아래 줄(탭 + 모드)에 놓인다 */
+    /** 구역 탭: 1056 이상에서 머리 아래 줄(탭 + 모드)에 놓인다 */
     tabs?: ReactNode;
 }) {
     const locale = useLocale();
@@ -110,16 +115,18 @@ export default function ProfileIdentity({
     const name = user.username || t("common.unnamedUser");
     const discord = user.hide_discord_name
         ? ""
-        : [
-              user.discord_name,
-              user.discord_username ? `@${user.discord_username}` : "",
-          ]
-              .filter(Boolean)
-              .join(" ");
+        : formatDiscordIdentity(user.discord_name, user.discord_username);
+    const countryRegion =
+        user.country === "ko-KR"
+            ? "kr"
+            : user.country === "ja-JP"
+              ? "jp"
+              : null;
+    const router = useRouter();
     const hasExam = [user.exam_basic, user.exam_recital].some(
         (exam) => exam !== null && exam >= 1 && exam <= 10
     );
-    // 공개 값이 있으면 그대로, 본인에게는 숨긴 값도 비공개 표시로(2026-09-26 P1)
+    // 공개 값이 있으면 그대로, 본인에게는 숨긴 값도 비공개 표시로
     type Picked = { text: string; private: boolean; concealed?: boolean };
     const pick = (
         value: string | null | undefined,
@@ -168,7 +175,7 @@ export default function ProfileIdentity({
     ) : null;
     return (
         <>
-            {/* 폰(672 미만) — 카드 위 한 행: 왼쪽 「프로필」 제목, 오른쪽 끝 모드 세그먼트(카드 안 모드는 숨김) */}
+            {/* 폰(672 미만): 카드 위 한 행: 왼쪽 「프로필」 제목, 오른쪽 끝 모드 세그먼트(카드 안 모드는 숨김) */}
             <div className="nl-page-heading nl-profile-phone-head">
                 <p className="nl-page-title" aria-hidden="true">
                     {t("settings.profileTitle")}
@@ -196,10 +203,33 @@ export default function ProfileIdentity({
                             >
                                 {name}
                             </h1>
-                            <CountryMarker
-                                country={user.country}
-                                size="large"
-                            />
+                            {countryRegion ? (
+                                <ButtonLink
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    href={href(
+                                        `/rankings?${serializeGlobalRankingQuery(
+                                            {
+                                                mode,
+                                                metric: "grade",
+                                                region: countryRegion,
+                                                page: 1,
+                                            }
+                                        )}`
+                                    )}
+                                    aria-label={t("profile.headlineCountry")}
+                                >
+                                    <CountryMarker
+                                        country={user.country}
+                                        size="large"
+                                    />
+                                </ButtonLink>
+                            ) : (
+                                <CountryMarker
+                                    country={user.country}
+                                    size="large"
+                                />
+                            )}
                             {nostalgia ? (
                                 <TermHelp
                                     plain
@@ -277,7 +307,7 @@ export default function ProfileIdentity({
                                     {t("rankings.examNone")}
                                 </span>
                             )}
-                            {/* 업적 진열 — 명판 뒤 가운데. 명판 줄이기 폭 계산에는 넣지 않는다(넘치면 다음 줄) */}
+                            {/* 업적 진열: 명판 뒤 가운데. 명판 줄이기 폭 계산에는 넣지 않는다(넘치면 다음 줄) */}
                             {achievements ? (
                                 <AchievementShowcase summary={achievements} />
                             ) : null}
@@ -328,6 +358,11 @@ export default function ProfileIdentity({
                                     item={discordValue}
                                     icon={<DiscordIcon />}
                                     onlyMe={onlyMe}
+                                    copyValue={
+                                        discordValue.concealed
+                                            ? undefined
+                                            : discordValue.text
+                                    }
                                 />
                             ) : null}
                             {arcade ? (
@@ -336,6 +371,16 @@ export default function ProfileIdentity({
                                     item={arcade}
                                     icon={<MapPin aria-hidden />}
                                     onlyMe={onlyMe}
+                                    onOpen={
+                                        user.preferredArcade?.slug
+                                            ? () =>
+                                                  router.push(
+                                                      href(
+                                                          `/gamecenter/${user.preferredArcade?.slug}`
+                                                      )
+                                                  )
+                                            : undefined
+                                    }
                                 />
                             ) : null}
                             {isOwner ? (
@@ -390,12 +435,34 @@ function AccountButton({
     item,
     icon,
     onlyMe,
+    copyValue,
+    onOpen,
 }: {
     label: string;
     item: { text: string; private: boolean; concealed?: boolean };
     icon: ReactNode;
     onlyMe: string;
+    /** 주면 누름이 이 값을 복사한다(Discord 태그) */
+    copyValue?: string;
+    /** 주면 누름이 이동한다(선호 오락실 상세) */
+    onOpen?: () => void;
 }) {
+    const t = useTranslations();
+    const [copied, setCopied] = useState(false);
+    useEffect(() => {
+        if (!copied) return;
+        const timer = window.setTimeout(() => setCopied(false), 2000);
+        return () => window.clearTimeout(timer);
+    }, [copied]);
+    function copy(value: string) {
+        void navigator.clipboard.writeText(value).then(
+            () => {
+                setCopied(true);
+                toast.success(t("profile.discordCopied"));
+            },
+            () => toast.error(t("common.copyFailed"))
+        );
+    }
     return (
         <TermHelp
             plain
@@ -406,15 +473,24 @@ function AccountButton({
                     ? `${item.text} (${onlyMe})`
                     : item.text
             }
+            onActivate={
+                copyValue !== undefined ? () => copy(copyValue) : onOpen
+            }
         >
             <span className="nl-profile-identity__account">
-                {item.private ? <Lock aria-hidden /> : icon}
+                {copied ? (
+                    <Check aria-hidden />
+                ) : item.private ? (
+                    <Lock aria-hidden />
+                ) : (
+                    icon
+                )}
             </span>
         </TermHelp>
     );
 }
 
-/** 폭 672 미만 본인 보기 — 이름 행 오른쪽 끝에 공유 + 「더 보기」 단추 둘만 둔다(폭 고정). 메뉴 항목은 Discord · 선호 오락실 · 공유 */
+/** 폭 672 미만 본인 보기: 이름 행 오른쪽 끝에 공유 + 「더 보기」 단추 둘만 둔다(폭 고정). 메뉴 항목은 Discord, 선호 오락실, 공유 */
 function OwnerPhoneActions({
     user,
     mode,
@@ -480,7 +556,7 @@ function OwnerPhoneActions({
     );
 }
 
-/** 핵심 수치 띠(Grade ⌄ · 세계 순위 · 국가 순위). 머리 안과 폰 개요 탭 면에서 같은 모양으로 쓴다 */
+/** 핵심 수치 띠(Grade ⌄, 세계 순위, 국가 순위). 머리 안과 폰 개요 탭 면에서 같은 모양으로 쓴다 */
 export function ProfileHeadline({
     id,
     user,
@@ -511,7 +587,7 @@ export function ProfileHeadline({
                     aria-label={`${modeLabel} · ${shownMetric === "rating" ? "Rating" : "Grade"}`}
                 >
                     <div className="nl-profile-headline__grade">
-                        {/* Grade ↔ Rating(2026-09-26 T1) — 라벨 자리의 고르기, 순위 칸도 같이 바뀐다. 이름은 성장 추이 · 최고 기록 전환과 같게(세 언어 같음) */}
+                        {/* Grade ↔ Rating: 라벨 자리의 고르기, 순위 칸도 같이 바뀐다. 이름은 성장 추이, 최고 기록 전환과 같게(세 언어 같다) */}
                         <dt>
                             <CompactSelect
                                 size="sm"

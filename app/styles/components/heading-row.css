@@ -1,4 +1,4 @@
-/* 구역 제목 줄 HeadingRow — 제목 · 도움말 · 메타 · 오른쪽 끝 제목 링크. 좁으면 줄바꿈(열 8 · 행 4) */
+/* 구역 제목 줄 HeadingRow: 제목, 도움말, 메타, 오른쪽 끝 제목 링크. 좁으면 줄바꿈(열 8, 행 4) */
 .noslog-ui .nl-heading-row {
     display: flex;
     flex-wrap: wrap;
@@ -13,9 +13,11 @@
 .noslog-ui .nl-heading-row > .nl-heading-row__end {
     margin-left: auto;
 }
-/* 제목 줄 끝 동작(고스트 xsmall — 「선택 해제」 · 「다시 시도」) — 제목 줄 높이(구역 제목 줄 높이)를 늘리지 않게 위아래로,
+/* 제목 줄 끝 동작(고스트 xsmall: 「선택 해제」, 「다시 시도」): 제목 줄 높이(구역 제목 줄 높이)를 늘리지 않게 위아래로,
    잉크가 오른쪽 선에 서게 버튼 좌우 안쪽(14) 만큼 오른쪽으로 당긴다. 이동은 제목 링크 */
-.noslog-ui .nl-heading-row .nl-button--ghost.nl-button--xsmall:last-child {
+.noslog-ui
+    .nl-heading-row
+    .nl-button--ghost.nl-button--xsmall:not(.nl-button--icon):last-child {
     margin-block: calc(
         (
                 var(--nl-control-height-xsmall) -
@@ -25,9 +27,22 @@
     );
     margin-inline-end: calc(var(--nl-button-padding-inline) * -1);
 }
-/* 제목 줄 오른쪽 링크 「평가하기 ›」 · 「로그인하고 투표하기 ›」 — 홈 「전체 공지 ›」 와 같은 구역 제목 링크
-   (글자 control + 꺾쇠 16 · 간격 4 · 광학 −4). 누르는 영역은 위아래 12 넓힌다(글줄 + 24).
-   Spectrum 2 단독 링크 — medium, 올림 · 누름 · 키 포커스에 밑줄 · gray-900 */
+/* 제목 줄 끝 아이콘 버튼(고스트 32 정사각): 같은 높이, 잉크(아이콘 16)가 오른쪽 선에 서게 (32 − 16) / 2 만큼 당긴다 */
+.noslog-ui .nl-heading-row .nl-button--ghost.nl-button--icon:last-child {
+    margin-block: calc(
+        (
+                var(--nl-icon-button-size) -
+                    var(--nl-type-section-title-line-height)
+            ) /
+            -2
+    );
+    margin-inline-end: calc(
+        (var(--nl-icon-button-size) - var(--nl-icon-button-icon)) / -2
+    );
+}
+/* 제목 줄 오른쪽 링크 「평가하기 ›」, 「로그인하고 투표하기 ›」: 홈 「전체 공지 ›」 와 같은 구역 제목 링크
+   (글자 control + 꺾쇠 16, 간격 4, 광학 −4). 누르는 영역은 위아래 12 넓힌다(글줄 + 24).
+   Spectrum 2 단독 링크: medium, 올림, 누름, 키 포커스에 밑줄, gray-900 */
 .noslog-ui .nl-heading-link {
     position: relative;
     display: flex;
@@ -61,11 +76,11 @@
     width: var(--nl-icon-small);
     height: var(--nl-icon-small);
 }
-/* 꺾쇠 ›만 잉크 여백을 당긴다 — ↗(바깥 링크)는 잉크가 칸을 채워 당기지 않는다 */
+/* 꺾쇠 ›만 잉크 여백을 당긴다. ↗(바깥 링크)는 잉크가 칸을 채워 당기지 않는다 */
 .noslog-ui .nl-heading-link svg.lucide-chevron-right {
     margin-inline: calc(var(--nl-spacing-4) * -1);
 }
-/* 절 제목 뒤 앵커 — 제목에 올리거나 앵커에 키 포커스가 갈 때만 보인다(움직임 없이 바로). 아이콘 16 · 제목과 간격 8 */
+/* 절 제목 뒤 앵커: 제목에 올리거나 앵커에 키 포커스가 갈 때만 보인다(움직임 없이 바로). 아이콘 16, 제목과 간격 8 */
 .noslog-ui .nl-section-heading__anchor {
     display: inline-flex;
     align-items: center;

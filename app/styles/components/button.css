@@ -1,5 +1,5 @@
-/* 주 · 보조 · 위험 · 고스트의 기본 크기 = small 36(안쪽 14 · 글자와 아이콘 사이 4 · 모서리 control).
-   혼자 놓인 주 버튼만 `--large` 52(안쪽 20 · 사이 8 · 모서리 field). 높이로 맞추고 위아래 여백은 없다 */
+/* 주, 보조, 위험, 고스트의 기본 크기 = small 36(안쪽 14, 글자와 아이콘 사이 4, 모서리 control).
+   혼자 놓인 주 버튼만 `--large` 52(안쪽 20, 사이 8, 모서리 field). 높이로 맞추고 위아래 여백은 없다 */
 .noslog-ui .nl-button {
     display: inline-flex;
     min-height: var(--nl-button-height);
@@ -19,8 +19,8 @@
     font-weight: var(--nl-type-weight-medium);
     text-decoration: none;
 }
-/* 올림 · 누름 · 키 포커스 = 같은 색(Spectrum 2 hover · down · key-focus 같은 단계). 올림만 포인터 장치에서.
-   바쁨은 다시 누를 수 없어 올림 · 누름을 받지 않는다(Spectrum 2 pending) */
+/* 올림, 누름, 키 포커스 = 같은 색(Spectrum 2 hover, down, key-focus 같은 단계). 올림만 포인터 장치에서.
+   바쁨은 다시 누를 수 없어 올림, 누름을 받지 않는다(Spectrum 2 pending) */
 @media (hover: hover) {
     .noslog-ui
         .nl-button:not(
@@ -39,7 +39,7 @@
     ) {
     background: var(--nl-primary-hover);
 }
-/* 누름 축소(당근 SEED action-button) — 누르는 동안 크기마다 정한 배율로 줄고, 색은 ① 값으로 바뀐다. 동작 줄이기면 배율 1 */
+/* 누름 축소(당근 SEED action-button): 누르는 동안 크기마다 정한 배율로 줄고, 색은 ① 값으로 바뀐다. 동작 줄이기면 배율 1 */
 .noslog-ui .nl-button {
     transition:
         background-color var(--nl-motion-duration-d3) var(--nl-ease-easing),
@@ -64,8 +64,8 @@
     ):active {
     scale: var(--nl-press-scale-compact);
 }
-/* 크기 단계 — xsmall(size="sm" · "icon-sm")은 32, large(size="lg")는 혼자 놓인 주 버튼 52.
-   높이 · 안쪽 · 사이 · 모서리 변수만 바꾸고 나머지 규칙은 그대로 둔다 */
+/* 크기 단계: xsmall(size=sm, icon-sm)은 32, large(size=lg)는 혼자 놓인 주 버튼 52.
+   높이, 안쪽, 사이, 모서리 변수만 바꾸고 나머지 규칙은 그대로 둔다 */
 .noslog-ui .nl-button--xsmall {
     --nl-button-height: var(--nl-control-height-xsmall);
     --nl-icon-button-size: var(--nl-control-height-xsmall);
@@ -76,7 +76,12 @@
     --nl-button-gap: var(--nl-spacing-8);
     --nl-button-radius: var(--nl-radius-field);
 }
-/* 보조 = Spectrum 2 secondary fill(gray-100), 고스트 = ActionButton quiet(면 없음 · 모서리 8 · 좌우 12 · medium) */
+/* 목록을 이어 붙이는 「더 보기」: 높이 32(small), 안쪽 16. 다른 크기 변수는 그대로 */
+.noslog-ui .nl-button--more {
+    --nl-button-height: var(--nl-control-height-small);
+    --nl-button-padding-inline: var(--nl-spacing-16);
+}
+/* 보조 = Spectrum 2 secondary fill(gray-100), 고스트 = ActionButton quiet(면이 없다, 모서리 8, 좌우 12, medium) */
 .noslog-ui .nl-button--secondary {
     background: var(--nl-inner-control-face);
     color: var(--nl-content-strong);
@@ -86,7 +91,7 @@
     color: var(--nl-content-strong);
     font-weight: var(--nl-type-weight-medium);
 }
-/* 올림 · 누름 · 키 포커스 — 면 있는 보조 버튼은 control-hover, 면 없는 고스트는 interaction/row 면 · 글자 content/strong */
+/* 올림, 누름, 키 포커스: 면 있는 보조 버튼은 control-hover, 면 없는 고스트는 interaction/row 면, 글자 content/strong */
 @media (hover: hover) {
     .noslog-ui
         .nl-button--secondary:not(
@@ -128,7 +133,7 @@
     color: var(--nl-feedback-on-destructive);
     border-color: transparent;
 }
-/* 위험 버튼 = 올림 없음, 누름 · 키 포커스에서만 색이 바뀐다 */
+/* 위험 버튼: 올림이 없다, 누름, 키 포커스에서만 색이 바뀐다 */
 .noslog-ui
     .nl-button--danger:not(:disabled, [data-locked]):is(
         :not([aria-busy="true"]):active,
@@ -140,7 +145,7 @@
     width: calc(var(--nl-icon-small) - var(--nl-spacing-2));
     height: calc(var(--nl-icon-small) - var(--nl-spacing-2));
 }
-/* 아이콘 버튼 = small 36(xsmall 32) 정사각 · 아이콘 16 */
+/* 아이콘 버튼: small 36(xsmall 32) 정사각, 아이콘 16 */
 .noslog-ui .nl-button--icon {
     width: var(--nl-icon-button-size);
     height: var(--nl-icon-button-size);
@@ -152,13 +157,13 @@
     width: var(--nl-icon-button-icon);
     height: var(--nl-icon-button-icon);
 }
-/* 로그인이 필요해 지금은 쓸 수 없는 액션 — 비활성과 같은 모습이지만 hover·탭을 받아 이유(title·안내)를 보여 준다.
+/* 로그인이 필요해 지금은 쓸 수 없는 액션: 비활성과 같은 모습이지만 hover, 탭을 받아 이유(title, 안내)를 보여 준다.
    aria-disabled 는 busy 가 아닐 때만 비활성 모습이다: busy 버튼도 aria-disabled 를 쓰는데 busy 는 비활성처럼 보이면 안 된다 */
 .noslog-ui .nl-button[data-locked] {
     cursor: not-allowed;
 }
-/* 비활성 = 흐린 면 · 흐린 글자(투명도 대신 색). 고스트는 면 없이 글자만. 올림 규칙은 :not(:disabled) 로 막는다.
-   올림 · 누름 · 포커스 색보다 뒤에 두어 aria-disabled 링크도 비활성 색을 지킨다 */
+/* 비활성 = 흐린 면, 흐린 글자(투명도 대신 색). 고스트는 면 없이 글자만. 올림 규칙은 :not(:disabled) 로 막는다.
+   올림, 누름, 포커스 색보다 뒤에 두어 aria-disabled 링크도 비활성 색을 지킨다 */
 .noslog-ui
     .nl-button:is(
         :disabled,

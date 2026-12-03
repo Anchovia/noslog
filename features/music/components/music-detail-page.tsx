@@ -69,7 +69,7 @@ export default function MusicDetailPage({
             accountId: initialData.accountId,
         }),
         initialData: initialTarget ? initialData : undefined,
-        // 바꾸는 동안 머리는 이전 값을 pending 색으로 유지(느린 교체 규칙) — 탭 내용은 새 값이 올 때까지 스켈레톤
+        // 바꾸는 동안 머리는 이전 값을 pending 색으로 유지(느린 교체 규칙): 탭 내용은 새 값이 올 때까지 스켈레톤
         placeholderData: keepPreviousData,
     });
     const data = query.isPlaceholderData ? undefined : query.data;
@@ -142,7 +142,7 @@ export default function MusicDetailPage({
     }, [client, initialData.music.index]);
     return (
         <PageContainer className="nl-music-detail">
-            {/* 1056 미만: 머리 → 탭 세로. 1056+: 왼쪽 열(머리 카드, 레일 폭) + 오른쪽 탭 내용 (2026-09-16 데스크톱 B) */}
+            {/* 1056 미만: 머리, 탭 세로. 1056+: 왼쪽 열(머리 카드, 레일 폭) + 오른쪽 탭 내용 (데스크톱) */}
             <div className="nl-music-detail__layout">
                 <MusicEntityHeader
                     music={initialData.music}

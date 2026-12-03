@@ -28,7 +28,7 @@ import getSession from "@/lib/session";
 import { getUploadLimitMessage } from "@/lib/upload-rate-limit";
 import { requestImageUploadToken } from "@/lib/uploads/image-upload-token";
 
-/** 오락실이 아닌 일반 피드백은 사람마다 24시간에 이만큼 — 오락실 제보와 따로 센다 */
+/** 오락실이 아닌 일반 피드백은 사람마다 24시간에 이만큼: 오락실 제보와 따로 센다 */
 const FEEDBACK_DAILY_LIMIT = 10;
 
 type FeedbackFieldName = Extract<keyof FeedbackReportFormValues, string>;

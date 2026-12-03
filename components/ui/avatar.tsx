@@ -28,7 +28,7 @@ export default function Avatar({
 }: {
     src?: string | null;
     alt?: string;
-    /** 크기 단계 — 없으면 자리(부모)가 정한다(헤더는 칸을 채움) */
+    /** 크기 단계: 없으면 자리(부모)가 정한다(헤더는 칸을 채움) */
     size?: AvatarSize;
     className?: string;
     fallbackName?: string | null;

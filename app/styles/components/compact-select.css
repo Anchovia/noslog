@@ -3,13 +3,13 @@
     min-height: var(--nl-select-height);
     align-items: center;
     gap: var(--nl-spacing-4);
-    /* 상자 없는 셀렉트도 셀렉트와 같은 small 36 · 안쪽 8 14 */
+    /* 상자 없는 셀렉트도 셀렉트와 같은 small 36, 안쪽 8 14 */
     padding: var(--nl-select-padding);
     border-radius: var(--nl-radius-full);
     flex-shrink: 0;
     white-space: nowrap;
 }
-/* 한 단계 작게(size="sm") — 결과 줄 등. xsmall 32 */
+/* 한 단계 작게(size=sm): 결과 줄 등. xsmall 32 */
 .noslog-ui .nl-compact-select--compact {
     min-height: var(--nl-control-height-xsmall);
     padding-block: 0;
@@ -18,7 +18,7 @@
     width: var(--nl-icon-small);
     height: var(--nl-icon-small);
 }
-/* 상자 없는 셀렉트 = 면 없는 누르는 것 — 올림 · 키 포커스 · 누름 = interaction/row 면 · 글자 content/strong */
+/* 상자 없는 셀렉트 = 면 없는 누르는 것: 올림, 키 포커스, 누름 = interaction/row 면, 글자 content/strong */
 .noslog-ui .nl-compact-select:not(:disabled):is(:focus-visible, :active) {
     background: var(--nl-press-row);
     color: var(--nl-content-strong);
@@ -32,7 +32,7 @@
 .noslog-ui .nl-compact-select:disabled {
     color: var(--nl-content-disabled);
 }
-/* 상자 있는 CompactSelect = Spectrum 2 picker(면 gray-100 · 선 없음) */
+/* 상자 있는 CompactSelect: Spectrum 2 picker(면 gray-100, 선이 없다) */
 .noslog-ui .nl-compact-select--outlined {
     background: var(--nl-surface-control);
     font-size: var(--nl-type-size-14);
@@ -40,7 +40,7 @@
     font-weight: var(--nl-type-weight-regular);
 }
 @media (hover: hover) {
-    /* 올림 = Spectrum 2 picker 면 gray-200 · 글자 gray-900 */
+    /* 올림: Spectrum 2 picker 면 gray-200, 글자 gray-900 */
     .noslog-ui
         .nl-compact-select.nl-compact-select--outlined:not(:disabled):hover {
         background: var(--nl-press-surface);

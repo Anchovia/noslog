@@ -20,9 +20,9 @@ import {
 import { TIER_BAND_VALUES, tierListLabel } from "@/lib/tiers/tier-scope";
 
 /**
- * 서열표 안내 — 제목 아래 메타 글줄 끝 「안내」 글자 링크가 여는 설명 창(2026-09-22 A). 제목 뒤에는 스위처 꺾쇠만 둔다.
- * 이 표의 설명 · 쓰는 법 · 업데이트 날짜 · 목표 기준(Pianist 는 서열 상수별 기여 그래프)
- * 설명 → 핵심 값 줄(달성 기준 · 업데이트, 구분선 · 값 오른쪽 — 2026-09-26 I1) → 쓰는 법
+ * 서열표 안내: 제목 아래 메타 글줄 끝 「안내」 글자 링크가 여는 설명 창. 제목 뒤에는 스위처 꺾쇠만 둔다.
+ * 이 표의 설명, 쓰는 법, 업데이트 날짜, 목표 기준(Pianist 는 서열 상수별 기여 그래프)
+ * 설명, 핵심 값 줄(달성 기준, 업데이트, 구분선, 값 오른쪽), 쓰는 법
  */
 export default function TierRatingGuide({
     query,
@@ -33,7 +33,7 @@ export default function TierRatingGuide({
 }: {
     query: TierBrowserQuery;
     overview: TierBrowserOverview;
-    /** 제목 줄 ⋯ 메뉴 「서열표 안내」 도 같은 창을 연다(2026-09-22 S7-a) — 주면 열림을 밖에서 쥔다 */
+    /** 제목 줄 ⋯ 메뉴 「서열표 안내」 도 같은 창을 연다. 주면 열림을 밖에서 쥔다 */
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
     onCloseAutoFocus?: (event: Event) => void;
@@ -47,7 +47,7 @@ export default function TierRatingGuide({
         goal: tierListLabel(query.mode, query.goal),
     });
     const max = overview.theoreticalMax;
-    // S · 990k 는 달성 기준 점수를 이름 → 값 줄로(2026-09-26 I1). Pianist 는 아래 기여 그래프가 기준을 설명한다
+    // S, 990k 는 달성 기준 점수를 이름, 값 줄로. Pianist 는 아래 기여 그래프가 기준을 설명한다
     const minScore =
         query.goal === "s" ? 950_000 : query.goal === "990k" ? 990_000 : null;
     const points = max

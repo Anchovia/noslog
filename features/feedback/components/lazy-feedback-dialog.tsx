@@ -20,8 +20,8 @@ export function preloadFeedbackDialog() {
 }
 
 /**
- * 피드백 창(폼 · 검증 · 업로드)은 처음 열릴 때 받는다 — 모든 화면 셸 번들에 싣지 않게.
- * 한 번 열린 뒤에는 닫혀도 붙여 둔다(닫힘 움직임 · 쓰던 내용 유지).
+ * 피드백 창(폼, 검증, 업로드)은 처음 열릴 때 받는다. 모든 화면 셸 번들에 싣지 않게.
+ * 한 번 열린 뒤에는 닫혀도 붙여 둔다(닫힘 움직임, 쓰던 내용 유지).
  */
 export default function LazyFeedbackDialog(
     props: FeedbackDialogProps & { open: boolean }
@@ -32,7 +32,7 @@ export default function LazyFeedbackDialog(
 }
 
 /**
- * 코드가 오면 닫힌 채로 한 번 붙인 뒤 다음 프레임에 연다 — 전에 늘 붙어 있던 창과 같은 순서.
+ * 코드가 오면 닫힌 채로 한 번 붙인 뒤 다음 프레임에 연다. 전에 늘 붙어 있던 창과 같은 순서.
  * 열린 채 처음 붙으면 전체 화면 창의 뒤로 가기 기록(useOverlayHistory)이 개발 모드 이중 실행에서 창을 바로 닫는다.
  */
 function MountedFeedbackDialog(props: FeedbackDialogProps & { open: boolean }) {

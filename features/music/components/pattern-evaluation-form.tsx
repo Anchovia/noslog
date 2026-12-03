@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import * as Slider from "@radix-ui/react-slider";
+import { useId, useRef, useState } from "react";
 
 import {
     useLocalizedHref,
@@ -9,7 +10,7 @@ import {
 import ActionButton from "@/components/ui/action-button";
 import ButtonLink from "@/components/ui/button-link";
 import Disclosure from "@/components/ui/disclosure";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { StatusMessage } from "@/components/ui/status-message";
 import useCommunityMutation from "@/features/music/hooks/use-community-mutation";
 import type { CommunityData } from "@/features/music/schemas/community-schema";
 import {
@@ -21,10 +22,6 @@ import {
 import DeleteContributionDialog from "./delete-contribution-dialog";
 
 type Ratings = typeof EMPTY_PATTERN_RATINGS;
-type Status = "idle" | "saving" | "saved" | "failed";
-
-/** 연달아 누를 때 잠깐 모았다가 한 번에 저장 */
-const SAVE_DELAY = 400;
 
 const percent = (part: number, total: number) =>
     total ? Math.round((part / total) * 100) : 0;
@@ -38,9 +35,9 @@ const ratingsOf = (data: CommunityData): Ratings =>
     ) as Ratings;
 
 /**
- * 패턴 투표 — 축마다 이름 + 숫자 버튼 0~4. 저장 버튼 없이 누르면 바로 저장(연달아 누르면 모아서 한 번) (2026-09-17 A).
- * 펼친 내용 첫 줄(공용 제목 줄) = 왼쪽 평가 기준 한 줄 + ⓘ, 오른쪽 한 곳에 상태(저장 중 · 저장됨 · 실패 + 다시 시도).
- * 같은 숫자를 다시 누르면 그 축만 해제,
+ * 패턴 투표: 축마다 이름 + 막대 위 핀 하나(약함, 보통, 강함 세 자리). 핀을 옮긴 뒤 제목 줄 오른쪽 「저장」 을 눌러야 저장한다(서열 투표와 같은 방식).
+ * 펼친 내용 첫 줄(공용 제목 줄) = 왼쪽 평가 기준 한 줄 + ⓘ, 오른쪽 한 곳에 상태(저장 중, 저장된다, 실패 + 다시 시도).
+ * 놓인 핀을 움직이지 않고 다시 누르면 그 축만 해제,
  * 「선택 해제」 는 확인창 뒤 모든 축을 지운다. 의견은 같은 행이라 서버에 저장된 의견을 그대로 보낸다.
  */
 export default function PatternEvaluationForm({
@@ -60,10 +57,9 @@ export default function PatternEvaluationForm({
     const heading = useRef<HTMLHeadingElement>(null);
     const mutation = useCommunityMutation(chartId);
     const [ratings, setRatings] = useState<Ratings>(() => ratingsOf(data));
-    const [status, setStatus] = useState<Status>("idle");
+    const [error, setError] = useState<string | null>(null);
     const [clearing, setClearing] = useState(false);
-    const timer = useRef<number | null>(null);
-    const pending = useRef<Ratings | null>(null);
+    const pressed = useRef<number | null>(null);
     const savedOpinion = data.currentEvaluation?.opinion ?? "";
     const hasSaved = PATTERN_AXES.some(
         (axis) => data.currentEvaluation?.[axis] != null
@@ -73,33 +69,21 @@ export default function PatternEvaluationForm({
         !data.canEvaluate ||
         Boolean(data.currentEvaluation?.excluded);
 
-    // 서버 값이 바뀌면(다른 곳에서 저장 · 삭제) 저장 대기 중이 아닐 때만 따라간다 — 값 묶음(serverKey)이 바뀔 때만 본다
+    // 서버 값이 바뀌면(다른 곳에서 저장, 삭제) 저장 중이 아닐 때만 따라간다. 값 묶음(serverKey)이 바뀔 때만 본다
     const serverRatings = ratingsOf(data);
     const serverKey = PATTERN_AXES.map((axis) => serverRatings[axis]).join();
-    const followServer = useEffectEvent(() => {
-        if (timer.current !== null || mutation.isPending) return;
-        setRatings(ratingsOf(data));
-    });
-    useEffect(() => {
-        followServer();
-    }, [serverKey]);
-    // 「저장됨」 은 잠깐만 — 그 뒤엔 제목 줄 오른쪽이 「선택 해제」 로 돌아온다
-    useEffect(() => {
-        if (status !== "saved") return;
-        const handle = window.setTimeout(() => setStatus("idle"), 2000);
-        return () => window.clearTimeout(handle);
-    }, [status]);
-    useEffect(
-        () => () => {
-            if (timer.current !== null) window.clearTimeout(timer.current);
-        },
-        []
+    const [seenKey, setSeenKey] = useState(serverKey);
+    if (seenKey !== serverKey) {
+        setSeenKey(serverKey);
+        if (!mutation.isPending) setRatings(serverRatings);
+    }
+    const dirty = PATTERN_AXES.some(
+        (axis) => ratings[axis] !== serverRatings[axis]
     );
-
-    const persist = async (next: Ratings) => {
-        setStatus("saving");
+    const save = async () => {
+        setError(null);
         try {
-            const empty = PATTERN_AXES.every((axis) => next[axis] === null);
+            const empty = PATTERN_AXES.every((axis) => ratings[axis] === null);
             if (empty && !savedOpinion) {
                 if (hasSaved)
                     await mutation.mutateAsync({
@@ -109,32 +93,23 @@ export default function PatternEvaluationForm({
             } else {
                 await mutation.mutateAsync({
                     action: "save-evaluation",
-                    input: { chartId, ...next, opinion: savedOpinion },
+                    input: { chartId, ...ratings, opinion: savedOpinion },
                 });
             }
-            setStatus(pending.current ? "saving" : "saved");
-        } catch {
-            setStatus("failed");
+        } catch (failure) {
+            setError(
+                failure instanceof Error
+                    ? failure.message
+                    : t("community.action.failed")
+            );
         }
-    };
-    const schedule = (next: Ratings) => {
-        pending.current = next;
-        setStatus("saving");
-        if (timer.current !== null) window.clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => {
-            timer.current = null;
-            const value = pending.current;
-            pending.current = null;
-            if (value) void persist(value);
-        }, SAVE_DELAY);
     };
     const change = (
         axis: (typeof PATTERN_AXES)[number],
         value: number | null
     ) => {
-        const next = { ...ratings, [axis]: value };
-        setRatings(next);
-        schedule(next);
+        setError(null);
+        setRatings({ ...ratings, [axis]: value });
     };
     const hasAny = PATTERN_AXES.some((axis) => ratings[axis] !== null);
 
@@ -149,42 +124,26 @@ export default function PatternEvaluationForm({
                 titleRef={heading}
                 action={
                     !disabled ? (
-                        <div
-                            className="nl-pattern-form__state"
-                            role="status"
-                            aria-live="polite"
-                        >
-                            {status === "saving" ? (
-                                <span className="nl-metadata nl-muted">
-                                    {t("community.saving")}
-                                </span>
-                            ) : status === "saved" ? (
-                                <span className="nl-metadata nl-muted">
-                                    {t("community.savedShort")}
-                                </span>
-                            ) : status === "failed" ? (
-                                <>
-                                    <span className="nl-metadata nl-pattern-form__error">
-                                        {t("community.saveFailed")}
-                                    </span>
-                                    <ActionButton
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => void persist(ratings)}
-                                    >
-                                        {t("common.retry")}
-                                    </ActionButton>
-                                </>
-                            ) : hasAny ? (
-                                <ActionButton
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => setClearing(true)}
-                                >
-                                    {t("community.clearRating")}
-                                </ActionButton>
-                            ) : null}
-                        </div>
+                        dirty || !hasAny ? (
+                            <ActionButton
+                                variant="primary"
+                                size="sm"
+                                disabled={!dirty}
+                                busy={mutation.isPending}
+                                busyLabel={t("community.saving")}
+                                onClick={() => void save()}
+                            >
+                                {t("community.saveVote")}
+                            </ActionButton>
+                        ) : (
+                            <ActionButton
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setClearing(true)}
+                            >
+                                {t("community.clearRating")}
+                            </ActionButton>
+                        )
                     ) : undefined
                 }
             >
@@ -246,31 +205,59 @@ export default function PatternEvaluationForm({
                                         </strong>{" "}
                                         {t("pattern.vote.strong")}
                                     </span>
-                                    <SegmentedControl
+                                    <Slider.Root
                                         className="nl-pattern-axis__vote"
-                                        size="sm"
-                                        label={t("pattern.vote.label", {
-                                            axis: axisName,
-                                        })}
-                                        value={
-                                            value === null
-                                                ? null
-                                                : PATTERN_STEPS[value]
+                                        min={0}
+                                        max={PATTERN_STEPS.length - 1}
+                                        step={1}
+                                        value={[value ?? 1]}
+                                        disabled={disabled}
+                                        onValueChange={([next]) =>
+                                            change(axis, next)
                                         }
-                                        onValueChange={(step) => {
-                                            const next =
-                                                PATTERN_STEPS.indexOf(step);
-                                            change(
-                                                axis,
-                                                next === value ? null : next
-                                            );
-                                        }}
-                                        options={PATTERN_STEPS.map((step) => ({
-                                            value: step,
-                                            label: t(`pattern.vote.${step}`),
-                                            disabled,
-                                        }))}
-                                    />
+                                    >
+                                        <Slider.Thumb
+                                            className="nl-range__thumb nl-pattern-axis__pin"
+                                            data-unset={
+                                                value === null ? "" : undefined
+                                            }
+                                            aria-label={t(
+                                                "pattern.vote.label",
+                                                {
+                                                    axis: axisName,
+                                                }
+                                            )}
+                                            aria-valuetext={
+                                                value === null
+                                                    ? t("pattern.vote.none")
+                                                    : t(
+                                                          `pattern.vote.${PATTERN_STEPS[value]}`
+                                                      )
+                                            }
+                                            onPointerDown={() => {
+                                                pressed.current = value;
+                                            }}
+                                            onKeyDown={(event) => {
+                                                if (
+                                                    value === null &&
+                                                    (event.key === "Enter" ||
+                                                        event.key === " ")
+                                                ) {
+                                                    event.preventDefault();
+                                                    change(axis, 1);
+                                                }
+                                            }}
+                                            onClick={() => {
+                                                if (disabled) return;
+                                                if (value === null)
+                                                    change(axis, 1);
+                                                else if (
+                                                    pressed.current === value
+                                                )
+                                                    change(axis, null);
+                                            }}
+                                        />
+                                    </Slider.Root>
                                     <span className="nl-pattern-axis__count nl-metadata">
                                         {t("music.info.players", {
                                             count: summary.count,
@@ -280,6 +267,13 @@ export default function PatternEvaluationForm({
                             );
                         })}
                     </div>
+                    {error ? (
+                        <StatusMessage
+                            severity="danger"
+                            role="alert"
+                            title={error}
+                        />
+                    ) : null}
                     {disabled ? (
                         <div className="nl-pattern-lock__overlay">
                             <div className="nl-floating-panel nl-pattern-lock__card">
@@ -312,11 +306,6 @@ export default function PatternEvaluationForm({
                     open={clearing}
                     onOpenChange={setClearing}
                     onConfirm={async () => {
-                        if (timer.current !== null) {
-                            window.clearTimeout(timer.current);
-                            timer.current = null;
-                            pending.current = null;
-                        }
                         const empty = { ...EMPTY_PATTERN_RATINGS };
                         if (savedOpinion)
                             await mutation.mutateAsync({
@@ -333,7 +322,7 @@ export default function PatternEvaluationForm({
                                 chartId,
                             });
                         setRatings(empty);
-                        setStatus("idle");
+                        setError(null);
                     }}
                     onDeleted={() => heading.current?.focus()}
                 />

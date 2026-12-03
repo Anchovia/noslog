@@ -4,7 +4,7 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 import { serverEnv } from "@/lib/env/server";
 
-/** X 토큰 보관 — AES-256-GCM, 무작위 96비트 IV, AAD 로 다른 칸에 옮겨 붙이지 못하게 한다(뮤즈캣 토큰 보관과 같은 방식, 키는 따로) */
+/** X 토큰 보관: AES-256-GCM, 무작위 96비트 IV, AAD 로 다른 칸에 옮겨 붙이지 못하게 한다(뮤즈캣 토큰 보관과 같은 방식, 키는 따로) */
 function key() {
     const value = serverEnv.X_TOKEN_KEY;
     const bytes = value ? Buffer.from(value, "base64") : null;

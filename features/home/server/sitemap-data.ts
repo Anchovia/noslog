@@ -2,9 +2,9 @@ import "server-only";
 
 import db from "@/lib/db";
 
-/** 사이트맵에 싣는 공개 악곡 · 서열표 · 진행 중 빙고(2026-10-16 D8 — 라우트에서 옮김) */
+/** 사이트맵에 싣는 공개 악곡, 검정, 오락실, 진행 중 빙고(서열표 상세 주소는 목록으로 넘기는 이동이라 싣지 않는다) */
 export async function getSitemapSources(now: Date) {
-    const [musics, tierLists, bingos] = await Promise.all([
+    const [musics, exams, arcades, bingos] = await Promise.all([
         db.music.findMany({
             select: {
                 index: true,
@@ -14,9 +14,17 @@ export async function getSitemapSources(now: Date) {
                 },
             },
         }),
-        db.tierList.findMany({
+        db.exam.findMany({
             where: { status: "published" },
             select: { slug: true, updatedAt: true },
+        }),
+        db.arcade.findMany({
+            where: { isActive: true },
+            select: {
+                id: true,
+                updatedAt: true,
+                publicDetails: { select: { slug: true } },
+            },
         }),
         db.bingo.findMany({
             where: {
@@ -31,5 +39,14 @@ export async function getSitemapSources(now: Date) {
             select: { id: true, updatedAt: true },
         }),
     ]);
-    return { musics, tierLists, bingos };
+    return {
+        musics,
+        exams,
+        // 공개 주소가 없는 오락실은 번호가 주소다(toPublicArcade 와 같은 규칙)
+        arcades: arcades.map((arcade) => ({
+            slug: arcade.publicDetails?.slug ?? String(arcade.id),
+            updatedAt: arcade.updatedAt,
+        })),
+        bingos,
+    };
 }

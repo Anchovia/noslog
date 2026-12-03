@@ -55,12 +55,12 @@ function FieldError({ message }: { message?: string }) {
     );
 }
 
-// 읽기 줄 · 표의 빈 값
+// 읽기 줄, 표의 빈 값
 function readValue(value: string | null | undefined) {
     return value ? value : "-";
 }
 
-// 서랍 바닥 — 「취소 · 저장」 오른쪽. 저장은 서랍 본문의 폼을 form 속성으로 제출한다
+// 서랍 바닥: 「취소 · 저장」 오른쪽. 저장은 서랍 본문의 폼을 form 속성으로 제출한다
 export function DrawerFooter({
     formId,
     isSubmitting,
@@ -128,7 +128,7 @@ export function MusicMetadataForm({
         shouldFocusError: false,
     });
 
-    // 서랍을 열 때마다 저장된 값에서 시작한다 — 취소한 입력이 다음에 남지 않게
+    // 서랍을 열 때마다 저장된 값에서 시작한다. 취소한 입력이 다음에 남지 않게
     function openEditor() {
         reset(defaultValues);
         setOpen(true);
@@ -349,7 +349,7 @@ function ChartMetadataRow({ chart, musicIndex }: ChartMetadataFormProps) {
         shouldFocusError: false,
     });
 
-    // 서랍을 열 때마다 저장된 값에서 시작한다 — 취소한 입력이 다음에 남지 않게
+    // 서랍을 열 때마다 저장된 값에서 시작한다. 취소한 입력이 다음에 남지 않게
     function openEditor() {
         reset(chartMetadataDefaultValues(chart, musicIndex));
         setOpen(true);

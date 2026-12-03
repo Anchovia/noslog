@@ -19,13 +19,13 @@ import type { MusecatSettings } from "@/features/partner/server/partner-settings
 const DISCORD_DETAIL_QUERY = "?category=connections&partner=discord";
 const DISCORD_SCOPES = ["id", "name", "avatar"] as const;
 
-/** 설정 › 연결 목록 — 줄마다 누르면 상세로 간다. Discord 와 뮤즈캣이 같은 모양 */
+/** 설정 › 연결 목록: 줄마다 누르면 상세로 간다. Discord 와 뮤즈캣이 같은 모양 */
 export default function ConnectionSettings({
     displayName,
     musecat,
 }: {
     displayName: string;
-    /** 뮤즈캣 연동(2026-10-20) — visible 일 때만 줄을 보인다 */
+    /** 뮤즈캣 연동: visible 일 때만 줄을 보인다 */
     musecat?: MusecatSettings;
 }) {
     const t = useTranslations();
@@ -61,7 +61,7 @@ export default function ConnectionSettings({
     );
 }
 
-/** Discord 연결 상세 — 뮤즈캣 상세와 같은 순서. 로그인 계정이라 「연결 끊기」 대신 새로고침 · 계정 변경을 둔다 */
+/** Discord 연결 상세: 뮤즈캣 상세와 같은 순서. 로그인 계정이라 「연결 끊기」 대신 새로고침, 계정 변경을 둔다 */
 export function DiscordConnectionDetail({
     displayName,
     error,
@@ -172,7 +172,7 @@ export function DiscordConnectionDetail({
                 </ul>
             </section>
             <div className="nl-settings__zone nl-settings__zone--compact">
-                {/* Discord 로 가는 버튼은 Discord 색(2026-10-01 사용자) — 로그인 화면 · 다시 인증과 같은 부품 */}
+                {/* Discord 로 가는 버튼은 Discord 색: 로그인 화면, 다시 인증과 같은 부품 */}
                 <div className="nl-button-row">
                     <ActionButton
                         variant="secondary"

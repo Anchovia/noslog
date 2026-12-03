@@ -4,30 +4,30 @@ import { cn } from "@/lib/cn";
 
 interface StackedBarSegment {
     key: string;
-    /** 0 이상 — 줄 안 합계에 대한 비율로 그린다 */
+    /** 0 이상: 줄 안 합계에 대한 비율로 그린다 */
     value: number;
-    /** 조각 색(CSS 색 · 토큰 변수) */
+    /** 조각 색(CSS 색, 토큰 변수) */
     color: string;
-    /** 거른 조각 — 같은 색에 투명도 0.5 */
+    /** 거른 조각: 같은 색에 투명도 0.5 */
     dimmed?: boolean;
 }
 
 export interface StackedBarRow {
     key: string;
-    /** 줄 라벨 — 모든 줄에 없으면 라벨 열 없이 막대만(프로필 판정 요약 한 줄) */
+    /** 줄 라벨: 모든 줄에 없으면 라벨 열 없이 막대만(프로필 판정 요약 한 줄) */
     label?: string;
-    /** 라벨 글자 색(CSS 색 · 토큰 변수) — 없으면 subdued(프로필 레벨별 달성의 레벨 색) */
+    /** 라벨 글자 색(CSS 색, 토큰 변수): 없으면 subdued(프로필 레벨별 달성의 레벨 색) */
     labelColor?: string;
     segments: StackedBarSegment[];
-    /** 줄 오른쪽 값(metric-value) — 한 줄이라도 있으면 모든 줄에 값 칸이 생긴다(프로필 레벨별 달성) */
+    /** 줄 오른쪽 값(metric-value): 한 줄이라도 있으면 모든 줄에 값 칸이 생긴다(프로필 레벨별 달성) */
     value?: ReactNode;
-    /** 있으면 접고 펴는 줄 — true 면 접힘. 펼침 판(`nl-disclosure-panel`)처럼 높이 · 불투명도가 바뀐다 */
+    /** 있으면 접고 펴는 줄: true 면 접힘. 펼침 판(`nl-disclosure-panel`)처럼 높이, 불투명도가 바뀐다 */
     hidden?: boolean;
 }
 
 /**
- * 누적 막대 — 전체 중 부분(판정 비율 등)을 한 줄로, 줄을 겹쳐 나 · 평균을 비교.
- * 줄 = 라벨 metadata(최소 40) · 트랙 8(모서리 4 · track), 줄 사이 8 · 열 사이 12, 조각 사이 틈 없음.
+ * 누적 막대: 전체 중 부분(판정 비율 등)을 한 줄로, 줄을 겹쳐 나, 평균을 비교.
+ * 줄: 라벨 metadata(최소 40), 트랙 8(모서리 4, track), 줄 사이 8, 열 사이 12, 조각 사이 틈은 없다.
  * 줄 오른쪽 값 칸은 선택(값 metric-value, 열 사이 12). 정확한 값은 곁의 목록이 말하므로 막대는 화면 읽기 프로그램에서 숨긴다.
  */
 export default function StackedBar({

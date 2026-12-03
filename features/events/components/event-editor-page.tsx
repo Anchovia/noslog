@@ -15,7 +15,7 @@ import EventEditor from "./event-editor";
 type OwnEvent = NonNullable<Awaited<ReturnType<typeof getOwnEvent>>>;
 const WEEK_MS = 6 * 24 * 60 * 60 * 1000;
 
-// 글쓰기 · 고치기 페이지 — 수정 요청 · 반려 사유는 편집 화면 맨 위(2026-09-18 결정 2)
+// 글쓰기, 고치기 페이지: 수정 요청, 반려 사유는 편집 화면 맨 위
 export default async function EventEditorPage({
     event,
     eligible,

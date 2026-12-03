@@ -32,7 +32,7 @@ export default function MetricSwitch<Value extends string>({
         buttons[next]?.focus();
     }
     return (
-        // 2단 밑줄 탭 — 모양은 공용 `nl-tabs`, 의미는 전환 버튼 묶음(aria-pressed) · 부품 결정 ②
+        // 2단 밑줄 탭: 모양은 공용 `nl-tabs`, 의미는 전환 버튼 묶음(aria-pressed)
         <div
             ref={list}
             className="nl-tabs nl-metric-switch"

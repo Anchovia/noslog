@@ -27,14 +27,21 @@ export async function generateMetadata({ params }: Props) {
     const { slug, id } = await params;
     const { locale, t } = await getServerI18n();
     const found = await loadCabinet(slug, id);
+    if (!found)
+        return createPageMetadata({
+            title: t("arcades.title"),
+            path: getLocalizedHref("/gamecenter", locale),
+            noIndex: true,
+        });
+    const cabinet =
+        found.cabinet.label ??
+        t("arcades.cabinetNumber", { count: found.cabinet.position + 1 });
     return createPageMetadata({
-        title:
-            found?.cabinet.label ??
-            (found
-                ? t("arcades.cabinetNumber", {
-                      count: found.cabinet.position + 1,
-                  })
-                : t("arcades.title")),
+        title: cabinet,
+        description: t("arcades.cabinetMetaDescription", {
+            arcade: found.arcade.name,
+            cabinet,
+        }),
         path: getLocalizedHref(`/gamecenter/${slug}/cabinets/${id}`, locale),
     });
 }
