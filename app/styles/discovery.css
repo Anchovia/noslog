@@ -78,6 +78,20 @@
 .noslog-ui .nl-discovery__heading > .nl-discovery__search-row {
     margin-top: var(--nl-spacing-8);
 }
+/* 폰(672 미만)은 큰 제목을 화면 읽기에만 둔다(소식 · 빙고 목록 머리와 같은 숨김) */
+@media (max-width: 671px) {
+    .noslog-ui .nl-discovery__heading > .nl-page-title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .noslog-ui .nl-discovery__heading > .nl-discovery__search-row {
+        margin-top: 0;
+    }
+}
 .noslog-ui .nl-discovery__search-row {
     display: flex;
     align-items: center;
