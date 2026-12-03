@@ -60,6 +60,7 @@ export const jaMessages = {
     "community.delete.vote.body":
         "{scope}への投票のみ削除されます。他の目標への投票、パターン評価、意見は残ります。",
     "community.delete.vote.action": "投票を削除",
+    "community.saveVote": "保存",
     "community.delete.evaluation.title": "この評価を削除しますか？",
     "community.delete.evaluation.body":
         "パターン評価のみ削除されます。意見とBasic・Recitalの目標別投票は残ります。",

@@ -63,8 +63,9 @@ export default function TierVoteContribution({
             );
         }
     };
+    const voted = scope.ownVote !== null;
     const step = (delta: number) =>
-        void save(Math.min(SLIDER_MAX, Math.max(SLIDER_MIN, thumb + delta)));
+        setPicked(Math.min(SLIDER_MAX, Math.max(SLIDER_MIN, thumb + delta)));
     const deleteAction = (
         <DeleteContributionDialog
             kind="vote"
@@ -115,14 +116,32 @@ export default function TierVoteContribution({
                 ) : null
             ) : (
                 <div className="nl-tier-slider">
-                    <p className="nl-control nl-tier-slider__label">
-                        {t("community.myOpinion")}
-                    </p>
+                    <div className="nl-tier-slider__head">
+                        <p className="nl-control nl-tier-slider__label">
+                            {t("community.myOpinion")}
+                        </p>
+                        {voted ? (
+                            deleteAction
+                        ) : (
+                            <ActionButton
+                                variant="ghost"
+                                disabled={picked === null || mutation.isPending}
+                                onClick={() =>
+                                    picked === null
+                                        ? undefined
+                                        : void save(picked)
+                                }
+                            >
+                                {t("community.saveVote")}
+                            </ActionButton>
+                        )}
+                    </div>
                     <div className="nl-tier-slider__row">
                         <button
                             type="button"
                             className={iconClass}
                             aria-label={t("community.voteDown")}
+                            disabled={voted}
                             onClick={() => step(-1)}
                         >
                             <ChevronLeft className="nl-icon" aria-hidden />
@@ -134,8 +153,8 @@ export default function TierVoteContribution({
                                 max={SLIDER_MAX}
                                 step={1}
                                 value={[thumb]}
+                                disabled={voted}
                                 onValueChange={([value]) => setPicked(value)}
-                                onValueCommit={([value]) => void save(value)}
                             >
                                 <Slider.Track className="nl-range__track">
                                     <Slider.Range className="nl-range__selection" />
@@ -158,16 +177,12 @@ export default function TierVoteContribution({
                             type="button"
                             className={iconClass}
                             aria-label={t("community.voteUp")}
+                            disabled={voted}
                             onClick={() => step(1)}
                         >
                             <ChevronRight className="nl-icon" aria-hidden />
                         </button>
                     </div>
-                    {scope.ownVote !== null ? (
-                        <div className="nl-tier-slider__delete">
-                            {deleteAction}
-                        </div>
-                    ) : null}
                     {error ? (
                         <StatusMessage
                             severity="danger"

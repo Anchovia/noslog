@@ -60,6 +60,7 @@ export const enMessages = {
     "community.delete.vote.body":
         "Only your {scope} vote will be deleted. Your other votes, pattern ratings, and opinion will remain.",
     "community.delete.vote.action": "Delete vote",
+    "community.saveVote": "Save",
     "community.delete.evaluation.title": "Delete this evaluation?",
     "community.delete.evaluation.body":
         "Only your pattern ratings will be deleted. Your opinion and your Basic and Recital goal votes will remain.",

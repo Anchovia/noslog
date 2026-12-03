@@ -78,9 +78,14 @@
     align-items: stretch;
     gap: var(--nl-spacing-12);
 }
+.noslog-ui .nl-tier-slider__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nl-spacing-8);
+}
 .noslog-ui .nl-tier-slider__label {
     margin: 0;
-    text-align: center;
 }
 .noslog-ui .nl-tier-slider__row {
     display: flex;
@@ -105,10 +110,6 @@
     color: var(--nl-surface-canvas);
     transform: translateX(-50%);
     pointer-events: none;
-}
-.noslog-ui .nl-tier-slider__delete {
-    display: flex;
-    justify-content: flex-end;
 }
 .noslog-ui .nl-tier-distribution {
     display: flex;
@@ -279,8 +280,12 @@
     --nl-weak: 0;
     --nl-strong: 0;
     display: grid;
-    grid-template-columns: 72px 58px 1fr 58px auto 40px;
-    grid-template-areas: "name weak bar strong vote count";
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+        "name count"
+        "weak strong"
+        "vote vote"
+        "bar bar";
     align-items: center;
     gap: var(--nl-spacing-8) var(--nl-spacing-12);
 }
@@ -350,9 +355,8 @@
 }
 .noslog-ui .nl-pattern-axis__vote {
     grid-area: vote;
+    justify-self: center;
     --nl-segments-gap: var(--nl-spacing-2);
-    margin-inline-start: var(--nl-spacing-12);
-    background: none;
 }
 .noslog-ui .nl-vote-contribution {
     display: flex;

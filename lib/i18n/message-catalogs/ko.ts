@@ -58,6 +58,7 @@ export const koMessages = {
     "community.delete.vote.body":
         "{scope} 투표만 삭제됩니다. 다른 목표의 투표와 패턴 평가·의견은 유지됩니다.",
     "community.delete.vote.action": "투표 삭제",
+    "community.saveVote": "저장",
     "community.delete.evaluation.title": "이 평가를 삭제할까요?",
     "community.delete.evaluation.body":
         "패턴 평가만 삭제됩니다. 작성한 의견과 Basic·Recital의 목표별 투표는 유지됩니다.",
