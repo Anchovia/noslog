@@ -877,7 +877,7 @@ export const koMessages = {
     "tiers.officialLevel": "공식 레벨",
     "tiers.all": "전체",
     "tiers.selectAll": "전체 선택",
-    "tiers.showNames": "곡 이름 보이기",
+    "tiers.showNames": "악곡 이름",
     "tiers.groupCollapse": "접기",
     "tiers.groupExpand": "펼치기",
     "tiers.moreSelected": "{first} 외 {count}",

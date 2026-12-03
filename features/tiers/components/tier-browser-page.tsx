@@ -612,19 +612,13 @@ export default function TierBrowserPage({
                             ) : null}
                             {wide ? viewSwitch : null}
                         </div>
-                        {/* 폰 결과 줄 — 왼쪽 정렬(고스트 M) · 오른쪽 보기 전환 M, 체크는 그 아래 줄 */}
+                        {/* 폰 결과 줄 — 왼쪽 정렬(고스트 M) · 오른쪽 보기 전환 M, 체크는 보기 전환 앞 */}
                         {!wide ? (
-                            <>
-                                <div className="nl-tier-scope">
-                                    {sortMenu}
-                                    {viewSwitch}
-                                </div>
-                                {namesCheck ? (
-                                    <div className="nl-tier-names">
-                                        {namesCheck}
-                                    </div>
-                                ) : null}
-                            </>
+                            <div className="nl-tier-scope">
+                                {sortMenu}
+                                {namesCheck}
+                                {viewSwitch}
+                            </div>
                         ) : null}
                     </div>
                     <AppliedTokens

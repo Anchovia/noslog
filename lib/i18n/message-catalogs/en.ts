@@ -882,7 +882,7 @@ export const enMessages = {
     "tiers.officialLevel": "Official Level",
     "tiers.all": "All",
     "tiers.selectAll": "Select all",
-    "tiers.showNames": "Show song names",
+    "tiers.showNames": "Song names",
     "tiers.groupCollapse": "collapse",
     "tiers.groupExpand": "expand",
     "tiers.moreSelected": "{first} +{count}",
