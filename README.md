@@ -7,7 +7,7 @@
 
 [서비스 바로가기](https://noslog.app/ko) · [이슈 제보](https://github.com/Anchovia/noslog/issues) · [최신 Release](https://github.com/Anchovia/noslog/releases/latest)
 
-NosLog는 NOSTALGIA 플레이 데이터를 한곳에서 확인하고 기록을 돌아볼 수 있도록 만든 웹 서비스입니다. 한국어·일본어·영어 화면을 제공하며, 현재 서비스 버전은 **v2.17.3**입니다.
+NosLog는 NOSTALGIA 플레이 데이터를 한곳에서 확인하고 기록을 돌아볼 수 있도록 만든 웹 서비스입니다. 한국어·일본어·영어 화면을 제공하며, 현재 서비스 버전은 **v3.0.0**입니다.
 
 > NosLog는 KONAMI 및 공식 NOSTALGIA 서비스와 관련이 없습니다.
 
@@ -48,7 +48,7 @@ NosLog는 NOSTALGIA 플레이 데이터를 한곳에서 확인하고 기록을 �
 
 | 영역   | 사용                                                                            |
 | ------ | ------------------------------------------------------------------------------- |
-| 앱     | Next.js 16.3(App Router) · React 19.2 · TypeScript 5.9                          |
+| 앱     | Next.js 16.4(App Router) · React 19.2 · TypeScript 5.9                          |
 | 데이터 | PostgreSQL 17(PlanetScale) · Prisma 7.10(pg 어댑터) · Zod 4                     |
 | 화면   | Tailwind CSS 4 · TanStack Query 5 · React Hook Form · PixiJS 8                  |
 | 로그인 | Discord OAuth · iron-session                                                    |
@@ -99,7 +99,7 @@ npm run dev
 DB 설정은 `prisma.config.ts`, 스키마는 `prisma/schema/` 아래 영역별 파일(사용자 · 기록 · 악곡 · 기여 · 서열 · 커뮤니티 · 콘텐츠 · 제보 · 오락실 · 빙고 · 검정 · 통계)입니다. DB 이름은 snake_case, 표는 복수형입니다. Prisma 7은 마이그레이션 파일을 한 트랜잭션으로 묶지 않으므로 새 마이그레이션은 직접 `BEGIN;` … `COMMIT;` 으로 감쌉니다(`npm run lint:migrations` 가 확인).
 
 E2E 테스트는 공유 DB가 아닌 로컬 PostgreSQL에서, 운영 빌드(`next start`)를 3100 포트에 띄워 실행합니다.
-개발 서버(3000)와 겹치지 않게 리포 밖 복사본에서 서버를 띄우는 절차는 [AGENTS.md](AGENTS.md)의 e2e 항목을 따릅니다.
+개발 서버(3000)와 겹치지 않게 리포 밖 복사본에서 서버를 띄우는 절차는 [e2e 로컬 실행](docs/operations/e2e-local.md)을 따릅니다.
 
 ```bash
 npm run db:migrate:deploy
@@ -152,8 +152,11 @@ docs/                 디자인, 기능, 운영, 코드 스타일 문서
 - [코드 스타일](docs/code-style.md): 디렉터리, API 응답, Server Action, 폼과 스키마 · 마이그레이션 규칙
 - [공용 UI 가이드](docs/ui/README.md): 부품 선택과 스토리 작성
 - [협업 컨벤션](docs/CONVENTION.md): 브랜치 · 커밋 · PR 규칙
+- [릴리스](docs/operations/release.md): 버전 올리기 · Release PR · GitHub Release 순서
+- [e2e 로컬 실행](docs/operations/e2e-local.md): 스펙 하나를 리포 밖 복사본에서 돌리는 절차
 - [공식 X 소식 수집 운영](docs/operations/official-x-sync.md): GitHub Actions와 관련 Secret 설정
-- [운영 DB 이전](docs/operations/db-migration-planetscale.md): Neon → PlanetScale 서울 이전 순서 · 되돌리기
+- [소셜 자동 게시 운영](docs/operations/social-autopost.md): 공지 · 이벤트 · 공식 X 새 글의 디스코드 · X 자동 게시
+- [사고 대응](docs/operations/incident-response.md): 유출 · 침입이 의심될 때의 순서
 - [이슈 템플릿](.github/ISSUE_TEMPLATE): 버그, 기능 제안, 데이터 수정 요청
 - [Pull Request 템플릿](.github/pull_request_template.md): 변경 사항과 확인 항목
 
@@ -225,7 +228,7 @@ NosLog는 Semantic Versioning을 따릅니다.
 
 - `PATCH`: 버그 수정, 문서·UI 개선
 - `MINOR`: 기존 사용법과 호환되는 기능 추가
-- `MAJOR`: 호환되지 않는 데이터·인증·사용 방식 변경
+- `MAJOR`: 호환되지 않는 데이터·인증·사용 방식 변경, 화면 전면 개편
 
 ## 라이선스와 상표
 
