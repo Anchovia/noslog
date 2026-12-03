@@ -551,9 +551,6 @@
     align-items: flex-end;
     white-space: nowrap;
 }
-.noslog-ui .nl-tier-row__record .nl-tier-card__score[data-unplayed] {
-    color: var(--nl-content-subdued);
-}
 .noslog-ui [data-pending="true"] .nl-tier-row {
     color: var(--nl-content-subdued);
 }

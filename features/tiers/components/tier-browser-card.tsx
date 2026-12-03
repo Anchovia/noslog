@@ -51,9 +51,9 @@ function useTierEntry(
     const { chart, record } = entry;
     const pianist = Boolean(record && isPianist(record.fc_type, record.score));
     const fc = Boolean(record && hasFullComboLamp(record.fc_type) && !pianist);
-    const score = record
-        ? record.score.toLocaleString(locale)
-        : t("tiers.unplayed");
+    // 기록이 없으면 점수 자리는 비운다. 스크린 리더 이름에는 「미플레이」 를 그대로 둔다
+    const score = record ? record.score.toLocaleString(locale) : "";
+    const spokenScore = record ? score : t("tiers.unplayed");
     // 이 표 기준(S · 990k · Pianist)을 달성했는가 — 테두리와 점수가 그 표의 기준 색을 쓴다
     const goalAchieved = signedIn && isTierGoalAchieved(record, query.goal);
     // 테두리: 달성 + FC = 초록 → 기준 색 그라데이션 · 달성 = 기준 색(Pianist 는 퍼펙트라 FC 여도 기준 색 하나).
@@ -80,8 +80,8 @@ function useTierEntry(
         link: href(
             `/music/${encodeURIComponent(chart.music.index)}/${chart.difficulty.toLowerCase()}?${params}`
         ),
-        label: `${chart.music.title} · ${chart.difficulty} ${chart.level} · ${t("detail.tier")}${signedIn ? ` · ${score}${pianist ? " · Pianist" : fc ? " · Full Combo" : ""}${goalAchieved ? ` · ${t("tiers.goalAchieved")}` : ""}` : ""}`,
-        labelWithStrip: `${chart.music.title} · ${chart.difficulty} ${chart.level} · ${t("detail.tier")}${signedIn ? ` · ${score}${stripLabel}${pianist ? " · Pianist" : fc ? " · Full Combo" : ""}${goalAchieved ? ` · ${t("tiers.goalAchieved")}` : ""}` : ""}`,
+        label: `${chart.music.title} · ${chart.difficulty} ${chart.level} · ${t("detail.tier")}${signedIn ? ` · ${spokenScore}${pianist ? " · Pianist" : fc ? " · Full Combo" : ""}${goalAchieved ? ` · ${t("tiers.goalAchieved")}` : ""}` : ""}`,
+        labelWithStrip: `${chart.music.title} · ${chart.difficulty} ${chart.level} · ${t("detail.tier")}${signedIn ? ` · ${spokenScore}${stripLabel}${pianist ? " · Pianist" : fc ? " · Full Combo" : ""}${goalAchieved ? ` · ${t("tiers.goalAchieved")}` : ""}` : ""}`,
     };
 }
 
@@ -265,12 +265,14 @@ export function TierBrowserRow({
                     <span
                         className="nl-tier-card__score nl-metric-value"
                         data-achieved={goalAchieved || undefined}
-                        data-unplayed={!record || undefined}
                     >
                         {score}
                     </span>
                     {contribution ? (
-                        <span className="nl-metadata nl-muted">
+                        <span
+                            className="nl-tier-row__contribution nl-metadata nl-muted"
+                            data-achieved={goalAchieved || undefined}
+                        >
                             {contribution}
                         </span>
                     ) : null}
