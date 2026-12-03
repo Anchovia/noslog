@@ -1,5 +1,7 @@
-/* 검색줄 옆 아이콘 필터 트리거(폰) — 컨트롤 높이 정사각, 적용 개수는 오른쪽 위 공용 배지 (오락실 · 악곡 · 서열표 공용) */
+/* 검색줄 옆 아이콘 필터 트리거(폰) — 검색칸 높이(`--nl-search-height`)와 같은 정사각, 적용 개수는 오른쪽 위 공용 배지 (오락실 · 악곡 · 서열표 공용) */
 .noslog-ui .nl-filter-icon-trigger {
+    --nl-button-height: var(--nl-search-height);
+    --nl-icon-button-size: var(--nl-search-height);
     position: relative;
 }
 .noslog-ui .nl-filter-icon-trigger .nl-filter-count {
@@ -18,8 +20,10 @@
 .noslog-ui .nl-filter-trigger .nl-filter-count {
     box-shadow: none;
 }
-.noslog-ui .nl-filter-trigger.nl-button--ghost {
+.noslog-ui .nl-filter-trigger {
     border-radius: var(--nl-radius-full);
+}
+.noslog-ui .nl-filter-trigger.nl-button--ghost {
     background: var(--nl-inner-control-face);
 }
 @media (hover: hover) {
