@@ -176,6 +176,11 @@
     line-height: var(--nl-type-line-height-16);
     font-weight: var(--nl-type-weight-regular);
 }
+/* 접기 단추는 아이콘만 든 줄 상자라 글자 줄 높이(baseline)가 아이콘 아래에 끼어 오른쪽 글자와 가운데가 어긋난다 — 아이콘 높이 그대로 */
+.noslog-ui .nl-tier-rail .nl-tier-group-toggle {
+    display: flex;
+    align-items: center;
+}
 .noslog-ui .nl-tier-rail .nl-filter-group > :not(.nl-filter-group__head) {
     margin-inline: var(--nl-box-padding);
 }
