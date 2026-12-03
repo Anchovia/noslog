@@ -1,6 +1,6 @@
 "use client";
 
-import { Grid3x3, LayoutGrid, List, Play } from "lucide-react";
+import { ChevronRight, Grid3x3, LayoutGrid, List, Play } from "lucide-react";
 import { useId, useState } from "react";
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
@@ -30,6 +30,7 @@ import AchievementHex from "@/features/achievements/components/achievement-hex";
 import AchievementInfoBadge from "@/features/achievements/components/achievement-info-badge";
 import { formatAchievementDate } from "@/features/achievements/components/profile-achievements";
 import { useAchievementText } from "@/features/achievements/components/use-achievement-text";
+import useMediaQuery from "@/lib/hooks/use-media-query";
 import useWideLayout from "@/lib/hooks/use-wide-layout";
 import type { MessageKey } from "@/lib/i18n/message-types";
 
@@ -90,6 +91,102 @@ function useAchievementLine(
     return { tier, progress, showNumbers, shownTier, line };
 }
 
+/** 상세(D1) — 단계 사다리 · 달성 인원(명단 없음). 목록 줄과 폰 작은 격자 칸이 같이 쓴다 */
+function AchievementLadder({
+    id,
+    open,
+    definition,
+    records,
+    metrics,
+    recipients,
+}: {
+    id: string;
+    open: boolean;
+    definition: AchievementDefinition;
+    records: AchievementRecords;
+    metrics: AchievementMetrics | null;
+    recipients: Record<string, number>;
+}) {
+    const t = useTranslations();
+    const locale = useLocale();
+    const text = useAchievementText();
+    const key = definition.key;
+    const { showNumbers } = useAchievementLine(definition, records, metrics);
+    const achievedAt = (step: number) =>
+        records.earned.find((item) => item.key === key && item.tier === step)
+            ?.achievedAt;
+    const number = (value: number) => value.toLocaleString(locale);
+    const steps = achievementSteps(definition);
+    return (
+        <ol
+            id={id}
+            className="nl-achievement-ladder nl-disclosure-panel"
+            hidden={!open}
+        >
+            {steps.map(({ tier: step }) => {
+                const date = achievedAt(step);
+                const stepProgress =
+                    metrics && !date
+                        ? achievementProgress(
+                              definition,
+                              metrics[definition.metric],
+                              step - 1
+                          )
+                        : null;
+                return (
+                    <li
+                        key={step}
+                        className="nl-achievement-ladder__step nl-inline"
+                    >
+                        <AchievementHex
+                            achievementKey={key}
+                            tier={step}
+                            locked={!date}
+                            size="inline"
+                        />
+                        <div>
+                            <span className="nl-control">
+                                {text.roman(step)} · {text.condition(key, step)}
+                            </span>
+                            <span className="nl-metadata nl-muted nl-achievement-row__number">
+                                {[
+                                    date
+                                        ? t("achievement.achievedOn", {
+                                              date: formatAchievementDate(
+                                                  date,
+                                                  locale
+                                              ),
+                                          })
+                                        : stepProgress?.target != null &&
+                                            showNumbers
+                                          ? t("achievement.progress", {
+                                                current: number(
+                                                    stepProgress.current
+                                                ),
+                                                target: number(
+                                                    stepProgress.target
+                                                ),
+                                            })
+                                          : null,
+                                    t("achievement.recipients", {
+                                        count: number(
+                                            recipients[
+                                                recipientKey(key, step)
+                                            ] ?? 0
+                                        ),
+                                    }),
+                                ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                            </span>
+                        </div>
+                    </li>
+                );
+            })}
+        </ol>
+    );
+}
+
 function AchievementRow({
     definition,
     records,
@@ -101,22 +198,15 @@ function AchievementRow({
     metrics: AchievementMetrics | null;
     recipients: Record<string, number>;
 }) {
-    const t = useTranslations();
-    const locale = useLocale();
     const text = useAchievementText();
     const [open, setOpen] = useState(false);
     const detailId = useId();
     const key = definition.key;
-    const { tier, progress, showNumbers, line } = useAchievementLine(
+    const { tier, progress, line } = useAchievementLine(
         definition,
         records,
         metrics
     );
-    const achievedAt = (step: number) =>
-        records.earned.find((item) => item.key === key && item.tier === step)
-            ?.achievedAt;
-    const number = (value: number) => value.toLocaleString(locale);
-    const steps = achievementSteps(definition);
     return (
         <li className="nl-achievement-row" data-earned={tier > 0}>
             <button
@@ -153,74 +243,14 @@ function AchievementRow({
                     aria-hidden
                 />
             </button>
-            {/* 상세(D1) — 단계 사다리 · 달성 인원(명단 없음) */}
-            <ol
+            <AchievementLadder
                 id={detailId}
-                className="nl-achievement-ladder nl-disclosure-panel"
-                hidden={!open}
-            >
-                {steps.map(({ tier: step }) => {
-                    const date = achievedAt(step);
-                    const stepProgress =
-                        metrics && !date
-                            ? achievementProgress(
-                                  definition,
-                                  metrics[definition.metric],
-                                  step - 1
-                              )
-                            : null;
-                    return (
-                        <li
-                            key={step}
-                            className="nl-achievement-ladder__step nl-inline"
-                        >
-                            <AchievementHex
-                                achievementKey={key}
-                                tier={step}
-                                locked={!date}
-                                size="inline"
-                            />
-                            <div>
-                                <span className="nl-control">
-                                    {text.roman(step)} ·{" "}
-                                    {text.condition(key, step)}
-                                </span>
-                                <span className="nl-metadata nl-muted nl-achievement-row__number">
-                                    {[
-                                        date
-                                            ? t("achievement.achievedOn", {
-                                                  date: formatAchievementDate(
-                                                      date,
-                                                      locale
-                                                  ),
-                                              })
-                                            : stepProgress?.target != null &&
-                                                showNumbers
-                                              ? t("achievement.progress", {
-                                                    current: number(
-                                                        stepProgress.current
-                                                    ),
-                                                    target: number(
-                                                        stepProgress.target
-                                                    ),
-                                                })
-                                              : null,
-                                        t("achievement.recipients", {
-                                            count: number(
-                                                recipients[
-                                                    recipientKey(key, step)
-                                                ] ?? 0
-                                            ),
-                                        }),
-                                    ]
-                                        .filter(Boolean)
-                                        .join(" · ")}
-                                </span>
-                            </div>
-                        </li>
-                    );
-                })}
-            </ol>
+                open={open}
+                definition={definition}
+                records={records}
+                metrics={metrics}
+                recipients={recipients}
+            />
         </li>
     );
 }
@@ -275,6 +305,73 @@ function AchievementCell({
     );
 }
 
+/** 폰(672 미만) 작은 격자 칸 — 칸 오른쪽 ›, 누르면 ⌄ 로 열려 목록 줄과 같은 단계 사다리가 아래로 나온다 */
+function AchievementFoldCell({
+    definition,
+    records,
+    metrics,
+    recipients,
+}: {
+    definition: AchievementDefinition;
+    records: AchievementRecords;
+    metrics: AchievementMetrics | null;
+    recipients: Record<string, number>;
+}) {
+    const text = useAchievementText();
+    const [open, setOpen] = useState(false);
+    const detailId = useId();
+    const key = definition.key;
+    const { tier, progress, line } = useAchievementLine(
+        definition,
+        records,
+        metrics
+    );
+    return (
+        <div
+            className="nl-achievement-cell nl-achievement-cell--fold"
+            data-earned={tier > 0}
+        >
+            <button
+                type="button"
+                className="nl-achievement-cell__main nl-focus-inset"
+                aria-expanded={open}
+                aria-controls={detailId}
+                onClick={() => setOpen((value) => !value)}
+            >
+                <AchievementHex
+                    achievementKey={key}
+                    tier={tier}
+                    label={text.aria(key, tier)}
+                />
+                <span className="nl-achievement-cell__text">
+                    <span className="nl-entity-title nl-achievement-cell__name">
+                        {text.titled(key, tier)}
+                    </span>
+                    <span className="nl-control">{line}</span>
+                    {progress?.nextTier ? (
+                        <ProgressBar
+                            ratio={progress.ratio}
+                            tier={progress.nextTier}
+                        />
+                    ) : null}
+                </span>
+                <ChevronRight
+                    className="nl-icon-small nl-disclosure__chevron"
+                    aria-hidden
+                />
+            </button>
+            <AchievementLadder
+                id={detailId}
+                open={open}
+                definition={definition}
+                records={records}
+                metrics={metrics}
+                recipients={recipients}
+            />
+        </div>
+    );
+}
+
 /**
  * 본인: 진행 막대. 남: 얻은 단계 · 날짜 · 조건만. 머리 진열은 설정 「프로필」 탭에서 고른다(2026-09-25 D1).
  */
@@ -292,9 +389,12 @@ export default function AchievementsPage({
     const t = useTranslations();
     const locale = useLocale();
     const wide = useWideLayout();
+    const phone = useMediaQuery("(max-width: 671px)");
     const [category, setCategory] = useState<CategoryFilter>("all");
     const [sort, setSort] = useState<AchievementSort>("category");
-    const [view, setView] = useState<"list" | "small" | "dense">("small");
+    const [chosenView, setView] = useState<"list" | "small" | "dense">("small");
+    // 폰에서는 목록 칸이 없다(작은 격자 칸이 같은 줄 모양으로 열린다)
+    const view = phone && chosenView === "list" ? "small" : chosenView;
     const highest = highestAchievementTiers(records.earned);
     const definitions = visibleAchievementDefinitions(scoresHidden);
     const summary = summarizeAchievements(records, scoresHidden);
@@ -380,35 +480,59 @@ export default function AchievementsPage({
                     className="nl-achievements-view"
                     iconOnly
                     size={wide ? undefined : "sm"}
-                    options={[
-                        {
-                            value: "list",
-                            label: t("discovery.list"),
-                            icon: <List aria-hidden />,
-                        },
-                        {
-                            value: "small",
-                            label: t("discovery.grid"),
-                            icon: <LayoutGrid aria-hidden />,
-                        },
-                        {
-                            value: "dense",
-                            label: t("discovery.denseGrid"),
-                            icon: <Grid3x3 aria-hidden />,
-                        },
-                    ]}
+                    options={
+                        phone
+                            ? [
+                                  {
+                                      value: "small" as const,
+                                      label: t("discovery.list"),
+                                      icon: <List aria-hidden />,
+                                  },
+                                  {
+                                      value: "dense" as const,
+                                      label: t("discovery.denseGrid"),
+                                      icon: <Grid3x3 aria-hidden />,
+                                  },
+                              ]
+                            : [
+                                  {
+                                      value: "list" as const,
+                                      label: t("discovery.list"),
+                                      icon: <List aria-hidden />,
+                                  },
+                                  {
+                                      value: "small" as const,
+                                      label: t("discovery.grid"),
+                                      icon: <LayoutGrid aria-hidden />,
+                                  },
+                                  {
+                                      value: "dense" as const,
+                                      label: t("discovery.denseGrid"),
+                                      icon: <Grid3x3 aria-hidden />,
+                                  },
+                              ]
+                    }
                 />
             </div>
             {view === "small" ? (
                 <ul className="nl-achievement-grid">
                     {shown.map((definition) => (
                         <li key={definition.key}>
-                            <AchievementCell
-                                definition={definition}
-                                records={records}
-                                metrics={metrics}
-                                recipients={recipients}
-                            />
+                            {phone ? (
+                                <AchievementFoldCell
+                                    definition={definition}
+                                    records={records}
+                                    metrics={metrics}
+                                    recipients={recipients}
+                                />
+                            ) : (
+                                <AchievementCell
+                                    definition={definition}
+                                    records={records}
+                                    metrics={metrics}
+                                    recipients={recipients}
+                                />
+                            )}
                         </li>
                     ))}
                 </ul>

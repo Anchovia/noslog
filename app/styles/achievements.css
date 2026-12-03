@@ -400,6 +400,33 @@
     background: var(--nl-surface-surface);
     box-shadow: var(--nl-box-shadow);
 }
+/* 폰 작은 격자 칸 — 칸 안에 머리 줄(육각 · 글 · ›)과 아래 사다리가 세로로 쌓인다. › 는 열리면 90° 돌아 ⌄ */
+.noslog-ui .nl-achievement-cell--fold {
+    flex-direction: column;
+    align-items: stretch;
+}
+.noslog-ui .nl-achievement-cell__main {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--nl-spacing-12);
+    min-width: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+.noslog-ui .nl-achievement-cell__main > .nl-disclosure__chevron {
+    flex-shrink: 0;
+    align-self: center;
+    color: var(--nl-content-subdued);
+}
+.noslog-ui
+    .nl-achievement-cell__main[aria-expanded="true"]
+    > .nl-disclosure__chevron {
+    transform: rotate(90deg);
+}
 .noslog-ui .nl-achievement-cell__text {
     display: flex;
     flex: 1;
