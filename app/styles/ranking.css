@@ -155,6 +155,12 @@
     width: var(--nl-icon-small);
     height: var(--nl-icon-small);
 }
+/* 폰 폭(672 미만) 곡 순위표는 순위 · 사용자 · 점수 세 열만 — 메달 · FC 를 줄과 머리에서 숨긴다 */
+@media (max-width: 671px) {
+    .noslog-ui .nl-chart-leaderboard :is(.nl-score-grade, .nl-full-combo-slot) {
+        display: none;
+    }
+}
 /* 순위표 FC 칸은 FC 가 없는 줄과 머리에도 안 보이는 FC 를 두어 폭을 FC 표시와 같게 잡는다 */
 .noslog-ui .nl-full-combo-slot {
     display: block;
