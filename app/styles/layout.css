@@ -338,7 +338,7 @@ html:has(.noslog-ui .nl-header) {
     .noslog-ui .nl-header__nav-item {
         display: flex;
         align-items: center;
-        height: var(--nl-control-height-large);
+        padding-block: var(--nl-spacing-8);
         padding-inline: var(--nl-spacing-12);
         border-radius: var(--nl-radius-control);
         color: var(--nl-content-default);
