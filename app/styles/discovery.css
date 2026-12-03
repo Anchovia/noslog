@@ -129,6 +129,8 @@
     gap: var(--nl-space-column);
 }
 .noslog-ui .nl-discovery__rail {
+    position: sticky;
+    top: calc(var(--nl-header-height) + var(--nl-spacing-24));
     display: flex;
     width: var(--nl-sidebar-width);
     flex-shrink: 0;
@@ -151,6 +153,12 @@
         > .nl-filter-group__head:last-child,
         > .nl-filter-group__body:empty
     ) {
+    padding-bottom: 0;
+}
+/* 닫힌 상자는 머리 줄만 — 아래 여백 없음(서열표 레일 닫힘과 같은 높이) */
+.noslog-ui
+    .nl-discovery__rail
+    > .nl-filter-group:has(.nl-filter-group__toggle[aria-expanded="false"]) {
     padding-bottom: 0;
 }
 .noslog-ui .nl-discovery__rail > .nl-filter-group + .nl-filter-group {
