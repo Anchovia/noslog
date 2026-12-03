@@ -977,7 +977,6 @@ export const enMessages = {
     "bingo.catalog.unlocked": "Unlock complete",
     "bingo.catalog.full": "Bingo complete",
     "bingo.catalog.chance": "Bingo chance",
-    "bingo.countSorted": "{count} boards · {sort}",
     "bingo.catalog.sort.release": "Release order",
     "bingo.catalog.sort.recent": "Recently recorded",
     "bingo.catalog.sort.progress": "Progress high",

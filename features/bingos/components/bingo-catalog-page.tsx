@@ -122,12 +122,6 @@ export default function BingoCatalogPage({
                     ) : null}
                 </div>
             </div>
-            <p className="nl-control nl-bingo-catalog__count" role="status">
-                {t("bingo.countSorted", {
-                    count: visible.length,
-                    sort: t(`bingo.catalog.sort.${query.sort}`),
-                })}
-            </p>
             {visible.length ? (
                 grouped ? (
                     versionGroups(visible).map((group) => (

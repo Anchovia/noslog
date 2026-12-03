@@ -971,7 +971,6 @@ export const koMessages = {
     "bingo.catalog.unlocked": "해금 완료",
     "bingo.catalog.full": "빙고 완료",
     "bingo.catalog.chance": "빙고 찬스",
-    "bingo.countSorted": "빙고 {count}개 · {sort} 정렬",
     "bingo.catalog.sort.release": "수록순",
     "bingo.catalog.sort.recent": "최근 기록순",
     "bingo.catalog.sort.progress": "진행률 높은 순",

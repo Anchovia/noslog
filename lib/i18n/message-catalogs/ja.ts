@@ -970,7 +970,6 @@ export const jaMessages = {
     "bingo.catalog.unlocked": "解禁条件達成",
     "bingo.catalog.full": "ビンゴ達成",
     "bingo.catalog.chance": "ビンゴチャンス",
-    "bingo.countSorted": "ビンゴ{count}件 · {sort}",
     "bingo.catalog.sort.release": "収録順",
     "bingo.catalog.sort.recent": "最近の記録順",
     "bingo.catalog.sort.progress": "進行度順",

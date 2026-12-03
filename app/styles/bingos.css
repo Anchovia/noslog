@@ -47,10 +47,6 @@
 .noslog-ui .nl-bingo-catalog__group + .nl-bingo-catalog__group {
     margin-top: var(--nl-space-group);
 }
-.noslog-ui .nl-bingo-catalog__count {
-    margin: 0;
-    color: var(--nl-content-default);
-}
 .noslog-ui .nl-bingo-card {
     display: flex;
     flex-direction: column;
