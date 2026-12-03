@@ -18,7 +18,7 @@
 1. 이 변경의 마이그레이션 `prisma/migrations/20260919120000_official_x_feed/migration.sql`을 검토한다. 기존 운영 배포는 `prisma migrate deploy` 후 빌드하는 구성이다. 에이전트는 운영 마이그레이션·수집을 실행하지 않았다.
 2. Vercel Production에 기존 `X_BEARER_TOKEN`, 선택 `GEMINI_API_KEY`, 새 **32자 이상 무작위 `OFFICIAL_X_SYNC_SECRET`**을 설정하고 배포한다. 기존 개인정보 정리의 `CRON_SECRET`과 다른 값을 쓴다.
 3. GitHub 저장소 Settings → Secrets and variables → Actions에 Secret `OFFICIAL_X_SYNC_SECRET`을 같은 값으로 등록한다. 변수 `OFFICIAL_X_SYNC_URL`은 **운영 배포가 준비된 후** `https://noslog.app/api/cron/official-x`로 등록한다(운영 도메인이 다르면 바꾼다). URL을 비워 두면 작업은 건너뛴다. 비밀키를 URL에 넣지 않는다.
-4. `Sync official X news` 워크플로를 기본 브랜치에 반영한다. 한국 시각 **09:17·21:17** 예약이며, GitHub 실행 지연이 있을 수 있다. Vercel Hobby의 일 1회 Cron 제한 때문에 GitHub Actions를 쓴다. `vercel.json`의 개인정보 Cron은 바꾸지 않는다. GitHub Actions 사용량은 해당 저장소 요금제 적용 대상이다.
+4. `Sync official X news` 워크플로를 기본 브랜치에 반영한다. 한국 시각 **11:17·23:17**(UTC 02:17·14:17) 예약이며(2026-12-01에 09:17·21:17에서 옮김, 공식 글이 한국 시각 10시대에 가장 많아 같은 날 11:17에 받는다), GitHub 실행 지연이 있을 수 있다. Vercel Hobby의 일 1회 Cron 제한 때문에 GitHub Actions를 쓴다. `vercel.json`의 개인정보 Cron은 바꾸지 않는다. GitHub Actions 사용량은 해당 저장소 요금제 적용 대상이다.
 5. 배포 후 Actions → 해당 워크플로 → **Run workflow**를 한 번 실행해 최초 자료를 준비한다. 이미 같은 UTC 반일 구간에 실행했다면 `skipped`가 정상이다. 초기 적재 전에는 홈 공식 소식이 기존 오류 안내를 표시한다. 수집 성공 후 홈의 한국어·일본어·영어와 원문 링크를 확인한다.
 6. 로컬에서도 새 Prisma 모델을 읽도록 `prisma generate` 후 기존 dev 서버를 재시작한다. 운영 DB를 쓰는 localhost에서는 수집 API를 실행하지 않는다.
 
@@ -49,7 +49,7 @@ FROM "OfficialXFeed";
 ## 한계
 
 - `since_id`만으로 이미 저장된 글의 삭제·비공개 전환은 감지하지 못한다. 기존 ID의 내용 변경도 응답으로 돌아오지 않으면 감지하지 못한다. 정기 전체 재조회는 추가 과금·정책 결정이라 이 변경에 넣지 않았다. 자동 수정·삭제 동기화를 완료했다고 간주하지 않는다.
-- 계정에 새 글이 여러 개 있어도 기존 홈과 같이 최신 하나만 보관한다. 이 서비스는 X 기록 보관소가 아니다.
+- 계정에 새 글이 여러 개 있어도 기존 홈과 같이 최신 하나만 보관한다. 이 서비스는 X 기록 보관소가 아니다. 다만 한 번 요청에 받은 새 글(최대 5개)은 모두 자동 게시 대기열에 넣는다([소셜 자동 게시 운영](social-autopost.md)). 한 주기에 6개 넘게 올라오면 더 오래된 글은 빠진다. 기준 글이 없는 첫 수집은 지난 글을 올리지 않는다.
 - 예약 실행은 기본 브랜치에서 동작하고 지연·누락될 수 있다. 공개 저장소는 60일간 활동이 없으면 GitHub가 예약 작업을 비활성화할 수 있다. 홈 방문은 수집의 대체 트리거가 아니다.
 - 기존 Next 캐시는 DB로 자동 이관하지 않는다. 최초 수집 때 최신 원문 1개를 다시 번역할 수 있다.
 
