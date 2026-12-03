@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import MyEvents from "@/features/events/components/my-events";
 import type { EventStatus } from "@/features/events/schemas/event-schema";
 import {
+    EVENT_WRITING_OPEN,
     getEventWriter,
     getMyEvents,
 } from "@/features/events/server/event-service";
@@ -28,7 +29,8 @@ export default async function MyEventsPage({
         getServerI18n(),
         getEventWriter(),
     ]);
-    if (!writer.userId) redirect(localizePath("/events", locale));
+    if (!EVENT_WRITING_OPEN || !writer.userId)
+        redirect(localizePath("/events", locale));
     const { status, q } = await searchParams;
     const filter = STATUSES.find((item) => item === status) ?? null;
     return (

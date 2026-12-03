@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 
 import EventEditorPage from "@/features/events/components/event-editor-page";
 import {
+    EVENT_WRITING_OPEN,
     getEventWriter,
     getOwnEvent,
 } from "@/features/events/server/event-service";
@@ -20,7 +21,8 @@ export default async function EditEventPage({
         params,
         getEventWriter(),
     ]);
-    if (!writer.userId) redirect(localizePath("/events", locale));
+    if (!EVENT_WRITING_OPEN || !writer.userId)
+        redirect(localizePath("/events", locale));
     const eventId = Number(id);
     if (!Number.isSafeInteger(eventId) || eventId < 1) notFound();
     const event = await getOwnEvent(writer.userId, eventId);
