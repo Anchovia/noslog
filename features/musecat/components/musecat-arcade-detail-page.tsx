@@ -309,6 +309,9 @@ export default function MusecatArcadeDetailPage({
                                 {t("musecat.closedBody")}
                             </p>
                         ) : null}
+                        <div className="nl-musecat-head__actions">
+                            {actions}
+                        </div>
                         {/* 사진 줄 — 제목 · 상태 아래(네이버 지도 장소 화면 순서, 사용자 2026-10-22) */}
                         <ArcadePhotos
                             strip
@@ -778,9 +781,6 @@ export default function MusecatArcadeDetailPage({
                 <aside className="nl-arcade-detail__rail nl-arcade-detail__rail-only">
                     <div className="nl-arcade-detail__rail-box">{actions}</div>
                 </aside>
-            </div>
-            <div className="nl-attached-bar nl-arcade-detail__bar">
-                {actions}
             </div>
 
             <MusecatConnectPrompt

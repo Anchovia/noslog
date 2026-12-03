@@ -684,6 +684,118 @@
         touch-action: pan-y;
     }
 }
+/* 오락실 상세 패널 틀 — 모든 폭이 같다. 1056 이상은 지도 왼쪽 패널 안, 그 아래는 지도 없는 별도 쪽 */
+.noslog-ui .nl-arcade-panel__photo {
+    position: relative;
+    height: calc(var(--nl-spacing-64) * 4 - var(--nl-spacing-16));
+    background: var(--nl-surface-control);
+}
+.noslog-ui .nl-arcade-panel__photo .nl-arcade-photos {
+    height: 100%;
+    margin-inline: 0;
+}
+.noslog-ui
+    .nl-arcade-panel__photo
+    :is(.nl-arcade-photos__stage, .nl-arcade-photos__main) {
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+}
+.noslog-ui .nl-arcade-panel__search {
+    position: absolute;
+    inset: var(--nl-spacing-8) var(--nl-spacing-16) auto;
+    z-index: var(--nl-layer-above);
+    display: flex;
+    align-items: center;
+    gap: var(--nl-spacing-8);
+    height: calc(var(--nl-spacing-32) + var(--nl-spacing-16));
+    padding-inline: var(--nl-spacing-16);
+    border-radius: var(--nl-radius-full);
+    background: var(--nl-surface-elevated);
+    box-shadow: var(--nl-card-shadow);
+}
+.noslog-ui .nl-arcade-panel__search-name {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    gap: var(--nl-spacing-8);
+    color: var(--nl-content-strong);
+}
+.noslog-ui .nl-arcade-panel__search-name > .nl-entity-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.noslog-ui .nl-arcade-panel__search-close {
+    display: flex;
+    color: var(--nl-content-strong);
+}
+.noslog-ui .nl-arcade-panel__name {
+    padding: var(--nl-spacing-16) var(--nl-spacing-16) var(--nl-spacing-12);
+}
+.noslog-ui .nl-arcade-panel .nl-area {
+    gap: 0;
+}
+.noslog-ui .nl-arcade-panel__actions {
+    padding: var(--nl-spacing-20);
+}
+.noslog-ui
+    .nl-arcade-panel
+    .nl-arcade-action:not(:first-child)
+    .nl-arcade-action__circle {
+    background: var(--nl-surface-control);
+    color: var(--nl-content-strong);
+}
+.noslog-ui .nl-arcade-panel__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-space-group);
+    padding: var(--nl-spacing-16);
+}
+.noslog-ui .nl-arcade-panel__band {
+    height: var(--nl-spacing-8);
+    background: var(--nl-surface-canvas);
+}
+.noslog-ui .nl-arcade-facility-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--nl-spacing-12) 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.noslog-ui .nl-arcade-facility-grid > li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--nl-spacing-6);
+    text-align: center;
+}
+.noslog-ui .nl-arcade-facility-grid .nl-icon.nl-icon--large {
+    width: calc(var(--nl-spacing-24) + var(--nl-spacing-6));
+    height: calc(var(--nl-spacing-24) + var(--nl-spacing-6));
+}
+.noslog-ui .nl-arcade-facility-more {
+    display: flex;
+    justify-content: center;
+}
+.noslog-ui .nl-arcade-facility-absent {
+    display: flex;
+    align-items: center;
+    gap: var(--nl-spacing-12);
+}
+.noslog-ui .nl-arcade-panel .nl-arcade-facts {
+    gap: var(--nl-spacing-12);
+}
+.noslog-ui .nl-arcade-panel .nl-arcade-fact {
+    min-height: var(--nl-spacing-24);
+}
+@media (max-width: 671px) {
+    .noslog-ui:has(.nl-arcade-panel) .nl-main__content {
+        padding-inline: 0;
+    }
+}
 @media (min-width: 1056px) {
     .noslog-ui:has(.nl-arcades, .nl-arcade-frame) .nl-main {
         max-width: none;
@@ -739,111 +851,6 @@
         .nl-arcade-frame__panel
         :is(.nl-arcade-cabinet-screen__head, .nl-arcade-cabinet-screen__body) {
         padding-inline: var(--nl-spacing-16);
-    }
-    .noslog-ui .nl-arcade-panel__photo {
-        position: relative;
-        height: calc(var(--nl-spacing-64) * 4 - var(--nl-spacing-16));
-        background: var(--nl-surface-control);
-    }
-    .noslog-ui .nl-arcade-panel__photo .nl-arcade-photos {
-        height: 100%;
-    }
-    .noslog-ui
-        .nl-arcade-panel__photo
-        :is(.nl-arcade-photos__stage, .nl-arcade-photos__main) {
-        height: 100%;
-        aspect-ratio: auto;
-        border-radius: 0;
-    }
-    .noslog-ui .nl-arcade-panel__search {
-        position: absolute;
-        inset: var(--nl-spacing-8) var(--nl-spacing-16) auto;
-        z-index: var(--nl-layer-above);
-        display: flex;
-        align-items: center;
-        gap: var(--nl-spacing-8);
-        height: calc(var(--nl-spacing-32) + var(--nl-spacing-16));
-        padding-inline: var(--nl-spacing-16);
-        border-radius: var(--nl-radius-full);
-        background: var(--nl-surface-elevated);
-        box-shadow: var(--nl-card-shadow);
-    }
-    .noslog-ui .nl-arcade-panel__search-name {
-        display: flex;
-        flex: 1;
-        min-width: 0;
-        align-items: center;
-        gap: var(--nl-spacing-8);
-        color: var(--nl-content-strong);
-    }
-    .noslog-ui .nl-arcade-panel__search-name > .nl-entity-title {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-    .noslog-ui .nl-arcade-panel__search-close {
-        display: flex;
-        color: var(--nl-content-strong);
-    }
-    .noslog-ui .nl-arcade-panel__name {
-        padding: var(--nl-spacing-16) var(--nl-spacing-16) var(--nl-spacing-12);
-    }
-    .noslog-ui .nl-arcade-panel .nl-area {
-        gap: 0;
-    }
-    .noslog-ui .nl-arcade-panel__actions {
-        padding: var(--nl-spacing-20);
-    }
-    .noslog-ui
-        .nl-arcade-panel
-        .nl-arcade-action:not(:first-child)
-        .nl-arcade-action__circle {
-        background: var(--nl-surface-control);
-        color: var(--nl-content-strong);
-    }
-    .noslog-ui .nl-arcade-panel__section {
-        display: flex;
-        flex-direction: column;
-        gap: var(--nl-space-group);
-        padding: var(--nl-spacing-16);
-    }
-    .noslog-ui .nl-arcade-panel__band {
-        height: var(--nl-spacing-8);
-        background: var(--nl-surface-canvas);
-    }
-    .noslog-ui .nl-arcade-facility-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: var(--nl-spacing-12) 0;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-    .noslog-ui .nl-arcade-facility-grid > li {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: var(--nl-spacing-6);
-        text-align: center;
-    }
-    .noslog-ui .nl-arcade-facility-grid .nl-icon.nl-icon--large {
-        width: calc(var(--nl-spacing-24) + var(--nl-spacing-6));
-        height: calc(var(--nl-spacing-24) + var(--nl-spacing-6));
-    }
-    .noslog-ui .nl-arcade-facility-more {
-        display: flex;
-        justify-content: center;
-    }
-    .noslog-ui .nl-arcade-facility-absent {
-        display: flex;
-        align-items: center;
-        gap: var(--nl-spacing-12);
-    }
-    .noslog-ui .nl-arcade-panel .nl-arcade-facts {
-        gap: var(--nl-spacing-12);
-    }
-    .noslog-ui .nl-arcade-panel .nl-arcade-fact {
-        min-height: var(--nl-spacing-24);
     }
     .noslog-ui .nl-arcades {
         position: relative;
@@ -1515,47 +1522,10 @@
     margin-inline: 0;
     border-radius: var(--nl-radius-control);
 }
-/* 헤더 · 메뉴 가림막 · 대화상자보다 아래 층 */
-.noslog-ui .nl-arcade-detail__bar {
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-12);
-    padding: var(--nl-spacing-12) var(--nl-page-margin)
-        calc(var(--nl-spacing-12) + env(safe-area-inset-bottom));
-    background: var(--nl-surface-surface);
-    box-shadow: inset 0 var(--nl-stroke-default) var(--nl-border-divider);
-}
-/* 바가 푸터를 가리지 않게 페이지 끝에 바 높이만큼 */
-.noslog-ui.nl-app:has(.nl-arcade-detail__bar) {
-    padding-bottom: calc(
-        var(--nl-spacing-64) + var(--nl-spacing-12) * 2 +
-            env(safe-area-inset-bottom)
-    );
-}
-/* 공용 토스트는 하단 바 위로 — 바 높이(12 + 컨트롤 높이 + 12) + 토스터 기본 간격 16.
-   토스터는 .noslog-ui 밖에 있고 sonner 가 오프셋을 인라인 변수로 넣어 !important 로 덮는다 */
-@media (max-width: 1055px) {
-    html:has(.noslog-ui .nl-arcade-detail__bar) [data-sonner-toaster] {
-        --offset-bottom: calc(
-            var(--nl-spacing-64) + var(--nl-spacing-12) * 2 +
-                var(--nl-spacing-16) + env(safe-area-inset-bottom)
-        ) !important;
-        --mobile-offset-bottom: calc(
-            var(--nl-spacing-64) + var(--nl-spacing-12) * 2 +
-                var(--nl-spacing-16) + env(safe-area-inset-bottom)
-        ) !important;
-    }
-}
+/* 1056 미만 뮤즈캣 상세 — 동작 줄은 머리 안(사진 줄 위). 1056 이상은 레일 첫 상자가 대신한다 */
 @media (min-width: 1056px) {
-    .noslog-ui .nl-arcade-detail__bar {
+    .noslog-ui .nl-musecat-head__actions {
         display: none;
-    }
-    .noslog-ui.nl-app:has(.nl-arcade-detail__bar) {
-        padding-bottom: 0;
     }
 }
 

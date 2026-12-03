@@ -1,7 +1,6 @@
 import { notFound, permanentRedirect } from "next/navigation";
 
 import ArcadeDetailPage from "@/features/arcades/components/arcade-detail-page";
-import { getRecentCabinetChecks } from "@/features/arcades/server/cabinet-check-service";
 import {
     getPublicArcade,
     getPublicArcades,
@@ -39,10 +38,7 @@ export default async function ArcadeDetailRoute({ params }: Props) {
         permanentRedirect(
             getLocalizedHref(`/gamecenter/${arcade.slug}`, locale)
         );
-    const [recentChecks, all] = await Promise.all([
-        getRecentCabinetChecks(arcade.id),
-        getPublicArcades(),
-    ]);
+    const all = await getPublicArcades();
     // 뮤즈캣 연동(2026-10-20 안 1) — MUSECAT_MODE 가 켜져 있고 뮤즈캣 문서를 받았을 때만 새 상세. 못 받으면 지금 상세 그대로
     const musecat =
         getMusecatMode() === "off"
@@ -71,7 +67,6 @@ export default async function ArcadeDetailRoute({ params }: Props) {
             appKey={clientEnv.NEXT_PUBLIC_KAKAO_MAP_APP_KEY ?? ""}
             isAuthenticated={Boolean(user)}
             preferredArcadeId={user?.preferredArcadeId ?? null}
-            recentChecks={recentChecks}
         />
     );
 }
