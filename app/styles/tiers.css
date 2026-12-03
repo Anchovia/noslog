@@ -121,6 +121,11 @@
     gap: var(--nl-spacing-8);
     flex: none;
 }
+/* 검색칸 옆 아이콘 단추(이미지 저장 · 링크 복사)는 검색칸과 같은 높이 · 폭의 정사각 */
+.noslog-ui .nl-tier-actions {
+    --nl-button-height: var(--nl-search-height);
+    --nl-icon-button-size: var(--nl-search-height);
+}
 .noslog-ui .nl-tier-search__form {
     flex: 1;
     min-width: 0;
