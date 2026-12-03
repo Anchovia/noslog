@@ -711,8 +711,7 @@ export const enMessages = {
     "feedback.contentRequired": "Enter some details",
     "feedback.help.idea":
         "Tell us what felt inconvenient and how it could be better",
-    "feedback.help.bug":
-        "Tell us which screen you were on, what you did, and what happened",
+    "feedback.help.bug": "Describe what happened in detail.",
     "feedback.category.idea": "Suggestion",
     "feedback.category.bug": "Report a problem",
     "feedback.categoryLabel": "Type",

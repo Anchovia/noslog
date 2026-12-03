@@ -709,8 +709,7 @@ export const koMessages = {
     "feedback.contentTooLong": "1,000자까지 적을 수 있습니다",
     "feedback.contentRequired": "내용을 적어 주세요",
     "feedback.help.idea": "무엇이 불편했고 어떻게 바뀌면 좋을지 적어 주세요",
-    "feedback.help.bug":
-        "어느 화면에서 무엇을 했을 때 어떻게 됐는지 적어 주세요",
+    "feedback.help.bug": "상황을 상세히 적어 주세요",
     "feedback.category.idea": "제안 · 의견",
     "feedback.category.bug": "오류 제보",
     "feedback.categoryLabel": "종류",

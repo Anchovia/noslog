@@ -705,7 +705,7 @@ export const jaMessages = {
     "feedback.contentTooLong": "1,000文字まで入力できます",
     "feedback.contentRequired": "内容を入力してください",
     "feedback.help.idea": "何が不便で、どう変わるとよいかを書いてください",
-    "feedback.help.bug": "どの画面で何をしたとき、どうなったかを書いてください",
+    "feedback.help.bug": "状況を詳しくご記入ください。",
     "feedback.category.idea": "提案・ご意見",
     "feedback.category.bug": "不具合報告",
     "feedback.categoryLabel": "種類",

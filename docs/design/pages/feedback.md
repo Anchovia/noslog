@@ -44,6 +44,7 @@
 
 ## 바뀐 기록
 
+- [2026-12-02 오류 제보 도움말 줄 짧게](../../decisions/2026-12-02-feedback-bug-hint.md)
 - [2026-10-27 가이드 고를 곳 — 내 제보 줄 구분 · 발 「닫기」 뺌](../../decisions/2026-10-27-guide-choices.md)
 - [2026-10-26 Geist 색 · 모서리 · 포커스](../../decisions/2026-10-26-geist-color-radius.md)
 - [2026-10-25 체계 묶음 — 모서리](../../decisions/2026-10-25-design-system-cluster.md)
