@@ -54,6 +54,104 @@
     gap: var(--nl-spacing-8);
     min-width: 0;
 }
+/* 폰(672 미만) — 카드 위 「프로필」 제목 행에 모드 세그먼트가 오른쪽 끝으로 가고, 카드 안 모드는 숨긴다 */
+.noslog-ui .nl-page-heading.nl-profile-phone-head {
+    display: none;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--nl-spacing-8);
+}
+/* 어떤 폭에서도 한 행. 모자라면 세그먼트 안에서 가로로 민다 */
+.noslog-ui .nl-profile-phone-head > .nl-segments {
+    margin-inline-start: auto;
+    flex: 0 1 auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.noslog-ui .nl-profile-phone-head > .nl-segments::-webkit-scrollbar {
+    display: none;
+}
+.noslog-ui .nl-profile-phone-head .nl-segments__item {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+.noslog-ui .nl-profile-phone-head .nl-page-title {
+    flex: none;
+    white-space: nowrap;
+}
+@media (max-width: 671px) {
+    .noslog-ui .nl-page-heading.nl-profile-phone-head {
+        display: flex;
+    }
+    .noslog-ui .nl-profile-identity__mode {
+        display: none;
+    }
+    /* 계정 아이콘 단추는 카드 오른쪽 위 구석, 이름 행 오른쪽 끝에 겹쳐 놓는다(아래 줄 없음).
+       이름 행만 단추 폭(개수 n → n × 32 + (n − 1) × 8 + 16)만큼 오른쪽을 비워 다른 줄은 전체 폭을 쓴다 */
+    .noslog-ui .nl-profile-identity__row {
+        grid-template-areas:
+            "avatar identity"
+            "headline headline"
+            "rule rule"
+            "nav nav";
+    }
+    .noslog-ui .nl-profile-identity__accounts,
+    .noslog-ui .nl-profile-identity__phone-actions {
+        grid-area: identity;
+        align-self: start;
+        justify-self: end;
+    }
+    /* 본인 보기는 공유 + 더 보기 둘만 이 자리에 둔다(폭 72 고정). 아이콘 단추 줄은 숨긴다 */
+    .noslog-ui .nl-profile-identity__accounts[data-owner-menu] {
+        display: none;
+    }
+    .noslog-ui .nl-profile-identity__phone-actions .nl-button {
+        background: var(--nl-surface-control);
+        color: var(--nl-content-default);
+    }
+    .noslog-ui
+        .nl-profile-identity__row:has(
+            :is(
+                .nl-profile-identity__accounts,
+                .nl-profile-identity__phone-actions
+            )[data-count="1"]
+        )
+        .nl-profile-identity__name {
+        padding-inline-end: calc(var(--nl-spacing-32) + var(--nl-spacing-16));
+    }
+    .noslog-ui
+        .nl-profile-identity__row:has(
+            :is(
+                .nl-profile-identity__accounts,
+                .nl-profile-identity__phone-actions
+            )[data-count="2"]
+        )
+        .nl-profile-identity__name {
+        padding-inline-end: calc(
+            var(--nl-spacing-32) * 2 + var(--nl-spacing-8) +
+                var(--nl-spacing-16)
+        );
+    }
+    .noslog-ui
+        .nl-profile-identity__row:has(
+            .nl-profile-identity__accounts[data-count="3"]
+        )
+        .nl-profile-identity__name {
+        padding-inline-end: calc(
+            var(--nl-spacing-32) * 3 + var(--nl-spacing-8) * 2 +
+                var(--nl-spacing-16)
+        );
+    }
+}
+.noslog-ui .nl-profile-identity__phone-actions {
+    display: none;
+}
+@media (max-width: 671px) {
+    .noslog-ui .nl-profile-identity__phone-actions {
+        display: flex;
+        gap: var(--nl-spacing-8);
+    }
+}
 .noslog-ui .nl-profile-identity__account {
     display: inline-flex;
     align-items: center;
@@ -151,6 +249,12 @@
     justify-content: flex-start;
     gap: var(--nl-spacing-32);
     margin: 0;
+}
+/* 폰(672 미만) — 세 수치 묶음을 상자 안 좌우 가운데에(칸 폭 · 칸 사이 32 그대로) */
+@media (max-width: 671px) {
+    .noslog-ui .nl-profile-headline__cells {
+        justify-content: center;
+    }
 }
 .noslog-ui .nl-profile-headline__cells > div {
     display: flex;

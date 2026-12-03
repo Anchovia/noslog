@@ -220,13 +220,21 @@ export default function ProfileShareDialog({
     user,
     mode,
     triggerClassName,
+    open: controlledOpen,
+    onOpenChange,
 }: {
     user: ProfileUser;
     mode: ProfileMode;
     triggerClassName?: string;
+    /** 메뉴 항목이 여는 쓰임 — 주면 열림을 바깥이 쥐고 트리거 단추는 그리지 않는다 */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 }) {
     const t = useTranslations();
-    const [open, setOpen] = useState(false);
+    const [innerOpen, setInnerOpen] = useState(false);
+    const controlled = controlledOpen !== undefined;
+    const open = controlled ? controlledOpen : innerOpen;
+    const setOpen = controlled && onOpenChange ? onOpenChange : setInnerOpen;
     return (
         <ModalDialog
             open={open}
@@ -234,13 +242,15 @@ export default function ProfileShareDialog({
             title={t("profile.shareTitle")}
             className="nl-image-share"
             trigger={
-                <button
-                    type="button"
-                    className={triggerClassName}
-                    aria-label={t("profile.share")}
-                >
-                    <Share className="nl-icon" aria-hidden />
-                </button>
+                controlled ? undefined : (
+                    <button
+                        type="button"
+                        className={triggerClassName}
+                        aria-label={t("profile.share")}
+                    >
+                        <Share className="nl-icon" aria-hidden />
+                    </button>
+                )
             }
         >
             {open ? (
