@@ -744,22 +744,45 @@
 .noslog-ui .nl-judgement-marker i {
     background: var(--judgement-color);
 }
-.noslog-ui .nl-profile-progress__header,
 .noslog-ui .nl-profile-progress__content {
     display: flex;
     flex-direction: column;
     gap: var(--nl-space-group);
     min-width: 0;
 }
-/* 조작부(2026-09-26 D3) = 지표 세그먼트 M + 기간 CompactSelect M, 폰 · 태블릿은 세그먼트가 남는 폭을 채움 */
-.noslog-ui .nl-profile-progress__controls {
+/* 제목 + 조작부는 어떤 폭에서도 한 행(사용자 2026-12-02). 제목은 줄바꿈 없이 그대로이고, 폭이 모자라면 조작부 안에서 가로로 민다 */
+.noslog-ui .nl-profile-progress__header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
     gap: var(--nl-spacing-8);
+    min-width: 0;
+}
+.noslog-ui .nl-profile-progress__title {
+    flex: none;
+}
+.noslog-ui .nl-profile-progress__title h2 {
+    white-space: nowrap;
+}
+/* 조작부(2026-09-26 D3) = 지표 세그먼트 M + 기간 CompactSelect M. 세그먼트는 칸 내용 폭 그대로, 둘이 한 덩어리로 오른쪽 끝 */
+.noslog-ui .nl-profile-progress__controls {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: var(--nl-spacing-8);
+    min-width: 0;
+    margin-inline-start: auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.noslog-ui .nl-profile-progress__controls::-webkit-scrollbar {
+    display: none;
 }
 .noslog-ui .nl-profile-progress__controls .nl-segments {
-    flex: 1;
+    flex: none;
+}
+.noslog-ui .nl-profile-progress__controls .nl-segments__item {
+    flex: 0 0 auto;
+    white-space: nowrap;
 }
 .noslog-ui .nl-profile-progress__controls .nl-compact-select {
     flex-shrink: 0;
@@ -772,9 +795,6 @@
     }
     .noslog-ui .nl-profile-progress__controls {
         flex-shrink: 0;
-    }
-    .noslog-ui .nl-profile-progress__controls .nl-segments {
-        flex: none;
     }
 }
 .noslog-ui .nl-profile-progress__content[aria-busy="true"] {
