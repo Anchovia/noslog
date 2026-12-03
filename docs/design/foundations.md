@@ -318,6 +318,8 @@ Lucide 실제 모양을 쓴다.
 | 창         | 대화상자 · 전체 화면                                                            | 가림막 `surface/scrim` 위 `surface/elevated`      | 없음                                                | 없음                                 |
 | 떠 있는 것 | 메뉴 · 셀렉트 · 팝오버 · 툴팁(용어 도움말 포함) · 토스트 · 시트 · 검색 미리보기 | `surface/elevated`(도움말 면만 `surface/inverse`) | `--nl-overlay-shadow` = `0 4px 16px #000000cc` 하나 | 없음                                 |
 
+표 머리(순위표 · 곡 상세 순위표 · 프로필 기록 표 · 악곡 상세 기록 표)는 붙은 것이지만 쪽 바탕과 갈리게 `surface/surface` 면을 칠한다(규칙은 `app/styles/components/list-row.css` 한 곳).
+
 ## 포커스
 
 - 포커스는 `app/styles/base.css` 의 공용 규칙이다. 모든 요소가 `--nl-stroke-strong`(2) `focus/ring` outline 한 줄이고 후광 · 두 줄은 없다. 부품 CSS 에 포커스 모양을 따로 쓰지 않는다.

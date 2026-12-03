@@ -27,3 +27,10 @@
     padding: var(--nl-spacing-12) var(--nl-box-padding);
     background: var(--nl-surface-surface);
 }
+/* 표 머리 면 — 순위표 · 곡 상세 순위표 · 프로필 기록 표 · 악곡 상세 기록 표의 머리 줄이 쪽 바탕과 갈리게 면을 한 단계 칠한다.
+   표 머리 규칙은 여기 한 곳이다 */
+.noslog-ui .nl-ranking-head,
+.noslog-ui .nl-profile-play-head,
+.noslog-ui .nl-recent-plays__table thead th {
+    background: var(--nl-surface-surface);
+}
