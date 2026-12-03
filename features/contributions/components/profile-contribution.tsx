@@ -446,23 +446,6 @@ function UnseenResultDot() {
 }
 
 /**
- * 등급이 무엇으로 쌓였는지(2026-10-01 F2) — 반영된 종류만 「곡 정보 5 · 채보 1」 로.
- * 숫자 등급만 두면 Lv.N 이 무엇을 뜻하는지 알 수 없다(지도 · 카탈로그 계열은 모두 등급 옆에 뜻을 적는다)
- */
-function LevelMadeOf({ totals }: { totals: ContributionTotals | undefined }) {
-    const t = useTranslations();
-    const locale = useLocale();
-    const parts = CONTRIBUTION_KINDS.filter(
-        (kind) => (totals?.[kind] ?? 0) > 0
-    ).map(
-        (kind) =>
-            `${t(`contribution.section.kind.${kind}`)} ${(totals?.[kind] ?? 0).toLocaleString(locale)}`
-    );
-    if (!parts.length) return null;
-    return <p className="nl-metadata nl-muted">{parts.join(" · ")}</p>;
-}
-
-/**
  * 프로필 「기여」 구역(2026-09-24 P1) — 넓은 화면은 오른쪽 열(기록 개요 · 최근 플레이 아래), 폰은 맨 아래.
  * 모두에게: 등급 · 점수 · 다음 등급까지 · 종류별 반영 수. 본인에게만: 내 제안(반려 사유 포함).
  * 남의 프로필에서 기여가 없으면 구역을 두지 않는다.
@@ -535,7 +518,6 @@ export default function ProfileContribution({
                                 style={{ width: `${progress * 100}%` }}
                             />
                         </div>
-                        <LevelMadeOf totals={totals} />
                         {isOwner ? (
                             <MyProposalCounts />
                         ) : (
