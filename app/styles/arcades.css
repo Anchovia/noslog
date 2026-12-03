@@ -710,6 +710,12 @@
     background: var(--nl-surface-search);
     box-shadow: var(--nl-card-shadow);
 }
+/* 폰(672 미만)은 지도 없는 별도 쪽이라 위 검색 줄을 두지 않는다 */
+@media (max-width: 671px) {
+    .noslog-ui .nl-arcade-panel__search {
+        display: none;
+    }
+}
 .noslog-ui .nl-arcade-panel__search-name {
     display: flex;
     flex: 1;

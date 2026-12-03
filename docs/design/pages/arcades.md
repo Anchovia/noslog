@@ -87,7 +87,7 @@
 
 아래 시트는 [떠 있는 창](../foundations.md#떠-있는-창)이다. 면 `surface/canvas`(왼쪽 패널과 같은 바탕이고 안의 줄은 `surface/surface` 카드) · 위 모서리 `radius/large` · 보더 없음 · `--nl-overlay-shadow` 이고, 좌우 · 아래는 화면 끝에 닿아 선이 없다. 뮤즈캣 목록 시트도 같다.
 
-오락실 상세 · 기체 화면은 바탕이 검정이라 구역 띠는 `surface/surface`, 구분선은 `border/default` 로 보이게 하고, 영업 상태 접힘 줄 면은 `surface/surface` 다. 상세 맨 위 검색 줄은 공용 검색칸 규격(높이 40 · 안쪽 앞 20 · 뒤 14 · 갭 6 · 면 `surface/search`)이다. 길찾기는 외부 지도라 새 탭으로 연다.
+오락실 상세 · 기체 화면은 바탕이 검정이라 구역 띠는 `surface/surface`, 구분선은 `border/default` 로 보이게 하고, 영업 상태 접힘 줄 면은 `surface/surface` 다. 상세 맨 위 검색 줄은 공용 검색칸 규격(높이 40 · 안쪽 앞 20 · 뒤 14 · 갭 6 · 면 `surface/search`)이다. 폭 672 미만에서는 이 줄을 두지 않는다(사진이 맨 위, 목록으로는 헤더 메뉴). 길찾기는 외부 지도라 새 탭으로 연다.
 
 상세 레일의 판(1056 이상)은 누르지 않는 묶음 상자다. 면 `surface/surface` · 둘레 없음 · `--nl-card-shadow` · `radius/box` 다.
 
