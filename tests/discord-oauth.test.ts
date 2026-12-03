@@ -615,10 +615,13 @@ describe("Discord OAuth", () => {
         );
     }
 
+    function escapeRegExp(value: string) {
+        return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
     const previousCopy = `${BLOB_ORIGIN}/avatars/3/discord-${"0".repeat(32)}.png`;
     const copiedAvatar = (userId: number) =>
         new RegExp(
-            `^${BLOB_ORIGIN}/avatars/${userId}/discord-[0-9a-f]{32}\\.png$`
+            `^${escapeRegExp(BLOB_ORIGIN)}/avatars/${userId}/discord-[0-9a-f]{32}\\.png$`
         );
 
     it("새 계정은 Discord 사진을 NosLog 저장소에 복사한 주소로 저장한다", async () => {

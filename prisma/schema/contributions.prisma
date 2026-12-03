@@ -78,19 +78,19 @@ model ChartDraft {
 // 채보 시각 댓글: 초안 검토(draftId 있음, 작성자와 운영자만) 또는 공개 채보(draftId 없음, 누구나 읽음).
 // 분류와 해결 흐름은 없다
 model ChartComment {
-  id           Int              @id @default(autoincrement())
-  chartId      Int              @map("chart_id")
-  chart        MusicChart       @relation(fields: [chartId], references: [id], onDelete: Cascade)
-  draftId      Int?             @map("draft_id")
-  draft        ChartDraft?      @relation(fields: [draftId], references: [id], onDelete: Cascade)
-  userId       Int              @map("user_id")
-  user         User             @relation("ChartCommentAuthor", fields: [userId], references: [id], onDelete: Cascade)
-  timeMs       Int              @map("time_ms")
-  body         String
+  id        Int         @id @default(autoincrement())
+  chartId   Int         @map("chart_id")
+  chart     MusicChart  @relation(fields: [chartId], references: [id], onDelete: Cascade)
+  draftId   Int?        @map("draft_id")
+  draft     ChartDraft? @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  userId    Int         @map("user_id")
+  user      User        @relation("ChartCommentAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  timeMs    Int         @map("time_ms")
+  body      String
   // 운영자가 가린 댓글(신고, 장난 대응): 목록에서 빠진다
-  hidden       Boolean          @default(false)
-  createdAt    DateTime         @default(now()) @map("created_at")
-  updatedAt    DateTime         @updatedAt @map("updated_at")
+  hidden    Boolean     @default(false)
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @updatedAt @map("updated_at")
 
   @@index([chartId, draftId, timeMs])
   @@index([draftId])

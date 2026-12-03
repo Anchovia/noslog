@@ -361,7 +361,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             await mutateChartCommunity(
                 {
                     action: "save-evaluation",
-                    input: { ...input, stairs: 4, opinion: "Revised opinion" },
+                    input: { ...input, stairs: 1, opinion: "Revised opinion" },
                 },
                 userId
             );
