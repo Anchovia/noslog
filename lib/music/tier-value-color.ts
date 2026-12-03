@@ -4,20 +4,35 @@
  * Normal 1–4.5 · N–H 4.5–8 · Hard 8–9.625 · H–E 9.625–11.25 · Expert 11.25–12.15 ·
  * E–R 12.15–13.05 · Real 13.05–13.775 · R–끝 13.775–14.5 · 끝 14.5 이상
  */
-const STEPS: [number, string][] = [
-    [4.5, "var(--nl-difficulty-normal)"],
-    [8, "var(--nl-tier-value-normal-hard)"],
-    [9.625, "var(--nl-difficulty-hard)"],
-    [11.25, "var(--nl-tier-value-hard-expert)"],
-    [12.15, "var(--nl-difficulty-expert)"],
-    [13.05, "var(--nl-tier-value-expert-real)"],
-    [13.775, "var(--nl-difficulty-real)"],
-    [14.5, "var(--nl-tier-value-real-end)"],
+const STEPS: [number, string, string][] = [
+    [4.5, "var(--nl-difficulty-normal)", "var(--nl-tier-text-normal)"],
+    [8, "var(--nl-tier-value-normal-hard)", "var(--nl-tier-text-normal-hard)"],
+    [9.625, "var(--nl-difficulty-hard)", "var(--nl-tier-text-hard)"],
+    [
+        11.25,
+        "var(--nl-tier-value-hard-expert)",
+        "var(--nl-tier-text-hard-expert)",
+    ],
+    [12.15, "var(--nl-difficulty-expert)", "var(--nl-tier-text-expert)"],
+    [
+        13.05,
+        "var(--nl-tier-value-expert-real)",
+        "var(--nl-tier-text-expert-real)",
+    ],
+    [13.775, "var(--nl-difficulty-real)", "var(--nl-tier-text-real)"],
+    [14.5, "var(--nl-tier-value-real-end)", "var(--nl-tier-text-real-end)"],
 ];
 
 export function tierValueColor(value: number) {
     return (
         STEPS.find(([limit]) => value < limit)?.[1] ??
         "var(--nl-tier-value-end)"
+    );
+}
+
+/** 밴드 색 위에 올리는 글자 색 — 밴드 색마다 짝이 되는 토큰 */
+export function tierValueTextColor(value: number) {
+    return (
+        STEPS.find(([limit]) => value < limit)?.[2] ?? "var(--nl-tier-text-end)"
     );
 }

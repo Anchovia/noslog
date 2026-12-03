@@ -20,7 +20,10 @@ import type {
     TierBrowserQuery,
     TierBrowserSort,
 } from "@/features/tiers/schemas/tier-browser-schema";
-import { tierValueColor } from "@/lib/music/tier-value-color";
+import {
+    tierValueColor,
+    tierValueTextColor,
+} from "@/lib/music/tier-value-color";
 import { formatTierValue } from "@/lib/tiers/tier-scope";
 
 import TierBrowserCard, {
@@ -169,6 +172,7 @@ function TierBrowserBandSection({
                     style={{
                         backgroundColor: tierValueColor(summary.value),
                         borderLeftColor: tierValueColor(summary.value),
+                        color: tierValueTextColor(summary.value),
                     }}
                 >
                     <Play

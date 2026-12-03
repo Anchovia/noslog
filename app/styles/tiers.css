@@ -286,8 +286,11 @@
     box-shadow: inset 0 calc(var(--nl-stroke-default) * -1)
         var(--nl-border-divider);
 }
-.noslog-ui .nl-tier-band__header :is(.nl-section-title, .nl-control) {
-    color: var(--nl-content-strong);
+.noslog-ui .nl-tier-band__header .nl-section-title {
+    color: inherit;
+}
+.noslog-ui .nl-tier-band__header .nl-control {
+    color: var(--nl-primary-on-primary);
 }
 /* 구간 머리 = 접힘 줄(요약) — 줄 맨 앞 ▶ 가 열리면 ▼. 내용은 지금 자리 그대로 */
 .noslog-ui summary.nl-tier-band__header {
@@ -301,7 +304,7 @@
     order: -1;
     flex-shrink: 0;
     fill: currentColor;
-    color: var(--nl-content-strong);
+    color: inherit;
 }
 .noslog-ui
     details[open]

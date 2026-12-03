@@ -139,6 +139,17 @@
     --nl-tier-value-expert-real: #ec85cd;
     --nl-tier-value-real-end: #dc76ff;
     --nl-tier-value-end: #ff45ff;
+    /* 서열 밴드 머리 글자 — 밴드 색과 같은 색상 · 채도에서 OKLCH 명도만 0.30 으로 고정(규칙은 docs/design/pages/tiers.md).
+       밴드 색 아홉에 하나씩이고 다크 값이다 */
+    --nl-tier-text-normal: #013915;
+    --nl-tier-text-normal-hard: #362e00;
+    --nl-tier-text-hard: #4b2001;
+    --nl-tier-text-hard-expert: #571000;
+    --nl-tier-text-expert: #5b0215;
+    --nl-tier-text-expert-real: #530142;
+    --nl-tier-text-real: #3d056c;
+    --nl-tier-text-real-end: #49025c;
+    --nl-tier-text-end: #4f014f;
     /* 점수 목표 색 — S · 990k · Pianist(세 색을 같은 간격으로 이은 그라데이션) */
     --nl-score-goal-s: #e3cb53;
     --nl-score-goal-990k: #f7c481;
