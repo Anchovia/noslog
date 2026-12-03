@@ -209,10 +209,15 @@ export function PlayerRankingRowSkeleton() {
             </span>
             <span className="nl-avatar nl-avatar--compact nl-skeleton" />
             <div className="nl-player-row__identity">
-                <SkeletonText
-                    className="nl-player-row__link nl-emphasis-label"
-                    width="m"
-                />
+                <div className="nl-player-row__name nl-inline">
+                    <span className="nl-country-marker">
+                        <span className="nl-skeleton" />
+                    </span>
+                    <SkeletonText
+                        className="nl-player-row__link nl-emphasis-label"
+                        sample="NosLogUser"
+                    />
+                </div>
             </div>
             <span className="nl-player-row__value">
                 <SkeletonText className="nl-metric-value" sample="0,000" />

@@ -230,6 +230,10 @@
 .noslog-ui .nl-player-row[data-current="true"] {
     background: var(--nl-surface-surface);
 }
+/* 줄무늬 짝수 줄 면이 스켈레톤 채움과 같은 색이라 막대가 사라진다 — 올림 규칙처럼 한 단계 위 면 */
+.noslog-ui .nl-player-row:nth-child(even) .nl-skeleton.nl-skeleton {
+    background: var(--nl-surface-control);
+}
 /* 다시 불러오는 동안 이전 표는 흐린 글자 — 순위 시상 색 · 값 구간 색도 흐린다 */
 .noslog-ui
     .nl-global-ranking-content[aria-busy="true"]

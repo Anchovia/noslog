@@ -20,3 +20,8 @@
     width: 100%;
     height: 100%;
 }
+/* 스켈레톤 — 국기 틀(16 × 12)만 채운다 */
+.noslog-ui .nl-country-marker > .nl-skeleton {
+    width: 100%;
+    height: 75%;
+}

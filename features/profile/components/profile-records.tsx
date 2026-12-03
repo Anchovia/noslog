@@ -18,6 +18,7 @@ import {
 } from "@/features/profile/api/profile-records";
 import {
     PROFILE_RECORD_SORTS,
+    PROFILE_RECORDS_PAGE_SIZE,
     type ProfileMode,
     type ProfileRecordsPayload,
 } from "@/features/profile/schemas/public-profile-schema";
@@ -125,7 +126,11 @@ export default function ProfileRecords({
                 {switching || (result.isPending && !plays.length) ? (
                     <>
                         <LoadingStatus label={t("profile.loading")} />
-                        <ProfilePlayListSkeleton count={8} kind={view} />
+                        <ProfilePlayListHead kind={view} metric="grade" />
+                        <ProfilePlayListSkeleton
+                            count={PROFILE_RECORDS_PAGE_SIZE}
+                            kind={view}
+                        />
                     </>
                 ) : plays.length ? (
                     <>

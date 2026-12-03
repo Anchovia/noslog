@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { useTranslations } from "@/components/i18n/locale-provider";
+import ActionButton from "@/components/ui/action-button";
 import { foundationButtonClass } from "@/components/ui/button";
 import JudgementMarker, {
     judgementLabels,
@@ -22,6 +23,7 @@ import { LoadingStatus, SkeletonText } from "@/components/ui/skeleton";
 import StackedBar from "@/components/ui/stacked-bar";
 import { ACHIEVEMENT_CATEGORIES } from "@/features/achievements/achievement-definitions";
 import { PROFILE_TIER_KEYS } from "@/features/profile/schemas/profile-stats-schema";
+import { PROFILE_RECORDS_PAGE_SIZE } from "@/features/profile/schemas/public-profile-schema";
 import { cn } from "@/lib/cn";
 import useWideLayout from "@/lib/hooks/use-wide-layout";
 
@@ -30,7 +32,10 @@ import {
     profileLevelDifficultyOptions,
     profileTierLabel,
 } from "./profile-levels";
-import { ProfilePlayListSkeleton } from "./profile-play-row";
+import {
+    ProfilePlayListHead,
+    ProfilePlayListSkeleton,
+} from "./profile-play-row";
 import { ProfileProgressSkeleton } from "./profile-progress";
 
 const noop = () => {};
@@ -626,7 +631,16 @@ export function ProfileRecordsTabSkeleton() {
                 />
             </div>
             <div className="nl-profile-plays__content" aria-hidden="true">
-                <ProfilePlayListSkeleton count={8} kind="best" />
+                <ProfilePlayListHead kind="best" metric="grade" />
+                <ProfilePlayListSkeleton
+                    count={PROFILE_RECORDS_PAGE_SIZE}
+                    kind="best"
+                />
+            </div>
+            <div className="nl-profile-list-actions" aria-hidden="true" inert>
+                <ActionButton variant="secondary" onClick={noop}>
+                    {t("profile.more")}
+                </ActionButton>
             </div>
         </section>
     );
