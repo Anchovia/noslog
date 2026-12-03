@@ -1230,6 +1230,15 @@
 .noslog-ui .nl-arcade-cabinet__feature + .nl-arcade-cabinet__feature-note {
     border-top: var(--nl-stroke-default) solid var(--nl-border-default);
 }
+.noslog-ui .nl-arcade-cabinet__feature > span:first-child {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nl-spacing-8);
+}
+.noslog-ui .nl-arcade-cabinet__feature > span:first-child > svg {
+    flex-shrink: 0;
+    color: var(--nl-content-subdued);
+}
 .noslog-ui .nl-arcade-cabinet__feature-value {
     display: inline-flex;
     align-items: center;

@@ -7,9 +7,12 @@ import {
     Headphones,
     Lock,
     type LucideIcon,
+    Monitor,
+    Piano,
     Radio,
     ShoppingBasket,
     SquareParking,
+    Volume2,
     Wifi,
 } from "lucide-react";
 import type { ComponentType } from "react";
@@ -49,6 +52,12 @@ const CABINET_TAG_ICONS: Record<ArcadeCabinet["tags"][number], LucideIcon> = {
     seat: Armchair,
     card_payment: CreditCard,
 };
+
+const FEATURE_ICONS = {
+    keyWeight: Piano,
+    screenLag: Monitor,
+    soundVolume: Volume2,
+} as const satisfies Record<keyof ArcadeCabinet["features"], LucideIcon>;
 
 // 특징 보기의 번역 키 — 항목마다 보기가 달라 조합 대신 표로 둔다(없는 조합을 타입으로 막음)
 export const FACILITY_ICON_MAP = FACILITY_ICONS;
@@ -158,14 +167,23 @@ export function CabinetFeatures({
                 role="group"
                 aria-label={t("arcades.cabinetFeatures")}
             >
-                {rows.map((row) => (
-                    <div key={row.key} className="nl-arcade-cabinet__feature">
-                        <span>{t(`arcades.feature.${row.key}`)}</span>
-                        <span className="nl-caption nl-arcade-cabinet__feature-value">
-                            {t(row.message)}
-                        </span>
-                    </div>
-                ))}
+                {rows.map((row) => {
+                    const Icon = FEATURE_ICONS[row.key];
+                    return (
+                        <div
+                            key={row.key}
+                            className="nl-arcade-cabinet__feature"
+                        >
+                            <span>
+                                <Icon className="nl-icon-small" aria-hidden />
+                                {t(`arcades.feature.${row.key}`)}
+                            </span>
+                            <span className="nl-caption nl-arcade-cabinet__feature-value">
+                                {t(row.message)}
+                            </span>
+                        </div>
+                    );
+                })}
                 {note ? (
                     <p className="nl-arcade-cabinet__feature-note">
                         <span className="sr-only">
