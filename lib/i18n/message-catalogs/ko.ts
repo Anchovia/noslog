@@ -3,7 +3,7 @@ export const koMessages = {
     "recovery.checkAgain": "다시 확인",
     "recovery.expectedEnd": "점검 종료 예정",
     "recovery.lastUpdated": "최종 업데이트",
-    "recovery.fatalTitle": "NosLog을 불러오지 못했습니다.",
+    "recovery.fatalTitle": "불러오지 못했습니다.",
     "community.goal.s": "S",
     "community.goal.990k": "990k",
     "community.goal.pianist": "Pianist",

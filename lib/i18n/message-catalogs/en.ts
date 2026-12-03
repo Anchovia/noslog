@@ -263,7 +263,7 @@ export const enMessages = {
     "common.copyFailed": "Couldn't copy. Try again.",
     "common.copied": "Copied",
     "maintenance.title": "Under Maintenance",
-    "maintenance.heading": "We're performing maintenance.",
+    "maintenance.heading": "Under Maintenance",
     "maintenance.description":
         "We're briefly improving service stability. Please try again soon.",
     "header.music": "Music",
