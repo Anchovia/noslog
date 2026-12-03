@@ -68,6 +68,20 @@ describe("official X incremental timeline", () => {
         expect(init?.headers).toEqual({ Authorization: "Bearer token" });
         expect(fetchMock).toHaveBeenCalledTimes(1);
     });
+    it("기준 글 뒤에 올라온 새 글을 모두 오래된 순으로 알리고, 기준 글과 같거나 옛 글은 뺀다", async () => {
+        const first = realTimeline.data[0]!;
+        const timeline = {
+            ...realTimeline,
+            data: ["300", "200", "100"].map((id) => ({ ...first, id })),
+        };
+        respond(timeline);
+        const seen: { id: string; url: string }[][] = [];
+        await fetchOfficialXLatestPost("100", (posts) => seen.push(posts));
+        expect(seen[0]).toEqual([
+            { id: "200", url: "https://x.com/NOSTALGIA_573/status/200" },
+            { id: "300", url: "https://x.com/NOSTALGIA_573/status/300" },
+        ]);
+    });
     it("bootstraps without since_id and uses the newest post only", async () => {
         respond(realTimeline);
         expect((await fetchOfficialXLatestPost())?.id).toBe(

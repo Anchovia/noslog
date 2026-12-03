@@ -1,19 +1,37 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { storedPost } from "./fixtures/official-x";
-const { claim, updateMany, fetchLatest, translate, revalidateTag, env } =
-    vi.hoisted(() => ({
-        claim: vi.fn(),
-        updateMany: vi.fn(),
-        fetchLatest: vi.fn(),
-        translate: vi.fn(),
-        revalidateTag: vi.fn(),
-        env: {
-            X_BEARER_TOKEN: "token",
-            GEMINI_API_KEY: "key" as string | undefined,
-        },
-    }));
+const {
+    claim,
+    updateMany,
+    fetchLatest,
+    translate,
+    revalidateTag,
+    env,
+    queueSocial,
+    dispatchSocial,
+} = vi.hoisted(() => ({
+    queueSocial: vi.fn(),
+    dispatchSocial: vi.fn(),
+    claim: vi.fn(),
+    updateMany: vi.fn(),
+    fetchLatest: vi.fn(),
+    translate: vi.fn(),
+    revalidateTag: vi.fn(),
+    env: {
+        X_BEARER_TOKEN: "token",
+        GEMINI_API_KEY: "key" as string | undefined,
+    },
+}));
 vi.mock("@/lib/db", () => ({
-    default: { $queryRaw: claim, officialXFeed: { updateMany } },
+    default: {
+        $queryRaw: claim,
+        officialXFeed: { updateMany },
+        $transaction: (run: (tx: unknown) => unknown) => run({}),
+    },
+}));
+vi.mock("@/features/social/server/social-publish", () => ({
+    queueOfficialXSocial: queueSocial,
+    dispatchSocialAfterResponse: dispatchSocial,
 }));
 vi.mock("@/lib/env/server", () => ({ serverEnv: env }));
 vi.mock("next/cache", () => ({
@@ -51,7 +69,10 @@ describe("12-hour official news sync", () => {
         await expect(syncOfficialXFeed()).resolves.toEqual({
             status: "unchanged",
         });
-        expect(fetchLatest).toHaveBeenCalledWith(storedPost.id);
+        expect(fetchLatest).toHaveBeenCalledWith(
+            storedPost.id,
+            expect.any(Function)
+        );
         expect(updateMany).not.toHaveBeenCalled();
         expect(translate).not.toHaveBeenCalled();
     });
@@ -137,7 +158,10 @@ describe("12-hour official news sync", () => {
         updateMany.mockClear();
         vi.setSystemTime(new Date("2026-09-19T12:17:00Z"));
         expect(await syncOfficialXFeed()).toEqual({ status: "updated" });
-        expect(fetchLatest).toHaveBeenLastCalledWith(storedPost.id);
+        expect(fetchLatest).toHaveBeenLastCalledWith(
+            storedPost.id,
+            expect.any(Function)
+        );
         expect(updateMany).toHaveBeenCalledTimes(1);
         expect(
             updateMany.mock.calls[0]![0].data.content.translations
@@ -187,6 +211,53 @@ describe("12-hour official news sync", () => {
         expect(await syncOfficialXFeed()).toEqual({ status: "updated" });
         expect(translate).not.toHaveBeenCalled();
         expect(updateMany).toHaveBeenCalledTimes(1);
+    });
+    it("주기 사이에 올라온 새 글을 모두 자동 게시 대기열에 넣고 기준 글을 옮긴다", async () => {
+        const posts = [
+            { id: "2097492558306033738", url: "https://x.com/a/status/38" },
+            { id: "2097492558306033740", url: "https://x.com/a/status/40" },
+        ];
+        fetchLatest.mockImplementation(
+            async (
+                _since: string,
+                onNewPosts: (list: typeof posts) => void
+            ) => {
+                onNewPosts(posts);
+                return {
+                    ...storedPost,
+                    id: posts[1]!.id,
+                    translations: null,
+                };
+            }
+        );
+        await syncOfficialXFeed();
+        expect(queueSocial.mock.calls.map(([, post]) => post.id)).toEqual(
+            posts.map((post) => post.id)
+        );
+        expect(dispatchSocial).toHaveBeenCalledTimes(1);
+        // 대기열이 먼저, 기준 글 저장이 나중 — 저장이 실패해 다시 받아도 같은 글은 한 번만 들어간다
+        expect(queueSocial.mock.invocationCallOrder[0]).toBeLessThan(
+            updateMany.mock.invocationCallOrder[0]!
+        );
+    });
+    it("기준 글이 없는 첫 수집은 지난 글을 자동 게시하지 않는다", async () => {
+        claim.mockResolvedValue([{ content: null, lastSuccessAt: null }]);
+        fetchLatest.mockImplementation(
+            async (
+                _since: undefined,
+                onNewPosts: (list: unknown[]) => void
+            ) => {
+                onNewPosts([{ id: "1", url: "https://x.com/a/status/1" }]);
+                return { ...storedPost, translations: null };
+            }
+        );
+        await syncOfficialXFeed();
+        expect(queueSocial).not.toHaveBeenCalled();
+        expect(dispatchSocial).not.toHaveBeenCalled();
+    });
+    it("새 글이 없으면 자동 게시를 건드리지 않는다", async () => {
+        await syncOfficialXFeed();
+        expect(queueSocial).not.toHaveBeenCalled();
     });
     it("fails without acquiring a claim when X configuration is missing", async () => {
         env.X_BEARER_TOKEN = "";
