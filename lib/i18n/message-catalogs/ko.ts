@@ -1030,12 +1030,8 @@ export const koMessages = {
     "exams.practice.title": "연습 분석",
     "exams.certification": "인증",
     "exams.proof.title": "합격 인증",
-    "exams.proof.checklist": "한 장에 모두 보여야 합니다",
-    "exams.proof.finalResult": "최종 3곡 결과 화면",
-    "exams.proof.mode": "Basic 또는 Recital 모드",
-    "exams.proof.grade": "응시한 급수",
-    "exams.proof.passLabel": "合格 표시",
-    "exams.proof.playerName": "화면 우상단 플레이어 이름",
+    "exams.proof.checklist":
+        "결과 화면, 응시한 급수, 合格 표시, 플레이어 이름이 모두 보여야 합니다.",
     "exams.proof.retention":
         "제출한 이미지는 비공개로 심사되며, 심사 후 6개월이 지나면 삭제됩니다.",
     "exams.proof.nameSync":
@@ -1116,8 +1112,6 @@ export const koMessages = {
     "exams.stage.conditionScore": "{label} 점수 {value} 이상",
     "exams.stage.conditionTotal": "{label} 합계 {value} 이상",
     "exams.stage.conditionTotalAll": "합계 점수 {value} 이상",
-    "exams.stage.statePassed": "통과",
-    "exams.stage.stateBelow": "미달",
     "exams.stage.gap": "연습 기준까지 {value}점",
     "exams.stage.targetMet": "연습 기준 달성",
     "exams.stage.maxCombo": "최대 콤보 {value}",

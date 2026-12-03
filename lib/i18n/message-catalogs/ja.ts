@@ -1030,12 +1030,8 @@ export const jaMessages = {
     "exams.practice.title": "練習分析",
     "exams.certification": "証明",
     "exams.proof.title": "合格証明",
-    "exams.proof.checklist": "1枚にすべて写っている必要があります",
-    "exams.proof.finalResult": "3曲の最終結果画面",
-    "exams.proof.mode": "Basic または Recital モード",
-    "exams.proof.grade": "受験した級",
-    "exams.proof.passLabel": "「合格」の表示",
-    "exams.proof.playerName": "画面右上のプレーヤー名",
+    "exams.proof.checklist":
+        "結果画面、受験した級、「合格」の表示、プレーヤー名がすべて写っている必要があります。",
     "exams.proof.retention":
         "提出画像は非公開で審査され、審査から6か月後に削除されます。",
     "exams.proof.nameSync":
@@ -1117,8 +1113,6 @@ export const jaMessages = {
     "exams.stage.conditionScore": "{label} スコア {value} 以上",
     "exams.stage.conditionTotal": "{label} 合計 {value} 以上",
     "exams.stage.conditionTotalAll": "合計スコア {value} 以上",
-    "exams.stage.statePassed": "通過",
-    "exams.stage.stateBelow": "未達",
     "exams.stage.gap": "練習基準まで{value}点",
     "exams.stage.targetMet": "練習基準達成",
     "exams.stage.maxCombo": "最大コンボ {value}",

@@ -156,21 +156,6 @@ export default function ExamProofUpload({
                         disabled={isSubmitting}
                         onChange={changeFile}
                     />
-                    {/* 찍을 것을 사진 고르기 전부터 보여 준다 */}
-                    <p className="nl-exam-proof__guidance nl-body-secondary nl-muted">
-                        {[
-                            t("exams.proof.checklist"),
-                            ...(
-                                [
-                                    "finalResult",
-                                    "mode",
-                                    "grade",
-                                    "passLabel",
-                                    "playerName",
-                                ] as const
-                            ).map((key) => t(`exams.proof.${key}`)),
-                        ].join(" · ")}
-                    </p>
                     {exam.submissionStatus === "rejected" ? (
                         <StatusMessage
                             severity="danger"
@@ -254,6 +239,10 @@ export default function ExamProofUpload({
                             )}
                         </Button>
                     )}
+                    {/* 찍을 것을 사진 고르기 전부터 보여 준다 */}
+                    <p className="nl-exam-proof__guidance nl-body-secondary nl-muted">
+                        {t("exams.proof.checklist")}
+                    </p>
                     {displayedMessage ? (
                         <StatusMessage
                             severity="danger"
