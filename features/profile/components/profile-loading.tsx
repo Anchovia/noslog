@@ -6,6 +6,7 @@ import {
     ChevronDown,
     ChevronRight,
     Grid3x3,
+    LayoutGrid,
     List,
     Play,
 } from "lucide-react";
@@ -498,26 +499,29 @@ export function ProfileAchievementsTabSkeleton() {
                         })}
                     />
                 </h2>
-            </div>
-            <div className="nl-chips nl-chips--row" aria-hidden="true">
-                {(["all", ...ACHIEVEMENT_CATEGORIES] as const).map(
-                    (item, index) => (
-                        <span
-                            key={item}
-                            className="nl-chip nl-control"
-                            aria-pressed={index === 0}
-                        >
-                            {index === 0 ? (
-                                <Check className="nl-icon-small" aria-hidden />
-                            ) : null}
-                            <span>{t(`achievement.category.${item}`)}</span>
-                            <SkeletonText
-                                className="nl-chip__count nl-metadata"
-                                sample="00/00"
-                            />
-                        </span>
-                    )
-                )}
+                <div className="nl-chips nl-chips--row nl-chips--wrapped">
+                    {(["all", ...ACHIEVEMENT_CATEGORIES] as const).map(
+                        (item, index) => (
+                            <span
+                                key={item}
+                                className="nl-chip nl-control"
+                                aria-pressed={index === 0}
+                            >
+                                {index === 0 ? (
+                                    <Check
+                                        className="nl-icon-small"
+                                        aria-hidden
+                                    />
+                                ) : null}
+                                <span>{t(`achievement.category.${item}`)}</span>
+                                <SkeletonText
+                                    className="nl-chip__count nl-metadata"
+                                    sample="00/00"
+                                />
+                            </span>
+                        )
+                    )}
+                </div>
             </div>
             <div className="nl-achievements-page__results" aria-hidden="true">
                 <SortTriggerSkeleton
@@ -538,6 +542,11 @@ export function ProfileAchievementsTabSkeleton() {
                             icon: <List aria-hidden />,
                         },
                         {
+                            value: "small",
+                            label: t("discovery.grid"),
+                            icon: <LayoutGrid aria-hidden />,
+                        },
+                        {
                             value: "dense",
                             label: t("discovery.denseGrid"),
                             icon: <Grid3x3 aria-hidden />,
@@ -550,8 +559,10 @@ export function ProfileAchievementsTabSkeleton() {
                     <li key={index} className="nl-achievement-row">
                         <div className="nl-achievement-row__main nl-disclosure-row nl-focus-inset">
                             <span
-                                className="nl-achievement-hex nl-skeleton"
+                                className="nl-achievement-hex"
                                 data-size="row"
+                                data-locked=""
+                                aria-hidden
                             />
                             <div className="nl-achievement-row__text">
                                 <span className="nl-achievement-row__title">
@@ -564,6 +575,7 @@ export function ProfileAchievementsTabSkeleton() {
                                     className="nl-control"
                                     width="l"
                                 />
+                                <span className="nl-bar-list__track" />
                             </div>
                             <Play
                                 className="nl-icon-small nl-disclosure__chevron"
