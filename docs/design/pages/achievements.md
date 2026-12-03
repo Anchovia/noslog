@@ -195,8 +195,8 @@
 ## 바뀐 기록
 
 - [2026-12-03 업적 목록 줄에 폰 칸과 같은 면](../../decisions/2026-12-03-achievement-list-row-face.md)
-- [2026-12-02 업적 촘촘한 격자 칸 사이](../../decisions/2026-12-02-achievement-dense-gap.md)
 - [2026-12-02 프로필 업적 구역 육각 정보 카드](../../decisions/2026-12-02-profile-achievement-popover.md)
+- [2026-12-02 업적 촘촘한 격자 칸 사이](../../decisions/2026-12-02-achievement-dense-gap.md)
 - [2026-12-02 프로필 업적 구역 최근 달성 점](../../decisions/2026-12-02-achievement-recent-dot.md)
 - [2026-12-01 공통 층 6단계 결정됨 줄 반영 — 작은 격자 보기](../../decisions/2026-12-01-common-layer-stage6.md)
 - [2026-10-28 밈 · 일화 업적 추가 · 이름 바꿈](../../decisions/2026-10-28-achievement-memes.md)

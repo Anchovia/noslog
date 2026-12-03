@@ -217,8 +217,6 @@
     color: var(--nl-content-strong);
     font-weight: var(--nl-type-weight-bold);
 }
-/* 펼친 내용 첫 줄 오른쪽 끝 한 곳 = 저장 상태(메타) · 실패 문구 + 다시 시도 · 선택 해제
-   (2026-09-17 바로 저장 · 09-18 구역이 아코디언이 되며 제목 줄 → 내용 첫 줄) */
 /* 저장 상태(메타) · 실패 문구 + 다시 시도 · 선택 해제 = 제목 줄 안 접기 화살표 왼쪽(Disclosure action) */
 .noslog-ui .nl-pattern-form__state {
     display: flex;

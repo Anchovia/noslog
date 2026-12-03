@@ -36,8 +36,8 @@ MangaDex 보기 전환 방식이다.
 
 ## 바뀐 기록
 
-- [2026-12-02 세그먼트 고를 때 폭이 변하지 않게](../../decisions/2026-12-02-segments-fixed-width.md)
 - [2026-12-02 업적 보기 전환의 판 · 칸을 모두 알약으로](../../decisions/2026-12-02-achievements-view-pill.md)
+- [2026-12-02 세그먼트 고를 때 폭이 변하지 않게](../../decisions/2026-12-02-segments-fixed-width.md)
 - [2026-11-26 컨트롤 크기를 다섯 단계로](../../decisions/2026-11-26-control-size-five-steps.md)
 - [2026-11-26 공용 부품 4단계 — 크기 단계 · 역할 변수 · 모서리](../../decisions/2026-11-26-components-stage4.md)
 - [2026-10-28 판 · 칸 · 고른 칸 모양](../../decisions/2026-10-28-typography-filter-dialog.md)
