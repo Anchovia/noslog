@@ -1796,7 +1796,7 @@ export const koMessages = {
     "arcades.sort.preferred": "선호 인원순",
     "arcades.results": "전체 {count}곳",
     "arcades.searchArea": "이 지역에서 검색",
-    "arcades.resetArea": "영역 초기화",
+    "arcades.resetArea": "지역 초기화",
     "arcades.filtersApplied": "적용된 필터 {count}개",
     "arcades.apply": "적용",
     "arcades.reset": "초기화",
