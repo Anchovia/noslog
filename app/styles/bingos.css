@@ -206,59 +206,6 @@
     color: var(--nl-content-strong);
     font-weight: var(--nl-type-weight-bold);
 }
-.noslog-ui .nl-bingo-sheet {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-space-group);
-    min-width: 0;
-    padding: var(--nl-box-padding);
-    border-radius: var(--nl-box-radius);
-    background: var(--nl-surface-surface);
-    box-shadow: var(--nl-box-shadow);
-}
-.noslog-ui .nl-bingo-sheet__grid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--nl-space-grid-gap);
-}
-.noslog-ui .nl-bingo-sheet__item {
-    display: block;
-    overflow: hidden;
-    border-radius: var(--nl-radius-control);
-}
-.noslog-ui .nl-bingo-sheet__item .nl-jacket {
-    width: 100%;
-    aspect-ratio: 1;
-}
-.noslog-ui .nl-bingo-sheet__item[aria-current="page"] {
-    outline: var(--nl-stroke-strong) solid var(--nl-content-strong);
-    outline-offset: calc(var(--nl-stroke-strong) * -1);
-}
-.noslog-ui .nl-bingo-sheet__foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--nl-spacing-12);
-}
-.noslog-ui .nl-bingo-sheet__pager {
-    display: flex;
-    align-items: center;
-    gap: var(--nl-spacing-16);
-}
-.noslog-ui .nl-bingo-sheet__pager button {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--nl-spacing-4);
-}
-.noslog-ui .nl-bingo-sheet__pager svg {
-    width: var(--nl-icon-small);
-    height: var(--nl-icon-small);
-}
-@media (min-width: 672px) {
-    .noslog-ui .nl-bingo-sheet__grid {
-        grid-template-columns: repeat(10, minmax(0, 1fr));
-    }
-}
 .noslog-ui .nl-bingo-cell-popover {
     width: min(334px, calc(100vw - var(--nl-spacing-32)));
     max-height: var(--radix-popover-content-available-height);
