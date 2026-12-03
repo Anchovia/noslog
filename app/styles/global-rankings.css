@@ -124,7 +124,6 @@
     width: var(--nl-spacing-32);
     height: var(--nl-spacing-32);
     flex-shrink: 0;
-    border-radius: var(--nl-radius-control);
 }
 .noslog-ui .nl-player-row .nl-avatar {
     margin-right: calc(var(--nl-spacing-8) - var(--nl-spacing-24));
