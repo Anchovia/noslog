@@ -187,6 +187,12 @@
     position: relative;
     z-index: var(--nl-layer-above);
 }
+/* 폰 폭(672 미만)은 순위 · 사용자 · 점수 세 열만 — 명판 · 기여 라벨을 숨긴다 */
+@media (max-width: 671px) {
+    .noslog-ui .nl-player-row__identity > :is(.nl-exam-badge, .nl-term) {
+        display: none;
+    }
+}
 @media (hover: hover) {
     .noslog-ui .nl-player-row:nth-child(odd):has(.nl-player-row__link:hover) {
         background: var(--nl-press-row);
@@ -197,12 +203,6 @@
     .noslog-ui
         .nl-player-row[data-current="true"]:has(.nl-player-row__link:hover) {
         background: var(--nl-surface-control-hover);
-    }
-    /* 폰 폭(672 미만)은 순위 · 사용자 · 점수 세 열만 — 명판 · 기여 라벨을 숨긴다 */
-    @media (max-width: 671px) {
-        .noslog-ui .nl-player-row__identity > :is(.nl-exam-badge, .nl-term) {
-            display: none;
-        }
     }
 }
 .noslog-ui
