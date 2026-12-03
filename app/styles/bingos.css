@@ -28,6 +28,36 @@
     max-width: calc(var(--nl-spacing-64) * 4);
     min-width: 0;
 }
+/* 폰(672 미만) — 검색칸이 맨 위 전폭, 그 아래 한 행에 정렬(왼쪽) · 상태 칩(오른쪽, 가로로 넘김) */
+@media (max-width: 671px) {
+    /* 큰 제목은 화면 읽기에만 둔다(소식 목록 머리와 같은 숨김) */
+    .noslog-ui .nl-bingo-catalog > .nl-page-title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .noslog-ui .nl-bingo-catalog__tools {
+        display: contents;
+    }
+    .noslog-ui .nl-bingo-catalog__tools > .nl-search {
+        order: 1;
+        flex: 1 1 100%;
+        max-width: none;
+    }
+    .noslog-ui .nl-bingo-catalog__tools > :not(.nl-search) {
+        order: 2;
+        flex: none;
+    }
+    .noslog-ui .nl-bingo-catalog__controls > .nl-chips {
+        order: 3;
+        flex: 0 1 auto;
+        min-width: 0;
+        margin-left: auto;
+    }
+}
 .noslog-ui .nl-bingo-catalog__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -421,7 +451,8 @@
 }
 .noslog-ui .nl-bingo-song__jacket {
     width: 100%;
-    height: calc(var(--nl-spacing-64) * 6 + var(--nl-spacing-16));
+    aspect-ratio: 1;
+    max-height: calc(var(--nl-spacing-64) * 6 + var(--nl-spacing-16));
     margin-top: var(--nl-spacing-8);
 }
 .noslog-ui .nl-bingo-song__jacket img {
@@ -537,6 +568,11 @@
 @media (hover: hover) {
     .noslog-ui .nl-bingo-mission__link:hover {
         color: var(--nl-content-strong);
+    }
+}
+@media (min-width: 672px) {
+    .noslog-ui .nl-bingo-board {
+        max-width: var(--nl-container-compact);
     }
 }
 @media (min-width: 1056px) {
