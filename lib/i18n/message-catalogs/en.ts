@@ -1447,8 +1447,8 @@ export const enMessages = {
     "profile.newBest": "New",
     "profile.activity.year": "Past year",
     "profile.activity.month": "This month",
-    "profile.activity.currentStreak": "Current streak",
-    "profile.activity.longestStreak": "Longest streak",
+    "profile.activity.currentStreak": "Current",
+    "profile.activity.longestStreak": "Longest",
     "profile.activity.playsUnit": "plays",
     "profile.activity.daysUnit": "days",
     "profile.activity.calendarAria":

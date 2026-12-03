@@ -1307,15 +1307,27 @@
 }
 .noslog-ui .nl-profile-calendar__values {
     display: flex;
-    flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--nl-spacing-4) var(--nl-spacing-24);
+    gap: var(--nl-spacing-24);
+    max-width: 100%;
     margin: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.noslog-ui .nl-profile-calendar__values::-webkit-scrollbar {
+    display: none;
 }
 .noslog-ui .nl-profile-calendar__values > div {
     display: flex;
+    flex: 0 0 auto;
     align-items: baseline;
     gap: var(--nl-spacing-4);
+    white-space: nowrap;
+}
+@media (max-width: 671px) {
+    .noslog-ui .nl-profile-calendar__values {
+        gap: var(--nl-spacing-16);
+    }
 }
 .noslog-ui .nl-profile-calendar__values dd {
     margin: 0;

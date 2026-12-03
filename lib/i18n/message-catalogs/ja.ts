@@ -1441,8 +1441,8 @@ export const jaMessages = {
     "profile.newBest": "New",
     "profile.activity.year": "直近1年",
     "profile.activity.month": "今月",
-    "profile.activity.currentStreak": "現在の連続",
-    "profile.activity.longestStreak": "最長連続",
+    "profile.activity.currentStreak": "現在",
+    "profile.activity.longestStreak": "最長",
     "profile.activity.playsUnit": "回",
     "profile.activity.daysUnit": "日",
     "profile.activity.calendarAria":

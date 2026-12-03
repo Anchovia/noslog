@@ -79,6 +79,12 @@ export default function ProfileActivity({
             unit: t("profile.activity.playsUnit"),
         },
         {
+            key: "month",
+            label: t("profile.activity.month"),
+            value: number(activity.summary.month),
+            unit: t("profile.activity.playsUnit"),
+        },
+        {
             key: "streak",
             label: t("profile.activity.longestStreak"),
             value: number(activity.summary.longestStreak),
@@ -89,12 +95,6 @@ export default function ProfileActivity({
             label: t("profile.activity.currentStreak"),
             value: number(activity.summary.currentStreak),
             unit: t("profile.activity.daysUnit"),
-        },
-        {
-            key: "month",
-            label: t("profile.activity.month"),
-            value: number(activity.summary.month),
-            unit: t("profile.activity.playsUnit"),
         },
     ];
     return (
