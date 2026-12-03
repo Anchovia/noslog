@@ -132,13 +132,10 @@
     flex: none;
     margin-left: auto;
 }
-/* 폰 · 중간 폭 — 악곡 이름 체크는 정렬 줄 안, 보기 전환 바로 앞 */
+/* 폰 · 중간 폭 — 악곡 이름 체크는 정렬 칩 바로 오른쪽. 칩과 체크 사이는 체크 상자와 글자 사이와 같은 16(줄 간격 8 + 8) */
 .noslog-ui .nl-tier-scope > .nl-check {
     flex: none;
-    margin-left: auto;
-}
-.noslog-ui .nl-tier-scope > .nl-check + .nl-segments {
-    margin-left: 0;
+    margin-left: var(--nl-spacing-8);
 }
 .noslog-ui .nl-tier-toolbar > .nl-segments {
     margin-left: auto;
