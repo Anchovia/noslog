@@ -1328,9 +1328,29 @@
     justify-content: space-between;
     gap: var(--nl-spacing-8);
 }
-.noslog-ui .nl-profile-calendar__foot .nl-profile-legend {
+/* 제목 줄: 제목 왼쪽 · 범례 오른쪽 끝, 늘 한 줄 — 모자라면 범례 쪽이 가로로 넘어간다 */
+.noslog-ui .nl-profile-calendar__head {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nl-spacing-8);
+    min-width: 0;
+}
+.noslog-ui .nl-profile-calendar__head > h2 {
+    flex: none;
+}
+.noslog-ui .nl-profile-calendar__head .nl-profile-legend {
+    flex-wrap: nowrap;
     gap: var(--nl-spacing-4);
+    min-width: 0;
     margin-inline-start: auto;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+}
+.noslog-ui .nl-profile-calendar__head .nl-profile-legend::-webkit-scrollbar {
+    display: none;
 }
 .noslog-ui .nl-profile-calendar__values {
     display: flex;

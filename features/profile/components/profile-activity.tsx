@@ -104,9 +104,29 @@ export default function ProfileActivity({
                 className="nl-profile-section nl-profile-calendar"
                 aria-labelledby="profile-activity-title"
             >
-                <h2 id="profile-activity-title" className="nl-section-title">
-                    {t("profile.tabs.activity")}
-                </h2>
+                <div className="nl-profile-calendar__head">
+                    <h2
+                        id="profile-activity-title"
+                        className="nl-section-title"
+                    >
+                        {t("profile.tabs.activity")}
+                    </h2>
+                    <ul
+                        className="nl-profile-legend nl-caption"
+                        aria-hidden="true"
+                    >
+                        <li>{t("profile.activity.less")}</li>
+                        {LEVELS.map((level) => (
+                            <li key={level}>
+                                <i
+                                    className="nl-profile-calendar__cell"
+                                    data-level={level}
+                                />
+                            </li>
+                        ))}
+                        <li>{t("profile.activity.more")}</li>
+                    </ul>
+                </div>
                 {onlyMe ? <ProfileOnlyMe /> : null}
                 <div className="nl-profile-calendar__body">
                     <div className="nl-profile-calendar__plot">
@@ -182,21 +202,6 @@ export default function ProfileActivity({
                                 </div>
                             ))}
                         </dl>
-                        <ul
-                            className="nl-profile-legend nl-caption"
-                            aria-hidden="true"
-                        >
-                            <li>{t("profile.activity.less")}</li>
-                            {LEVELS.map((level) => (
-                                <li key={level}>
-                                    <i
-                                        className="nl-profile-calendar__cell"
-                                        data-level={level}
-                                    />
-                                </li>
-                            ))}
-                            <li>{t("profile.activity.more")}</li>
-                        </ul>
                     </div>
                 </div>
             </section>
