@@ -356,3 +356,18 @@
 .noslog-ui .nl-home-events__empty p {
     margin: 0;
 }
+
+/* 폰 폭(672 미만, 2열)은 공지 카드를 앞 두 장만 두고 요약 줄을 뺀다(제목만). 홈 이벤트 카드 제목은 한 줄 말줄임. display: none 이라 화면 읽기 · 키 이동에서도 빠진다 */
+@media (max-width: 671.98px) {
+    .noslog-ui .nl-home-announcements__list > li:nth-child(n + 3) {
+        display: none;
+    }
+    .noslog-ui .nl-home-announcement-card__body > .nl-body {
+        display: none;
+    }
+    .noslog-ui .nl-home-events__list .nl-event-card__caption .nl-entity-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
