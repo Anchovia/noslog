@@ -6,12 +6,10 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
-    HANDOFF_IDLE_MINUTES,
     HANDOFF_MIN_TOKENS,
     HOOK_CONTEXT_MAX_CHARS,
     hangulRatio,
     isMachinePrompt,
-    judgeCallerLayer,
     descendantSessionIds,
     judgeReviewGate,
     currentArtifactVersion,
@@ -49,7 +47,7 @@ function assistant(
             content,
             usage: {
                 input_tokens: 2,
-                cache_read_input_tokens: 600_000,
+                cache_read_input_tokens: 800_000,
                 cache_creation_input_tokens: 500,
             },
         },
@@ -123,8 +121,6 @@ describe("세션 기록 읽기", () => {
 
 describe("세션 넘기기 판정", () => {
     const answeredAt = "2026-10-27T01:00:00.000Z";
-    const minutesLater = (minutes: number) =>
-        Date.parse(answeredAt) + minutes * 60_000;
     const longSession = [
         { type: "user", timestamp: "2026-10-27T00:59:00.000Z" },
         assistant("a", [{ type: "text", text: "이전 답" }], {
@@ -135,39 +131,19 @@ describe("세션 넘기기 판정", () => {
     it("마지막 답 시각과 input · 캐시 읽기 · 캐시 쓰기를 더한 컨텍스트 크기를 읽는다", () => {
         expect(lastTurnState(longSession)).toEqual({
             at: Date.parse(answeredAt),
-            tokens: 600_502,
+            tokens: 800_502,
         });
     });
 
-    it("기준보다 오래 쉰 긴 세션이면 쉰 시간 · 크기와 넘기라는 글을 준다", () => {
+    it("컨텍스트가 기준을 넘으면 쉰 시간과 상관없이 크기와 넘기라는 글을 준다", () => {
         const context = judgeHandoff(longSession, {
             prompt: "다음 작업 해 줘",
-            now: minutesLater(83),
         });
-        expect(context).toContain("83분 쉬었고 컨텍스트는 601k 토큰");
+        expect(context).toContain("컨텍스트는 801k 토큰");
         expect(context).toContain("새 세션으로 넘기고");
     });
 
-    it("기준보다 덜 쉬었거나 짧은 세션이면 넣지 않는다", () => {
-        expect(
-            judgeHandoff(longSession, {
-                prompt: "이어서",
-                now: minutesLater(HANDOFF_IDLE_MINUTES - 1),
-            })
-        ).toBeNull();
-        // 「75분 넘게」 라 딱 기준 분은 넘기지 않고 1분 더 쉬어야 넣는다
-        expect(
-            judgeHandoff(longSession, {
-                prompt: "이어서",
-                now: minutesLater(HANDOFF_IDLE_MINUTES),
-            })
-        ).toBeNull();
-        expect(
-            judgeHandoff(longSession, {
-                prompt: "이어서",
-                now: minutesLater(HANDOFF_IDLE_MINUTES + 1),
-            })
-        ).not.toBeNull();
+    it("컨텍스트가 기준보다 작으면 넣지 않는다", () => {
         const shortSession = [
             assistant("a", [{ type: "text", text: "이전 답" }], {
                 timestamp: answeredAt,
@@ -179,12 +155,7 @@ describe("세션 넘기기 판정", () => {
                 },
             }),
         ];
-        expect(
-            judgeHandoff(shortSession, {
-                prompt: "이어서",
-                now: minutesLater(200),
-            })
-        ).toBeNull();
+        expect(judgeHandoff(shortSession, { prompt: "이어서" })).toBeNull();
     });
 
     it("답 뒤에 압축됐으면 압축 뒤 크기로 판정한다", () => {
@@ -193,14 +164,13 @@ describe("세션 넘기기 판정", () => {
             {
                 type: "system",
                 subtype: "compact_boundary",
-                compactMetadata: { preTokens: 600_502, postTokens: 26_650 },
+                compactMetadata: { preTokens: 800_502, postTokens: 26_650 },
             },
         ];
         expect(lastTurnState(compacted)?.tokens).toBe(26_650);
         expect(
             judgeHandoff(compacted, {
                 prompt: "이어서",
-                now: minutesLater(200),
             })
         ).toBeNull();
     });
@@ -212,13 +182,11 @@ describe("세션 넘기기 판정", () => {
         expect(
             judgeHandoff(longSession, {
                 prompt: "<task-notification>",
-                now: minutesLater(200),
             })
         ).toBeNull();
         expect(
             judgeHandoff([{ type: "user" }], {
                 prompt: "첫 메시지",
-                now: minutesLater(200),
             })
         ).toBeNull();
     });
@@ -248,7 +216,7 @@ describe("훅 스크립트", () => {
         expect(output.decision).toBe("block");
     });
 
-    it("session-handoff 는 오래 쉰 긴 세션에 넘기기 글을 넣고, 기록이 없으면 아무것도 쓰지 않는다", () => {
+    it("session-handoff 는 컨텍스트가 큰 세션에 넘기기 글을 넣고, 기록이 없으면 아무것도 쓰지 않는다", () => {
         const transcript = join(directory, "idle.jsonl");
         writeFileSync(
             transcript,
@@ -303,20 +271,17 @@ describe("훅 스크립트", () => {
             }
         );
 
-    it("settings.json 은 규칙 파일마다 turn-context 훅을 하나씩 건다", () => {
+    it("settings.json 은 매 메시지 규칙 파일 원문 훅(turn-context)을 걸지 않는다", () => {
         const settings = JSON.parse(
             readFileSync(".claude/settings.json", "utf8")
         );
-        const commands = settings.hooks.UserPromptSubmit.flatMap(
+        const commands: string[] = settings.hooks.UserPromptSubmit.flatMap(
             (entry: { hooks: { command: string }[] }) =>
                 entry.hooks.map((hook) => hook.command)
         );
-        for (const file of ruleFiles)
-            expect(commands).toContainEqual(
-                expect.stringMatching(
-                    new RegExp(`turn-context\\.mjs" ${file}$`)
-                )
-            );
+        expect(
+            commands.some((command) => command.includes("turn-context.mjs"))
+        ).toBe(false);
     });
 
     it.each(ruleFiles)(
@@ -464,26 +429,6 @@ describe("지시문 다섯 칸", () => {
 });
 
 describe("Sonnet 의 세션 개설", () => {
-    it("Sonnet 세션이 부르면 막고 조사 취합에 요청하라고 알린다", () => {
-        expect(
-            judgeCallerLayer({ model: "sonnet" }, "claude-sonnet-5-5")
-        ).toContain("조사 취합 세션에 인원 요청");
-    });
-
-    it("Opus 세션이거나 모델을 모르면 통과", () => {
-        expect(judgeCallerLayer({}, "claude-opus-5-5")).toBeNull();
-        expect(judgeCallerLayer({}, null)).toBeNull();
-    });
-
-    it("proposal_id · offer 는 Sonnet 이어도 통과", () => {
-        expect(
-            judgeCallerLayer({ proposal_id: "p1" }, "claude-sonnet-5-5")
-        ).toBeNull();
-        expect(
-            judgeCallerLayer({ initiation: "offer" }, "claude-sonnet-5-5")
-        ).toBeNull();
-    });
-
     it("기록의 마지막 assistant 모델을 쓰고, 없으면 시작 model 항목을 쓴다", () => {
         expect(
             transcriptModel([
