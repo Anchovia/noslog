@@ -52,6 +52,7 @@ export default async function EventBoard({
                         <AnnouncementSearch
                             search={search}
                             keep={phase === "live" ? {} : { tab: phase }}
+                            phoneNoScope
                         />
                         {EVENT_WRITING_OPEN ? (
                             writer.userId ? (

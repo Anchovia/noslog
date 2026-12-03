@@ -589,7 +589,7 @@
     gap: var(--nl-spacing-8);
 }
 
-/* 소식 목록 폰 폭(672 미만): 위에서 아래로 탭, 검색, 정렬(왼쪽) + 칩(오른쪽). 제목 「소식」 은 화면 읽기로만 남기고, 내 글, 글쓰기 단추 대신 오른쪽 아래 둥근 쓰기 단추 */
+/* 소식 목록 폰 폭(672 미만): 위에서 아래로 탭, 검색(한 줄 전체 폭), 정렬(왼쪽) + 칩(오른쪽). 제목 「소식」 은 화면 읽기로만 남기고, 내 글, 글쓰기 단추 대신 오른쪽 아래 둥근 쓰기 단추 */
 .noslog-ui .nl-events__fab {
     display: none;
 }
@@ -632,6 +632,23 @@
     }
     .noslog-ui .nl-events__heading-tools > .nl-events__actions {
         display: none;
+    }
+    .noslog-ui
+        .nl-announcements__search-group--no-scope
+        > .nl-announcements__scope {
+        display: none;
+    }
+    .noslog-ui
+        .nl-events__heading-tools
+        > .nl-announcements__search-group--no-scope {
+        flex: 1 1 100%;
+    }
+    .noslog-ui
+        .nl-announcements__search-group--no-scope
+        > .nl-announcements__search {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
     }
     .noslog-ui .nl-events__fab {
         position: fixed;

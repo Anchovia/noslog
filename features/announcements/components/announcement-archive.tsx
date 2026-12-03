@@ -41,7 +41,11 @@ export default async function AnnouncementArchive({
             <PageHeading
                 title={t("news.title")}
                 action={
-                    <AnnouncementSearch category={category} search={search} />
+                    <AnnouncementSearch
+                        category={category}
+                        search={search}
+                        phoneNoScope
+                    />
                 }
             />
             <NewsTabs current="announcements" />
