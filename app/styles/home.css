@@ -371,3 +371,10 @@
         white-space: nowrap;
     }
 }
+
+/* 폰 폭(672 미만) 3열에서 한 칸 남는 자리에 「설정」 타일 — 4열(672 이상)은 8칸 그대로라 숨긴다 */
+@media (min-width: 672px) {
+    .noslog-ui .nl-home-destinations__phone {
+        display: none;
+    }
+}

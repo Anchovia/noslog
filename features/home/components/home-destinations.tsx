@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, Settings } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -114,6 +114,17 @@ export default function HomeDestinations({
                             feedbackTrigger.current?.focus();
                         }}
                     />
+                </li>
+                <li className="nl-home-destinations__phone">
+                    <IntentLink
+                        href={href("/settings")}
+                        className="nl-home-tile nl-control"
+                    >
+                        <Settings className="nl-icon" aria-hidden />
+                        <span className="nl-home-tile__label">
+                            {t("shell.settings")}
+                        </span>
+                    </IntentLink>
                 </li>
             </ul>
         </nav>
