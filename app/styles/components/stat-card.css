@@ -1,15 +1,27 @@
-/* 칸 선은 상자 바탕 + gap 1 로 보이므로 칸 면은 모두 surface/surface */
+/* 칸 선은 상자 바탕 + gap 1 로 보이므로 칸 면은 모두 surface/surface. 선 색은 칸 면과 구분되는 border/input(border/default 는 검정 위에서 칸 면과 같아 보인다) */
 .noslog-ui .nl-stat-card {
     display: flex;
     flex-direction: column;
     gap: var(--nl-stroke-default);
     overflow: hidden;
     border-radius: var(--nl-radius-control);
-    background: var(--nl-border-default);
+    background: var(--nl-border-input);
+    /* 바깥 둘레 1px 은 칸 위에 안쪽으로 그려 상자 크기를 바꾸지 않는다 */
+    outline: var(--nl-stroke-default) solid var(--nl-border-input);
+    outline-offset: calc(var(--nl-stroke-default) * -1);
+}
+.noslog-ui .nl-stat-card {
+    container-type: inline-size;
+}
+/* 다섯 칸이 한 줄(칸 최소 64 · 사이 1 = 324)에 못 들어가면 위 줄은 첫 칸 전폭, 아래 줄은 나머지 네 칸 같은 폭 */
+@container (max-width: 323.98px) {
+    .noslog-ui .nl-stat-strip__cell:first-child:nth-last-child(5) {
+        flex-basis: 100%;
+    }
 }
 .noslog-ui .nl-stat-card > .nl-stat-strip {
     border-radius: 0;
-    background: var(--nl-border-default);
+    background: var(--nl-border-input);
 }
 .noslog-ui .nl-stat-card .nl-stat-strip__cell {
     justify-content: center;

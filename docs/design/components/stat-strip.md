@@ -31,13 +31,13 @@
 
 ## 위 칸
 
-`StatStrip header` — 이 수치를 보는 사람의 값 한 줄(악곡 머리 「내 최고 기록」)을 같은 상자 위 칸에 둔다. 상자(`nl-stat-card`)는 모서리 `radius/control` 이고 상자 바탕을 `border/default` 로 칠해 위 칸 · 수치 띠 · 아래 칸 · 칸 사이를 gap 1 로 가른다(칸 면은 모두 `surface/surface`). 상자 안 수치 띠 칸은 높이 56 · 안쪽 위아래 8 · 좌우 4 · 가운데 · 라벨 → 값 0 이다. 위 칸 안 모양은 그 화면 문서가 정한다.
+`StatStrip header` — 이 수치를 보는 사람의 값 한 줄(악곡 머리 「내 최고 기록」)을 같은 상자 위 칸에 둔다. 상자(`nl-stat-card`)는 모서리 `radius/control` 이고 상자 바탕을 `border/input` 으로 칠하고 바깥 둘레 1px(`border/input`)을 안쪽에 더해 위 칸 · 수치 띠 · 아래 칸 · 칸 사이를 gap 1 로 가른다(칸 면은 모두 `surface/surface`). 수치 띠 다섯 칸이 한 줄에 못 들어가는 좁은 폭(상자 폭 324 미만)에서는 위 줄이 첫 칸 전폭, 아래 줄이 나머지 네 칸 같은 폭이다. 상자 안 수치 띠 칸은 높이 56 · 안쪽 위아래 8 · 좌우 4 · 가운데 · 라벨 → 값 0 이다. 위 칸 안 모양은 그 화면 문서가 정한다.
 
 ## 아래 동작 줄
 
 `StatStrip footer` + `nl-action-group` — 수치 띠에 딸린 이동 링크 2–3개를 같은 상자 아래 칸에 둔다.
 
-- 칸 = 같은 폭 · 사이 1px 선(수치 띠와 같은 gap + 상자 바탕 `border/default`) · 높이 32 · 안쪽 좌우 12 · 가운데 · `surface/surface` 면.
+- 칸 = 같은 폭 · 사이 1px 선(수치 띠와 같은 gap + 상자 바탕 `border/input`) · 높이 32 · 안쪽 좌우 12 · 가운데 · `surface/surface` 면.
 - 글자 14/20 · 500 `content/strong` + 끝 › 16 `content/subdued`(사이 4) — › 가 누를 곳 표시.
 - 올림 `interaction/row`.
 - 없는 동작도 칸은 두고 글자 · › 를 `content/disabled` 로 둔다. 반응은 없다.
