@@ -45,13 +45,13 @@ export default function BingoCatalogPage({
     const visible = getBingoCatalog(items, query);
     const searching = query.q.trim() !== "";
     // 상태 칩(2026-09-22) — 필터 창 대신 늘 보이는 한 줄, 칩마다 지금 검색어 기준 개수. 게스트는 기록이 없어 칩 없음
-    const statuses = (
-        ["all", "progress", "unlocked", "full", "chance"] as const
-    ).map((value) => ({
-        value,
-        label: t(`bingo.catalog.${value}`),
-        count: getBingoCatalog(items, { ...query, status: value }).length,
-    }));
+    const statuses = (["all", "progress", "unlocked", "full"] as const).map(
+        (value) => ({
+            value,
+            label: t(`bingo.catalog.${value}`),
+            count: getBingoCatalog(items, { ...query, status: value }).length,
+        })
+    );
     const sorts = (["release", "recent", "progress"] as const).map((value) => ({
         value,
         label: t(`bingo.catalog.sort.${value}`),
