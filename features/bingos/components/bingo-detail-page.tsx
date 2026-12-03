@@ -20,6 +20,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import IntentLink from "@/components/ui/intent-link";
 import ModalDialog from "@/components/ui/modal-dialog";
 import { overlayPosition } from "@/components/ui/overlay-position";
+import { LoadingStatus, SkeletonText } from "@/components/ui/skeleton";
 import { StatusMessage } from "@/components/ui/status-message";
 import { getBingoMissionLink } from "@/features/bingos/bingo-plate-utils";
 import BingoCoordinateBoard, {
@@ -28,9 +29,6 @@ import BingoCoordinateBoard, {
 import BingoMissionDetail, {
     BingoSelectedBox,
 } from "@/features/bingos/components/bingo-mission-detail";
-import BingoSheetBox, {
-    type BingoSheetItem,
-} from "@/features/bingos/components/bingo-sheet-box";
 import BingoTermHelp from "@/features/bingos/components/bingo-term-help";
 import { useBingoProgress } from "@/features/bingos/hooks/use-bingo-progress";
 import type { BingoDetail } from "@/features/bingos/schemas/public-bingo-schema";
@@ -38,12 +36,10 @@ import useMediaQuery from "@/lib/hooks/use-media-query";
 
 export default function BingoDetailPage({
     bingo,
-    sheet,
     saveAction,
     resetAction,
 }: {
     bingo: BingoDetail;
-    sheet: BingoSheetItem[];
     saveAction?: typeof setBingoCellCompletion;
     resetAction?: typeof resetBingoProgress;
 }) {
@@ -501,7 +497,112 @@ export default function BingoDetailPage({
                         </ModalDialog>
                     ) : null}
                 </section>
-                <BingoSheetBox items={sheet} currentId={bingo.id} />
+            </div>
+        </div>
+    );
+}
+
+export function BingoDetailSkeleton() {
+    const t = useTranslations();
+    return (
+        <div className="nl-bingo-detail" aria-busy="true">
+            <LoadingStatus label={t("bingo.loading")} />
+            <div className="nl-bingo-detail__layout">
+                <section className="nl-bingo-sheetcard">
+                    <div className="nl-bingo-sheetcard__unlock">
+                        <div className="nl-bingo-unlock">
+                            <span className="nl-body">
+                                {t("bingo.unlockCondition")}
+                            </span>
+                            <span className="nl-bingo-unlock__lines">
+                                <strong className="nl-page-title">
+                                    <SkeletonText
+                                        className="nl-page-title"
+                                        sample="0"
+                                    />
+                                </strong>
+                                <span className="nl-body">
+                                    {t("bingo.linesUnit")}
+                                </span>
+                            </span>
+                        </div>
+                        <div className="nl-bingo-song" aria-hidden="true">
+                            <div className="nl-metric-display">
+                                <SkeletonText
+                                    className="nl-metric-display"
+                                    width="l"
+                                />
+                            </div>
+                            <div className="nl-control nl-bingo-song__artist">
+                                <SkeletonText
+                                    className="nl-control"
+                                    width="m"
+                                />
+                            </div>
+                            <span className="nl-jacket nl-bingo-song__jacket nl-skeleton" />
+                        </div>
+                        <p
+                            className="nl-bingo-rewards nl-control"
+                            aria-hidden="true"
+                        >
+                            <span>
+                                <SkeletonText
+                                    className="nl-control"
+                                    sample="0000000000"
+                                />
+                            </span>
+                            <span>
+                                <SkeletonText
+                                    className="nl-control"
+                                    sample="0000000000"
+                                />
+                            </span>
+                        </p>
+                    </div>
+                    <div
+                        className="nl-bingo-sheetcard__sheet"
+                        aria-hidden="true"
+                    >
+                        <div className="nl-bingo-board-area">
+                            <div className="nl-bingo-board">
+                                {Array.from({ length: 25 }, (_, index) => (
+                                    <span
+                                        key={index}
+                                        className="nl-bingo-board__cell"
+                                    >
+                                        <SkeletonText
+                                            className="nl-caption"
+                                            width="l"
+                                        />
+                                    </span>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section className="nl-bingo-missions" aria-hidden="true">
+                    <div className="nl-heading-row">
+                        <h2 className="nl-entity-title">
+                            {t("bingo.missions")}
+                        </h2>
+                    </div>
+                    <ul className="nl-bingo-missions__list">
+                        {Array.from({ length: 25 }, (_, index) => (
+                            <li
+                                key={index}
+                                className="nl-bingo-mission nl-bleed-row"
+                            >
+                                <span className="nl-bingo-mission__number nl-metric-display">
+                                    {index + 1}
+                                </span>
+                                <div className="nl-bingo-mission__text">
+                                    <SkeletonText className="nl-body" />
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
             </div>
         </div>
     );

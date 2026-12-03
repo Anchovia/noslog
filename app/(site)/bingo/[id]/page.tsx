@@ -1,10 +1,7 @@
 import { notFound } from "next/navigation";
 
 import BingoDetailPage from "@/features/bingos/components/bingo-detail-page";
-import {
-    getCachedBingoDetail,
-    getCachedPublishedBingos,
-} from "@/features/bingos/server/bingo-data";
+import { getCachedBingoDetail } from "@/features/bingos/server/bingo-data";
 import { getPublicBingoDetail } from "@/features/bingos/server/public-bingo-service";
 import { localizePath } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
@@ -40,11 +37,5 @@ export default async function BingoPage({
     if (!Number.isInteger(id) || id <= 0) notFound();
     const bingo = await getPublicBingoDetail(id);
     if (!bingo) notFound();
-    const sheet = (await getCachedPublishedBingos()).map((item) => ({
-        id: item.id,
-        title: item.title || item.coverMusic.title,
-        musicIndex: item.coverMusicIndex,
-        background: item.coverMusic.background,
-    }));
-    return <BingoDetailPage key={bingo.id} bingo={bingo} sheet={sheet} />;
+    return <BingoDetailPage key={bingo.id} bingo={bingo} />;
 }
