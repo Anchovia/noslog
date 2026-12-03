@@ -30,7 +30,7 @@ NosLog — NOSTALGIA 비공식 기록 · 랭킹 · 아카이브 서비스. 모�
 4. 지금 코드와 테스트 · [README](README.md)(설치 · 배포) · [코드 스타일](docs/code-style.md)
 
 왜 그렇게 정했는지는 [결정 기록](docs/decisions/README.md)에 있다. 2026-10-23 까지의 옛 기록은 `docs/decisions/archive/` 에 읽기 전용으로 둔다.
-Figma · Z1 · 옛 브리프 · 핸드오프 · 감사 문서 · PDF · 레거시 NOSTORY 는 폐기됐다. 읽지도 쓰지도 인용하지도 않는다.
+Figma · Z1 · 옛 브리프 · 핸드오프 · 감사 문서 · PDF · 레거시 NOSTORY 는 폐기됐다. 읽지도 쓰지도 인용하지도 않는다([결정](docs/decisions/2026-12-03-no-figma-reference.md)).
 git 기록에서 옛 규칙 · 「남은 일」 을 되살리지 않는다(사용자가 명시적으로 요청할 때만).
 
 ## 스택 · 명령
