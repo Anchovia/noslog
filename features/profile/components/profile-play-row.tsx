@@ -13,7 +13,7 @@ import type {
     ProfileMetric,
     ProfilePlay,
 } from "@/features/profile/schemas/public-profile-schema";
-import { rankTone } from "@/lib/music/score-tone";
+import { rankTone, scoreTone } from "@/lib/music/score-tone";
 import {
     formatProfilePlayTime,
     formatProfileRecordDate,
@@ -76,7 +76,10 @@ export default function ProfilePlayRow({
                     >
                         {play.difficulty.toUpperCase()} {play.level}
                     </span>
-                    <span className="nl-profile-play-row__score nl-metric-value">
+                    <span
+                        className="nl-profile-play-row__score nl-metric-value nl-toned"
+                        data-tone={scoreTone(play.score)}
+                    >
                         {play.score.toLocaleString(locale)}
                     </span>
                     <span className="nl-profile-play-row__grade">
@@ -114,7 +117,10 @@ export default function ProfilePlayRow({
                     </time>
                 ) : null}
                 {play.contribution !== null ? (
-                    <span className="nl-metric-value nl-profile-play-row__contribution">
+                    <span
+                        className="nl-metric-value nl-profile-play-row__contribution nl-toned"
+                        data-tone={scoreTone(play.score)}
+                    >
                         {formatProfileContribution(play.contribution, locale)}{" "}
                         {metric === "grade" ? "Grd" : "pt"}
                     </span>
