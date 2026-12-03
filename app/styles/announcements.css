@@ -610,3 +610,75 @@
     justify-content: space-between;
     gap: var(--nl-spacing-8);
 }
+
+/* 소식 목록 폰 폭(672 미만) — 위에서 아래로 탭 → 검색 → 정렬(왼쪽) + 칩(오른쪽). 제목 「소식」 은 화면 읽기로만 남기고, 내 글 · 글쓰기 단추 대신 오른쪽 아래 둥근 쓰기 단추 */
+.noslog-ui .nl-events__fab {
+    display: none;
+}
+@media (max-width: 671.98px) {
+    .noslog-ui :is(.nl-announcements, .nl-events) > .nl-page-heading {
+        display: contents;
+    }
+    .noslog-ui
+        :is(.nl-announcements, .nl-events)
+        > .nl-page-heading
+        > .nl-stack {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .noslog-ui :is(.nl-announcements, .nl-events) > .nl-tabs {
+        order: -3;
+    }
+    .noslog-ui
+        :is(.nl-announcements, .nl-events)
+        > .nl-page-heading
+        > :is(.nl-announcements__search-group, .nl-events__heading-tools) {
+        order: -2;
+        margin-top: calc(var(--nl-space-group) - var(--nl-space-section));
+    }
+    .noslog-ui
+        :is(.nl-announcements, .nl-events)
+        > :is(.nl-announcements__controls, .nl-events__filters) {
+        order: -1;
+        flex-direction: row-reverse;
+        flex-wrap: nowrap;
+    }
+    .noslog-ui
+        :is(.nl-announcements, .nl-events)
+        > :is(.nl-announcements__controls, .nl-events__filters)
+        > .nl-chips {
+        min-width: 0;
+    }
+    .noslog-ui .nl-events__heading-tools > .nl-events__actions {
+        display: none;
+    }
+    .noslog-ui .nl-events__fab {
+        position: fixed;
+        right: var(--nl-page-margin);
+        bottom: calc(var(--nl-page-margin) + env(safe-area-inset-bottom));
+        z-index: var(--nl-layer-above);
+        display: flex;
+        width: var(--nl-control-height-large);
+        height: var(--nl-control-height-large);
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--nl-radius-full);
+        background: var(--nl-surface-elevated);
+        box-shadow: var(--nl-overlay-shadow);
+        color: var(--nl-content-default);
+    }
+    .noslog-ui .nl-events__fab:is(:focus-visible, :active) {
+        background: var(--nl-press-surface);
+        color: var(--nl-content-strong);
+    }
+}
+@media (max-width: 671.98px) and (hover: hover) {
+    .noslog-ui .nl-events__fab:hover {
+        background: var(--nl-press-surface);
+        color: var(--nl-content-strong);
+    }
+}

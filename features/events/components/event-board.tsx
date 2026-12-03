@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, PenLine } from "lucide-react";
 import Link from "next/link";
 
 import PageContainer, { PageHeading } from "@/components/layout/page-container";
@@ -81,6 +81,15 @@ export default async function EventBoard({
                     </div>
                 }
             />
+            {writer.userId && writer.eligible ? (
+                <IntentLink
+                    href={newPath}
+                    className="nl-events__fab"
+                    aria-label={t("events.write")}
+                >
+                    <PenLine className="nl-icon" aria-hidden />
+                </IntentLink>
+            ) : null}
             <NewsTabs current="events" />
             <div className="nl-events__filters">
                 <FilterChipLinks
