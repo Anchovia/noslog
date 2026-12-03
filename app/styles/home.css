@@ -128,6 +128,10 @@
     border-radius: var(--nl-radius-large);
     background: var(--nl-surface-elevated);
 }
+/* 공지 배너는 3.93 : 1 이라 cover 로 채우면 양옆이 잘린다 — 그림 전체를 넣고 남는 위아래는 그림 자리 면 */
+.noslog-ui .nl-event-card.nl-home-announcement-card > .nl-event-banner img {
+    object-fit: contain;
+}
 .noslog-ui .nl-home-announcement-card__body {
     display: flex;
     min-width: 0;
