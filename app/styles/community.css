@@ -51,6 +51,11 @@
 .noslog-ui .nl-vote-row > .nl-control {
     margin-inline-end: auto;
 }
+/* 안 열리는 줄은 ▶ 자리에 같은 폭의 「−」 를 둬 이름이 펼치는 줄과 같은 x 에서 시작한다 */
+.noslog-ui .nl-vote-row__closed {
+    flex-shrink: 0;
+    color: var(--nl-content-subdued);
+}
 .noslog-ui .nl-vote-row > span:last-child {
     display: flex;
     align-items: center;

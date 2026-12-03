@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Play } from "lucide-react";
+import { ChevronRight, Minus, Play } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { Fragment, useId, useState } from "react";
@@ -109,7 +109,12 @@ export default function CommunityTierVotes({
                                             className="nl-icon-small nl-disclosure__chevron"
                                             aria-hidden
                                         />
-                                    ) : null}
+                                    ) : (
+                                        <Minus
+                                            className="nl-icon-small nl-vote-row__closed"
+                                            aria-hidden
+                                        />
+                                    )}
                                     <span
                                         className="nl-control nl-muted"
                                         lang="en"
