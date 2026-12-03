@@ -307,6 +307,8 @@ Lucide 실제 모양을 쓴다.
 
 전역 z-index 는 층 토큰으로만 쓴다. 부품 안쪽 쌓기는 `calc(var(--nl-layer-above) + n)`.
 
+화면 안에 놓인 부품이 `nl-floating-panel`(떠 있는 층 400)을 쓰면 그 자리를 감싼 껍데기에 `--nl-layer-above` 를 줘서 쌓임을 가둔다. 가두지 않으면 카드가 창(300) 위로 올라와 대화상자를 가린다([결정](../decisions/2026-12-03-pattern-lock-card-layer.md)).
+
 ### 층 규칙
 
 | 층         | 무엇                                                                            | 면                                                | 그림자                                              | 보더                                 |

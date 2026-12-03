@@ -249,6 +249,8 @@
     align-items: center;
     justify-content: center;
     padding: var(--nl-spacing-16);
+    /* 안쪽 카드의 떠 있는 층(400)이 창(300) 위로 새지 않게 이 층을 쌓임 맥락으로 가둔다 */
+    z-index: var(--nl-layer-above);
 }
 .noslog-ui .nl-pattern-lock__card {
     display: flex;
