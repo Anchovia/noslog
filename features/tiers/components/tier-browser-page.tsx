@@ -268,21 +268,7 @@ export default function TierBrowserPage({
                   count: selected.length - 1,
               });
     }
-    // 결과 수 — 폰만 제목(스위처) 아래 메타 글줄 맨 앞에 쓴다. Wide 는 쓰지 않는다
-    const countText = pending ? (
-        // 글자 대신 결과 수 자리 스켈레톤(안내는 화면 읽기에만)
-        <>
-            <span className="sr-only">{t("tiers.loading")}</span>
-            <SkeletonText className="nl-metadata" width="s" />
-        </>
-    ) : data?.list ? (
-        t("tiers.songCount", {
-            count: total.toLocaleString(locale),
-        })
-    ) : (
-        ""
-    );
-    // 제목 아래 메타 글줄(2026-09-22 A) — 「2,159곡 · 9월 2일 업데이트 · 안내」. Wide 는 곡 수 없이 업데이트 · 안내
+    // 제목 아래 메타 글줄(2026-09-22 A) — 「9월 2일 업데이트 · 안내」. 어느 폭에서나 곡 수는 쓰지 않는다
     const updated = data?.list ? new Date(data.list.updatedAt) : null;
     const seoulYear = (date: Date) =>
         new Intl.DateTimeFormat("en", {
@@ -327,12 +313,9 @@ export default function TierBrowserPage({
     ];
     const meta = (
         <div className="nl-tier-meta nl-metadata">
-            {!wide ? <span role="status">{countText}</span> : null}
             {metaParts.map((part, index) => (
                 <span key={part.key} className="nl-tier-meta__item">
-                    {index || !wide ? (
-                        <span aria-hidden="true"> · </span>
-                    ) : null}
+                    {index ? <span aria-hidden="true"> · </span> : null}
                     {part}
                 </span>
             ))}
