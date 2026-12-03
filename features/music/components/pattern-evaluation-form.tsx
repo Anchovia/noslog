@@ -147,9 +147,8 @@ export default function PatternEvaluationForm({
                 title={t("community.patternVote")}
                 titleId={`${id}-title`}
                 titleRef={heading}
-            >
-                {!disabled ? (
-                    <div className="nl-heading-row nl-pattern-form__status">
+                action={
+                    !disabled ? (
                         <div
                             className="nl-pattern-form__state"
                             role="status"
@@ -186,8 +185,9 @@ export default function PatternEvaluationForm({
                                 </ActionButton>
                             ) : null}
                         </div>
-                    </div>
-                ) : null}
+                    ) : undefined
+                }
+            >
                 <div
                     className="nl-pattern-lock"
                     data-locked={disabled || undefined}

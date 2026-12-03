@@ -39,6 +39,20 @@
         background-color: var(--nl-press-row);
     }
 }
+.noslog-ui .nl-disclosure:has(> .nl-disclosure__action) {
+    position: relative;
+}
+/* 제목 줄 안 화살표 왼쪽 자리 — 요약 밖 형제를 요약 줄 높이에 겹쳐 놓아 눌러도 접히지 않는다 */
+.noslog-ui .nl-disclosure > .nl-disclosure__action {
+    position: absolute;
+    top: 0;
+    right: calc(var(--nl-icon-medium) + var(--nl-spacing-8));
+    z-index: var(--nl-layer-above);
+    display: flex;
+    align-items: center;
+    gap: var(--nl-spacing-8);
+    height: var(--nl-control-height-medium);
+}
 .noslog-ui .nl-disclosure__body {
     padding-top: var(--nl-spacing-16);
 }

@@ -13,6 +13,7 @@ export default function Disclosure({
     card = false,
     row = false,
     meta,
+    action,
     titleId,
     titleRef,
     ...props
@@ -25,6 +26,8 @@ export default function Disclosure({
     /** 줄 갈래 — 왼쪽 ▶ · 1px 테두리 상자. 기본은 구역 제목(화살표 줄 끝) */
     row?: boolean;
     meta?: ReactNode;
+    /** 제목 줄 안 화살표 왼쪽에 놓는 상태 글자 · 버튼. 요약 밖 형제라 눌러도 접히지 않는다(펼친 때만 보인다) */
+    action?: ReactNode;
     /** 구역 이름표(aria-labelledby) · 저장 뒤 포커스를 돌려줄 제목 */
     titleId?: string;
     titleRef?: Ref<HTMLSpanElement>;
@@ -71,6 +74,9 @@ export default function Disclosure({
                     />
                 )}
             </summary>
+            {action ? (
+                <div className="nl-disclosure__action">{action}</div>
+            ) : null}
             <div className="nl-disclosure__body">{children}</div>
         </details>
     );
