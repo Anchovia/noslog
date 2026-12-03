@@ -700,7 +700,7 @@
 }
 .noslog-ui .nl-arcade-panel__search {
     position: absolute;
-    inset: var(--nl-spacing-8) var(--nl-spacing-16) auto;
+    inset: var(--nl-spacing-16) var(--nl-spacing-16) auto;
     z-index: var(--nl-layer-above);
     display: flex;
     align-items: center;
