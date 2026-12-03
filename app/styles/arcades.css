@@ -749,9 +749,16 @@
     gap: var(--nl-space-group);
     padding: var(--nl-spacing-16);
 }
+/* 바탕이 검정(canvas)이라 구역 띠는 한 단계 위 면, 구분선은 한 단계 위 선(border/default)으로 보이게 한다 — 오락실 상세 · 기체 화면 안에서만 */
 .noslog-ui .nl-arcade-panel__band {
     height: var(--nl-spacing-8);
-    background: var(--nl-surface-canvas);
+    background: var(--nl-surface-surface);
+}
+.noslog-ui :is(.nl-arcade-panel, .nl-arcade-cabinet-screen) {
+    --nl-border-divider: var(--nl-border-default);
+}
+.noslog-ui :where(.nl-arcade-panel) .nl-disclosure-row {
+    background-color: var(--nl-surface-surface);
 }
 .noslog-ui .nl-arcade-facility-grid {
     display: grid;

@@ -87,7 +87,7 @@
 
 아래 시트는 [떠 있는 창](../foundations.md#떠-있는-창)이다. 면 `surface/elevated` · 위 모서리 `radius/large` · 보더 없음 · `--nl-overlay-shadow` 이고, 좌우 · 아래는 화면 끝에 닿아 선이 없다. 뮤즈캣 목록 시트도 같다.
 
-길찾기는 외부 지도라 새 탭으로 연다.
+오락실 상세 · 기체 화면은 바탕이 검정이라 구역 띠는 `surface/surface`, 구분선은 `border/default` 로 보이게 하고, 영업 상태 접힘 줄 면은 `surface/surface` 다. 길찾기는 외부 지도라 새 탭으로 연다.
 
 상세 레일의 판(1056 이상)은 누르지 않는 묶음 상자다. 면 `surface/surface` · 둘레 없음 · `--nl-card-shadow` · `radius/box` 다.
 
