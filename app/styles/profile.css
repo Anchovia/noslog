@@ -690,6 +690,19 @@
             "jacket title score grade chart time value"
             "jacket difficulty score grade chart time value";
     }
+    /* 최근 플레이는 시각 칸이 맨 끝이라 카드 가장자리에 붙는다. 베스트 표처럼 오른쪽에 한 칸을 비운다 */
+    .noslog-ui
+        .nl-profile-plays[data-kind="recent"]
+        :is(.nl-profile-play-head, .nl-profile-play-row) {
+        grid-template-columns:
+            calc(var(--nl-spacing-32) + var(--nl-spacing-4)) minmax(0, 1fr)
+            calc(var(--nl-spacing-64) + var(--nl-spacing-8))
+            calc(var(--nl-spacing-32) + var(--nl-spacing-20))
+            var(--nl-spacing-64) calc(
+                var(--nl-spacing-64) + var(--nl-spacing-32)
+            )
+            var(--nl-spacing-32);
+    }
     .noslog-ui
         :is(.nl-profile-plays, .nl-profile-records):is(
             [data-kind="best"],
