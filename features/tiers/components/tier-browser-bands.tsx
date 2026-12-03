@@ -1,5 +1,6 @@
 "use client";
 
+import { Play } from "lucide-react";
 import {
     startTransition,
     useCallback,
@@ -162,81 +163,92 @@ function TierBrowserBandSection({
             aria-label={formatTierValue(summary.value)}
             aria-busy={pending || (visible && !data)}
         >
-            <header
-                className="nl-tier-band__header"
-                style={{
-                    backgroundColor: tierValueColor(summary.value),
-                    borderLeftColor: tierValueColor(summary.value),
-                }}
-            >
-                <h2 className="nl-section-title">
-                    {formatTierValue(summary.value)}
-                </h2>
-                {signedIn ? (
-                    <span className="nl-control">
-                        {t("tiers.achieved", {
-                            count: summary.achievedCount ?? "—",
-                            total: summary.totalCount,
-                        })}
-                    </span>
-                ) : null}
-            </header>
-            <div className={list ? "nl-tier-list" : "nl-tier-grid"}>
-                {data
-                    ? shown.map((entry) =>
-                          list ? (
-                              <TierBrowserRow
-                                  key={entry.id}
-                                  entry={entry}
-                                  query={query}
-                                  signedIn={signedIn}
-                                  pending={pending}
-                              />
-                          ) : (
-                              <TierBrowserCard
-                                  key={entry.id}
-                                  entry={entry}
-                                  query={query}
-                                  signedIn={signedIn}
-                                  pending={pending}
-                                  showName={showNames}
-                              />
-                          )
-                      )
-                    : Array.from(
-                          {
-                              length: tierBrowserSkeletonCount(
-                                  summary.totalCount,
-                                  visible
-                              ),
-                          },
-                          (_, index) =>
-                              list ? (
-                                  <TierBrowserRowSkeleton
-                                      key={index}
-                                      signedIn={signedIn}
-                                  />
-                              ) : (
-                                  <TierBrowserCardSkeleton
-                                      key={index}
-                                      signedIn={signedIn}
-                                  />
+            <details open className="nl-tier-band__details">
+                <summary
+                    className="nl-tier-band__header"
+                    style={{
+                        backgroundColor: tierValueColor(summary.value),
+                        borderLeftColor: tierValueColor(summary.value),
+                    }}
+                >
+                    <Play
+                        className="nl-icon-small nl-disclosure__chevron"
+                        aria-hidden
+                    />
+                    <h2 className="nl-section-title">
+                        {formatTierValue(summary.value)}
+                    </h2>
+                    {signedIn ? (
+                        <span className="nl-control">
+                            {t("tiers.achieved", {
+                                count: summary.achievedCount ?? "—",
+                                total: summary.totalCount,
+                            })}
+                        </span>
+                    ) : null}
+                </summary>
+                <div className="nl-tier-band__body">
+                    <div className={list ? "nl-tier-list" : "nl-tier-grid"}>
+                        {data
+                            ? shown.map((entry) =>
+                                  list ? (
+                                      <TierBrowserRow
+                                          key={entry.id}
+                                          entry={entry}
+                                          query={query}
+                                          signedIn={signedIn}
+                                          pending={pending}
+                                      />
+                                  ) : (
+                                      <TierBrowserCard
+                                          key={entry.id}
+                                          entry={entry}
+                                          query={query}
+                                          signedIn={signedIn}
+                                          pending={pending}
+                                          showName={showNames}
+                                      />
+                                  )
                               )
-                      )}
-            </div>
-            {data && shown.length < total ? (
-                <div className="nl-discovery__progress" ref={progress}>
-                    <ActionButton variant="secondary" onClick={appendNext}>
-                        {t("discovery.loadMore", { count: nextAmount })}
-                    </ActionButton>
-                    <p className="nl-metadata nl-muted">
-                        {t("discovery.progress", {
-                            count: shown.length,
-                            total,
-                        })}
-                    </p>
+                            : Array.from(
+                                  {
+                                      length: tierBrowserSkeletonCount(
+                                          summary.totalCount,
+                                          visible
+                                      ),
+                                  },
+                                  (_, index) =>
+                                      list ? (
+                                          <TierBrowserRowSkeleton
+                                              key={index}
+                                              signedIn={signedIn}
+                                          />
+                                      ) : (
+                                          <TierBrowserCardSkeleton
+                                              key={index}
+                                              signedIn={signedIn}
+                                          />
+                                      )
+                              )}
+                    </div>
+                    {data && shown.length < total ? (
+                        <div className="nl-discovery__progress" ref={progress}>
+                            <ActionButton
+                                variant="secondary"
+                                onClick={appendNext}
+                            >
+                                {t("discovery.loadMore", { count: nextAmount })}
+                            </ActionButton>
+                            <p className="nl-metadata nl-muted">
+                                {t("discovery.progress", {
+                                    count: shown.length,
+                                    total,
+                                })}
+                            </p>
+                        </div>
+                    ) : null}
                 </div>
-            ) : null}
+            </details>
             {announcement ? (
                 <p className="sr-only" role="status">
                     {announcement}

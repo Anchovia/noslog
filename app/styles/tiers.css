@@ -92,6 +92,7 @@
    Wide 는 제목 아래 검색 전체 폭 */
 .noslog-ui .nl-tier-search {
     display: flex;
+    align-items: center;
     gap: var(--nl-spacing-8);
     min-width: 0;
 }
@@ -287,6 +288,35 @@
 }
 .noslog-ui .nl-tier-band__header :is(.nl-section-title, .nl-control) {
     color: var(--nl-content-strong);
+}
+/* 구간 머리 = 접힘 줄(요약) — 줄 맨 앞 ▶ 가 열리면 ▼. 내용은 지금 자리 그대로 */
+.noslog-ui summary.nl-tier-band__header {
+    list-style: none;
+    cursor: pointer;
+}
+.noslog-ui summary.nl-tier-band__header::-webkit-details-marker {
+    display: none;
+}
+.noslog-ui .nl-tier-band__header .nl-disclosure__chevron {
+    order: -1;
+    flex-shrink: 0;
+    fill: currentColor;
+    color: var(--nl-content-strong);
+}
+.noslog-ui
+    details[open]
+    > summary.nl-tier-band__header
+    .nl-disclosure__chevron {
+    transform: rotate(90deg);
+}
+.noslog-ui .nl-tier-band__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-8);
+    margin-top: var(--nl-spacing-8);
+}
+.noslog-ui .nl-tier-band__header .nl-section-title {
+    margin-right: auto;
 }
 .noslog-ui .nl-tier-grid {
     display: grid;
