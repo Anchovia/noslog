@@ -623,7 +623,7 @@ export const koMessages = {
     "music.judgement.details": "판정 상세",
     "music.judgement.collapse": "접기",
     "music.judgement.expand": "상세 보기",
-    "music.judgement.recentTrend": "최근 판정 추이",
+    "music.judgement.recentTrend": "판정 추이",
     "music.judgement.summary": "요약",
     "music.judgement.meLabel": "나",
     "music.judgement.average": "평균 {value}",

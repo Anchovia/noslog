@@ -654,8 +654,26 @@
 
 /* 최근 판정 추이 선 색 — 판정 목록의 색 점과 같은 색 (2026-09-17 B).
    MISS 빨강은 판정 색에 빨강이 없어 feedback/destructive 를 빌려 쓴다(결정 기록 예외) */
+.noslog-ui .nl-performance-chart .nl-heading-row {
+    flex-wrap: nowrap;
+}
+.noslog-ui .nl-performance-chart .nl-component-title {
+    flex: none;
+    white-space: nowrap;
+}
+/* 제목과 한 행. 모자라면 세그먼트 안에서 가로로 민다 */
 .noslog-ui .nl-performance-chart__metric {
     margin-left: auto;
+    flex: 0 1 auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.noslog-ui .nl-performance-chart__metric::-webkit-scrollbar {
+    display: none;
+}
+.noslog-ui .nl-performance-chart__metric .nl-segments__item {
+    flex: 0 0 auto;
+    white-space: nowrap;
 }
 .noslog-ui .nl-performance-chart[data-metric="sjust"] {
     --nl-line-color: var(--nl-judgement-s-just);

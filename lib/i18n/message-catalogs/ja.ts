@@ -620,7 +620,7 @@ export const jaMessages = {
     "music.judgement.details": "判定詳細",
     "music.judgement.collapse": "閉じる",
     "music.judgement.expand": "詳細を見る",
-    "music.judgement.recentTrend": "最近の判定推移",
+    "music.judgement.recentTrend": "判定推移",
     "music.judgement.summary": "概要",
     "music.judgement.meLabel": "自分",
     "music.judgement.average": "平均 {value}",

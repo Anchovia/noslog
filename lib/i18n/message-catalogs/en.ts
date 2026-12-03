@@ -625,7 +625,7 @@ export const enMessages = {
     "music.judgement.details": "Judgement Details",
     "music.judgement.collapse": "Collapse",
     "music.judgement.expand": "View details",
-    "music.judgement.recentTrend": "Recent Judgement Trend",
+    "music.judgement.recentTrend": "Judgement Trend",
     "music.judgement.summary": "Summary",
     "music.judgement.meLabel": "You",
     "music.judgement.average": "Avg. {value}",
