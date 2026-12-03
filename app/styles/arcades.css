@@ -161,15 +161,11 @@
     ) {
     background: var(--nl-surface-elevated);
 }
-/* 고른 카드 = 반전 면, 안쪽 선 없음 */
+/* 고른 카드 = 면은 그대로, 안쪽 2 content/strong 선 + 떠 있는 그림자(가이드). 반전 면을 쓰지 않는다 */
 .noslog-ui .nl-arcade-result[data-selected] {
-    background: var(--nl-primary-default);
-    color: var(--nl-primary-on-primary);
-}
-.noslog-ui
-    .nl-arcade-result[data-selected]
-    :is(.nl-muted, .nl-metadata, .nl-body-secondary) {
-    color: inherit;
+    box-shadow:
+        var(--nl-overlay-shadow),
+        inset 0 0 0 var(--nl-stroke-strong) var(--nl-content-strong);
 }
 /* 요약 버튼이 포커스를 받으면 카드에 공용 선(안쪽) */
 .noslog-ui .nl-arcade-result:has(> .nl-arcade-result__summary:focus-visible) {
