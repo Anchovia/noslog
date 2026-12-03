@@ -1,3 +1,5 @@
+BEGIN;
+
 -- 체감 패턴 투표를 축 5개 x 0-4 에서 3칸(0 약함, 1 보통, 2 강함)으로 바꾼다. 옛 투표는 옮기지 않고 지운다.
 -- 의견 · 답글 · 운영자 제외 · 숨김은 그대로 둔다.
 ALTER TABLE community_chart_evaluations DROP CONSTRAINT community_chart_evaluations_rating_range;
@@ -22,3 +24,5 @@ ALTER TABLE community_chart_evaluations ADD CONSTRAINT community_chart_evaluatio
     ("offset" IS NULL OR "offset" BETWEEN 0 AND 2) AND
     (chords IS NULL OR chords BETWEEN 0 AND 2)
 );
+
+COMMIT;

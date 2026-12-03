@@ -1,17 +1,17 @@
-// 서열표 · 목표 투표
+// 서열표, 목표 투표
 
-// Basic/Recital 등 독립된 서열표의 공개 상태와 구성을 관리함
+// Basic/Recital 등 독립된 서열표의 공개 상태와 구성을 관한다
 model TierList {
   id          Int                    @id @default(autoincrement())
   slug        String                 @unique
   title       String
   mode        PlayMode
-  // 목표 값 목록은 CHECK 로 지킨다(s · fc · 990k · pianist — fc 는 보관된 옛 Recital FC 표). 990k 가 enum 이름이 될 수 없어 enum 이 아니다(2026-10-16 K2)
+  // 목표 값 목록은 CHECK 로 지킨다(s, fc, 990k, pianist: fc 는 보관된 옛 Recital FC 표). 990k 가 enum 이름이 될 수 없어 enum 이 아니다
   goal        String?
   description String?
   status      TierListStatus         @default(draft)
   createdAt   DateTime               @default(now()) @map("created_at")
-  // 공개 「N월 N일 업데이트」 = 배치 · 구간이 바뀐 날. 정보(제목 · 설명 · 상태)만 저장할 때는 바꾸지 않는다
+  // 공개 「N월 N일 업데이트」 = 배치, 구간이 바뀐 날. 정보(제목, 설명, 상태)만 저장할 때는 바꾸지 않는다
   updatedAt   DateTime               @map("updated_at")
   bands       TierBand[]
   entries     TierEntry[]
@@ -21,7 +21,7 @@ model TierList {
   @@map("tier_lists")
 }
 
-// 서열표 안의 12.9, 12.8 같은 상수 구간을 관리함
+// 서열표 안의 12.9, 12.8 같은 상수 구간을 관한다
 model TierBand {
   id         Int         @id @default(autoincrement())
   value      Float
@@ -37,7 +37,7 @@ model TierBand {
   @@map("tier_bands")
 }
 
-// 채보가 어느 서열표 구간의 몇 번째에 배치되는지 관리함
+// 채보가 어느 서열표 구간의 몇 번째에 배치되는지 관한다
 model TierEntry {
   id         Int        @id @default(autoincrement())
   position   Int
@@ -57,7 +57,7 @@ model TierEntry {
   @@map("tier_entries")
 }
 
-// 채보의 서열표 구간 이동과 제거 이력을 보존함
+// 채보의 서열표 구간 이동과 제거 이력을 보한다
 model TierPlacementHistory {
   id          Int        @id @default(autoincrement())
   bandValue   Float?     @map("band_value")
@@ -79,7 +79,7 @@ model ChartGoalVote {
   chartId   Int        @map("chart_id")
   userId    Int        @map("user_id")
   mode      PlayMode
-  // 목표 값 목록은 CHECK 로 지킨다(s · fc · 990k · pianist — fc 는 보관된 옛 Recital FC 표). 990k 가 enum 이름이 될 수 없어 enum 이 아니다(2026-10-16 K2)
+  // 목표 값 목록은 CHECK 로 지킨다(s, fc, 990k, pianist: fc 는 보관된 옛 Recital FC 표). 990k 가 enum 이름이 될 수 없어 enum 이 아니다
   goal      String
   value     Float
   excluded  Boolean    @default(false)
@@ -90,7 +90,7 @@ model ChartGoalVote {
 
   @@unique([chartId, userId, mode, goal])
   @@index([chartId, mode, goal, excluded, value])
-  // 외래 키 — 탈퇴 연쇄 삭제 · 설정 화면 개수(2026-10-16 P2)
+  // 외래 키: 탈퇴 연쇄 삭제, 설정 화면 개수
   @@index([userId])
   @@map("chart_goal_votes")
 }
@@ -100,7 +100,7 @@ model ChartGoalVoteAudit {
   chartId       Int                 @map("chart_id")
   userId        Int                 @map("user_id")
   mode          PlayMode
-  // 목표 값 목록은 CHECK 로 지킨다(s · fc · 990k · pianist — fc 는 보관된 옛 Recital FC 표). 990k 가 enum 이름이 될 수 없어 enum 이 아니다(2026-10-16 K2)
+  // 목표 값 목록은 CHECK 로 지킨다(s, fc, 990k, pianist: fc 는 보관된 옛 Recital FC 표). 990k 가 enum 이름이 될 수 없어 enum 이 아니다
   goal          String
   action        GoalVoteAuditAction
   previousValue Float?              @map("previous_value")

@@ -3,7 +3,7 @@ import {
     loadScriptDatabaseEnv,
 } from "./script-env.mjs";
 
-// Prisma 7 클라이언트는 .env 를 스스로 읽지 않는다 — 가져오기 스크립트와 같은 방법으로 읽고 대상 DB 를 확인한다
+// Prisma 7 클라이언트는 .env 를 스스로 읽지 않는다. 가져오기 스크립트와 같은 방법으로 읽고 대상 DB 를 확인한다
 loadScriptDatabaseEnv();
 const prisma = createScriptPrismaClient();
 const databaseUrl = process.env.DATABASE_URL;
@@ -68,7 +68,7 @@ async function seed() {
         charts.set(chart.difficulty, savedChart);
     }
 
-    // Grd 는 player_stats 에서 읽는다(2026-10-16 DB 재설계 P4)
+    // Grd 는 player_stats 에서 읽는다
     const rankerGrades = { gradeBasic: 568_300, gradeRecital: 521_000 };
     const ranker = await prisma.user.upsert({
         where: { username: "E2E_RANKER" },
@@ -226,7 +226,7 @@ async function seed() {
             },
         },
     });
-    // 이벤트 게시판(2026-09-18) — 실행 시각 기준 상대 날짜로 탭(진행 중 · 예정 · 종료)이 늘 같게 나뉜다
+    // 이벤트 게시판: 실행 시각 기준 상대 날짜로 탭(진행 중, 예정, 종료)이 늘 같게 나뉜다
     const day = 24 * 60 * 60 * 1000;
     const at = (offset) => new Date(Date.now() + offset * day);
     const published = (title, content, startsAt, endsAt, bannerUrl = null) => ({
@@ -267,7 +267,7 @@ async function seed() {
             },
         });
     }
-    // 공개판을 유지한 채 고친 판을 검토 중 · 반려 · 임시저장 — 공개 화면엔 공개판만(또는 안 보임)
+    // 공개판을 유지한 채 고친 판을 검토 중, 반려, 임시저장: 공개 화면엔 공개판만(또는 안 보임)
     await prisma.communityEvent.create({
         data: {
             authorId: ranker.id,
@@ -302,7 +302,7 @@ async function seed() {
         ],
     });
 
-    // 홈의 공식 X 소식은 저장본만 읽는다. 동기화(X · Gemini 호출) 없이 카드가 그려지게 한 건을 둔다.
+    // 홈의 공식 X 소식은 저장본만 읽는다. 동기화(X, Gemini 호출) 없이 카드가 그려지게 한 건을 둔다.
     const officialPost = {
         id: "1900000000000000000",
         url: "https://x.com/NOSTALGIA_573/status/1900000000000000000",

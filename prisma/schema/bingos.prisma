@@ -56,7 +56,7 @@ model BingoCellProgress {
   userId           Int       @map("user_id")
   user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   bingoCellId      Int       @map("bingo_cell_id")
-  // 진행 기록이 있는 빙고는 지우지 않는다 — 앱 규칙을 DB 도 지킨다(2026-10-16 P2, 예전 Cascade)
+  // 진행 기록이 있는 빙고는 지우지 않는다. 앱 규칙을 DB 도 지킨다(예전 Cascade)
   cell             BingoCell @relation(fields: [bingoCellId], references: [id], onDelete: Restrict)
 
   @@unique([userId, bingoCellId])
@@ -93,7 +93,7 @@ enum BingoRuleType {
   @@map("bingo_rule_type")
 }
 
-// 빙고 칸 목표 난이도 — 빙고 편집기가 쓰는 소문자 값 그대로
+// 빙고 칸 목표 난이도: 빙고 편집기가 쓰는 소문자 값 그대로
 enum BingoDifficulty {
   expert
   hard

@@ -1,3 +1,5 @@
+BEGIN;
+
 -- CreateEnum
 CREATE TYPE "pinned_record_mode" AS ENUM ('basic', 'recital');
 
@@ -15,3 +17,5 @@ CREATE UNIQUE INDEX "user_pinned_records_user_id_mode_position_key" ON "user_pin
 
 -- CreateIndex
 CREATE UNIQUE INDEX "user_pinned_records_user_id_mode_chart_id_key" ON "user_pinned_records"("user_id", "mode", "chart_id");
+
+COMMIT;

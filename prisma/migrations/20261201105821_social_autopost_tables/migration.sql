@@ -1,3 +1,5 @@
+BEGIN;
+
 -- CreateEnum
 CREATE TYPE "social_source" AS ENUM ('announcement', 'event', 'official_x');
 
@@ -67,3 +69,5 @@ CREATE INDEX "social_outbox_messages_post_id_idx" ON "social_outbox_messages"("p
 
 -- AddForeignKey
 ALTER TABLE "social_outbox_messages" ADD CONSTRAINT "social_outbox_messages_post_id_fkey" FOREIGN KEY ("post_id") REFERENCES "social_posts"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+COMMIT;

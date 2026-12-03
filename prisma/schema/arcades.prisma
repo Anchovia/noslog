@@ -1,6 +1,6 @@
-// 오락실 · 기체 · 공개 정보
+// 오락실, 기체, 공개 정보
 
-// 유저가 선택할 수 있는 오락실 목록을 관리자 데이터로 관리함
+// 유저가 선택할 수 있는 오락실 목록을 관리자 데이터로 관한다
 model Arcade {
   id            Int      @id @default(autoincrement())
   name          String   @unique
@@ -40,7 +40,7 @@ model ArcadePublicDetails {
   phone              String?
   website            String?
   creditLabel        String?   @map("credit_label")
-  // 시설(주차 · 흡연실 …) — lib/arcadeDetails ARCADE_FACILITIES 의 값
+  // 시설(주차, 흡연실 …): lib/arcadeDetails ARCADE_FACILITIES 의 값
   facilities         String[]  @default([])
   facilitiesAbsent   String[]  @default([]) @map("facilities_absent")
   facilityNotes      Json?     @map("facility_notes")
@@ -62,17 +62,19 @@ model ArcadeCabinet {
   isActive           Boolean              @default(true) @map("is_active")
   availability       String               @default("unknown")
   condition          String               @default("unknown")
-  // 위치 메모(「안쪽 벽」) — 이름 옆에 보인다
+  // 위치 메모(「안쪽 벽」): 이름 옆에 보인다
   note               String?
-  // 상태 이유(「우측 건반 씹힘」) — 보통·주의일 때 상태 라벨 팝오버로 보인다
+  // 상태 이유(「우측 건반 씹힘」): 보통, 주의일 때 상태 라벨 팝오버로 보인다
   conditionNote      String?              @map("condition_note")
-  // 태그(방송기체 · 헤드폰 단자 …) — lib/arcadeDetails ARCADE_CABINET_TAGS 의 값
+  // 태그(방송기체, 헤드폰 단자 …): lib/arcadeDetails ARCADE_CABINET_TAGS 의 값
   tags               String[]             @default([])
-  // 특징(정해진 보기 3단계 · 모르면 비움) — ARCADE_CABINET_FEATURES, 그 밖의 이야기는 featureNote(100자)
+  // 특징(정해진 보기 3단계, 모르면 비움): ARCADE_CABINET_FEATURES, 그 밖의 이야기는 featureNote(100자)
   keyWeight          String?              @map("key_weight")
   screenLag          String?              @map("screen_lag")
   soundVolume        String?              @map("sound_volume")
   featureNote        String?              @map("feature_note")
+  // 카메라 메모(100자): 방송 카메라 위치 같은 카메라 이야기. featureNote 는 「기타」 칸
+  cameraNote         String?              @map("camera_note")
   verifiedAt         DateTime?            @map("verified_at")
   validUntil         DateTime?            @map("valid_until")
   verificationSource String?              @map("verification_source")
