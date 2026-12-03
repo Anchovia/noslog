@@ -375,13 +375,16 @@
 }
 /* 그 표의 기준 색(2026-09-14) — S 표 = JUST 노랑 · 990k 표 = 노랑과 ◆JUST 분홍 사이 살구 · Pianist 표 = ◆JUST 분홍.
    테두리와 점수 색이 같이 쓴다 */
-.noslog-ui .nl-tier-card[data-goal="s"] {
+.noslog-ui .nl-tier-card[data-goal="s"],
+.noslog-ui .nl-tier-row[data-goal="s"] .nl-tier-row__record {
     --nl-tier-goal: var(--nl-score-goal-s);
 }
-.noslog-ui .nl-tier-card[data-goal="990k"] {
+.noslog-ui .nl-tier-card[data-goal="990k"],
+.noslog-ui .nl-tier-row[data-goal="990k"] .nl-tier-row__record {
     --nl-tier-goal: var(--nl-score-goal-990k);
 }
-.noslog-ui .nl-tier-card[data-goal="pianist"] {
+.noslog-ui .nl-tier-card[data-goal="pianist"],
+.noslog-ui .nl-tier-row[data-goal="pianist"] .nl-tier-row__record {
     --nl-tier-goal: var(--nl-score-goal-pianist);
 }
 /* 테두리 = 이 표 달성(2026-09-14): 달성 = 기준 색 · 달성 + FC = 좌상단 FC 초록 → 우하단 기준 색 그라데이션
@@ -471,18 +474,24 @@
 }
 /* 이 표 기준을 달성한 곡의 점수 = 그 표의 기준 색(2026-09-14 B안).
    상세 보기 점수 띠(자켓 위 반투명 판)는 밝은 자켓에서 대비가 모자라 흰색 그대로 둔다 */
-.noslog-ui .nl-tier-card__score[data-achieved="true"] {
+.noslog-ui .nl-tier-card__score[data-achieved="true"],
+.noslog-ui .nl-tier-row__contribution[data-achieved="true"] {
     color: var(--nl-tier-goal);
 }
 .noslog-ui
-    .nl-tier-card[data-goal="pianist"]
-    .nl-tier-card__score[data-achieved="true"] {
+    :is(.nl-tier-card, .nl-tier-row)[data-goal="pianist"]
+    :is(
+        .nl-tier-card__score,
+        .nl-tier-row__contribution
+    )[data-achieved="true"] {
     background: var(--nl-score-goal-pianist);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
 }
-.noslog-ui [data-pending="true"] .nl-tier-card__score[data-achieved] {
+.noslog-ui
+    [data-pending="true"]
+    :is(.nl-tier-card__score, .nl-tier-row__contribution)[data-achieved] {
     color: inherit;
 }
 /* 격자 카드 올림 = 자켓 위 겹침(interaction/row) + 안쪽 그림만 확대(⑰), 선 · 그림자 없음 */
