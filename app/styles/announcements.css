@@ -49,27 +49,6 @@
 .noslog-ui :is(.nl-announcements, .nl-events) > .nl-tabs ~ .nl-pagination {
     margin-top: calc(var(--nl-spacing-24) - var(--nl-space-section));
 }
-.noslog-ui .nl-announcements__detail {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-24);
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-/* 상세 머리 — 분류·날짜 줄 8 제목 */
-.noslog-ui .nl-announcements__heading {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-8);
-    min-width: 0;
-    /* 머리 → 본문 12 (글 간격 24 에서 당긴다) */
-    margin-bottom: calc(var(--nl-space-group) - var(--nl-spacing-24));
-    /* 결정본 쪽 머리 안 위 2 */
-    padding-top: var(--nl-spacing-2);
-}
-.noslog-ui .nl-announcements__heading h1 {
-    min-width: 0;
-}
 /* 글 배너 — 1100 × 280 그림을 읽기 폭에 맞춘다 */
 .noslog-ui .nl-announcement-banner {
     display: block;
@@ -164,11 +143,10 @@
 .noslog-ui .nl-announcement-meta > p {
     margin: 0;
 }
-/* 상세 끝 — 이전 · 다음 글 줄 둘(줄 사이 선 없음). 본문 → 여기 = 구역 사이(글 간격 24 에서 넓힌다) */
+/* 상세 끝 — 이전 · 다음 글 줄 둘(줄 사이 선 없음). 공지 · 이벤트 상세가 함께 쓴다. 본문 → 여기 = 상세 간격(구역 사이) */
 .noslog-ui .nl-announcements__pager {
     display: flex;
     flex-direction: column;
-    margin-top: calc(var(--nl-space-section) - var(--nl-spacing-24));
 }
 .noslog-ui .nl-announcements__adjacent-link {
     display: flex;

@@ -382,7 +382,6 @@ export const enMessages = {
     "announcements.pager": "More announcements",
     "announcements.older": "Previous",
     "announcements.newer": "Next",
-    "announcements.backToList": "Back to list",
     "events.title": "Events",
     "events.metaDescription":
         "NOSTALGIA community events and tournaments in one place.",
@@ -398,6 +397,7 @@ export const enMessages = {
     "events.loginToWrite": "Sign in to write",
     "events.lock.record": "Sync your records at least once to write an event",
     "events.author": "By {name}",
+    "events.pager": "More events",
     "events.reviewingEdit.title": "Your changes are being reviewed",
     "events.reviewingEdit.body":
         "Until they are approved, the previous public version stays visible.",

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+    adjacentEvents,
     createEventFormSchema,
     eventDateEnd,
     eventDateInput,
@@ -193,6 +194,24 @@ describe("공개 이벤트", () => {
         expect(board.live.map((e) => e.id)).toEqual([2, 1]);
         expect(board.upcoming.map((e) => e.id)).toEqual([4, 3]);
         expect(board.ended.map((e) => e.id)).toEqual([6, 5]);
+    });
+    it("finds the previous and next event by publish order", () => {
+        const events = [
+            { id: 1, publishedAt: "2026-09-18T00:00:00.000Z" },
+            { id: 2, publishedAt: "2026-09-20T00:00:00.000Z" },
+            { id: 3, publishedAt: "2026-09-19T00:00:00.000Z" },
+        ];
+        expect(adjacentEvents(events, 3)).toEqual({
+            older: events[0],
+            newer: events[1],
+        });
+        // 이전 = 더 먼저 게시된 글, 다음 = 더 나중에 게시된 글
+        const { older, newer } = adjacentEvents(events, 3);
+        expect(older!.publishedAt < events[2].publishedAt).toBe(true);
+        expect(newer!.publishedAt > events[2].publishedAt).toBe(true);
+        expect(adjacentEvents(events, 2).newer).toBeNull();
+        expect(adjacentEvents(events, 1).older).toBeNull();
+        expect(adjacentEvents(events, 9)).toEqual({ older: null, newer: null });
     });
     it("reads the tab from the address", () => {
         expect(eventPhaseFromQuery(undefined)).toBe("live");

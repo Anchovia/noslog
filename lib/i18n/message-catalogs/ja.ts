@@ -380,7 +380,6 @@ export const jaMessages = {
     "announcements.pager": "ほかのお知らせ",
     "announcements.older": "前の記事",
     "announcements.newer": "次の記事",
-    "announcements.backToList": "一覧へ",
     "events.title": "イベント",
     "events.metaDescription":
         "NOSTALGIAコミュニティのイベント・大会情報をまとめています。",
@@ -396,6 +395,7 @@ export const jaMessages = {
     "events.loginToWrite": "ログインして投稿する",
     "events.lock.record": "記録を一度以上同期すると投稿できます",
     "events.author": "投稿 {name}",
+    "events.pager": "ほかのイベント",
     "events.reviewingEdit.title": "修正内容を確認しています",
     "events.reviewingEdit.body": "承認されるまでは以前の公開版が表示されます。",
     "events.status.draft": "下書き",

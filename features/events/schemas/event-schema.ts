@@ -276,6 +276,22 @@ export function groupPublicEvents(events: PublicEvent[]) {
     };
 }
 
+// 상세 끝 이전 · 다음 글 — 공지와 같은 기준(게시 순서). 이전 = 더 먼저 게시된 글, 다음 = 더 나중에 게시된 글
+export function adjacentEvents<T extends { id: number; publishedAt: string }>(
+    events: T[],
+    id: number
+) {
+    const sorted = [...events].sort(
+        (a, b) => b.publishedAt.localeCompare(a.publishedAt) || b.id - a.id
+    );
+    const index = sorted.findIndex((event) => event.id === id);
+    if (index < 0) return { older: null, newer: null };
+    return {
+        older: sorted[index + 1] ?? null,
+        newer: index > 0 ? sorted[index - 1] : null,
+    };
+}
+
 export function eventPhaseFromQuery(value: string | undefined) {
     if (value === undefined) return "live" as const;
     return EVENT_PHASES.find((phase) => phase === value);

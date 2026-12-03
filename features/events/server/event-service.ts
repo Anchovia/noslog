@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { revalidatePath, unstable_cache, updateTag } from "next/cache";
 
 import {
+    adjacentEvents,
     canAuthorEdit,
     createEventFormSchema,
     eventDateEnd,
@@ -148,7 +149,10 @@ export async function getHomeLiveEvents(): Promise<
     }
 }
 export async function getPublicEventDetail(id: number) {
-    return (await publishedEvents()).find((event) => event.id === id) ?? null;
+    const events = await publishedEvents();
+    const event = events.find((item) => item.id === id);
+    if (!event) return null;
+    return { ...event, ...adjacentEvents(events, id) };
 }
 
 // 쓸 수 있는 사람 = 로그인 + 기록을 한 번 이상 동기화(2026-09-18 결정 3)

@@ -2,6 +2,7 @@ import PageContainer from "@/components/layout/page-container";
 import ButtonLink from "@/components/ui/button-link";
 import { StatusMessage } from "@/components/ui/status-message";
 import AnnouncementBody from "@/features/announcements/components/announcement-body";
+import PostPager from "@/features/announcements/components/post-pager";
 import type { PublicEventItem } from "@/features/events/server/event-service";
 import PollWidget from "@/features/polls/components/poll-widget";
 import { getPublicPoll } from "@/features/polls/server/poll-service";
@@ -17,7 +18,10 @@ export default async function EventDetail({
     event,
     own,
 }: {
-    event: PublicEventItem;
+    event: PublicEventItem & {
+        older: PublicEventItem | null;
+        newer: PublicEventItem | null;
+    };
     /** 작성자가 보는 중 — 공개판과 다른 고친 판이 있으면 안내, 고치기 링크 */
     own: { editing: boolean } | null;
 }) {
@@ -30,8 +34,6 @@ export default async function EventDetail({
         locale,
         user?.id ?? null
     );
-    // 작성자 이름만 메타 700 으로 — 문구 안 {name} 자리를 나눠 이름에만 굵기를 준다
-    const [authorBefore, authorAfter] = t("events.author").split("{name}");
     return (
         <PageContainer width="reading" className="nl-events">
             <article className="nl-events__detail">
@@ -43,25 +45,21 @@ export default async function EventDetail({
                     />
                 ) : null}
                 <header className="nl-events__heading">
-                    <div className="nl-announcement-meta">
-                        <EventStatusTag
-                            status={event.phase}
-                            label={t(`events.phase.${event.phase}`)}
-                        />
-                        <span className="nl-metadata nl-muted">
-                            {eventPeriod(event.startsAt, event.endsAt, locale)}
-                        </span>
-                        {event.authorName ? (
-                            <span className="nl-metadata nl-muted">
-                                {authorBefore}
-                                <span className="nl-metadata nl-metadata--bold">
-                                    {event.authorName}
-                                </span>
-                                {authorAfter}
-                            </span>
-                        ) : null}
-                    </div>
+                    <EventStatusTag
+                        status={event.phase}
+                        label={t(`events.phase.${event.phase}`)}
+                    />
                     <h1 className="nl-page-title">{event.title}</h1>
+                    <p className="nl-events__meta">
+                        {[
+                            event.authorName
+                                ? t("events.author", { name: event.authorName })
+                                : null,
+                            eventPeriod(event.startsAt, event.endsAt, locale),
+                        ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                    </p>
                 </header>
                 {event.bannerUrl ? (
                     <EventBanner
@@ -88,7 +86,25 @@ export default async function EventDetail({
                         {t("events.editor.edit")}
                     </ButtonLink>
                 ) : null}
+                <PostPager
+                    older={toPagerItem(event.older)}
+                    newer={toPagerItem(event.newer)}
+                    label={t("events.pager")}
+                    olderLabel={t("announcements.older")}
+                    newerLabel={t("announcements.newer")}
+                    locale={locale}
+                />
             </article>
         </PageContainer>
     );
+}
+
+function toPagerItem(item: PublicEventItem | null) {
+    return item
+        ? {
+              path: `/events/${item.id}`,
+              title: item.title,
+              publishedAt: item.publishedAt,
+          }
+        : null;
 }

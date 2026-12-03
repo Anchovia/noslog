@@ -381,7 +381,6 @@ export const koMessages = {
     "announcements.pager": "다른 공지",
     "announcements.older": "이전 글",
     "announcements.newer": "다음 글",
-    "announcements.backToList": "목록으로",
     "events.title": "이벤트",
     "events.metaDescription":
         "NOSTALGIA 커뮤니티 이벤트와 대회 소식을 모아 봅니다.",
@@ -397,6 +396,7 @@ export const koMessages = {
     "events.loginToWrite": "로그인하고 글쓰기",
     "events.lock.record": "기록을 한 번 이상 동기화하면 쓸 수 있습니다",
     "events.author": "작성 {name}",
+    "events.pager": "다른 이벤트",
     "events.reviewingEdit.title": "고친 내용을 검토하고 있습니다",
     "events.reviewingEdit.body":
         "승인되기 전까지는 이전 공개본이 그대로 보입니다.",
