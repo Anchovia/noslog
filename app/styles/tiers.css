@@ -97,15 +97,12 @@
     min-width: 0;
 }
 .noslog-ui .nl-tier-search--title {
-    flex: none;
-    width: calc(
-        var(--nl-spacing-64) * 4 + var(--nl-spacing-32) + var(--nl-spacing-12)
-    );
+    flex: 1 1 auto;
 }
-/* 넓은 폭 머리 오른쪽 열 — 검색 줄 아래에 정렬 · 악곡 이름 · 보기 전환 줄이 놓인다 */
+/* 넓은 폭 머리 오른쪽 열 — 아래 결과 열과 같은 폭(왼쪽 레일 바로 오른쪽부터 끝까지). 검색은 남는 폭을 채우고 그 아래에 정렬 · 악곡 이름 · 보기 전환 줄이 놓인다 */
 .noslog-ui .nl-tier-head-side {
     display: flex;
-    flex: none;
+    flex: 0 0 calc(100% - var(--nl-sidebar-width) - var(--nl-space-column));
     flex-direction: column;
     gap: var(--nl-space-group);
     min-width: 0;
