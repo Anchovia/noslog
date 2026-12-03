@@ -29,7 +29,7 @@ NosLog — NOSTALGIA 비공식 기록 · 랭킹 · 아카이브 서비스. 모�
 3. [기능 규칙](docs/design/product-rules.md) — 화면만으로 알 수 없는 동작 · 데이터 의미
 4. 지금 코드와 테스트 · [README](README.md)(설치 · 배포) · [코드 스타일](docs/code-style.md)
 
-왜 그렇게 정했는지는 [결정 기록](docs/decisions/README.md)에 있다. 2026-10-23 까지의 옛 기록은 `docs/decisions/archive/` 에 읽기 전용으로 둔다.
+왜 그렇게 정했는지는 [결정 기록](docs/decisions/README.md)에 있다.
 Figma · Z1 · 옛 브리프 · 핸드오프 · 감사 문서 · PDF · 레거시 NOSTORY 는 폐기됐다. 읽지도 쓰지도 인용하지도 않는다([결정](docs/decisions/2026-12-03-no-figma-reference.md)).
 git 기록에서 옛 규칙 · 「남은 일」 을 되살리지 않는다(사용자가 명시적으로 요청할 때만).
 
@@ -43,7 +43,7 @@ Tailwind 4: 설정은 CSS(`app/globals.css`), `tailwind.config` 를 만들지 �
 
 폴더: `app/`(라우트 · Route Handler · Server Action 입구) · `features/<도메인>/{api,components,hooks,schemas,server}` ·
 `components/ui`(공용 부품) · `app/styles`(토큰 · 공용 스타일) · `lib/i18n/message-catalogs` · `prisma/` · `tests/` · `e2e/`.
-경계와 캐시 변경 검증은 [코드 스타일](docs/code-style.md), 협업 양식은 [컨벤션](docs/CONVENTION.md), 공용 부품 사용 · 스토리는 [부품 사용](docs/ui/README.md).
+경계와 캐시 변경 검증은 [코드 스타일](docs/code-style.md), 주석은 [코드 스타일 — 주석](docs/code-style.md#주석), 협업 양식은 [컨벤션](docs/CONVENTION.md), 공용 부품 사용 · 스토리는 [부품 사용](docs/ui/README.md).
 
 명령은 지어내지 않고 `package.json` 스크립트를 쓴다.
 

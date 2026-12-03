@@ -1,6 +1,6 @@
 # 색 값 반영 — 당근 SEED 다크 한 벌 · 게임 색 · 선 · 포커스 · 올림 · 층 규칙
 
-- 상태: 일부 대체됨(입력 계열 선 굵기 · 적용 조건 알약 · 숫자 척도 · 업적 고르기 칸 선 색) → [2026-11-26 부품 선 당근 기준](./2026-11-26-component-lines-daangn.md), (2 무채 역할 · 7 규칙의 체크박스 · 라디오 · 스위치 올림 · 누름 · 키 포커스 색) → [2026-11-27 체크박스 · 라디오 · 스위치 올림 · 누름](./2026-11-27-check-radio-switch-states.md)
+- 상태: 일부 대체됨(용어 도움말 면 · 글자 색) → [2026-12-03 도움말 말풍선은 떠 있는 면](./2026-12-03-help-popover-floating-surface.md), (입력 계열 선 굵기 · 적용 조건 알약 · 숫자 척도 · 업적 고르기 칸 선 색) → [2026-11-26 부품 선 당근 기준](./2026-11-26-component-lines-daangn.md), (2 무채 역할 · 7 규칙의 체크박스 · 라디오 · 스위치 올림 · 누름 · 키 포커스 색) → [2026-11-27 체크박스 · 라디오 · 스위치 올림 · 누름](./2026-11-27-check-radio-switch-states.md)
 - 날짜: 2026-11-25
 - 분야: 디자인 · 기초값
 - 고른 사람: 사용자(공통 층 3단계 색 판을 2026-11-20 부터 2026-11-25 까지 물음마다 고름, 값 판 · 바탕 값 판 · 남은 값 판 · 최종 검수 18물음 포함)
@@ -36,7 +36,7 @@
 | `surface/input`                                                         | 지움                        | 일반 입력칸 · 꺼진 체크박스 · 라디오는 면 없음(바탕 그대로)                                                                             |
 | `surface/search`                                                        | #1d2025                     | 검색칸만 면                                                                                                                             |
 | `surface/scrim` · `surface/nav-scrim`                                   | #00000074                   | 가림막                                                                                                                                  |
-| `surface/inverse` · `content/on-inverse`                                | #f3f4f5 · #16171b           | 용어 도움말 면 · 글자                                                                                                                   |
+| `surface/inverse` · `content/on-inverse`                                | #f3f4f5 · #16171b           | 쓰는 곳 없음. 용어 도움말은 떠 있는 면으로 바꿈([2026-12-03](./2026-12-03-help-popover-floating-surface.md))                            |
 | `surface/tag` · `content/on-tag`                                        | #2b2e35 · #dcdee3           | 태그만. 고른 칩은 `primary/default`                                                                                                     |
 | `surface/segment`                                                       | #ffffff20                   | 세그먼트 판                                                                                                                             |
 | `surface/media-scrim` · `content/on-media`                              | #000000a2 · #ffffff         | 사진 위 판 · 글자                                                                                                                       |

@@ -39,4 +39,4 @@
 - [2026-10-27 가이드 고를 곳 — 고른 줄 경계 · 결과 막대](../../decisions/2026-10-27-guide-choices.md)
 - [2026-10-26 Geist 색 · 모서리 · 포커스](../../decisions/2026-10-26-geist-color-radius.md)
 - [2026-10-25 체계 묶음 — 모서리](../../decisions/2026-10-25-design-system-cluster.md)
-- [2026-09-23 글에 투표 붙이기](../../decisions/archive/2026-09-10_2026-10-23.md#2026-09-23)
+- 2026-09-23 글에 투표 붙이기

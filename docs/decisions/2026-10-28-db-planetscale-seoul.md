@@ -34,6 +34,6 @@ Neon 무료 플랜의 compute 한도(프로젝트당 월 100 CU-hours)가 홈페
 
 ## 바뀌는 곳
 
-- 문서: `README.md` 기술 스택 · 배포, `AGENTS.md` 운영 DB 정의, `docs/design/product-rules.md` 「데이터 보관과 운영자 정보」, `docs/code-style.md` 마이그레이션 주소, 이전 순서는 [운영 DB 이전](../operations/db-migration-planetscale.md)
+- 문서: `README.md` 기술 스택 · 배포, `AGENTS.md` 운영 DB 정의, `docs/design/product-rules.md` 「데이터 보관과 운영자 정보」, `docs/code-style.md` 마이그레이션 주소
 - 코드: `vercel.json` · `prisma.config.ts` · `.env.example` · `lib/prisma-pg.ts` 주석
 - 처리방침: `features/privacy/content/policyCopy.json` · `versions/2026-09-26.json` · `privacy-content.ts` · `tests/privacy-history.test.ts`

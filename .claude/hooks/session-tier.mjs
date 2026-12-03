@@ -1,4 +1,4 @@
-// PreToolUse 훅(start_session): 세션 3층 · 지시문 다섯 칸을 어기면 막고 이유를 stderr 로 알린다(exit 2).
+// PreToolUse 훅(start_session): 세션 3층, 지시문 다섯 칸을 어기면 막고 이유를 stderr 로 알린다(exit 2).
 import {
     failOpen,
     judgeSessionBrief,

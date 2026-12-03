@@ -10,15 +10,15 @@ import {
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-// 기준값은 이 리포 세션 기록으로 정했다 — docs/decisions/2026-10-27-rule-enforcement-hooks.md
+// 기준값은 이 리포 세션 기록으로 정했다(docs/decisions/2026-10-27-rule-enforcement-hooks.md)
 export const KOREAN_MIN_RATIO = 0.2;
 export const KOREAN_MIN_LETTERS = 40;
 // Claude Code 훅 출력 문자열 하나의 한도. 넘으면 2,000자 미리보기만 들어간다(code.claude.com/docs/en/hooks).
 export const HOOK_CONTEXT_MAX_CHARS = 10_000;
-// 쉰 시간은 보지 않고 컨텍스트 크기만 본다 — docs/decisions/2026-12-01-handoff-context-only.md
+// 쉰 시간은 보지 않고 컨텍스트 크기만 본다(docs/decisions/2026-12-01-handoff-context-only.md)
 export const HANDOFF_MIN_TOKENS = 800_000;
 
-/** 코드 블록 · 인라인 코드 · 인용 줄 · URL 처럼 답한 언어와 상관없는 부분을 뺀 글. */
+/** 코드 블록, 인라인 코드, 인용 줄, URL 처럼 답한 언어와 상관없는 부분을 뺀 글. */
 export function stripNonProse(text) {
     return text
         .replace(/^ {0,3}(`{3,}|~{3,})[\s\S]*?(?:^ {0,3}\1|(?![\s\S]))/gm, " ")
@@ -28,7 +28,7 @@ export function stripNonProse(text) {
         .replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, " ");
 }
 
-/** 한글 글자 수 · 라틴 글자 수 · 한글 비율(한글 / (한글 + 라틴)). */
+/** 한글 글자 수, 라틴 글자 수, 한글 비율(한글 / (한글 + 라틴)). */
 export function hangulRatio(text) {
     const prose = stripNonProse(text);
     const hangul = (prose.match(/[가-힣ㄱ-ㆎ]/g) ?? []).length;
@@ -87,7 +87,7 @@ export function lastAssistantText(entries) {
     return texts.length ? texts.join("\n") : null;
 }
 
-/** 하네스가 넣은 메시지(<task-notification> · <side-sessions-event> 같은 태그로 시작). 막거나 안내하면 보고가 묻힌다. */
+/** 하네스가 넣은 메시지(<task-notification>, <side-sessions-event> 같은 태그로 시작). 막거나 안내하면 보고가 묻힌다. */
 export function isMachinePrompt(prompt) {
     return /^\s*<[a-z]/i.test(prompt ?? "");
 }
@@ -149,7 +149,7 @@ export function readTail(path, sizes = [256 * 1024, 8 * 1024 * 1024]) {
     }
 }
 
-// 세션 3층 — docs/decisions/2026-11-23-session-tier-hook.md
+// 세션 3층(docs/decisions/2026-11-23-session-tier-hook.md)
 export const HAND_WORK_WORDS =
     /다시 게시|게시|판 조립|판을 만들|캡처|찍|실측|publish/i;
 
@@ -171,7 +171,7 @@ export function judgeSessionTier(toolInput) {
     return null;
 }
 
-// 세션 운영 — docs/decisions/2026-11-23-session-orchestration.md
+// 세션 운영(docs/decisions/2026-11-23-session-orchestration.md)
 export const BRIEF_HEADINGS = [
     "목적",
     "출력 형식",
@@ -209,7 +209,7 @@ export function notesDir() {
     );
 }
 
-/** 데스크톱 앱이 세션마다 두는 메타 파일(local_*.json: sessionId · cliSessionId · model · spawnedFrom)을 모두 읽는다. */
+/** 데스크톱 앱이 세션마다 두는 메타 파일(local_*.json: sessionId, cliSessionId, model, spawnedFrom)을 모두 읽는다. */
 export function loadSessionMetas(dir = sessionsDir()) {
     const metas = [];
     if (!existsSync(dir)) return metas;
@@ -274,7 +274,7 @@ export function transcriptModel(entries) {
     return first?.attachment?.identity?.modelId ?? null;
 }
 
-/** SendMessage 가 바로 위 세션(또는 이 세션이 띄운 아래 세션 · 세션이 아닌 서브에이전트)이 아닌 세션으로 가면 막을 이유. */
+/** SendMessage 가 바로 위 세션(또는 이 세션이 띄운 아래 세션, 세션이 아닌 서브에이전트)이 아닌 세션으로 가면 막을 이유. */
 export function judgeSendMessage({ to, self, metas, isSubagent = false }) {
     if (isSubagent || !self) return null;
     if (self.lineageDetached) return null;
@@ -386,7 +386,7 @@ export function judgeReviewGate({
     return null;
 }
 
-/** 공유 폴더들의 .md · .txt 글을 이어 붙인다. */
+/** 공유 폴더들의 .md, .txt 글을 이어 붙인다. */
 export function readNotes(folders) {
     let out = "";
     for (const folder of folders) {
