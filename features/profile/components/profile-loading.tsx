@@ -59,6 +59,22 @@ export function ProfileHeaderSkeleton() {
     return (
         <>
             <LoadingStatus label={t("profile.loading")} />
+            <div
+                className="nl-page-heading nl-profile-phone-head"
+                aria-hidden="true"
+                inert
+            >
+                <p className="nl-page-title">{t("settings.profileTitle")}</p>
+                <SegmentedControl
+                    label={t("profile.modeAria")}
+                    value="basic"
+                    onValueChange={noop}
+                    options={[
+                        { value: "basic", label: "Basic" },
+                        { value: "recital", label: "Recital" },
+                    ]}
+                />
+            </div>
             <section className="nl-profile-identity" aria-hidden="true" inert>
                 <div className="nl-profile-identity__row">
                     <span className="nl-avatar nl-profile-identity__avatar nl-skeleton" />
