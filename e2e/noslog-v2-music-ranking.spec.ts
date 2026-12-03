@@ -156,6 +156,8 @@ test("Public ranking keeps 20 rows, fixed columns, Pianist/FC meaning and explic
         })
     ).toBeVisible();
     await expect(page.getByText("참가자 53명")).toHaveCount(0);
+    // 폭 672 미만은 메달과 FC 를 숨기고 세 열만 둔다(가이드 「랭킹 — 폭별」)
+    await page.setViewportSize({ width: 1280, height: 900 });
     await expect(
         table
             .locator(".nl-player-row")
@@ -255,11 +257,11 @@ test("Public empty and no-rank states avoid duplicate messaging and unneeded pag
     page,
 }) => {
     await openRanking(page, { total: 0, signedIn: true, ownRank: null });
-    // 0명: 점수 자 없이 순위표 머리 줄 + 안내 한 줄
+    // 0명: 점수 자와 순위표 머리 줄 없이 안내 한 줄
     await expect(
         page.getByText("아직 플레이된 기록이 없습니다.", { exact: true })
     ).toBeVisible();
-    await expect(page.locator(".nl-ranking-head")).toBeVisible();
+    await expect(page.locator(".nl-ranking-head")).toHaveCount(0);
     await expect(page.locator(".nl-score-scatter")).toHaveCount(0);
     await expect(page.locator(".nl-pagination")).toHaveCount(0);
     await expect(page.getByText("순위 없음", { exact: true })).toHaveCount(0);
@@ -283,7 +285,7 @@ test("Invalid direct ranking pages normalize to the first page", async ({
     for (const value of ["no", "2x", "-1", "0", "1", "99999"]) {
         await page.goto(`/ko${musicPath}?tab=ranking&page=${value}`);
         await expect(page).toHaveURL(new RegExp(`${musicPath}\\?tab=ranking$`));
-        await expect(page.locator(".nl-chart-leaderboard")).toBeVisible();
+        await expect(page.locator(".nl-ranking-section")).toBeVisible();
     }
 });
 

@@ -484,12 +484,13 @@ for (const locale of ["ko", "ja", "en"])
                 for (const row of geometry.rows) {
                     expect(row.height).toBe(48);
                     expect(row.avatar).toEqual([32, 32]);
-                    // 순위 칸 폭 56 오른쪽 맞춤
-                    expect(row.rankWidth).toBe(56);
+                    // 순위 칸 오른쪽 맞춤: 폭 672 미만은 32, 그 위는 56
+                    expect(row.rankWidth).toBe(width < 672 ? 32 : 56);
                     expect(row.rankOffset).toBeLessThanOrEqual(0.5);
                     expect(row.name).toEqual(["14px", uiLine, "700"]);
                     expect(row.value).toEqual(["14px", uiLine, "700"]);
-                    if (!row.badge) continue;
+                    // 폭 672 미만은 명판과 기여 라벨을 줄에서 숨긴다(가이드 「랭킹 — 폭별」)
+                    if (!row.badge || width < 672) continue;
                     // 명판 높이: 이름 글줄(가이드 순위표 「명판 안쪽」)
                     expect(row.badge.height).toBe(parseFloat(uiLine));
                     expect(row.badge.offset).toBeLessThanOrEqual(0.5);

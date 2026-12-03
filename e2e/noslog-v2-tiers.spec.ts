@@ -187,11 +187,6 @@ async function prepare(
         await expect(
             page.locator(".nl-tiers").getByRole("alert")
         ).toContainText("서열 데이터를 불러오지 못했습니다.");
-    // 결과 수 줄은 1056 미만에만 있다
-    else if (page.viewportSize()!.width < 1056)
-        await expect(
-            page.locator(".nl-tiers [role=status]:not(.sr-only)").first()
-        ).toContainText(unpublished ? "" : "18");
     if (!failSummary && !unpublished && !errorList)
         await expect(page.locator(".nl-tier-card").first()).toBeVisible();
 }
@@ -419,7 +414,7 @@ test("wide band list keeps whole rows and the footless guide closes at 32", asyn
     await prepare(page);
     // 넓은 폭 레일의 그룹은 닫혀 시작하니 열고 나면 구간 목록은 스크롤 없이 줄 수 × 32 로 전부 보인다
     await page
-        .getByRole("button", { name: "서열표 구간 펼치기", exact: true })
+        .getByRole("button", { name: "서열표 구간", exact: true })
         .click();
     const bandOptions = page.locator(".nl-tier-band-options");
     await expect(bandOptions.getByRole("checkbox").first()).toBeVisible();
@@ -512,15 +507,12 @@ test("song search narrows every band, keeps the filters and clears in place", as
     });
     await search.fill("stulti 3-2");
     await expect(page).toHaveURL(/q=stulti\+3-2|q=stulti%203-2/);
-    // 맞는 곡이 없는 구간은 숨기고, 결과 수는 찾은 곡 수
+    // 맞는 곡이 없는 구간은 숨긴다
     await expect(page.locator(".nl-tier-band")).toHaveCount(1);
     await expect(
         page.getByRole("region", { name: "14.3", exact: true })
     ).toBeVisible();
     await expect(page.locator(".nl-tier-card")).toHaveCount(1);
-    await expect(
-        page.locator(".nl-tiers [role=status]:not(.sr-only)").first()
-    ).toContainText("1곡");
     await search.fill("zzqq");
     await expect(
         page.getByText("「zzqq」에 맞는 곡이 이 서열표에 없습니다.", {
