@@ -99,7 +99,7 @@ export default function RecentRecordPlays({
                 role="group"
                 aria-label={t("music.record.pickColumns")}
             >
-                <span className="nl-metadata nl-muted">
+                <span className="nl-recent-plays__label nl-metadata nl-muted">
                     {t("music.record.pickColumns")}
                 </span>
                 {COLUMNS.map((column) => {
@@ -118,99 +118,110 @@ export default function RecentRecordPlays({
                     );
                 })}
             </div>
-            <table className="nl-recent-plays__table nl-control">
-                <thead>
-                    <tr>
-                        <th scope="col">#</th>
-                        <th scope="col">{t("ranking.grade")}</th>
-                        {COLUMNS.filter((column) =>
-                            columns.includes(column)
-                        ).map((column) => (
-                            <th key={column} scope="col" data-column={column}>
-                                {labels[column]}
-                            </th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody>
-                    {plays.map((play, index) => {
-                        const rank = rankAssetNames[play.rank.toUpperCase()];
-                        const timing =
-                            play.fast_count !== null && play.slow_count !== null
-                                ? play.fast_count - play.slow_count
-                                : null;
-                        return (
-                            <tr key={play.id} className="nl-recent-play">
-                                <td className="nl-muted">{index + 1}</td>
-                                <td>
-                                    {rank ? (
-                                        <Image
-                                            src={`/grade/grade_${rank}.png`}
-                                            alt={t("music.record.rankLabel", {
-                                                rank: rankDisplayName(
-                                                    play.rank
-                                                ),
-                                            })}
-                                            width={16}
-                                            height={16}
-                                        />
-                                    ) : (
-                                        rankDisplayName(play.rank)
-                                    )}
-                                </td>
-                                {COLUMNS.filter((column) =>
-                                    columns.includes(column)
-                                ).map((column) => {
-                                    if (column === "score")
-                                        return (
-                                            <td
-                                                key={column}
-                                                className="nl-metric-value nl-toned"
-                                                data-tone={scoreTone(
-                                                    play.score
+            <div className="nl-recent-plays__scroll">
+                <table className="nl-recent-plays__table nl-control">
+                    <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">{t("ranking.grade")}</th>
+                            {COLUMNS.filter((column) =>
+                                columns.includes(column)
+                            ).map((column) => (
+                                <th
+                                    key={column}
+                                    scope="col"
+                                    data-column={column}
+                                >
+                                    {labels[column]}
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {plays.map((play, index) => {
+                            const rank =
+                                rankAssetNames[play.rank.toUpperCase()];
+                            const timing =
+                                play.fast_count !== null &&
+                                play.slow_count !== null
+                                    ? play.fast_count - play.slow_count
+                                    : null;
+                            return (
+                                <tr key={play.id} className="nl-recent-play">
+                                    <td className="nl-muted">{index + 1}</td>
+                                    <td>
+                                        {rank ? (
+                                            <Image
+                                                src={`/grade/grade_${rank}.png`}
+                                                alt={t(
+                                                    "music.record.rankLabel",
+                                                    {
+                                                        rank: rankDisplayName(
+                                                            play.rank
+                                                        ),
+                                                    }
                                                 )}
-                                            >
-                                                {count(play.score)}
-                                            </td>
-                                        );
-                                    if (column === "timing")
+                                                width={16}
+                                                height={16}
+                                            />
+                                        ) : (
+                                            rankDisplayName(play.rank)
+                                        )}
+                                    </td>
+                                    {COLUMNS.filter((column) =>
+                                        columns.includes(column)
+                                    ).map((column) => {
+                                        if (column === "score")
+                                            return (
+                                                <td
+                                                    key={column}
+                                                    className="nl-metric-value nl-toned"
+                                                    data-tone={scoreTone(
+                                                        play.score
+                                                    )}
+                                                >
+                                                    {count(play.score)}
+                                                </td>
+                                            );
+                                        if (column === "timing")
+                                            return (
+                                                <td
+                                                    key={column}
+                                                    className="nl-muted"
+                                                    data-column={column}
+                                                >
+                                                    {timing === null
+                                                        ? "—"
+                                                        : timing === 0
+                                                          ? t("record.balanced")
+                                                          : `${timing > 0 ? "FAST" : "SLOW"} +${count(Math.abs(timing))}`}
+                                                </td>
+                                            );
+                                        if (column === "date")
+                                            return (
+                                                <td
+                                                    key={column}
+                                                    className="nl-muted"
+                                                    data-column={column}
+                                                >
+                                                    {formatProfileDate(
+                                                        play.play_time,
+                                                        locale
+                                                    )}
+                                                </td>
+                                            );
                                         return (
-                                            <td
-                                                key={column}
-                                                className="nl-muted"
-                                                data-column={column}
-                                            >
-                                                {timing === null
-                                                    ? "—"
-                                                    : timing === 0
-                                                      ? t("record.balanced")
-                                                      : `${timing > 0 ? "FAST" : "SLOW"} +${count(Math.abs(timing))}`}
+                                            <td key={column}>
+                                                {count(judgement(play, column))}
                                             </td>
                                         );
-                                    if (column === "date")
-                                        return (
-                                            <td
-                                                key={column}
-                                                className="nl-muted"
-                                                data-column={column}
-                                            >
-                                                {formatProfileDate(
-                                                    play.play_time,
-                                                    locale
-                                                )}
-                                            </td>
-                                        );
-                                    return (
-                                        <td key={column}>
-                                            {count(judgement(play, column))}
-                                        </td>
-                                    );
-                                })}
-                            </tr>
-                        );
-                    })}
-                </tbody>
-            </table>
+                                    })}
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
+            </div>
         </div>
     );
 }

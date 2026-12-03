@@ -753,3 +753,40 @@
 .noslog-ui .nl-facts-band__cell .nl-facts__value {
     justify-content: flex-start;
 }
+
+/* 폰 폭(672 미만) — 내 순위는 랭크 · 점수 줄 아래 한 줄, 판정 네 칸은 줄바꿈 없이 한 줄. 최근 플레이는 「열 고르기」 글자 없이 칩 한 행을 옆으로 밀고, 표 영역만 옆으로 민다 */
+@media (max-width: 671.98px) {
+    .noslog-ui .nl-record-best__head {
+        flex-wrap: wrap;
+    }
+    .noslog-ui .nl-record-best__standing {
+        flex-direction: row;
+        flex-basis: 100%;
+        align-items: baseline;
+        gap: var(--nl-spacing-8);
+        margin-inline-start: 0;
+    }
+    .noslog-ui .nl-record-best__judgements {
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        column-gap: var(--nl-spacing-8);
+    }
+    .noslog-ui .nl-recent-plays__label {
+        display: none;
+    }
+    .noslog-ui .nl-recent-plays__columns {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .noslog-ui .nl-recent-plays__columns::-webkit-scrollbar {
+        display: none;
+    }
+    .noslog-ui .nl-recent-plays__chip {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+    .noslog-ui .nl-recent-plays__scroll {
+        overflow-x: auto;
+    }
+}
