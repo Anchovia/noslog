@@ -200,10 +200,12 @@
     justify-content: flex-start;
     align-items: center;
     gap: var(--nl-spacing-12);
-    padding: var(--nl-spacing-8) var(--nl-box-padding);
-    border-radius: var(--nl-box-radius);
-    background: var(--nl-surface-surface);
-    box-shadow: var(--nl-box-shadow);
+}
+/* 폰 · 중간 폭 — 곡 이름 보이기 체크는 정렬 줄 아래 한 줄(줄 사이 4), 오른쪽 끝 */
+.noslog-ui .nl-tier-names {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: calc(var(--nl-spacing-4) - var(--nl-spacing-12));
 }
 .noslog-ui .nl-tier-card__name {
     display: -webkit-box;

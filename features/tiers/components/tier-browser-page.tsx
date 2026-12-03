@@ -366,6 +366,14 @@ export default function TierBrowserPage({
     const sorts = TIER_BROWSER_SORTS.filter(
         (value) => value !== "score" || signedIn
     );
+    const namesCheck =
+        query.view === "grid" ? (
+            <Checkbox
+                checked={showNames}
+                onChange={(event) => setShowNames(event.target.checked)}
+                label={t("tiers.showNames")}
+            />
+        ) : null;
     const sortMenu = (
         <SortMenu
             size={wide ? undefined : "sm"}
@@ -524,15 +532,7 @@ export default function TierBrowserPage({
                             }
                         >
                             {wide ? sortMenu : searchField}
-                            {wide && query.view === "grid" ? (
-                                <Checkbox
-                                    checked={showNames}
-                                    onChange={(event) =>
-                                        setShowNames(event.target.checked)
-                                    }
-                                    label={t("tiers.showNames")}
-                                />
-                            ) : null}
+                            {wide ? namesCheck : null}
                             {!wide ? (
                                 <FullScreenDialog
                                     open={open}
@@ -612,12 +612,19 @@ export default function TierBrowserPage({
                             ) : null}
                             {wide ? viewSwitch : null}
                         </div>
-                        {/* 폰 결과 줄 — 왼쪽 정렬(고스트 M) · 오른쪽 보기 전환 M */}
+                        {/* 폰 결과 줄 — 왼쪽 정렬(고스트 M) · 오른쪽 보기 전환 M, 체크는 그 아래 줄 */}
                         {!wide ? (
-                            <div className="nl-tier-scope">
-                                {sortMenu}
-                                {viewSwitch}
-                            </div>
+                            <>
+                                <div className="nl-tier-scope">
+                                    {sortMenu}
+                                    {viewSwitch}
+                                </div>
+                                {namesCheck ? (
+                                    <div className="nl-tier-names">
+                                        {namesCheck}
+                                    </div>
+                                ) : null}
+                            </>
                         ) : null}
                     </div>
                     <AppliedTokens
