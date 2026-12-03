@@ -55,5 +55,17 @@ export const Default: Story = {
         ).toBeDisabled();
     },
 };
-export const Single: Story = { args: { multiple: false } };
+export const Single: Story = {
+    args: { multiple: false, className: "nl-chips--wrapped" },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const group = canvas.getByRole("group", { name: "난이도" });
+        await expect(group).toHaveAttribute("data-pill");
+        const before = group.style.getPropertyValue("--nl-segments-pill-x");
+        await userEvent.click(canvas.getByRole("button", { name: "Hard" }));
+        await expect(
+            group.style.getPropertyValue("--nl-segments-pill-x")
+        ).not.toBe(before);
+    },
+};
 export const Row: Story = { args: { row: true } };

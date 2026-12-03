@@ -35,6 +35,7 @@
 - 칩 = GitHub 필터 창 방식. `surface/control` 면 · 둘레 없음 · `radius/full` · 높이 32 · 좌우 안쪽 12. 글자는 [기초값 — 글자](../foundations.md#글자)의 필터 창 칩 글자다. 올림 · 누름 · 키 포커스에 면 `surface/control-hover` · 글자 `content/strong`. 비활성 칩은 글자만 `content/disabled`.
 - 가로로 넘기는 그릇 칩 줄(`nl-chips--wrapped`)은 그 방향에 더 넘길 내용이 있을 때만 그쪽 끝을 `--nl-spacing-16` 만큼 흐리게 해 칸이 부드럽게 사라지게 한다. 맨 앞 · 맨 끝에서는 그쪽 흐림이 없다. 마스크만 쓰고 색 · 그림자 · 움직임을 더하지 않는다.
 - 하나만 고르는 그릇 칩 줄(`nl-chips--wrapped`: `FilterChips` `multiple={false}` · `FilterChipLinks`)의 고른 칩 면은 세그먼트와 같은 알약 하나가 그려 고른 칩이 바뀌면 미끄러진다([기초값 — 움직임](../foundations.md#움직임) ⑥). 여럿을 고르는 칩 줄은 알약이 없다.
+- 하나만 고르는 그릇 칩 줄(`nl-chips--wrapped`: `FilterChips` `multiple={false}` · `FilterChipLinks`)의 고른 칩 면은 세그먼트와 같은 알약 하나가 그려 고른 칩이 바뀌면 미끄러진다([기초값 — 움직임](../foundations.md#움직임) ⑥). 여럿을 고르는 칩 줄은 알약이 없다.
 - 정렬 메뉴 안 칩은 좌우 안쪽 8 인 촘촘한 변형이다. 공용 파일에 둔다.
 - 고른 칩 = 반전 면 `primary/default` + 글자 `primary/on-primary` + ✓. 올림 · 누름 · 키 포커스도 같은 면이다. 굵기 700. 안의 개수 · 색 글자도 칩 글자색으로.
 - 창 밖에서 늘 보이는 한 줄은 `row` — 줄바꿈 없이 가로 스크롤.
@@ -49,6 +50,7 @@
 
 ## 바뀐 기록
 
+- [2026-12-03 그릇 칩 줄에도 고른 칸 알약이 미끄러짐](../../decisions/2026-12-03-chips-pill-slide.md)
 - [2026-12-03 그릇 칩 줄에도 고른 칸 알약이 미끄러짐](../../decisions/2026-12-03-chips-pill-slide.md)
 - [2026-12-02 그릇 칩 줄 양 끝 흐림](../../decisions/2026-12-02-chips-scroll-fade.md)
 - [2026-12-02 서열표 검색줄 필터 단추 세로 가운데](../../decisions/2026-12-02-tier-search-row-align.md)
