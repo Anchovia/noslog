@@ -102,7 +102,31 @@ export function SegmentedControl<Value extends string>({
                     }
                     onClick={() => onValueChange(option.value)}
                 >
-                    {iconOnly && option.icon ? option.icon : option.label}
+                    {iconOnly && option.icon ? (
+                        option.icon
+                    ) : (
+                        // 고른 칸이 굵어져도 칸 폭이 변하지 않게 굵은 글자 폭을 숨겨서 미리 잡는다
+                        <span
+                            className="nl-segments__stack"
+                            data-label={
+                                typeof option.label === "string"
+                                    ? option.label
+                                    : undefined
+                            }
+                        >
+                            <span className="nl-segments__text">
+                                {option.label}
+                            </span>
+                            {typeof option.label === "string" ? null : (
+                                <span
+                                    className="nl-segments__text nl-segments__reserve"
+                                    aria-hidden
+                                >
+                                    {option.label}
+                                </span>
+                            )}
+                        </span>
+                    )}
                 </button>
             ))}
         </div>

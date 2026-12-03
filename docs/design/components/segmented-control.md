@@ -12,6 +12,7 @@ MangaDex 보기 전환 방식이다.
 
 - 고르는 칸 · 필터 칩 묶음(`nl-chips--wrapped`: 분류 · 상태 칩 줄)은 그릇이 감싼다(안쪽 6 · 칸 사이 2). 아이콘만 있는 보기 전환도 같은 알약 판이다. 판 = `surface/segment` 면 · 선 없음 · `radius/full` · 그릇 안쪽 6(`--nl-segments-padding`) · 칸 높이 32 이므로 판 높이는 44 다.
 - 칸 = 높이 32 · 칸 사이 2 · 안쪽 8 12(지금 값) · `radius/full` · 글자 16/22. 안 고른 칸은 400, 고른 칸은 700 이다.
+- 고른 칸이 700 으로 바뀌어도 칸 폭은 변하지 않는다. 700 글자 폭을 숨은 복사본으로 같은 자리에 미리 잡아 둔다(보이는 글자 · 굵기는 그대로).
 - 값은 `--nl-segments-height` · `-padding` · `-gap` · `-item-height` · `-item-padding` 다([기초값 — 부품 변수](../foundations.md#부품-변수)).
 - 고르지 않은 칸 글자는 `content/default` 이고, 올림 · 누름 · 키 포커스에 `content/strong` 으로 밝아진다.
 - 고른 칸 = 반전 면 `primary/default` + 글자 `primary/on-primary` · 선 없음. 고른 표시는 칸과 같은 자리 · 크기다. 고대비 모드에서는 시스템 색 바꿈을 꺼 면을 남긴다([기초값 — 색 규칙](../foundations.md#색-규칙)).
@@ -35,6 +36,7 @@ MangaDex 보기 전환 방식이다.
 
 ## 바뀐 기록
 
+- [2026-12-02 세그먼트 고를 때 폭이 변하지 않게](../../decisions/2026-12-02-segments-fixed-width.md)
 - [2026-12-02 업적 보기 전환의 판 · 칸을 모두 알약으로](../../decisions/2026-12-02-achievements-view-pill.md)
 - [2026-11-26 컨트롤 크기를 다섯 단계로](../../decisions/2026-11-26-control-size-five-steps.md)
 - [2026-11-26 공용 부품 4단계 — 크기 단계 · 역할 변수 · 모서리](../../decisions/2026-11-26-components-stage4.md)

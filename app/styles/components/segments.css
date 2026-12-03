@@ -25,6 +25,32 @@
     line-height: var(--nl-type-line-height-22);
     font-weight: var(--nl-type-weight-regular);
 }
+/* 고른 칸이 bold 로 바뀌어도 칸 폭이 변하지 않게 bold 글자 폭을 숨은 복사본으로 같은 자리에 겹쳐 미리 잡는다
+   (글자 문구는 data-label 의 ::after, 마디 내용은 숨은 복사본). 칸 안 배치는 칸 그대로 이어받는다 */
+.noslog-ui .nl-segments__stack {
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    gap: inherit;
+}
+.noslog-ui .nl-segments__text {
+    display: flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    gap: inherit;
+}
+.noslog-ui .nl-segments__reserve,
+.noslog-ui .nl-segments__stack[data-label]::after {
+    visibility: hidden;
+    pointer-events: none;
+    user-select: none;
+    font-weight: var(--nl-type-weight-bold);
+}
+.noslog-ui .nl-segments__stack[data-label]::after {
+    content: attr(data-label);
+    grid-area: 1 / 1;
+}
 /* 올림 · 누름 · 키 포커스 = 글자 한 단계 밝게(안 고른 칸 default → strong, 고른 칸은 면만) */
 @media (hover: hover) {
     .noslog-ui .nl-segments__item:not([aria-checked="true"], :disabled):hover {
@@ -56,7 +82,7 @@
     color: var(--nl-primary-on-primary);
     font-weight: var(--nl-type-weight-bold);
 }
-.noslog-ui .nl-segments[data-pill] {
+.noslog-ui :is(.nl-segments, .nl-chips--wrapped)[data-pill] {
     --nl-segments-pill-x: 0px;
     --nl-segments-pill-y: 0px;
     --nl-segments-pill-width: 0px;
@@ -72,7 +98,7 @@
     background: transparent;
 }
 /* 고른 칸 면은 칸 뒤 알약 하나가 그려, 고른 칸이 바뀌면 미끄러진다 */
-.noslog-ui .nl-segments[data-pill]::before {
+.noslog-ui :is(.nl-segments, .nl-chips--wrapped)[data-pill]::before {
     content: "";
     position: absolute;
     top: var(--nl-segments-pill-y);
@@ -150,7 +176,7 @@
         background: Highlight;
         color: HighlightText;
     }
-    .noslog-ui .nl-segments[data-pill]::before {
+    .noslog-ui :is(.nl-segments, .nl-chips--wrapped)[data-pill]::before {
         forced-color-adjust: none;
         background: Highlight;
     }
