@@ -380,6 +380,7 @@ export default function ProfileIdentity({
                     </div>
                 ) : null}
             </section>
+            {tabs ? <div className="nl-profile-tabs-out">{tabs}</div> : null}
         </>
     );
 }

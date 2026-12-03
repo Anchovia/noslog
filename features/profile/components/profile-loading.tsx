@@ -61,6 +61,35 @@ function SortTriggerSkeleton({ label, size }: { label: string; size?: "sm" }) {
  * 프로필 머리 + 구역 탭 스켈레톤(2026-09-25 D2) — 레이아웃이 머리를 불러오는 동안. 실제 머리와 같은 클래스 · 격자:
  * 아바타 · 이름 · 명판 줄 · 메타 줄 · 모드 세그먼트(실제 부품) · 수치 자리 → 탭 줄(실제 글자)
  */
+/** 구역 탭 스켈레톤 — 머리 안(672 이상)과 카드 밖(672 미만)이 같은 틀 */
+function TabsSkeleton() {
+    const t = useTranslations();
+    return (
+        <nav
+            className="nl-tabs nl-tabs--primary nl-tabs--fit"
+            aria-hidden="true"
+        >
+            {(
+                [
+                    "overview",
+                    "records",
+                    "stats",
+                    "achievements",
+                    "activity",
+                ] as const
+            ).map((key, index) => (
+                <span
+                    key={key}
+                    className="nl-tabs__item nl-control"
+                    aria-current={index ? undefined : "page"}
+                >
+                    {t(`profile.tabs.${key}`)}
+                </span>
+            ))}
+        </nav>
+    );
+}
+
 /** 핵심 수치 띠 스켈레톤 — 머리 안(672 이상)과 폰 개요 탭 면이 같은 틀 */
 function HeadlineSkeleton() {
     const t = useTranslations();
@@ -151,30 +180,7 @@ export function ProfileHeaderSkeleton() {
                     <hr className="nl-profile-identity__rule" />
                     <div className="nl-profile-identity__nav">
                         <div className="nl-profile-identity__tabs">
-                            <nav
-                                className="nl-tabs nl-tabs--primary nl-tabs--fit"
-                                aria-hidden="true"
-                            >
-                                {(
-                                    [
-                                        "overview",
-                                        "records",
-                                        "stats",
-                                        "achievements",
-                                        "activity",
-                                    ] as const
-                                ).map((key, index) => (
-                                    <span
-                                        key={key}
-                                        className="nl-tabs__item nl-control"
-                                        aria-current={
-                                            index ? undefined : "page"
-                                        }
-                                    >
-                                        {t(`profile.tabs.${key}`)}
-                                    </span>
-                                ))}
-                            </nav>
+                            <TabsSkeleton />
                         </div>
                         <div className="nl-profile-identity__mode">
                             <SegmentedControl
@@ -190,6 +196,9 @@ export function ProfileHeaderSkeleton() {
                     </div>
                 </div>
             </section>
+            <div className="nl-profile-tabs-out" aria-hidden="true">
+                <TabsSkeleton />
+            </div>
         </>
     );
 }
