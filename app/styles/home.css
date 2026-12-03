@@ -378,3 +378,12 @@
         display: none;
     }
 }
+
+/* 폰 폭(672 미만) 홈 카드 격자 사이는 8 — 바로가기 타일 · 공지 카드 · 이벤트 카드. 다른 화면의 카드 격자는 그대로 */
+@media (max-width: 671.98px) {
+    .noslog-ui .nl-home-destinations,
+    .noslog-ui .nl-home-announcements__list,
+    .noslog-ui .nl-home-events__list {
+        gap: var(--nl-spacing-8);
+    }
+}
