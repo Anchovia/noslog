@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-// 서열표 순번을 문장 두 개로 다시 매기는 원시 SQL(2026-10-16 DB 재설계 P4)이 실제 Postgres 의
-// 유일 키(목록 · 순번, 구간 · 순번)와 부딪히지 않고 1부터 빈틈없이 맞는지 본다
+// 서열표 순번을 문장 두 개로 다시 매기는 원시 SQL이 실제 Postgres 의
+// 유일 키(목록, 순번, 구간, 순번)와 부딪히지 않고 1부터 빈틈없이 맞는지 본다
 vi.mock("@/lib/db", async () => {
     const value = process.env.TEST_DATABASE_URL;
     if (!value) return { default: {} };
@@ -87,7 +87,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 orderBy: { level: "asc" },
             });
             const list = await db.tierList.create({
-                // 지금 쓰는 서열표(Basic S, 초안) — 보관 서열표는 고칠 수 없다(2026-10-16)
+                // 지금 쓰는 서열표(Basic S, 초안): 보관 서열표는 고칠 수 없다
                 data: {
                     slug: musicIndex,
                     title: "T",

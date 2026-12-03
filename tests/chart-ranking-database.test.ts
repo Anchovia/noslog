@@ -29,7 +29,7 @@ it("normalizes invalid and out-of-range ranking pages to the first page", () => 
     expect(normalizeRankingPage(1, 0)).toBe(1);
 });
 
-// 예전 두 형식(빗금 · T)을 섞어 넣는다 — 순서는 best_at 으로 정해져야 한다
+// 예전 두 형식(빗금, T)을 섞어 넣는다. 순서는 best_at 으로 정해져야 한다
 const besttimeOf = (i: number) =>
     i % 2
         ? `2026/08/${String(30 - i).padStart(2, "0")} 10:00`
@@ -80,7 +80,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                         maxCombo: 1000,
                         gradeBasic: 1000,
                         gradeRecital: 0,
-                        // 동기화는 기록 시각을 best_at 에도 쓴다 — 같은 점수 순서는 이 열로 정한다(2026-10-16 P4)
+                        // 동기화는 기록 시각을 best_at 에도 쓴다. 같은 점수 순서는 이 열로 정한다
                         bestAt: recordBestAt(besttimeOf(i)),
                     },
                 });

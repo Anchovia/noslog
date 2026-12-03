@@ -136,7 +136,7 @@ describe("buildXPost", () => {
             },
             BASE
         );
-        // 한글은 2, 줄바꿈 1, 링크 23 — 280 을 넘으면 X 가 거절한다
+        // 한글은 2, 줄바꿈 1, 링크 23: 280 을 넘으면 X 가 거절한다
         const titleLine = longTitle.text.split("\n")[0]!;
         expect(xWeightedLength(titleLine) + 1 + 23).toBeLessThanOrEqual(280);
         // 한 글자 더 넣으면 넘는 자리까지만 자른다(한글 127자 × 2 + 줄임표 1 = 255, 한도 256)

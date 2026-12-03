@@ -19,7 +19,7 @@ const note = (id: string, tick: number): ChartNote => ({
 
 const points: ChartTimingPoint[] = [
     { id: "a", tick: 0, timeMs: 0, bpm: 120, numerator: 4, denominator: 4 },
-    // 6/8 — 한 박 240틱
+    // 6/8: 한 박 240틱
     {
         id: "b",
         tick: 1920,
@@ -60,7 +60,7 @@ describe("chart snap check", () => {
             ["late", 495, 32],
             ["early", 1920, 1],
         ]);
-        // 120 BPM · 480틱 = 500ms 한 박 → 1틱 ≈ 1.04ms
+        // 120 BPM, 480틱 = 500ms 한 박, 1틱 ≈ 1.04ms
         expect(found[0].offsetMs).toBeCloseTo(500 / 480, 5);
         expect(found[1].offsetMs).toBeCloseTo((-2 * 500) / 480, 5);
     });

@@ -67,7 +67,7 @@ describe("TSX design token checks", () => {
         ).toEqual([]);
     });
 
-    // Tailwind 은 nl 별칭만 — 기본 스케일 · 임의값 금지, 0 · 키워드 값은 허용(2026-10-15 사용자, 가이드 1절)
+    // Tailwind 은 nl 별칭만: 기본 스케일, 임의값 금지, 0, 키워드 값은 허용(가이드 1절)
     it("rejects Tailwind default scales and arbitrary values in class names", () => {
         expect(
             inspect(
@@ -94,7 +94,7 @@ describe("TSX design token checks", () => {
             )
         ).toEqual([]);
     });
-    // 폭 단계는 CSS media query(672 · 1056)로만, 색은 nl 별칭만 — 변형 앞부분도 본다
+    // 폭 단계는 CSS media query(672, 1056)로만, 색은 nl 별칭만: 변형 앞부분도 본다
     it("rejects breakpoint variants and Tailwind palette colors", () => {
         expect(
             inspect(
@@ -102,7 +102,7 @@ describe("TSX design token checks", () => {
             )
         ).toHaveLength(6);
     });
-    // 캔버스 · Pixi 색은 정본 상수 파일에서만 숫자로, CSS 변수는 nl 토큰 이름만
+    // 캔버스, Pixi 색은 정본 상수 파일에서만 숫자로, CSS 변수는 nl 토큰 이름만
     it("rejects color literals outside shared constants and non-nl CSS variables", () => {
         const source =
             'const PALETTE = { ink: "#ededed" }; context.fillStyle = "#fff"; graphics.fill({ color: 0x1c2029 }); style.getPropertyValue("--color-bg"); element.style.setProperty("--nl-spacing-4", value); const text = "var(--color-text)";';
@@ -115,9 +115,9 @@ describe("TSX design token checks", () => {
     });
 
     it("keeps public TSX token references and literal appearance values consistent", () => {
-        // 공개 TSX = 관리자 밖 라우트(app/, /admin 제외)가 import 로 닿는 모든 TSX · TS(선언 · 테스트 · 스토리 제외). 관리자만 쓰는 부품은 저절로 빠진다.
-        // 관리자 · 채보 에디터(admin · editor 경로)는 tests/admin-tsx-tokens.test.ts 가 같은 검사로 본다(B5 2단계). 공개 채보 뷰어(chart-pattern)는 여기서 본다.
-        // 고정 크기 이미지(Satori — 프로필 카드 · 공유 미리보기)는 CSS 토큰을 못 읽는 별도 계약이다.
+        // 공개 TSX: 관리자 밖 라우트(app/, /admin 제외)가 import 로 닿는 모든 TSX, TS(선언, 테스트, 스토리 제외). 관리자만 쓰는 부품은 저절로 빠진다.
+        // 관리자, 채보 에디터(admin, editor 경로)는 tests/admin-tsx-tokens.test.ts 가 같은 검사로 본다. 공개 채보 뷰어(chart-pattern)는 여기서 본다.
+        // 고정 크기 이미지(Satori: 프로필 카드, 공유 미리보기)는 CSS 토큰을 못 읽는 별도 계약이다.
         const files = reachableTsxFiles(resolve("."), {
             excludedRoutes: /^app\/admin(?:\/|$)/,
         }).filter(
@@ -152,7 +152,7 @@ describe("TSX design token checks", () => {
         for (const { source } of sources)
             for (const match of source.matchAll(/["'](--nl-[\w-]+)["']\s*:/g))
                 declared.add(match[1]);
-        // 토큰으로 옮길 수 없는 자리만 — 이유와 함께
+        // 토큰으로 옮길 수 없는 자리만: 이유와 함께
         const allowed = [
             {
                 file: "app/layout.tsx",
@@ -189,11 +189,11 @@ describe("TSX design token checks", () => {
                     )
             )
         ).toEqual([]);
-        // 650개 남짓(TSX · TS)을 import 로 따라가며 파싱한다 — 전체 테스트와 함께 돌면 5초를 넘길 때가 있다
+        // 650개 남짓(TSX, TS)을 import 로 따라가며 파싱한다. 전체 테스트와 함께 돌면 5초를 넘길 때가 있다
     }, 30_000);
 
-    // 올림 면은 제 면 위 6% 겹침 — 면 색을 바꾸는 hover:bg-* 대신 공용 nl-hover-layer(2026-10-15 hover 점검).
-    // 관리자 · 에디터 · 채보 뷰어까지 모든 TSX 를 본다
+    // 올림 면은 제 면 위 6% 겹침: 면 색을 바꾸는 hover:bg-* 대신 공용 nl-hover-layer(hover).
+    // 관리자, 에디터, 채보 뷰어까지 모든 TSX 를 본다
     it("paints hover surfaces with the shared state layer, not a swapped background", () => {
         const offenders: string[] = [];
         function walk(directory: string) {

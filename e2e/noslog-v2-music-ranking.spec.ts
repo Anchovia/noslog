@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 const musicPath = "/music/bfdaadfb98501907925ecf41a076108d/expert";
-// 한 쪽 20명(2026-10-15 — features/music/server/chart-ranking.ts MUSIC_RANKING_PAGE_SIZE)
+// 한 쪽 20명(features/music/server/chart-ranking.ts MUSIC_RANKING_PAGE_SIZE)
 const pageSize = 20;
 const names = [
     "PLAYER-01",
@@ -111,7 +111,7 @@ async function openRanking(
                             label,
                             count: [9, 7, 6, 4, 3, 1][index],
                         })),
-                        // 분포 곡선용 참가자 점수(내림차순) — 1,000,000 에서 500 씩
+                        // 분포 곡선용 참가자 점수(내림차순): 1,000,000 에서 500 씩
                         scoreSeries: Array.from(
                             { length: total },
                             (_, index) => 1_000_000 - index * 500
@@ -143,12 +143,12 @@ test("Public ranking keeps 20 rows, fixed columns, Pianist/FC meaning and explic
         "3",
         "1",
     ]);
-    // 구간별 인원 표 = 이름은 caption, 「S 이상 · N명」 은 설명(score-scatter.tsx)
+    // 구간별 인원 표: 이름은 caption, 「S 이상 · N명」 은 설명(score-scatter.tsx)
     await expect(
         page.getByRole("table", { name: "순위별 점수", exact: true })
     ).toHaveAccessibleDescription("S 이상 · 30명");
-    // 제목도 카드 면도 없이 점수 자 → 순위표(가이드 악곡 상세 「랭킹」) — 이름은 점수 자 figure 의 접근 이름,
-    // 「참가자 N명」 · 「내 순위 N / M」 글자는 두지 않는다 (2026-09-18)
+    // 제목도 카드 면도 없이 점수 자, 순위표(가이드 악곡 상세 「랭킹」): 이름은 점수 자 figure 의 접근 이름,
+    // 「참가자 N명」, 「내 순위 N / M」 글자는 두지 않는다
     await expect(
         page.getByRole("figure", {
             name: "악곡 랭킹 · S 이상 · 30명",
@@ -168,14 +168,14 @@ test("Public ranking keeps 20 rows, fixed columns, Pianist/FC meaning and explic
     await expect(
         table.locator(".nl-player-row").first().locator(".nl-player-row__value")
     ).toHaveCSS("height", "20px"); // 14/20 글줄(가이드 「글자」)
-    // 이름 링크는 emphasis-label 역할 굵기 — 단독 링크 medium 으로 가늘어지지 않는다
+    // 이름 링크는 emphasis-label 역할 굵기: 단독 링크 medium 으로 가늘어지지 않는다
     await expect(
         table.locator(".nl-player-row").first().locator(".nl-player-row__link")
     ).toHaveCSS("font-weight", "700");
     await expect(
         table.locator(".nl-player-row").nth(1).locator(".nl-full-combo")
     ).toHaveText("FC");
-    // 로그아웃 = 순위 제목 줄 오른쪽 끝 제목 링크 (2026-09-18)
+    // 로그아웃: 순위 제목 줄 오른쪽 끝 제목 링크
     await expect(
         page
             .locator(".nl-ranking-section .nl-heading-row")
@@ -210,7 +210,7 @@ test("My row is marked in the table itself, with no rank text around it", async 
     page,
 }) => {
     await openRanking(page, { signedIn: true });
-    // 요약 상자는 없다 — 순위표가 스스로 말한다. 구역 상자 머리에는 제목 「순위」 만 둔다(6단계 결정 5번)
+    // 요약 상자는 없다. 순위표가 스스로 말한다. 구역 상자 머리에는 제목 「순위」 만 둔다
     await expect(page.locator(".nl-my-rank-summary")).toHaveCount(0);
     await expect(
         page.locator(".nl-ranking-section .nl-heading-row")
@@ -255,7 +255,7 @@ test("Public empty and no-rank states avoid duplicate messaging and unneeded pag
     page,
 }) => {
     await openRanking(page, { total: 0, signedIn: true, ownRank: null });
-    // 0명 = 점수 자 없이 순위표 머리 줄 + 안내 한 줄 (2026-09-19)
+    // 0명: 점수 자 없이 순위표 머리 줄 + 안내 한 줄
     await expect(
         page.getByText("아직 플레이된 기록이 없습니다.", { exact: true })
     ).toBeVisible();
@@ -269,7 +269,7 @@ test("Public empty and no-rank states avoid duplicate messaging and unneeded pag
         signedIn: true,
         ownRank: null,
     });
-    // 기록이 없는 로그인 사람에게도 「순위 없음」 줄을 두지 않는다 — 순위표가 스스로 말한다
+    // 기록이 없는 로그인 사람에게도 「순위 없음」 줄을 두지 않는다. 순위표가 스스로 말한다
     await expect(page.getByText("순위 없음", { exact: true })).toHaveCount(0);
     await expect(page.locator(".nl-pagination")).toHaveCount(0);
     await expect(
@@ -294,7 +294,7 @@ for (const locale of ["ko", "ja", "en"]) {
         await openRanking(page, { locale, signedIn: true, ownRank: 3 });
         for (const width of [320, 390, 768, 1024, 1280]) {
             await page.setViewportSize({ width, height: 900 });
-            // 머리글 「플레이어」 는 줄의 아바타 왼쪽 끝(같은 열)에 맞는다(결정본 1648:2431 · 1648:2433)
+            // 머리글 「플레이어」 는 줄의 아바타 왼쪽 끝(같은 열)에 맞는다
             const headingBounds = await page
                 .locator(".nl-chart-leaderboard .nl-ranking-head__player")
                 .boundingBox();
@@ -324,9 +324,9 @@ for (const locale of ["ko", "ja", "en"]) {
                             (element) => element.getBoundingClientRect().height
                         )
                 )
-                // 점수 자 = 핀 줄 48 + 자 → 라벨 8 + 라벨 줄 16, 면 · 위아래 안쪽 없음(score-scatter.tsx HEIGHT · ranking.css)
+                // 점수 자: 핀 줄 48 + 자, 라벨 8 + 라벨 줄 16, 면, 위아래 안쪽 없음(score-scatter.tsx HEIGHT, ranking.css)
                 .toBe(72);
-            // 자 아래 글자는 기준 점수 3개(S 950k · 990k · Pianist)뿐 — 세로축도, 내 위치 글자도 없다
+            // 자 아래 글자는 기준 점수 3개(S 950k, 990k, Pianist)뿐: 세로축도, 내 위치 글자도 없다
             await expect(page.locator(".nl-score-scatter__label")).toHaveCount(
                 3
             );
@@ -335,7 +335,7 @@ for (const locale of ["ko", "ja", "en"]) {
             await expect(page.locator(".nl-score-scatter__dot")).toHaveCount(
                 53
             );
-            // 사진끼리 겹치지 않는다 — 내 핀도 같은 거리 규칙을 따른다 (2026-09-18)
+            // 사진끼리 겹치지 않는다. 내 핀도 같은 거리 규칙을 따른다
             await expect
                 .poll(() =>
                     page.locator(".nl-score-pin").evaluateAll((pins) => {
@@ -350,7 +350,7 @@ for (const locale of ["ko", "ja", "en"]) {
                     })
                 )
                 .toBe(true);
-            // 사진 핀은 한 줄 — 높이에는 뜻이 없다
+            // 사진 핀은 한 줄: 높이에는 뜻이 없다
             await expect
                 .poll(() =>
                     page
@@ -367,7 +367,7 @@ for (const locale of ["ko", "ja", "en"]) {
                         )
                 )
                 .toBe(true);
-            // 등급 아이콘도 행마다 같은 선 — 점수 칸을 만점 폭으로 고정했다 (2026-09-18)
+            // 등급 아이콘도 행마다 같은 선: 점수 칸을 만점 폭으로 고정했다
             await expect
                 .poll(() =>
                     page

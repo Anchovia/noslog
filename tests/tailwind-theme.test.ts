@@ -57,7 +57,7 @@ describe("NosLog Tailwind aliases", () => {
     });
 });
 
-// 부품 제목 색은 components 레이어에 둔다. 레이어 밖이면 함께 붙인 Tailwind 색(관리자 동기화 요약 · 난이도 이름)을 덮는다.
+// 부품 제목 색은 components 레이어에 둔다. 레이어 밖이면 함께 붙인 Tailwind 색(관리자 동기화 요약, 난이도 이름)을 덮는다.
 // 레이어 안으로 옮기면 Tailwind 색 클래스가 제목 색을 이기므로, 공개 화면에서는 제목에 색 클래스를 겹치지 않아야 content/strong 이 그대로다.
 describe("부품 제목 색과 Tailwind 색 유틸리티", () => {
     it("제목 색은 utilities 보다 앞선 components 레이어 안에서 content/strong 이다", () => {
@@ -87,7 +87,7 @@ describe("부품 제목 색과 Tailwind 색 유틸리티", () => {
     });
 
     it("공개 화면 TSX 는 nl-component-title 에 text-nl-* 색을 겹치지 않는다", () => {
-        // 공개 화면 = 관리자 밖 라우트가 import 로 닿는 TSX(design-tsx-tokens 와 같은 기준)
+        // 공개 화면: 관리자 밖 라우트가 import 로 닿는 TSX(design-tsx-tokens 와 같은 기준)
         const files = reachableTsxFiles(resolve("."), {
             excludedRoutes: /^app\/admin(?:\/|$)/,
         }).filter(

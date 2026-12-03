@@ -270,7 +270,7 @@ describe("채보 편집 연산", () => {
             width: 1,
         });
 
-        // 240틱마다 자리가 번갈아, 짝수 번째 경계는 첫 자리 · 홀수 번째 경계는 둘째 자리다
+        // 240틱마다 자리가 번갈아, 짝수 번째 경계는 첫 자리, 홀수 번째 경계는 둘째 자리다
         expect(chartNotesOverlap(longTrill, at(960_000, 0), 480)).toBe(true);
         expect(chartNotesOverlap(longTrill, at(960_000, 20), 480)).toBe(false);
         expect(chartNotesOverlap(longTrill, at(960_240, 20), 480)).toBe(true);

@@ -13,7 +13,7 @@ const values = (score: number, rank: string) => ({
     gradeBasic: 0,
 });
 
-// 등급은 점수로 정해진다 — 어긋난 줄은 채보 값을 몰라도 저장하지 않는다
+// 등급은 점수로 정해진다. 어긋난 줄은 채보 값을 몰라도 저장하지 않는다
 describe("동기화 기록의 점수 · 등급 일관성", () => {
     it.each([
         [1_000_000, "P", true],

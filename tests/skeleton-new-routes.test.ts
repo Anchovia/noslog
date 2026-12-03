@@ -62,7 +62,7 @@ describe("스켈레톤 없던 라우트", () => {
     });
 });
 
-// 격자 열 수 — 실제 CSS 의 폭별 열 수를 읽어, 스켈레톤이 같은 격자 클래스를 쓰고 마지막 줄이 비지 않는지 본다
+// 격자 열 수: 실제 CSS 의 폭별 열 수를 읽어, 스켈레톤이 같은 격자 클래스를 쓰고 마지막 줄이 비지 않는지 본다
 function columnsAt(css: string, selector: string, width: number) {
     let columns = 1;
     const rule = new RegExp(
@@ -135,7 +135,7 @@ describe("스켈레톤 격자 열 수", () => {
     });
 });
 
-// 면 — 실제 화면이 면(배경 면 토큰)을 입힌 상자 클래스를 스켈레톤도 같은 클래스로 쓰는지 본다
+// 면: 실제 화면이 면(배경 면 토큰)을 입힌 상자 클래스를 스켈레톤도 같은 클래스로 쓰는지 본다
 describe("스켈레톤 면", () => {
     const read = (path: string) =>
         readFileSync(join(process.cwd(), path), "utf8");
@@ -175,10 +175,10 @@ describe("스켈레톤 면", () => {
         ],
         [
             "features/exams/components/exam-dashboard.tsx",
-            ["nl-exam-stages", "nl-exam-side__box", "nl-exam-stage__row"],
+            ["nl-exam-stages", "nl-exam-conditions", "nl-exam-stage__row"],
             [
                 "features/exams/components/exam-stages.tsx",
-                "features/exams/components/exam-passers-rail.tsx",
+                "features/exams/components/exam-pass-conditions.tsx",
             ],
         ],
         [
@@ -224,7 +224,7 @@ describe("스켈레톤 면", () => {
     });
 });
 
-// 구역 · 격자 · 줄 수 — 실제 구역 목록과 스켈레톤 구역 목록이 같은지, 격자는 실제 규칙(7행)과 맞는지 본다
+// 구역, 격자, 줄 수: 실제 구역 목록과 스켈레톤 구역 목록이 같은지, 격자는 실제 규칙(7행)과 맞는지 본다
 describe("스켈레톤 구역 목록과 격자 모양", () => {
     const read = (path: string) =>
         readFileSync(join(process.cwd(), path), "utf8");

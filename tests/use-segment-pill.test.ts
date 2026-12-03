@@ -5,7 +5,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import useSegmentPill from "@/lib/hooks/use-segment-pill";
 
-// 하나만 고르는 칩 줄도 세그먼트와 같은 알약 규칙(docs/design/foundations.md ⑥): 고른 칸 자리 · 폭을 변수로 재고, 가로로 넘긴 만큼 scrollLeft 를 더하고, 고른 칸이 없거나 여럿 고르는 줄이면 알약이 없다
+// 하나만 고르는 칩 줄도 세그먼트와 같은 알약 규칙(docs/design/foundations.md ⑥): 고른 칸 자리, 폭을 변수로 재고, 가로로 넘긴 만큼 scrollLeft 를 더하고, 고른 칸이 없거나 여럿 고르는 줄이면 알약이 없다
 class ResizeObserverStub {
     observe() {}
     disconnect() {}

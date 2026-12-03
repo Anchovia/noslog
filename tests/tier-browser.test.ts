@@ -135,7 +135,7 @@ describe("Tier browser request and data contract", () => {
             difficulties: ["Expert", "Real"],
             levels: ["12", "real-3"],
             bands: [14.5, 1],
-            // 예전 주소의 view=detailed 는 목록 보기로 읽는다(2026-09-22)
+            // 예전 주소의 view=detailed 는 목록 보기로 읽는다
             view: "list",
             q: "",
             sort: "position",
@@ -147,7 +147,7 @@ describe("Tier browser request and data contract", () => {
         expect(
             parseTierBrowserQuery(new URLSearchParams("view=other")).view
         ).toBe("grid");
-        // 곡 검색어는 앞뒤 공백을 걷고 100자까지, 비면 주소에 남기지 않는다(2026-09-22)
+        // 곡 검색어는 앞뒤 공백을 걷고 100자까지, 비면 주소에 남기지 않는다
         const searched = parseTierBrowserQuery(
             new URLSearchParams(`q=${encodeURIComponent("  Ave  ")}`)
         );
@@ -158,7 +158,7 @@ describe("Tier browser request and data contract", () => {
             parseTierBrowserQuery(new URLSearchParams(`q=${"a".repeat(150)}`)).q
         ).toHaveLength(100);
         expect(serializeTierBrowserQuery(query()).has("bands")).toBe(false);
-        // 정렬은 기본(서열표 순)이면 주소에 남기지 않고, 모르는 값은 서열표 순으로 읽는다(2026-09-22)
+        // 정렬은 기본(서열표 순)이면 주소에 남기지 않고, 모르는 값은 서열표 순으로 읽는다
         expect(serializeTierBrowserQuery(query()).has("sort")).toBe(false);
         const sorted = parseTierBrowserQuery(new URLSearchParams("sort=score"));
         expect(sorted.sort).toBe("score");
@@ -212,10 +212,10 @@ describe("Tier browser request and data contract", () => {
         expect(order("position")).toEqual([0, 1, 2, 3]);
         expect(order("level")).toEqual([0, 1, 2, 3]);
         expect(order("name")).toEqual([1, 3, 0, 2]);
-        // 기록 없는 곡이 먼저, 그다음 낮은 점수 · 같은 점수는 서열표 순
+        // 기록 없는 곡이 먼저, 그다음 낮은 점수, 같은 점수는 서열표 순
         expect(order("score")).toEqual([0, 1, 3, 2]);
         expect(entries.map((item) => item.position)).toEqual([2, 0, 1, 3]);
-        // Real 은 레벨 숫자(1–3)가 달라 레벨 순에서 맨 끝 한 묶음
+        // Real 은 레벨 숫자(1 부터 3)가 달라 레벨 순에서 맨 끝 한 묶음
         const real = { ...entry(4, 3, "え", null) };
         real.chart = { ...real.chart, difficulty: "Real" };
         expect(

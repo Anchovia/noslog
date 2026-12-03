@@ -7,8 +7,8 @@ import { enMessages } from "@/lib/i18n/message-catalogs/en";
 import { jaMessages } from "@/lib/i18n/message-catalogs/ja";
 import { koMessages } from "@/lib/i18n/message-catalogs/ko";
 
-// docs/ai-check.md 의 기계로 잴 수 있는 줄(1 · 5 · 9 · 13 · 14 · 16 · 18)을 막는다.
-// 허용 목록은 가이드에 적힌 의도된 효과만 — 새 항목은 가이드를 먼저 고친 뒤에 더한다.
+// docs/ai-check.md 의 기계로 잴 수 있는 줄(1, 5, 9, 13, 14, 16, 18)을 막는다.
+// 허용 목록은 가이드에 적힌 의도된 효과만: 새 항목은 가이드를 먼저 고친 뒤에 더한다.
 
 const catalogs = { ko: koMessages, ja: jaMessages, en: enMessages };
 
@@ -75,7 +75,7 @@ const styleFiles = readdirSync(styleDirectory, { recursive: true })
 
 type Allowed = { file: string; selector: string; reason: string };
 
-// 흐림 · 글자 그림자 · 그림자 필터
+// 흐림, 글자 그림자, 그림자 필터
 const allowedEffects: Allowed[] = [
     {
         file: "community.css",
@@ -167,7 +167,7 @@ describe("CSS 의 AI 티", () => {
     });
 });
 
-// 데이터 표시로 쓰는 아이콘(합격 체크 · 업적 그림)은 상태 메시지가 아니라 허용한다
+// 데이터 표시로 쓰는 아이콘(합격 체크, 업적 그림)은 상태 메시지가 아니라 허용한다
 const allowedIcons: { file: string; icon: string; reason: string }[] = [
     {
         file: "/features/exams/components/exam-stages.tsx",

@@ -46,14 +46,14 @@ import {
 import type { TierMode } from "@/lib/tiers/tier-scope";
 import { TIER_DIFFICULTIES } from "@/lib/tiers/tier-scope";
 
-// 레이팅 저장 표(2026-10-15 L2-A2) — 저장 값이 예전 집계(그 자리에서 모든 기록으로 계산)와 같은지 실제 Postgres 로 본다
+// 레이팅 저장 표: 저장 값이 예전 집계(그 자리에서 모든 기록으로 계산)와 같은지 실제 Postgres 로 본다
 describe.skipIf(!process.env.TEST_DATABASE_URL)(
     "player ratings on isolated PostgreSQL",
     () => {
         const musicIndex = `rating-test-${Date.now()}`;
         const userIds: number[] = [];
         const chartIds: number[] = [];
-        // 사람마다 점수: 0 = 높음, 1 = 중간(Recital 기록 없음), 2 = 바닥 아래(레이팅 0)
+        // 사람마다 점수: 0 = 높음, 1 = 중간(Recital 기록이 없다), 2 = 바닥 아래(레이팅 0)
         const scores = [1_000_000, 980_000, 940_000];
 
         const record = (
@@ -76,7 +76,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             gradeRecital: recital,
             bestAt: new Date("2026-10-15T01:00:00Z"),
         });
-        // 비교 기준 — 예전 global-ranking-data 가 하던 계산을 그대로
+        // 비교 기준: 예전 global-ranking-data 가 하던 계산을 그대로
         const expected = (score: number) =>
             calculateBasicRating(
                 chartIds.map((chartId) => ({
@@ -94,7 +94,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             });
 
         beforeAll(async () => {
-            // 난이도는 enum(곡마다 4개) — 기준표 채보 수만큼 곡을 나눠 만든다(2026-10-16 D4-C 2차)
+            // 난이도는 enum(곡마다 4개): 기준표 채보 수만큼 곡을 나눠 만든다
             const groups = Math.ceil(
                 BASIC_RATING_TOP_COUNT / TIER_DIFFICULTIES.length
             );
@@ -179,7 +179,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             }
             const recital = await stored("recital");
             expect(recital.map((row) => row.userId)).toEqual([userIds[0]]);
-            // 프로필도 같은 계산 한 벌 — 저장 값과 같고, 레이팅 0 은 「없음」(2026-10-16 K3)
+            // 프로필도 같은 계산 한 벌: 저장 값과 같고, 레이팅 0 은 「없음」
             const profile = await calculateUserRating(userIds[0], "basic");
             expect(profile?.rating).toBeCloseTo(basic[0].rating, 9);
             expect(await calculateUserRating(userIds[2], "basic")).toBeNull();

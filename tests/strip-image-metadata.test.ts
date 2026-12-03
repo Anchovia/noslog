@@ -13,7 +13,7 @@ const EXIF = {
     },
 };
 
-// 왼쪽 절반은 빨강, 오른쪽 절반은 파랑인 가로 40 · 세로 20 사진
+// 왼쪽 절반은 빨강, 오른쪽 절반은 파랑인 가로 40, 세로 20 사진
 function halves() {
     const width = 40;
     const height = 20;
@@ -83,7 +83,7 @@ describe("올린 사진의 촬영 정보 지우기", () => {
     it.each(["jpeg", "png", "webp"] as const)(
         "%s 사진의 회전 값은 픽셀에 반영한 뒤 버린다",
         async (format) => {
-            // 방향 6 — 볼 때 시계 방향으로 90도 돌려야 하는 사진. 왼쪽(빨강)이 위로 간다
+            // 방향 6: 볼 때 시계 방향으로 90도 돌려야 하는 사진. 왼쪽(빨강)이 위로 간다
             const source = await sample(
                 format,
                 6,

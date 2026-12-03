@@ -235,7 +235,7 @@ describe("12-hour official news sync", () => {
             posts.map((post) => post.id)
         );
         expect(dispatchSocial).toHaveBeenCalledTimes(1);
-        // 대기열이 먼저, 기준 글 저장이 나중 — 저장이 실패해 다시 받아도 같은 글은 한 번만 들어간다
+        // 대기열이 먼저, 기준 글 저장이 나중: 저장이 실패해 다시 받아도 같은 글은 한 번만 들어간다
         expect(queueSocial.mock.invocationCallOrder[0]).toBeLessThan(
             updateMany.mock.invocationCallOrder[0]!
         );

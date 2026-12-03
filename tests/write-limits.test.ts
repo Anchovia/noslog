@@ -56,7 +56,6 @@ const commentInput = {
     chartId: 5,
     draftId: 3,
     timeMs: 0,
-    kind: "problem",
     body: "확인",
 };
 

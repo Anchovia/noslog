@@ -30,7 +30,7 @@ describe("profile Grd history retention", () => {
         vi.useRealTimers();
         vi.restoreAllMocks();
     });
-    // 사람당 하루(서울 날짜) 한 줄은 유일 키 (userId, day) 가 지킨다 — 지난 날짜 줄은 읽지도 지우지도 않는다(2026-10-16 P5-1)
+    // 사람당 하루(서울 날짜) 한 줄은 유일 키 (userId, day) 가 지킨다. 지난 날짜 줄은 읽지도 지우지도 않는다
     it("writes only today's Korean-day row and keeps older history untouched", async () => {
         await updateGrade(7);
         const day = new Date("2026-09-07T00:00:00.000Z");

@@ -47,7 +47,7 @@ export const localeCopy = {
 
 export type TestLocale = keyof typeof localeCopy;
 
-// 1056 이상은 이동 메뉴가 헤더에 나와 있고 ≡ 는 「더 보기」(설정 · 피드백)만 연다(2026-09-30 A1 · S1)
+// 1056 이상은 이동 메뉴가 헤더에 나와 있고 ≡ 는 「더 보기」(설정, 피드백)만 연다
 export function headerMenuCopy(page: Page, locale: TestLocale) {
     const wide = (page.viewportSize()?.width ?? 0) >= 1056;
     return {

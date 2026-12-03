@@ -21,7 +21,7 @@ describe("유사 그레이드 점수 비교", () => {
     }));
 
     it("화면 Grd 범위를 DB 저장 단위로 변환한다", () => {
-        expect(PEER_STORED_GRADE_RANGE).toBe(20_000);
+        expect(PEER_STORED_GRADE_RANGE).toBe(10_000);
     });
 
     it("최소 표본을 충족하면 점수와 판정 퍼센트 평균을 계산한다", () => {

@@ -7,7 +7,7 @@ import { BRAND_IMAGE_DARK_HEX } from "@/lib/metadata/brand-image";
 
 import { darkToken } from "./helpers/design-tokens";
 
-/** favicon.ico 의 가장 큰 PNG 판을 RGBA 줄로 푼다(8비트 RGBA 만 — 만든 파일 형식) */
+/** favicon.ico 의 가장 큰 PNG 판을 RGBA 줄로 푼다(8비트 RGBA 만: 만든 파일 형식) */
 function decodeLargestIcoFrame(file: string) {
     const ico = readFileSync(resolve(file));
     const count = ico.readUInt16LE(4);
@@ -90,7 +90,7 @@ describe("아이콘 · 공유 이미지 색", () => {
         const { size, hex, alpha } = decodeLargestIcoFrame("app/favicon.ico");
         expect(size).toBe(48);
         expect(alpha(0, 0)).toBe(0);
-        // 원 위쪽 가장자리 안 · 고양이 몸통 가운데(512 상자 256,40 · 240,380 을 48 로 줄인 자리)
+        // 원 위쪽 가장자리 안, 고양이 몸통 가운데(512 상자 256,40, 240,380 을 48 로 줄인 자리)
         expect(hex(24, 4)).toBe(token("identity-mark")?.toLowerCase());
         expect(hex(22, 36)).toBe(token("surface-canvas")?.toLowerCase());
     });

@@ -32,7 +32,7 @@ describe("Grd · 레이팅 구간 색", () => {
             "grade-3": token("score-goal-s"),
             "grade-4": token("score-goal-990k"),
         });
-        // 검정 명판(공유 카드, 2026-09-26 E4)
+        // 검정 명판(공유 카드)
         expect(EXAM_TIER_DARK_HEX).toEqual({
             low: token("exam-tier-low"),
             mid: token("exam-tier-mid"),

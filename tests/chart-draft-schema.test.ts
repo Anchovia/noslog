@@ -258,9 +258,8 @@ describe("운영자 결정 · 점수", () => {
         ).toBe(false);
     });
 
-    it("채보 공개 20점 · 해결된 채보 의견 1점", () => {
+    it("채보 공개 20점", () => {
         expect(CONTRIBUTION_POINTS.chart).toBe(20);
-        expect(CONTRIBUTION_POINTS.chart_comment).toBe(1);
     });
 });
 

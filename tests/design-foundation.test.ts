@@ -46,7 +46,7 @@ describe("NosLog design foundation", () => {
         expect(unscoped).toEqual([]);
     });
 
-    // 회색 단계는 역할 토큰만 가리킨다 — 화면 · 부품 CSS 는 역할 토큰으로만 쓴다
+    // 회색 단계는 역할 토큰만 가리킨다. 화면, 부품 CSS 는 역할 토큰으로만 쓴다
     it("keeps gray steps behind the role tokens", () => {
         const direct = files.filter(
             (name, index) =>
@@ -62,7 +62,7 @@ describe("NosLog design foundation", () => {
             // 악곡 탐색 레벨 슬라이더가 `--nl-difficulty-${난이도}` 로 부른다(discovery-filters.tsx)
             "--nl-difficulty-normal",
             "--nl-difficulty-real",
-            // 서열표 내보내기 이미지가 weight("heading") · weight("semibold") 로 읽는다(tier-export-image.ts)
+            // 서열표 내보내기 이미지가 weight(heading), weight(semibold) 로 읽는다(tier-export-image.ts)
             "--nl-type-weight-heading",
             "--nl-type-weight-semibold",
             // 공유 미리보기 이미지가 TOKEN_VALUES.typeSize[32] 로 읽는다(brand-image.tsx)
@@ -101,7 +101,7 @@ describe("NosLog design foundation", () => {
         expect([...composed].filter((name) => !declared.has(name))).toEqual([]);
     });
 
-    // 움직임은 tokens/animations.css 의 움직임 토큰만 쓴다 — 시간 · 곡선을 직접 쓰지 않는다(2026-09-19, 가이드 「움직임」 절)
+    // 움직임은 tokens/animations.css 의 움직임 토큰만 쓴다. 시간, 곡선을 직접 쓰지 않는다(가이드 「움직임」 절)
     it("takes every transition and animation timing from the motion tokens", () => {
         const raw: string[] = [];
         files.forEach((name, index) => {
@@ -122,20 +122,20 @@ describe("NosLog design foundation", () => {
         expect(raw).toEqual([]);
     });
 
-    // 간격 · 모서리 · 색 · 글자 크기(2026-09-30 R1)와 층 · 굵기 · 줄 높이 · 선 두께(2026-10-15)는 토큰으로만 쓴다(가이드 「간격 · 모서리 · 높이 · 아이콘」 절).
-    // 계산식(calc 등) 안의 크기 숫자와 폭 · 높이는 보지 않는다. 관리자 화면(admin.css)도 같은 검사를 받는다.
-    // 토큰으로 옮기면 모양이 바뀌는 값만 아래 예외에 이유와 함께 적는다 — 새 예외는 사용자 결정이 있을 때만
+    // 간격, 모서리, 색, 글자 크기와 층, 굵기, 줄 높이, 선 두께는 토큰으로만 쓴다(가이드 「간격 · 모서리 · 높이 · 아이콘」 절).
+    // 계산식(calc 등) 안의 크기 숫자와 폭, 높이는 보지 않는다. 관리자 화면(admin.css)도 같은 검사를 받는다.
+    // 토큰으로 옮기면 모양이 바뀌는 값만 아래 예외에 이유와 함께 적는다. 새 예외는 사용자 결정이 있을 때만
     describe("takes appearance values from tokens", () => {
         const allowed = new Set([
-            // 랭킹 행 명판 — 이름 글줄(20)에 맞춘 상자 여백 2/6
+            // 랭킹 행 명판: 이름 글줄(20)에 맞춘 상자 여백 2/6
             "global-rankings.css: padding: var(--nl-spacing-2) 6px",
-            // 빙고 미니 판 칸(6) · 범례 네모(12) — 모서리 토큰 4 는 크기에 비해 크다
+            // 빙고 미니 판 칸(6), 범례 네모(12): 모서리 토큰 4 는 크기에 비해 크다
             "bingos.css: border-radius: 1px",
             "bingos.css: border-radius: 2px",
-            // 지도 핀 그림자 — 지도 타일 위라 면 토큰과 무관한 검정
+            // 지도 핀 그림자: 지도 타일 위라 면 토큰과 무관한 검정
             "arcades.css: filter: drop-shadow(0 1px 2px rgb(0 0 0 / 40%))",
         ]);
-        // 안쪽부터 지운다 — 이름 없는 괄호는 계산식 안의 묶음
+        // 안쪽부터 지운다. 이름 없는 괄호는 계산식 안의 묶음
         const functionCall =
             /(?:\b(?:var|calc|min|max|clamp)|(?<![\w-]))\([^()]*\)/g;
         function literals(check: (prop: string, bare: string) => boolean) {
@@ -194,7 +194,7 @@ describe("NosLog design foundation", () => {
                 literals((prop, bare) => prop === "font-size" && pixels(bare))
             ).toEqual([]);
         });
-        // 2026-10-15 토큰 · 공용 부품으로만(가이드 1절) — 층 · 굵기 · 줄 높이 · 선 두께 · 헤더 높이도 숫자로 쓰지 않는다
+        // 토큰, 공용 부품으로만(가이드 1절): 층, 굵기, 줄 높이, 선 두께, 헤더 높이도 숫자로 쓰지 않는다
         // 층: 전역은 --nl-layer-*, 부품 안쪽 쌓기는 calc(var(--nl-layer-above) + n)(아래로는 * -1)
         it("layer", () => {
             expect(
@@ -220,7 +220,7 @@ describe("NosLog design foundation", () => {
                 literals((prop, bare) => prop === "line-height" && pixels(bare))
             ).toEqual([]);
         });
-        // 선 두께 = --nl-stroke-default · -strong(outline-offset 포함, 가이드 「선 두께」)
+        // 선 두께: --nl-stroke-default, -strong(outline-offset 포함, 가이드 「선 두께」)
         it("stroke width", () => {
             expect(
                 literals(
@@ -231,7 +231,7 @@ describe("NosLog design foundation", () => {
                 )
             ).toEqual([]);
         });
-        // 헤더 높이(1055 이하 56 · 1056 이상 64)를 숫자로 다시 쓰지 않는다. 높이 64 는 자켓 · 배지 같은 부품 크기와 겹쳐
+        // 헤더 높이(1055 이하 56, 1056 이상 64)를 숫자로 다시 쓰지 않는다. 높이 64 는 자켓, 배지 같은 부품 크기와 겹쳐
         // 헤더 아래에 붙이는 top 에서만 잡는다
         it("header height", () => {
             expect(
@@ -246,7 +246,7 @@ describe("NosLog design foundation", () => {
         });
     });
 
-    // 세로 폼 칸 사이는 공용 24 하나 — 투표 만들기 창과 그 「자세히」 안은 제 간격을 두지 않아 공용 규칙을 받는다
+    // 세로 폼 칸 사이는 공용 24 하나: 투표 만들기 창과 그 「자세히」 안은 제 간격을 두지 않아 공용 규칙을 받는다
     it("lets the poll builder take the shared form field gap", () => {
         const sharedGap: string[] = [];
         const builderGaps: string[] = [];
@@ -269,7 +269,7 @@ describe("NosLog design foundation", () => {
         expect(builderGaps).toEqual([]);
     });
 
-    // 올림은 포인터 장치에서만(가이드 「포커스 · 상태」) — :not(:hover) 로 평소 색을 정하는 규칙만 밖에 둔다
+    // 올림은 포인터 장치에서만(가이드 「포커스 · 상태」): :not(:hover) 로 평소 색을 정하는 규칙만 밖에 둔다
     it("keeps every hover rule inside @media (hover: hover)", () => {
         const outside: string[] = [];
         files.forEach((name, index) => {
@@ -321,7 +321,7 @@ describe("NosLog design foundation", () => {
             files: { filename: string; sha256: string }[];
         };
         expect(manifest.version).toBe("1.3.9");
-        // 화면은 저작권자가 배포한 분할판(2026-10-15 D1), 한 파일 원본은 북마클릿 오버레이용으로 남는다
+        // 화면은 저작권자가 배포한 분할판, 한 파일 원본은 북마클릿 오버레이용으로 남는다
         expect(manifest.delivery).toBe("dynamic-subset");
         expect(manifest.cssSource).toContain(
             "orioncactus/pretendard/v1.3.9/dist/web/variable/pretendardvariable-jp-dynamic-subset.css"

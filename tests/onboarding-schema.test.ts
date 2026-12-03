@@ -41,11 +41,11 @@ describe("온보딩 스키마", () => {
             country: "ko-KR",
             ageConfirmed: true,
             termsAccepted: true,
-            showNostalgiaName: false,
-            showDiscordIdentity: false,
-            showPreferredArcade: false,
-            showPlayCount: false,
-            showPlayActivity: false,
+            showNostalgiaName: true,
+            showDiscordIdentity: true,
+            showPreferredArcade: true,
+            showPlayCount: true,
+            showPlayActivity: true,
             showPlayScores: true,
         });
     });

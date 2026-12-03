@@ -41,6 +41,7 @@ function arcadeRecord(reports: ReturnType<typeof reportedAt>[]) {
                 screenLag: null,
                 soundVolume: null,
                 featureNote: null,
+                cameraNote: null,
                 verifiedAt: null,
                 validUntil: null,
                 checks: [],

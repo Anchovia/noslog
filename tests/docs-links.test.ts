@@ -2,8 +2,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// 문서가 가리키는 파일 · 폴더가 실제로 있는지 본다. 파일을 옮기거나 지우면 여기서 걸린다.
-// 보관 폴더(archive)는 그때 모습 그대로 두므로 뺀다. 조사 · 분석 · 결정 기록은 그날의 경로를 적은 기록이라 백틱 경로 검사만 뺀다.
+// 문서가 가리키는 파일, 폴더가 실제로 있는지 본다. 파일을 옮기거나 지우면 여기서 걸린다.
+// 보관 폴더(archive)는 그때 모습 그대로 두므로 뺀다. 조사, 분석, 결정 기록은 그날의 경로를 적은 기록이라 백틱 경로 검사만 뺀다.
 
 const root = resolve(__dirname, "..");
 
@@ -25,7 +25,7 @@ const files = [
     ...markdownFiles(join(root, ".claude/skills")),
 ];
 
-// 코드 블록 · 인라인 코드 안의 [..](..) 는 링크가 아니다
+// 코드 블록, 인라인 코드 안의 [..](..) 는 링크가 아니다
 function withoutCode(text: string) {
     return text.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
 }
@@ -180,10 +180,10 @@ describe("조사 원문", () => {
     // 조사는 그것을 쓴 결정의 「근거」 에서 가리킨다(보관 기록은 백틱 경로로 적은 곳도 있다). 아무도 가리키지 않는 조사는 숫자를 다시 확인할 길이 끊긴다.
     it("docs/research 파일마다 다른 문서가 가리킨다", () => {
         const research = join(root, "docs/research");
-        const sources = [
-            ...files,
-            join(root, "docs/decisions/archive/2026-09-10_2026-10-23.md"),
-        ].map((file) => ({ file, text: readFileSync(file, "utf8") }));
+        const sources = files.map((file) => ({
+            file,
+            text: readFileSync(file, "utf8"),
+        }));
         const orphans = readdirSync(research)
             .filter((name) => name.endsWith(".md"))
             .filter(

@@ -41,7 +41,6 @@ function render(locale: Locale, status: ChartDraftStatus) {
             draftId: 1,
             status,
             comments: [],
-            canModerate: true,
             onSeek: () => {},
         })
     ).replace(/<!-- -->/g, "");
@@ -65,7 +64,7 @@ describe("채보 검토 단계 줄", () => {
     it.each(cases)("%s %s", (locale, status, position, label) => {
         const { steps, line } = render(locale, status);
         const messages = getMessages(locale) as Record<string, string>;
-        // 막대 4칸 · 칸 이름 넷은 화면 읽기에만 · 지금 칸만 aria-current
+        // 막대 4칸, 칸 이름 넷은 화면 읽기에만, 지금 칸만 aria-current
         expect(steps.match(/<li/g)).toHaveLength(4);
         for (const step of [
             "draft",
@@ -77,7 +76,7 @@ describe("채보 검토 단계 줄", () => {
                 `<span class="sr-only">${messages[`contribution.draftStatus.${step}`]}</span>`
             );
         expect(steps.match(/aria-current="step"/g)).toHaveLength(1);
-        // 칸에는 막대뿐 — 화면 읽기 전용 이름을 빼면 보이는 글자가 없다
+        // 칸에는 막대뿐: 화면 읽기 전용 이름을 빼면 보이는 글자가 없다
         expect(
             steps
                 .split(/<span class="sr-only">[^<]*<\/span>/)
@@ -87,11 +86,11 @@ describe("채보 검토 단계 줄", () => {
                 .trim()
         ).toBe("");
         expect(steps.match(/bg-nl-primary/g)).toHaveLength(position);
-        // 고대비 규칙이 잡는 막대 표시 — 채운 칸만 data-on
+        // 고대비 규칙이 잡는 막대 표시: 채운 칸만 data-on
         expect(steps.match(/class="nl-step-bar /g)).toHaveLength(4);
         expect(steps.match(/data-on="true"/g)).toHaveLength(position);
-        // 막대 아래 한 줄 = 「n / 4」 흐린 메타 →8→ 지금 단계 이름
-        // 목록이 이미 단계 이름 · 지금 단계를 알리므로 보이는 줄은 화면 읽기에서 뺀다(두 번 읽지 않게)
+        // 막대 아래 한 줄: 「n / 4」 흐린 메타, 간격 8, 지금 단계 이름
+        // 목록이 이미 단계 이름, 지금 단계를 알리므로 보이는 줄은 화면 읽기에서 뺀다(두 번 읽지 않게)
         expect(line).toContain(
             '<p class="flex items-baseline gap-nl-8" aria-hidden="true">'
         );

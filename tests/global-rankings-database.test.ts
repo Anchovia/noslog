@@ -27,7 +27,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                     data: {
                         username: `rank-${Date.now()}-${i}`,
                         country: "ja-JP",
-                        // Grd 는 player_stats 에서 읽는다(2026-10-16 P4)
+                        // Grd 는 player_stats 에서 읽는다
                         stats: {
                             create: {
                                 gradeBasic:

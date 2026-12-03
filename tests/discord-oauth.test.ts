@@ -135,7 +135,7 @@ describe("Discord OAuth", () => {
         mocks.getSession.mockResolvedValue(mocks.session);
         mocks.userUpdate.mockResolvedValue({ id: 1 });
         mocks.userCreate.mockResolvedValue({ id: 1 });
-        // 토큰 · 사용자 응답 다음 요청은 Discord 사진 내려받기다
+        // 토큰, 사용자 응답 다음 요청은 Discord 사진 내려받기다
         mocks.fetch.mockImplementation(async () => new Response(PNG_BYTES));
         mocks.blobPut.mockImplementation(async (pathname: string) => ({
             url: `${BLOB_ORIGIN}/${pathname}`,

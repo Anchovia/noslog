@@ -33,7 +33,7 @@ import { hashOAuthSecret } from "@/features/partner/server/oauth-tokens";
 import { dispatchPartnerOutbox } from "@/features/partner/server/partner-outbox";
 import db from "@/lib/db";
 
-// 파트너 OAuth 흐름(뮤즈캣 연동 B, 2026-10-20) — 실제 Postgres 로 code 1회 · refresh 회전 · 재사용 폐기 · 해제 알림을 본다
+// 파트너 OAuth 흐름(뮤즈캣 연동): 실제 Postgres 로 code 1회, refresh 회전, 재사용 폐기, 해제 알림을 본다
 describe.skipIf(!process.env.TEST_DATABASE_URL)(
     "partner OAuth on isolated PostgreSQL",
     () => {
@@ -161,7 +161,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 scope: null,
             });
             expect(rotated.ok).toBe(true);
-            // 응답을 놓친 재시도 — 새 토큰이 아직 안 쓰였으니 한 번 더 받아 준다
+            // 응답을 놓친 재시도: 새 토큰이 아직 안 쓰였으니 한 번 더 받아 준다
             const retried = await refreshAccessToken({
                 clientId,
                 refreshToken: firstRefresh,
@@ -408,7 +408,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 refreshToken: first,
                 scope: null,
             });
-            // 응답을 놓친 재시도 — 먼저 낸 토큰은 거두고 새 토큰을 다시 낸다
+            // 응답을 놓친 재시도: 먼저 낸 토큰은 거두고 새 토큰을 다시 낸다
             const retried = await refreshAccessToken({
                 clientId,
                 refreshToken: first,

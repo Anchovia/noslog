@@ -80,7 +80,7 @@ describe("관리자 사용자 관리", () => {
                 nostalgiaName: "NOSTALGIA USER",
                 country: "ko-KR",
                 role: "user",
-                // 플레이 수 · 마지막 플레이는 player_stats 에서(2026-10-16 P4) — KST 12:00 = UTC 03:00
+                // 플레이 수, 마지막 플레이는 player_stats 에서: KST 12:00 = UTC 03:00
                 stats: {
                     playCount: 20,
                     lastPlayedAt: new Date("2026-09-04T03:00:00.000Z"),
@@ -97,7 +97,7 @@ describe("관리자 사용자 관리", () => {
                 },
             },
         ];
-        // 점검 필요 후보(전체 id) → 기록 누락 조회(없음) → 쪽 안 사람 상세 순서로 읽는다
+        // 점검 필요 후보(전체 id), 기록 누락 조회(없음), 쪽 안 사람 상세 순서로 읽는다
         mocks.userFindMany
             .mockResolvedValueOnce(userRows)
             .mockResolvedValueOnce([])

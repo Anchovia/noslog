@@ -15,7 +15,7 @@ function fixture(
     query: GlobalRankingQuery,
     { count = 28, guest = false, mine = 926, unavailable = false } = {}
 ): GlobalRankingPayload {
-    // 한 쪽 20명(2026-10-15 — global-ranking-schema.ts GLOBAL_RANKING_PAGE_SIZE)
+    // 한 쪽 20명(global-ranking-schema.ts GLOBAL_RANKING_PAGE_SIZE)
     const size = GLOBAL_RANKING_PAGE_SIZE;
     const page = Math.min(query.page, Math.max(1, Math.ceil(count / size)));
     const players: GlobalRankingRow[] = Array.from(
@@ -81,7 +81,7 @@ async function respond(route: Route, options: FixtureOptions = {}) {
         },
     });
 }
-// 지표 고르기는 정렬 메뉴(SortMenu)다 — 트리거 「랭킹 평가 기준: {지금 값}」 을 열고 menuitemradio 를 고른다(공통 층 6단계 결정 62번)
+// 지표 고르기는 정렬 메뉴(SortMenu)다. 트리거 「랭킹 평가 기준: {지금 값}」 을 열고 menuitemradio 를 고른다
 const metricTrigger = (page: Page) =>
     page.getByRole("button", { name: /^랭킹 평가 기준: / });
 async function chooseMetric(page: Page, name: string) {
@@ -102,7 +102,7 @@ async function prepare(
     await page.locator(".nl-global-ranking-controls [role=combobox]").click();
     await page
         .getByRole("option", {
-            // 결정본 셀렉트 「전체 지역」(G3 R4, 문구 rankings.region.all)
+            // 셀렉트 「전체 지역」(문구 rankings.region.all)
             name:
                 locale === "ko"
                     ? "전체 지역"
@@ -119,7 +119,7 @@ async function prepare(
     );
 }
 
-// 내 행 고정 줄도 `.nl-player-row` 라 순위표 줄만 따로 센다(랭킹 가이드 「내 행 고정 줄」, 결정 파일 DECIDED-STAGE6 112줄 r3)
+// 내 행 고정 줄도 `.nl-player-row` 라 순위표 줄만 따로 센다(랭킹 가이드 「내 행 고정 줄」)
 const tableRows = (page: Page) =>
     page.locator(
         ".nl-global-ranking-list:not(.nl-ranking-pinned) .nl-player-row"
@@ -131,7 +131,7 @@ test("shows 20 tied rows, reaches the containing page, and returns with Back", a
     await prepare(page);
     await expect(tableRows(page)).toHaveCount(20);
     await expect(page.getByText(/^참가자 \d+명$/)).toHaveCount(0);
-    // 내 행 고정 줄 = 표 줄과 같은 틀, 순위 숫자가 내 행으로 가는 링크(ranking-personal-position.tsx)
+    // 내 행 고정 줄: 표 줄과 같은 틀, 순위 숫자가 내 행으로 가는 링크(ranking-personal-position.tsx)
     await expect(
         page.locator(".nl-ranking-pinned .nl-player-row__rank a")
     ).toHaveText("#2");
@@ -165,7 +165,7 @@ test("retains the selected metric across Basic and Recital and scopes Other regi
         "aria-label",
         "Recital 1급"
     );
-    // 닫힌 직후 200ms 는 다시 열기를 받지 않는다(use-select-open.ts) — 열릴 때까지 다시 누른다
+    // 닫힌 직후 200ms 는 다시 열기를 받지 않는다(use-select-open.ts): 열릴 때까지 다시 누른다
     const other = page.getByRole("option", { name: "기타 지역", exact: true });
     await expect(async () => {
         await page
@@ -352,7 +352,7 @@ for (const locale of ["ko", "ja", "en"])
                     .evaluate(
                         (element) => element.getBoundingClientRect().width
                     );
-                // 쪽 번호 칸 = 32 정사각(모든 폭, 컨트롤 크기 다섯 단계), 칸 사이 6, 이전 · 다음과 숫자 묶음 사이 24(6단계 결정 4번) — 다섯 칸 또는 일곱 칸
+                // 쪽 번호 칸 = 32 정사각(모든 폭, 컨트롤 크기 다섯 단계), 칸 사이 6, 이전, 다음과 숫자 묶음 사이 24: 다섯 칸 또는 일곱 칸
                 const item = 32;
                 const gap = 6;
                 const edge = 24 - gap;
@@ -475,22 +475,22 @@ for (const locale of ["ko", "ja", "en"])
                     };
                 });
                 expect(geometry.overflow).toBeLessThanOrEqual(1);
-                // 랭킹 안 폭 768 가운데(결정본 G3 R1) — 좌우 24 를 빼면 768 폭 화면은 720
+                // 랭킹 안 폭 768 가운데: 좌우 24 를 빼면 768 폭 화면은 720
                 expect(geometry.measure).toBeLessThanOrEqual(768);
                 if (width >= 816) expect(geometry.measure).toBe(768);
                 expect(geometry.step).toBe(48);
-                // 이름 emphasis-label · 값 metric-value 는 모든 언어 14/20 · 700(가이드 「글자」)
+                // 이름 emphasis-label, 값 metric-value 는 모든 언어 14/20, 700(가이드 「글자」)
                 const uiLine = "20px";
                 for (const row of geometry.rows) {
                     expect(row.height).toBe(48);
                     expect(row.avatar).toEqual([32, 32]);
-                    // 순위 칸 폭 56 오른쪽 맞춤(결정본 G3 R6 · R9)
+                    // 순위 칸 폭 56 오른쪽 맞춤
                     expect(row.rankWidth).toBe(56);
                     expect(row.rankOffset).toBeLessThanOrEqual(0.5);
                     expect(row.name).toEqual(["14px", uiLine, "700"]);
                     expect(row.value).toEqual(["14px", uiLine, "700"]);
                     if (!row.badge) continue;
-                    // 명판 높이 = 이름 글줄(가이드 순위표 「명판 안쪽」)
+                    // 명판 높이: 이름 글줄(가이드 순위표 「명판 안쪽」)
                     expect(row.badge.height).toBe(parseFloat(uiLine));
                     expect(row.badge.offset).toBeLessThanOrEqual(0.5);
                     expect(row.badge.overhang).toBeLessThanOrEqual(0.5);
@@ -511,17 +511,17 @@ for (const locale of ["ko", "ja", "en"])
                 else expect(long.truncated).toBe(false);
                 // 셀렉트 높이는 모든 폭 32(컨트롤 크기 다섯 단계)
                 expect(geometry.regionHeight).toBe(32);
-                // 고른 뒤 포커스가 돌아온 셀렉트 = 키 포커스 면 surface/control-hover #393d46(가이드 foundations 「올림」, 옛 값 rgb(50,50,50) 은 지난 면).
+                // 고른 뒤 포커스가 돌아온 셀렉트: 키 포커스 면 surface/control-hover #393d46(가이드 foundations 「올림」, 옛 값 rgb(50,50,50) 은 지난 면).
                 // 면은 전환으로 바뀌므로 끝난 값을 기다린다
                 await expect(
                     page.locator(
                         ".nl-global-ranking-controls .nl-compact-select"
                     )
                 ).toHaveCSS("background-color", "rgb(57, 61, 70)");
-                // 순위도 metric-value(700) — 1 · 2 · 3위는 굵기 대신 시상 색(global-rankings.css)
+                // 순위도 metric-value(700): 1, 2, 3위는 굵기 대신 시상 색(global-rankings.css)
                 expect(geometry.firstWeight).toBe("700");
                 expect(geometry.font).toContain("Pretendard JP Variable");
-                // 내 행 고정 줄 = 표 줄과 같은 틀 48(ranking-personal-position.tsx)
+                // 내 행 고정 줄: 표 줄과 같은 틀 48(ranking-personal-position.tsx)
                 expect(geometry.personal).toEqual({
                     height: 48,
                     overflow: 0,

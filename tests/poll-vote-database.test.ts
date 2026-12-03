@@ -16,7 +16,7 @@ vi.mock("@/lib/db", async () => {
 import { castVote } from "@/features/polls/server/poll-service";
 import db from "@/lib/db";
 
-// 표는 공개 화면에 보이는 투표에만, 한 사람의 동시 요청은 한 번씩 차례로 — 실제 Postgres 로 본다
+// 표는 공개 화면에 보이는 투표에만, 한 사람의 동시 요청은 한 번씩 차례로: 실제 Postgres 로 본다
 describe.skipIf(!process.env.TEST_DATABASE_URL)(
     "poll votes on isolated PostgreSQL",
     () => {

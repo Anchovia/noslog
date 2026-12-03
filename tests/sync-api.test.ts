@@ -550,7 +550,7 @@ describe("POST /api/receivePlayerData", () => {
             insertedPlays: 1,
             changedRecords: 1,
         });
-        // 북마클릿이 보내는 브로치 · NOS 는 받은 뒤 버린다(2026-10-16 K5)
+        // 북마클릿이 보내는 브로치, NOS 는 받은 뒤 버린다
         expect(mocks.updatePlayerProfile).toHaveBeenCalledWith(1, {
             name: "CAROL",
             play_count: 100,
@@ -565,9 +565,9 @@ describe("POST /api/receivePlayerData", () => {
         expect(mocks.updateRecentBestRecords).toHaveBeenCalledWith(1, 10);
         expect(mocks.updateGrade).toHaveBeenCalledWith(1);
         expect(mocks.recordProfileRatings).toHaveBeenCalledWith(1, 10);
-        // 랭킹용 저장 레이팅도 이 사람만 다시 센다(2026-10-15 L2-A2)
+        // 랭킹용 저장 레이팅도 이 사람만 다시 센다
         expect(mocks.refreshUserPlayerRatings).toHaveBeenCalledWith(1);
-        // 바뀐 채보 하나만 — 전체 순위 · 모든 프로필 · 빙고는 그대로
+        // 바뀐 채보 하나만: 전체 순위, 모든 프로필, 빙고는 그대로
         expect(mocks.revalidateTag).toHaveBeenCalledWith(
             "chart-ranking-21",
             "max"
@@ -626,7 +626,7 @@ describe("POST /api/receivePlayerData", () => {
         expect(response.status).toBe(200);
         expect(mocks.updateGrade).toHaveBeenCalledWith(1);
         expect(mocks.recordProfileRatings).toHaveBeenCalledWith(1, 10);
-        // 랭킹용 저장 레이팅도 이 사람만 다시 센다(2026-10-15 L2-A2)
+        // 랭킹용 저장 레이팅도 이 사람만 다시 센다
         expect(mocks.refreshUserPlayerRatings).toHaveBeenCalledWith(1);
     });
 
@@ -731,7 +731,7 @@ describe("POST /api/receivePlayerData", () => {
             1,
             requestBody(true).totalData?.data.music,
             10,
-            // 곡 목록 반영 뒤 한 번 읽은 채보 지도를 넘긴다(2026-10-16 Q2)
+            // 곡 목록 반영 뒤 한 번 읽은 채보 지도를 넘긴다
             expect.any(Map),
             []
         );
@@ -746,7 +746,7 @@ describe("POST /api/receivePlayerData", () => {
         ]) {
             expect(mocks.revalidateTag).toHaveBeenCalledWith(tag, "max");
         }
-        // Grd 가 그대로이고 새 업적 · 카탈로그 변경이 없으면 전체 순위 · 모든 프로필 · 빙고는 두고
+        // Grd 가 그대로이고 새 업적, 카탈로그 변경이 없으면 전체 순위, 모든 프로필, 빙고는 두고
         for (const tag of ["chart-rankings", "user-profiles", "bingos"])
             expect(mocks.revalidateTag).not.toHaveBeenCalledWith(tag, "max");
         expect(mocks.revalidateTag).not.toHaveBeenCalledWith(

@@ -100,11 +100,11 @@ describe("최초 프로필 설정", () => {
                 username: "carol",
                 country: "ko-KR",
                 locale: "ko",
-                hideNostalgiaName: true,
-                hideDiscordName: true,
-                hidePreferredArcade: true,
-                hidePlayCount: true,
-                hidePlayActivity: true,
+                hideNostalgiaName: false,
+                hideDiscordName: false,
+                hidePreferredArcade: false,
+                hidePlayCount: false,
+                hidePlayActivity: false,
                 hidePlayScores: false,
                 profileCompletedAt: expect.any(Date),
                 termsAcceptedAt: expect.any(Date),
@@ -117,8 +117,12 @@ describe("최초 프로필 설정", () => {
 
     it("가입 화면에서 켠 공개 설정만 공개로 저장하고 나머지는 숨긴다", async () => {
         const formData = onboardingForm();
-        formData.set("showPlayCount", "true");
+        formData.set("showNostalgiaName", "false");
         formData.set("showDiscordIdentity", "true");
+        formData.set("showPreferredArcade", "false");
+        formData.set("showPlayCount", "true");
+        formData.set("showPlayActivity", "false");
+        formData.set("showPlayScores", "false");
         await completeOnboarding(formData);
 
         expect(mocks.userUpdate).toHaveBeenCalledWith({
@@ -129,7 +133,7 @@ describe("최초 프로필 설정", () => {
                 hidePreferredArcade: true,
                 hidePlayCount: false,
                 hidePlayActivity: true,
-                hidePlayScores: false,
+                hidePlayScores: true,
             }),
         });
     });
@@ -143,11 +147,11 @@ describe("최초 프로필 설정", () => {
                 username: "n",
                 country: "ko-KR",
                 locale: "ko",
-                hideNostalgiaName: true,
-                hideDiscordName: true,
-                hidePreferredArcade: true,
-                hidePlayCount: true,
-                hidePlayActivity: true,
+                hideNostalgiaName: false,
+                hideDiscordName: false,
+                hidePreferredArcade: false,
+                hidePlayCount: false,
+                hidePlayActivity: false,
                 hidePlayScores: false,
                 profileCompletedAt: expect.any(Date),
                 termsAcceptedAt: expect.any(Date),
@@ -218,7 +222,7 @@ describe("최초 프로필 설정", () => {
         expect(mocks.logServerError).not.toHaveBeenCalled();
     });
 
-    // 닉네임 미리 확인(2026-10-01 온보딩 ②) — 저장 때 고유 제약과 같은 기준, 내 계정은 빼고 찾는다
+    // 닉네임 미리 확인(온보딩): 저장 때 고유 제약과 같은 기준, 내 계정은 빼고 찾는다
     it("쓸 수 있는 닉네임이면 알려 준다", async () => {
         mocks.userFindFirst.mockResolvedValueOnce(null);
 

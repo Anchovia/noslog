@@ -44,7 +44,7 @@ describe("Bingo catalog truth and restoration", () => {
         ).toEqual([4]);
     });
     it("restores supported filters and stable ordering", () => {
-        // 옛 공유 주소의 count 는 버린다 — 목록은 항상 전부 보인다
+        // 옛 공유 주소의 count 는 버린다. 목록은 항상 전부 보인다
         expect(
             bingoCatalogQuerySchema.parse({
                 status: "ended",
@@ -81,7 +81,7 @@ describe("Bingo catalog truth and restoration", () => {
             );
         expect(ids("월광")).toEqual([1]);
         expect(ids("ベートーヴェン")).toEqual([1]);
-        // 전각·대소문자·앞뒤 공백을 가리지 않는다
+        // 전각, 대소문자, 앞뒤 공백을 가리지 않는다
         expect(ids("ｍｏｏｎ")).toEqual([2]);
         expect(ids("  moonSTONE ")).toEqual([2]);
         expect(ids("없는 곡")).toEqual([]);

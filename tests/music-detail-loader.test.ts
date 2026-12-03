@@ -154,7 +154,7 @@ describe("music detail query orchestration", () => {
         await loadMusicDetail("song", "Real", "record", 1, 7, "ja", true);
         expect(mocks.peers).toHaveBeenCalledWith(7, 12, undefined);
         expect(mocks.score).toHaveBeenCalledWith(7, 12, null);
-        // 내 기록 탭은 최고 기록 상자의 「내 순위 / 참가자」 때문에 개요 · 랭킹과 같은 순위 읽기를 부른다
+        // 내 기록 탭은 최고 기록 상자의 「내 순위 / 참가자」 때문에 개요, 랭킹과 같은 순위 읽기를 부른다
         expect(mocks.stats).toHaveBeenCalled();
         for (const mock of [
             mocks.ranking,

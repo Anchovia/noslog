@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// 답글(2026-09-22 R1) — 트랜잭션 안에서 쓰는 표만 흉내 낸다
+// 답글: 트랜잭션 안에서 쓰는 표만 흉내 낸다
 const tx = vi.hoisted(() => ({
     $executeRaw: vi.fn(),
     communityChartEvaluation: {

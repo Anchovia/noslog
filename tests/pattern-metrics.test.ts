@@ -164,14 +164,14 @@ describe("pattern metrics", () => {
             tick,
             numerator,
         });
-        // 4/4 아홉 마디 뒤 3/4 한 마디: 10% 미만이라 적음
+        // 4/4 아홉 마디 뒤 3/4 한 마디: 10% 미만이라 적다
         expect(
             computePatternMetrics(
                 chart(notes, [four, at(1920 * 9, 3), at(1920 * 9 + 1440, 4)]),
                 known
             ).chords
         ).toBe(1);
-        // 주 박자가 아닌 마디가 30% 를 넘으면 많음
+        // 주 박자가 아닌 마디가 30% 를 넘으면 많다
         expect(
             computePatternMetrics(chart(notes, [four, at(1920 * 5, 3)]), known)
                 .chords
@@ -196,7 +196,7 @@ describe("pattern metrics", () => {
             computePatternMetrics(chart(notes, points), known).chords;
         expect(level([four, at(1920 * 8, 180)])).toBe(2);
         expect(level([four, at(1920 * 5, 180)])).toBe(3);
-        // 2% 안의 흔들림, 한 박이 안 되는 구간, 2배 · 절반은 변박이 아니다
+        // 2% 안의 흔들림, 한 박이 안 되는 구간, 2배, 절반은 변박이 아니다
         expect(level([four, at(1920, 152)])).toBe(0);
         expect(level([four, at(1920, 180), at(2000, 150)])).toBe(0);
         expect(level([four, at(1920, 300), at(3840, 150)])).toBe(0);
@@ -214,7 +214,7 @@ describe("pattern metrics", () => {
             computePatternMetrics(chart(notes, points), known).tempoChanges;
         expect(changes([four])).toBe(0);
         expect(changes([four, at(1920, 180), at(3840, 150)])).toBe(2);
-        // 2% 안의 흔들림, 한 박이 안 되는 구간, 2배 · 절반은 세지 않는다
+        // 2% 안의 흔들림, 한 박이 안 되는 구간, 2배, 절반은 세지 않는다
         expect(changes([four, at(1920, 152)])).toBe(0);
         expect(changes([four, at(1920, 180), at(2000, 150)])).toBe(0);
         expect(changes([four, at(1920, 300), at(3840, 150)])).toBe(0);

@@ -57,6 +57,17 @@ describe("owner private fields (2026-09-26 P1)", () => {
             activityHidden: true,
         });
     });
+    it("shows nickname and tag, or the tag alone without a distinct nickname", async () => {
+        const hidden = { ...base, hideDiscordName: true };
+        mocks.user.mockResolvedValue({ ...hidden, discordName: null });
+        expect((await getOwnerPrivateFields(1))?.discord).toBe("@hoonie71");
+        mocks.user.mockResolvedValue({ ...hidden, discordName: "hoonie71" });
+        expect((await getOwnerPrivateFields(1))?.discord).toBe("@hoonie71");
+        mocks.user.mockResolvedValue(hidden);
+        expect((await getOwnerPrivateFields(1))?.discord).toBe(
+            "병훈 @hoonie71"
+        );
+    });
     it("returns null for a missing user", async () => {
         mocks.user.mockResolvedValue(null);
         expect(await getOwnerPrivateFields(1)).toBeNull();

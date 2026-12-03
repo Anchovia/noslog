@@ -130,7 +130,7 @@ beforeEach(() => {
         startedAt: syncTime,
     }));
     mocks.db.musicChart.findMany.mockResolvedValue([chart]);
-    // 랭크별 수(2026-10-15 S9) — 서비스가 SQL 로 세는 값을 같은 규칙으로 메모리에서 센다. 그 밖(행 잠금)은 빈 결과
+    // 랭크별 수: 서비스가 SQL 로 세는 값을 같은 규칙으로 메모리에서 센다. 그 밖(행 잠금)은 빈 결과
     mocks.db.$queryRaw.mockImplementation(
         async (strings: TemplateStringsArray, ...values: unknown[]) => {
             if (!strings.join("?").includes("FILTER")) return [];
@@ -157,7 +157,7 @@ beforeEach(() => {
     mocks.db.playerStats.findUnique.mockImplementation(async () => ({
         lastFullRecordAt: state.fullAt,
     }));
-    // 동기화 결과는 player_stats 에만 쓴다(2026-10-16 P5-1)
+    // 동기화 결과는 player_stats 에만 쓴다
     mocks.db.playerStats.upsert.mockImplementation(
         async ({ update }: { update: Record<string, unknown> }) => {
             if (update.lastFullRecordAt instanceof Date)
@@ -185,7 +185,7 @@ beforeEach(() => {
             else state.records.push(structuredClone(create));
         }
     );
-    // 전체 기록(2026-10-15 D6) — 응답에 없는 채보만 지우고, 바뀐 줄은 (userId, chartId) 로 넣거나 고친다
+    // 전체 기록: 응답에 없는 채보만 지우고, 바뀐 줄은 (userId, chartId) 로 넣거나 고친다
     mocks.db.playData.deleteMany.mockImplementation(
         async ({
             where,
@@ -394,7 +394,7 @@ describe("recent/full record persistence with an isolated transaction double", (
     });
     it("writes only changed full records and keeps unchanged rows in place", async () => {
         await updatePlayData(1, full(), 2);
-        // 늘리기 단계 — User 와 같은 값을 player_stats 에도 쓴다(2026-10-16 P3)
+        // 늘리기 단계: User 와 같은 값을 player_stats 에도 쓴다
         expect(mocks.db.playerStats.upsert).toHaveBeenCalledWith(
             expect.objectContaining({
                 where: { userId: 1 },

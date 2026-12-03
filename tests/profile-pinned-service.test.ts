@@ -89,7 +89,6 @@ describe("profile pinned records", () => {
         ]);
         mocks.plays.mockResolvedValue([play(1), play(2)]);
         const result = await getProfilePinnedRecords(7, "basic");
-        expect(result.auto).toBe(false);
         expect(result.items.map((item) => [item.title, item.comment])).toEqual([
             ["Song 2", "좋아하는 곡"],
             ["Song 1", null],
@@ -110,36 +109,25 @@ describe("profile pinned records", () => {
         expect(mocks.user).not.toHaveBeenCalled();
     });
     it("플레이 활동이 공개면 남에게도 고정 기록 달성일을 준다", async () => {
-        mocks.pins.mockResolvedValue([]);
+        mocks.pins.mockResolvedValue([{ chartId: 5, comment: null }]);
         mocks.plays.mockResolvedValue([play(5)]);
         const result = await getProfilePinnedRecords(7, "basic");
         expect(result.items[0].playedAt).toBe("2026-09-12 21:00");
     });
-    it("falls back to the Basic best top three when nothing is pinned", async () => {
+    it("고정한 것이 없으면 베스트로 대신 채우지 않고 비워 둔다", async () => {
         mocks.pins.mockResolvedValue([]);
         mocks.plays.mockResolvedValue([play(5), play(6), play(7)]);
         const result = await getProfilePinnedRecords(7, "basic");
-        expect(result.auto).toBe(true);
-        expect(result.items).toHaveLength(3);
-        expect(mocks.plays).toHaveBeenCalledWith(
-            expect.objectContaining({
-                where: { userId: 7, gradeBasic: { gt: 0 } },
-                take: 3,
-            })
+        expect(result.items).toEqual([]);
+        expect(mocks.plays).not.toHaveBeenCalledWith(
+            expect.objectContaining({ take: 3 })
         );
     });
-    it("Recital 보기는 Recital 고정과 Recital 베스트 상위 3곡만 쓴다", async () => {
+    it("Recital 보기는 Recital 고정만 읽는다", async () => {
         mocks.pins.mockResolvedValue([]);
-        mocks.plays.mockResolvedValue([play(5)]);
         await getProfilePinnedRecords(7, "recital");
         expect(mocks.pins).toHaveBeenCalledWith(
             expect.objectContaining({ where: { userId: 7, mode: "recital" } })
-        );
-        expect(mocks.plays).toHaveBeenCalledWith(
-            expect.objectContaining({
-                where: { userId: 7, gradeRecital: { gt: 0 } },
-                take: 3,
-            })
         );
     });
     it("한 모드를 저장해도 다른 모드의 고정은 지우지 않는다", async () => {

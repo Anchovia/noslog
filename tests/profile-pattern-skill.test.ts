@@ -21,7 +21,7 @@ describe("프로필 패턴 실력", () => {
         ]);
     });
 
-    it("상위 %는 나보다 높은 사람 수, 비교 값은 Grd ±200 안 평균", () => {
+    it("상위 %는 나보다 높은 사람 수, 비교 값은 Grd ±100 안 평균", () => {
         const mine = { grade: 500000, axes: [40, null, 0, 0, 0] };
         const others = [
             { grade: 500000 + PEER_GRADE_RANGE, axes: [60, 10, 0, 0, 0] },

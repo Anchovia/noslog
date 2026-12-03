@@ -124,7 +124,7 @@ describe("dispatchSocialOutbox", () => {
                   ? { kind: "delivered", status: 204, externalId: null }
                   : { kind: "delivered", status: 200 }
         );
-        // 한 번에는 글마다 가장 앞선 줄 하나씩(디스코드 올리기 · X 올리기)
+        // 한 번에는 글마다 가장 앞선 줄 하나씩(디스코드 올리기, X 올리기)
         expect(await dispatchSocialOutbox({ sender })).toEqual({
             claimed: 2,
             delivered: 2,

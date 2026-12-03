@@ -50,7 +50,7 @@ const bands: TierBrowserBand[] = Array.from({ length: 136 }, (_, index) => ({
     ),
 }));
 
-// 서열표 전체 공개 본문(part=list, 기록 없음)과 내 기록(part=records)을 따로 한 번씩 받는다(features/tiers/api/tier-browser.ts)
+// 서열표 전체 공개 본문(part=list, 기록이 없다)과 내 기록(part=records)을 따로 한 번씩 받는다(features/tiers/api/tier-browser.ts)
 function listResult(selected: TierBrowserBand[], params: URLSearchParams) {
     if (params.get("part") === "records")
         return {
@@ -164,7 +164,7 @@ async function prepare(
     });
     await page.goto(`/${locale}/tiers?goal=990k&level=1`);
     await page.locator(".nl-applied__token").first().click();
-    // 서열표는 제목 스위처에서 고른다(2026-09-22 ④) — 모든 폭에서 같은 자리
+    // 서열표는 제목 스위처에서 고른다. 모든 폭에서 같은 자리
     await page
         .getByRole("combobox", {
             name: {
@@ -203,11 +203,11 @@ test("stages all three filter groups, cancels staged choices, and commits once",
     await prepare(page);
     await page.getByRole("button", { name: "필터", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "서열표 조건" });
-    // 0곡 구간은 목록에서 뺀다(2026-09-22) — 곡이 있는 14.5 · 14.4 · 14.3 만
+    // 0곡 구간은 목록에서 뺀다. 곡이 있는 14.5, 14.4, 14.3 만
     await expect(
         dialog.locator(".nl-tier-band-options").getByRole("checkbox")
     ).toHaveCount(3);
-    // 목록 높이는 줄 수로 — 폰은 컨트롤 높이 40 × 8줄이라 맨 아래 줄이 반만 보이지 않는다
+    // 목록 높이는 줄 수로: 폰은 컨트롤 높이 40 × 8줄이라 맨 아래 줄이 반만 보이지 않는다
     await expect(dialog.locator(".nl-tier-band-options")).toHaveCSS(
         "height",
         "320px"
@@ -233,7 +233,7 @@ test("stages all three filter groups, cancels staged choices, and commits once",
         .click();
     await expect(dialog).not.toBeVisible();
     await expect(page).toHaveURL(/difficulty=Expert.*level=12.*bands=14.3/);
-    // 폰 필터는 아이콘 버튼 44 + 적용 개수 배지(악곡 목록과 같음)
+    // 폰 필터는 아이콘 버튼 44 + 적용 개수 배지(악곡 목록과 같다)
     await expect(
         page.locator(".nl-filter-icon-trigger .nl-filter-count")
     ).toHaveText("3");
@@ -281,7 +281,7 @@ test("list rows keep 48 jackets, the goal outline and the contribution", async (
     await page.getByRole("radio", { name: "목록", exact: true }).click();
     await expect(page).toHaveURL(/view=list/);
     await expect(page.locator(".nl-tier-card")).toHaveCount(0);
-    // 이 표(S)를 달성한 FC 라 자켓 테두리는 초록 → 기준 색 그라데이션
+    // 이 표(S)를 달성한 FC 라 자켓 테두리는 초록, 기준 색 그라데이션
     const fc = page
         .locator('.nl-tier-row:has([data-achievement="goal-fc"])')
         .first();
@@ -293,7 +293,7 @@ test("list rows keep 48 jackets, the goal outline and the contribution", async (
     expect(jacket!.height).toBeCloseTo(48, 0);
     await expect(fc).toContainText("Expert 12");
     await expect(fc).toContainText("975,422");
-    // 키 포커스 = 올림과 같은 좌우 12 넓힌 면, 선은 그 면의 안쪽 −2 · 모서리 8(줄 상자에는 긋지 않음)
+    // 키 포커스: 올림과 같은 좌우 12 넓힌 면, 선은 그 면의 안쪽 −2, 모서리 8(줄 상자에는 긋지 않는다)
     await fc.focus();
     // 마우스로 보기를 바꾼 뒤라 키보드로 한 칸 갔다 돌아와야 :focus-visible 이 된다
     await page.keyboard.press("Shift+Tab");
@@ -324,7 +324,7 @@ test("list rows keep 48 jackets, the goal outline and the contribution", async (
         faceInset: ["-12px", "-12px"],
     });
     await expect(fc).toContainText("공식 Grd +0.42");
-    // 공식 Grd 가 없을 때만 NosLog 레이팅 — 한 줄에 하나
+    // 공식 Grd 가 없을 때만 NosLog 레이팅: 한 줄에 하나
     await expect(fc).not.toContainText("NosLog 레이팅");
     const link = new URL(
         (await fc.getAttribute("href"))!,
@@ -339,7 +339,7 @@ test("list rows keep 48 jackets, the goal outline and the contribution", async (
     expect(link.searchParams.get("returnTo")).toContain("view=list");
 });
 
-// 닫힌 직후 잠깐은 다시 열지 않는다(useSelectOpen 의 REOPEN_GUARD_MS) — 열릴 때까지 다시 누른다
+// 닫힌 직후 잠깐은 다시 열지 않는다(useSelectOpen 의 REOPEN_GUARD_MS): 열릴 때까지 다시 누른다
 async function chooseTierList(
     page: Page,
     name: string,
@@ -378,7 +378,7 @@ test("all four tier lists update the link context and guide without removing the
             page.getByRole("button", { name: "필터", exact: true })
         ).toBeVisible();
     }
-    // Recital 은 서열표가 하나 — 같은 스위처의 Recital 묶음에서 고른다
+    // Recital 은 서열표가 하나: 같은 스위처의 Recital 묶음에서 고른다
     await chooseTierList(page, "Recital 서열표", async () => {
         await expect(
             page.getByRole("group", { name: "Recital", exact: true })
@@ -417,7 +417,7 @@ test("wide band list keeps whole rows and the footless guide closes at 32", asyn
 }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await prepare(page);
-    // 넓은 폭 레일의 그룹은 닫혀 시작하니 열고 나면 구간 목록은 스크롤 없이 줄 수 × 32 로 전부 보인다(G3 T12, 결정본 1646:913)
+    // 넓은 폭 레일의 그룹은 닫혀 시작하니 열고 나면 구간 목록은 스크롤 없이 줄 수 × 32 로 전부 보인다
     await page
         .getByRole("button", { name: "서열표 구간 펼치기", exact: true })
         .click();
@@ -455,7 +455,7 @@ test("calculation guidance preserves chart geometry and keyboard access to exact
     await expect(chart.getByRole("tooltip")).toContainText("1.0");
     await page.keyboard.press("End");
     await expect(chart.getByRole("tooltip")).toContainText("14.5");
-    // 대화상자가 커진 채로 나타나는 움직임(1.3 → 1)이 끝난 뒤 크기를 잰다
+    // 대화상자가 커진 채로 나타나는 움직임(1.3, 1)이 끝난 뒤 크기를 잰다
     await chart.evaluate((element) =>
         Promise.all(
             (element.closest('[role="dialog"]')?.getAnimations() ?? []).map(
@@ -485,7 +485,7 @@ test("Back restores a list band scan and its practical scroll position", async (
     await card.click();
     await expect(page).toHaveURL(/\/music\/.*tab=tier.*mode=basic.*goal=s/);
     await expect(page.locator(".nl-community-panel")).toBeVisible();
-    // 투표 · 평균이 없는 범위는 펼치지 않는 보통 줄(2026-10-01 D3 — community-tier-votes.tsx), 고른 범위 줄만 확인
+    // 투표, 평균이 없는 범위는 펼치지 않는 보통 줄(community-tier-votes.tsx), 고른 범위 줄만 확인
     await expect(
         page.locator(".nl-vote-row").filter({ hasText: "Basic · S" })
     ).toBeVisible();
@@ -528,7 +528,7 @@ test("song search narrows every band, keeps the filters and clears in place", as
         })
     ).toBeVisible();
     await page
-        // 검색창 안 × 가 아니라 결과 없음 상태의 보조 버튼
+        // 검색창 안 × 가 아니라 결과가 없다 상태의 보조 버튼
         .locator(".nl-tier-results .nl-button")
         .filter({ hasText: "검색어 지우기" })
         .click();
@@ -585,7 +585,7 @@ test("unachieved jackets turn grey and the jacket strip shows the official Grd",
     await page.setViewportSize({ width: 390, height: 844 });
     await prepare(page);
     const band = page.getByRole("region", { name: "14.3", exact: true });
-    // 목표 미달성(기록 없는 5번째)만 흑백 — 자켓 그림에만 거는 필터(2026-09-22 B)
+    // 목표 미달성(기록 없는 5번째)만 흑백: 자켓 그림에만 거는 필터
     await expect(band.locator(".nl-tier-card[data-unachieved]")).toHaveCount(1);
     const greyed = await band
         .locator(".nl-tier-card[data-unachieved]")
@@ -594,7 +594,7 @@ test("unachieved jackets turn grey and the jacket strip shows the official Grd",
             return image ? getComputedStyle(image).filter : "grayscale(1)";
         });
     expect(greyed).toBe("grayscale(1)");
-    // 띠 기본 = 공식 Grd, 목록 보기 기여와 같은 형식
+    // 띠 기본: 공식 Grd, 목록 보기 기여와 같은 형식
     await expect(band.locator(".nl-tier-card__strip").first()).toHaveText(
         "+0.42"
     );
@@ -608,7 +608,7 @@ test("exports the current view as a JPEG and remembers the display options", asy
 }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await prepare(page);
-    // 제목 줄 오른쪽 ⋯ 메뉴 → 「이미지로 내보내기」(2026-09-22 S7-a)
+    // 제목 줄 오른쪽 ⋯ 메뉴, 「이미지로 내보내기」
     const more = page.getByRole("button", {
         name: "서열표 더보기",
         exact: true,
@@ -624,7 +624,7 @@ test("exports the current view as a JPEG and remembers the display options", asy
     await expect(
         dialog.getByText("담기는 것 · S 서열표 · 3구간 18곡", { exact: true })
     ).toBeVisible();
-    // 500곡 안이면 구간 목록은 접힌 채 — 「구간 고르기」 로 펼친다(2026-09-22 R2)
+    // 500곡 안이면 구간 목록은 접힌 채: 「구간 고르기」 로 펼친다
     const pick = dialog.getByRole("button", { name: "구간 고르기" });
     await expect(pick).toHaveAttribute("aria-expanded", "false");
     const preview = dialog.locator(".nl-tier-export__preview img");
@@ -636,7 +636,7 @@ test("exports the current view as a JPEG and remembers the display options", asy
         ]);
     const [width, compactHeight] = await size();
     expect(width).toBe(1200);
-    // 폰 = 전체 화면 · 이미지는 화면 폭 끝까지 · 버튼 줄은 화면 아래 고정(2026-09-26 A)
+    // 폰: 전체 화면, 이미지는 화면 폭 끝까지, 버튼 줄은 화면 아래 고정
     const frame = await dialog.boundingBox();
     expect([frame!.x, frame!.width]).toEqual([0, 390]);
     expect((await preview.boundingBox())!.width).toBe(390);
@@ -662,7 +662,7 @@ test("exports the current view as a JPEG and remembers the display options", asy
         /^noslog-basic-s-\d{4}-\d{2}-\d{2}\.jpg$/
     );
     await page.keyboard.press("Escape");
-    // 창을 닫으면 포커스는 ⋯ 로 돌아온다 — 다시 열어 기억한 선택을 확인
+    // 창을 닫으면 포커스는 ⋯ 로 돌아온다. 다시 열어 기억한 선택을 확인
     await expect(more).toBeFocused();
     await more.click();
     await page.getByRole("menuitem", { name: "이미지로 내보내기" }).click();
@@ -673,7 +673,7 @@ test("exports the current view as a JPEG and remembers the display options", asy
     ).toBeChecked();
 });
 
-// 이미지 내보내기 창은 떠 있는 대화상자(672 이상)의 안쪽 32 · 닫기 규칙을 받지 않고 제 값을 쓴다
+// 이미지 내보내기 창은 떠 있는 대화상자(672 이상)의 안쪽 32, 닫기 규칙을 받지 않고 제 값을 쓴다
 for (const width of [800, 1280]) {
     test(`export window keeps its own insets at ${width}`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
@@ -700,12 +700,12 @@ for (const width of [800, 1280]) {
         );
         await expect(body).toHaveCSS("padding-left", "0px");
         await expect(body).toHaveCSS("padding-top", "0px");
-        // 아이콘 버튼 모서리는 radius/full(공용 부품 4단계 판 승인 · 커밋 2cbe0ccd)
+        // 아이콘 버튼 모서리는 radius/full(공용 부품 4단계 판 승인, 커밋 2cbe0ccd)
         await expect(close).toHaveCSS("border-top-left-radius", "9999px");
         const closeBox = (await close.boundingBox())!;
         expect(closeBox.width).toBe(closeBox.height);
         if (width < 1056) {
-            // 1055 이하 = 전체 화면 · 머리는 전체 화면 창 헤더 높이 · 이미지는 화면 폭 끝까지
+            // 1055 이하: 전체 화면, 머리는 전체 화면 창 헤더 높이, 이미지는 화면 폭 끝까지
             await expect(header).toHaveCSS("padding-left", "16px");
             expect((await header.boundingBox())!.height).toBe(56);
             const preview = dialog.locator(".nl-tier-export__preview img");
@@ -846,7 +846,7 @@ for (const locale of ["ko", "ja", "en"])
                     }));
                     expect(size.scroll).toBeLessThanOrEqual(size.width);
                     expect(size.font).toContain("Pretendard JP Variable");
-                    // 폰 4열(2026-09-22), 672 이상은 auto-fill
+                    // 폰 4열, 672 이상은 auto-fill
                     const expected =
                         view === "list"
                             ? {
@@ -868,7 +868,7 @@ for (const locale of ["ko", "ja", "en"])
                     expect(size.columns).toBe(
                         expected[width as keyof typeof expected]
                     );
-                    // 구간 머리 아래 선 → 첫 카드 · 행 = 8(모든 폭). 머리가 붙기 전인 맨 위에서 잰다
+                    // 구간 머리 아래 선, 첫 카드, 행 = 8(모든 폭). 머리가 붙기 전인 맨 위에서 잰다
                     const bandGap = await page.evaluate(() => {
                         scrollTo(0, 0);
                         const band = document.querySelector(

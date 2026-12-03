@@ -14,6 +14,7 @@ import {
     examGradeScore,
     getAchievementDefinition,
     newAchievementTiers,
+    isRecentAchievement,
     summarizeAchievements,
     visibleAchievementDefinitions,
     ACHIEVEMENT_SONG_SET_KEYS,
@@ -204,13 +205,22 @@ const records: AchievementRecords = {
 };
 
 describe("요약(프로필 구역 · 머리)", () => {
-    it("얻은 단계 수 · 최근 순 3개 — 없어진 업적 키는 세지 않는다", () => {
+    it("얻은 단계 수 — 없어진 업적 키는 세지 않는다", () => {
         const summary = summarizeAchievements(records);
         expect(summary.earned).toBe(4);
         expect(summary.total).toBe(ACHIEVEMENT_TIER_TOTAL);
-        expect(
-            summary.recent.map((item) => `${item.key}:${item.tier}`)
-        ).toEqual(["opinion:1", "s-rank:2", "pianist:1"]);
+    });
+
+    it("최근 달성 점 — 한국 시간 날짜로 오늘 포함 7일 안", () => {
+        const now = new Date("2026-12-03T10:00:00.000Z"); // KST 12-03 19:00
+        const at = (value: string) => isRecentAchievement(value, now);
+        expect(at("2026-12-03T10:00:00.000Z")).toBe(true);
+        expect(at("2026-11-27T00:00:00.000Z")).toBe(true); // KST 11-27 09:00, 6일 전
+        expect(at("2026-11-26T15:00:00.000Z")).toBe(true); // KST 11-27 00:00
+        expect(at("2026-11-26T14:59:59.000Z")).toBe(false); // KST 11-26 23:59, 7일 전
+        expect(at("2026-12-04T00:00:00.000Z")).toBe(true); // 미래
+        expect(isRecentAchievement(undefined, now)).toBe(false);
+        expect(isRecentAchievement("not-a-date", now)).toBe(false);
     });
 
     it("건 업적이 있으면 그 순서 그대로(가장 높은 단계), 없으면 자동", () => {

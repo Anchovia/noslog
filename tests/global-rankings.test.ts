@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({
     users: vi.fn(),
     records: vi.fn(),
     basis: vi.fn(),
-    // 레이팅 저장 표(2026-10-15 L2-A2) — 랭킹이 비어 있으면 기록에서 다시 세어 채운다
+    // 레이팅 저장 표: 랭킹이 비어 있으면 기록에서 다시 세어 채운다
     ratings: [] as { userId: number; mode: string }[],
 }));
 vi.mock("next/cache", () => ({
@@ -63,7 +63,7 @@ const query: GlobalRankingQuery = {
     region: "all",
     page: 1,
 };
-// Grd 는 player_stats 에서 읽는다(2026-10-16 DB 재설계 P4)
+// Grd 는 player_stats 에서 읽는다
 const users = Array.from({ length: 29 }, (_, index) => ({
     id: index + 1,
     username: `Player ${index + 1}`,

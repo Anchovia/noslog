@@ -126,7 +126,7 @@ describe("개인정보 6개월 보관 정리", () => {
             failed: 0,
         });
         const cutoff = new Date("2026-01-26T18:00:00.000Z");
-        // 신고는 처리한 시각부터 센다 — 글쓴이가 글을 지워 updated_at 이 바뀌어도 늦어지지 않는다
+        // 신고는 처리한 시각부터 센다. 글쓴이가 글을 지워 updated_at 이 바뀌어도 늦어지지 않는다
         expect(mocks.reportDeleteMany).toHaveBeenCalledWith({
             where: { status: "resolved", resolvedAt: { lte: cutoff } },
         });
@@ -258,7 +258,7 @@ describe("개인정보 6개월 보관 정리", () => {
             analyticsSaltsDeleted: 1,
             analyticsCountsDeleted: 40,
         });
-        // 태그 템플릿 호출의 값 부분 — [SQL 조각, 날짜]
+        // 태그 템플릿 호출의 값 부분: [SQL 조각, 날짜]
         const dates = mocks.executeRaw.mock.calls.map((call) => call.slice(1));
         expect(dates).toEqual([["2026-07-27"], ["2026-07-27"], ["2026-04-28"]]);
         const statements = mocks.executeRaw.mock.calls.map((call) =>

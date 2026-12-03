@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-// 업적 집계 원시 SQL 이 실제 Postgres 의 지금 표 · 열에서 돈다는 것을 본다 — 타입 검사는 원시 SQL 을 보지 못해,
-// P5-2 에서 지운 PlayData 의 곡 · 난이도 사본을 읽다가 운영 업적 탭이 깨졌다(2026-10-16)
+// 업적 집계 원시 SQL 이 실제 Postgres 의 지금 표, 열에서 돈다는 것을 본다. 타입 검사는 원시 SQL 을 보지 못해,
+// 지운 PlayData 의 곡, 난이도 사본을 읽다가 운영 업적 탭이 깨졌다
 vi.mock("@/lib/db", async () => {
     const value = process.env.TEST_DATABASE_URL;
     if (!value) return { default: {} };
@@ -75,19 +75,19 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             const metrics = await collectAchievementMetrics(userId);
             expect(metrics).toMatchObject({
                 sRankCharts: { value: 2 },
-                // NEAR 섞인 풀콤보(fc_type 1)는 FC 로 세지 않는다(K1)
+                // NEAR 섞인 풀콤보(fc_type 1)는 FC 로 세지 않는다
                 fullComboCharts: { value: 1 },
                 pianistCharts: { value: 1 },
                 realSRankCharts: { value: 1 },
             });
-            // 곡 분류는 채보 → 곡으로 잇는다 — 이 곡 하나를 S 이상으로 얻었다
+            // 곡 분류는 채보, 곡으로 잇는다. 이 곡 하나를 S 이상으로 얻었다
             expect(metrics.categoryBM).toMatchObject({ value: 1 });
         });
 
         it("reads every chart with this player's records and counts revived opinions", async () => {
             const metrics = await collectAchievementMetrics(userId);
             expect(metrics).toMatchObject({
-                // Expert · Real 둘 다 S 이상인 곡 하나
+                // Expert, Real 둘 다 S 이상인 곡 하나
                 allDifficultySongs: { value: 1 },
                 // Lv.1 기록이 없고, Real 의 Lv.3 은 사다리에 세지 않는다
                 levelLadder: { value: 0 },

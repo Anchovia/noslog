@@ -64,7 +64,7 @@ describe("이미지 업로드 토큰", () => {
     );
 });
 
-// 올릴 때의 Content-Type 은 보내는 쪽이 정한다 — 저장 전에 파일 머리가 그 형식인지 본다
+// 올릴 때의 Content-Type 은 보내는 쪽이 정한다. 저장 전에 파일 머리가 그 형식인지 본다
 describe("저장 전 이미지 확인", () => {
     const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13];
     const stored = (
@@ -131,7 +131,7 @@ describe("저장 전 이미지 확인", () => {
             "events/2/image-new.png"
         );
         expect(await hasInvalidBodyImage(`${kept}\n${added}`, kept)).toBe(true);
-        // 고치기 전에도 있던 주소 · 화면이 그리지 않는 주소는 보지 않는다
+        // 고치기 전에도 있던 주소, 화면이 그리지 않는 주소는 보지 않는다
         mocks.head.mockClear();
         expect(
             await hasInvalidBodyImage(

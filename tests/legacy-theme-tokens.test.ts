@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { darkToken } from "./helpers/design-tokens";
 
-// 옛 Tailwind 이름(bg-bg · text-text-primary · text-title …)은 nl 별칭으로 옮기고 지웠다(2026-10-15 B5 2단계)
+// 옛 Tailwind 이름(bg-bg, text-text-primary, text-title …)은 nl 별칭으로 옮기고 지웠다
 const globals = readFileSync("app/globals.css", "utf8");
 
 const legacyColors =

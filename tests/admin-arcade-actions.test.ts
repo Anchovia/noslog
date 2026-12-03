@@ -200,6 +200,7 @@ describe("관리자 오락실 액션", () => {
                 screenLag: null,
                 soundVolume: null,
                 featureNote: null,
+                cameraNote: null,
                 verifiedAt: expect.any(Date),
                 verificationSource: "admin",
             },
@@ -213,7 +214,7 @@ describe("관리자 오락실 액션", () => {
                 timeZone: "Asia/Seoul",
                 currencyCode: "KRW",
                 cabinetVerifiedAt: expect.any(Date),
-                // 지역 · 주소는 공개 정보가 정본(2026-10-16 D6)
+                // 지역, 주소는 공개 정보가 정본
                 administrativeArea: "서울",
                 addressLines: ["서울특별시 중구 세종대로 110"],
             },
@@ -262,6 +263,7 @@ describe("관리자 오락실 액션", () => {
                 screenLag: null,
                 soundVolume: null,
                 featureNote: null,
+                cameraNote: null,
                 isActive: true,
                 verifiedAt: expect.any(Date),
                 verificationSource: "admin",
@@ -319,6 +321,7 @@ describe("관리자 오락실 액션", () => {
                 screenLag: null,
                 soundVolume: null,
                 featureNote: null,
+                cameraNote: null,
                 isActive: true,
             },
         });
@@ -391,7 +394,7 @@ describe("관리자 오락실 액션", () => {
                 verificationSource: "admin",
             }),
         });
-        // 영업시간을 확인하는 단계는 없다 — 기체 확인 시각만 쓴다
+        // 영업시간을 확인하는 단계는 없다. 기체 확인 시각만 쓴다
         expect(mocks.detailsUpsert).toHaveBeenCalledWith(
             expect.objectContaining({
                 update: { cabinetVerifiedAt: expect.any(Date) },
@@ -400,7 +403,7 @@ describe("관리자 오락실 액션", () => {
     });
 
     it("공개 지역이 관리자 목록보다 자세하면(부산) 지역을 바꿀 때만 덮어쓴다", async () => {
-        // 운영 오락실 5곳 — 편집 화면은 목록에 없는 공개 지역을 「기타」 로 보여 준다(2026-10-16 D6)
+        // 운영 오락실 5곳: 편집 화면은 목록에 없는 공개 지역을 「기타」 로 보여 준다
         mocks.cabinetFindMany.mockResolvedValue([
             { ...savedCabinet, id: 1, position: 0 },
         ]);
@@ -470,7 +473,7 @@ describe("관리자 오락실 액션", () => {
         formData.set("phone", " 02-123-4567 ");
         formData.set("website", "https://example.com/arcade");
         formData.set("creditLabel", "1크레딧");
-        // 모르는 값 · 중복은 버리고 정해진 순서로
+        // 모르는 값, 중복은 버리고 정해진 순서로
         formData.set("facilities", JSON.stringify(["wifi", "parking", "wifi"]));
         formData.set(
             "hoursExceptions",
@@ -488,7 +491,7 @@ describe("관리자 오락실 액션", () => {
         await expect(updateArcade(formData)).resolves.toMatchObject({
             success: true,
         });
-        // 요일 영업시간도 기체도 바뀌지 않았으니 확인 시각 없이 예외·연락처만 쓴다
+        // 요일 영업시간도 기체도 바뀌지 않았으니 확인 시각 없이 예외, 연락처만 쓴다
         expect(mocks.detailsUpsert).toHaveBeenCalledWith(
             expect.objectContaining({
                 update: {

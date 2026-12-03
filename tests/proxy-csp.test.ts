@@ -14,7 +14,7 @@ function nonceOf(policy: string | null | undefined) {
     return /'nonce-([^']+)'/.exec(policy ?? "")?.[1];
 }
 
-// 스크립트는 요청마다 새 nonce 로만 실행된다 — Next 가 요청 헤더의 CSP 에서 nonce 를 읽어 붙인다
+// 스크립트는 요청마다 새 nonce 로만 실행된다. Next 가 요청 헤더의 CSP 에서 nonce 를 읽어 붙인다
 describe("스크립트 정책(CSP)", () => {
     beforeEach(() => {
         vi.clearAllMocks();
