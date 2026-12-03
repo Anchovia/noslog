@@ -703,11 +703,11 @@
     z-index: var(--nl-layer-above);
     display: flex;
     align-items: center;
-    gap: var(--nl-spacing-8);
-    height: calc(var(--nl-spacing-32) + var(--nl-spacing-16));
-    padding-inline: var(--nl-spacing-16);
+    gap: var(--nl-search-gap);
+    height: var(--nl-search-height);
+    padding-inline: var(--nl-search-padding-start) var(--nl-search-padding-end);
     border-radius: var(--nl-radius-full);
-    background: var(--nl-surface-elevated);
+    background: var(--nl-surface-search);
     box-shadow: var(--nl-card-shadow);
 }
 .noslog-ui .nl-arcade-panel__search-name {
@@ -715,7 +715,7 @@
     flex: 1;
     min-width: 0;
     align-items: center;
-    gap: var(--nl-spacing-8);
+    gap: var(--nl-search-gap);
     color: var(--nl-content-strong);
 }
 .noslog-ui .nl-arcade-panel__search-name > .nl-entity-title {
