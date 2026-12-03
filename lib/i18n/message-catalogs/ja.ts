@@ -877,8 +877,6 @@ export const jaMessages = {
     "tiers.all": "すべて",
     "tiers.selectAll": "すべて選択",
     "tiers.showNames": "曲名",
-    "tiers.groupCollapse": "たたむ",
-    "tiers.groupExpand": "ひらく",
     "tiers.moreSelected": "{first}ほか{count}件",
     "tiers.guide": "{goal}難易度表ガイド",
     "tiers.guideUpdated": "更新",

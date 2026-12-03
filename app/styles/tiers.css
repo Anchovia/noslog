@@ -177,7 +177,7 @@
 }
 .noslog-ui
     .nl-tier-rail
-    .nl-filter-group:has(.nl-tier-group-toggle[aria-expanded="true"]) {
+    .nl-filter-group:has(.nl-filter-group__toggle[aria-expanded="true"]) {
     padding-bottom: var(--nl-box-padding);
 }
 .noslog-ui .nl-tier-rail .nl-filter-group__head {
@@ -200,10 +200,10 @@
     display: flex;
     align-items: center;
 }
-.noslog-ui .nl-tier-rail .nl-filter-group > :not(.nl-filter-group__head) {
+.noslog-ui .nl-tier-rail .nl-filter-group__body > * {
     margin-inline: var(--nl-box-padding);
 }
-.noslog-ui .nl-tier-rail .nl-filter-group > .nl-filter-group__head + * {
+.noslog-ui .nl-tier-rail .nl-filter-group__body > :first-child {
     margin-top: var(--nl-spacing-6);
 }
 .noslog-ui .nl-tier-check-rows {

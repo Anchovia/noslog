@@ -882,8 +882,6 @@ export const enMessages = {
     "tiers.all": "All",
     "tiers.selectAll": "Select all",
     "tiers.showNames": "Song names",
-    "tiers.groupCollapse": "collapse",
-    "tiers.groupExpand": "expand",
     "tiers.moreSelected": "{first} +{count}",
     "tiers.guide": "{goal} Tier List Guide",
     "tiers.guideUpdated": "Updated",

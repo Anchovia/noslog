@@ -1,7 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 
 import { useTranslations } from "@/components/i18n/locale-provider";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -28,31 +27,14 @@ function CollapsibleGroup({
     children: ReactNode;
     defaultCollapsed: boolean;
 }) {
-    const t = useTranslations();
-    const [collapsed, setCollapsed] = useState(defaultCollapsed);
     return (
         <FilterGroup
+            collapsible
+            defaultOpen={!defaultCollapsed}
             label={label}
-            aside={
-                <>
-                    {aside}
-                    <button
-                        type="button"
-                        className="nl-tier-group-toggle"
-                        aria-expanded={!collapsed}
-                        aria-label={`${label} ${t(collapsed ? "tiers.groupExpand" : "tiers.groupCollapse")}`}
-                        onClick={() => setCollapsed((value) => !value)}
-                    >
-                        <ChevronDown
-                            className="nl-filter-group__chevron"
-                            data-open={!collapsed}
-                            aria-hidden
-                        />
-                    </button>
-                </>
-            }
+            aside={aside}
         >
-            {collapsed ? null : children}
+            {children}
         </FilterGroup>
     );
 }
