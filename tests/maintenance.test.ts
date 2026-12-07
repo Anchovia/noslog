@@ -3,9 +3,17 @@ import { NextRequest } from "next/server";
 
 const mocks = vi.hoisted(() => ({
     getSession: vi.fn(),
+    getUncheckedSession: vi.fn(),
+    findUser: vi.fn(),
 }));
 
-vi.mock("@/lib/session", () => ({ default: mocks.getSession }));
+vi.mock("@/lib/session", () => ({
+    default: mocks.getSession,
+    getUncheckedSession: mocks.getUncheckedSession,
+}));
+vi.mock("@/lib/db", () => ({
+    default: { user: { findUnique: mocks.findUser } },
+}));
 
 import { proxy } from "@/proxy";
 import { getMaintenanceConfig } from "@/features/recovery/server/maintenance-config";
@@ -41,6 +49,71 @@ describe("점검 모드", () => {
         );
         expect(response?.headers.get("Cache-Control")).toBe("no-store");
         expect(mocks.getSession).not.toHaveBeenCalled();
+    });
+
+    describe("관리자 미리 보기", () => {
+        const withCookie = (path: string, method = "GET") =>
+            new NextRequest(`https://noslog.app${path}`, {
+                method,
+                headers: { cookie: "user_session_cookie=sealed" },
+            });
+        const rewritten = (response: Response | undefined) =>
+            response?.headers.get("x-middleware-rewrite") ===
+            "https://noslog.app/maintenance";
+
+        beforeEach(() => {
+            mocks.getUncheckedSession.mockResolvedValue({
+                id: 7,
+                sessionVersion: 2,
+                locale: "ko",
+            });
+            mocks.findUser.mockResolvedValue({
+                role: "admin",
+                sessionVersion: 2,
+            });
+        });
+
+        it("DB 로 확인한 관리자는 점검 중에도 화면을 본다", async () => {
+            const response = await proxy(withCookie("/music"));
+            expect(rewritten(response)).toBe(false);
+            expect(response?.status).not.toBe(503);
+        });
+
+        it("관리자가 아니면 점검 화면이다", async () => {
+            mocks.findUser.mockResolvedValue({
+                role: "user",
+                sessionVersion: 2,
+            });
+            expect(rewritten(await proxy(withCookie("/music")))).toBe(true);
+        });
+
+        it("세션 버전이 다르면 점검 화면이다", async () => {
+            mocks.findUser.mockResolvedValue({
+                role: "admin",
+                sessionVersion: 3,
+            });
+            expect(rewritten(await proxy(withCookie("/music")))).toBe(true);
+        });
+
+        it("DB 를 못 읽으면 점검 화면이다", async () => {
+            mocks.findUser.mockRejectedValue(new Error("down"));
+            expect(rewritten(await proxy(withCookie("/music")))).toBe(true);
+        });
+
+        it("쿠키가 없으면 DB 를 읽지 않는다", async () => {
+            const response = await proxy(
+                new NextRequest("https://noslog.app/music")
+            );
+            expect(rewritten(response)).toBe(true);
+            expect(mocks.findUser).not.toHaveBeenCalled();
+        });
+
+        it("API 와 쓰기 요청은 관리자도 막는다", async () => {
+            const api = await proxy(withCookie("/api/rankings"));
+            expect(api?.status).toBe(503);
+            const post = await proxy(withCookie("/music", "POST"));
+            expect(rewritten(post)).toBe(true);
+        });
     });
 
     it("API 요청에는 503 JSON을 반환한다", async () => {
