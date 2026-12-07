@@ -72,7 +72,8 @@ describe("GET /api/music-detail", () => {
             1,
             7,
             "ja",
-            true
+            true,
+            "basic"
         );
     });
 

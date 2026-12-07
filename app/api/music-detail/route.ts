@@ -38,6 +38,9 @@ export async function GET(request: Request) {
                     ? requestedPage
                     : 1;
 
+            const gradeMode =
+                params.get("grade") === "recital" ? "recital" : "basic";
+
             if (!index || !difficulty) {
                 return apiFailureResponse(
                     {
@@ -65,7 +68,8 @@ export async function GET(request: Request) {
                 page,
                 session.id,
                 locale,
-                showLocalizedTitle
+                showLocalizedTitle,
+                gradeMode
             );
             if (!data) {
                 return apiFailureResponse(

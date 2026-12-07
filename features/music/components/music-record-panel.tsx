@@ -21,7 +21,13 @@ import JudgementAnalysis from "./judgement-analysis";
 import RecentRecordPlays from "./recent-record-play";
 import ScoreImprovementChart from "./score-improvement-chart";
 
-export default function MusicRecordPanel({ data }: { data: MusicDetailProps }) {
+export default function MusicRecordPanel({
+    data,
+    gradeMode,
+}: {
+    data: MusicDetailProps;
+    gradeMode: "basic" | "recital";
+}) {
     const t = useTranslations();
     const locale = useLocale();
     const record = data.userPlayData;
@@ -53,29 +59,40 @@ export default function MusicRecordPanel({ data }: { data: MusicDetailProps }) {
                     <Disclosure heading="section" title={t("record.best")} open>
                         <div className="nl-record-best__body">
                             <div className="nl-record-best__head">
-                                <span
-                                    className="nl-record-best__rank nl-rank-display nl-toned"
-                                    data-tone={
-                                        grade ? gradeTone(grade) : undefined
-                                    }
-                                    aria-label={t("music.record.rankLabel", {
-                                        rank: grade ?? "—",
-                                    })}
-                                >
-                                    {grade ?? "—"}
-                                </span>
+                                {gradeMode === "basic" ? (
+                                    <span
+                                        className="nl-record-best__rank nl-rank-display nl-toned"
+                                        data-tone={
+                                            grade ? gradeTone(grade) : undefined
+                                        }
+                                        aria-label={t(
+                                            "music.record.rankLabel",
+                                            {
+                                                rank: grade ?? "—",
+                                            }
+                                        )}
+                                    >
+                                        {grade ?? "—"}
+                                    </span>
+                                ) : null}
                                 <div className="nl-record-best__score">
                                     <span
                                         className="nl-metric-display nl-toned"
                                         data-tone={
-                                            record
+                                            record && gradeMode === "basic"
                                                 ? scoreTone(record.score)
                                                 : undefined
                                         }
                                     >
-                                        {count(record?.score)}
+                                        {gradeMode === "recital"
+                                            ? record?.grade_recital
+                                                ? (
+                                                      record.grade_recital / 100
+                                                  ).toFixed(2)
+                                                : empty
+                                            : count(record?.score)}
                                     </span>
-                                    {record ? (
+                                    {record && gradeMode === "basic" ? (
                                         <span className="nl-metadata nl-muted">
                                             {formatProfileDate(
                                                 record.besttime,
@@ -155,10 +172,19 @@ export default function MusicRecordPanel({ data }: { data: MusicDetailProps }) {
                         </div>
                     </Disclosure>
                 </section>
-                <JudgementAnalysis data={data} />
+                {gradeMode === "basic" ? (
+                    <JudgementAnalysis data={data} />
+                ) : null}
                 <section className="nl-detail-box">
-                    <Disclosure title={t("record.progress")} heading="section">
-                        <ScoreImprovementChart points={data.scoreTrend} />
+                    <Disclosure
+                        title={t("record.progress")}
+                        heading="section"
+                        open
+                    >
+                        <ScoreImprovementChart
+                            points={data.scoreTrend}
+                            gradeMode={gradeMode}
+                        />
                     </Disclosure>
                 </section>
                 <section className="nl-detail-box">

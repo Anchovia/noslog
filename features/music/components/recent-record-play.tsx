@@ -94,14 +94,7 @@ export default function RecentRecordPlays({
         })[column as "sjust" | "just" | "good" | "miss"] ?? null;
     return (
         <div className="nl-recent-plays">
-            <div
-                className="nl-recent-plays__columns"
-                role="group"
-                aria-label={t("music.record.pickColumns")}
-            >
-                <span className="nl-recent-plays__label nl-metadata nl-muted">
-                    {t("music.record.pickColumns")}
-                </span>
+            <div className="nl-recent-plays__columns" role="group">
                 {COLUMNS.map((column) => {
                     const on = columns.includes(column);
                     return (

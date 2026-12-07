@@ -5,6 +5,8 @@ export const chartRankingRowSchema = z.object({
     rank: z.string(),
     score: z.number().int().positive(),
     fc_type: z.number().int(),
+    // Recital 순위에서만 쓰는 Recital 그레이드(100배 정수)
+    grade: z.number().int().nullish(),
     user_id: z.number().int().positive(),
     user: z.object({
         id: z.number().int().positive(),

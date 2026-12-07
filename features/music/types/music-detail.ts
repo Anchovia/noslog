@@ -94,6 +94,10 @@ export interface PerformanceTrendPoint {
     play_time: string;
 }
 
+/** 해금 단계가 가리키는 상세 화면: 미션 빙고(표지 악곡이 이 곡인 빙고), 검정(합격 보상이 이 곡인 검정) */
+export type UnlockLink =
+    { kind: "bingo"; id: number } | { kind: "exam"; slug: string };
+
 export interface ChartDetail {
     id: number;
     level: number;
@@ -105,7 +109,7 @@ export interface ChartDetail {
     released_at: string | null;
     unlock_condition: string | null;
     /** 이 난이도의 해금 단계: 이름은 보는 언어로 번역된다 */
-    unlockSteps: UnlockStep[];
+    unlockSteps: (UnlockStep & { link: UnlockLink | null })[];
     play_video_url: string | null;
     chart_preview_url: string | null;
     has_published_pattern: boolean;

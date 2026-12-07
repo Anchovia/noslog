@@ -56,11 +56,13 @@ export default function MusicDetailPage({
         difficulty: initialData.difficulty,
         tab: initialData.activeTab,
         page: initialData.ranking.page,
+        gradeMode: "basic" as "basic" | "recital",
     });
     const initialTarget =
         selection.difficulty === initialData.difficulty &&
         selection.tab === initialData.activeTab &&
-        selection.page === initialData.ranking.page;
+        selection.page === initialData.ranking.page &&
+        selection.gradeMode === "basic";
     const query = useQuery({
         ...musicDetailQueryOptions({
             index: initialData.music.index,
@@ -97,8 +99,11 @@ export default function MusicDetailPage({
                 `/music/${encodeURIComponent(initialData.music.index)}/${difficulty.toLowerCase()}${params.size ? `?${params}` : ""}`
             )
         );
-        setSelection({ difficulty, tab, page });
+        setSelection((current) => ({ ...current, difficulty, tab, page }));
     };
+    // 그레이드 전환은 헤더, 개요, 순위가 함께 쓴다. 바꾸면 순위는 첫 쪽부터
+    const changeGradeMode = (gradeMode: "basic" | "recital") =>
+        setSelection((current) => ({ ...current, gradeMode, page: 1 }));
     useEffect(() => {
         if (selection.tab !== "ranking" || !data) return;
         const url = new URL(window.location.href);
@@ -127,7 +132,7 @@ export default function MusicDetailPage({
                 pageValue > 0
                     ? pageValue
                     : 1;
-            setSelection({ difficulty, tab, page });
+            setSelection((current) => ({ ...current, difficulty, tab, page }));
         };
         const invalidate = () =>
             void client.invalidateQueries({
@@ -150,6 +155,8 @@ export default function MusicDetailPage({
                     chart={headerData?.chartDetail ?? null}
                     pending={!data}
                     record={headerData?.userPlayData ?? null}
+                    gradeMode={selection.gradeMode}
+                    onGradeModeChange={changeGradeMode}
                     signedIn={headerData?.isLoggedIn ?? initialData.isLoggedIn}
                     loginHref={href(
                         `/login?returnTo=${encodeURIComponent(
@@ -234,14 +241,21 @@ export default function MusicDetailPage({
                         )
                     ) : null}
                     {data && selection.tab === "detail" ? (
-                        <OverviewPanel data={data} />
+                        <OverviewPanel
+                            data={data}
+                            gradeMode={selection.gradeMode}
+                        />
                     ) : null}
                     {data && selection.tab === "record" ? (
-                        <MusicRecordPanel data={data} />
+                        <MusicRecordPanel
+                            data={data}
+                            gradeMode={selection.gradeMode}
+                        />
                     ) : null}
                     {data && selection.tab === "ranking" ? (
                         <MusicRankingPanel
                             data={data}
+                            gradeMode={selection.gradeMode}
                             focusRequested={() => focusRanking.current}
                             onFocused={() => {
                                 focusRanking.current = false;

@@ -71,9 +71,11 @@ function FullComboMark({ fcType }: { fcType: number }) {
 function ChartLeaderboardRow({
     row,
     current,
+    gradeMode,
 }: {
     row: ChartRankingRow;
     current: boolean;
+    gradeMode: "basic" | "recital";
 }) {
     const t = useTranslations();
     const href = useLocalizedHref();
@@ -119,19 +121,27 @@ function ChartLeaderboardRow({
                     ) : null}
                 </div>
             </div>
-            <span className="nl-chart-leaderboard__result">
-                <ScoreGrade rank={pianist ? "P" : row.rank} />
-                {/* 점수 = 목표 색(950k S 노랑, 990k, Pianist), 950k 아래는 기본 글자색: 내 기록, 개요 점수와 같은 색 */}
-                <span
-                    className="nl-player-row__value nl-metric-value nl-toned"
-                    data-tone={pianist ? "pianist" : scoreTone(row.score)}
-                >
-                    {row.score.toLocaleString(locale)}
+            {gradeMode === "recital" ? (
+                <span className="nl-chart-leaderboard__result">
+                    <span className="nl-player-row__value nl-metric-value">
+                        {row.grade == null ? "—" : (row.grade / 100).toFixed(2)}
+                    </span>
                 </span>
-                <FullComboMark
-                    fcType={row.score >= 1_000_000 ? 3 : row.fc_type}
-                />
-            </span>
+            ) : (
+                <span className="nl-chart-leaderboard__result">
+                    <ScoreGrade rank={pianist ? "P" : row.rank} />
+                    {/* 점수 = 목표 색(950k S 노랑, 990k, Pianist), 950k 아래는 기본 글자색: 내 기록, 개요 점수와 같은 색 */}
+                    <span
+                        className="nl-player-row__value nl-metric-value nl-toned"
+                        data-tone={pianist ? "pianist" : scoreTone(row.score)}
+                    >
+                        {row.score.toLocaleString(locale)}
+                    </span>
+                    <FullComboMark
+                        fcType={row.score >= 1_000_000 ? 3 : row.fc_type}
+                    />
+                </span>
+            )}
         </li>
     );
 }
@@ -169,11 +179,14 @@ function ChartLeaderboardRowSkeleton() {
 export default function ChartLeaderboard({
     rows,
     currentUserId,
+    gradeMode = "basic",
     emptyMessage,
     skeletonRows,
 }: {
     rows: ChartRankingRow[];
     currentUserId?: number;
+    /** recital 이면 값 칸이 Recital 그레이드(등급 메달, 점수, FC 없이) */
+    gradeMode?: "basic" | "recital";
     /** 기록이 0명일 때 표 머리 줄 없이 왼쪽 정렬 안내 한 줄만(「내 기록」 빈 상태와 같은 꼴) */
     emptyMessage?: string;
     /** 불러오는 동안 같은 줄 틀의 스켈레톤 N줄 */
@@ -192,9 +205,13 @@ export default function ChartLeaderboard({
                     {t("rankings.column.player")}
                 </span>
                 <span className="nl-ranking-head__value">
-                    <span>{t("music.trend.score")}</span>
+                    <span>
+                        {gradeMode === "recital"
+                            ? t("detail.grade")
+                            : t("music.trend.score")}
+                    </span>
                 </span>
-                <FullComboMark fcType={0} />
+                {gradeMode === "recital" ? null : <FullComboMark fcType={0} />}
             </div>
             {skeletonRows ? (
                 <ol className="nl-global-ranking-list" aria-hidden="true">
@@ -216,6 +233,7 @@ export default function ChartLeaderboard({
                             key={row.user_id}
                             row={row}
                             current={row.user_id === currentUserId}
+                            gradeMode={gradeMode}
                         />
                     ))}
                 </ol>

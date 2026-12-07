@@ -18,12 +18,14 @@ import ScoreScatter from "./score-scatter";
 
 export default function MusicRankingPanel({
     data,
+    gradeMode,
     onPageChange,
     busy = false,
     focusRequested,
     onFocused,
 }: {
     data: MusicDetailProps;
+    gradeMode: "basic" | "recital";
     onPageChange: (page: number) => void;
     busy?: boolean;
     focusRequested?: () => boolean;
@@ -89,7 +91,7 @@ export default function MusicRankingPanel({
                     </IntentLink>
                 ) : null}
             </div>
-            {empty ? null : (
+            {empty || gradeMode === "recital" ? null : (
                 <ScoreScatter
                     scores={data.chartDetail.scoreSeries}
                     distribution={data.chartDetail.scoreDistribution}
@@ -121,6 +123,7 @@ export default function MusicRankingPanel({
                 <ChartLeaderboard
                     rows={rows}
                     currentUserId={user?.user_id}
+                    gradeMode={gradeMode}
                     emptyMessage={t("music.ranking.empty")}
                 />
                 {empty ? null : (
