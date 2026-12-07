@@ -1,6 +1,6 @@
 {
     "name": "noslog",
-    "version": "3.0.0",
+    "version": "3.0.1",
     "private": true,
     "scripts": {
         "predev": "npm run generate:jacket-manifest",
