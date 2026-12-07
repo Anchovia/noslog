@@ -1,5 +1,6 @@
 import "server-only";
 
+import { notifyAdminTodo } from "@/features/social/server/admin-alert";
 import db from "@/lib/db";
 
 // 동기화 시도 기록(DataSync) 읽기, 쓰기: 동기화 API 에서 옮김
@@ -29,7 +30,8 @@ export async function createSyncAttempt(
     syncScope: "full" | "recent",
     receivedPlays: number
 ): Promise<SyncAttemptResult> {
-    return db.$transaction(async (tx) => {
+    let timedOut = false;
+    const attempt = await db.$transaction<SyncAttemptResult>(async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(73051, ${userId}::integer)`;
 
         const now = new Date();
@@ -63,6 +65,7 @@ export async function createSyncAttempt(
                     completedAt: now,
                 },
             });
+            timedOut = true;
         } else if (latestSync) {
             const elapsed = now.getTime() - latestSync.startedAt.getTime();
             if (elapsed < SYNC_COOLDOWN_MS) {
@@ -91,6 +94,9 @@ export async function createSyncAttempt(
             previousCompleted: latestSync?.status === "completed",
         };
     });
+    // 처리 시간이 지난 이전 시도를 실패로 닫은 것도 새 실패 건이다
+    if (timedOut) notifyAdminTodo("syncFailed");
+    return attempt;
 }
 
 /** 처리를 마친 시도: 안내(제외한 채보 등)가 있으면 errorMessage 에 남긴다 */
@@ -124,4 +130,5 @@ export async function failSyncAttempt(syncId: number, message: string) {
             completedAt: new Date(),
         },
     });
+    notifyAdminTodo("syncFailed");
 }

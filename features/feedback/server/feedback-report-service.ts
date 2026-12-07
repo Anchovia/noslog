@@ -7,6 +7,7 @@ import {
     type FeedbackReportFormValues,
     feedbackReportInputFromFormData,
 } from "@/features/feedback/schemas/feedback-report-schema";
+import { notifyAdminTodo } from "@/features/social/server/admin-alert";
 import type { ActionResult } from "@/lib/actions/result";
 import { actionValidationFailure } from "@/lib/actions/validation";
 import {
@@ -146,6 +147,7 @@ export async function submitFeedbackReport(
             if (imageUrl) await cleanupFeedbackImage(imageUrl, userId);
             return { success: false, message: t("feedback.dailyLimit") };
         }
+        notifyAdminTodo("feedback");
         revalidatePath("/admin");
         revalidatePath("/admin/feedback");
         return { success: true, message: t("feedback.success") };

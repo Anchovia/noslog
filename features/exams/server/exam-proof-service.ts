@@ -9,6 +9,7 @@ import {
     type ExamProofSubmissionFormValues,
     examProofSubmissionInputFromFormData,
 } from "@/features/exams/schemas/exam-proof-schema";
+import { notifyAdminTodo } from "@/features/social/server/admin-alert";
 import type { ActionResult } from "@/lib/actions/result";
 import { actionValidationFailure } from "@/lib/actions/validation";
 import {
@@ -259,6 +260,7 @@ export async function submitExamProof(
         id: number;
         proofImageUrl: string | null;
     }[];
+    let created: boolean;
     try {
         await stripPrivateImageBlobMetadata(proofImageUrl);
         rejectedSubmissions = await db.examSubmission.findMany({
@@ -270,7 +272,7 @@ export async function submitExamProof(
             select: { id: true, proofImageUrl: true },
         });
 
-        await db.$transaction(async (tx) => {
+        created = await db.$transaction(async (tx) => {
             // 같은 사용자의 동시 제출을 직렬화하고 잠금 안에서 중복을 다시 확한다
             await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
             const pending = await tx.examSubmission.findFirst({
@@ -278,7 +280,7 @@ export async function submitExamProof(
                 select: { proofImageUrl: true },
             });
             if (pending) {
-                if (pending.proofImageUrl === proofImageUrl) return;
+                if (pending.proofImageUrl === proofImageUrl) return false;
                 throw new Error("Exam submission is already pending");
             }
             if (rejectedSubmissions.length > 0) {
@@ -297,6 +299,7 @@ export async function submitExamProof(
                     proofImageUrl,
                 },
             });
+            return true;
         });
     } catch (error) {
         logServerError(error, {
@@ -310,6 +313,7 @@ export async function submitExamProof(
         };
     }
 
+    if (created) notifyAdminTodo("examSubmission");
     await Promise.all(
         rejectedSubmissions.map(({ proofImageUrl: rejectedProofUrl }) =>
             deleteBlobIfOwned(rejectedProofUrl)

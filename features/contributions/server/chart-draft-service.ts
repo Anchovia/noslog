@@ -11,6 +11,7 @@ import {
     USER_DRAFT_MAX_OPEN,
     userDraftDocumentSchema,
 } from "@/features/contributions/schemas/chart-draft-schema";
+import { notifyAdminTodo } from "@/features/social/server/admin-alert";
 import type { ActionResult } from "@/lib/actions/result";
 import { hasChartNoteConflicts } from "@/lib/chart-pattern/editor";
 import {
@@ -324,6 +325,7 @@ export async function submitMyChartDraft(
         });
         if (!submitted.count)
             return { success: false, message: t("contribution.draft.locked") };
+        notifyAdminTodo("chartDraft");
         revalidatePath("/admin");
         revalidatePath("/admin/contributions");
         return { success: true, message: t("contribution.draft.submitted") };

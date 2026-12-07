@@ -6,6 +6,7 @@ import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 
 import { updateMusic } from "@/features/music/server/update-music";
+import { notifyAdminTodo } from "@/features/social/server/admin-alert";
 import type {
     BemaniMusicCatalogInput,
     SyncMusicInput,
@@ -357,6 +358,7 @@ async function recordPendingCatalogCandidates(
         return created.length;
     });
 
+    if (createdCount > 0) notifyAdminTodo("catalogUpdate");
     return unseen.length - createdCount;
 }
 
