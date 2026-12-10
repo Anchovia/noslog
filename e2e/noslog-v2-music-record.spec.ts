@@ -188,7 +188,7 @@ test("Record preserves primary order and exposes exact values to keyboard and to
         "8px"
     );
     // 다섯 구역이 한 목록(구역 펼침): 최고 기록, 음표별 성공률(독립 구역), 판정 분석은 기본 펼침,
-    // 성장 추이, 최근 플레이는 기본 접힘
+    // 성장 추이는 기본 펼침, 최근 플레이는 기본 접힘
     const sections = page.locator(
         ".nl-record-disclosures details.nl-disclosure"
     );
@@ -200,7 +200,7 @@ test("Record preserves primary order and exposes exact values to keyboard and to
         "최근 플레이",
     ]);
     await expect(sections.nth(2)).toHaveClass(/nl-record-analysis/);
-    await expect(sections.nth(3)).not.toHaveAttribute("open");
+    await expect(sections.nth(3)).toHaveAttribute("open", "");
     await expect(sections.nth(4)).not.toHaveAttribute("open");
     // 구역 사이는 상자 사이 16
     await expect(page.locator(".nl-record-disclosures")).toHaveCSS(
@@ -213,7 +213,6 @@ test("Record preserves primary order and exposes exact values to keyboard and to
     await expect(page.locator(".nl-record-best__facts")).not.toContainText(
         "1,204x"
     );
-    await sections.nth(3).locator("> summary").click();
     const chart = page.getByRole("figure", {
         name: "최고 점수",
         exact: true,

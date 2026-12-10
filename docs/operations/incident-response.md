@@ -6,7 +6,7 @@
 
 ## 1. 점검 켜기
 
-Vercel 운영 환경 변수에서 `MAINTENANCE_MODE=true` 로 바꾸고 다시 배포한다. 공개 화면과 API 가 503 이 되고 앱의 DB 연결은 읽기 전용이 된다. `/login` · `/admin` · `/discord/` 와 cron 은 점검 중에도 열려 있다. cron 은 읽기 전용 연결로 돈다.
+Vercel 운영 환경 변수에서 `MAINTENANCE_MODE=true` 로 바꾸고 다시 배포한다. 공개 화면과 API 가 503 이 되고 앱의 DB 연결은 읽기 전용이 된다. `/login` · `/admin` · `/discord/` 와 cron 은 점검 중에도 열려 있다. 관리자로 로그인해 있으면 DB 로 역할을 다시 확인한 뒤 일반 화면(GET)도 볼 수 있다. API 와 쓰기는 관리자도 막힌다. cron 은 읽기 전용 연결로 돈다.
 
 ## 2. 로그 내보내기
 

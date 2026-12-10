@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ArrowLeftRight, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -11,6 +11,7 @@ import {
     useTranslations,
 } from "@/components/i18n/locale-provider";
 import MusicJacket from "@/components/music/music-jacket";
+import IconButton from "@/components/ui/icon-button";
 import IntentLink from "@/components/ui/intent-link";
 import StatStrip from "@/components/ui/stat-strip";
 import ChartDraftEntry from "@/features/contributions/components/chart-draft-entry";
@@ -76,6 +77,8 @@ export default function MusicEntityHeader({
     record = null,
     signedIn = false,
     loginHref,
+    gradeMode,
+    onGradeModeChange,
     children,
 }: {
     music: MusicInfo;
@@ -85,10 +88,13 @@ export default function MusicEntityHeader({
     /** 선택한 채보의 내 최고 기록: 제목 옆 등급 아이콘, 수치 상자 맨 위 「그레이드」 줄 */
     record?: Pick<
         UserPlayData,
-        "score" | "rank" | "fc_type" | "grade_basic"
+        "score" | "rank" | "fc_type" | "grade_basic" | "grade_recital"
     > | null;
     signedIn?: boolean;
     loginHref: string;
+    /** 그레이드 전환: 개요, 기록, 순위가 함께 쓰는 값이라 악곡 상세 페이지가 들고 있다 */
+    gradeMode: "basic" | "recital";
+    onGradeModeChange: (mode: "basic" | "recital") => void;
     /** 난이도 세그먼트: 자켓, 제목 아래, 수치 띠 위 */
     children?: ReactNode;
 }) {
@@ -187,52 +193,85 @@ export default function MusicEntityHeader({
     // 그레이드 줄: 위 「그레이드」(control), 내 Grd(정수, 소수 모두 24/32, 막대 위치 색) / 최대 Grd(Pianist 색, 모르면 흐린: ),
     // 아래 진행 막대(0, 최대, 등급 색 그라데이션, 최대값을 모르면 빈 트랙)
     const formatGrade = (grade: number) => (grade / 100).toFixed(2).split(".");
-    const [grdWhole, grdFraction] = shownRecord
-        ? formatGrade(shownRecord.grade_basic)
-        : [];
-    const maxGrade = getMaxBasicGrade(constant, chart?.note_count, difficulty);
-    const progress = getGradeProgress(shownRecord?.grade_basic, maxGrade);
+    // Recital 은 최대 Grd 식을 모르니 최대값을 모르는 Basic 과 같이 그린다
+    const shownGrade =
+        gradeMode === "recital"
+            ? shownRecord?.grade_recital
+            : shownRecord?.grade_basic;
+    const [grdWhole, grdFraction] =
+        shownGrade === null || shownGrade === undefined
+            ? []
+            : formatGrade(shownGrade);
+    const maxGrade =
+        gradeMode === "recital"
+            ? null
+            : getMaxBasicGrade(constant, chart?.note_count, difficulty);
+    const progress = getGradeProgress(shownGrade, maxGrade);
     const myBest = (
         <div className="nl-my-best" role="group" aria-label={t("detail.grade")}>
             <div className="nl-my-best__row">
-                <span className="nl-control">{t("detail.grade")}</span>
-                {shownRecord ? (
-                    <span className="nl-my-best__grd">
-                        <span
-                            className="nl-my-best__grd-value nl-page-title"
-                            style={
-                                maxGrade === null
-                                    ? undefined
-                                    : { color: gradeProgressColor(progress) }
-                            }
-                        >
-                            {grdWhole}
-                            <span className="nl-my-best__grd-fraction nl-component-title">
-                                .{grdFraction}
+                <span className="nl-control">
+                    {gradeMode === "recital" ? "Recital" : "Basic"}{" "}
+                    {t("detail.grade")}
+                </span>
+                <span className="nl-my-best__end">
+                    <IconButton
+                        size="compact"
+                        label={
+                            gradeMode === "recital"
+                                ? t("detail.gradeSwitchToBasic")
+                                : t("detail.gradeSwitchToRecital")
+                        }
+                        onClick={() =>
+                            onGradeModeChange(
+                                gradeMode === "recital" ? "basic" : "recital"
+                            )
+                        }
+                    >
+                        <ArrowLeftRight aria-hidden />
+                    </IconButton>
+                    {shownRecord && grdWhole !== undefined ? (
+                        <span className="nl-my-best__grd">
+                            <span
+                                className="nl-my-best__grd-value nl-page-title"
+                                style={
+                                    maxGrade === null
+                                        ? undefined
+                                        : {
+                                              color: gradeProgressColor(
+                                                  progress
+                                              ),
+                                          }
+                                }
+                            >
+                                {grdWhole}
+                                <span className="nl-my-best__grd-fraction nl-component-title">
+                                    .{grdFraction}
+                                </span>
+                            </span>
+                            <span className="nl-body-secondary nl-muted nl-my-best__grd-max">
+                                /{" "}
+                                {maxGrade === null ? (
+                                    "—"
+                                ) : (
+                                    <span className="nl-my-best__grd-max-value">
+                                        {formatGrade(maxGrade).join(".")}
+                                    </span>
+                                )}
                             </span>
                         </span>
-                        <span className="nl-body-secondary nl-muted nl-my-best__grd-max">
-                            /{" "}
-                            {maxGrade === null ? (
-                                "—"
-                            ) : (
-                                <span className="nl-my-best__grd-max-value">
-                                    {formatGrade(maxGrade).join(".")}
-                                </span>
-                            )}
-                        </span>
-                    </span>
-                ) : !signedIn ? (
-                    <IntentLink
-                        className="nl-heading-link nl-control"
-                        href={loginHref}
-                    >
-                        {t("detail.myBestLogin")}
-                        <ChevronRight aria-hidden />
-                    </IntentLink>
-                ) : (
-                    <span className="nl-body nl-muted">—</span>
-                )}
+                    ) : !signedIn ? (
+                        <IntentLink
+                            className="nl-heading-link nl-control"
+                            href={loginHref}
+                        >
+                            {t("detail.myBestLogin")}
+                            <ChevronRight aria-hidden />
+                        </IntentLink>
+                    ) : (
+                        <span className="nl-body nl-muted">—</span>
+                    )}
+                </span>
             </div>
             <div
                 className="nl-bar-list__track nl-grade-progress"

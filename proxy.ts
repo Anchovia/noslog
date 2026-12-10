@@ -69,6 +69,33 @@ const routes: {
     },
 } as const;
 
+const SESSION_COOKIE_NAME = "user_session_cookie";
+
+/**
+ * 점검 중 관리자 미리 보기: 화면(GET, HEAD)만, API 는 제외.
+ * 쿠키의 role 은 오래된 값일 수 있어 믿지 않고 DB 의 역할과 세션 버전을 다시 읽는다.
+ * DB 를 못 읽거나 하나라도 맞지 않으면 점검 화면으로 돌린다(닫힌 쪽으로 실패)
+ */
+async function isMaintenanceAdminPreview(request: NextRequest) {
+    if (request.method !== "GET" && request.method !== "HEAD") return false;
+    if (request.nextUrl.pathname.startsWith("/api/")) return false;
+    if (!request.cookies.has(SESSION_COOKIE_NAME)) return false;
+    try {
+        const session = await getUncheckedSession();
+        if (!session.id) return false;
+        const user = await db.user.findUnique({
+            where: { id: session.id },
+            select: { role: true, sessionVersion: true },
+        });
+        return (
+            user?.role === "admin" &&
+            (session.sessionVersion ?? 0) === user.sessionVersion
+        );
+    } catch {
+        return false;
+    }
+}
+
 // event 는 Next 가 늘 넘기지만, 기존 테스트처럼 요청만 넘겨 부르는 경우도 있어 선택으로 둔다
 export async function proxy(request: NextRequest, event?: NextFetchEvent) {
     const requestedPathname = request.nextUrl.pathname;
@@ -91,7 +118,10 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
         return;
     }
 
-    if (process.env.MAINTENANCE_MODE?.toLowerCase() === "true") {
+    if (
+        process.env.MAINTENANCE_MODE?.toLowerCase() === "true" &&
+        !(await isMaintenanceAdminPreview(request))
+    ) {
         const maintenanceCookie =
             request.cookies.get(LOCALE_COOKIE_NAME)?.value;
         const maintenanceLocale =

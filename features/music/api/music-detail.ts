@@ -15,10 +15,19 @@ export type MusicDetailQuery = {
     page: number;
     locale: Locale;
     accountId?: number;
+    /** 순위 줄의 기준: basic 은 점수, recital 은 Recital 그레이드 */
+    gradeMode?: "basic" | "recital";
 };
 
 function normalizeMusicDetailPage(tab: DetailTab, page: number) {
     return tab === "ranking" ? Math.max(1, page) : 1;
+}
+
+// 내 기록, 순위가 있는 탭(개요, 기록, 순위)만 기준이 달라진다
+function normalizeGradeMode(query: MusicDetailQuery) {
+    return query.gradeMode === "recital" && query.tab !== "tier"
+        ? "recital"
+        : "basic";
 }
 
 export function musicDetailQueryRootKey(index: string) {
@@ -32,6 +41,7 @@ export function musicDetailQueryKey(query: MusicDetailQuery) {
         query.tab,
         normalizeMusicDetailPage(query.tab, query.page),
         query.locale,
+        ...(normalizeGradeMode(query) === "recital" ? ["recital"] : []),
         ...(query.accountId ? [query.accountId] : []),
     ] as const;
 }
@@ -43,6 +53,9 @@ async function fetchMusicDetail(query: MusicDetailQuery, signal?: AbortSignal) {
         tab: query.tab,
         page: String(normalizeMusicDetailPage(query.tab, query.page)),
         locale: query.locale,
+        ...(normalizeGradeMode(query) === "recital"
+            ? { grade: "recital" }
+            : {}),
     });
     const response = await fetch(`/api/music-detail?${params}`, {
         cache: "no-store",

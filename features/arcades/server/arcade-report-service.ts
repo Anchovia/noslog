@@ -7,6 +7,7 @@ import {
     arcadeReportInputFromFormData,
     createArcadeReportSchema,
 } from "@/features/arcades/schemas/arcade-report-schema";
+import { notifyAdminTodo } from "@/features/social/server/admin-alert";
 import type { ActionResult } from "@/lib/actions/result";
 import { actionValidationFailure } from "@/lib/actions/validation";
 import {
@@ -116,6 +117,7 @@ export async function submitArcadeReport(
         });
         if (!saved)
             return { success: false, message: t("feedback.dailyLimit") };
+        notifyAdminTodo("arcadeReport");
         revalidatePath("/admin/feedback");
         // 공개 오락실 화면의 열린 신고 수(캐시)도 바로 바뀌게
         updateTag(CACHE_TAGS.arcades);

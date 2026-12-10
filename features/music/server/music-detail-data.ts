@@ -348,6 +348,23 @@ export async function getUserChartPerformanceTrend(
     }));
 }
 
+// Recital 성장 추이: 기록 시점 상태(snapshot)의 그레이드만 있다. 값은 score 칸에 그레이드(x100)를 담는다
+export async function getUserChartGradeTrend(userId: number, chartId: number) {
+    const snapshots = await db.chartRecordSnapshot.findMany({
+        where: { userId, chartId, gradeRecital: { gt: 0 } },
+        select: { id: true, gradeRecital: true, rank: true, createdAt: true },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    });
+    return selectScoreImprovements(
+        snapshots.map((snapshot) => ({
+            id: snapshot.id,
+            score: snapshot.gradeRecital!,
+            rank: snapshot.rank,
+            play_time: formatKstPlayTime(snapshot.createdAt),
+        }))
+    );
+}
+
 export async function getUserChartScoreTrend(
     userId: number,
     chartId: number,

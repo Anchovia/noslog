@@ -120,6 +120,12 @@
 .noslog-ui .nl-my-best .nl-heading-link {
     color: var(--nl-content-strong);
 }
+.noslog-ui .nl-my-best__end {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--nl-spacing-4);
+}
 .noslog-ui .nl-my-best__row {
     display: flex;
     align-items: center;
@@ -480,10 +486,6 @@
     flex-direction: column;
     gap: var(--nl-spacing-12);
     min-width: 0;
-    padding: var(--nl-box-padding);
-    border-radius: var(--nl-box-radius);
-    background: var(--nl-surface-surface);
-    box-shadow: var(--nl-box-shadow);
 }
 .noslog-ui .nl-recent-plays__columns {
     display: flex;
@@ -525,12 +527,6 @@
 .noslog-ui .nl-recent-plays__table :is(th, td):nth-child(2) {
     width: var(--nl-spacing-64);
 }
-.noslog-ui .nl-recent-plays__table :is(th, td):first-child {
-    padding-inline-start: 0;
-}
-.noslog-ui .nl-recent-plays__table :is(th, td):last-child {
-    padding-inline-end: 0;
-}
 .noslog-ui .nl-recent-plays__table th[data-column="timing"],
 .noslog-ui .nl-recent-plays__table td[data-column="timing"] {
     text-align: start;
@@ -561,6 +557,9 @@
         border-radius: var(--nl-box-radius);
         background: var(--nl-surface-surface);
         box-shadow: var(--nl-box-shadow);
+    }
+    .noslog-ui .nl-music-detail__layout .nl-tag.nl-music-entity__category {
+        background: var(--nl-surface-control);
     }
     .noslog-ui .nl-music-detail__layout > .nl-area {
         display: contents;
@@ -752,9 +751,6 @@
         flex-wrap: nowrap;
         justify-content: space-between;
         column-gap: var(--nl-spacing-8);
-    }
-    .noslog-ui .nl-recent-plays__label {
-        display: none;
     }
     .noslog-ui .nl-recent-plays__columns {
         flex-wrap: nowrap;

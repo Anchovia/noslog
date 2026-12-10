@@ -20,6 +20,7 @@ import {
     contributionAwardQuery,
     refreshContributionViews,
 } from "@/features/contributions/server/contribution-point-service";
+import { notifyAdminTodo } from "@/features/social/server/admin-alert";
 import type { ActionResult } from "@/lib/actions/result";
 import { actionValidationFailure } from "@/lib/actions/validation";
 import { requireAdmin } from "@/lib/admin";
@@ -121,9 +122,9 @@ export async function submitChartFieldProposal(
                     where: { id: existing.id },
                     data: values,
                 });
-                return true;
+                return "updated";
             }
-            if (!within) return false;
+            if (!within) return "limit";
             await tx.chartFieldProposal.create({
                 data: {
                     ...values,
@@ -132,14 +133,15 @@ export async function submitChartFieldProposal(
                     field: data.field,
                 },
             });
-            return true;
+            return "created";
         });
-        if (!saved) {
+        if (saved === "limit") {
             return {
                 success: false,
                 message: t("contribution.proposal.dailyLimit"),
             };
         }
+        if (saved === "created") notifyAdminTodo("proposal");
         revalidatePath("/admin");
         revalidatePath("/admin/contributions");
         return {

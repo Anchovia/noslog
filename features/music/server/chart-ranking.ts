@@ -28,17 +28,27 @@ function visiblePlayers(includeUserId: number) {
     return Prisma.sql`(u.hide_play_scores = false OR u.id = ${includeUserId})`;
 }
 
+export type ChartRankingMode = "basic" | "recital";
+
 const queryChartRanking = (
     chartId: number,
     requestedPage: number,
-    includeUserId = 0
+    includeUserId = 0,
+    mode: ChartRankingMode = "basic"
 ) =>
     db.$transaction(
         async (transaction) => {
+            // Recital 은 점수가 아니라 Recital 그레이드로 순위를 매긴다. 0 은 Recital 기록이 없다는 뜻
+            const recital = mode === "recital";
+            const valueColumn = recital
+                ? Prisma.sql`p.grade_recital`
+                : Prisma.sql`p.score`;
             const totalCount = await transaction.playData.count({
                 where: {
                     chartId: chartId,
-                    score: { gt: 0 },
+                    ...(recital
+                        ? { gradeRecital: { gt: 0 } }
+                        : { score: { gt: 0 } }),
                     user: {
                         OR: [{ hidePlayScores: false }, { id: includeUserId }],
                     },
@@ -49,15 +59,15 @@ const queryChartRanking = (
             // 같은 점수는 먼저 달성한 사람이 앞: best_at. 시각 모름(예전 「1970」 자리표시)은 예전처럼 가장 이른 값으로
             const rows = await transaction.$queryRaw<unknown[]>`
             WITH ranked AS (
-                SELECT p.user_id, p.rank, p.score, p.fc_type,
-                    (RANK() OVER (ORDER BY p.score DESC))::integer AS position,
-                    ROW_NUMBER() OVER (ORDER BY p.score DESC,
+                SELECT p.user_id, p.rank, p.score, p.fc_type, p.grade_recital AS grade,
+                    (RANK() OVER (ORDER BY ${valueColumn} DESC))::integer AS position,
+                    ROW_NUMBER() OVER (ORDER BY ${valueColumn} DESC,
                         p.best_at ASC NULLS FIRST,
                         p.user_id ASC) AS row_number
                 FROM play_data p JOIN users u ON u.id = p.user_id
-                WHERE p.chart_id = ${chartId} AND p.score > 0 AND ${visiblePlayers(includeUserId)}
+                WHERE p.chart_id = ${chartId} AND ${valueColumn} > 0 AND ${visiblePlayers(includeUserId)}
             )
-            SELECT r.position, r.rank, r.score, r.fc_type, r.user_id,
+            SELECT r.position, r.rank, r.score, r.fc_type, r.grade, r.user_id,
                 JSON_BUILD_OBJECT('id', u.id, 'username', u.username, 'avatar', u.avatar, 'country', u.country) AS "user"
             FROM ranked r JOIN users u ON u.id = r.user_id
             ORDER BY r.row_number
@@ -77,12 +87,13 @@ const queryChartRanking = (
 export function getChartRanking(
     chartId: number,
     requestedPage: number,
-    includeUserId = 0
+    includeUserId = 0,
+    mode: ChartRankingMode = "basic"
 ) {
-    return unstable_cache(queryChartRanking, ["music-detail-ranking-v4"], {
+    return unstable_cache(queryChartRanking, ["music-detail-ranking-v5"], {
         revalidate: PUBLIC_DATA_REVALIDATE_SECONDS,
         tags: [CACHE_TAGS.chartRankings, getChartRankingTag(chartId)],
-    })(chartId, requestedPage, includeUserId);
+    })(chartId, requestedPage, includeUserId, mode);
 }
 
 /** 곡선 위 사진: 참가자가 이 수 이하면 모두, 넘으면 상위 몇 명(+ 나)만 */

@@ -11,10 +11,14 @@ const S_SCORE = 950_000;
 const DOMAIN_STEP = 10_000;
 const PLOT_HEIGHT = 212;
 
+const GRADE_DOMAIN_STEP = 1_000;
+
 export default function ScoreImprovementChart({
     points,
+    gradeMode = "basic",
 }: {
     points: ScoreTrendPoint[];
+    gradeMode?: "basic" | "recital";
 }) {
     const t = useTranslations();
     const locale = useLocale();
@@ -35,6 +39,15 @@ export default function ScoreImprovementChart({
                     ? "goal-pianist"
                     : undefined,
     }));
+    const recital = gradeMode === "recital";
+    const gradeLow = values.length
+        ? Math.floor(Math.min(...values) / GRADE_DOMAIN_STEP) *
+          GRADE_DOMAIN_STEP
+        : 0;
+    const gradeHigh = values.length
+        ? Math.ceil(Math.max(...values) / GRADE_DOMAIN_STEP) * GRADE_DOMAIN_STEP
+        : GRADE_DOMAIN_STEP;
+    const gradeText = (value: number) => (value / 100).toFixed(2);
     const last = points.length - 1;
     const ticks = [
         ...new Set(
@@ -59,21 +72,36 @@ export default function ScoreImprovementChart({
                     detail: formatDaysAgo(dimension, locale),
                 };
             })}
-            label={t("music.record.bestScore")}
+            label={t(
+                recital ? "music.record.bestGrade" : "music.record.bestScore"
+            )}
             dimensionLabel={t("record.date")}
-            valueLabel={t("music.record.bestScore")}
+            valueLabel={t(
+                recital ? "music.record.bestGrade" : "music.record.bestScore"
+            )}
             formatValue={(value) =>
-                t("music.record.points", {
-                    count: value.toLocaleString(locale),
-                })
+                recital
+                    ? gradeText(value)
+                    : t("music.record.points", {
+                          count: value.toLocaleString(locale),
+                      })
             }
-            formatAxis={(value) => `${value / 1000}k`}
-            domain={[knots[0], GOALS.at(-1)!]}
+            formatAxis={(value) =>
+                recital ? gradeText(value) : `${value / 1000}k`
+            }
+            domain={
+                recital
+                    ? [
+                          gradeLow,
+                          Math.max(gradeHigh, gradeLow + GRADE_DOMAIN_STEP),
+                      ]
+                    : [knots[0], GOALS.at(-1)!]
+            }
             emptyMessage={t("music.record.noRecord")}
             keepPlotGeometry
             plotHeight={PLOT_HEIGHT}
-            guides={guides}
-            lineSplit={S_SCORE}
+            guides={recital ? undefined : guides}
+            lineSplit={recital ? undefined : S_SCORE}
             showPoints={false}
             dimensionTickIndices={ticks}
             tooltipValueLabel={false}

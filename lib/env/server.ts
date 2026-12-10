@@ -51,6 +51,20 @@ export const serverEnv = createEnv({
                 { message: "DISCORD_WEBHOOK_URL must be a Discord webhook url" }
             )
             .optional(),
+        // 운영자 전용 채널에 관리자 「처리할 일」 새 건을 알린다. 형식은 위와 같고 없으면 보내지 않는다
+        DISCORD_ADMIN_WEBHOOK_URL: z
+            .url()
+            .refine(
+                (value) =>
+                    /^https:\/\/(?:discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(
+                        value
+                    ),
+                {
+                    message:
+                        "DISCORD_ADMIN_WEBHOOK_URL must be a Discord webhook url",
+                }
+            )
+            .optional(),
         X_CLIENT_ID: optionalSecret,
         X_CLIENT_SECRET: optionalSecret,
         X_TOKEN_KEY: optionalSecret,
@@ -82,6 +96,7 @@ export const serverEnv = createEnv({
         MUSECAT_REDIRECT_URI: process.env.MUSECAT_REDIRECT_URI,
         MUSECAT_TOKEN_KEY: process.env.MUSECAT_TOKEN_KEY,
         DISCORD_WEBHOOK_URL: process.env.DISCORD_WEBHOOK_URL,
+        DISCORD_ADMIN_WEBHOOK_URL: process.env.DISCORD_ADMIN_WEBHOOK_URL,
         X_CLIENT_ID: process.env.X_CLIENT_ID,
         X_CLIENT_SECRET: process.env.X_CLIENT_SECRET,
         X_TOKEN_KEY: process.env.X_TOKEN_KEY,

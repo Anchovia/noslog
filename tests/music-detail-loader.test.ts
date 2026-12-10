@@ -131,7 +131,12 @@ describe("music detail query orchestration", () => {
                 true
             );
             expect(mocks.stats).toHaveBeenCalledWith(12, hidden ? 7 : 0);
-            expect(mocks.ranking).toHaveBeenCalledWith(12, 2, hidden ? 7 : 0);
+            expect(mocks.ranking).toHaveBeenCalledWith(
+                12,
+                2,
+                hidden ? 7 : 0,
+                "basic"
+            );
             expect(mocks.players).toHaveBeenCalledWith(12, 31, hidden ? 7 : 0);
             expect(mocks.count).toHaveBeenCalledWith({
                 where: {

@@ -103,3 +103,28 @@ export async function deleteDiscordMessage(
         return networkFailure(error);
     }
 }
+
+export function isDiscordAdminConfigured() {
+    return Boolean(serverEnv.DISCORD_ADMIN_WEBHOOK_URL);
+}
+
+/** 운영자 전용 채널 웹훅으로 일반 메시지 한 줄을 보낸다. 메시지 id 를 쓰지 않아 wait 없이 보낸다 */
+export async function sendDiscordAdminMessage(
+    body: DiscordMessageBody
+): Promise<SocialDeliveryResult> {
+    const base = serverEnv.DISCORD_ADMIN_WEBHOOK_URL;
+    if (!base) throw new Error("DISCORD_ADMIN_WEBHOOK_URL is not configured");
+    try {
+        const response = await fetch(base, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(DISCORD_TIMEOUT_MS),
+            cache: "no-store",
+        });
+        if (!response.ok) return await failure(response);
+        return { kind: "delivered", status: response.status };
+    } catch (error) {
+        return networkFailure(error);
+    }
+}

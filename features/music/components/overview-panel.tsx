@@ -58,7 +58,13 @@ const PLACEHOLDER_METER = 1;
  * ④ 서열 변경 이력(접힘). 값이 없는 구역은 두지 않는다.
  * 채보 정보의 BPM, 노트 수, 길이, 수록일은 비어 있어도 줄을 두고 「추가」 로 기여를 받는다
  */
-export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
+export default function OverviewPanel({
+    data,
+    gradeMode,
+}: {
+    data: MusicDetailProps;
+    gradeMode: "basic" | "recital";
+}) {
     const t = useTranslations();
     const locale = useLocale();
     const href = useLocalizedHref();
@@ -179,12 +185,28 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
                   value: chart.unlockSteps.map((step, index) => (
                       <Fragment key={index}>
                           {index ? <br /> : null}
-                          {step.requires
-                              ? t("music.info.unlockRequires", {
-                                    title: step.requires.title,
-                                    difficulty: step.requires.difficulty,
-                                })
-                              : `${step.moved ? "→ " : ""}${step.name}`}
+                          {step.requires ? (
+                              t("music.info.unlockRequires", {
+                                  title: step.requires.title,
+                                  difficulty: step.requires.difficulty,
+                              })
+                          ) : step.link ? (
+                              <>
+                                  {step.moved ? "→ " : ""}
+                                  <IntentLink
+                                      className="nl-link"
+                                      href={href(
+                                          step.link.kind === "bingo"
+                                              ? `/bingo/${step.link.id}`
+                                              : `/exams/${step.link.slug}`
+                                      )}
+                                  >
+                                      {step.name}
+                                  </IntentLink>
+                              </>
+                          ) : (
+                              `${step.moved ? "→ " : ""}${step.name}`
+                          )}
                       </Fragment>
                   )),
               }
@@ -380,12 +402,24 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
                     <StatStrip
                         label={t("detail.record")}
                         items={[
-                            {
-                                key: "best",
-                                label: t("music.record.bestScore"),
-                                value: record.score.toLocaleString(locale),
-                                tone: scoreTone(record.score),
-                            },
+                            gradeMode === "recital"
+                                ? {
+                                      key: "best",
+                                      label: t("music.record.bestGrade"),
+                                      value: record.grade_recital
+                                          ? (
+                                                record.grade_recital / 100
+                                            ).toFixed(2)
+                                          : "—",
+                                  }
+                                : {
+                                      key: "best",
+                                      label: t("music.record.bestScore"),
+                                      value: record.score.toLocaleString(
+                                          locale
+                                      ),
+                                      tone: scoreTone(record.score),
+                                  },
                             // 순위가 없으면 칸을 만들지 않는다(수치 띠 규칙)
                             data.ranking.userRank
                                 ? {
@@ -491,6 +525,7 @@ export default function OverviewPanel({ data }: { data: MusicDetailProps }) {
                 <ChartLeaderboard
                     rows={data.ranking.rows.slice(0, 10)}
                     currentUserId={record?.user_id}
+                    gradeMode={gradeMode}
                     emptyMessage={t("music.ranking.empty")}
                 />
             </section>
