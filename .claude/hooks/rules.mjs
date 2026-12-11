@@ -10,13 +10,13 @@ import {
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-// 기준값은 이 리포 세션 기록으로 정했다(docs/decisions/2026-10-27-rule-enforcement-hooks.md)
+// 기준값은 이 리포 세션 기록으로 정했습니다.
 export const KOREAN_MIN_RATIO = 0.2;
 export const KOREAN_MIN_LETTERS = 40;
-// 쉰 시간은 보지 않고 컨텍스트 크기만 본다(docs/decisions/2026-12-01-handoff-context-only.md)
+// 쉰 시간은 보지 않고 컨텍스트 크기만 봅니다.
 export const HANDOFF_MIN_TOKENS = 800_000;
 
-/** 코드 블록, 인라인 코드, 인용 줄, URL 처럼 답한 언어와 상관없는 부분을 뺀 글. */
+/** 코드 블록, 인라인 코드, 인용 줄, URL처럼 답한 언어와 상관없는 부분을 뺀 글입니다. */
 export function stripNonProse(text) {
     return text
         .replace(/^ {0,3}(`{3,}|~{3,})[\s\S]*?(?:^ {0,3}\1|(?![\s\S]))/gm, " ")
@@ -26,7 +26,7 @@ export function stripNonProse(text) {
         .replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, " ");
 }
 
-/** 한글 글자 수, 라틴 글자 수, 한글 비율(한글 / (한글 + 라틴)). */
+/** 한글 글자 수와 라틴 글자 수와 한글 비율을 셉니다. 비율은 한글을 한글과 라틴의 합으로 나눈 값입니다. */
 export function hangulRatio(text) {
     const prose = stripNonProse(text);
     const hangul = (prose.match(/[가-힣ㄱ-ㆎ]/g) ?? []).length;
@@ -35,7 +35,7 @@ export function hangulRatio(text) {
     return { hangul, latin, ratio: letters === 0 ? 1 : hangul / letters };
 }
 
-/** 막을 이유, 막지 않으면 null. */
+/** 막을 이유를 돌려주고, 막지 않으면 null을 돌려줍니다. */
 export function judgeKorean(text, { stopHookActive = false } = {}) {
     if (stopHookActive || !text) return null;
     const { hangul, latin, ratio } = hangulRatio(text);
@@ -48,7 +48,7 @@ export function judgeKorean(text, { stopHookActive = false } = {}) {
     ].join(" ");
 }
 
-/** JSONL 끝부분을 줄 단위로 읽는다. 잘린 첫 줄과 깨진 줄은 버린다. */
+/** JSONL 끝부분을 줄 단위로 읽습니다. 잘린 첫 줄과 깨진 줄은 버립니다. */
 export function parseTail(chunk, { truncated }) {
     const lines = chunk.split("\n");
     if (truncated) lines.shift();
@@ -58,7 +58,7 @@ export function parseTail(chunk, { truncated }) {
         try {
             entries.push(JSON.parse(line));
         } catch {
-            // 쓰는 중인 마지막 줄일 수 있다. 다음 판정에서 다시 읽힌다.
+            // 쓰는 중인 마지막 줄일 수 있습니다. 다음 판정에서 다시 읽습니다.
         }
     }
     return entries;
@@ -72,7 +72,7 @@ export function isAssistant(entry) {
     );
 }
 
-/** 마지막 assistant 메시지(같은 message.id 줄들)의 글. 마지막 메시지에 글이 없으면 null. */
+/** 마지막 assistant 메시지(같은 message.id 줄들)의 글을 돌려주고, 마지막 메시지에 글이 없으면 null을 돌려줍니다. */
 export function lastAssistantText(entries) {
     const last = entries.findLast(isAssistant);
     if (!last) return null;
@@ -85,12 +85,12 @@ export function lastAssistantText(entries) {
     return texts.length ? texts.join("\n") : null;
 }
 
-/** 하네스가 넣은 메시지(<task-notification>, <side-sessions-event> 같은 태그로 시작). 막거나 안내하면 보고가 묻힌다. */
+/** 하네스가 넣은 메시지(<task-notification>, <side-sessions-event> 같은 태그로 시작)인지 봅니다. 이런 메시지를 막거나 안내하면 보고가 묻힙니다. */
 export function isMachinePrompt(prompt) {
     return /^\s*<[a-z]/i.test(prompt ?? "");
 }
 
-/** 마지막 답 시각과 지금 컨텍스트 토큰 수. 답 뒤에 압축됐으면 압축 뒤 크기를 쓴다. */
+/** 마지막 답 시각과 지금 컨텍스트 토큰 수를 돌려줍니다. 답 뒤에 압축됐으면 압축 뒤 크기를 씁니다. */
 export function lastTurnState(entries) {
     const index = entries.findLastIndex(isAssistant);
     if (index < 0) return null;
@@ -111,7 +111,7 @@ export function lastTurnState(entries) {
     return { at: Date.parse(last.timestamp), tokens };
 }
 
-/** 오래 쉰 긴 세션이면 에이전트에게 넣을 글, 아니면 null. */
+/** 컨텍스트가 긴 세션이면 에이전트에게 넣을 글을 돌려주고, 아니면 null을 돌려줍니다. */
 export function judgeHandoff(entries, { prompt = "" } = {}) {
     if (isMachinePrompt(prompt)) return null;
     const state = lastTurnState(entries);
@@ -124,9 +124,9 @@ export function judgeHandoff(entries, { prompt = "" } = {}) {
     ].join("\n");
 }
 
-/** 파일 끝만 읽어 줄과 파일 크기를 돌려준다. assistant 줄이 없으면 더 크게 한 번 더 읽는다. */
+/** 파일 끝만 읽어 줄과 파일 크기를 돌려줍니다. assistant 줄이 없으면 더 크게 한 번 더 읽습니다. */
 export function readTail(path, sizes = [256 * 1024, 8 * 1024 * 1024]) {
-    // 새 세션의 첫 프롬프트에서는 기록 파일이 아직 없을 수 있다.
+    // 새 세션의 첫 프롬프트에서는 기록 파일이 아직 없을 수 있습니다.
     if (!existsSync(path)) return { entries: [], size: 0 };
     const fd = openSync(path, "r");
     try {
@@ -147,11 +147,11 @@ export function readTail(path, sizes = [256 * 1024, 8 * 1024 * 1024]) {
     }
 }
 
-// 세션 3층(docs/decisions/2026-11-23-session-tier-hook.md)
+// 세션 3층 규칙입니다.
 export const HAND_WORK_WORDS =
     /다시 게시|게시|판 조립|판을 만들|캡처|찍|실측|publish/i;
 
-/** start_session 입력을 3층 규칙에 대어 막을 이유, 막지 않으면 null. */
+/** start_session 입력을 3층 규칙에 대어 막을 이유를 돌려주고, 막지 않으면 null을 돌려줍니다. */
 export function judgeSessionTier(toolInput) {
     const input = toolInput ?? {};
     if (input.initiation === "offer") return null;
@@ -169,7 +169,7 @@ export function judgeSessionTier(toolInput) {
     return null;
 }
 
-// 세션 운영(docs/decisions/2026-11-23-session-orchestration.md)
+// 세션 운영 규칙입니다.
 export const BRIEF_HEADINGS = [
     "목적",
     "출력 형식",
@@ -178,7 +178,7 @@ export const BRIEF_HEADINGS = [
     "투입 한도",
 ];
 
-/** start_session 지시문에 다섯 칸 머리가 모두 있는지. 빠진 칸이 있으면 막을 이유, 없으면 null. */
+/** start_session 지시문에 다섯 칸 머리가 모두 있는지 봅니다. 빠진 칸이 있으면 막을 이유를 돌려주고, 없으면 null을 돌려줍니다. */
 export function judgeSessionBrief(toolInput) {
     const input = toolInput ?? {};
     if (input.initiation === "offer" || input.proposal_id) return null;
@@ -207,7 +207,7 @@ export function notesDir() {
     );
 }
 
-/** 데스크톱 앱이 세션마다 두는 메타 파일(local_*.json: sessionId, cliSessionId, model, spawnedFrom)을 모두 읽는다. */
+/** 데스크톱 앱이 세션마다 두는 메타 파일(local_*.json)을 모두 읽습니다. 필드는 sessionId, cliSessionId, model, spawnedFrom입니다. */
 export function loadSessionMetas(dir = sessionsDir()) {
     const metas = [];
     if (!existsSync(dir)) return metas;
@@ -233,7 +233,7 @@ export function loadSessionMetas(dir = sessionsDir()) {
                         JSON.parse(readFileSync(join(aDir, b, file), "utf8"))
                     );
                 } catch {
-                    // 쓰는 중인 파일일 수 있다.
+                    // 쓰는 중인 파일일 수 있습니다.
                 }
             }
         }
@@ -245,7 +245,7 @@ export function findSelf(metas, cliSessionId) {
     return metas.find((meta) => meta.cliSessionId === cliSessionId) ?? null;
 }
 
-/** 이 세션이 띄운 하위 세션과 그 아래 층(spawnedFrom.sessionId 사슬)의 세션 id. */
+/** 이 세션이 띄운 하위 세션과 그 아래 층(spawnedFrom.sessionId 사슬)의 세션 id를 돌려줍니다. */
 export function descendantSessionIds(metas, sessionId) {
     const found = new Set();
     const queue = [sessionId];
@@ -261,10 +261,10 @@ export function descendantSessionIds(metas, sessionId) {
     return [...found];
 }
 
-// 조사(worker) 층은 최상위(master)에서 두 칸 아래다. 이 층의 보고는 검수 게이트를 거치지 않는다(교착 방지).
+// 조사(worker) 층은 최상위(master)에서 두 칸 아래입니다. 이 층의 보고는 교착을 막으려고 검수 게이트를 거치지 않습니다.
 export const WORKER_MIN_DEPTH = 2;
 
-/** 최상위(위 세션이 없거나 lineageDetached)에서 이 세션까지 spawnedFrom 으로 몇 칸인지. master 0, 조사 취합 1, 조사 2. */
+/** 최상위(위 세션이 없거나 lineageDetached)에서 이 세션까지 spawnedFrom으로 몇 칸인지 셉니다. master는 0, 조사 취합은 1, 조사는 2입니다. */
 export function sessionDepth(metas, self) {
     const seen = new Set();
     let depth = 0;
@@ -284,7 +284,7 @@ export function sessionDepth(metas, self) {
     return depth;
 }
 
-/** SendMessage 가 바로 위 세션(또는 이 세션이 띄운 아래 세션, 세션이 아닌 서브에이전트)이 아닌 세션으로 가면 막을 이유. */
+/** SendMessage가 바로 위 세션이나 이 세션이 띄운 아래 세션, 서브에이전트가 아닌 곳으로 가면 막을 이유를 돌려줍니다. */
 export function judgeSendMessage({ to, self, metas, isSubagent = false }) {
     if (isSubagent || !self) return null;
     if (self.lineageDetached) return null;
@@ -313,7 +313,7 @@ export function judgeSendMessage({ to, self, metas, isSubagent = false }) {
 }
 
 const ARTIFACT_URL = /claude\.ai\/(?:code\/)?artifact\/([A-Za-z0-9_-]+)/g;
-// 도구 결과의 「version」 표지 바로 뒤 id 만 읽는다(파일 이름의 숫자-해시를 version 으로 읽지 않는다).
+// 도구 결과의 version 표지 바로 뒤 id만 읽습니다. 파일 이름의 숫자-해시를 version으로 읽지 않기 위해서입니다.
 const VERSION_ID = /\bversion(?: id)?\W{0,8}(\d{9,}-[0-9a-f]{3,})\b/gi;
 
 export function artifactSlugs(text) {
@@ -322,7 +322,7 @@ export function artifactSlugs(text) {
     ];
 }
 
-/** 기록의 도구 결과에서 이 아티팩트의 마지막 version id 와, 이 세션이 직접 게시한 버전인지. */
+/** 기록의 도구 결과에서 이 아티팩트의 마지막 version id와, 이 세션이 직접 게시한 버전인지를 돌려줍니다. */
 export function currentArtifactVersion(entries, slug) {
     const uses = new Map();
     let version = null;
@@ -353,7 +353,7 @@ export function currentArtifactVersion(entries, slug) {
     return { version, published };
 }
 
-/** 공유 폴더 글에서 review 줄을 모읍니다. 줄 끝 말이 통과나 불통과로 시작하거나 판정= 또는 결과= 바로 뒤에 통과나 불통과가 오면 verdict 에 담습니다 */
+/** 공유 폴더 글에서 review 줄을 모읍니다. 줄 끝 말이 통과나 불통과로 시작하거나 판정= 또는 결과= 바로 뒤에 통과나 불통과가 오면 verdict에 담습니다. */
 export function parseReviewRecords(text) {
     const records = [];
     for (const line of (text ?? "").split("\n")) {
@@ -374,7 +374,7 @@ export function parseReviewRecords(text) {
     return records;
 }
 
-/** 보고에 담긴 아티팩트마다 지금 버전의 검수 기록이 있고 검수 세션이 쓴 세션과 다르며 마지막 판정이 불통과가 아닌지 봅니다. 마지막은 읽은 글의 순서입니다 */
+/** 보고에 담긴 아티팩트마다 지금 버전의 검수 기록이 있고, 검수 세션이 쓴 세션과 다르며, 마지막 판정이 불통과가 아닌지 봅니다. 마지막은 읽은 글의 순서로 정합니다. */
 export function judgeReviewGate({
     text,
     entries,
@@ -404,7 +404,7 @@ export function judgeReviewGate({
     return null;
 }
 
-/** 공유 폴더들의 .md, .txt 글을 이어 붙인다. */
+/** 공유 폴더들의 .md, .txt 글을 이어 붙입니다. */
 export function readNotes(folders) {
     let out = "";
     for (const folder of folders) {
@@ -419,7 +419,7 @@ export function readNotes(folders) {
             try {
                 out += `${readFileSync(join(folder, file), "utf8")}\n`;
             } catch {
-                // 읽을 수 없는 파일은 건너뛴다.
+                // 읽을 수 없는 파일은 건너뜁니다.
             }
         }
     }
@@ -432,7 +432,7 @@ export async function readStdinJson() {
     return JSON.parse(raw);
 }
 
-/** 훅이 실패해도 세션은 막지 않는다. stderr 로 알리고 exit 1(막지 않는 오류). */
+/** 훅이 실패해도 세션은 막지 않습니다. stderr로 알리고 exit 1(막지 않는 오류)로 끝냅니다. */
 export function failOpen(hook, error) {
     process.stderr.write(
         `[${hook}] 훅 실패, 이번 턴은 검사 없이 넘어간다: ${error?.stack ?? error}\n`

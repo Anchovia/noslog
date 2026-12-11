@@ -1,4 +1,4 @@
-// PreToolUse 훅(SendMessage): 바로 위 세션이 아닌 곳으로 보내면 막는다(exit 2). 서브에이전트 호출은 통과.
+// SendMessage용 PreToolUse 훅입니다. 바로 위 세션이 아닌 곳으로 보내면 막고(exit 2), 서브에이전트 호출은 통과시킵니다.
 import {
     failOpen,
     findSelf,
