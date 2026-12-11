@@ -5,7 +5,7 @@ import {
     recordClientError,
 } from "@/lib/observability/client";
 
-// 운영 CSP 는 eval 을 막는다. zod 가 첫 스키마에서 Function("") 으로 eval 을 시험하면 화면마다 CSP 위반 보고가 나가므로 그 시험을 끈다
+// 운영 CSP는 eval을 막습니다. zod가 첫 스키마에서 Function("")으로 eval을 시험하면 화면마다 CSP 위반 보고가 나가므로 그 시험을 끕니다.
 z.config({ jitless: true });
 
 try {

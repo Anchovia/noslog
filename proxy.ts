@@ -27,8 +27,8 @@ interface Routes {
 
 const CSP_REPORT_PATH = "/api/csp-report";
 
-// 요청마다 새 nonce 를 요청 헤더의 CSP 에 넣으면 Next 가 읽어 프레임워크, 페이지 스크립트에 붙인다.
-// 스크립트만 강제하고(저장형 XSS 를 막는 층) 나머지 지시는 next.config 의 Report-Only 로 지켜본다
+// 요청마다 새 nonce를 요청 헤더의 CSP에 넣으면 Next가 읽어 프레임워크와 페이지 스크립트에 붙입니다.
+// 스크립트만 강제하고(저장형 XSS를 막는 층) 나머지 지시는 next.config의 Report-Only로 지켜봅니다.
 function applyScriptPolicy(requestHeaders: Headers) {
     const nonce = btoa(crypto.randomUUID());
     const devEval =
@@ -37,7 +37,7 @@ function applyScriptPolicy(requestHeaders: Headers) {
         `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${devEval}`,
         "object-src 'none'",
         "base-uri 'self'",
-        // 같은 이름의 헤더는 이 응답 값이 next.config 의 것을 덮는다. 끼워 넣기 금지를 여기서도 적는다
+        // 같은 이름의 헤더는 이 응답 값이 next.config의 것을 덮습니다. 끼워 넣기 금지를 여기서도 적습니다.
         "frame-ancestors 'none'",
         `report-uri ${CSP_REPORT_PATH}`,
     ].join("; ");
@@ -46,7 +46,7 @@ function applyScriptPolicy(requestHeaders: Headers) {
     return policy;
 }
 
-// 사용자가 쓴 글을 그리는 HTML 응답에 스크립트 정책만 붙여 그대로 내보낸다
+// 사용자가 쓴 글을 그리는 HTML 응답에는 스크립트 정책만 붙여 그대로 내보냅니다.
 function nextWithScriptPolicy(request: NextRequest) {
     const requestHeaders = new Headers(request.headers);
     const policy = applyScriptPolicy(requestHeaders);
@@ -72,9 +72,9 @@ const routes: {
 const SESSION_COOKIE_NAME = "user_session_cookie";
 
 /**
- * 점검 중 관리자 미리 보기: 화면(GET, HEAD)만, API 는 제외.
- * 쿠키의 role 은 오래된 값일 수 있어 믿지 않고 DB 의 역할과 세션 버전을 다시 읽는다.
- * DB 를 못 읽거나 하나라도 맞지 않으면 점검 화면으로 돌린다(닫힌 쪽으로 실패)
+ * 점검 중 관리자 미리 보기는 화면(GET, HEAD)만 되고 API는 제외합니다.
+ * 쿠키의 role은 오래된 값일 수 있어 믿지 않고 DB의 역할과 세션 버전을 다시 읽습니다.
+ * DB를 못 읽거나 하나라도 맞지 않으면 점검 화면으로 돌립니다(닫힌 쪽으로 실패합니다)
  */
 async function isMaintenanceAdminPreview(request: NextRequest) {
     if (request.method !== "GET" && request.method !== "HEAD") return false;
@@ -96,14 +96,14 @@ async function isMaintenanceAdminPreview(request: NextRequest) {
     }
 }
 
-// event 는 Next 가 늘 넘기지만, 기존 테스트처럼 요청만 넘겨 부르는 경우도 있어 선택으로 둔다
+// event는 Next가 늘 넘기지만 기존 테스트처럼 요청만 넘겨 부르는 경우도 있어 선택으로 둡니다.
 export async function proxy(request: NextRequest, event?: NextFetchEvent) {
     const requestedPathname = request.nextUrl.pathname;
     const pathLocale = getPathLocale(requestedPathname);
     const pathname = stripLocaleFromPath(requestedPathname);
 
-    // 예약 작업(cron)과 통계 수집 자체는 세지 않고, 목록에 없는 경로는 recordApiCall 이 버린다.
-    // 관리자 제외를 위해 세션을 확인한 뒤 응답 뒤에서 기록한다.
+    // 예약 작업(cron)과 통계 수집 자체는 세지 않고, 목록에 없는 경로는 recordApiCall이 버립니다.
+    // 관리자를 제외하려고 세션을 확인한 뒤 응답 뒤에서 기록합니다.
     const shouldRecordApiCall = Boolean(
         event &&
         requestedPathname.startsWith("/api/") &&
@@ -113,7 +113,7 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
         request.method !== "HEAD"
     );
 
-    // Vercel Cron은 자체 Bearer 토큰으로 인증하고 사용자 세션을 사용하지 않는다
+    // Vercel Cron은 자체 Bearer 토큰으로 인증하고 사용자 세션을 사용하지 않습니다.
     if (pathname.startsWith("/api/cron/")) {
         return;
     }
@@ -144,7 +144,7 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
             pathname === "/twitter-image";
 
         if (isMaintenanceBypass) {
-            // 점검 중에도 로그인, 관리자 화면은 스크립트 정책을 받는다
+            // 점검 중에도 로그인과 관리자 화면은 스크립트 정책을 받습니다.
             return pathname === "/login" || pathname.startsWith("/admin")
                 ? nextWithScriptPolicy(request)
                 : undefined;
@@ -186,7 +186,7 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
     }
 
     const session = await getUncheckedSession();
-    // 언어, 통계용 역할이 세션에 없을 때만 DB 를 읽어 세션에 채운다. 로그인 API 호출마다 읽지 않게
+    // 언어와 통계용 역할이 세션에 없을 때만 DB를 읽어 세션에 채웁니다. 로그인 API를 부를 때마다 읽지 않게 하려는 것입니다.
     const needsLocale = Boolean(session.id) && !isLocale(session.locale);
     const needsRole =
         shouldRecordApiCall && Boolean(session.id) && !session.role;
@@ -217,7 +217,7 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
         (isLocale(localeCookie) ? localeCookie : null) ??
         localeFromAcceptLanguage(request.headers.get("accept-language"));
 
-    // 로그인 상태에서 public route 접근시
+    // 로그인 상태에서 public route에 접근하는 경우입니다.
     if (session.id) {
         if (
             session.profileCompleted === false &&
@@ -253,7 +253,7 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
             );
         }
     }
-    // 비로그인 상태에서 private route 접근시
+    // 비로그인 상태에서 private route에 접근하는 경우입니다.
     else {
         if (routes.privateOnly[pathname]) {
             return NextResponse.redirect(
@@ -263,7 +263,7 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
     }
 
     if (isNonLocalizedPath(requestedPathname)) {
-        // 관리자 화면도 사용자가 쓴 글을 그리므로 같은 스크립트 정책을 건다
+        // 관리자 화면도 사용자가 쓴 글을 그리므로 같은 스크립트 정책을 겁니다.
         if (pathname !== "/admin" && !pathname.startsWith("/admin/")) return;
         return nextWithScriptPolicy(request);
     }
@@ -287,8 +287,8 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
     return response;
 }
 
-// 빼는 것은 public/ 의 실제 폴더, 파일과 정적 아이콘 라우트뿐이다. 확장자로 빼면 /tiers/x.png 같은 페이지 주소가
-// 점검, 온보딩 확인 없이 열린다
+// 빼는 것은 public/의 실제 폴더와 파일과 정적 아이콘 라우트뿐입니다. 확장자로 빼면 /tiers/x.png 같은 페이지 주소가
+// 점검과 온보딩 확인 없이 열립니다.
 export const config = {
     matcher: [
         "/((?!_next/static|_next/image|fonts/|bg/|brand/|flag/|flags/|grade/|icon/|icons/|images/|.well-known/security.txt$|favicon.ico$|icon-192.png$).*)",

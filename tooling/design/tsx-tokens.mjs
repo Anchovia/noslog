@@ -11,20 +11,20 @@ const colorValueProperty =
 const rawColor = /#[\da-f]{3,8}\b|\b(?:rgb|hsl)a?\(/i;
 const lengths = /(-?\d*\.?\d+)(?:px|rem|em)\b/g;
 
-// Tailwind default scales and arbitrary values: only nl aliases, zero and keyword values pass (2026-10-15).
+// Tailwind 기본 눈금과 임의 값 가운데 nl 별칭, 0, 키워드 값만 통과합니다.
 const classContext = /^(?:cn|clsx|cva|cx|twMerge)$/;
 const scaleUtility =
     /^-?(?:p[xytrblse]?|m[xytrblse]?|gap(?:-[xy])?|space-[xy]|(?:min-|max-)?[wh]|size|inset(?:-[xy])?|top|right|bottom|left|start|end|translate-[xy]|basis|indent|scroll-[mp][xytrblse]?|border(?:-[xytrblse])?|outline(?:-offset)?|ring(?:-offset)?|divide-[xy]|underline-offset|decoration|z|opacity|duration|delay|scale(?:-[xy])?|rotate|skew-[xy]|blur|leading)-(\d+(?:\.\d+)?|px)$/;
 const namedUtility =
     /^(?:rounded(?:-[trblse]{1,2})?(?:-(?:xs|sm|md|lg|xl|\dxl|full))?|text-(?:xs|sm|base|lg|xl|\dxl)|font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)|(?:drop-|inset-|text-)?shadow(?:-(?:\dxs|xs|sm|md|lg|xl|\dxl|inner))?|leading-(?:none|tight|snug|normal|relaxed|loose)|tracking-(?:tighter|tight|wide|wider|widest)|blur(?:-(?:xs|sm|md|lg|xl|\dxl))?|ease-(?:linear|in|out|in-out)|max-w-(?:xs|sm|md|lg|xl|\dxl|prose|screen-\w+)|border(?:-[xytrblse])?|ring|outline)$/;
 
-// Tailwind 기본 색 팔레트(bg-red-400/10 · text-cyan-200 · border-white …) — 색은 nl 별칭만
+// Tailwind 기본 색 팔레트(bg-red-400/10, text-cyan-200, border-white 등)는 막고 색은 nl 별칭만 씁니다.
 const paletteUtility =
     /^-?(?:bg|text|border(?:-[xytrblse])?|divide|ring(?:-offset)?|outline|fill|stroke|from|via|to|accent|caret|decoration|placeholder|shadow|inset-shadow|inset-ring|drop-shadow)-(?:(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|[1-9]00|950)|black|white)(?:\/\d+)?$/;
-// 폭 단계는 CSS 의 viewport media query(672 · 1056)로만 — Tailwind 기본 중단점과 임의 중단점은 다른 폭이거나 숫자를 다시 쓴다
+// 폭 단계는 CSS의 viewport media query(672, 1056)로만 씁니다. Tailwind 기본 중단점과 임의 중단점은 다른 폭이거나 숫자를 다시 쓰는 것입니다.
 const breakpointVariant = /^(?:max-)?(?:sm|md|lg|xl|2xl)$|^(?:min|max)-\[.*\]$/;
 
-/** A class split into its variants (`md:`, `data-[x]:`) and the utility part, without importance. */
+/** 클래스를 변형(`md:`, `data-[x]:`)과 유틸리티 부분으로 나눕니다(중요도 표시는 뺍니다). */
 function utilityOf(token) {
     let depth = 0;
     let start = 0;
@@ -68,14 +68,14 @@ function tailwindProblem(token) {
     return null;
 }
 
-// 그림 색 리터럴 — 문자열 전체가 색(「#0a0a0a」 · 「rgb(…)」)이거나 Pixi 숫자 색(0xRRGGBB)
+// 그림 색 리터럴은 문자열 전체가 색(`#0a0a0a`, `rgb(...)`)이거나 Pixi 숫자 색(0xRRGGBB)입니다.
 const colorString = /^\s*(?:#[\da-f]{3,8}|(?:rgb|hsl)a?\([^)]*\))\s*$/i;
 const colorNumber = /^0x[\da-f]{6}$/i;
 const styleVariableMethod = /^(?:getPropertyValue|setProperty|removeProperty)$/;
 
 /**
  * Inspect literal presentation values; runtime geometry/data remains the caller's responsibility.
- * `allowColorLiterals` 는 CSS 변수를 못 읽는 그림의 정본 색 상수 파일에만 준다.
+ * `allowColorLiterals`는 CSS 변수를 못 읽는 그림의 정본 색 상수 파일에만 줍니다.
  */
 export function inspectTsxTokens(
     filename,
@@ -233,7 +233,7 @@ export function inspectTsxTokens(
             )
                 report(node, `unknown token ${name}${complete ? "" : "…"}`);
         }
-        // 옛 이름(--color-* 등)이나 nl 밖 변수 — 라이브러리 자리 변수(--radix-*)만 허용
+        // 옛 이름(--color-* 등)이나 nl 밖 변수는 안 되고 라이브러리 자리 변수(--radix-*)만 허용합니다.
         for (const match of value.matchAll(/var\(\s*(--(?!nl-|radix-)[\w-]+)/g))
             report(node, `CSS variable ${match[1]} is not an nl token`);
         if (classStrings.has(node)) return;
@@ -255,7 +255,7 @@ export function inspectTsxTokens(
                 );
         }
     }
-    // Class strings get the stricter Tailwind check below instead of the arbitrary-value check.
+    // 클래스 문자열은 임의 값 검사 대신 아래의 더 엄격한 Tailwind 검사를 받습니다.
     const classStrings = new Set();
     function inspectClasses(node) {
         if (
@@ -294,7 +294,7 @@ export function inspectTsxTokens(
         );
     }
     function visit(node) {
-        // 캔버스 · Pixi · 이미지 색은 정본 상수 파일에서만 숫자로 둔다
+        // 캔버스, Pixi, 이미지 색은 정본 상수 파일에서만 숫자로 둡니다.
         if (
             !allowColorLiterals &&
             !colorReported.has(node) &&
@@ -306,7 +306,7 @@ export function inspectTsxTokens(
                 node,
                 `color literal ${node.getText(ast)} must come from a token or a shared color constant`
             );
-        // style.getPropertyValue("--…") · setProperty 도 nl 토큰 이름만
+        // `style.getPropertyValue("--...")`와 `setProperty`도 nl 토큰 이름만 받습니다.
         if (
             ts.isCallExpression(node) &&
             ts.isPropertyAccessExpression(node.expression) &&
@@ -347,7 +347,7 @@ export function inspectTsxTokens(
                 )
             );
         }
-        // Floating overlay offsets come from components/ui/overlay-position, not per-component numbers.
+        // 떠 있는 오버레이 오프셋은 컴포넌트마다 숫자를 두지 않고 components/ui/overlay-position에서 가져옵니다.
         if (
             ts.isJsxAttribute(node) &&
             /^(?:sideOffset|alignOffset|collisionPadding)$/.test(
@@ -365,7 +365,7 @@ export function inspectTsxTokens(
             );
         ts.forEachChild(node, visit);
     }
-    // style 속성을 먼저 본다 — 거기서 잡은 색 리터럴은 아래 색 리터럴 검사가 한 번 더 세지 않는다
+    // style 속성을 먼저 봅니다. 거기서 잡은 색 리터럴은 아래 색 리터럴 검사가 한 번 더 세지 않습니다.
     (function visitStyles(node) {
         if (
             ts.isJsxAttribute(node) &&
@@ -382,8 +382,8 @@ export function inspectTsxTokens(
 }
 
 /**
- * CSS 변수를 못 읽는 그림의 정본 색 상수 파일(기초값 「토큰 · 공용 부품으로만」) — 색 리터럴을 여기에만 둔다.
- * 각 파일의 다크 값은 따로 테스트가 tokens/colors.css 와 대조하고, 서열 변경 공지 이미지는 사용자가 정한 원본 규격 색이다.
+ * CSS 변수를 못 읽는 그림의 정본 색 상수 파일(기초값의 토큰, 공용 부품으로만 절)입니다. 색 리터럴은 여기에만 둡니다.
+ * 각 파일의 다크 값은 따로 테스트가 tokens/colors.css와 대조하고, 서열 변경 공지 이미지는 정해진 원본 규격 색입니다.
  */
 export const colorConstantFiles = new Set([
     "lib/chart-pattern/stageColors.ts",
@@ -413,8 +413,8 @@ function resolveImport(root, from, specifier) {
 }
 
 /**
- * TSX · TS files reachable by imports from routes outside `excludedRoutes` (선언 · 테스트 · 스토리 · 스크립트 파일은 뺀다).
- * Components that only an excluded route (e.g. /admin) imports are left out on their own.
+ * TSX와 TS 파일 중 `excludedRoutes` 밖 라우트에서 import로 닿는 것입니다(선언, 테스트, 스토리, 스크립트 파일은 뺍니다).
+ * `/admin` 같은 제외 라우트만 import하는 컴포넌트는 따로 뺍니다.
  */
 export function reachableTsxFiles(root, { routes = "app", excludedRoutes }) {
     const entries = [];
