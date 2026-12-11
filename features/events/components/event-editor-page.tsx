@@ -15,7 +15,7 @@ import EventEditor from "./event-editor";
 type OwnEvent = NonNullable<Awaited<ReturnType<typeof getOwnEvent>>>;
 const WEEK_MS = 6 * 24 * 60 * 60 * 1000;
 
-// 글쓰기, 고치기 페이지: 수정 요청, 반려 사유는 편집 화면 맨 위
+// 글쓰기와 고치기 페이지입니다. 수정 요청과 반려 사유는 편집 화면 맨 위에 둡니다.
 export default async function EventEditorPage({
     event,
     eligible,
@@ -88,7 +88,7 @@ export default async function EventEditorPage({
                     <p className="nl-body nl-muted">
                         {t("events.rejected.body")}
                     </p>
-                    {/* 반려된 글은 고칠 수 없으니 남는 동작은 삭제 하나 */}
+                    {/* 반려된 글은 고칠 수 없으니 남는 동작은 삭제 하나입니다. */}
                     <EventDeleteButton
                         id={event.id}
                         title={event.title}

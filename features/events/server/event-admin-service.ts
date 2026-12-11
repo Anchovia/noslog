@@ -23,7 +23,7 @@ export const ADMIN_EVENT_TABS = [
     "rejected",
 ] as const satisfies readonly EventStatus[];
 
-// range 는 관리자 목록의 쪽(adminPageArgs)
+// range는 관리자 목록의 쪽(adminPageArgs)을 뜻합니다.
 export async function getAdminEventList(
     status: EventStatus,
     range: { skip: number; take: number }
@@ -69,7 +69,7 @@ export async function getAdminEvent(id: number) {
 const EVENT_CHANGED_MESSAGE =
     "검토하는 동안 글이 바뀌었습니다. 새로고침해 주세요.";
 
-// 승인, 수정 요청, 반려. 검토 대기인 글만 받는다(다른 관리자가 먼저 처리했으면 거절)
+// 승인과 수정 요청과 반려는 검토 대기인 글만 받습니다(다른 관리자가 먼저 처리했으면 거절합니다).
 export async function reviewEvent(
     formData: FormData
 ): Promise<ActionResult<Record<never, never>, "decision" | "note">> {
@@ -125,7 +125,7 @@ export async function reviewEvent(
             new Date(),
             event.publishedAt
         );
-        // 위에서 읽은 판을 공개본으로 옮기므로, 그사이 작성자가 고친 글이면 처리하지 않는다
+        // 위에서 읽은 판을 공개본으로 옮기므로 그사이 작성자가 고친 글이면 처리하지 않습니다.
         const changed = await db.$transaction(async (tx) => {
             const result = await tx.communityEvent.updateMany({
                 where: {
@@ -135,7 +135,7 @@ export async function reviewEvent(
                 },
                 data: update,
             });
-            // 승인, 반려로 공개판이 생기거나 사라졌을 때만 밖에 알린다(수정 요청은 공개판 그대로)
+            // 승인이나 반려로 공개판이 생기거나 사라졌을 때만 밖에 알립니다(수정 요청은 공개판 그대로입니다).
             if (result.count && parsed.data.decision !== "requestChanges") {
                 await queueEventSocial(tx, parsed.data.id);
             }

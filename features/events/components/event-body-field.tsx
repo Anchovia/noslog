@@ -27,7 +27,7 @@ import {
 } from "@/lib/image-upload-rules";
 
 type Tool = Parameters<typeof applyMarkdownTool>[3];
-// 폰 폭(672 미만)에서 막대 앞에 남기는 서식. 나머지는 ⋯ 메뉴로 간다
+// 폰 폭(672 미만)에서 막대 앞에 남기는 서식입니다. 나머지는 점 세 개 메뉴로 갑니다.
 const PHONE_FIRST: Tool[] = [
     "heading",
     "subheading",
@@ -200,7 +200,7 @@ export default function EventBodyField({
                                 ? undefined
                                 : "nl-event-editor__format-extra"
                         }
-                        // 눌러도 입력칸의 포커스와 고른 자리를 지킨다
+                        // 눌러도 입력칸의 포커스와 고른 자리를 지킵니다.
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => apply(tool)}
                     >

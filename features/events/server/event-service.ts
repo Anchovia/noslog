@@ -55,7 +55,7 @@ type EventFieldName = Extract<keyof EventFormValues, string>;
 
 const bannerPrefix = (userId: number) => `events/${userId}/banner`;
 
-// 공개 전 글은 채보 초안과 같은 수까지 둔다
+// 공개 전 글은 채보 초안과 같은 수까지 둡니다.
 const EVENT_OPEN_LIMIT = 50;
 
 export function invalidateEvents() {
@@ -86,7 +86,7 @@ const queryPublished = unstable_cache(
 
 async function publishedEvents() {
     const now = new Date();
-    // unstable_cache 를 거치면 Date 가 ISO 문자열로 돌아온다. 다시 Date 로
+    // unstable_cache를 거치면 Date가 ISO 문자열로 돌아옵니다. 다시 Date로 바꿔 줍니다.
     const date = (value: Date | string | null) =>
         value === null ? null : new Date(value);
     return (await queryPublished()).flatMap((record) => {
@@ -114,8 +114,8 @@ export async function getEventBoard() {
         PublicEventItem[]
     >;
 }
-// 사이트맵: 공개판이 있는 글 전부(진행 중, 예정, 종료). 마지막 수정 = 공개판이 마지막으로 바뀐 때
-// (승인 상태면 마지막 검토 시각, 고친 판을 검토 중이면 그 전 공개 시각을 알 수 없어 처음 공개 시각)
+// 사이트맵에는 공개판이 있는 글을 전부 싣습니다(진행 중, 예정, 종료). 마지막 수정은 공개판이 마지막으로 바뀐 때입니다
+// (승인 상태면 마지막 검토 시각을 쓰고, 고친 판을 검토 중이면 그 전 공개 시각을 알 수 없어서 처음 공개 시각을 씁니다).
 export async function getSitemapEvents() {
     const rows = await db.communityEvent.findMany({
         where: { publishedAt: { not: null }, status: { not: "rejected" } },
@@ -130,7 +130,7 @@ export async function getSitemapEvents() {
     }));
 }
 
-// 홈: 진행 중 가운데 끝나는 순 2개. 이벤트 조회가 실패해도 홈은 그대로 뜨고, 실패는 빈 목록과 따로 알린다
+// 홈에는 진행 중 가운데 끝나는 순으로 2개를 보입니다. 이벤트 조회가 실패해도 홈은 그대로 뜨고 실패는 빈 목록과 따로 알립니다.
 export async function getHomeLiveEvents(): Promise<
     { status: "ready"; events: PublicEventItem[] } | { status: "error" }
 > {
@@ -155,10 +155,10 @@ export async function getPublicEventDetail(id: number) {
     return { ...event, ...adjacentEvents(events, id) };
 }
 
-/** 이벤트 글쓰기와 내 글을 임시로 닫는다. 다시 열 때 true 로 바꾼다 */
+/** 이벤트 글쓰기와 내 글을 임시로 닫습니다. 다시 열 때 true로 바꿉니다. */
 export const EVENT_WRITING_OPEN = false;
 
-// 쓸 수 있는 사람: 로그인 + 기록을 한 번 이상 동기화
+// 쓸 수 있는 사람은 로그인했고 기록을 한 번 이상 동기화한 사람입니다.
 export async function getEventWriter() {
     const session = await getSession();
     if (!session.id) return { userId: null, eligible: false } as const;
@@ -206,9 +206,9 @@ function localeFrom(formData: FormData): Locale {
     return resolveLocale(value);
 }
 
-// 임시저장, 게시 요청: 한 액션. 게시 요청이면 검토 대기로, 아니면 임시저장.
-// 공개판은 건드리지 않는다(승인 때만 바뀐다)
-// 투표 저장이 막힌 이유, 화면 문구 키
+// 임시저장과 게시 요청은 한 액션입니다. 게시 요청이면 검토 대기로, 아니면 임시저장으로 처리합니다.
+// 공개판은 건드리지 않습니다(승인 때만 바뀝니다).
+// 투표 저장이 막힌 이유를 담는 화면 문구 키입니다.
 class PollSaveAbort extends Error {
     constructor(readonly reason: PublishedPollSaveError) {
         super(reason);
@@ -293,7 +293,7 @@ export async function saveEvent(
         startsAt: eventDateStart(parsed.data.startDate),
         endsAt: eventDateEnd(parsed.data.endDate),
         bannerUrl,
-        // 임시저장은 「수정 요청」 을 그대로 둔다. 사유가 다시 요청할 때까지 편집 화면 맨 위에 남는다
+        // 임시저장은 수정 요청 상태를 그대로 둡니다. 사유는 다시 요청할 때까지 편집 화면 맨 위에 남습니다.
         status: (submit
             ? "pending"
             : existing?.status === "changes_requested"
@@ -305,9 +305,9 @@ export async function saveEvent(
         const quota = await claimUploadTokenQuota(writer.userId, "event-save");
         if (!quota.allowed)
             return { success: false, message: t("common.tooManyRequests") };
-        // 글과 투표를 한 번에: 투표가 규칙에 막히면 글 저장도 되돌린다
+        // 글과 투표를 한 번에 저장합니다. 투표가 규칙에 막히면 글 저장도 되돌립니다.
         const saved = await db.$transaction(async (tx) => {
-            // 앞서 읽은 뒤에 반려됐으면 행을 찾지 못해 대기로 되돌리지 않는다
+            // 앞서 읽은 뒤에 반려됐으면 행을 찾지 못해서 대기로 되돌리지 않습니다.
             const row = existing
                 ? await tx.communityEvent.update({
                       where: { id: existing.id, status: { not: "rejected" } },
@@ -318,8 +318,8 @@ export async function saveEvent(
                       data: { ...data, authorId: writer.userId },
                       select: { id: true, publishedAt: true },
                   });
-            // 공개판이 있으면 투표는 이미 공개 화면에 나가 있다. 검토 없이 바뀌지 않게 마감 날짜만 받는다.
-            // 공개 여부는 이 트랜잭션에서 고친 행으로 본다. 앞서 읽은 뒤에 승인됐어도 막는다
+            // 공개판이 있으면 투표는 이미 공개 화면에 나가 있습니다. 검토 없이 바뀌지 않게 마감 날짜만 받습니다.
+            // 공개 여부는 이 트랜잭션에서 고친 행으로 봅니다. 앞서 읽은 뒤에 승인됐어도 막습니다.
             const save = row.publishedAt ? savePublishedPoll : savePollWithPost;
             const failed = await save(
                 tx,
@@ -330,8 +330,8 @@ export async function saveEvent(
             if (failed) throw new PollSaveAbort(failed);
             return row;
         });
-        // 바꾼 배너의 옛 파일은 작성자 폴더의 파일이고 공개판이 쓰고 있지 않을 때만 지운다
-        // (deleteBlobIfOwned 는 저장소 안 파일이면 무엇이든 지우므로 폴더를 먼저 확인)
+        // 바꾼 배너의 옛 파일은 작성자 폴더의 파일이고 공개판이 쓰고 있지 않을 때만 지웁니다
+        // (deleteBlobIfOwned는 저장소 안 파일이면 무엇이든 지우므로 폴더를 먼저 확인합니다).
         if (
             existing?.bannerUrl &&
             existing.bannerUrl !== bannerUrl &&
@@ -424,7 +424,7 @@ export async function requestEventBannerUpload(
 ) {
     return requestEventUpload("banner", contentType, requestedLocale);
 }
-// 본문 이미지: 대표 이미지와 같은 규칙, 한도, 폴더만 events/{작성자}/image
+// 본문 이미지는 대표 이미지와 같은 규칙과 한도를 쓰고 폴더만 events/{작성자}/image입니다.
 export async function requestEventImageUpload(
     contentType: string,
     requestedLocale?: string
@@ -432,7 +432,7 @@ export async function requestEventImageUpload(
     return requestEventUpload("image", contentType, requestedLocale);
 }
 
-// 저장하지 않고 버린 새 배너: 내 폴더의 파일이고 어떤 글도 쓰지 않을 때만 지운다
+// 저장하지 않고 버린 새 배너는 내 폴더의 파일이고 어떤 글도 쓰지 않을 때만 지웁니다.
 export async function discardEventBanner(url: string) {
     const writer = await getEventWriter();
     if (!writer.userId || !url) return;
@@ -443,8 +443,8 @@ export async function discardEventBanner(url: string) {
     if (!inUse) await deleteBlobIfOwned(url);
 }
 
-// 작성자 삭제: 상태와 관계없이 자기 글은 지운다. 공개 중이면 목록, 홈에서도 바로 사라진다.
-// 배너 파일은 작성자 폴더의 파일이고 다른 글이 쓰지 않을 때만 함께 지운다
+// 작성자 삭제는 상태와 관계없이 자기 글을 지웁니다. 공개 중이면 목록과 홈에서도 바로 사라집니다.
+// 배너 파일은 작성자 폴더의 파일이고 다른 글이 쓰지 않을 때만 함께 지웁니다.
 export async function deleteOwnEvent(
     id: number,
     requestedLocale?: string

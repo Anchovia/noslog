@@ -20,7 +20,7 @@ const STATUSES = [
     "draft",
 ] as const;
 
-// 내 글: 공지 목록 줄과 같은 줄 부품: 상태 태그, 날짜 한 줄, 제목
+// 내 글은 공지 목록 줄과 같은 줄 부품을 씁니다(상태 태그, 날짜 한 줄, 제목).
 export default async function MyEvents({
     events,
     filter,

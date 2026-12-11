@@ -26,7 +26,7 @@ import { PUBLIC_DATA_REVALIDATE_SECONDS } from "@/lib/cache-policy";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
 
-// S 이상 = 등급 S, P(1,000,000). 풀콤보 = fc_type 2 이상 또는 1,000,000(순위표 FC 표시와 같은 기준)
+// S 이상은 등급 S와 P(1,000,000)입니다. 풀콤보는 fc_type 2 이상 또는 1,000,000입니다(순위표 FC 표시와 같은 기준)
 const S_RANKS = ["S", "P"];
 
 interface PlayCounts {
@@ -37,7 +37,7 @@ interface PlayCounts {
     real_s_rank: number;
 }
 
-/** 판정에 쓰는 값을 한 번에 모은다. 동기화 뒤, 업적 화면에서 같은 값을 쓴다 */
+/** 판정에 쓰는 값을 한 번에 모읍니다. 동기화 뒤와 업적 화면에서 같은 값을 씁니다. */
 export async function collectAchievementMetrics(
     userId: number
 ): Promise<AchievementMetrics> {
@@ -111,7 +111,7 @@ export async function collectAchievementMetrics(
                 evaluation: { userId, excluded: false },
             },
         }),
-        // 곡 묶음, 한 곡 완주, 레벨 사다리: 모든 채보에 그 사람의 기록을 붙인다(기록 없는 채보도 「모든 난이도」 판정에 필요)
+        // 곡 묶음, 한 곡 완주, 레벨 사다리를 판정하려고 모든 채보에 그 사람의 기록을 붙입니다(기록 없는 채보도 모든 난이도 판정에 필요합니다)
         db.$queryRaw<AchievementChartRow[]>`
             SELECT chart.music_idx AS "musicIndex",
                 chart.difficulty::text AS difficulty,
@@ -122,7 +122,7 @@ export async function collectAchievementMetrics(
             FROM music_charts chart
             LEFT JOIN play_data play
                 ON play.chart_id = chart.id AND play.user_id = ${userId}`,
-        // 30일 넘게 다른 의견이 없던 채보(나온 지 30일 안 된 채보는 빼고)에 단 의견 중 남에게 「좋아요」 를 받은 것
+        // 30일 넘게 다른 의견이 없던 채보(나온 지 30일 안 된 채보는 뺍니다)에 단 의견 중 남에게 좋아요를 받은 것을 셉니다.
         db.$queryRaw<{ revived: number }[]>`
             SELECT count(*)::int AS revived
             FROM community_chart_evaluations mine
@@ -159,7 +159,7 @@ export async function collectAchievementMetrics(
         fullComboCharts: { value: plays?.full_combo ?? 0 },
         pianistCharts: { value: plays?.pianist ?? 0 },
         realSRankCharts: { value: plays?.real_s_rank ?? 0 },
-        // User.grade_basic 은 100 배 정수(화면은 /100)
+        // User.grade_basic은 100배 정수입니다(화면에는 100으로 나눠 보여 줍니다)
         basicGrade: { value: Math.floor((stats?.gradeBasic ?? 0) / 100) },
         examBasic: {
             value: examGradeScore(getBestExamGrade(exams, "basic")),
@@ -185,8 +185,8 @@ export interface NewAchievement {
 }
 
 /**
- * 동기화 뒤 판정: 새로 닿은 단계만 더하고 돌려준다. 같은 단계는 한 번만(유일 키).
- * 날짜는 NosLog 가 확인한 때.
+ * 동기화 뒤 판정입니다. 새로 닿은 단계만 더하고 돌려줍니다. 같은 단계는 한 번만 들어갑니다(유일 키).
+ * 날짜는 NosLog가 확인한 때입니다.
  */
 export async function evaluateUserAchievements(
     userId: number
@@ -196,14 +196,14 @@ export async function evaluateUserAchievements(
 
 export interface AchievementJudgement {
     added: NewAchievement[];
-    /** 뺀 단계 수: prune 일 때만 */
+    /** 뺀 단계 수입니다. prune일 때만 있습니다. */
     removed: number;
 }
 
 /**
- * 한 사람 판정. prune = 관리자 「기준에 못 미치는 단계도 빼기」: 기준을 바꾼 뒤에만 켠다.
- * 빼는 것: 없어진 업적(예: 빙고), 그 업적이 갖지 않은 등급, 지금 값이 그 등급 기준에 못 미치는 단계.
- * 평소(동기화, prune 꺼짐)는 얻은 단계를 빼지 않는다.
+ * 한 사람을 판정합니다. prune은 관리자 기준에 못 미치는 단계도 빼는 모드이며 기준을 바꾼 뒤에만 켭니다.
+ * 빼는 것은 없어진 업적(예를 들어 빙고)과 그 업적이 갖지 않은 등급과 지금 값이 그 등급 기준에 못 미치는 단계입니다.
+ * 평소(동기화, prune 꺼짐)는 얻은 단계를 빼지 않습니다.
  */
 async function judgeUserAchievements(
     userId: number,
@@ -252,7 +252,7 @@ async function judgeUserAchievements(
     return { added: awarded, removed };
 }
 
-/** 한 사람의 얻은 단계, 건 업적, 그 단계들의 달성 인원: 프로필 캐시, 업적 페이지가 같이 쓴다 */
+/** 한 사람의 얻은 단계, 건 업적, 그 단계들의 달성 인원을 돌려줍니다. 프로필 캐시와 업적 페이지가 같이 씁니다. */
 export async function getAchievementRecords(
     userId: number
 ): Promise<AchievementRecords> {
@@ -299,8 +299,8 @@ export async function getAchievementRecords(
 }
 
 /**
- * 업적 페이지: 정의별 달성 인원(얻지 않은 단계 포함, 상세 사다리용).
- * 모두에게 같아 새 업적, 다시 판정 때 비워지는 userProfiles 태그로 캐시
+ * 업적 페이지에 쓰는 정의별 달성 인원입니다(얻지 않은 단계 포함, 상세 사다리용).
+ * 모두에게 같아서 새 업적이나 다시 판정 때 비워지는 userProfiles 태그로 캐시합니다.
  */
 export const getAchievementRecipientCounts = unstable_cache(
     async () => {
@@ -327,8 +327,8 @@ export type AchievementShowcaseResult =
     | { status: "too-many" | "not-earned" | "unknown" };
 
 /**
- * 프로필 머리에 걸 업적을 통째로 바꾼다(설정 「프로필」 탭에서 저장).
- * 얻은 업적만, 겹치지 않게, 최대 3칸, 빈 목록이면 머리는 다시 자동 진열.
+ * 프로필 머리에 걸 업적을 통째로 바꿉니다(설정 프로필 탭에서 저장합니다).
+ * 얻은 업적만 겹치지 않게 최대 3칸까지 걸 수 있고, 빈 목록이면 머리는 다시 자동 진열을 씁니다.
  */
 export async function setAchievementShowcase(
     userId: number,
@@ -363,22 +363,22 @@ export async function setAchievementShowcase(
 const ACHIEVEMENT_REJUDGE_BATCH = 50;
 
 export interface AchievementRejudgeBatch {
-    /** 이번에 판정한 사용자 수 */
+    /** 이번에 판정한 사용자 수입니다. */
     judged: number;
-    /** 이번에 새로 더한 단계 수 */
+    /** 이번에 새로 더한 단계 수입니다. */
     awarded: number;
-    /** 뺀 단계 수(「기준에 못 미치는 단계도 빼기」 일 때) */
+    /** 뺀 단계 수입니다(기준에 못 미치는 단계도 빼는 판정일 때) */
     removed: number;
-    /** 단계가 바뀐 사용자(프로필 캐시 비우기용) */
+    /** 단계가 바뀐 사용자입니다(프로필 캐시 비우기용) */
     awardedUserIds: number[];
-    /** 다음 묶음 시작점: 끝이면 null */
+    /** 다음 묶음 시작점입니다. 끝이면 null입니다. */
     nextCursor: number | null;
 }
 
 /**
- * 관리자 「업적 다시 판정」: 판정할 거리가 있는 사용자(기록, 검정 합격, 커뮤니티 평가)를
- * id 순으로 한 묶음씩. 새로 닿은 단계만 더하고 얻은 단계는 빼지 않는다(동기화 판정과 같은 함수).
- * 연결 수를 넘지 않게 한 사람씩 차례로 돈다.
+ * 관리자 업적 다시 판정입니다. 판정할 거리가 있는 사용자(기록, 검정 합격, 커뮤니티 평가)를
+ * id 순으로 한 묶음씩 처리합니다. 새로 닿은 단계만 더하고 얻은 단계는 빼지 않습니다(동기화 판정과 같은 함수).
+ * 연결 수를 넘지 않게 한 사람씩 차례로 돕니다.
  */
 export async function rejudgeAchievementsBatch(
     afterUserId: number,
