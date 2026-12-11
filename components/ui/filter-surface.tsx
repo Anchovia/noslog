@@ -9,10 +9,10 @@ import FullScreenDialog from "@/components/ui/full-screen-dialog";
 import { overlayPosition } from "@/components/ui/overlay-position";
 
 /**
- * 필터 그릇: Compact 는 전체 레이어(배치 적용, 하단 「결과 N개 보기」),
- * 672 이상은 트리거 아래 팝오버(즉시 적용, footer가 없다). 빙고 BINGO-25 그릇을 공용으로 승격.
- * 「초기화」 자리는 그릇에 따른다: 전체 레이어는 발 왼쪽(「결과 N개 보기」 와 한 줄: Airbnb, Nike, KREAM, 교보 등 9/22),
- * 팝오버는 즉시 적용이라 「적용」 짝이 없어 머리 줄 제목 | 초기화 (M).
+ * 필터 그릇은 Compact에서 전체 레이어(배치 적용, 하단 결과 N개 보기 버튼)이고,
+ * 672 이상에서는 트리거 아래 팝오버(즉시 적용, footer가 없습니다)입니다. 빙고 BINGO-25 그릇을 공용으로 승격했습니다.
+ * 초기화 자리는 그릇에 따릅니다. 전체 레이어는 발 왼쪽(결과 N개 보기와 한 줄이며 Airbnb, Nike, KREAM, 교보 등 9/22)이고,
+ * 팝오버는 즉시 적용이라 적용 짝이 없어 머리 줄 제목 | 초기화 (M)입니다.
  */
 export default function FilterSurface({
     popover,

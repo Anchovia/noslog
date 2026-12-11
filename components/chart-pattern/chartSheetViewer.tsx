@@ -67,31 +67,31 @@ interface ChartSheetViewerProps {
     level: number;
     revision: number | null;
     document: ChartDocument;
-    /** 머리 그림 띠, 정보 창 머리의 자켓 */
+    /** 머리 그림 띠와 정보 창 머리에 쓰는 자켓입니다. */
     jacket?: { index: string; background: string | null };
-    /** 정보 창 「수록일」 줄: YYYY-MM-DD */
+    /** 정보 창 수록일 줄에 보이는 값입니다(YYYY-MM-DD) */
     releasedAt?: string | null;
-    /** 정보 창 「해금 조건」 줄: 이 난이도 몫 단계(이름은 번역 끝난 것) */
+    /** 정보 창 해금 조건 줄에 보이는, 이 난이도 몫의 단계입니다(이름은 번역을 마친 것) */
     unlockSteps?: UnlockStep[];
-    /** 관리자 미리보기에서만 편집기로 돌아가는 링크로 쓴다. 공개 쪽 머리에는 돌아가기를 두지 않는다 */
+    /** 관리자 미리보기에서만 편집기로 돌아가는 링크로 씁니다. 공개 쪽 머리에는 돌아가기를 두지 않습니다. */
     backHref?: string;
     preview?: boolean;
-    /** 출처 표기: 공개 채보만. extracted = 영상 추출 버전에서 나온 채보 */
+    /** 출처 표기는 공개 채보에만 씁니다. extracted는 영상 추출 버전에서 나온 채보를 뜻합니다. */
     source?: ChartSource;
-    /** 유저 기여: 공개 채보만. 「고치기 ›」, 「채보 의견」 구역 */
+    /** 유저 기여 정보는 공개 채보에만 씁니다. 고치기 링크와 채보 의견 구역에 쓰입니다. */
     contribution?: ChartViewerContribution;
 }
 
 interface ChartSource {
-    /** 작성자: 유저 기여 채보면 실제 작성자 + 기여 라벨, 아니면 공개한 운영자 */
+    /** 작성자입니다. 유저 기여 채보면 실제 작성자와 기여 라벨이고, 아니면 공개한 운영자입니다. */
     author: {
         id: number | null;
         name: string;
-        /** 프로필 이미지(이름 옆 동그랗게) */
+        /** 프로필 이미지입니다(이름 옆에 동그랗게 놓습니다) */
         avatar: string | null;
         label: NameLabel | null;
     } | null;
-    /** 작성자와 공개한 사람이 다를 때(유저 기여 채보)만: 출처 창에 따로 적는다 */
+    /** 작성자와 공개한 사람이 다를 때(유저 기여 채보)만 쓰며, 출처 창에 따로 적습니다. */
     publisher: { name: string } | null;
     publishedAt: string | null;
     extracted: boolean;
@@ -105,7 +105,7 @@ interface ChartViewerContribution {
     loginHref: string;
     returnTo: string;
     initialComments: ChartCommentItem[];
-    /** 주소 `?t=`: 처음 열 때 그 시각으로 */
+    /** 주소 `?t=`에서 읽은 값으로, 처음 열 때 그 시각으로 갑니다. */
     initialTimeMs: number | null;
 }
 
@@ -113,7 +113,7 @@ const VID2BMAP_PAPER_URL =
     "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11705207";
 const VID2BMAP_GITHUB_URL = "https://github.com/Neutrinoant/vid2bmap";
 
-/** 폰, 태블릿 곡 머리 동작: 정보, 고치기, 공유를 「⋯」 하나로 묶은 메뉴(프로필 머리와 같은 공용 메뉴) */
+/** 폰과 태블릿의 곡 머리 동작입니다. 정보, 고치기, 공유를 점 세 개 메뉴 하나로 묶었고 프로필 머리와 같은 공용 메뉴를 씁니다. */
 function ChartCompactMenu({
     contribution,
     preview,
@@ -191,18 +191,18 @@ export default function ChartSheetViewer({
     const t = useTranslations();
     const numberLocale =
         locale === "ja" ? "ja-JP" : locale === "en" ? "en-US" : "ko-KR";
-    // 화면 설정 「채보 뷰어 기본값」 보기 방식: 이 방문에서 바꾸기 전에는 기본값을 쓴다
+    // 화면 설정의 채보 뷰어 기본값이 보기 방식을 정하되, 이 방문에서 바꾸기 전에는 기본값을 씁니다.
     const [viewerDefaults] = useViewerDefaults();
     const [viewChoice, setViewMode] = useState<"falling" | "sheet" | null>(
         null
     );
     const viewMode = viewChoice ?? viewerDefaults.view;
-    // 전체화면이던 채 보기를 바꾸면 새 뷰어가 이어서 전체화면에 들어간다(뷰어마다 전체화면 요소가 달라 전환 때 사라진다)
+    // 전체화면이던 채로 보기를 바꾸면 새 뷰어가 이어서 전체화면에 들어갑니다(뷰어마다 전체화면 요소가 달라 전환 때 사라지기 때문입니다)
     const [fullscreenOn, setFullscreenOn] = useState(false);
     const resumeFullscreen = { start: fullscreenOn, onChange: setFullscreenOn };
-    // 「정보」 창: 넓은 폭 버튼, 좁은 폭 「더보기」 가 같이 연다
+    // 정보 창은 넓은 폭 버튼과 좁은 폭 더보기가 같이 엽니다.
     const [infoOpen, setInfoOpen] = useState(false);
-    // 의견 쓰기 상자를 열 때 재생을 멈추는 신호
+    // 의견 쓰기 상자를 열 때 재생을 멈추는 신호입니다.
     const [pauseRequest, setPauseRequest] = useState(0);
     const stageRef = useRef<HTMLDivElement | null>(null);
     const [clock] = useState(() =>
@@ -220,7 +220,7 @@ export default function ChartSheetViewer({
         ),
         enabled: Boolean(contribution),
     }).data;
-    // 쓰기 칸 상태: 무대 아래(1056 이상), 의견 구역(1055 이하) 두 자리가 나눠 쓴다
+    // 쓰기 칸 상태는 무대 아래(1056 이상)와 의견 구역(1055 이하) 두 자리가 나눠 씁니다.
     const commentDraft = useChartCommentDraft(contribution?.chartId ?? 0);
     const markers = useMemo(
         () => comments.map((comment) => comment.timeMs),
@@ -253,7 +253,7 @@ export default function ChartSheetViewer({
     );
 
     const difficultyClass = `nl-level--${difficulty.toLowerCase()}`;
-    // 의견 시각 누름, 주소 `?t=`: 낙하형으로 그 시각에 서고, 캔버스가 보이게 올린다. 주소는 공유용으로 바꿔 둔다
+    // 의견 시각을 누르거나 주소 `?t=`로 들어오면 낙하형이 그 시각에 서고 캔버스가 보이게 올립니다. 주소는 공유용으로 바꿔 둡니다.
     const seekTo = (timeMs: number) => {
         setViewMode("falling");
         setSeekRequest({ timeMs, key: Date.now() });
@@ -267,7 +267,7 @@ export default function ChartSheetViewer({
         );
         stageRef.current?.scrollIntoView({ block: "start" });
     };
-    // 무대 아래 동작 버튼(유튜브 채널 줄의 버튼 자리): 고치기, 출처(영상 추출만), 공유
+    // 무대 아래 동작 버튼(유튜브 채널 줄의 버튼 자리)은 고치기, 출처(영상 추출만), 공유입니다.
     const actionClass = foundationButtonClass({ variant: "secondary" });
     async function copyLink() {
         const url = new URL(window.location.href);
@@ -279,9 +279,9 @@ export default function ChartSheetViewer({
             toast.error(t("tiers.linkCopyFailed"));
         }
     }
-    // 넓은 화면 = 기본 크기 보조 버튼 아이콘+글자, 폰 = 글자 없는 아이콘 버튼(유튜브 폰 동작 줄: 이름은 스크린리더, 툴팁)
+    // 넓은 화면은 기본 크기 보조 버튼에 아이콘과 글자를 쓰고, 폰은 글자 없는 아이콘 버튼을 씁니다(유튜브 폰 동작 줄. 이름은 스크린리더와 툴팁이 말합니다)
     function renderActions(compact: boolean) {
-        // 정보: 가운데 창(노트 배치, 링크, 채보 정보). 폰, 태블릿 머리는 「더 보기」 메뉴 항목이 같은 창을 연다
+        // 정보는 가운데 창(노트 배치, 링크, 채보 정보)으로 엽니다. 폰과 태블릿 머리는 더 보기 메뉴 항목이 같은 창을 엽니다.
         const infoButton = (
             <button
                 type="button"
@@ -330,7 +330,7 @@ export default function ChartSheetViewer({
             </div>
         );
     }
-    // 작성자: 넓은 폭: 오른쪽 맞춤 글(위 「채보」 흐림, 아래 이름 + 기여 라벨) 오른쪽에 아바타 56(Quaver 「Created by」). 좁은 폭: 아바타 32, 이름, 라벨 한 줄
+    // 작성자는 넓은 폭에서 오른쪽 맞춤 글(위 채보 흐림, 아래 이름과 기여 라벨) 오른쪽에 아바타 56 을 둡니다(Quaver의 Created by 줄). 좁은 폭에서는 아바타 32, 이름, 라벨을 한 줄에 놓습니다.
     function renderAuthor(wide: boolean) {
         if (!source?.author) return null;
         const label = <ContributionLabel label={source.author.label} />;
@@ -368,7 +368,7 @@ export default function ChartSheetViewer({
         );
     }
 
-    // 정보 창: 머리(자켓 48 + 제목 + 「채보 정보」 흐림), 노트 배치(영상 추출만), 링크, 채보 정보(아이콘 사실 줄)
+    // 정보 창은 머리(자켓 48, 제목, 흐린 채보 정보), 노트 배치(영상 추출만), 링크, 채보 정보(아이콘 사실 줄)로 이루어집니다.
     const bpms = document.timingPoints.map((point) => point.bpm);
     const bpmText =
         Math.min(...bpms) === Math.max(...bpms)
@@ -541,7 +541,7 @@ export default function ChartSheetViewer({
         </ModalDialog>
     );
 
-    // 보기 전환, 의견 말풍선: 낙하형은 무대 안 오른쪽 위(전환 아래 8에 말풍선, 오른쪽 끝 맞춤), 전체 악보는 도구 줄 오른쪽(말풍선, 전환, 전체화면)
+    // 낙하형은 보기 전환과 의견 말풍선을 무대 안 오른쪽 위에 두고(전환 아래 8 에 말풍선, 오른쪽 끝 맞춤), 전체 악보는 도구 줄 오른쪽에 둡니다(말풍선, 전환, 전체화면 순서)
     const viewSwitch = (
         <SegmentedControl
             label={t("chart.viewMode")}
@@ -573,7 +573,7 @@ export default function ChartSheetViewer({
             {preview && backHref ? (
                 <BackLink href={backHref}>{t("chart.back")}</BackLink>
             ) : null}
-            {/* 넓은 화면(1056+) 머리(Quaver): 자켓 그림 띠 220, 자켓 200 이 띠에 110 걸침, 자켓 오른쪽 제목 묶음, 띠 오른쪽 아래 버튼, 띠 아래 오른쪽 작성자 */}
+            {/* 넓은 화면(1056 이상) 머리는 Quaver를 따릅니다. 자켓 그림 띠는 220 이고 자켓 200 이 띠에 110 걸치며, 자켓 오른쪽에 제목 묶음, 띠 오른쪽 아래에 버튼, 띠 아래 오른쪽에 작성자를 둡니다. */}
             <header className="nl-chart-viewer__head nl-chart-viewer__head--wide">
                 <div className="nl-chart-viewer__band">
                     {jacket ? (
@@ -627,7 +627,7 @@ export default function ChartSheetViewer({
                     {renderAuthor(true)}
                 </div>
             </header>
-            {/* 폰, 태블릿 머리(유튜브 폰 시청 화면): 뷰어 위(PC 와 같은 순서). 자켓 80 + 제목 한 줄(오른쪽 끝 정보, 고치기, 공유 아이콘), 난이도, 곡 이름, 아티스트, 작성자 */}
+            {/* 폰과 태블릿 머리는 유튜브 폰 시청 화면을 따르며 뷰어 위에 놓입니다(PC와 같은 순서). 자켓 80 과 제목 한 줄(오른쪽 끝 정보, 고치기, 공유 아이콘), 난이도, 곡 이름, 아티스트, 작성자 순입니다. */}
             <header className="nl-chart-viewer__head nl-chart-viewer__head--compact">
                 <div className="nl-chart-viewer__compact-main">
                     {jacket ? (
@@ -672,7 +672,7 @@ export default function ChartSheetViewer({
                     </div>
                 ) : null}
             </header>
-            {/* 무대: 조작 줄은 무대 아래쪽에 겹치고, 보기 전환은 무대 안 오른쪽 위 16, 그 아래 8 에 의견 말풍선 */}
+            {/* 무대에서 조작 줄은 무대 아래쪽에 겹치고, 보기 전환은 무대 안 오른쪽 위 16 에, 그 아래 8 에 의견 말풍선이 놓입니다. */}
             <div className="nl-chart-viewer__stage-group">
                 <div
                     ref={stageRef}

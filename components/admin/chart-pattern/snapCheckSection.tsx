@@ -16,7 +16,7 @@ import Button, { foundationButtonClass } from "@/components/ui/button";
 import IconButton from "@/components/ui/icon-button";
 import { cn } from "@/lib/cn";
 
-/** 「12마디 3½박」(관리자 영상 추출 창과 같은 표기), 에디터 언어로(ko, ja, en) */
+/** 12마디 3과 1/2박 꼴입니다(관리자 영상 추출 창과 같은 표기). 에디터 언어(ko, ja, en)로 씁니다. */
 function localizedPosition(
     label: string,
     format: (measure: string, beat: string) => string
@@ -26,8 +26,8 @@ function localizedPosition(
 }
 
 /**
- * 스냅 확인: 에디터 스냅 격자 어느 것에도 안 맞는 노트 목록(osu! 검사 「Unsnapped hitobjects」 와 같은 생각).
- * 노트 검사기 아래에 걸린 노트가 있을 때만 보인다. 모양은 영상 추출 가져오기 창의 「달라진 곳」 목록과 같다.
+ * 스냅 확인은 에디터 스냅 격자 어느 것에도 안 맞는 노트 목록입니다(osu! 검사 Unsnapped hitobjects와 같은 생각입니다).
+ * 노트 검사기 아래에 걸린 노트가 있을 때만 보입니다. 모양은 영상 추출 가져오기 창의 달라진 곳 목록과 같습니다.
  */
 export default function SnapCheckSection() {
     const t = useTranslations();

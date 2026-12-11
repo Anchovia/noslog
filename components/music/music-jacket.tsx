@@ -1,6 +1,6 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
+/* eslint-disable @next/next/no-img-element -- 로컬 자켓 srcSet을 직접 만들어 쓰므로 next/image를 쓰지 않습니다 */
 
 import { Music, Music2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
@@ -19,7 +19,7 @@ interface MusicJacketProps {
     appearance?: "legacy" | "foundation";
 }
 
-// 저장된 자켓이 없거나 로딩에 실패하면 공통 대체 이미지를 표한다
+// 저장된 자켓이 없거나 로딩에 실패하면 공통 대체 이미지를 표시합니다.
 export default function MusicJacket({
     index,
     background,
@@ -35,7 +35,7 @@ export default function MusicJacket({
     const jacketUrl = jacketCandidates.find(
         (candidate) => !failedUrls.includes(candidate)
     );
-    // 작은 칸은 축소판을 받는다. sizes=auto 는 그려지는 폭으로 고르고, 모르는 브라우저는 지금처럼 512px
+    // 작은 칸은 축소판을 받습니다. sizes=auto는 그려지는 폭으로 고르고, 모르는 브라우저는 지금처럼 512px입니다.
     const srcSet = jacketUrl ? getLocalJacketSrcSet(jacketUrl) : null;
 
     return (

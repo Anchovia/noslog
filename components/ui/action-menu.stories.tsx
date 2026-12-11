@@ -39,7 +39,7 @@ export const Default: Story = {
         await expect(opener).toHaveFocus();
     },
 };
-// 행: 높이 40, 글자 14
+// 행은 높이 40, 글자 14입니다.
 export const ItemRows: Story = {
     play: async ({ canvasElement }) => {
         await userEvent.click(

@@ -98,7 +98,7 @@ export const Invalid: Story = {
         )!;
         input.focus();
         await expect(input).toHaveFocus();
-        // 빨간 경계는 그대로 두고 포커스는 둘레에 붙은 흰 링으로 보인다
+        // 빨간 경계는 그대로 두고 포커스는 둘레에 붙은 흰 링으로 보입니다.
         await expect(getComputedStyle(editor).outlineStyle).toBe("solid");
         await expect(getComputedStyle(editor).outlineOffset).toBe("0px");
     },

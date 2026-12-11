@@ -25,11 +25,11 @@ export interface LineChartPoint {
     value: number;
     secondaryValue?: number;
     coordinate?: number;
-    /** 툴팁 아래 줄(예: 「3일 전」). 주면 툴팁 위 날짜 줄 대신 쓴다 */
+    /** 툴팁 아래 줄입니다(예를 들어 3일 전). 주면 툴팁 위 날짜 줄 대신 씁니다. */
     detail?: string;
 }
 
-/** 플롯 높이: 프로필 성장 추이와 같은 200(가이드 「선 그래프」) */
+/** 플롯 높이이며 프로필 성장 추이와 같은 200입니다(가이드 선 그래프) */
 const PLOT_HEIGHT = 200;
 const GUIDE_LABEL_LINE = 16;
 
@@ -80,30 +80,30 @@ export default function LineChart({
     showPoints?: boolean;
     tableVisibility?: "visible" | "screen-reader";
     showValueAxis?: boolean;
-    /** 점이 없어도 플롯 틀(높이, 격자)을 그대로 두고 그 가운데 빈 상태 문구를 둔다 */
+    /** 점이 없어도 플롯 틀(높이, 격자)을 그대로 두고 그 가운데 빈 상태 문구를 둡니다. */
     keepPlotGeometry?: boolean;
-    /** 가로선을 맨 밑 바닥선 하나만: 기록 추이 그래프(성장 추이, 최근 판정 추이) */
+    /** 가로선을 맨 밑 바닥선 하나만 둡니다. 기록 추이 그래프(성장 추이, 최근 판정 추이)에 씁니다. */
     baselineOnly?: boolean;
-    /** 선 색: growth = 주황 local-data/categorical-2 (성장 추이) */
+    /** 선 색입니다. growth는 주황 local-data/categorical-2이며 성장 추이에 씁니다. */
     tone?: "growth";
-    /** false 면 툴팁 값 앞 「라벨 ·」 을 뺀다. 값 하나뿐인 그래프(성장 추이) */
+    /** false면 툴팁 값 앞의 라벨과 가운뎃점을 뺍니다. 값 하나뿐인 그래프(성장 추이)에 씁니다. */
     tooltipValueLabel?: boolean;
     plotHeight?: number;
     guides?: LineChartGuide[];
     lineSplit?: number;
 }) {
     const { ref, width } = useElementWidth<HTMLDivElement>();
-    // 툴팁은 안쪽 여백까지 재야 오른쪽 끝에서 플롯 밖으로 삐져나가지 않는다
+    // 툴팁은 안쪽 여백까지 재야 오른쪽 끝에서 플롯 밖으로 삐져나가지 않습니다.
     const {
         ref: tooltipRef,
         width: tooltipWidth,
         height: tooltipHeight,
     } = useElementWidth<HTMLDivElement>("border-box");
     const [active, setActive] = useState<number | null>(null);
-    // 툴팁은 사라지는 페이드가 끝날 때까지 마지막 점으로 그려 둔다
+    // 툴팁은 사라지는 페이드가 끝날 때까지 마지막 점으로 그려 둡니다.
     const [tip, setTip] = useState<number | null>(null);
     if (active !== null && active !== tip) setTip(active);
-    // 점, 툴팁 간격 16: 토큰을 점 버튼에서 읽는다
+    // 점과 툴팁 간격은 16이며 토큰을 점 버튼에서 읽습니다.
     const [tooltipGap, setTooltipGap] = useState(0);
     const show = (index: number, target: HTMLElement) => {
         setTooltipGap(readTokenPixels(target, "--nl-spacing-16"));
@@ -115,8 +115,8 @@ export default function LineChart({
     const frameHeight = plotHeight + verticalInset * 2;
     const frameStyle = { height: frameHeight };
     const fraction = (index: number) => pointFraction(points, index);
-    // 움직임 중이면 이전 높이 비율에서 이 비율로 옮겨 간다
-    // 렌더마다 한 번만 계산해 점 위치마다 다시 만들지 않는다(예전에는 점 수의 제곱)
+    // 움직임 중이면 이전 높이 비율에서 이 비율로 옮겨 갑니다.
+    // 렌더마다 한 번만 계산해 점 위치마다 다시 만들지 않습니다(예전에는 점 수의 제곱이었습니다).
     const primaryHeights = valueHeights(points, domain, false, knots);
     const secondaryHeights = valueHeights(points, domain, true, knots);
     const signature = points.map((point) => point.id).join("|");
@@ -223,7 +223,7 @@ export default function LineChart({
                                         index !== ticks.length - 1
                                     )
                                         return null;
-                                    // 비어 있으면 위, 아래 선만: 가운데 「기록 없음」 과 겹치지 않게
+                                    // 비어 있으면 위와 아래 선만 그려 가운데 기록 없음 문구와 겹치지 않게 합니다.
                                     if (
                                         index !== 0 &&
                                         index !== ticks.length - 1
@@ -345,7 +345,7 @@ export default function LineChart({
                                             />
                                         )
                                     )}
-                                {/* 선, 점: 나타날 때 왼쪽부터 드러난다(점 구성이 바뀌면 다시) */}
+                                {/* 선과 점은 나타날 때 왼쪽부터 드러납니다(점 구성이 바뀌면 다시 드러납니다). */}
                                 <g
                                     key={signature}
                                     className="nl-line-chart__marks nl-chart-reveal"
@@ -416,8 +416,8 @@ export default function LineChart({
                                               );
                                           })
                                         : null}
-                                    {/* 점을 끈 그래프도 가리킨 자리에는 선 색으로 채운 점 4 를 찍는다. osu! 처럼 */}
-                                    {/* 점이 하나뿐이면 선, 문장 없이 늘 그 점 하나를 같은 모양으로 */}
+                                    {/* 점을 끈 그래프도 가리킨 자리에는 선 색으로 채운 점 4를 찍습니다. osu!처럼 보입니다. */}
+                                    {/* 점이 하나뿐이면 선과 문장 없이 늘 그 점 하나를 같은 모양으로 보여 줍니다. */}
                                     {points.length === 1 ||
                                     (!showPoints &&
                                         active !== null &&
@@ -535,7 +535,7 @@ export default function LineChart({
                                                     tooltipWidth / 2
                                             )
                                         ),
-                                        // 위에 자리가 모자라면 점 아래로
+                                        // 위에 자리가 모자라면 점 아래로 보냅니다.
                                         top:
                                             position(tip).y <
                                             tooltipHeight + tooltipGap
@@ -551,7 +551,7 @@ export default function LineChart({
                                         </span>
                                     )}
                                     <span className="nl-control">
-                                        {/* 이름, 값은 기본 글자색, 이름 앞 선 색 점 8(선 색 글자는 대비 4.5 미달) */}
+                                        {/* 이름과 값은 기본 글자색이고 이름 앞 선 색 점은 8입니다(선 색 글자는 대비 4.5에 못 미칩니다). */}
                                         {tooltipValueLabel ? (
                                             <>
                                                 <span
@@ -606,12 +606,12 @@ export default function LineChart({
                             {labelIndices.map((index) => (
                                 <span
                                     key={points[index].id}
+                                    // 끝 라벨은 `right: 0`으로 둡니다. `left: 100%`는 가용 폭이 0이라 글자가 세로로 접힙니다.
                                     style={
                                         dimensionTickIndices
                                             ? index === points.length - 1 &&
                                               points.length > 1
-                                                ? // 끝 라벨은 right:0: left:100% 는 가용 폭이 0 이라 글자가 세로로 접힌다
-                                                  { right: 0 }
+                                                ? { right: 0 }
                                                 : {
                                                       left: `${fraction(index) * 100}%`,
                                                       transform:
@@ -680,9 +680,9 @@ export default function LineChart({
 }
 
 /**
- * 그래프 움직임: 점 구성(id)이 바뀌면 선을 다시 드러내고(선 묶음의 key = 점 구성),
- * 같은 점의 값만 바뀌면 이전 높이에서 새 높이로 옮겨 간다. 바뀐 그 렌더에서 곧바로 시작해야
- * 새 선이 한 프레임 먼저 보였다 가려지는 잔상이 없다. 시간, 곡선은 움직임 토큰에서 읽는다(동작 줄이기면 0, 곧바로)
+ * 그래프 움직임입니다. 점 구성(id)이 바뀌면 선을 다시 드러내고(선 묶음의 key가 점 구성입니다),
+ * 같은 점의 값만 바뀌면 이전 높이에서 새 높이로 옮겨 갑니다. 바뀐 그 렌더에서 곧바로 시작해야
+ * 새 선이 한 프레임 먼저 보였다 가려지는 잔상이 없습니다. 시간과 곡선은 움직임 토큰에서 읽습니다(동작 줄이기면 0이라 곧바로 갑니다).
  */
 function useMorph(
     figure: { current: HTMLElement | null },
@@ -692,7 +692,7 @@ function useMorph(
     const [seen, setSeen] = useState({ signature, heightKey });
     const [from, setFrom] = useState<[number[], number[]] | null>(null);
     const [progress, setProgress] = useState(1);
-    // 렌더 중에 바뀜을 알아채 같은 렌더에서 출발점을 정한다(React 의 「이전 값으로 상태 맞추기」 방식)
+    // 렌더 중에 바뀜을 알아채 같은 렌더에서 출발점을 정합니다(React의 이전 값으로 상태 맞추기 방식입니다).
     if (seen.signature !== signature || seen.heightKey !== heightKey) {
         const sameSet = seen.signature === signature;
         setSeen({ signature, heightKey });

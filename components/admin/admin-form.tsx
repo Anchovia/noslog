@@ -2,7 +2,7 @@ import type { AriaRole } from "react";
 
 import { foundationButtonClass } from "@/components/ui/button";
 
-// 관리자 폼도 공용 입력, 버튼 규격을 쓴다(공개 화면과 같은 nl-input, nl-button)
+// 관리자 폼도 공용 입력과 버튼 규격을 씁니다(공개 화면과 같은 nl-input, nl-button)
 export const adminInputClass = "nl-input";
 
 export const adminCompactInputClass = "nl-input min-w-0";

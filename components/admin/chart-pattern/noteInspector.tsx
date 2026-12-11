@@ -36,7 +36,7 @@ function clampWidth(width: number, lane: number) {
 export default function NoteInspector() {
     const t = useTranslations();
     const locale = useLocale();
-    // 검토 모드는 읽기 전용: 입력을 모두 잠근다
+    // 검토 모드는 읽기 전용이라 입력을 모두 잠급니다.
     const readOnly = useChartEditorStore((state) => state.readOnly);
     const document = useChartEditorStore((state) => state.document);
     const currentTimeMs = useChartEditorStore((state) => state.currentTimeMs);
@@ -518,7 +518,7 @@ export default function NoteInspector() {
                                         }
                                         className={inputClass}
                                     >
-                                        {/* 영상 추출 글리산도는 게임 가로대 간격 그대로라 목록 밖 값(1/36 등)일 수 있다. 지금 값도 보이게 */}
+                                        {/* 영상 추출 글리산도는 게임 가로대 간격 그대로라 목록 밖 값(1/36 등)일 수 있으므로 지금 값도 보이게 합니다. */}
                                         {[
                                             ...new Set([
                                                 ...CHART_EDITOR_SNAP_DIVISORS,
@@ -608,7 +608,7 @@ export default function NoteInspector() {
                             </section>
                         ) : null}
 
-                        {/* 노트 삭제는 실행 취소로 되돌릴 수 있어 확인 창 없이 보조 버튼 */}
+                        {/* 노트 삭제는 실행 취소로 되돌릴 수 있어 확인 창 없이 보조 버튼으로 둡니다. */}
                         <Button
                             variant="secondary"
                             size="sm"

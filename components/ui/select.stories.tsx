@@ -59,11 +59,11 @@ export const KeyboardSelection: Story = {
         ).toHaveAttribute("aria-disabled", "true");
         await userEvent.keyboard("{End}{Enter}");
         await expect(trigger).toHaveTextContent("Hard");
-        // 메뉴가 닫히는 움직임이 끝나면 포커스가 돌아온다
+        // 메뉴가 닫히는 움직임이 끝나면 포커스가 돌아옵니다.
         await waitFor(() => expect(trigger).toHaveFocus());
     },
 };
-// 목록 행: 높이 40, 글자 14(본문 16 이 붙지 않는다)
+// 목록 행은 높이 40 에 글자 14 입니다(본문 16 이 붙지 않습니다)
 export const OptionRows: Story = {
     play: async ({ canvasElement }) => {
         within(canvasElement).getByRole("combobox", { name: "난이도" }).focus();
@@ -91,10 +91,10 @@ export const EscapeRestoresFocus: Story = {
         await userEvent.keyboard("{ArrowDown}");
         await screen.findByRole("listbox");
         await userEvent.keyboard("{Escape}");
-        // 메뉴가 닫히는 움직임이 끝나면 포커스가 돌아온다
+        // 메뉴가 닫히는 움직임이 끝나면 포커스가 돌아옵니다.
         await waitFor(() => expect(trigger).toHaveFocus());
         await expect(trigger).toHaveAttribute("aria-expanded", "false");
-        // 다시 열기 막음(200ms)은 누름 닫기에만: Escape 뒤 곧바로 키보드로 다시 연다
+        // 다시 열기 막음(200ms)은 누름 닫기에만 적용합니다. Escape 뒤에는 곧바로 키보드로 다시 엽니다.
         await userEvent.keyboard("{ArrowDown}");
         await waitFor(() =>
             expect(trigger).toHaveAttribute("aria-expanded", "true")

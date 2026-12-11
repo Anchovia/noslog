@@ -3,13 +3,13 @@ import { type ComponentPropsWithRef } from "react";
 import { cn } from "@/lib/cn";
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
-// sm, md = 32, lg = 혼자 놓인 주 버튼 48. icon, icon-sm, icon-lg = 32 정사각
+// sm과 md는 32이고 lg는 혼자 놓인 주 버튼 48입니다. icon, icon-sm, icon-lg는 32 정사각입니다.
 type ButtonSize = "sm" | "md" | "lg" | "icon" | "icon-sm" | "icon-lg";
 
 interface ButtonProps extends ComponentPropsWithRef<"button"> {
-    /** primary 기본. */
+    /** primary가 기본입니다. */
     variant?: ButtonVariant;
-    /** lg는 혼자 놓인 주 버튼(48), 그 밖은 32. 네이티브 type 기본은 button이다. */
+    /** lg는 혼자 놓인 주 버튼(48)이고 그 밖은 32입니다. 네이티브 type 기본은 button입니다. */
     size?: ButtonSize | null;
 }
 

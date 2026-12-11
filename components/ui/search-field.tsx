@@ -19,19 +19,19 @@ export default function SearchField({
     ...props
 }: Omit<ComponentProps<"input">, "value"> & {
     leading?: ReactNode;
-    /** 지도 위에 떠 있는 검색: 떠 있는 창 경계, 그림자 */
+    /** 지도 위에 떠 있는 검색입니다. 떠 있는 창 경계와 그림자를 씁니다. */
     floating?: boolean;
-    /** 같은 줄에 셀렉트와 놓일 때: 혼자 놓일 때와 같은 40 */
+    /** 같은 줄에 셀렉트와 놓일 때의 높이이며 혼자 놓일 때와 같은 40입니다. */
     inline?: boolean;
-    /** false 면 칸 안 돋보기 단추를 두지 않는다 */
+    /** false면 칸 안 돋보기 단추를 두지 않습니다. */
     submit?: boolean;
-    /** 제어된 문자열. 입력 onChange는 네이티브 input 이벤트다. */
+    /** 제어된 문자열입니다. 입력 onChange는 네이티브 input 이벤트입니다. */
     value: string;
-    /** 지우기 버튼의 번역된 접근성 이름. */
+    /** 지우기 버튼의 번역된 접근성 이름입니다. */
     clearLabel: string;
-    /** 값 지우기를 요청한다. 호출부가 value를 빈 문자열로 갱신한다. */
+    /** 값 지우기를 요청합니다. 호출부가 value를 빈 문자열로 갱신합니다. */
     onClear: () => void;
-    /** false 기본. 지우기보다 우선하지만 입력은 자동 잠그지 않는다. */
+    /** 기본값은 false입니다. 지우기보다 우선하지만 입력은 자동으로 잠그지 않습니다. */
     busy?: boolean;
     busyLabel?: string;
 }) {

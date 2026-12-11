@@ -24,7 +24,7 @@ import {
     trillUnion,
 } from "@/lib/chart-pattern/trillShape";
 
-// 무대 바탕, 손 색은 공개 뷰어와 같은 토큰 값, 나머지는 에디터 캔버스 상수(Pixi 는 CSS 변수를 못 읽는다)
+// 무대 바탕과 손 색은 공개 뷰어와 같은 토큰 값이고 나머지는 에디터 캔버스 상수입니다(Pixi는 CSS 변수를 못 읽습니다)
 export const colors = {
     background: hexToNumber(STAGE_CANVAS),
     laneStrong: hexToNumber(EDITOR_COLORS.laneStrong),
@@ -51,7 +51,7 @@ export const colors = {
     pianoKeyLine: hexToNumber(EDITOR_COLORS.pianoKeyLine),
 };
 
-/** 트릴 몸통(B′): 칠 자리 투명도, 옅어지는 쪽을 나눌 띠 수(공개 뷰어 낙하형과 같은 방식) */
+/** 트릴 몸통(B')입니다. 칠 자리 투명도와 옅어지는 쪽을 나눌 띠 수를 정합니다(공개 뷰어 낙하형과 같은 방식) */
 const TRILL_SOLID_ALPHA = 0.82;
 const TRILL_FADE_STRIPS = 8;
 
@@ -61,9 +61,9 @@ function colorForHand(hand: ChartHand) {
 
 export function styleForSnapSubdivision(subdivision: number) {
     if (subdivision === 1) {
-        // 흰색은 박자표의 마디 첫 박자에만 사용한다. 1/1 스냅까지
+        // 흰색은 박자표의 마디 첫 박자에만 사용합니다. 1/1 스냅까지
         // 흰색이면 3/4처럼 한 마디가 온음표와 다른 박자에서 두 기준선이
-        // 섞여 보이므로, 온음표 스냅은 강한 중립색으로 한 단계 낮춘다.
+        // 섞여 보이므로 온음표 스냅은 강한 중립색으로 한 단계 낮춥니다.
         return { color: colors.snapGrayStrong, width: 1.1, alpha: 0.72 };
     }
     if (subdivision === 2) {
@@ -163,8 +163,8 @@ export function drawEditorPiano(
 }
 
 /**
- * 영상 추출 가져오기 미리보기 노트: 손 색 대신 미리보기 노랑을 꽉 채우고, 캔버스 바탕색 테두리로 아래(흐린 초안) 노트와 가른다.
- * 테누토, 트릴은 몸통을 옅은 노랑 + 노랑 선으로, 트릴은 두 위치를 모두 덮는다.
+ * 영상 추출 가져오기 미리보기 노트입니다. 손 색 대신 미리보기 노랑을 꽉 채우고, 캔버스 바탕색 테두리로 아래(흐린 초안) 노트와 가릅니다.
+ * 테누토와 트릴은 몸통을 옅은 노랑과 노랑 선으로 그리고, 트릴은 두 위치를 모두 덮습니다.
  */
 export function drawImportNote(
     graphics: Graphics,
@@ -205,7 +205,7 @@ export function drawImportNote(
             .stroke({ color: colors.noteShadow, width: 1.2, alpha: 1 });
     };
     if (note.type === "glissando" && note.durationTicks > 0) {
-        // 글리산도는 경로를 따라(영상 추출 가져오기): 왼쪽 가장자리를 올라가 오른쪽으로 내려오는 띠
+        // 글리산도는 경로를 따라(영상 추출 가져오기) 왼쪽 가장자리를 올라가 오른쪽으로 내려오는 띠로 그립니다.
         const points = getChartNoteRenderPoints(note);
         graphics
             .poly(
@@ -257,7 +257,7 @@ export function drawImportNote(
     cap(note.lane, note.width, startY);
 }
 
-/** 넣으면 빠질 지금 초안 노트: 충돌 빨강 테두리 + 사선 */
+/** 넣으면 빠질 지금 초안 노트입니다. 충돌 빨강 테두리와 사선으로 그립니다. */
 export function drawImportRemoval(
     graphics: Graphics,
     note: ChartNote,
@@ -287,7 +287,7 @@ export function drawImportRemoval(
         .stroke({ color: colors.conflict, width: 2, alpha: 0.95 });
 }
 
-/** 넣으면 생길 타이밍 포인트(템포 변화 제안): 미리보기 노랑 점선과 양 끝 삼각 표지 */
+/** 넣으면 생길 타이밍 포인트(템포 변화 제안)입니다. 미리보기 노랑 점선과 양 끝 삼각 표지로 그립니다. */
 export function drawImportTiming(graphics: Graphics, width: number, y: number) {
     for (let x = 0; x < width; x += 12) {
         graphics
@@ -303,7 +303,7 @@ export function drawImportTiming(graphics: Graphics, width: number, y: number) {
         .fill({ color: colors.preview, alpha: 0.95 });
 }
 
-/** 가져오기 목록에서 고른 곳: 흰 띠와 양 끝 막대(노랑 미리보기, 선택 색과 헷갈리지 않게 마디선 흰색) */
+/** 가져오기 목록에서 고른 곳입니다. 흰 띠와 양 끝 막대로 그립니다(노랑 미리보기와 선택 색을 헷갈리지 않게 마디선 흰색을 씁니다) */
 export function drawImportFocus(
     graphics: Graphics,
     width: number,
@@ -482,7 +482,7 @@ export function drawNote({
             conflicted: isConflicted,
         });
     } else if (note.type === "trill") {
-        // 공개 뷰어와 같은 게임식: 두 자리를 합친 범위 전체에 촘촘한 육각형, 칠 자리 쪽만 진하고 반대편은 옅어짐
+        // 공개 뷰어와 같은 게임식으로 두 자리를 합친 범위 전체에 촘촘한 육각형을 그리고, 칠 자리 쪽만 진하게 반대편은 옅게 그립니다.
         const union = trillUnion(note);
         const x1 = union.lane * laneWidth + 2;
         const x2 = (union.lane + union.width) * laneWidth - 2;
@@ -555,7 +555,7 @@ export function drawNote({
                     alpha: 0.92,
                 });
         }
-        // 끝 막대(어두운 막대 + 손 색 테두리), 머리(범위 전체), 마름모
+        // 끝 막대(어두운 막대와 손 색 테두리), 머리(범위 전체), 마름모를 그립니다.
         graphics
             .poly(capPolygon(x1, tailY - 3.5, x2 - x1, 7), true)
             .fill({ color: colors.background, alpha: baseAlpha })

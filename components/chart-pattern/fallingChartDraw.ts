@@ -31,7 +31,7 @@ import {
     type ChartHand,
 } from "@/lib/chart-pattern/schema";
 
-// 손 색, 무대 검정은 토큰(`--nl-hand-*`, `--nl-stage-canvas`)과 같은 값
+// 손 색과 무대 검정은 토큰(`--nl-hand-*`, `--nl-stage-canvas`)과 같은 값입니다.
 const colors = {
     left: hexToNumber(HAND_COLORS.left),
     right: hexToNumber(HAND_COLORS.right),
@@ -44,7 +44,7 @@ const colors = {
     pianoKeyLine: hexToNumber(PIANO_COLORS.keyLine),
 };
 
-// 화면 설정 「손 구분 켜기」: 끄면 두 손 노트 모두 손 구분 없는 기본 노트색으로 그린다
+// 화면 설정에서 손 구분을 끄면 두 손 노트 모두 손 구분 없는 기본 노트색으로 그립니다.
 let handGuide = true;
 
 export function setHandGuide(next: boolean) {
@@ -208,8 +208,8 @@ const TRILL_DIAMOND = hexToNumber(SHEET_COLORS.trillDiamond);
 const TRILL_TAIL = hexToNumber(STAGE_CANVAS);
 
 /**
- * 트릴: 두 자리를 합친 범위 전체에 촘촘한 육각형, 칠 자리 쪽만 진하고 반대편은 옅어진다.
- * 그라데이션 채우기는 텍스처를 매번 만들어 무거워, 옅어지는 부분은 투명도를 줄여 가는 띠 몇 개로 그린다
+ * 트릴은 두 자리를 합친 범위 전체에 촘촘한 육각형을 그리고, 칠 자리 쪽만 진하며 반대편은 옅어집니다.
+ * 그라데이션 채우기는 텍스처를 매번 만들어 무거우므로, 옅어지는 부분은 투명도를 줄여 가는 띠 몇 개로 그립니다.
  */
 function drawTrillShape(
     graphics: Graphics,
@@ -242,7 +242,7 @@ function drawTrillShape(
             6 * visualScale,
             (middle.right - middle.left) * 0.12
         );
-        // 범위 안 위치(0~1), 세 높이의 x. 위, 아래는 육각형 모서리만큼 안쪽으로
+        // 범위 안 위치(0~1)와 세 높이의 x입니다. 위와 아래는 육각형 모서리만큼 안쪽으로 들어갑니다.
         const xAt = (range: ProjectedRange, fraction: number, inset: number) =>
             Math.min(
                 range.right - inset,
@@ -340,7 +340,7 @@ function drawTrillShape(
     }
 }
 
-// 바탕은 칠하지 않는다. 캔버스 아래 무대 칸이 `stage/canvas` 한 색이다
+// 바탕은 칠하지 않습니다. 캔버스 아래 무대 칸이 `stage/canvas` 한 색입니다.
 function drawPlayfield(
     graphics: Graphics,
     width: number,
@@ -371,8 +371,8 @@ function drawPlayfield(
 }
 
 /**
- * 가로 박자선: 게임처럼 박마다 같은 선이 노트와 함께 내려온다(노트 뒤).
- * 레인 0 부터 28 끝을 같은 원근으로 잇고, 가까울수록 굵게. 색은 판정선 흰색 30%(레인 안내선과 비슷한 무게)
+ * 가로 박자선은 게임처럼 박마다 같은 선이 노트와 함께 내려옵니다(노트 뒤).
+ * 레인 0부터 28 끝을 같은 원근으로 잇고 가까울수록 굵게 그립니다. 색은 판정선 흰색 30%(레인 안내선과 비슷한 무게)입니다.
  */
 function drawBeatLines(
     graphics: Graphics,

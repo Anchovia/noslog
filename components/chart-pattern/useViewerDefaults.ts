@@ -26,7 +26,7 @@ function getSnapshot() {
     }
 }
 
-/** 기기에 저장한 채보 뷰어 기본값. 저장소를 못 쓰면 처음 값 그대로이고 저장은 이번 방문에만 남는다 */
+/** 기기에 저장한 채보 뷰어 기본값입니다. 저장소를 못 쓰면 처음 값 그대로이고 저장은 이번 방문에만 남습니다. */
 export function useViewerDefaults() {
     const raw = useSyncExternalStore(subscribe, getSnapshot, () => null);
     const defaults = useMemo(() => parseViewerDefaults(raw), [raw]);

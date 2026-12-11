@@ -9,7 +9,7 @@ import type { Ref } from "react";
 import { SelectFrame } from "@/components/ui/select-frame";
 import { cn } from "@/lib/cn";
 
-// Radix 항목은 빈 문자열 값을 쓸 수 없어서 "" 선택지(전국, : 등)는 안에서만 이 값으로 바꿔 쓴다
+// Radix 항목은 빈 문자열 값을 쓸 수 없어서 "" 선택지(전국 등)는 안에서만 이 값으로 바꿔 씁니다.
 const EMPTY = "__nl-select-empty__";
 const toItem = (value: string) => (value === "" ? EMPTY : value);
 const fromItem = (value: string) => (value === EMPTY ? "" : value);
@@ -21,8 +21,8 @@ export interface SelectOption {
 }
 
 /**
- * 폼 셀렉트: 트리거는 입력칸과 같은 모양, 목록은 정렬 메뉴와 같은 한 모양
- * (선택 = 면 + 굵기 + 오른쪽 체크).
+ * 폼 셀렉트입니다. 트리거는 입력칸과 같은 모양이고, 목록은 정렬 메뉴와 같은 한 모양입니다
+ * (선택한 항목은 면, 굵기, 오른쪽 체크로 나타냅니다)
  */
 export function Select({
     value,
@@ -39,16 +39,16 @@ export function Select({
     "aria-labelledby": ariaLabelledBy,
     "aria-describedby": ariaDescribedBy,
 }: {
-    /** option value와 같은 제어 값. 빈 문자열 옵션도 지원한다. */
+    /** option value와 같은 제어 값입니다. 빈 문자열 옵션도 지원합니다. */
     value: string;
-    /** 선택한 외부 string 값을 전달한다. 내부 sentinel은 노출하지 않는다. */
+    /** 선택한 외부 string 값을 전달합니다. 내부 sentinel은 노출하지 않습니다. */
     onValueChange: (value: string) => void;
     options: readonly SelectOption[];
     placeholder?: string;
     disabled?: boolean;
     invalid?: boolean;
     onBlur?: () => void;
-    /** RHF field.ref/오류 포커스를 연결할 실제 트리거 button ref. */
+    /** RHF field.ref와 오류 포커스를 연결할 실제 트리거 button ref 입니다. */
     triggerRef?: Ref<HTMLButtonElement>;
     id?: string;
     className?: string;

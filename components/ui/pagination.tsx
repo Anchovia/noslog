@@ -26,7 +26,7 @@ export default function Pagination({
     nextLabel: string;
     busy?: boolean;
     pageHref?: (page: number) => string;
-    /** 한 페이지뿐이어도 ‹ 1 › 을 그린다 (기본은 숨김) */
+    /** 한 페이지뿐이어도 이전, 1, 다음 표시를 그립니다(기본은 숨깁니다). */
     showSingle?: boolean;
 }) {
     const { ref, width } = useElementWidth<HTMLElement>();

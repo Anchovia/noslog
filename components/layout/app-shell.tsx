@@ -38,7 +38,7 @@ export default function AppShell({
                     <div className="nl-main__content">{children}</div>
                 </main>
                 {footer}
-                {/* 관리자 계정과 관리자 셸(AdminShell)은 방문 통계에서 제외한다 */}
+                {/* 관리자 계정과 관리자 셸(AdminShell)은 방문 통계에서 제외합니다. */}
                 {account?.role !== "admin" ? <PageViewBeacon /> : null}
                 {webAnalytics && account?.role !== "admin" ? (
                     <WebAnalytics />

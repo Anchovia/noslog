@@ -15,9 +15,9 @@ export interface ViewerPhoto {
 }
 
 /**
- * 사진 뷰어: 모든 폭에서 화면을 채우고, 바탕은 페이지 바탕색,
- * 사진은 `contain`. 조작부는 사진 위에: 닫기 우상, ‹ › 좌우(폰에도: WCAG 2.5.7), 카운터와 썸네일 줄은 아래.
- * 격자 단계는 두지 않는다(사진이 몇 장뿐이라 한 단계 더 누르게 된다). 뒤로 가기로 닫힌다
+ * 사진 뷰어는 모든 폭에서 화면을 채우고 바탕은 페이지 바탕색입니다.
+ * 사진은 `contain`으로 보입니다. 조작부는 사진 위에 닫기 우상, 좌우 꺾쇠 버튼(폰에도 둡니다. WCAG 2.5.7)을 두고 카운터와 썸네일 줄은 아래에 둡니다.
+ * 격자 단계는 두지 않습니다(사진이 몇 장뿐이라 한 단계 더 누르게 됩니다). 뒤로 가기로 닫힙니다.
  */
 export default function PhotoViewer({
     photos,
@@ -38,9 +38,9 @@ export default function PhotoViewer({
     onOpenChange: (open: boolean) => void;
     onCloseAutoFocus?: (event: Event) => void;
     onError?: (id: number) => void;
-    /** 사진 한 장의 이름: 「{index} / {total}」 처럼 쓰는 화면 문구 */
+    /** 사진 한 장의 이름이며 {index} / {total}처럼 쓰는 화면 문구입니다. */
     label: (index: number, total: number) => string;
-    /** 넘김 버튼 이름: 화면마다 제 문구를 쓴다(오락실 사진 등) */
+    /** 넘김 버튼 이름이며 화면마다 제 문구를 씁니다(오락실 사진 등). */
     previousLabel: string;
     nextLabel: string;
 }) {
@@ -48,7 +48,7 @@ export default function PhotoViewer({
     const [startX, setStartX] = useState<number | null>(null);
     const swiped = useRef(false);
     useOverlayHistory(open, () => onOpenChange(false));
-    // 열려 있는 동안 뒤 페이지는 스크롤하지 않는다(APG: 배경을 실제로 잠갔을 때만 모달이라 할 수 있다)
+    // 열려 있는 동안 뒤 페이지는 스크롤하지 않습니다(APG는 배경을 실제로 잠갔을 때만 모달이라 할 수 있다고 봅니다).
     useEffect(() => {
         if (!open) return;
         const previous = document.body.style.overflow;

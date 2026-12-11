@@ -29,7 +29,7 @@ export interface ShellAccount {
     username: string | null;
     avatar: string | null;
     role: string;
-    /** 읽지 않은 피드백 답변 수: 메뉴 「피드백 · 오류 제보」 줄의 점 */
+    /** 읽지 않은 피드백 답변 수입니다. 메뉴의 피드백과 오류 제보 줄에 붙는 점으로 보입니다. */
     feedbackUnread?: number;
 }
 
@@ -48,10 +48,10 @@ export default function AppHeader({
     const [open, setOpen] = useState(false);
     const [feedbackOpen, setFeedbackOpen] = useState(false);
     const { count: feedbackUnread } = useFeedbackUnread();
-    // ≡ 창은 닫힐 때 줄어드는 움직임이 끝날 때까지 그려 둔다
+    // 햄버거 메뉴 창은 닫힐 때 줄어드는 움직임이 끝날 때까지 그려 둡니다.
     const [panelShown, setPanelShown] = useState(false);
     if (open && !panelShown) setPanelShown(true);
-    // 이동하면 메뉴, 창을 닫는다. 헤더를 통째로 다시 마운트하지 않고 상태만 되돌린다
+    // 이동하면 메뉴와 창을 닫습니다. 헤더를 통째로 다시 마운트하지 않고 상태만 되돌립니다.
     const route = `${fullPathname}?${searchParams.toString()}`;
     const [seenRoute, setSeenRoute] = useState(route);
     if (seenRoute !== route) {
@@ -79,7 +79,7 @@ export default function AppHeader({
             });
         }
         panelRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
-        // 메뉴 안 「피드백」 을 누르기 전에 창 코드를 받아 둔다
+        // 메뉴 안 피드백 항목을 누르기 전에 창 코드를 받아 둡니다.
         preloadFeedbackDialog();
 
         function closeOutside(event: PointerEvent) {
@@ -148,7 +148,7 @@ export default function AppHeader({
                         >
                             <BrandWordmark />
                         </IntentLink>
-                        {/* 1056 이상에서만 보인다(CSS): 그 아래 폭은 ≡ 안 */}
+                        {/* 1056 이상에서만 보입니다(CSS). 그 아래 폭은 햄버거 메뉴 안에 들어갑니다. */}
                         <nav
                             className="nl-header__nav"
                             aria-label={t("header.primaryNav")}
@@ -253,7 +253,7 @@ export default function AppHeader({
                                         : "header.fullMenu"
                                 )}
                             >
-                                {/* 1056 이상은 이동 메뉴가 헤더에 나와 있어 나머지(설정, 피드백, 관리자)만 담는다 */}
+                                {/* 1056 이상은 이동 메뉴가 헤더에 나와 있어 나머지(설정, 피드백, 관리자)만 담습니다. */}
                                 {desktop
                                     ? null
                                     : productDestinations.map(
@@ -351,7 +351,7 @@ export default function AppHeader({
                     ) : null}
                 </div>
             </header>
-            {/* 이동하면 쓰던 내용도 처음으로(전에 헤더를 다시 마운트하던 동작 그대로) */}
+            {/* 이동하면 쓰던 내용도 처음으로 돌립니다(전에 헤더를 다시 마운트하던 동작 그대로입니다) */}
             <LazyFeedbackDialog
                 key={route}
                 isAuthenticated={Boolean(account)}

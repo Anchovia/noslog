@@ -57,14 +57,14 @@ export const Default: Story = {
         recent.focus();
         await userEvent.keyboard("{ArrowDown}{Enter}");
         await expect(opener).toHaveAccessibleName("정렬: 이름 순");
-        // 메뉴가 닫히는 움직임이 끝나면 포커스가 돌아온다
+        // 메뉴가 닫히는 움직임이 끝나면 포커스가 돌아옵니다.
         await waitFor(() => expect(opener).toHaveFocus());
         await waitFor(() =>
             expect(screen.queryByRole("menuitemradio")).not.toBeInTheDocument()
         );
     },
 };
-// 메뉴 행: 높이 40, 글자 14, 판 둘레는 고대비에서도 남는 실제 border(안쪽을 그만큼 줄여 판 크기 그대로)
+// 메뉴 행은 높이 40에 글자 14이고 판 둘레는 고대비에서도 남는 실제 border입니다(안쪽을 그만큼 줄여 판 크기는 그대로입니다).
 const menuRowsMatchControls: Story["play"] = async ({ canvasElement }) => {
     await userEvent.click(
         within(canvasElement).getByRole("button", { name: "정렬: 최근 순" })

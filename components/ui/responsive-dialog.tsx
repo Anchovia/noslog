@@ -7,18 +7,18 @@ import ModalDialog from "@/components/ui/modal-dialog";
 import useMediaQuery from "@/lib/hooks/use-media-query";
 
 interface ResponsiveDialogProps {
-    /** 외부 제어 열림 상태. 672 미만 전체 화면, 그 이상 모달이다. */
+    /** 외부에서 제어하는 열림 상태입니다. 672 미만은 전체 화면이고 그 이상은 모달입니다. */
     open: boolean;
-    /** 열림 변경 요청. 외부 상태를 호출부에서 갱신한다. */
+    /** 열림 변경 요청이며 외부 상태를 호출부에서 갱신합니다. */
     onOpenChange: (open: boolean) => void;
     title: string;
     children?: ReactNode;
     modalChildren?: ReactNode;
     fullScreenChildren?: ReactNode;
     footer?: ReactNode;
-    /** 모달에서 공통 footer보다 우선한다. */
+    /** 모달에서 공통 footer보다 우선합니다. */
     modalFooter?: ReactNode;
-    /** 전체 화면에서 공통 footer보다 우선한다. */
+    /** 전체 화면에서 공통 footer보다 우선합니다. */
     fullScreenFooter?: ReactNode;
     trigger?: ReactNode;
     size?: "small" | "medium" | "large";
@@ -27,7 +27,7 @@ interface ResponsiveDialogProps {
     onOpenAutoFocus?: (event: Event) => void;
 }
 
-/** 긴 창의 공용 그릇: 672 미만 전체 화면, 그 이상은 가운데 모달 */
+/** 긴 창의 공용 그릇이며 672 미만은 전체 화면, 그 이상은 가운데 모달입니다. */
 export default function ResponsiveDialog({
     open,
     onOpenChange,

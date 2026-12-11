@@ -18,15 +18,15 @@ import { sortTimingPoints } from "@/lib/chart-pattern/timing";
 
 export type ChartSaveStatus = "idle" | "saving" | "saved" | "error";
 
-/** 영상 추출 가져오기 미리보기: 캔버스에만 그리고 초안, 되돌리기 기록에는 들어가지 않는다 */
+/** 영상 추출 가져오기 미리보기입니다. 캔버스에만 그리고 초안과 되돌리기 기록에는 들어가지 않습니다. */
 export interface ChartImportPreview {
-    /** 넣으면 새로 들어갈 노트(노랑) */
+    /** 넣으면 새로 들어갈 노트입니다(노랑). */
     incoming: ChartNote[];
-    /** 넣으면 빠질 지금 초안 노트 */
+    /** 넣으면 빠질 지금 초안 노트입니다. */
     removingIds: string[];
-    /** 목록에서 고른 곳: 캔버스에 띠로 표시 */
+    /** 목록에서 고른 곳을 캔버스에 띠로 표시합니다. */
     focusTick: number | null;
-    /** 넣으면 생길 타이밍 포인트(템포 변화 제안) 위치: 노랑 점선 */
+    /** 넣으면 생길 타이밍 포인트(템포 변화 제안) 위치입니다. 노랑 점선으로 그립니다. */
     timingTicks: number[];
 }
 export type ChartPlaybackRate = 0.25 | 0.5 | 0.75 | 1 | 1.5 | 2;
@@ -49,9 +49,9 @@ type HistoryEntry =
       };
 
 interface ChartEditorState {
-    /** 검토 모드, 검토 요청 중인 초안: 고치는 동작을 모두 막는다 */
+    /** 검토 모드와 검토 요청 중인 초안에서는 고치는 동작을 모두 막습니다. */
     readOnly: boolean;
-    /** 시각 댓글 자리(ms): 캔버스 점선, 파형 눈금 */
+    /** 시각 댓글 자리(ms)입니다. 캔버스 점선과 파형 눈금에 씁니다. */
     commentTimes: number[];
     setReadOnly: (readOnly: boolean) => void;
     setCommentTimes: (times: number[]) => void;
@@ -100,7 +100,7 @@ interface ChartEditorState {
 
 interface CreateChartEditorStoreInput {
     readOnly?: boolean;
-    /** 스토어가 띄우는 글(에디터 글은 ko, ja, en) */
+    /** 스토어가 띄우는 글입니다(에디터 글은 ko, ja, en). */
     text: { overlap: string; saving: string };
     document: ChartDocument;
     draftVersion: number;
@@ -132,7 +132,7 @@ function applyHistoryDocument(
 }
 
 function createChartEditorStore(input: CreateChartEditorStoreInput) {
-    // 읽기 전용(readOnly)이면 문서를 바꾸는 동작은 아무것도 하지 않는다
+    // 읽기 전용(readOnly)이면 문서를 바꾸는 동작은 아무것도 하지 않습니다.
     return createStore<ChartEditorState>((set, get) => ({
         readOnly: input.readOnly ?? false,
         commentTimes: [],

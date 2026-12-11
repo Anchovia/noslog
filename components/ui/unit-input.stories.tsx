@@ -30,7 +30,7 @@ export const Default: Story = {
         ).toHaveValue(1);
     },
 };
-// 잘못된 칸: 안 입력의 aria-invalid 를 겉 상자가 받아 빨간 경계. 포커스해도 흰 경계로 덮이지 않는다
+// 잘못된 칸은 안 입력의 aria-invalid를 겉 상자가 받아 빨간 경계가 됩니다. 포커스해도 흰 경계로 덮이지 않습니다.
 export const Invalid: Story = {
     args: { "aria-invalid": true },
     play: async ({ canvasElement }) => {
@@ -50,7 +50,7 @@ export const Invalid: Story = {
         await userEvent.tab();
         await expect(field).toHaveFocus();
         await expect(getComputedStyle(box).borderTopColor).toBe(expected);
-        // 빨간 경계는 그대로 두고 키 포커스는 둘레에 붙은 포커스 링으로 보인다
+        // 빨간 경계는 그대로 두고 키 포커스는 둘레에 붙은 포커스 링으로 보입니다.
         await expect(getComputedStyle(box).outlineStyle).toBe("solid");
         await expect(getComputedStyle(box).outlineOffset).toBe("0px");
     },

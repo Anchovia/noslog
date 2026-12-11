@@ -38,7 +38,7 @@ function ScrollAwareHeaderContent({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         const desktopMedia = window.matchMedia(DESKTOP_MEDIA_QUERY);
-        // 헤더 높이만큼 내려간 뒤부터 숨긴다
+        // 헤더 높이만큼 내려간 뒤부터 숨깁니다.
         const hideThreshold = readTokenPixels(
             headerRef.current!,
             "--nl-header-height"

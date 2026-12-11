@@ -45,7 +45,7 @@ export const Boxed: Story = {
         description: "확인한 뒤 진행하세요.",
     },
     play: async ({ canvasElement }) => {
-        // 상자 알림 제목: 상자 제목 18/24, 700
+        // 상자 알림 제목은 상자 제목 18/24, 700입니다.
         const title = within(canvasElement).getByText("되돌릴 수 없는 변경");
         await expect(title).toHaveClass("nl-component-title");
         const style = getComputedStyle(title);

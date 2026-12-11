@@ -7,9 +7,9 @@ import { useId, useState } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * 필터 레이어, 레일의 그룹 하나: 제목(component-title) + 오른쪽 슬롯(선택 수, 지우기, 로그인) + 내용.
- * 형제 그룹 사이에는 1px divider 와 위아래 같은 간격(레일, 팝오버 16, 전체 화면 창 24)이 들어가 제목과 선택지가 한 덩어리로 읽히지 않게 한다.
- * collapsible 이면 제목 줄이 접기 단추가 되고 오른쪽에 접기 아이콘이 붙는다(처음엔 닫힘, 접지 않는 그룹은 늘 펼침, `defaultOpen` 으로 바꾼다).
+ * 필터 레이어와 레일의 그룹 하나는 제목(component-title), 오른쪽 슬롯(선택 수, 지우기, 로그인), 내용으로 이루어집니다.
+ * 형제 그룹 사이에는 1px divider와 위아래 같은 간격(레일, 팝오버 16, 전체 화면 창 24)이 들어가 제목과 선택지가 한 덩어리로 읽히지 않게 합니다.
+ * collapsible 이면 제목 줄이 접기 단추가 되고 오른쪽에 접기 아이콘이 붙습니다(처음엔 닫힘, 접지 않는 그룹은 늘 펼침, `defaultOpen`으로 바꿉니다)
  */
 export default function FilterGroup({
     label,

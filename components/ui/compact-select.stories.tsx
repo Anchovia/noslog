@@ -50,7 +50,7 @@ export const Default: Story = {
         trigger.focus();
         await userEvent.keyboard("{ArrowDown}{End}{Enter}");
         await expect(trigger).toHaveTextContent("Hard");
-        // 메뉴가 닫히는 움직임이 끝나면 포커스가 돌아온다
+        // 메뉴가 닫히는 움직임이 끝나면 포커스가 돌아옵니다.
         await waitFor(() => expect(trigger).toHaveFocus());
     },
 };
@@ -64,9 +64,9 @@ export const EscapeReopens: Story = {
         await screen.findByRole("listbox");
         await userEvent.keyboard("{Escape}");
         await expect(trigger).toHaveAttribute("aria-expanded", "false");
-        // 메뉴가 닫히는 움직임이 끝나면 포커스가 돌아온다
+        // 메뉴가 닫히는 움직임이 끝나면 포커스가 돌아옵니다.
         await waitFor(() => expect(trigger).toHaveFocus());
-        // 다시 열기 막음(200ms)은 누름 닫기에만: Escape 뒤 곧바로 키보드로 다시 연다
+        // 다시 열기 막음(200ms)은 누름 닫기에만 적용합니다. Escape 뒤에는 곧바로 키보드로 다시 엽니다.
         await userEvent.keyboard("{ArrowDown}");
         await waitFor(() =>
             expect(trigger).toHaveAttribute("aria-expanded", "true")
@@ -84,10 +84,10 @@ export const PressTriggerCloses: Story = {
         });
         await userEvent.click(trigger);
         await screen.findByRole("listbox");
-        // 열린 동안 Radix 가 본문 포인터를 막아 두므로 검사를 끄고 누른다
+        // 열린 동안 Radix가 본문 포인터를 막아 두므로 검사를 끄고 누릅니다.
         await userEvent.click(trigger, { pointerEventsCheck: 0 });
         await expect(trigger).toHaveAttribute("aria-expanded", "false");
-        // 닫힌 뒤 같은 누름이 다시 열지 않는다
+        // 닫힌 뒤 같은 누름이 다시 열지 않습니다.
         await new Promise((resolve) => setTimeout(resolve, 300));
         await expect(trigger).toHaveAttribute("aria-expanded", "false");
         await expect(screen.queryByRole("listbox")).toBeNull();

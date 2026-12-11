@@ -15,7 +15,7 @@ type ButtonLinkProps = ButtonAppearance &
         | (ComponentPropsWithRef<"a"> & { plain: true })
     );
 
-/** 이동용 버튼 모양 링크. OAuth, 외부 주소, 북마클릿은 plain으로 네이티브 a를 사용한다. */
+/** 이동용 버튼 모양 링크입니다. OAuth, 외부 주소, 북마클릿은 plain으로 네이티브 a를 사용합니다. */
 export default function ButtonLink({
     variant,
     size,
@@ -25,7 +25,8 @@ export default function ButtonLink({
     const classes = cn(foundationButtonClass({ variant, size }), className);
     if (props.plain) {
         const { plain: _plain, ...anchorProps } = props;
-        void _plain; // 내부 선택 속성은 DOM에 전달하지 않는다.
+        // 내부 선택 속성은 DOM에 전달하지 않습니다.
+        void _plain;
         return <a className={classes} {...anchorProps} />;
     }
     const { plain: _plain, ...linkProps } = props;

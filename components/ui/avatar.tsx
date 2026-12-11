@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import { cn } from "@/lib/cn";
 
-/** next/image 에 요청할 원본 크기. 그리는 크기는 CSS 클래스(`nl-avatar--*`)가 정하고, 크기가 없으면 자리(부모)가 정한다 */
+/** next/image에 요청할 원본 크기입니다. 그리는 크기는 CSS 클래스(`nl-avatar--*`)가 정하고, 크기가 없으면 자리(부모)가 정합니다. */
 const IMAGE_SIZE_HINT = {
     small: 24,
     compact: 32,
@@ -28,7 +28,7 @@ export default function Avatar({
 }: {
     src?: string | null;
     alt?: string;
-    /** 크기 단계: 없으면 자리(부모)가 정한다(헤더는 칸을 채움) */
+    /** 크기 단계입니다. 없으면 자리(부모)가 정합니다(헤더는 칸을 채웁니다) */
     size?: AvatarSize;
     className?: string;
     fallbackName?: string | null;
@@ -58,7 +58,7 @@ export default function Avatar({
                     onError={() => setFailedSource(src)}
                 />
             ) : size === "profile" ? (
-                /* 프로필 머리는 첫 글자 대신 사람 그림(SEED IdentityPlaceholder person path 원본) */
+                /* 프로필 머리는 첫 글자 대신 사람 그림을 씁니다(SEED IdentityPlaceholder person path 원본) */
                 <svg
                     className="nl-avatar__placeholder"
                     viewBox="0 0 640 640"

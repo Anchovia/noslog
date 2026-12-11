@@ -102,7 +102,7 @@ export function useChartAudio(metronomeVolume: number) {
                 try {
                     source.stop();
                 } catch {
-                    // 이미 종료된 소스는 다시 정지할 필요가 없다
+                    // 이미 종료된 소스는 다시 정지할 필요가 없습니다.
                 }
                 source.disconnect();
             }
@@ -250,7 +250,7 @@ export function useChartAudio(metronomeVolume: number) {
             void startPlaybackAt(currentTime, playbackRate);
         }, 0);
         return () => window.clearTimeout(timer);
-    }, [playbackRate]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [playbackRate]); // eslint-disable-line react-hooks/exhaustive-deps -- playbackRate가 바뀔 때만 현재 위치에서 재생을 다시 시작합니다
 
     useEffect(() => {
         if (!isPlaying || !metronomeEnabled) return;
