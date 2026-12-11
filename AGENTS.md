@@ -35,13 +35,13 @@ git 기록에서 옛 규칙 · 「남은 일」 을 되살리지 않는다(사�
 
 ## 스택 · 명령
 
-Next.js 16.3(App Router) · React 19.2 · Prisma 7.10(pg 어댑터) · Zod 4 · TanStack Query 5 · Tailwind 4 · Vitest 4 · Playwright.
+Next.js 16.4(App Router) · React 19.2 · Prisma 7.10(pg 어댑터) · Zod 4 · TanStack Query 5 · Tailwind 4 · Vitest 4 · Playwright.
 Next.js 는 설치된 버전 문서(`node_modules/next/dist/docs/`)를, Prisma 는 v7 문서를 본다(npm `latest` 는 8.0 rc 라 버전을 꼭 붙여 설치).
 옛 버전 문법을 옮기지 않는다 — Next 16: 미들웨어는 `proxy.ts` · `params` · `searchParams` · `cookies()` · `headers()` 는 `await` ·
 `revalidateTag(tag, "max")` 두 번째 인자 · `next lint` 없음(ESLint 직접). Zod 4: `z.email()` 같은 최상위 형식 · 옵션 이름은 `error`.
 Tailwind 4: 설정은 CSS(`app/globals.css`), `tailwind.config` 를 만들지 않는다.
 
-폴더: `app/`(라우트 · Route Handler · Server Action 입구) · `features/<도메인>/{api,components,hooks,schemas,server}` ·
+폴더: `app/`(라우트 · Route Handler · Server Action 입구) · `features/<도메인>/{api,components,hooks,schemas,server,types}` ·
 `components/ui`(공용 부품) · `app/styles`(토큰 · 공용 스타일) · `lib/i18n/message-catalogs` · `prisma/` · `tests/` · `e2e/`.
 경계와 캐시 변경 검증은 [코드 스타일](docs/code-style.md), 주석은 [코드 스타일 — 주석](docs/code-style.md#주석), 협업 양식은 [컨벤션](docs/CONVENTION.md), 공용 부품 사용 · 스토리는 [부품 사용](docs/ui/README.md).
 
@@ -131,8 +131,13 @@ Tailwind 4: 설정은 CSS(`app/globals.css`), `tailwind.config` 를 만들지 �
     - 새 세션: 다른 기능 · 화면으로 옮길 때, 같은 실수를 되풀이할 때, 앞 내용을 무시하라고 해야 할 때. 이어 간다: 방금 끝낸 일을 이어 짓기, 같은 파일을 거듭 고치기, 마지막 결과 다듬기.
     - 애매하면 새 세션이다. 앱이 「애매하면 이어지는 작업」 이라고 해도 이 줄을 따른다.
     - 훅이 「세션 넘기기」 글을 넣으면(컨텍스트 80만 토큰 넘는 세션, 쉰 시간은 보지 않음) 이어 가지 않고 한 것 · 남은 것 요약을 넘겨 새 세션으로 연다([결정](docs/decisions/2026-12-01-handoff-context-only.md)).
-- 여러 세션을 거느리는 master 세션은 지시 · 결정 · 정리만 한다. 조사 · 캡처 · 판 조립 · 게시 · 검수는 사이드바에 보이는 하위 세션으로 띄우고 세션 안 서브에이전트로 대신하지 않는다. 세션은 세 층이고 모두 Sonnet 이다: master = lead(높음), 조사 취합 = 검증(높음), 조사 = worker(중간)([결정](docs/decisions/2026-12-02-all-sessions-sonnet.md)). 캡처와 숫자 대조는 조사 취합 층이 하고 master 는 판마다 2–3장만 직접 연다([결정](docs/decisions/2026-11-23-session-tiers.md)). 조사 취합 세션도 실측 · 캡처 찍기 · 판 조립 · 게시는 조사(Sonnet) 세션을 띄워 맡기고, 자기는 대조 · 정리 · 검수만 한다. 막힘 · 질문은 바로 위 층에만 보낸다. 쓴 세션은 자기 결과를 통과시키지 못하고 다른 세션이 아티팩트 version id 에 묶어 검수한다([결정](docs/decisions/2026-11-23-session-orchestration.md)). 새 master 는 시작하자마자 자기를 최상위로 떼어 낸다(떼지 않으면 턴마다 위 세션이 줄줄이 깨어난다). 하위 세션은 끝날 때까지 턴을 끝내지 않고 보고는 한 번 한다. 사용자가 지적하거나 물으면 도구보다 답을 먼저 쓴다.
-- Claude Code 는 `.claude/hooks` 가 강제한다. 규칙 파일은 `CLAUDE.md` 가 한 번 싣고 매 메시지마다 다시 넣지 않는다([결정](docs/decisions/2026-12-01-drop-turn-context-hook.md)). 한글이 20% 아래인 마지막 답은 막아 한국어로 다시 쓰게 한다([결정](docs/decisions/2026-10-27-rule-enforcement-hooks.md)). `start_session` 은 model 이 없거나 Opus 세션에 손작업이 들어 있으면 막고([결정](docs/decisions/2026-11-23-session-tier-hook.md)), 지시문에 다섯 칸(목적 · 출력 형식 · 도구와 출처 · 범위 경계 · 투입 한도, 양식은 `.claude/templates/session-brief.md`)이 없으면 막는다. `SendMessage` 는 바로 위 세션이 아니면 막고, 검수 기록 없는 아티팩트 보고는 Stop 에서 막는다.
+- 여러 세션을 거느리는 master 세션은 지시 · 결정 · 정리만 한다. 조사 · 캡처 · 판 조립 · 게시 · 검수는 사이드바에 보이는 하위 세션으로 띄우고 세션 안 서브에이전트로 대신하지 않는다.
+    - 시작: 사용자가 `/master` 로 시작한다(Claude 는 스킬). 스킬이 시작하자마자 자기를 최상위로 떼어 내고 계층을 만든다. 떼지 않으면 턴마다 위 세션이 줄줄이 깨어난다([결정](docs/decisions/2026-12-11-master-skill.md)).
+    - 층: 세 층이고 모두 Sonnet 이다. master = lead(높음), 조사 취합 = 검증(높음), 조사 = worker(중간)([결정](docs/decisions/2026-12-02-all-sessions-sonnet.md)).
+    - 일 나누기: 캡처와 숫자 대조는 조사 취합 층이 하고 master 는 판마다 2–3장만 직접 연다([결정](docs/decisions/2026-11-23-session-tiers.md)). 조사 취합 세션도 실측 · 캡처 찍기 · 판 조립 · 게시는 조사(Sonnet) 세션을 띄워 맡기고, 자기는 대조 · 정리 · 검수만 한다.
+    - 소통: 막힘 · 질문은 바로 위 층에만 보낸다. 하위 세션은 끝날 때까지 턴을 끝내지 않고 보고는 한 번 한다. 사용자가 지적하거나 물으면 도구보다 답을 먼저 쓴다.
+    - 검수: 쓴 세션은 자기 결과를 통과시키지 못하고 다른 세션이 아티팩트 version id 에 묶어 검수한다([결정](docs/decisions/2026-11-23-session-orchestration.md)).
+- Claude Code 는 `.claude/hooks` 가 강제한다. 규칙 파일은 `CLAUDE.md` 가 한 번 싣고 매 메시지마다 다시 넣지 않는다([결정](docs/decisions/2026-12-01-drop-turn-context-hook.md)). 한글이 20% 아래인 마지막 답은 막아 한국어로 다시 쓰게 한다([결정](docs/decisions/2026-10-27-rule-enforcement-hooks.md)). `start_session` 은 model 이 없거나 Opus 세션에 손작업이 들어 있으면 막고([결정](docs/decisions/2026-11-23-session-tier-hook.md)), 지시문에 다섯 칸(목적 · 출력 형식 · 도구와 출처 · 범위 경계 · 투입 한도, 양식은 `.claude/templates/session-brief.md`)이 없으면 막는다. `SendMessage` 는 바로 위 세션이 아니면 막고, 검수 기록 없는 아티팩트 보고는 조사 층을 뺀 세션에서 Stop 때 막는다([결정](docs/decisions/2026-12-11-review-gate-by-layer.md)).
 - 토큰 · 공용 부품으로만 만든다. 규칙은 [기초값 — 토큰 · 공용 부품으로만](docs/design/foundations.md#토큰--공용-부품으로만). 공통 규칙은 공용 소스(`app/styles/tokens/` · `app/styles/components/` · `components/ui`)에서 고친다.
 - 결정이 나면 같은 작업에서 코드 → 가이드 해당 문서 한 곳 → [결정 파일](docs/decisions/README.md) 하나 → 이 결정이 바꾼 옛 결정의 상태 줄 · 색인 표시 → 테스트 기대값을 맞춘다.
 - 바꾼 화면은 [가이드 「확인」](docs/design/README.md#확인)대로 잰다.
