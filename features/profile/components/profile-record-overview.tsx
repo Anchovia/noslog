@@ -20,15 +20,15 @@ const judgementColors: Record<keyof typeof judgementLabels, string> = {
     miss: "var(--nl-judgement-miss)",
 };
 /**
- * 「통계」 탭의 기록 구역: 랭크 분포(공식 사이트 랭크 수 + FC 막대, 플레이 횟수, 막대 = 등급 색), 판정 요약.
- * 개요 옆 열에 있던 「기록 개요」 를 나눠 옮겼다(개요 옆 열은 레벨별 달성 요약)
+ * 통계 탭의 기록 구역은 랭크 분포(공식 사이트 랭크 수 + FC 막대, 플레이 횟수, 막대는 등급 색)와 판정 요약으로 이뤄집니다.
+ * 개요 옆 열에 있던 기록 개요를 나눠 옮겼습니다(개요 옆 열은 레벨별 달성 요약).
  */
 export function ProfileRankDistribution({
     user,
     privatePlayCount = null,
 }: {
     user: ProfileUser;
-    /** 본인에게만: 공개 설정으로 숨긴 플레이 횟수(자물쇠와 함께) */
+    /** 본인에게만 보입니다. 공개 설정으로 숨긴 플레이 횟수를 자물쇠와 함께 보여 줍니다. */
     privatePlayCount?: number | null;
 }) {
     const locale = useLocale();
@@ -51,7 +51,7 @@ export function ProfileRankDistribution({
         { rank: "C", value: user.score_c },
         { rank: "D", value: user.score_d },
     ];
-    // FC 막대(맨 위로 옮김): FC 램프 + Pianist(= P 랭크, 프로필 카드와 같은 계산)
+    // FC 막대는 맨 위로 옮겼으며 FC 램프와 Pianist(P 랭크, 프로필 카드와 같은 계산)를 함께 보여 줍니다.
     const fullCombo =
         user.score_f === null && user.score_p === null
             ? null
@@ -66,7 +66,7 @@ export function ProfileRankDistribution({
         ...rows.map((row) => row.value ?? 0)
     );
     const countWidth = `${Math.max(...shown.map((row) => (row.value?.toLocaleString(locale) ?? "—").length))}ch`;
-    // 5번째부터는 늘 그려 두고 접는다. 펼칠 때 높이, 불투명도가 펼침과 같이 바뀐다
+    // 5번째부터는 늘 그려 두고 접습니다. 펼칠 때 높이와 불투명도가 펼침과 같이 바뀝니다.
     const listed = [
         { rank: "FC", value: fullCombo, folded: false },
         ...rows.map((row, index) => ({ ...row, folded: index >= 4 })),
@@ -181,7 +181,7 @@ export function ProfileJudgementSummary({
                 <h2 id="profile-judgement-title" className="nl-section-title">
                     {t("profile.judgementSummary")}
                 </h2>
-                {/* 기준은 도움말로 숨기지 않고 늘 보이는 한 줄 */}
+                {/* 기준은 도움말로 숨기지 않고 늘 보이는 한 줄로 둡니다. */}
                 <p className="nl-caption">
                     {t("profile.judgementBasis", {
                         count: judgement.chartCount.toLocaleString(locale),
@@ -190,7 +190,7 @@ export function ProfileJudgementSummary({
             </div>
             {total > 0 ? (
                 <>
-                    {/* 공용 누적 막대 한 줄(라벨이 없다) */}
+                    {/* 공용 누적 막대 한 줄이며 라벨이 없습니다. */}
                     <StackedBar
                         rows={[
                             {

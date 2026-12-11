@@ -19,7 +19,7 @@ import type { ChartRankingRow } from "@/features/music/schemas/chart-ranking-sch
 import { hasFullComboLamp, isPianist } from "@/lib/music/clear-mark";
 import { scoreTone } from "@/lib/music/score-tone";
 
-/** 등급 메달: 순위표는 아이콘 20, 작은 자리는 16 */
+/** 등급 메달은 순위표에서 아이콘 20, 작은 자리에서 16입니다. */
 export function ScoreGrade({
     rank,
     size = 20,
@@ -66,8 +66,8 @@ function FullComboMark({ fcType }: { fcType: number }) {
     );
 }
 
-// 유저 랭킹 페이지와 같은 행(nl-player-row): 순위, 아바타, 국기, 이름, 오른쪽 끝은 등급 메달, 점수, FC.
-// 검정 명판은 넣지 않는다. 곡 순위는 모드와 무관하고, 오른쪽 끝이 넓어 이름 칸이 모자라다
+// 유저 랭킹 페이지와 같은 행(nl-player-row)이며 순위, 아바타, 국기, 이름, 오른쪽 끝은 등급 메달, 점수, FC입니다.
+// 검정 명판은 넣지 않습니다. 곡 순위는 모드와 무관하고, 오른쪽 끝이 넓어 이름 칸이 모자라기 때문입니다.
 function ChartLeaderboardRow({
     row,
     current,
@@ -130,7 +130,7 @@ function ChartLeaderboardRow({
             ) : (
                 <span className="nl-chart-leaderboard__result">
                     <ScoreGrade rank={pianist ? "P" : row.rank} />
-                    {/* 점수 = 목표 색(950k S 노랑, 990k, Pianist), 950k 아래는 기본 글자색: 내 기록, 개요 점수와 같은 색 */}
+                    {/* 점수는 목표 색(950k S 노랑, 990k, Pianist)을 쓰고, 950k 아래는 기본 글자색입니다. 내 기록과 개요 점수와 같은 색입니다. */}
                     <span
                         className="nl-player-row__value nl-metric-value nl-toned"
                         data-tone={pianist ? "pianist" : scoreTone(row.score)}
@@ -147,7 +147,7 @@ function ChartLeaderboardRow({
 }
 
 /**
- * 곡 순위 줄 스켈레톤: 같은 줄 틀(48, 순위 32, 사진 32, 이름, 등급, 점수, FC 칸)
+ * 곡 순위 줄 스켈레톤은 같은 줄 틀(48, 순위 32, 사진 32, 이름, 등급, 점수, FC 칸)을 씁니다.
  */
 function ChartLeaderboardRowSkeleton() {
     return (
@@ -185,11 +185,11 @@ export default function ChartLeaderboard({
 }: {
     rows: ChartRankingRow[];
     currentUserId?: number;
-    /** recital 이면 값 칸이 Recital 그레이드(등급 메달, 점수, FC 없이) */
+    /** recital이면 값 칸이 Recital 그레이드입니다(등급 메달, 점수, FC 없이). */
     gradeMode?: "basic" | "recital";
-    /** 기록이 0명일 때 표 머리 줄 없이 왼쪽 정렬 안내 한 줄만(「내 기록」 빈 상태와 같은 꼴) */
+    /** 기록이 0명일 때 표 머리 줄 없이 왼쪽 정렬 안내 한 줄만 보여 줍니다(내 기록 빈 상태와 같은 꼴). */
     emptyMessage?: string;
-    /** 불러오는 동안 같은 줄 틀의 스켈레톤 N줄 */
+    /** 불러오는 동안 같은 줄 틀의 스켈레톤을 N줄 보여 줍니다. */
     skeletonRows?: number;
 }) {
     const t = useTranslations();

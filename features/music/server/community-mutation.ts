@@ -23,7 +23,7 @@ async function detachDeletedOpinion(
     });
 }
 
-/** 새 답글은 사람마다 24시간에 이만큼 */
+/** 새 답글은 사람마다 24시간에 이만큼만 허용합니다. */
 const REPLY_DAILY_LIMIT = 50;
 
 type ReplyMutation = Extract<
@@ -31,7 +31,7 @@ type ReplyMutation = Extract<
     { action: "reply-save" | "reply-delete" | "reply-like" }
 >;
 
-// 답글: 의견과 같은 자격(그 채보 기록이 있어야 쓰기, 좋아요), 한 단계만
+// 답글은 의견과 같은 자격(그 채보 기록이 있어야 쓰기와 좋아요)을 갖고 한 단계만 달립니다.
 async function executeReplyMutation(
     transaction: Prisma.TransactionClient,
     input: ReplyMutation,
@@ -46,7 +46,7 @@ async function executeReplyMutation(
         );
 
     if (input.action === "reply-save") {
-        // 답글은 보이는 의견(또는 지운 의견 자리)에만: 제외, 숨김 의견에는 달 수 없다
+        // 답글은 보이는 의견(또는 지운 의견 자리)에만 달 수 있고, 제외되거나 숨긴 의견에는 달 수 없습니다.
         const opinion = await transaction.communityChartEvaluation.findFirst({
             where: {
                 id: input.evaluationId,
@@ -73,10 +73,10 @@ async function executeReplyMutation(
                 throw new ApiError("reply_unavailable", "unavailable");
             return { chartId: input.chartId, evaluationId: opinion.id };
         }
-        // 지운 의견 자리에는 새 답글을 받지 않는다. 남은 대화만 보인다
+        // 지운 의견 자리에는 새 답글을 받지 않고 남은 대화만 보입니다.
         if (opinion.opinion === null)
             throw new ApiError("opinion_unavailable", "unavailable");
-        // 세기와 넣기 사이를 사람마다 잠가 동시에 보낸 요청이 하루 한도를 넘지 않게 한다
+        // 세기와 넣기 사이를 사람마다 잠가 동시에 보낸 요청이 하루 한도를 넘지 않게 합니다.
         const within = await isWithinDailyLimit(transaction, {
             lockKey: `community-reply-daily:${userId}`,
             limit: REPLY_DAILY_LIMIT,
@@ -109,7 +109,7 @@ async function executeReplyMutation(
     if (input.action === "reply-delete") {
         if (reply.userId !== userId)
             throw new ApiError("reply_unavailable", "unavailable");
-        // 신고 기록은 남기되 답글과의 연결만 끊는다(의견 삭제와 같은 방식)
+        // 신고 기록은 남기되 답글과의 연결만 끊습니다(의견 삭제와 같은 방식입니다).
         await transaction.communityOpinionReport.updateMany({
             where: { replyId: reply.id },
             data: { replyId: null },
@@ -120,7 +120,7 @@ async function executeReplyMutation(
         return { chartId: input.chartId, evaluationId: reply.evaluationId };
     }
 
-    // reply-like: 내 답글에는 누를 수 없다
+    // reply-like는 내 답글에는 누를 수 없습니다.
     if (reply.userId === userId)
         throw new ApiError("reply_unavailable", "unavailable");
     if (!(await hasRecord(input.chartId)))
@@ -269,15 +269,15 @@ async function executeMutation(
     if (!chart) throw new ApiError("chart_unavailable", "unavailable");
 
     if (input.action === "delete-evaluation") {
-        // 지우고 다시 쓰면 운영자의 제외가 풀린다
+        // 지우고 다시 쓰면 운영자의 제외가 풀립니다.
         const own = await transaction.communityChartEvaluation.findUnique({
             where: { chartId_userId: { chartId, userId } },
             select: { excluded: true },
         });
         if (own?.excluded)
             throw new ApiError("evaluation_excluded", "unavailable");
-        // 남의 답글이 달린 의견은 행을 지우면 답글까지 사라진다. 평가, 의견만 비우고 행은 남긴다.
-        // 운영자가 숨긴 의견도 행을 남겨, 지우고 다시 써도 숨김이 풀리지 않게 한다
+        // 남의 답글이 달린 의견은 행을 지우면 답글까지 사라지므로 평가와 의견만 비우고 행은 남깁니다.
+        // 운영자가 숨긴 의견도 행을 남겨, 지우고 다시 써도 숨김이 풀리지 않게 합니다.
         const withReplies =
             await transaction.communityChartEvaluation.findFirst({
                 where: {
@@ -356,7 +356,7 @@ async function executeMutation(
         const opinion = input.input.opinion || null;
         if (!opinion && previous?.opinion)
             await detachDeletedOpinion(transaction, previous.id);
-        // 좋아요는 그 글에 준 것이다. 글이 바뀌면 새 글에 옮겨 붙지 않는다
+        // 좋아요는 그 글에 준 것이라서 글이 바뀌면 새 글에 옮겨 붙지 않습니다.
         else if (previous?.opinion && previous.opinion !== opinion)
             await transaction.communityOpinionHelpful.deleteMany({
                 where: { evaluationId: previous.id },
@@ -380,7 +380,7 @@ async function executeMutation(
             opinion,
             opinionUpdatedAt,
             opinionCreatedAt,
-            // 글이 바뀌면 전에 만든 번역은 맞지 않는다
+            // 글이 바뀌면 전에 만든 번역은 맞지 않습니다.
             ...(previous?.opinion === opinion
                 ? {}
                 : { opinionTranslations: Prisma.DbNull }),
@@ -438,7 +438,7 @@ async function executeMutation(
     return { chartId };
 }
 
-// 한 줄을 덮어쓰거나 감사 기록을 남기는 쓰기: 스크립트 반복만 막는 한도로 센다(답글, 신고는 하루 한도가 따로 있다)
+// 한 줄을 덮어쓰거나 감사 기록을 남기는 쓰기는 스크립트 반복만 막는 한도로 셉니다(답글과 신고는 하루 한도가 따로 있습니다).
 const QUOTA_ACTIONS = new Set([
     "save-evaluation",
     "delete-evaluation",
@@ -457,12 +457,12 @@ export async function mutateChartCommunity(input: unknown, userId: number) {
         if (!quota.allowed)
             throw new ApiError("community_write_quota", "rateLimited");
     }
-    // 새 답글은 사람마다 잠근 뒤 하루 수를 센다. 직렬화 격리에서는 잠금을 기다리기 전에 읽는 시점이 정해져
-    // 앞 요청이 넣은 답글을 세지 못하고 충돌로 끝나므로, 새 답글만 기본 격리로 돌린다
+    // 새 답글은 사람마다 잠근 뒤 하루 수를 셉니다. 직렬화 격리에서는 잠금을 기다리기 전에 읽는 시점이 정해져
+    // 앞 요청이 넣은 답글을 세지 못하고 충돌로 끝나므로, 새 답글만 기본 격리로 돌립니다.
     const newReply =
         parsed.data.action === "reply-save" &&
         parsed.data.replyId === undefined;
-    // 동시 수정에서도 한 사람의 투표와 감사 전후 값을 한 트랜잭션으로 유지한다.
+    // 동시 수정에서도 한 사람의 투표와 감사 전후 값을 한 트랜잭션으로 유지합니다.
     for (let attempt = 0; attempt < 3; attempt++) {
         try {
             return await db.$transaction(

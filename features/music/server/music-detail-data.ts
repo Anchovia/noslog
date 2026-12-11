@@ -20,10 +20,10 @@ import {
     withStatsGrades,
 } from "@/lib/profile/player-stats";
 
-// 모든 탭에서 공통으로 사용하는 악곡과 채보 정보만 캐한다
+// 모든 탭에서 공통으로 사용하는 악곡과 채보 정보만 캐시합니다.
 export const getCachedMusicDetail = unstable_cache(
     async (index: string, difficulty: string) => {
-        // 난이도는 enum: 모르는 난이도면 채보가 없다
+        // 난이도는 enum이라 모르는 난이도면 채보가 없습니다.
         const chartDifficulty = parseChartDifficulty(difficulty);
         const [music, chart] = await Promise.all([
             db.music.findUnique({
@@ -78,7 +78,7 @@ export const getCachedMusicDetail = unstable_cache(
                                   publishedRevision: true,
                               },
                           },
-                          // 출처가 있는 칸: 출처가 없는 값은 「확인 전」 으로 흐리게 보여 준다
+                          // 출처가 있는 칸만 믿고 출처가 없는 값은 확인 전으로 흐리게 보여 줍니다.
                           fieldSources: { select: { field: true } },
                       },
                   }),
@@ -86,7 +86,7 @@ export const getCachedMusicDetail = unstable_cache(
 
         return {
             music,
-            // 응답의 채보 모양은 예전 이름 그대로(Prisma 이름만 camelCase)
+            // 응답의 채보 모양은 예전 이름 그대로 둡니다(Prisma 이름만 camelCase입니다).
             chart: chart
                 ? {
                       id: chart.id,
@@ -119,8 +119,8 @@ export const getCachedMusicDetail = unstable_cache(
     }
 );
 
-// 상세 탭에서 사용하는 점수 분포를 캐한다
-// 점수 분포(점수 자 위 점)도 점수 비공개 플레이어를 뺀다. 비공개인 본인이 볼 때만 자기 점수를 넣는다
+// 상세 탭에서 사용하는 점수 분포를 캐시합니다.
+// 점수 분포(점수 자 위 점)도 점수 비공개 플레이어를 뺍니다. 비공개인 본인이 볼 때만 자기 점수를 넣습니다.
 const queryChartDetailStats = async (chartId: number, includeUserId = 0) => {
     const scores = await db.playData.findMany({
         where: {
@@ -136,7 +136,7 @@ const queryChartDetailStats = async (chartId: number, includeUserId = 0) => {
     return { scores };
 };
 
-// 채보별 태그로 동기화가 바뀐 채보만 비운다(chart-ranking.ts 와 같은 방식)
+// 채보별 태그로 동기화가 바뀐 채보만 비웁니다(chart-ranking.ts와 같은 방식입니다).
 export function getCachedChartDetailStats(chartId: number, includeUserId = 0) {
     return unstable_cache(queryChartDetailStats, ["music-detail-stats-v3"], {
         revalidate: PUBLIC_DATA_REVALIDATE_SECONDS,
@@ -154,7 +154,7 @@ export async function getUserChartRecord(userId: number, chartId: number) {
                     id: true,
                     username: true,
                     avatar: true,
-                    // 사람 Grd 는 player_stats 에서: 화면에는 예전 이름으로
+                    // 사람 Grd는 player_stats에서 읽고 화면에는 예전 이름으로 보냅니다.
                     stats: { select: STATS_GRADE_SELECT },
                     hidePlayScores: true,
                 },
@@ -183,7 +183,7 @@ export async function getUserChartRecord(userId: number, chartId: number) {
         },
     });
     if (!record) return record;
-    // 응답 모양은 예전 이름 그대로, besttime 글자는 best_at 에서
+    // 응답 모양은 예전 이름 그대로 두고 besttime 글자는 best_at에서 만듭니다.
     const { stats, hidePlayScores, ...user } = record.user;
     return {
         user_id: record.userId,
@@ -219,7 +219,7 @@ export async function getUserChartRecord(userId: number, chartId: number) {
 export async function getUserChartPeerScoreComparison(
     userId: number,
     chartId: number,
-    /** undefined = 이 곡 기록이 없어 모름: 유저 Grd 를 따로 읽는다 */
+    /** undefined는 이 곡 기록이 없어 모른다는 뜻이며 유저 Grd를 따로 읽습니다. */
     gradeBasic: number | null | undefined
 ) {
     if (gradeBasic === undefined)
@@ -238,7 +238,7 @@ export async function getUserChartPeerScoreComparison(
             userId: { not: userId },
             playCount: { gt: 0 },
             score: { gt: 0 },
-            // 점수 비공개 플레이어는 비교 평균에도 넣지 않는다(비교 대상 1명이면 그 사람 점수가 그대로 보인다)
+            // 점수 비공개 플레이어는 비교 평균에도 넣지 않습니다(비교 대상이 1명이면 그 사람 점수가 그대로 보입니다).
             user: {
                 hidePlayScores: false,
                 stats: {
@@ -263,7 +263,7 @@ export async function getUserChartPeerScoreComparison(
         },
     });
 
-    // 비교 결과는 응답 이름(judge_sjust 등) 그대로: Prisma 이름을 옮겨 넣는다
+    // 비교 결과는 응답 이름(judge_sjust 등) 그대로 보내므로 Prisma 이름을 옮겨 넣습니다.
     return buildPeerScoreComparison(
         records.map((record) => ({
             score: record.score,
@@ -280,7 +280,7 @@ export async function getUserChartPeerScoreComparison(
     );
 }
 
-// 기록 탭의 최근 4판, 판정 추이 30판, 점수 추이가 같은 최근 플레이를 쓴다. 한 요청에서 한 번만 읽는다
+// 기록 탭의 최근 4판과 판정 추이 30판과 점수 추이가 같은 최근 플레이를 씁니다. 한 요청에서 한 번만 읽습니다.
 const loadChartPlayHistory = cache(async (userId: number, chartId: number) =>
     db.chartPlayHistory.findMany({
         where: { userId, chartId },
@@ -348,7 +348,7 @@ export async function getUserChartPerformanceTrend(
     }));
 }
 
-// Recital 성장 추이: 기록 시점 상태(snapshot)의 그레이드만 있다. 값은 score 칸에 그레이드(x100)를 담는다
+// Recital 성장 추이에는 기록 시점 상태(snapshot)의 그레이드만 있습니다. 값은 score 칸에 그레이드(x100)를 담습니다.
 export async function getUserChartGradeTrend(userId: number, chartId: number) {
     const snapshots = await db.chartRecordSnapshot.findMany({
         where: { userId, chartId, gradeRecital: { gt: 0 } },
@@ -391,11 +391,11 @@ export async function getUserChartScoreTrend(
             id: snapshot.id,
             score: snapshot.score,
             rank: snapshot.rank,
-            // 옛 besttime 과 같은 글자(시각이 없던 줄은 옛 자리표시 그대로)
+            // 옛 besttime과 같은 글자를 만듭니다(시각이 없던 줄은 옛 자리표시 그대로입니다).
             play_time: legacyBesttime(snapshot.bestAt),
         })),
         ...history.map((play) => ({
-            // Distinct IDs across the two tables and the current best record.
+            // 두 표와 현재 최고 기록에 걸친 중복 없는 ID입니다.
             id: -play.id - 1,
             score: play.score,
             rank: play.rank,
@@ -415,8 +415,8 @@ export async function getUserChartScoreTrend(
     const timestamp = (value: string) =>
         recentPlayTimestamp(value) ??
         (/Z$|[+-]\d{2}:\d{2}$/.test(value) ? Date.parse(value) : NaN);
-    // Include intermediate improvements from the same recent-30 import, not
-    // just its final snapshot. Never give an invalid date to the chart renderer.
+    // 최근 30개 가져오기에서 나온 중간 개선 기록도 넣고
+    // 마지막 상태만 쓰지 않습니다. 잘못된 날짜를 차트 그리기에 넘기지 않습니다.
     const ordered = records
         .filter((record) => Number.isFinite(timestamp(record.play_time)))
         .sort(
@@ -427,7 +427,7 @@ export async function getUserChartScoreTrend(
     return selectScoreImprovements(ordered);
 }
 
-// 해금 조건 이벤트 이름 번역(원문 일본어, 언어별): 90개 남짓이라 언어마다 통째로 캐시
+// 해금 조건 이벤트 이름 번역(원문 일본어, 언어별)은 90개 남짓이라 언어마다 통째로 캐시합니다.
 export const getCachedUnlockTranslations = unstable_cache(
     async (locale: string) => {
         const rows = await db.unlockConditionTranslation.findMany({

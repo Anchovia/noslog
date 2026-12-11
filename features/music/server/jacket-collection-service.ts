@@ -9,13 +9,13 @@ import db from "@/lib/db";
 import { musicJacketFallbackUrls } from "@/lib/music/jacket-fallback-urls";
 import { getLocalJacketUrl } from "@/lib/music/jackets";
 
-// 공식 자켓(약 100px)은 수 KB 라 넉넉히 잡아도 1MB 를 넘지 않는다
+// 공식 자켓(약 100px)은 수 KB라서 넉넉히 잡아도 1MB를 넘지 않습니다.
 export const MAX_COLLECTED_JACKET_BYTES = 1024 * 1024;
 export const JACKET_INDEX_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 
 type JacketFormat = { contentType: string; extension: string };
 
-// 확장자, Content-Type 이 아니라 파일 머리 바이트로 형식을 판별한다
+// 확장자나 Content-Type이 아니라 파일 머리 바이트로 형식을 판별합니다.
 export function detectJacketFormat(bytes: Uint8Array): JacketFormat | null {
     const startsWith = (signature: number[], offset = 0) =>
         bytes.length >= offset + signature.length &&
@@ -34,9 +34,9 @@ export function detectJacketFormat(bytes: Uint8Array): JacketFormat | null {
     return null;
 }
 
-// 로컬 파일, DB 자켓, 기존 매핑이 모두 없는 곡: 관리자 동기화 때 북마클릿이 이 곡들만 공식 사이트에서 받아 온다.
-// 공식 악곡 목록에 한 번도 나온 적 없는 곡(unlock_type 이 비어 있음)은 공식 사이트에도 자켓이 없어(404) 매번 헛요청이 되므로 뺀다.
-// 그런 곡이 목록에 나타나면 동기화가 unlock_type 을 채워 자동으로 대상이 된다
+// 로컬 파일, DB 자켓, 기존 매핑이 모두 없는 곡이 대상입니다. 관리자 동기화 때 북마클릿이 이 곡들만 공식 사이트에서 받아 옵니다.
+// 공식 악곡 목록에 한 번도 나온 적 없는 곡(unlock_type이 비어 있음)은 공식 사이트에도 자켓이 없어(404) 매번 헛요청이 되므로 뺍니다.
+// 그런 곡이 목록에 나타나면 동기화가 unlock_type을 채워서 자동으로 대상이 됩니다.
 export async function getMissingJacketIndexes() {
     const music = await db.music.findMany({
         where: { background: null, unlockType: { not: null } },
@@ -55,7 +55,7 @@ export async function getMissingJacketIndexes() {
 
 export type SaveCollectedJacketResult = "saved" | "skipped" | "invalid";
 
-// 아직 자켓이 없는 곡에만 저장한다. 한 번 채워지면 목록에서 빠져 다음 동기화부터는 받지 않는다
+// 아직 자켓이 없는 곡에만 저장합니다. 한 번 채워지면 목록에서 빠져 다음 동기화부터는 받지 않습니다.
 export async function saveCollectedJacket(
     index: string,
     bytes: Uint8Array
@@ -95,7 +95,7 @@ export async function saveCollectedJacket(
     revalidateTag(CACHE_TAGS.musicCatalog, "max");
     revalidateTag(CACHE_TAGS.musicDetails, "max");
     revalidateTag(CACHE_TAGS.bingos, "max");
-    // 서열표 구간, 목록도 자켓을 싣는다(관리자 자켓 교체와 같게)
+    // 서열표 구간과 목록도 자켓을 싣습니다(관리자 자켓 교체와 같게 합니다).
     revalidateTag(CACHE_TAGS.tierLists, "max");
     return "saved";
 }

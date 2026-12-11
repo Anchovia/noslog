@@ -6,9 +6,9 @@ import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import IntentLink from "@/components/ui/intent-link";
 
 /**
- * 좋아요: 의견, 답글 본문 아래 동작 줄. 윤곽 하트, 누르면 채운 하트(모양으로도 말한다) + 수,
- * 0 이면 「좋아요」 글자. 이름은 「좋아요」 + 수로 두고 눌림은 aria-pressed 가 말한다(W3C APG).
- * 누를 수 없는 사람(내 글, 이 채보 기록이 없다)은 수만, 로그아웃은 로그인으로
+ * 좋아요는 의견과 답글 본문 아래 동작 줄에 있습니다. 윤곽 하트이고 누르면 채운 하트가 됩니다(모양으로도 말합니다). 수도 함께 보입니다.
+ * 0이면 `좋아요` 글자를 씁니다. 이름은 `좋아요`와 수로 두고 눌림은 aria-pressed가 말합니다(W3C APG).
+ * 누를 수 없는 사람(내 글, 이 채보 기록이 없는 사람)은 수만 보고, 로그아웃은 로그인으로 보냅니다.
  */
 export default function OpinionLike({
     count,

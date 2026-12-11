@@ -29,7 +29,7 @@ const playFields = {
     gradeBasic: true,
     gradeRecital: true,
     bestAt: true,
-    // 곡, 난이도는 채보 연결에서
+    // 곡과 난이도는 채보 연결에서 가져옵니다.
     chart: {
         select: {
             musicIdx: true,
@@ -39,7 +39,7 @@ const playFields = {
     },
 } as const;
 
-/** 프로필 레이팅(기여 목록, 이력): 랭킹과 같은 계산 한 벌, 0 이면 「레이팅 없음」 */
+/** 프로필 레이팅(기여 목록, 이력)은 랭킹과 같은 계산 한 벌을 씁니다. 0이면 레이팅이 없는 것으로 봅니다. */
 export function getProfileRating(userId: number, mode: ProfileMode) {
     return calculateUserRating(userId, mode);
 }
@@ -47,17 +47,17 @@ export function getProfileRating(userId: number, mode: ProfileMode) {
 export async function getPublicProfilePlays(
     userId: number,
     query: ProfileListQuery,
-    /** 본인이 자기 프로필을 볼 때: 숨긴 플레이 활동도 본인에게는 보인다 */
+    /** 본인이 자기 프로필을 볼 때입니다. 숨긴 플레이 활동도 본인에게는 보입니다. */
     { owner = false }: { owner?: boolean } = {}
 ) {
-    // Recheck visibility for every incremental request, including a previously
-    // opened tab. Hidden history is never fetched or returned to other viewers.
+    // 추가 요청마다 공개 여부를 다시 확인합니다. 이미 열려 있던
+    // 탭도 같습니다. 숨긴 기록은 다른 사람에게 가져오거나 돌려주지 않습니다.
     const user = await db.user.findUnique({
         where: { id: userId },
         select: { hidePlayActivity: true },
     });
     if (!user) return null;
-    // 플레이 활동 비공개: 남에게는 최근 플레이를 주지 않고, 베스트 줄의 달성일도 뺀다
+    // 플레이 활동이 비공개면 남에게는 최근 플레이를 주지 않고 베스트 줄의 달성일도 뺍니다.
     const activityHidden = user.hidePlayActivity && !owner;
     if (query.kind === "recent") {
         if (activityHidden)
@@ -104,7 +104,7 @@ export async function getPublicProfilePlays(
                 level: play.chart.level,
                 score: play.score,
                 rank: play.rank,
-                // FC = NEAR 없는 풀콤보(무지개 F): NEAR 섞인 풀콤보는 세지 않는다
+                // FC는 NEAR 없는 풀콤보(무지개 F)입니다. NEAR가 섞인 풀콤보는 세지 않습니다.
                 fullCombo:
                     play.rank === "P" ||
                     (play.chart.noteCount !== null &&
@@ -113,7 +113,7 @@ export async function getPublicProfilePlays(
                         (play.judgeNear ?? 0) === 0),
                 contribution: null,
                 playedAt: formatKstPlayTime(play.playedAt),
-                // best_score = 그 판 직전까지의 최고 점수(첫 플레이는 0). 모르면 표시하지 않는다
+                // best_score는 그 판 직전까지의 최고 점수입니다(첫 플레이는 0). 모르면 표시하지 않습니다.
                 newBest: play.bestScore !== null && play.score > play.bestScore,
             })),
         });

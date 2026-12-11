@@ -15,8 +15,8 @@ import { cn } from "@/lib/cn";
 import { DIFFICULTY_KEYS } from "@/lib/music/difficulty";
 
 /**
- * 난이도 판 4칸: 고정 순서(Normal, Hard, Expert, Real), 없는 난이도는 자리만 비워 열을 지킨다.
- * 판 24(목록) / 20(격자, 촘촘), 카드 위 판 면(surface/control), 숫자는 metric-value 에 난이도 글자색.
+ * 난이도 판 4칸은 고정 순서(Normal, Hard, Expert, Real)이며 없는 난이도는 자리만 비워 열을 지킵니다.
+ * 판은 24(목록)와 20(격자, 촘촘)이고 카드 위 판 면(surface/control)에 숫자는 metric-value로 난이도 글자색을 씁니다.
  */
 function DifficultyLevels({ music }: { music: MusicResult }) {
     return (
@@ -56,7 +56,7 @@ export default function MusicResultCard({
 }) {
     const href = useLocalizedHref();
     const t = useTranslations();
-    // 목록에서 들어가는 난이도: 그 곡의 가장 높은 난이도
+    // 목록에서 들어가는 난이도는 그 곡의 가장 높은 난이도입니다.
     const entry = entryDifficulty((difficulty) => Boolean(music[difficulty]));
     return (
         <IntentLink
@@ -92,7 +92,7 @@ export default function MusicResultCard({
                 </span>
             </MusicJacket>
             <span className="nl-music-card__body">
-                {/* 글자 단계: 목록 = 이름 16, 아티스트 14, 격자 = 이름 14(emphasis-label), 아티스트 12, 촘촘 = 이름 14 한 줄만 */}
+                {/* 글자 단계는 목록이 이름 16, 아티스트 14이고, 격자가 이름 14(emphasis-label), 아티스트 12이며, 촘촘은 이름 14 한 줄만 보여 줍니다. */}
                 <span className="nl-music-card__identity">
                     {music.localizedTitle && view !== "dense" ? (
                         <span className="nl-metadata nl-muted">
@@ -126,8 +126,8 @@ export default function MusicResultCard({
 }
 
 /**
- * 결과 카드 스켈레톤: 같은 카드 틀, 클래스(목록, 격자, 촘촘)에 자켓 자리, 글자 자리, 난이도 판만 채운다.
- * 이름, 아티스트 글자 단계도 실제 카드와 같다(목록 = entity-title, body-secondary, 격자 = emphasis-label, metadata)
+ * 결과 카드 스켈레톤은 같은 카드 틀에서 클래스(목록, 격자, 촘촘)에 따라 자켓 자리, 글자 자리, 난이도 판만 채웁니다.
+ * 이름과 아티스트 글자 단계도 실제 카드와 같습니다(목록은 entity-title, body-secondary이고 격자는 emphasis-label, metadata입니다).
  */
 export function MusicResultCardSkeleton({
     view = "list",

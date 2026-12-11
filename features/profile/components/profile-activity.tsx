@@ -12,7 +12,7 @@ import ProfilePlaysList from "./profile-plays-list";
 
 const LEVELS = [0, 1, 2, 3, 4] as const;
 
-/** 달력 칸 단계: 0 = 플레이가 없다, 1 부터 4 = 그 사람의 가장 많이 한 날에 대한 비율 */
+/** 달력 칸 단계입니다. 0은 플레이가 없다는 뜻이고 1부터 4는 그 사람이 가장 많이 한 날을 기준으로 한 비율입니다. */
 function activityLevel(count: number, max: number) {
     return count > 0 && max > 0 ? Math.min(4, Math.ceil((count / max) * 4)) : 0;
 }
@@ -25,9 +25,9 @@ export default function ProfileActivity({
 }: {
     userId: number;
     activity: ProfileActivityData;
-    /** 점수 비공개 프로필을 남이 보면 null: 목록 없이 달력만 */
+    /** 점수 비공개 프로필을 남이 보면 null입니다. 목록 없이 달력만 보입니다. */
     initialRecent: ProfileListPayload | null;
-    /** 숨긴 플레이 활동을 본인이 볼 때: 제목 아래 「나에게만 보입니다」 */
+    /** 숨긴 플레이 활동을 본인이 볼 때입니다. 제목 아래 나에게만 보입니다. */
     onlyMe?: boolean;
 }) {
     const t = useTranslations();
@@ -51,7 +51,7 @@ export default function ProfileActivity({
         timeZone: "UTC",
         weekday: "narrow",
     });
-    // 2024-01-01 = 월요일, 일요일부터 번호 0
+    // 2024년 첫날(UTC)이 월요일이라, 일요일부터 0번을 매기려고 0을 7로 바꿔 씁니다.
     const weekdayLabel = (weekday: number) =>
         weekdayFormat.format(
             new Date(Date.UTC(2024, 0, weekday === 0 ? 7 : weekday))
@@ -66,7 +66,7 @@ export default function ProfileActivity({
                 : null;
         }
     );
-    // 월 이름은 두 열 폭 넘게 떨어진 것만: 첫 열의 달이 바로 다음 달과 겹치면 뺀다
+    // 월 이름은 두 열 폭 넘게 떨어진 것만 보입니다. 첫 열의 달이 바로 다음 달과 겹치면 뺍니다.
     const weeks = starts.map((month, index) =>
         month && !starts.slice(index + 1, index + 3).some(Boolean)
             ? month

@@ -94,7 +94,7 @@ export interface PerformanceTrendPoint {
     play_time: string;
 }
 
-/** 해금 단계가 가리키는 상세 화면: 미션 빙고(표지 악곡이 이 곡인 빙고), 검정(합격 보상이 이 곡인 검정) */
+/** 해금 단계가 가리키는 상세 화면입니다. 미션 빙고(표지 악곡이 이 곡인 빙고)와 검정(합격 보상이 이 곡인 검정)이 있습니다. */
 export type UnlockLink =
     { kind: "bingo"; id: number } | { kind: "exam"; slug: string };
 
@@ -108,12 +108,12 @@ export interface ChartDetail {
     duration_seconds: number | null;
     released_at: string | null;
     unlock_condition: string | null;
-    /** 이 난이도의 해금 단계: 이름은 보는 언어로 번역된다 */
+    /** 이 난이도의 해금 단계입니다. 이름은 보는 언어로 번역됩니다. */
     unlockSteps: (UnlockStep & { link: UnlockLink | null })[];
     play_video_url: string | null;
     chart_preview_url: string | null;
     has_published_pattern: boolean;
-    /** 출처(`chart_field_sources`)가 있는 칸: 없으면 「확인 전」 */
+    /** 출처(`chart_field_sources`)가 있는 칸입니다. 없으면 확인 전입니다. */
     sourced_fields?: string[];
     scoreDistribution: {
         key: string;
@@ -121,13 +121,13 @@ export interface ChartDetail {
         count: number;
     }[];
     playerCount: number;
-    /** 공개된 서열표의 이 채보 값: 머리 수치 띠. 미등재는 value null */
+    /** 공개된 서열표의 이 채보 값으로, 머리 수치 띠에 씁니다. 미등재는 value가 null 입니다. */
     tierValues: {
         mode: "basic" | "recital";
         goal: "s" | "990k" | "pianist";
         value: number | null;
     }[];
-    /** 서열 변경 이력: 개요 탭(detail)에서만 채움 */
+    /** 서열 변경 이력이며 개요 탭(detail)에서만 채웁니다. */
     tierHistory: {
         id: number;
         mode: "basic" | "recital";
@@ -136,13 +136,13 @@ export interface ChartDetail {
         value: number | null;
         effectiveAt: string;
     }[];
-    /** 참가자 점수(내림차순): 랭킹 탭 산점도 */
+    /** 참가자 점수(내림차순)이며 랭킹 탭 산점도에 씁니다. */
     scoreSeries: number[];
 }
 
 export interface MusicDetailProps {
     community?: CommunityData;
-    /** 개요 탭 패턴 경향 계산값: null 은 공개 채보가 없다, 없으면(undefined) 읽기 실패 */
+    /** 개요 탭 패턴 경향 계산값입니다. null은 공개 채보가 없다는 뜻이고, 없으면(undefined) 읽기 실패입니다. */
     patternTendency?: PatternTendency | null;
     accountId?: number;
     music: MusicInfo;
@@ -161,7 +161,7 @@ export interface MusicDetailProps {
         pageSize: number;
         totalCount: number;
         userRank: number | null;
-        /** 점수 분포 곡선 위 사진: 참가자 30명 이하면 모두, 넘으면 상위 3명 + 나 */
+        /** 점수 분포 곡선 위 사진입니다. 참가자가 30명 이하면 모두, 넘으면 상위 3명과 나를 보여 줍니다. */
         players: ChartScorePlayer[];
     };
     tier: {

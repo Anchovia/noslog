@@ -1,4 +1,4 @@
-/** Discord 말풍선 값: 「닉네임 @사용자명」, 닉네임이 없거나 사용자명과 같으면 「@사용자명」만 */
+/** Discord 말풍선 값입니다. `닉네임 @사용자명` 꼴이고, 닉네임이 없거나 사용자명과 같으면 `@사용자명`만 씁니다. */
 export function formatDiscordIdentity(
     name: string | null | undefined,
     username: string | null | undefined

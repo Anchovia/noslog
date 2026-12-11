@@ -8,19 +8,19 @@ import { STATS_GRADE_SELECT, statsGrade } from "@/lib/profile/player-stats";
 export async function getPublicProfileProgress(
     userId: number,
     query: ProfileProgressQuery,
-    /** 본인이 자기 프로필을 볼 때: 숨긴 플레이 활동도 본인에게는 보인다 */
+    /** 본인이 자기 프로필을 볼 때 숨긴 플레이 활동도 본인에게는 보입니다. */
     { owner = false, now = new Date() }: { owner?: boolean; now?: Date } = {}
 ) {
     const user = await db.user.findUnique({
         where: { id: userId },
-        // 지금 Grd 는 player_stats 에서
+        // 지금 Grd는 player_stats에서 읽습니다.
         select: {
             hidePlayActivity: true,
             stats: { select: STATS_GRADE_SELECT },
         },
     });
     if (!user) return null;
-    // 플레이 활동 비공개: 날짜별 이력은 언제 플레이했는지를 드러내므로 남에게는 지금 값만 준다
+    // 플레이 활동이 비공개이면 날짜별 이력은 언제 플레이했는지를 드러내므로 남에게는 지금 값만 줍니다.
     const activityHidden = user.hidePlayActivity && !owner;
     const currentGrade = statsGrade(user.stats, query.mode);
     const since = new Date(now);
@@ -33,7 +33,7 @@ export async function getPublicProfileProgress(
     let current: number | null;
     if (query.metric === "rating") {
         const [rating, history] = await Promise.all([
-            // 지금 값은 헤더, 랭킹과 같은 저장 레이팅: 없으면(0 포함) 「레이팅 없음」
+            // 지금 값은 헤더와 랭킹과 같은 저장 레이팅입니다. 없으면(0 포함) 레이팅 없음으로 둡니다.
             db.playerRating.findUnique({
                 where: { userId_mode: { userId: userId, mode: query.mode } },
                 select: { rating: true },
@@ -61,8 +61,8 @@ export async function getPublicProfileProgress(
         }));
     } else {
         const field = query.mode === "basic" ? "gradeBasic" : "gradeRecital";
-        // 기간 앞 하루를 넉넉히 둔 날짜부터만 읽는다. 정확한 경계는 아래에서 지금처럼 가린다.
-        // 날짜는 day(@db.Date, 서울 날짜)로 고른다
+        // 기간 앞 하루를 넉넉히 둔 날짜부터만 읽습니다. 정확한 경계는 아래에서 지금처럼 가립니다.
+        // 날짜는 day(@db.Date, 서울 날짜)로 고릅니다.
         const lowerDay =
             query.range === "all"
                 ? null
@@ -83,7 +83,7 @@ export async function getPublicProfileProgress(
               });
         current = currentGrade && currentGrade > 0 ? currentGrade / 100 : null;
         points = history.flatMap((row) => {
-            // Existing history uses the Korean sync calendar, not the reader's timezone.
+            // 기존 이력은 한국 동기화 달력을 쓰고 읽는 사람의 시간대는 쓰지 않습니다.
             const date = new Date(
                 `${row.day?.toISOString().slice(0, 10)}T00:00:00+09:00`
             );
@@ -95,8 +95,8 @@ export async function getPublicProfileProgress(
                 : [];
         });
     }
-    // Retain actual observations only. The current value is separate because
-    // today's tier constants may change a rating without a new sync observation.
+    // 실제로 관측한 값만 남깁니다. 지금 값은 따로 두는데,
+    // 오늘의 티어 상수가 바뀌면 새 동기화 관측 없이도 레이팅이 달라질 수 있기 때문입니다.
     const daily = new Map<string, { date: string; value: number }>();
     for (const point of points) {
         const day = new Date(Date.parse(point.date) + 9 * 60 * 60 * 1000)

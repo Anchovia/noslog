@@ -16,9 +16,9 @@ import {
 const LIMIT = 120;
 
 /**
- * 의견 작성 칸: 의견 구역 맨 위(새 의견) 또는 내 의견 줄 안(수정).
- * 쉬는 상태는 아바타 32 + 한 줄 입력(L), 누르면 여러 줄, 글자 수, 「취소 · 의견 작성」(M)으로 펼친다.
- * 의견은 패턴 평가와 같은 행에 저장되므로, 저장할 때 슬라이더는 서버에 저장돼 있던 값을 그대로 보낸다. 이 칸은 의견만 바꾼다.
+ * 의견 작성 칸은 의견 구역 맨 위(새 의견)와 내 의견 줄 안(수정)에 놓입니다.
+ * 쉬는 상태는 아바타 32에 한 줄 입력(L)이고, 누르면 여러 줄, 글자 수, 취소와 의견 작성 버튼(M)으로 펼쳐집니다.
+ * 의견은 패턴 평가와 같은 행에 저장되므로 저장할 때 슬라이더는 서버에 저장돼 있던 값을 그대로 보냅니다. 이 칸은 의견만 바꿉니다.
  */
 export default function OpinionComposer({
     chartId,
@@ -31,9 +31,9 @@ export default function OpinionComposer({
     chartId: number;
     data: CommunityData;
     avatar?: string | null;
-    /** 내 의견 줄 안에서 고칠 때: 아바타 없이 처음부터 펼친다 */
+    /** 내 의견 줄 안에서 고칠 때는 아바타 없이 처음부터 펼칩니다. */
     inline?: boolean;
-    /** 아직 의견이 하나도 없을 때: 빈 안내 문장 대신 자리표시자가 할 일을 말한다 */
+    /** 아직 의견이 하나도 없을 때는 빈 안내 문장 대신 자리표시자가 할 일을 말합니다. */
     first?: boolean;
     onDone?: () => void;
 }) {
@@ -45,7 +45,7 @@ export default function OpinionComposer({
     const [error, setError] = useState<string | null>(null);
     const container = useRef<HTMLDivElement>(null);
     const mutation = useCommunityMutation(chartId);
-    // 로그아웃이면 패널이 작성 칸 대신 제목 줄 로그인 링크를 둔다. 여기는 로그인한 사람만 온다
+    // 로그아웃이면 패널이 작성 칸 대신 제목 줄 로그인 링크를 둡니다. 여기는 로그인한 사람만 옵니다.
     if (!data.canEvaluate || data.currentEvaluation?.excluded)
         return (
             <p className="nl-body-secondary nl-muted">
@@ -65,7 +65,7 @@ export default function OpinionComposer({
         onDone?.();
     };
     const save = async () => {
-        // 버튼은 늘 켜 두고 빈 값, 넘친 값은 칸 아래 오류로 알린다
+        // 버튼은 늘 켜 두고 빈 값과 넘친 값은 칸 아래 오류로 알립니다.
         if (!trimmed && !saved) {
             setError(t("community.opinionEmpty"));
             return;
@@ -132,7 +132,7 @@ export default function OpinionComposer({
                     aria-describedby={expanded ? `${id}-help` : undefined}
                     aria-invalid={Boolean(error) || undefined}
                     autoFocus={inline}
-                    // 저장 중에도 비활성 면으로 바꾸지 않는다. 고칠 수만 없게(바쁨은 비활성이 아니다)
+                    // 저장 중에도 비활성 면으로 바꾸지 않고 고칠 수만 없게 합니다(바쁨은 비활성이 아닙니다).
                     readOnly={mutation.isPending}
                     onFocus={() => setFocused(true)}
                     onChange={(event) => setValue(event.target.value)}

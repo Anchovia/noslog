@@ -24,7 +24,7 @@ interface PlayRow {
     grade: number;
 }
 
-/** 점수 비공개 사람은 비교 대상에서 뺀다 */
+/** 점수 비공개 사람은 비교 대상에서 뺍니다. */
 async function loadPopulation(): Promise<
     { userId: number; grade: number; axes: (number | null)[] }[]
 > {

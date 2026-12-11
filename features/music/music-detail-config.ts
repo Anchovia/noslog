@@ -11,7 +11,7 @@ export const rankAssetNames: Record<string, string> = {
     D: "d",
 };
 
-/** 게임 등급 코드, 화면 표기(A2, A+, B2, B+): DB 는 A2, B2 로 저장한다 */
+/** 게임 등급 코드와 화면 표기(A2, A+, B2, B+)입니다. DB는 A2, B2로 저장합니다. */
 export function rankDisplayName(rank: string) {
     const upper = rank.toUpperCase();
     return upper === "A2" ? "A+" : upper === "B2" ? "B+" : upper;

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** offset = 즈레, chords = 변박 */
+/** offset은 즈레이고 chords는 변박입니다. */
 export const PROFILE_PATTERN_AXES = [
     "stairs",
     "repetition",

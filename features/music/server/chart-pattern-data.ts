@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/admin";
 import db from "@/lib/db";
 import { approvedMusicTranslationsSelect } from "@/lib/i18n/music-title";
 
-/** 운영자 채보 에디터: 채보 정보, 초안, 최근 버전 20개(화면에서 옮김) */
+/** 운영자 채보 에디터에 필요한 값입니다. 채보 정보, 초안, 최근 버전 20개를 담습니다(화면에서 옮겼습니다) */
 export async function getAdminChartPatternEditor(
     musicIndex: string,
     chartDifficulty: ChartDifficulty
@@ -61,7 +61,7 @@ export async function getAdminChartPatternEditor(
     });
 }
 
-/** 운영자 초안 미리보기 */
+/** 운영자 초안 미리보기입니다. */
 export async function getAdminChartPatternPreview(
     musicIndex: string,
     chartDifficulty: ChartDifficulty
@@ -93,7 +93,7 @@ export async function getAdminChartPatternPreview(
     });
 }
 
-/** 공개 채보 뷰어: 공개본, 공개한 사람, 작성자, 출처 표기용 버전 */
+/** 공개 채보 뷰어에 필요한 값입니다. 공개본, 공개한 사람, 작성자, 출처 표기용 버전을 담습니다. */
 export function getPublicChartPattern(
     musicIndex: string,
     chartDifficulty: ChartDifficulty
@@ -130,12 +130,12 @@ export function getPublicChartPattern(
                             avatar: true,
                         },
                     },
-                    // 유저 기여 채보면 실제 작성자
+                    // 유저 기여 채보면 실제 작성자를 씁니다.
                     author: {
                         select: { id: true, username: true, avatar: true },
                     },
-                    // 출처 표기: 공개 채보 줄기에 「영상 추출」 버전이 있으면 영상에서 추출한 채보.
-                    // 기여 버전은 기준 공개 버전에서 갈라지므로 함께 읽는다(lib/chart-pattern/chartSource)
+                    // 출처 표기는 공개 채보 줄기에 `영상 추출` 버전이 있으면 영상에서 추출한 채보로 봅니다.
+                    // 기여 버전은 기준 공개 버전에서 갈라지므로 함께 읽습니다(lib/chart-pattern/chartSource)
                     revisions: {
                         where: {
                             kind: { in: ["vid2bmap", "contribution"] },
@@ -149,7 +149,7 @@ export function getPublicChartPattern(
     });
 }
 
-/** 기여 초안 에디터의 채보 머리 정보 */
+/** 기여 초안 에디터의 채보 머리 정보입니다. */
 export function getChartForDraft(
     musicIndex: string,
     chartDifficulty: ChartDifficulty
@@ -168,7 +168,7 @@ export function getChartForDraft(
     });
 }
 
-/** 채보 머리 정보(검토 화면) */
+/** 채보 머리 정보입니다(검토 화면) */
 export function getChartHeader(chartId: number) {
     return db.musicChart.findUnique({
         where: { id: chartId },

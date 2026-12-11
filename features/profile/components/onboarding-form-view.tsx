@@ -38,16 +38,16 @@ import { applyFormFieldErrors, applyFormRootError } from "@/lib/forms/errors";
 import type { MessageKey } from "@/lib/i18n/messages";
 
 /**
- * 가입 온보딩: 두 단계(e-amusement(KONAMI) 식): 1 프로필(닉네임, 국가), 2 공개 설정(항목별).
- * 닉네임은 칸을 떠날 때 쓸 수 있는지 미리 알려 준다(Discord 식). 국가는 미리 고르지 않는다.
- * 저장은 2단계 「계정 설정 완료」 한 번: 1단계 칸 오류가 돌아오면 1단계로 되돌아가 그 칸에 포커스
+ * 가입 온보딩은 두 단계(e-amusement(KONAMI) 식)입니다. 1은 프로필(닉네임, 국가), 2는 공개 설정(항목별)입니다.
+ * 닉네임은 칸을 떠날 때 쓸 수 있는지 미리 알려 줍니다(Discord 식). 국가는 미리 고르지 않습니다.
+ * 저장은 마지막 단계의 계정 설정 완료 한 번에 합니다. 첫 단계 칸 오류가 돌아오면 첫 단계로 되돌아가 그 칸에 포커스를 줍니다.
  */
 export interface OnboardingFormViewProps {
-    /** 이미 인증된 계정의 표시 정보. 인증 여부를 판단하거나 로그인하지 않는다. */
+    /** 이미 인증된 계정의 표시 정보입니다. 인증 여부를 판단하거나 로그인하지 않습니다. */
     account: { avatar: string | null; displayName: string };
-    /** 검증된 FormData를 저장한다. 성공 시 실제 어댑터가 redirect하고, 실패는 입력을 보존한다. */
+    /** 검증된 FormData를 저장합니다. 성공하면 실제 어댑터가 redirect하고 실패는 입력을 보존합니다. */
     submitAction: typeof completeOnboarding;
-    /** 정규화 전 닉네임과 현재 언어를 확인한다. 최종 고유성 검사는 저장 서버의 책임이다. */
+    /** 정규화 전 닉네임과 현재 언어를 확인합니다. 최종 고유성 검사는 저장 서버의 책임입니다. */
     checkAction: typeof checkNickname;
 }
 
@@ -63,14 +63,14 @@ export default function OnboardingFormView({
     const [step, setStep] = useState<1 | 2>(1);
     const heading = useRef<HTMLHeadingElement>(null);
     const moved = useRef(false);
-    // 1단계로 되돌아갈 때 포커스할 칸(저장 때 돌아온 오류)
+    // 첫 단계로 되돌아갈 때 포커스할 칸입니다(저장 때 돌아온 오류)
     const refocus = useRef<"username" | "country" | null>(null);
-    // 닉네임 미리 확인: 확인한 값과 결과. 값이 바뀌면 지운다
+    // 닉네임 미리 확인의 확인한 값과 결과입니다. 값이 바뀌면 지웁니다.
     const [nickname, setNickname] = useState<{
         value: string;
         available: boolean;
     } | null>(null);
-    // 값이 A, B, A로 돌아와도 이전 A 요청은 최신 요청이 아니다.
+    // 값이 A, B, A로 돌아와도 이전 A 요청은 최신 요청이 아닙니다.
     const nicknameRevision = useRef(0);
     const submitLock = useRef(false);
     useEffect(
@@ -111,7 +111,7 @@ export default function OnboardingFormView({
         "ja-JP": "onboarding.country.jp",
         global: "onboarding.country.global",
     };
-    // 단계를 옮기면 새 단계 제목으로 포커스(첫 화면은 그대로), 오류로 돌아왔으면 그 칸으로
+    // 단계를 옮기면 새 단계 제목으로 포커스하고(첫 화면은 그대로 둡니다), 오류로 돌아왔으면 그 칸으로 갑니다.
     useEffect(() => {
         if (!moved.current) return;
         if (refocus.current) {
@@ -126,7 +126,7 @@ export default function OnboardingFormView({
         const value = getValues("username").trim();
         if (!value || !(await trigger("username"))) return false;
         if (nickname?.value === value) {
-            // 칸 검사(trigger)가 앞서 붙인 「이미 사용 중」 오류를 지웠으므로 다시 붙인다
+            // 칸 검사(trigger)가 앞서 붙인 이미 사용 중 오류를 지웠으므로 다시 붙입니다.
             if (!nickname.available)
                 setError("username", {
                     message: t("onboarding.error.nicknameTaken"),
@@ -152,7 +152,7 @@ export default function OnboardingFormView({
                     setError("username", { message: result.message });
                 return result.available;
             } catch {
-                // 현재 값의 확인 실패만 저장 단계로 넘긴다. 오래된 실패는 무시한다.
+                // 현재 값의 확인 실패만 저장 단계로 넘깁니다. 오래된 실패는 무시합니다.
                 return (
                     nicknameRevision.current === revision &&
                     getValues("username").trim() === value
@@ -213,8 +213,8 @@ export default function OnboardingFormView({
             }
             applyFormRootError(setError, result.message);
         } catch (error) {
-            // 저장에 성공하면 서버가 redirect 하고, Next 는 이 호출을 redirect 오류로 거절한 채 이동한다.
-            // 실패로 알리지 않고 이동이 끝나기를 기다린다
+            // 저장에 성공하면 서버가 redirect하고 Next는 이 호출을 redirect 오류로 거절한 채 이동합니다.
+            // 실패로 알리지 않고 이동이 끝나기를 기다립니다.
             if (isRedirectError(error)) return;
             applyFormRootError(setError, t("onboarding.error.generic"));
         }
@@ -265,7 +265,7 @@ export default function OnboardingFormView({
                 className="nl-auth-form"
                 onSubmit={async (event) => {
                     event.preventDefault();
-                    // RHF 상태가 렌더되기 전의 연속 Enter/클릭도 같은 요청으로 묶는다.
+                    // RHF 상태가 렌더되기 전의 연속 Enter/클릭도 같은 요청으로 묶습니다.
                     if (submitLock.current) return;
                     submitLock.current = true;
                     try {
@@ -346,7 +346,7 @@ export default function OnboardingFormView({
                                 />
                             </FormField>
                         </div>
-                        {/* 묶음 제목: 칸 라벨 모양, 간격 8, (닉네임 라벨과 같게) */}
+                        {/* 묶음 제목은 칸 라벨 모양에 간격 8로 둡니다(닉네임 라벨과 같게 합니다) */}
                         <fieldset
                             className="nl-radio-group nl-radio-group--field"
                             disabled={isSubmitting}
@@ -421,7 +421,7 @@ export default function OnboardingFormView({
                                         label={
                                             <>
                                                 {termsConsent[0]}
-                                                {/* 온보딩 입력이 사라지지 않게 새 탭으로 연다 */}
+                                                {/* 온보딩 입력이 사라지지 않게 새 탭으로 엽니다. */}
                                                 <a
                                                     className="nl-link nl-text-link--underlined"
                                                     href={href("/terms")}

@@ -11,7 +11,7 @@ import { PUBLIC_DATA_REVALIDATE_SECONDS } from "@/lib/cache-policy";
 import { CACHE_TAGS, getChartRankingTag } from "@/lib/cache-tags";
 import db from "@/lib/db";
 
-// 한 쪽 20명: 사이트 목록과 같은 단위(공지, 기록, 서열표, 탐색)
+// 한 쪽은 20명입니다. 사이트 목록과 같은 단위입니다(공지, 기록, 서열표, 탐색)
 export const MUSIC_RANKING_PAGE_SIZE = 20;
 
 export function normalizeRankingPage(page: number, total: number) {
@@ -22,8 +22,8 @@ export function normalizeRankingPage(page: number, total: number) {
         : 1;
 }
 
-// 점수 비공개 플레이어(hide_play_scores)는 랭킹에서 빠진다. 순위도 나머지 사람끼리 다시 매긴다.
-// 비공개인 본인이 볼 때만 includeUserId 로 자기 줄을 넣어 「공개된 사람들 사이 내 자리」 를 보여 준다. 0 = 아무도 넣지 않는다
+// 점수 비공개 플레이어(hide_play_scores)는 랭킹에서 빠집니다. 순위도 나머지 사람끼리 다시 매깁니다.
+// 비공개인 본인이 볼 때만 includeUserId로 자기 줄을 넣어 공개된 사람들 사이 내 자리를 보여 줍니다. 0 이면 아무도 넣지 않습니다.
 function visiblePlayers(includeUserId: number) {
     return Prisma.sql`(u.hide_play_scores = false OR u.id = ${includeUserId})`;
 }
@@ -38,7 +38,7 @@ const queryChartRanking = (
 ) =>
     db.$transaction(
         async (transaction) => {
-            // Recital 은 점수가 아니라 Recital 그레이드로 순위를 매긴다. 0 은 Recital 기록이 없다는 뜻
+            // Recital은 점수가 아니라 Recital 그레이드로 순위를 매깁니다. 0 은 Recital 기록이 없다는 뜻입니다.
             const recital = mode === "recital";
             const valueColumn = recital
                 ? Prisma.sql`p.grade_recital`
@@ -55,8 +55,8 @@ const queryChartRanking = (
                 },
             });
             const page = normalizeRankingPage(requestedPage, totalCount);
-            // Imported besttime is the achievement time; account creation and synchronization times are unrelated.
-            // 같은 점수는 먼저 달성한 사람이 앞: best_at. 시각 모름(예전 「1970」 자리표시)은 예전처럼 가장 이른 값으로
+            // 가져온 besttime은 달성 시각입니다. 계정 생성 시각과 동기화 시각은 관계없습니다.
+            // 같은 점수는 먼저 달성한 사람이 앞에 서며 기준은 best_at 입니다. 시각 모름(예전 1970 자리표시)은 예전처럼 가장 이른 값으로 봅니다.
             const rows = await transaction.$queryRaw<unknown[]>`
             WITH ranked AS (
                 SELECT p.user_id, p.rank, p.score, p.fc_type, p.grade_recital AS grade,
@@ -83,7 +83,7 @@ const queryChartRanking = (
         { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead }
     );
 
-// 채보별 태그는 인자로 정해지므로 부를 때마다 감싼다. 동기화가 바뀐 채보만 비울 수 있게
+// 채보별 태그는 인자로 정해지므로 부를 때마다 감쌉니다. 동기화가 바뀐 채보만 비울 수 있게 하려는 것입니다.
 export function getChartRanking(
     chartId: number,
     requestedPage: number,
@@ -96,7 +96,7 @@ export function getChartRanking(
     })(chartId, requestedPage, includeUserId, mode);
 }
 
-/** 곡선 위 사진: 참가자가 이 수 이하면 모두, 넘으면 상위 몇 명(+ 나)만 */
+/** 곡선 위 사진은 참가자가 이 수 이하면 모두, 넘으면 상위 몇 명(과 나)만 보여 줍니다. */
 const SCORE_PLAYERS_ALL_LIMIT = 30;
 const SCORE_PLAYERS_TOP = 3;
 
@@ -155,7 +155,7 @@ export function getChartScorePlayers(
     )(chartId, totalCount, includeUserId);
 }
 
-/** 상위 목록에 없는 나 한 줄: 사람마다 달라 캐시하지 않는다. 순위는 공개된 사람들 사이 내 자리 */
+/** 상위 목록에 없는 나 한 줄입니다. 사람마다 달라 캐시하지 않습니다. 순위는 공개된 사람들 사이 내 자리입니다. */
 export async function getChartScorePlayer(chartId: number, userId: number) {
     const rows = await db.$queryRaw<unknown[]>(
         scorePlayersQuery(

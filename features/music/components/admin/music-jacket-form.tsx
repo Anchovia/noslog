@@ -1,6 +1,6 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
+/* eslint-disable @next/next/no-img-element -- 관리자 미리보기는 주소를 그대로 보여 주므로 next/image를 쓰지 않습니다 */
 
 import { ImageOff, ImagePlus, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -34,7 +34,7 @@ import {
 } from "@/lib/music/jackets";
 import { uploadGrantedImage } from "@/lib/uploads/client-image-upload";
 
-// 지금 화면에 보이는 자켓이 어디서 왔는지: 잘못된 자켓을 고칠 때 원인을 알 수 있게
+// 지금 화면에 보이는 자켓이 어디서 왔는지 보여 줍니다. 잘못된 자켓을 고칠 때 원인을 알 수 있게 합니다.
 function jacketSource(index: string, background: string | null) {
     if (isManualJacketUrl(background)) return "직접 올린 자켓";
     if (getLocalJacketUrl(index)) return "로컬 파일 (public/bg)";
@@ -59,7 +59,7 @@ function JacketBox({ src }: { src: string | null }) {
     );
 }
 
-/** 악곡 자켓 교체: 올린 자켓은 로컬 파일, 수집한 자켓보다 먼저 보이고 바로 반영된다 */
+/** 악곡 자켓을 교체합니다. 올린 자켓은 로컬 파일과 수집한 자켓보다 먼저 보이고 바로 반영됩니다. */
 export default function MusicJacketForm({
     musicIndex,
     background,

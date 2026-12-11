@@ -44,8 +44,8 @@ function adminMusicFilters(params: AdminMusicListParams) {
                         },
                     },
                 };
-    // 검색: 사용자 악곡 검색과 같게 대소문자를 가리지 않고(ILIKE) 식별자, 제목, 읽기(가나),
-    // 아티스트, 번역 제목(관리자는 초안 번역도)에서 찾는다
+    // 검색은 사용자 악곡 검색과 같게 대소문자를 가리지 않고(ILIKE) 식별자, 제목, 읽기(가나),
+    // 아티스트, 번역 제목(관리자는 초안 번역도)에서 찾습니다.
     const insensitive = { contains: keyword, mode: "insensitive" as const };
     return {
         query,
@@ -126,7 +126,7 @@ function toAdminMusicItem(
     };
 }
 
-/** 관리자 악곡 목록 화면: 쪽(ADMIN_PAGE_SIZE)과 같은 조건의 전체 수, 번역 현황 */
+/** 관리자 악곡 목록 화면에 필요한 값입니다. 쪽(ADMIN_PAGE_SIZE)과 같은 조건의 전체 수, 번역 현황을 담습니다. */
 export async function getAdminMusicList(
     params: AdminMusicListParams,
     page = 1

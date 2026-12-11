@@ -14,7 +14,7 @@ import useActionToast from "@/lib/hooks/use-action-toast";
 interface MusicTranslationApproveButtonProps {
     locale: MusicTranslationLocale;
     musicIndex: string;
-    /** 승인 뒤: 목록이 클라이언트에서 불러온 쪽을 다시 받게(무한 스크롤) */
+    /** 승인 뒤에 목록이 클라이언트에서 불러온 쪽을 다시 받게 합니다(무한 스크롤). */
     onApproved?: () => void;
 }
 

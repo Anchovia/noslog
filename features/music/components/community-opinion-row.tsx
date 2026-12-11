@@ -41,11 +41,11 @@ export default function CommunityOpinionRow({
     returnTo: string;
     onEdit: () => void;
     onDeleted: () => void;
-    /** 내 의견을 고치는 중이면 본문 자리에 작성 칸 */
+    /** 내 의견을 고치는 중이면 본문 자리에 작성 칸을 보여 줍니다. */
     editor?: ReactNode;
-    /** 로그인했고 이 채보 기록이 있어 답글을 쓸 수 있는지 */
+    /** 로그인했고 이 채보 기록이 있어 답글을 쓸 수 있는지 나타냅니다. */
     canReply?: boolean;
-    /** 번역 전용 키가 설정돼 있는지(없으면 번역 버튼을 두지 않는다) */
+    /** 번역 전용 키가 설정돼 있는지 나타냅니다(없으면 번역 버튼을 두지 않습니다) */
     translationEnabled?: boolean;
 }) {
     const t = useTranslations();
@@ -66,8 +66,8 @@ export default function CommunityOpinionRow({
     });
     const name = item.user.username ?? t("ranking.unknownPlayer");
     const writtenAt = new Date(item.updatedAt);
-    // 상자 없는 목록 줄: 아바타 32 열 + 내용 열(사이 12). 첫 줄 = 이름, 날짜, ⋯, 아래 본문,
-    // 그 아래 동작 줄(좋아요: 한때 뺐던 추천을 되살림)
+    // 상자 없는 목록 줄은 아바타 32 열과 내용 열(사이 12)로 이루어집니다. 첫 줄은 이름, 날짜, 점 세 개 순서이고 그 아래 본문이 옵니다.
+    // 그 아래에 동작 줄이 있습니다(좋아요는 한때 뺐던 추천을 되살린 것입니다)
     return (
         <article
             className="nl-opinion-row"
@@ -105,7 +105,7 @@ export default function CommunityOpinionRow({
                         </time>
                         {item.edited ? ` · ${t("community.edited")}` : ""}
                     </span>
-                    {/* 지운 의견 자리는 고치거나 신고할 것이 없다 */}
+                    {/* 지운 의견 자리는 고치거나 신고할 것이 없습니다. */}
                     {item.opinion === null ? null : (
                         <ActionMenu
                             label={t("community.opinionActions", { name })}
@@ -228,7 +228,7 @@ export default function CommunityOpinionRow({
     );
 }
 
-/** 의견 줄 스켈레톤: 같은 줄 틀(사진 32 열 + 내용 열 사이 12, 이름 줄, 간격 4, 본문) */
+/** 의견 줄 스켈레톤은 같은 줄 틀(사진 32 열과 내용 열 사이 12, 이름 줄, 간격 4, 본문)을 씁니다. */
 export function CommunityOpinionRowSkeleton() {
     return (
         <div className="nl-opinion-row" aria-hidden="true">

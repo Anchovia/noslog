@@ -25,7 +25,7 @@ const DIFFICULTIES = [
     ["expert", "EX"],
     ["real", "R"],
 ] as const;
-/** 칸 색: 등급 색(랭크 분포와 같다). 「안 함」 은 트랙 색, 범례로 거른 칸은 같은 색에 투명도 0.5 */
+/** 칸 색은 등급 색(랭크 분포와 같습니다)입니다. 안 함은 트랙 색을 쓰고 범례로 거른 칸은 같은 색에 투명도 0.5를 줍니다. */
 const NONE = "var(--nl-track)";
 export const PROFILE_TIER_COLORS: Record<ProfileTierKey, string> = {
     pianist: "var(--nl-score-goal-pianist)",
@@ -40,7 +40,7 @@ const LOW_LEVEL_MAX = 8;
 
 type Translate = ReturnType<typeof useTranslations>;
 
-/** 범례, 화면 읽기 글의 칸 이름: 스켈레톤(profileLoading)도 같은 글자를 쓴다 */
+/** 범례와 화면 읽기 글의 칸 이름입니다. 스켈레톤(profileLoading)도 같은 글자를 씁니다. */
 export function profileTierLabel(key: ProfileTierKey, t: Translate) {
     return key === "pianist"
         ? "Pianist"
@@ -51,7 +51,7 @@ export function profileTierLabel(key: ProfileTierKey, t: Translate) {
             : key;
 }
 
-/** 통계 탭 난이도 세그먼트 칸: 난이도 색 글자, 고른 칸은 기본 글자색(세그먼트 공용 규칙) */
+/** 통계 탭 난이도 세그먼트 칸입니다. 난이도 색 글자를 쓰고 고른 칸은 기본 글자색을 씁니다(세그먼트 공용 규칙) */
 export function profileLevelDifficultyOptions(t: Translate) {
     return [
         { value: "all" as Difficulty, label: t("profile.all") },
@@ -73,13 +73,13 @@ export function profileLevelDifficultyOptions(t: Translate) {
 
 type ProfileLevelGroup = ProfileLevelRow & {
     label: string;
-    /** 여러 레벨을 묶은 줄(「1 부터 8」): 레벨 색이 하나로 정해지지 않는다 */
+    /** 여러 레벨을 묶은 줄(1 부터 8)이라 레벨 색이 하나로 정해지지 않습니다. */
     grouped: boolean;
 };
 
 /**
- * 전체: NORMAL, HARD, EXPERT 를 레벨마다 합치고(1 부터 8 은 한 줄, `expanded` 면 레벨마다) REAL 은 따로(「REAL 3」),
- * 난이도를 고르면 그 난이도의 레벨만
+ * 전체는 NORMAL, HARD, EXPERT를 레벨마다 합치고(1 부터 8은 한 줄로, `expanded`면 레벨마다) REAL은 따로(REAL 3) 보여 줍니다.
+ * 난이도를 고르면 그 난이도의 레벨만 보여 줍니다.
  */
 export function profileLevelRows(
     levels: readonly ProfileLevelRow[],
@@ -90,7 +90,7 @@ export function profileLevelRows(
     for (const row of levels) {
         if (difficulty !== "all" && row.difficulty !== difficulty) continue;
         const real = row.difficulty === "real";
-        // 전체는 낮은 레벨(1 부터 8)을 한 줄로 묶는다. 레벨마다 한 줄이면 15줄이라 옆 구역보다 길어져서. 「전체 레벨 보기」 로 펼친다
+        // 전체는 낮은 레벨(1 부터 8)을 한 줄로 묶습니다. 레벨마다 한 줄이면 15줄이라 옆 구역보다 길어지기 때문입니다. 전체 레벨 보기로 펼칩니다.
         const low =
             difficulty === "all" &&
             !expanded &&
@@ -123,13 +123,13 @@ export function profileLevelRows(
     return [...rows.values()].sort(byLevelOrder);
 }
 
-/** 묶음, 레벨 오름차순, REAL (입력 순서와 무관하게) */
+/** 묶음, 레벨 오름차순, REAL 순서로 정렬합니다(입력 순서와 무관합니다). */
 const levelOrder = (row: ProfileLevelGroup) =>
     row.grouped ? 0 : row.difficulty === "real" ? 100 + row.level : row.level;
 const byLevelOrder = (a: ProfileLevelGroup, b: ProfileLevelGroup) =>
     levelOrder(a) - levelOrder(b);
 
-/** 레벨 글자 색: 난이도 사다리(1 부터 5.9 Normal, 6 부터 9.9 Hard, 10 부터 12.5 Expert), REAL 은 Real. 묶은 줄(「1 부터 8」)은 색이 하나로 정해지지 않아 막대 기본 subdued */
+/** 레벨 글자 색은 난이도 사다리를 따릅니다(1 부터 5.9 Normal, 6 부터 9.9 Hard, 10 부터 12.5 Expert, REAL은 Real). 묶은 줄(1 부터 8)은 색이 하나로 정해지지 않아 막대 기본 subdued를 씁니다. */
 const levelColor = (row: ProfileLevelGroup) =>
     row.grouped
         ? undefined
@@ -142,10 +142,10 @@ const levelColor = (row: ProfileLevelGroup) =>
               : "var(--nl-difficulty-expert)";
 
 /**
- * 레벨별 달성: 레벨마다 한 막대(`StackedBar`): 채보마다 가장 높은 한 칸(Pianist, FC, S, A+, A, B 이하),
- * 칠하지 않은 트랙: 안 함. 범례 항목을 누르면 그 칸만 제 색, 나머지는 흐린 회색이 되고 오른쪽 % 가 그 칸의 비율(한 번 더 누르면 풀림),
- * 고르지 않았으면 % = 여섯 칸을 합친 비율(친 채보). 개요 옆 열은 요약(「1 부터 8」 묶음 + 9 이상 + REAL, 제목 줄 오른쪽 끝 「모두 보기」 = 통계 탭),
- * 통계 탭은 전체 + 난이도 세그먼트. 「전체 레벨 보기」 를 누르면 1 부터 12 + REAL 을 레벨마다(랭크 분포의 펼치기와 같은 버튼)
+ * 레벨별 달성은 레벨마다 한 막대(`StackedBar`)로 그립니다. 채보마다 가장 높은 한 칸(Pianist, FC, S, A+, A, B 이하)을 세고,
+ * 칠하지 않은 트랙은 안 함 칸입니다. 범례 항목을 누르면 그 칸만 제 색을 쓰고 나머지는 흐린 회색이 되며 오른쪽 %가 그 칸의 비율이 됩니다(한 번 더 누르면 풀립니다).
+ * 고르지 않았으면 %는 여섯 칸을 합친 비율(친 채보)입니다. 개요 옆 열은 요약(1 부터 8 묶음과 9 이상과 REAL)이고 제목 줄 오른쪽 끝 모두 보기가 통계 탭으로 이어집니다.
+ * 통계 탭은 전체와 난이도 세그먼트를 둡니다. 전체 레벨 보기를 누르면 1 부터 12와 REAL을 레벨마다 보여 줍니다(랭크 분포의 펼치기와 같은 버튼입니다).
  */
 export default function ProfileLevels({
     userId,
@@ -162,10 +162,10 @@ export default function ProfileLevels({
     const [difficulty, setDifficulty] = useState<Difficulty>("all");
     const [selected, setSelected] = useState<ProfileTierKey | null>(null);
     const [expanded, setExpanded] = useState(false);
-    // 펼침 버튼을 한 번 누른 뒤에만 두 상태의 줄을 함께 그려 접고 편다. 처음 그릴 때 줄이 펼쳐지는 움직임을 내지 않으려고
+    // 펼침 버튼을 한 번 누른 뒤에만 두 상태의 줄을 함께 그려 접고 폅니다. 처음 그릴 때 줄이 펼쳐지는 움직임을 내지 않으려는 것입니다.
     const [toggled, setToggled] = useState(false);
     const shownDifficulty = variant === "full" ? difficulty : "all";
-    // 개요 요약도 묶음 줄(「1 부터 8」)은 남긴다. 낮은 레벨을 통째로 빼면 달성이 있는데 없는 것처럼 보인다
+    // 개요 요약도 묶음 줄(1 부터 8)은 남깁니다. 낮은 레벨을 통째로 빼면 달성이 있는데 없는 것처럼 보입니다.
     const pick = (open: boolean) =>
         profileLevelRows(levels, shownDifficulty, open).filter(
             (row) =>
@@ -255,7 +255,7 @@ export default function ProfileLevels({
                     ),
                 }))}
             />
-            {/* 난이도를 고르면 이미 레벨마다라 펼칠 것이 없다. 개요 요약에는 두지 않는다 */}
+            {/* 난이도를 고르면 이미 레벨마다라 펼칠 것이 없으므로 개요 요약에는 두지 않습니다. */}
             {variant === "full" && shownDifficulty === "all" ? (
                 <button
                     type="button"
@@ -271,7 +271,7 @@ export default function ProfileLevels({
                     <ChevronDown aria-hidden />
                 </button>
             ) : null}
-            {/* 범례: 칸 강조 전환(누르는 버튼, 고른 항목은 글자가 진해진다) + 지금 % 가 무엇인지 */}
+            {/* 범례는 칸 강조 전환(누르는 버튼이고 고른 항목은 글자가 진해집니다)이며 지금 %가 무엇인지 알려 줍니다. */}
             <div
                 className="nl-profile-legend nl-caption nl-muted"
                 role="group"
@@ -297,7 +297,7 @@ export default function ProfileLevels({
                     </button>
                 ))}
             </div>
-            {/* 막대는 화면 읽기에서 숨기고 줄마다 수를 글로 */}
+            {/* 막대는 화면 읽기에서 숨기고 줄마다 수를 글로 알립니다. */}
             <ul id={listId} className="sr-only">
                 {rows.map((row) => (
                     <li key={rowKey(row)}>

@@ -22,7 +22,7 @@ export default function ProfileStats({
     user: ProfileUser;
     stats: ProfileStatsData;
     pattern?: ProfilePatternSkill | null;
-    /** 본인에게만: 숨긴 플레이 횟수 */
+    /** 본인에게만 보이는 숨긴 플레이 횟수입니다. */
     privatePlayCount?: number | null;
     isOwner?: boolean;
 }) {

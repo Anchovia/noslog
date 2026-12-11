@@ -76,8 +76,8 @@ export default function DeleteContributionDialog({
                     >
                         {t("community.cancel")}
                     </ActionButton>
-                    {/* 되돌릴 수 없는 기록 삭제는 모두 채운 위험 버튼: 계정, 공지 삭제와 같은 말투
-                        (의견, 투표만 테두리 버튼이라 어긋났다) */}
+                    {/* 되돌릴 수 없는 기록 삭제는 모두 채운 위험 버튼이며 계정과 공지 삭제와 같은 말투입니다.
+                        의견과 투표만 테두리 버튼이라 어긋났습니다. */}
                     <ActionButton
                         variant="danger"
                         busy={busy}

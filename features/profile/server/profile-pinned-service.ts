@@ -6,7 +6,7 @@ import { recordPlayedAt } from "@/features/profile/server/profile-records-servic
 import db from "@/lib/db";
 import { hasFullComboLamp } from "@/lib/music/clear-mark";
 
-// 곡, 난이도는 채보 연결에서(PlayData 의 곡 사본 열은 지운다)
+// 곡과 난이도는 채보 연결에서 가져옵니다(PlayData의 곡 사본 열은 지웁니다)
 const chartMusicSelect = {
     select: {
         musicIdx: true,
@@ -32,18 +32,18 @@ export type PinnedMode = "basic" | "recital";
 
 export type ProfilePinnedRecord = ProfilePlay & {
     comment: string | null;
-    /** 모드별 Grd 기여(베스트 성과 줄과 같은 값): 0 이면 null */
+    /** 모드별 Grd 기여(베스트 성과 줄과 같은 값)입니다. 0 이면 null 입니다. */
     grades: { basic: number | null; recital: number | null };
 };
 
 /**
- * 프로필 개요 「고정 기록」: 보는 모드에서 고른 채보의 지금 기록(고른 순서), 한 줄 소감.
- * 고른 것이 없거나 고른 채보의 기록이 모두 사라졌으면 비어 있다(대신 보여 주는 기록이 없다)
+ * 프로필 개요의 고정 기록입니다. 보는 모드에서 고른 채보의 지금 기록(고른 순서)과 한 줄 소감을 돌려줍니다.
+ * 고른 것이 없거나 고른 채보의 기록이 모두 사라졌으면 비어 있습니다(대신 보여 주는 기록이 없습니다)
  */
 export async function getProfilePinnedRecords(
     userId: number,
     mode: PinnedMode,
-    /** 본인이 자기 프로필을 볼 때: 플레이 활동을 숨겨도 달성일은 본인에게 보인다 */
+    /** 본인이 자기 프로필을 볼 때는 플레이 활동을 숨겨도 달성일이 본인에게 보입니다. */
     { owner = false }: { owner?: boolean } = {}
 ) {
     const [pins, user] = await Promise.all([
@@ -59,7 +59,7 @@ export async function getProfilePinnedRecords(
                   select: { hidePlayActivity: true },
               }),
     ]);
-    // 플레이 활동 비공개면 남에게 달성일을 주지 않는다
+    // 플레이 활동이 비공개면 남에게 달성일을 주지 않습니다.
     const datesHidden = Boolean(user?.hidePlayActivity);
     const pinnedPlays = pins.length
         ? await db.playData.findMany({
@@ -107,7 +107,7 @@ export type ProfilePinnedRecords = Awaited<
     ReturnType<typeof getProfilePinnedRecords>
 >;
 
-/** 설정 창의 고를 수 있는 기록(점수가 있는 채보 전부), 지금 고른 값 */
+/** 설정 창에서 고를 수 있는 기록(점수가 있는 채보 전부)과 지금 고른 값입니다. */
 export async function getPinnableRecords(userId: number) {
     const [plays, pins] = await Promise.all([
         db.playData.findMany({
@@ -144,7 +144,7 @@ export async function getPinnableRecords(userId: number) {
     };
 }
 
-/** 고정 기록 저장: 점수가 있는 채보만, 고른 순서가 칸 순서. 그 모드만 통째로 바꾼다(빈 배열 = 자동) */
+/** 고정 기록을 저장합니다. 점수가 있는 채보만 받고 고른 순서가 칸 순서입니다. 그 모드만 통째로 바꿉니다(빈 배열이면 자동) */
 export async function setPinnedRecords(
     userId: number,
     mode: PinnedMode,

@@ -21,12 +21,12 @@ const LANGUAGE_NAMES: Record<Locale, string> = {
     en: "English",
 };
 
-// 이용자 글 번역(공식 X 번역과 같은 키, 같은 방식). 읽는 사람이 「번역 보기」 를 누를 때 한 번 번역해 저장하고 그대로 쓴다
+// 이용자 글 번역은 공식 X 번역과 같은 키와 같은 방식을 씁니다. 읽는 사람이 `번역 보기`를 누를 때 한 번 번역해 저장하고 그대로 씁니다.
 export function isCommunityTranslationEnabled() {
     return Boolean(serverEnv.GEMINI_API_KEY);
 }
 
-// 저장된 번역 { ko?, ja?, en? }: 모르는 값은 버린다
+// 저장된 번역 { ko?, ja?, en? }에서 모르는 값은 버립니다.
 export const communityTranslationsSchema = z
     .object({
         ko: z.string().optional(),
@@ -47,7 +47,7 @@ Rules:
 - Rhythm game terms: 譜面 → 채보 / chart. 縦連 → 세로 연타 / jacks. トリル → 트릴 / trill. 餡蜜 stays as is.
 - Return only the JSON object.`;
 
-/** 글 하나를 targets 언어들로 한 번에. 설정이 없거나 모든 모델이 실패하면 null */
+/** 글 하나를 targets 언어들로 한 번에 번역합니다. 설정이 없거나 모든 모델이 실패하면 null입니다. */
 async function translateCommunityText(text: string, targets: Locale[]) {
     const apiKey = serverEnv.GEMINI_API_KEY;
     if (!apiKey || !targets.length) return null;
@@ -91,7 +91,7 @@ async function translateCommunityText(text: string, targets: Locale[]) {
             if (!shouldTryNextTranslationModel(error)) return null;
             continue;
         }
-        // 응답을 읽지 못한 것은 모델을 바꿔도 같으니 홈처럼 여기서 끝낸다
+        // 응답을 읽지 못한 것은 모델을 바꿔도 같으므로 홈처럼 여기서 끝냅니다.
         try {
             const parsed = schema.safeParse(
                 JSON.parse(response.text ?? "null")
@@ -107,7 +107,7 @@ async function translateCommunityText(text: string, targets: Locale[]) {
     return null;
 }
 
-// 작성자가 번역 동의(설정 › 공개 설정)를 한 글만: 무료 Gemini 는 보낸 글을 Google 이 학습에 쓸 수 있다
+// 작성자가 번역 동의(설정 아래 공개 설정)를 한 글만 번역합니다. 무료 Gemini는 보낸 글을 Google이 학습에 쓸 수 있습니다.
 async function loadSource(kind: "opinion" | "reply", id: number) {
     if (kind === "opinion") {
         const row = await db.communityChartEvaluation.findFirst({
@@ -147,9 +147,9 @@ async function loadSource(kind: "opinion" | "reply", id: number) {
 }
 
 /**
- * 글 하나의 빠진 번역을 만들어 저장한다. 글 언어를 뺀 나머지 두 언어를 한 번에.
- * 이미 있으면 부르지 않는다. 만드는 사이 글이 바뀌었으면 저장하지 않는다(본문이 같을 때만 기록).
- * 모델을 부를 때마다 요청한 사람의 시간당 번역 한도를 하나 쓴다. 넘으면 code 「dailyLimit」 ApiError
+ * 글 하나의 빠진 번역을 만들어 저장합니다. 글 언어를 뺀 나머지 두 언어를 한 번에 만듭니다.
+ * 이미 있으면 부르지 않습니다. 만드는 사이 글이 바뀌었으면 저장하지 않습니다(본문이 같을 때만 기록합니다).
+ * 모델을 부를 때마다 요청한 사람의 시간당 번역 한도를 하나 씁니다. 넘으면 code `dailyLimit`인 ApiError를 던집니다.
  */
 export async function fillCommunityTranslations(
     kind: "opinion" | "reply",
@@ -193,8 +193,8 @@ export async function fillCommunityTranslations(
 }
 
 /**
- * 「번역 보기」: 저장된 번역이 있으면 그대로, 없으면 이번에 한 번 만들어 저장한다. 글을 쓰거나 고칠 때는 보내지 않는다.
- * 손님(userId null)에게는 저장된 번역만: 모델은 로그인한 사람의 요청으로만 부른다
+ * `번역 보기`는 저장된 번역이 있으면 그대로 쓰고 없으면 이번에 한 번 만들어 저장합니다. 글을 쓰거나 고칠 때는 보내지 않습니다.
+ * 손님(userId null)에게는 저장된 번역만 줍니다. 모델은 로그인한 사람의 요청으로만 부릅니다.
  */
 export async function getCommunityTranslation(input: {
     kind: "opinion" | "reply";

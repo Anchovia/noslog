@@ -31,8 +31,8 @@ import ProfilePlayRow, {
 } from "./profile-play-row";
 
 /**
- * 프로필 「기록」 탭: 위 줄: 세그먼트 M(베스트 50, 모든 기록) | 고스트 정렬 M,
- * 표(순번, 자켓, 곡, 난이도, 점수, 등급, 곡 순위, 날짜, Grd), 20개씩 「더 보기」.
+ * 프로필 기록 탭은 위 줄에 세그먼트 M(베스트 50, 모든 기록)과 고스트 정렬 M을 두고,
+ * 표(순번, 자켓, 곡, 난이도, 점수, 등급, 곡 순위, 날짜, Grd)를 20개씩 더 보여 줍니다.
  */
 export default function ProfileRecords({
     userId,
@@ -43,7 +43,7 @@ export default function ProfileRecords({
     userId: number;
     counts: { best: number; all: number };
     initialData: ProfileRecordsPayload | null;
-    /** 플레이 활동을 숨긴 남의 프로필: 달성일을 받지 않으니 「최근 달성 순」 을 두지 않는다 */
+    /** 플레이 활동을 숨긴 남의 프로필은 달성일을 받지 않으니 최근 달성 순을 두지 않습니다. */
     activityHidden: boolean;
 }) {
     const t = useTranslations();
@@ -69,7 +69,7 @@ export default function ProfileRecords({
                 : undefined,
         placeholderData: keepPreviousData,
     });
-    // 보기, 정렬이 바뀌면 순서와 값의 뜻이 바뀐다. 이전 목록 대신 같은 틀의 스켈레톤
+    // 보기나 정렬이 바뀌면 순서와 값의 뜻이 바뀝니다. 이전 목록 대신 같은 틀의 스켈레톤을 보여 줍니다.
     const switching = useDelayedFlag(
         result.isPlaceholderData && result.isFetching
     );

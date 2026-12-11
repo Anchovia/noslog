@@ -35,10 +35,10 @@ const ratingsOf = (data: CommunityData): Ratings =>
     ) as Ratings;
 
 /**
- * 패턴 투표: 축마다 이름 + 막대 위 핀 하나(약함, 보통, 강함 세 자리). 핀을 옮긴 뒤 제목 줄 오른쪽 「저장」 을 눌러야 저장한다(서열 투표와 같은 방식).
- * 펼친 내용 첫 줄(공용 제목 줄) = 왼쪽 평가 기준 한 줄 + ⓘ, 오른쪽 한 곳에 상태(저장 중, 저장된다, 실패 + 다시 시도).
- * 놓인 핀을 움직이지 않고 다시 누르면 그 축만 해제,
- * 「선택 해제」 는 확인창 뒤 모든 축을 지운다. 의견은 같은 행이라 서버에 저장된 의견을 그대로 보낸다.
+ * 패턴 투표는 축마다 이름과 막대 위 핀 하나(약함, 보통, 강함 세 자리)로 이루어집니다. 핀을 옮긴 뒤 제목 줄 오른쪽 저장을 눌러야 저장됩니다(서열 투표와 같은 방식).
+ * 펼친 내용 첫 줄(공용 제목 줄)은 왼쪽에 평가 기준 한 줄과 정보 아이콘, 오른쪽 한 곳에 상태(저장 중, 저장됨, 실패와 다시 시도)를 둡니다.
+ * 놓인 핀을 움직이지 않고 다시 누르면 그 축만 해제하고,
+ * 선택 해제는 확인창 뒤 모든 축을 지웁니다. 의견은 같은 행이라 서버에 저장된 의견을 그대로 보냅니다.
  */
 export default function PatternEvaluationForm({
     chartId,
@@ -69,7 +69,7 @@ export default function PatternEvaluationForm({
         !data.canEvaluate ||
         Boolean(data.currentEvaluation?.excluded);
 
-    // 서버 값이 바뀌면(다른 곳에서 저장, 삭제) 저장 중이 아닐 때만 따라간다. 값 묶음(serverKey)이 바뀔 때만 본다
+    // 서버 값이 바뀌면(다른 곳에서 저장하거나 삭제하면) 저장 중이 아닐 때만 따라갑니다. 값 묶음(serverKey)이 바뀔 때만 봅니다.
     const serverRatings = ratingsOf(data);
     const serverKey = PATTERN_AXES.map((axis) => serverRatings[axis]).join();
     const [seenKey, setSeenKey] = useState(serverKey);

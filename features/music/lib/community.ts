@@ -6,7 +6,7 @@ import { PATTERN_AXES } from "@/features/music/schemas/community-schema";
 import type { TierGoal, TierMode, TierRecord } from "@/lib/tiers/tier-scope";
 import { isTierGoalAchieved, isTierModeGoal } from "@/lib/tiers/tier-scope";
 
-// 지금 기록(Prisma 이름): 달성 판정은 서열표 응답과 같은 TierRecord 모양으로 본다
+// 지금 기록(Prisma 이름)으로 달성 판정을 서열표 응답과 같은 TierRecord 모양으로 봅니다.
 export function canContributeGoalVote(
     record: {
         score: number;

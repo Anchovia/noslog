@@ -57,7 +57,7 @@ import useMediaQuery from "@/lib/hooks/use-media-query";
 import useWideLayout from "@/lib/hooks/use-wide-layout";
 import { difficultyKey } from "@/lib/music/difficulty";
 
-// 스크롤 자동 로딩은 첫 묶음 뒤 세 번까지: 그다음은 버튼이라 푸터에 닿을 수 있다
+// 스크롤 자동 로딩은 첫 묶음 뒤 세 번까지만 합니다. 그다음은 버튼이라 푸터에 닿을 수 있습니다.
 const AUTO_LOAD_BATCHES = 3;
 
 export default function DiscoveryPage({
@@ -89,7 +89,7 @@ export default function DiscoveryPage({
               };
     }, [serialized, accountId]);
     const wide = useWideLayout();
-    // 결과 수 줄은 672 이상(중간, 넓은 폭)에 있고 좁은 폭에만 없다
+    // 결과 수 줄은 672 이상(중간, 넓은 폭)에 있고 좁은 폭에만 없습니다.
     const summaryShown = useMediaQuery("(min-width: 672px)");
     const [open, setOpen] = useState(false);
     if (wide && open) setOpen(false);
@@ -141,11 +141,11 @@ export default function DiscoveryPage({
     const items = collection.data?.pages.flatMap((page) => page.items) ?? [];
     const total = collection.data?.pages[0]?.total ?? 0;
     const replacing = collection.isFetching && !collection.isFetchingNextPage;
-    // 화면 안 다시 불러오기: 스켈레톤 지연 토큰 한 번만 기다린다(스켈레톤에 nl-loading-delay 를 겹치지 않는다)
+    // 화면 안 다시 불러오기에서는 스켈레톤 지연 토큰 한 번만 기다립니다(스켈레톤에 nl-loading-delay를 겹치지 않습니다)
     const pending = useDelayedFlag(replacing, queryKey);
     const appliedCount = discoveryFilterCount(query);
     const nextAmount = Math.min(20, total - items.length);
-    // 불러온 묶음 수로 센다. 뒤로가기로 캐시된 목록이 돌아와도 다시 세지 않는다
+    // 불러온 묶음 수로 셉니다. 뒤로가기로 캐시된 목록이 돌아와도 다시 세지 않습니다.
     const loadedBatches = collection.data?.pages.length ?? 0;
     const autoLoad =
         loadedBatches > 0 &&
@@ -158,7 +158,7 @@ export default function DiscoveryPage({
     useEffect(() => {
         reset({ search: query.q });
     }, [query.q, reset]);
-    // 상세 페이지의 뒤로가기가 이 조건으로 돌아오도록 남긴다 (오락실 discoveryQuery 선례)
+    // 상세 페이지의 뒤로가기가 이 조건으로 돌아오도록 남깁니다(오락실 discoveryQuery 선례)
     useEffect(() => {
         try {
             sessionStorage.setItem(
@@ -229,7 +229,7 @@ export default function DiscoveryPage({
     async function loadMore(moveFocus = true) {
         if (collection.isFetching) return;
         const previous = items.length;
-        // 자동 로딩은 읽던 자리를 지키도록 포커스를 옮기지 않는다
+        // 자동 로딩은 읽던 자리를 지키도록 포커스를 옮기지 않습니다.
         if (moveFocus) appendedFocus.current = { queryKey, index: previous };
         const response = await collection.fetchNextPage();
         if (response.isError) {
@@ -242,8 +242,8 @@ export default function DiscoveryPage({
         setAnnouncement(t("discovery.added", { count: loaded - previous }));
     }
     const appendNext = useEffectEvent(() => void loadMore(false));
-    // 목록 끝이 가까워지면 다음 묶음을 붙인다. 묶음마다 관찰자를 새로 붙여서
-    // 붙인 뒤에도 끝이 화면 안에 남아 있으면(키 큰 화면) 이어서 불러온다
+    // 목록 끝이 가까워지면 다음 묶음을 붙입니다. 묶음마다 관찰자를 새로 붙여서
+    // 붙인 뒤에도 끝이 화면 안에 남아 있으면(키 큰 화면) 이어서 불러옵니다.
     useEffect(() => {
         const target = progress.current;
         if (!autoLoad || !target) return;
@@ -292,7 +292,7 @@ export default function DiscoveryPage({
             ]}
         />
     );
-    // 폰 필터 트리거: 검색줄 오른쪽 아이콘 버튼(컨트롤 높이 정사각), 적용 개수는 오른쪽 위 배지(오락실과 같은 부품)
+    // 폰 필터 트리거는 검색줄 오른쪽 아이콘 버튼(컨트롤 높이 정사각)이고, 적용 개수는 오른쪽 위 배지로 보입니다(오락실과 같은 부품)
     const viewSwitchCompact = (
         <SegmentedControl
             label={t("discovery.view")}
@@ -477,7 +477,7 @@ export default function DiscoveryPage({
                         className="nl-discovery__rail"
                         aria-label={t("music.filter")}
                     >
-                        {/* 필터 그룹 제목(h3) 위 단계: 창, 팝오버의 h2 「필터」 와 같은 자리, 레일은 화면에 안 보이게(접근성 heading-order) */}
+                        {/* 필터 그룹 제목(h3) 위 단계입니다. 창과 팝오버의 h2 필터와 같은 자리에 두고, 레일은 화면에 안 보이게 합니다(접근성 heading-order) */}
                         <h2 className="sr-only">{t("music.filter")}</h2>
                         <DiscoveryFilters
                             query={rangeDraft ?? query}
@@ -507,7 +507,7 @@ export default function DiscoveryPage({
                         </>
                     ) : (
                         <>
-                            {/* Compact: 결과 줄 하나: 정렬(고스트 M) 왼쪽, 보기 전환(M) 오른쪽, 필터는 검색줄 옆. 672 이상이면 아래에 결과 수 줄 */}
+                            {/* Compact에서는 결과 줄 하나에 정렬(고스트 M)을 왼쪽, 보기 전환(M)을 오른쪽에 두고 필터는 검색줄 옆에 둡니다. 672 이상이면 아래에 결과 수 줄이 붙습니다. */}
                             <div className="nl-discovery__summary-row nl-discovery__summary-row--compact">
                                 <DiscoverySortMenu
                                     query={query}
@@ -600,7 +600,7 @@ export default function DiscoveryPage({
                         ]}
                     />
                     <section
-                        // 좁은 폭에는 결과 수 줄이 없어 필터를 적용한 뒤 포커스가 결과 영역으로 온다
+                        // 좁은 폭에는 결과 수 줄이 없어서 필터를 적용한 뒤 포커스가 결과 영역으로 옵니다.
                         ref={(node) => {
                             if (!summaryShown) summaryRef.current = node;
                         }}
@@ -614,7 +614,7 @@ export default function DiscoveryPage({
                         className="nl-discovery__collection"
                         data-pending={pending || undefined}
                     >
-                        {/* 로딩 안내는 화면 읽기에만: 보이는 쪽은 이전 결과(흐린 색) 또는 스켈레톤이 말한다 */}
+                        {/* 로딩 안내는 화면 읽기에만 둡니다. 보이는 쪽은 이전 결과(흐린 색)나 스켈레톤이 말해 줍니다. */}
                         {pending ? (
                             <LoadingStatus label={t("discovery.loading")} />
                         ) : null}
@@ -638,8 +638,8 @@ export default function DiscoveryPage({
                                 }
                             />
                         ) : collection.isPending && pending ? (
-                            // 결과가 아직 하나도 없을 때: 결과 목록과 같은 틀, 같은 보기(목록, 격자, 촘촘)의 스켈레톤.
-                            // 화면 안 다시 불러오기라 짧게 끝나면 보이지 않는다(pending 이 이미 지연을 기다림)
+                            // 결과가 아직 하나도 없을 때는 결과 목록과 같은 틀과 같은 보기(목록, 격자, 촘촘)의 스켈레톤을 보여 줍니다.
+                            // 화면 안 다시 불러오기라 짧게 끝나면 보이지 않습니다(pending이 이미 지연을 기다립니다)
                             <div
                                 className={cn(
                                     "nl-discovery__items",

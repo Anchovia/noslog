@@ -137,7 +137,7 @@ export default function ProfilePatternSkillBox({
     );
 }
 
-/** 패턴 구역 스켈레톤: 제목, 범례, 레이더 틀(고리, 축, 축 이름), 축 이름은 실제 글자, 값, 막대 자리만 스켈레톤 */
+/** 패턴 구역 스켈레톤은 제목, 범례, 레이더 틀(고리, 축, 축 이름)을 그립니다. 축 이름은 실제 글자를 쓰고 값과 막대 자리만 스켈레톤입니다. */
 export function ProfilePatternSkillSkeleton() {
     const t = useTranslations();
     return (

@@ -21,7 +21,7 @@ import db from "@/lib/db";
 import { getLocalizedMusicTitle } from "@/lib/i18n/music-title";
 import type { Locale } from "@/lib/i18n/routing";
 
-/** 번역 제목은 보는 사람의 언어, 설정마다 달라 캐시한 목록 위에 따로 붙인다 */
+/** 번역 제목은 보는 사람의 언어와 설정마다 달라 캐시한 목록 위에 따로 붙입니다. */
 export interface DiscoveryTitleDisplay {
     locale: Locale;
     showLocalizedTitle: boolean;
@@ -62,7 +62,7 @@ function chartConditions(query: DiscoveryQuery, userId: number | null) {
             .map((record) => {
                 if (record === "s") return Prisma.sql`UPPER(play."rank") = 'S'`;
                 if (record === "fc")
-                    // FC = 무지개 F(fc_type 2, 3): NEAR 섞인 풀콤보(1)는 세지 않는다(다른 화면과 같은 기준)
+                    // FC는 무지개 F(fc_type 2, 3)입니다. NEAR가 섞인 풀콤보(1)는 세지 않습니다(다른 화면과 같은 기준)
                     return Prisma.sql`play."fc_type" >= 2`;
                 return Prisma.sql`(play."score" >= 1000000 OR play."pianistic_count" > 0)`;
             });
@@ -84,7 +84,7 @@ function chartConditions(query: DiscoveryQuery, userId: number | null) {
         : Prisma.empty;
 }
 
-// 목록과 개수 미리보기는 같은 공개 범위, 검색, 채보 조건을 사용한다.
+// 목록과 개수 미리보기는 같은 공개 범위, 검색, 채보 조건을 사용합니다.
 function discoveryCriteria(input: DiscoveryQuery, userId: number | null) {
     const query = publicDiscoveryQuery(
         discoveryQuerySchema.parse(input),
@@ -119,8 +119,8 @@ function discoveryCriteria(input: DiscoveryQuery, userId: number | null) {
 }
 
 /*
- * 비로그인 탐색은 같은 질의면 누구에게나 같다. 곡, 공개 채보가 바뀔 때 비워지는 태그로 캐시.
- * 로그인하면 내 기록 조건이 붙어 캐시하지 않는다. 채보 줄 작성자 라벨(기여 Lv)은 최대 한 시간 늦게 바뀔 수 있다
+ * 비로그인 탐색은 같은 질의면 누구에게나 같습니다. 곡이나 공개 채보가 바뀔 때 비워지는 태그로 캐시합니다.
+ * 로그인하면 내 기록 조건이 붙어 캐시하지 않습니다. 채보 줄 작성자 라벨(기여 Lv)은 최대 한 시간 늦게 바뀔 수 있습니다.
  */
 const PUBLIC_DISCOVERY_CACHE = {
     tags: [CACHE_TAGS.musicCatalog, CACHE_TAGS.musicDetails],
@@ -162,7 +162,7 @@ export async function getDiscoveryPage(
     return display ? withLocalizedTitles(page, display) : page;
 }
 
-// 상세 머리와 같은 규칙(getLocalizedMusicTitle): 승인된 번역, 일본어는 읽기
+// 상세 머리와 같은 규칙(getLocalizedMusicTitle)을 씁니다. 승인된 번역을 쓰고 일본어는 읽기를 씁니다.
 async function withLocalizedTitles(
     page: DiscoveryPage,
     display: DiscoveryTitleDisplay

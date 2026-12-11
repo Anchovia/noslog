@@ -61,7 +61,7 @@ export default function MusicCommunityPanel({
             ) : null}
             {data ? (
                 <div className="nl-community-columns">
-                    {/* 평가 탭: 패턴 투표, 서열 투표, 의견. 집계 결과(패턴 경향, 서열 배치)는 개요, 머리에 */}
+                    {/* 평가 탭에는 패턴 투표, 서열 투표, 의견이 있습니다. 집계 결과(패턴 경향, 서열 배치)는 개요와 머리에 있습니다. */}
                     <div className="nl-stack">
                         <PatternEvaluationForm
                             chartId={music.chartDetail.id}
@@ -80,7 +80,7 @@ export default function MusicCommunityPanel({
                             }
                         />
                     </div>
-                    {/* 의견: 구역 제목, 작성 칸(새 의견), 목록. 내 의견이 있으면 작성 칸 대신 내 줄의 「수정」 이 그 자리에서 펼친다 */}
+                    {/* 의견 구역은 구역 제목, 작성 칸(새 의견), 목록으로 이루어집니다. 내 의견이 있으면 작성 칸 대신 내 줄의 수정이 그 자리에서 펼쳐집니다. */}
                     <CommunityOpinions
                         chartId={music.chartDetail.id}
                         initialData={data.opinions}
@@ -88,7 +88,7 @@ export default function MusicCommunityPanel({
                         returnTo={returnTo}
                         onEdit={() => setEditing(true)}
                         canReply={Boolean(music.accountId && data.canEvaluate)}
-                        // 로그아웃이면 작성 칸 대신 제목 줄 오른쪽 끝 제목 링크(가이드 2절)
+                        // 로그아웃이면 작성 칸 대신 제목 줄 오른쪽 끝에 제목 링크를 둡니다(가이드 2절)
                         headerAction={
                             music.accountId ? null : (
                                 <IntentLink

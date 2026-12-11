@@ -12,7 +12,7 @@ import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
 import { hasFullComboLamp } from "@/lib/music/clear-mark";
 
-// 난이도, 레벨별 수록 채보 수: 모두에게 같아 곡 목록이 바뀔 때 비워지는 musicCatalog 태그로 캐시
+// 난이도와 레벨별 수록 채보 수는 모두에게 같아 곡 목록이 바뀔 때 비워지는 musicCatalog 태그로 캐시합니다.
 const getCachedChartLevelCounts = unstable_cache(
     async () =>
         (
@@ -32,7 +32,7 @@ const getCachedChartLevelCounts = unstable_cache(
     }
 );
 
-/** 레벨별 달성 칸: Pianist(FC 램프 3, P 랭크) > FC(FC 램프 2) > 랭크 S, A+, A, B 이하 */
+/** 레벨별 달성 칸입니다. Pianist(FC 램프 3, P 랭크) > FC(FC 램프 2) > 랭크 S, A+, A, B 이하 순입니다. */
 export function playTier(play: {
     fcType: number;
     rank: string;
@@ -46,11 +46,11 @@ export function playTier(play: {
 }
 
 /**
- * 「통계」 탭: 모드와 관계없는 기록 집계. 레벨별 달성(난이도, 레벨마다 칸별 수, 분모는 수록 채보 전체),
- * 판정 합계
+ * 통계 탭은 모드와 관계없는 기록 집계입니다. 레벨별 달성(난이도, 레벨마다 칸별 수, 분모는 수록 채보 전체)과
+ * 판정 합계를 담습니다.
  */
 export async function getProfileStats(userId: number) {
-    // 한 사람의 기록 전부를 읽지 않고 DB 에서 칸별 수, 판정 합계만 센다. 칸 규칙은 위 playTier 와 같다
+    // 한 사람의 기록 전부를 읽지 않고 DB에서 칸별 수와 판정 합계만 셉니다. 칸 규칙은 위 playTier와 같습니다.
     const [charts, tierRows, [totals]] = await Promise.all([
         getCachedChartLevelCounts(),
         db.$queryRaw<
@@ -76,7 +76,7 @@ export async function getProfileStats(userId: number) {
             WHERE play.user_id = ${userId} AND play.score > 0
             GROUP BY 1, 2, 3
         `,
-        // 판정 다섯 칸이 모두 있고(0 이상) 하나라도 0 보다 큰 기록만 판정 합계에 넣는다
+        // 판정 다섯 칸이 모두 있고(0 이상) 하나라도 0보다 큰 기록만 판정 합계에 넣습니다.
         db.$queryRaw<
             {
                 played: number;

@@ -51,7 +51,7 @@ const sameFit = (a: TitleFit, b: TitleFit) =>
     a.translationCut === b.translationCut &&
     a.artistCut === b.artistCut;
 
-/** 접힌 머리의 한 줄 글자(제목, 번역, 아티스트)가 넘치는지: 넘치면 끝 페이드 + 펼치기 */
+/** 접힌 머리의 한 줄 글자(제목, 번역, 아티스트)가 넘치는지 가립니다. 넘치면 끝을 흐리게 하고 펼치기를 보여 줍니다. */
 function measureCopy(copy: HTMLElement): TitleFit {
     const overflows = (selector: string) => {
         const element = copy.querySelector<HTMLElement>(selector);
@@ -70,8 +70,8 @@ function measureCopy(copy: HTMLElement): TitleFit {
 }
 
 /**
- * 악곡 상세 머리: 자켓 80, 제목, 아티스트(1056 미만은 가로, 1056+ 는 왼쪽 열에 세로).
- * 수치 상자: 위 그레이드 줄, 공식 레벨 + 공개 서열 값, 아래 채보 보기 / 플레이 영상 칸(없으면 흐리게)
+ * 악곡 상세 머리는 자켓 80, 제목, 아티스트로 이룹니다(1056 미만은 가로로 놓고 1056 이상은 왼쪽 열에 세로로 놓습니다).
+ * 수치 상자는 위에 그레이드 줄을, 가운데에 공식 레벨과 공개 서열 값을, 아래에 채보 보기와 플레이 영상 칸을 둡니다(없으면 흐리게 둡니다).
  */
 export default function MusicEntityHeader({
     music,
@@ -89,17 +89,17 @@ export default function MusicEntityHeader({
     difficulty: Difficulty;
     chart: ChartDetail | null;
     pending?: boolean;
-    /** 선택한 채보의 내 최고 기록: 제목 옆 등급 아이콘, 수치 상자 맨 위 「그레이드」 줄 */
+    /** 선택한 채보의 내 최고 기록입니다. 제목 옆 등급 아이콘과 수치 상자 맨 위 그레이드 줄에 씁니다. */
     record?: Pick<
         UserPlayData,
         "score" | "rank" | "fc_type" | "grade_basic" | "grade_recital"
     > | null;
     signedIn?: boolean;
     loginHref: string;
-    /** 그레이드 전환: 개요, 기록, 순위가 함께 쓰는 값이라 악곡 상세 페이지가 들고 있다 */
+    /** 그레이드 전환은 개요, 기록, 순위가 함께 쓰는 값이라 악곡 상세 페이지가 들고 있습니다. */
     gradeMode: "basic" | "recital";
     onGradeModeChange: (mode: "basic" | "recital") => void;
-    /** 난이도 세그먼트: 자켓, 제목 아래, 수치 띠 위 */
+    /** 난이도 세그먼트는 자켓과 제목 아래, 수치 띠 위에 놓입니다. */
     children?: ReactNode;
 }) {
     const t = useTranslations();
@@ -108,7 +108,7 @@ export default function MusicEntityHeader({
     const [expanded, setExpanded] = useState(false);
     const [fit, setFit] = useState<TitleFit>(initialFit);
     const identity = useRef<HTMLDivElement>(null);
-    // 곡이 바뀌면 접힌 상태로
+    // 곡이 바뀌면 접힌 상태로 돌립니다.
     const [shown, setShown] = useState(music.index);
     if (shown !== music.index) {
         setShown(music.index);
@@ -134,7 +134,7 @@ export default function MusicEntityHeader({
     const chevron = (
         <ChevronRight className="nl-action-group__chevron" aria-hidden />
     );
-    // 없는 동작도 자리는 두고 흐리게(누를 수가 없다): 난이도를 바꿔도 줄이 흔들리지 않게
+    // 없는 동작도 자리는 두고 흐리게 보여 줍니다(누를 수는 없습니다). 난이도를 바꿔도 줄이 흔들리지 않게 하려는 것입니다.
     const unavailable = (key: string, label: string) => (
         <span key={key} className="nl-action-group__item" aria-disabled="true">
             {label}
@@ -154,7 +154,7 @@ export default function MusicEntityHeader({
                 {chevron}
             </IntentLink>
         ) : !pending && chart ? (
-            // 공개 채보가 없으면 「채보 만들기 ›」: 내 초안이 있으면 그 상태
+            // 공개 채보가 없으면 채보 만들기 꺾쇠를 보여 주고, 내 초안이 있으면 그 상태를 보여 줍니다.
             <ChartDraftEntry
                 key="chart"
                 chartId={chart.id}
@@ -186,16 +186,16 @@ export default function MusicEntityHeader({
         ),
     ];
     const constant = music.constants?.[difficulty];
-    // 내 스코어 등급: 제목 글자 끝 8 뒤 공식 아이콘(기록 있을 때만, 펼치면 숨김)
-    // 바꾸는 동안에도 이전 기록을 둔다. 값은 수치 상자 data-pending 으로 흐린 색
+    // 내 스코어 등급은 제목 글자 끝 8 뒤에 공식 아이콘으로 보입니다(기록이 있을 때만 보이고 펼치면 숨깁니다)
+    // 바꾸는 동안에도 이전 기록을 둡니다. 값은 수치 상자 data-pending으로 흐린 색을 씁니다.
     const shownRecord = record;
     const medal = shownRecord
         ? isPianist(shownRecord.fc_type, shownRecord.score)
             ? "p"
             : rankAssetNames[shownRecord.rank.toUpperCase()]
         : undefined;
-    // 그레이드 줄: 위 「그레이드」(control), 내 Grd(정수, 소수 모두 24/32, 막대 위치 색) / 최대 Grd(Pianist 색, 모르면 흐린: ),
-    // 아래 진행 막대(0, 최대, 등급 색 그라데이션, 최대값을 모르면 빈 트랙)
+    // 그레이드 줄은 위에 그레이드(control)와 내 Grd(정수와 소수 모두 24/32, 막대 위치 색)와 최대 Grd(Pianist 색, 모르면 흐리게)를 두고,
+    // 아래에 진행 막대(0, 최대, 등급 색 그라데이션)를 둡니다. 최대값을 모르면 빈 트랙을 둡니다.
     const formatGrade = (grade: number) => (grade / 100).toFixed(2).split(".");
     const shownGrade =
         gradeMode === "recital"
@@ -305,13 +305,13 @@ export default function MusicEntityHeader({
                     background={music.background}
                     appearance="foundation"
                 />
-                {/* 제목, 번역, 아티스트 모두 한 줄, 넘치면 끝 페이드: 누르면 모두 펼침. 등급은 제목 한 줄 높이(32)로 제목 글자 끝 8 뒤, 펼치면 숨김 */}
+                {/* 제목과 번역과 아티스트는 모두 한 줄이고 넘치면 끝을 흐리게 하며 누르면 모두 펼칩니다. 등급은 제목 한 줄 높이(32)로 제목 글자 끝 8 뒤에 두고 펼치면 숨깁니다. */}
                 <div
                     ref={identity}
                     className="nl-music-entity__copy"
                     data-expanded={expanded || undefined}
                 >
-                    {/* 카테고리: 제목 바로 위 왼쪽 (자켓 위 겹침에서 이동) */}
+                    {/* 카테고리는 제목 바로 위 왼쪽에 둡니다(자켓 위 겹침에서 옮겼습니다). */}
                     <span
                         className="nl-tag nl-music-entity__category"
                         lang="en"
@@ -391,7 +391,7 @@ export default function MusicEntityHeader({
                 label={t("music.difficulty")}
                 pending={pending}
                 items={[
-                    // 공식 레벨이 없으면(새 Real 채보 등) 칸은 두고 흐린 「: 」
+                    // 공식 레벨이 없으면(새 Real 채보 등) 칸은 두고 흐린 빈 값을 표시합니다.
                     constant !== null && constant !== undefined
                         ? {
                               key: "constant",
@@ -414,13 +414,13 @@ export default function MusicEntityHeader({
                                           ? "Recital"
                                           : tierGoalLabels[entry.goal],
                                   value: entry.value.toFixed(1),
-                                  // 서열 값: 구간 색 그라데이션
+                                  // 서열 값은 구간 색 그라데이션으로 칠합니다.
                                   color: tierValueColor(entry.value),
                               }
                     ),
                 ]}
                 header={myBest}
-                // 채보 보기, 플레이 영상 = 같은 상자 아래 칸, 반반, 글자 + ›, 없는 쪽은 흐리게
+                // 채보 보기와 플레이 영상은 같은 상자 아래 칸에 반반으로 놓고 글자와 꺾쇠를 둡니다. 없는 쪽은 흐리게 둡니다.
                 footer={
                     <div className="nl-action-group nl-music-entity__actions">
                         {actions}

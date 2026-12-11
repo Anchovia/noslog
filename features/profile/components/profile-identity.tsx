@@ -39,7 +39,7 @@ import type {
 import { serializeGlobalRankingQuery } from "@/features/rankings/schemas/global-ranking-schema";
 import { gradeBandTone, rankTone } from "@/lib/music/score-tone";
 
-/** 정보 줄 값: 공개면 기본 글자색, 본인에게만 보이는 값은 흐린 채로 두고 화면 읽기에 「나에게만 보입니다」 */
+/** 정보 줄 값입니다. 공개면 기본 글자색을 쓰고 본인에게만 보이는 값은 흐린 채로 두며 화면 읽기에는 `나에게만 보입니다`를 읽습니다. */
 function MetaValue({
     item,
     onlyMe,
@@ -61,10 +61,10 @@ function MetaValue({
 }
 
 /**
- * 프로필 머리: 신원(아바타, 이름, 명판, 라벨, 업적 진열), 정보 두 줄:
- * 활동: 마지막 플레이, (본인) 동기화, 계정: Discord, 오락실, NOSTALGIA), 모드 세그먼트, 핵심 수치(공식 Grd 크게 + 세계, 국가, 레이팅).
- * 모드 이름, 상위 %, 90일 변화는 두지 않는다(모드는 세그먼트가 말하고, 변화는 성장 추이에 있다).
- * 넓은 화면은 수치가 머리 오른쪽, 좁으면 메타 줄 아래로 쌓인다(폰은 세그먼트가 폭 전체). 점수 비공개면 모드, 수치가 없다
+ * 프로필 머리는 신원(아바타, 이름, 명판, 라벨, 업적 진열), 정보 두 줄, 모드 세그먼트, 핵심 수치로 이루어집니다.
+ * 정보 두 줄은 활동(마지막 플레이, 본인의 동기화)과 계정(Discord, 오락실, NOSTALGIA)이고, 핵심 수치는 공식 Grd를 크게 두고 세계, 국가, 레이팅을 곁들입니다.
+ * 모드 이름, 상위 %, 90일 변화는 두지 않습니다(모드는 세그먼트가 말하고 변화는 성장 추이에 있습니다).
+ * 넓은 화면은 수치가 머리 오른쪽에 있고 좁으면 메타 줄 아래로 쌓입니다(폰은 세그먼트가 폭 전체를 씁니다). 점수가 비공개면 모드와 수치가 없습니다.
  */
 export default function ProfileIdentity({
     user,
@@ -78,16 +78,16 @@ export default function ProfileIdentity({
 }: {
     user: ProfileUser;
     isOwner: boolean;
-    /** 본인에게만: 공개 설정으로 숨긴 항목(자물쇠와 함께 보인다) */
+    /** 본인에게만 보이는 항목입니다. 공개 설정으로 숨긴 항목이며 자물쇠와 함께 보입니다. */
     privateFields?: OwnerPrivateFields | null;
-    /** 본인에게만: 마지막 동기화: 끝났으면 「N일 전」(값), 아니면 상태 문장 */
+    /** 본인에게만 보이는 마지막 동기화입니다. 끝났으면 `N일 전`(값)을 보이고 아니면 상태 문장을 보입니다. */
     sync?: { distance: string } | { message: string };
     showSyncAction?: boolean;
-    /** 업적 요약: 머리 진열 */
+    /** 업적 요약으로 머리 진열에 씁니다. */
     achievements?: AchievementSummary | null;
-    /** 모드별 레이팅. 점수 비공개면 null */
+    /** 모드별 레이팅입니다. 점수가 비공개면 null입니다. */
     header: ProfileHeaderContext | null;
-    /** 구역 탭: 1056 이상에서 머리 아래 줄(탭 + 모드)에 놓인다 */
+    /** 구역 탭입니다. 1056 이상에서 머리 아래 줄(탭과 모드)에 놓입니다. */
     tabs?: ReactNode;
 }) {
     const locale = useLocale();
@@ -126,7 +126,7 @@ export default function ProfileIdentity({
     const hasExam = [user.exam_basic, user.exam_recital].some(
         (exam) => exam !== null && exam >= 1 && exam <= 10
     );
-    // 공개 값이 있으면 그대로, 본인에게는 숨긴 값도 비공개 표시로
+    // 공개 값이 있으면 그대로 보이고, 본인에게는 숨긴 값도 비공개 표시로 보입니다.
     type Picked = { text: string; private: boolean; concealed?: boolean };
     const pick = (
         value: string | null | undefined,
@@ -175,7 +175,7 @@ export default function ProfileIdentity({
     ) : null;
     return (
         <>
-            {/* 폰(672 미만): 카드 위 한 행: 왼쪽 「프로필」 제목, 오른쪽 끝 모드 세그먼트(카드 안 모드는 숨김) */}
+            {/* 폰(672 미만)에서는 카드 위 한 행에 왼쪽은 프로필 제목, 오른쪽 끝은 모드 세그먼트를 둡니다(카드 안 모드는 숨깁니다). */}
             <div className="nl-page-heading nl-profile-phone-head">
                 <p className="nl-page-title" aria-hidden="true">
                     {t("settings.profileTitle")}
@@ -307,7 +307,7 @@ export default function ProfileIdentity({
                                     {t("rankings.examNone")}
                                 </span>
                             )}
-                            {/* 업적 진열: 명판 뒤 가운데. 명판 줄이기 폭 계산에는 넣지 않는다(넘치면 다음 줄) */}
+                            {/* 업적 진열은 명판 뒤 가운데에 둡니다. 명판 줄이기 폭 계산에는 넣지 않습니다(넘치면 다음 줄로 갑니다). */}
                             {achievements ? (
                                 <AchievementShowcase summary={achievements} />
                             ) : null}
@@ -442,9 +442,9 @@ function AccountButton({
     item: { text: string; private: boolean; concealed?: boolean };
     icon: ReactNode;
     onlyMe: string;
-    /** 주면 누름이 이 값을 복사한다(Discord 태그) */
+    /** 주면 누름이 이 값을 복사합니다(Discord 태그). */
     copyValue?: string;
-    /** 주면 누름이 이동한다(선호 오락실 상세) */
+    /** 주면 누름이 이동합니다(선호 오락실 상세). */
     onOpen?: () => void;
 }) {
     const t = useTranslations();
@@ -490,7 +490,7 @@ function AccountButton({
     );
 }
 
-/** 폭 672 미만 본인 보기: 이름 행 오른쪽 끝에 공유 + 「더 보기」 단추 둘만 둔다(폭 고정). 메뉴 항목은 Discord, 선호 오락실, 공유 */
+/** 폭 672 미만 본인 보기에서는 이름 행 오른쪽 끝에 공유 단추와 더 보기 단추 둘만 둡니다(폭 고정). 메뉴 항목은 Discord, 선호 오락실, 공유입니다. */
 function OwnerPhoneActions({
     user,
     mode,
@@ -556,7 +556,7 @@ function OwnerPhoneActions({
     );
 }
 
-/** 핵심 수치 띠(Grade ⌄, 세계 순위, 국가 순위). 머리 안과 폰 개요 탭 면에서 같은 모양으로 쓴다 */
+/** 핵심 수치 띠(Grade 고르기, 세계 순위, 국가 순위)입니다. 머리 안과 폰 개요 탭 면에서 같은 모양으로 씁니다. */
 export function ProfileHeadline({
     id,
     user,
@@ -573,7 +573,7 @@ export function ProfileHeadline({
     const grade = mode === "basic" ? user.grade_basic : user.grade_recital;
     const [metric, setMetric] = useState<"grade" | "rating">("grade");
     const standing = standings?.[mode] ?? null;
-    // 그 모드 레이팅이 없으면 공식 Grd 로 되돌아간다
+    // 그 모드 레이팅이 없으면 공식 Grd로 되돌아갑니다.
     const shownMetric = metric === "rating" && standing ? "rating" : "grade";
     const rank = mode === "basic" ? user.rank_basic : user.rank_recital;
     const countryRank =
@@ -587,7 +587,7 @@ export function ProfileHeadline({
                     aria-label={`${modeLabel} · ${shownMetric === "rating" ? "Rating" : "Grade"}`}
                 >
                     <div className="nl-profile-headline__grade">
-                        {/* Grade ↔ Rating: 라벨 자리의 고르기, 순위 칸도 같이 바뀐다. 이름은 성장 추이, 최고 기록 전환과 같게(세 언어 같다) */}
+                        {/* Grade와 Rating 전환입니다. 라벨 자리의 고르기가 바뀌면 순위 칸도 같이 바뀝니다. 이름은 성장 추이, 최고 기록 전환과 같습니다(세 언어 모두 같습니다). */}
                         <dt>
                             <CompactSelect
                                 size="sm"

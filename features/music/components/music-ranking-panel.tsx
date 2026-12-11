@@ -46,7 +46,7 @@ export default function MusicRankingPanel({
         list.current?.scrollIntoView({ block: "start" });
         onFocused?.();
     }, [page, focusRequested, onFocused]);
-    // 곡선 위 사진에서 고른 사람: 이 페이지에 있으면 그 줄로, 없으면 그 페이지로 넘긴 뒤 그 줄로
+    // 곡선 위 사진에서 고른 사람이 이 페이지에 있으면 그 줄로 가고, 없으면 그 페이지로 넘긴 뒤 그 줄로 갑니다.
     const pendingPlayer = useRef<number | null>(null);
     const revealRow = (userId: number) => {
         const row = document.getElementById(`chart-rank-${userId}`);
@@ -65,7 +65,7 @@ export default function MusicRankingPanel({
         pendingPlayer.current = player.user_id;
         onPageChange(target);
     };
-    // 0명이면 점수 자, 페이지 넘김, 표 머리 줄 없이 안내 한 줄만. 점수 자는 1명 이상일 때부터
+    // 0명이면 점수 자, 페이지 넘김, 표 머리 줄 없이 안내 한 줄만 보입니다. 점수 자는 1명 이상일 때부터 보입니다.
     const empty = !totalCount;
     const returnPath = href(
         `/music/${data.music.index}/${data.difficulty.toLowerCase()}?tab=ranking${page > 1 ? `&page=${page}` : ""}`

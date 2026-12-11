@@ -48,7 +48,7 @@ import { getPatternTendency } from "./pattern-metrics";
 const MUSIC_DETAIL_TABS: DetailTab[] = ["record", "detail", "ranking", "tier"];
 const EMPTY_UNLOCK_NAMES: Record<string, string> = {};
 
-// 서열 값, 서열 이력은 모두에게 같다. 서열표 저장 때 비워지는 tierLists 태그로 캐시
+// 서열 값과 서열 이력은 모두에게 같습니다. 서열표 저장 때 비워지는 tierLists 태그로 캐시합니다.
 const getCachedChartTierLists = unstable_cache(
     (chartId: number) =>
         db.tierList.findMany({
@@ -125,9 +125,9 @@ export async function loadMusicDetail(
         ),
     };
 
-    // 해금 조건: 이 난이도 몫만, 이름은 사전으로 번역(일본어는 원문, 사전에 없으면 원문)
+    // 해금 조건은 이 난이도 몫만 가져오고, 이름은 사전으로 번역합니다(일본어는 원문이고 사전에 없으면 원문입니다).
     const unlockSources = unlockStepsFor(chart.unlock_condition, difficulty);
-    // 본인 공개 설정을 읽은 뒤 필요한 조회만 이어 붙인다. 서로 독립인 조회는 함께 시작한다.
+    // 본인 공개 설정을 읽은 뒤 필요한 조회만 이어 붙이고, 서로 독립인 조회는 함께 시작합니다.
     const userRecord = userId
         ? getUserChartRecord(userId, chart.id)
         : Promise.resolve(null);
@@ -185,7 +185,7 @@ export async function loadMusicDetail(
                       getCommunityData(
                           chart.id,
                           userId,
-                          // 위에서 읽은 기록을 그대로: 점수가 있는 기록만 오므로 없으면 null
+                          // 위에서 읽은 기록을 그대로 씁니다. 점수가 있는 기록만 오므로 없으면 null입니다.
                           userId
                               ? record && {
                                     score: record.score,
@@ -203,7 +203,7 @@ export async function loadMusicDetail(
                       return undefined;
                   })
             : undefined,
-        // 개요의 패턴 경향: 채보마다 고정된 계산값이라 탭을 옮겨도 다시 받지 않게 늘 함께 읽는다
+        // 개요의 패턴 경향은 채보마다 고정된 계산값이라 탭을 옮겨도 다시 받지 않게 늘 함께 읽습니다.
         getPatternTendency(chart.id).catch((error) => {
             logServerError(error, {
                 event: "music-detail.pattern-tendency.failed",
@@ -211,7 +211,7 @@ export async function loadMusicDetail(
             return undefined;
         }),
         userRecord.then(async (userPlayData) => {
-            // 비공개인 본인이 볼 때만 자기 점수를 포함한다.
+            // 비공개인 본인이 볼 때만 자기 점수를 포함합니다.
             const includeSelf =
                 userId && userPlayData?.user.hide_play_scores ? userId : 0;
             const [
@@ -265,13 +265,13 @@ export async function loadMusicDetail(
                           userRank: null,
                           players: [],
                       },
+                // Recital 순위는 Recital 그레이드 기준입니다. 그레이드가 없으면 순위도 없습니다.
                 userPlayData &&
                 (activeTab === "ranking" ||
                     activeTab === "detail" ||
                     activeTab === "record")
                     ? gradeMode === "recital"
-                        ? // Recital 순위는 Recital 그레이드 기준. 그레이드가 없으면 순위도 없다
-                          userPlayData.grade_recital
+                        ? userPlayData.grade_recital
                             ? db.playData.count({
                                   where: {
                                       chartId: chart.id,
@@ -348,7 +348,7 @@ export async function loadMusicDetail(
         activeTab === "ranking"
             ? stats.scores.map((record) => record.score).sort((a, b) => b - a)
             : [];
-    // 같은 모드, 목표의 공개 표가 여럿이면 최신 하나(communityData 와 같은 규칙), 순서는 Basic S, 990k, Pianist, Recital
+    // 같은 모드와 목표의 공개 표가 여럿이면 최신 하나를 씁니다(communityData와 같은 규칙). 순서는 Basic S, 990k, Pianist, Recital입니다.
     const tierValues = TIER_MODES.flatMap((mode) =>
         TIER_MODE_GOALS[mode].map((goal) => ({
             mode,
@@ -407,7 +407,7 @@ export async function loadMusicDetail(
     };
 }
 
-// 사진 후보는 랭킹 인원 수에 따라 달라져 이 순서를 유지한다.
+// 사진 후보는 랭킹 인원 수에 따라 달라지므로 이 순서를 유지합니다.
 async function loadRanking(
     chartId: number,
     page: number,
@@ -421,7 +421,7 @@ async function loadRanking(
         includeSelf,
         gradeMode
     );
-    // 곡선 위 사진은 점수 분포 자리라 Recital 순위에는 두지 않는다
+    // 곡선 위 사진은 점수 분포 자리라 Recital 순위에는 두지 않습니다.
     if (gradeMode === "recital")
         return { ...ranking, userRank: null, players: [] };
     const players = await getChartScorePlayers(
@@ -440,7 +440,7 @@ async function loadRanking(
     };
 }
 
-// 공개 서열표의 배치 변경 이력: communityData 와 같은 계산(이전 값, 새 값)
+// 공개 서열표의 배치 변경 이력이며 communityData와 같은 계산(이전 값, 새 값)입니다.
 const getCachedTierHistory = unstable_cache(
     (chartId: number) => loadTierHistory(chartId),
     ["music-detail-tier-history-v1"],

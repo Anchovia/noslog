@@ -11,9 +11,9 @@ type ProfileTab =
     "overview" | "records" | "stats" | "achievements" | "activity";
 
 /**
- * 프로필 다섯 탭의 메타데이터: 제목 = 「이름 · 탭」(이름은 머리와 같은 규칙),
- * 공유 이미지 = 공개 프로필의 Basic 카드(점수 비공개면 사이트 기본 이미지, 설명에서도 점수 말을 뺀다), og:type profile.
- * 검색 노출은 지금처럼 막는다(noindex)
+ * 프로필 다섯 탭의 메타데이터입니다. 제목은 이름과 탭이고(이름은 머리와 같은 규칙),
+ * 공유 이미지는 공개 프로필의 Basic 카드입니다(점수 비공개면 사이트 기본 이미지이고, 설명에서도 점수 말을 뺍니다). og:type은 profile 입니다.
+ * 검색 노출은 지금처럼 막습니다(noindex)
  */
 export function createProfileMetadata({
     id,

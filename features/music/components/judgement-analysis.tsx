@@ -14,7 +14,7 @@ import {
 
 import PerformanceChart from "./performance-chart";
 
-// 악곡 상세 판정 표시는 NEAR 를 뺀다. 게임에서 거의 켜지 않는 옵션. 합계에는 그대로 넣는다
+// 악곡 상세 판정 표시는 NEAR를 뺍니다. 게임에서 거의 켜지 않는 옵션이기 때문입니다. 합계에는 그대로 넣습니다.
 const shownKeys = peerJudgementKeys.filter((key) => key !== "judge_near");
 const judgementLabels: Record<(typeof shownKeys)[number], string> = {
     judge_sjust: marks.sjust,
@@ -28,7 +28,7 @@ const judgementColors = {
     judge_good: "var(--nl-judgement-good)",
     judge_miss: "var(--nl-judgement-miss)",
 } as const;
-// 값이 없는 줄: 비어 보이지 않게 트랙 면(muted) 한 조각
+// 값이 없는 줄은 비어 보이지 않게 트랙 면(muted) 한 조각을 그립니다.
 const emptySegments = [
     { key: "empty", value: 1, color: "var(--nl-surface-control)" },
 ];
@@ -46,11 +46,11 @@ export default function JudgementAnalysis({
 }) {
     const t = useTranslations();
     const locale = useLocale();
-    // 기록이 없어도 같은 틀: 내 값 자리는 「: 」, 평균은 그대로 (기록이 없다 틀)
+    // 기록이 없어도 같은 틀을 씁니다. 내 값 자리는 빈 값 표시이고 평균은 그대로 둡니다(기록이 없다 틀)
     const record = data.userPlayData;
     const value = <K extends keyof NonNullable<typeof record>>(key: K) =>
         record ? record[key] : null;
-    // 유사 Grd 평균은 켜기 없이 늘 보여 주고, 비교할 기록이 없으면 평균 줄 자체를 그리지 않는다
+    // 유사 Grd 평균은 켜기 없이 늘 보여 주고, 비교할 기록이 없으면 평균 줄 자체를 그리지 않습니다.
     const peer = data.peerScoreComparison;
     const complete = shownKeys.every((key) => value(key) !== null);
     const total = complete
@@ -88,11 +88,11 @@ export default function JudgementAnalysis({
                     title={t("record.analysis")}
                     heading="section"
                     className="nl-record-analysis"
-                    // 기록 탭에서 가장 먼저 보는 구역이라 기본으로 펼친다
+                    // 기록 탭에서 가장 먼저 보는 구역이라 기본으로 펼칩니다.
                     open
                 >
                     <div className="nl-analysis-content">
-                        {/* 요약: 나, 평균 누적 막대 두 줄. 값이 없는 줄은 비활성 회색으로 채운 한 줄 */}
+                        {/* 요약은 나와 평균의 누적 막대 두 줄입니다. 값이 없는 줄은 비활성 회색으로 채운 한 줄입니다. */}
                         <section className="nl-detail-panel">
                             <div className="nl-heading-row">
                                 <h3 className="nl-component-title">
@@ -161,7 +161,7 @@ export default function JudgementAnalysis({
                                                             locale
                                                         ) ?? "—"}
                                                     </span>
-                                                    {/* 기록이 없으면 「: 」 하나: 비율 자리까지 겹쳐 쓰지 않는다 */}
+                                                    {/* 기록이 없으면 빈 값 표시 하나를 두고 비율 자리까지 겹쳐 쓰지 않습니다. */}
                                                     {record ? (
                                                         <span className="nl-metric-value nl-muted">
                                                             {percentage(

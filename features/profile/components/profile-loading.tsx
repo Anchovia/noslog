@@ -51,7 +51,7 @@ import { ProfileProgressSkeleton } from "./profile-progress";
 
 const noop = () => {};
 
-/** 정렬 메뉴 트리거(SortMenu 고스트)와 같은 모양의 정적 자리: 글자는 기본 정렬 */
+/** 정렬 메뉴 트리거(SortMenu 고스트)와 같은 모양의 정적 자리입니다. 글자는 기본 정렬입니다. */
 function SortTriggerSkeleton({ label, size }: { label: string; size?: "sm" }) {
     return (
         <span
@@ -68,10 +68,10 @@ function SortTriggerSkeleton({ label, size }: { label: string; size?: "sm" }) {
 }
 
 /**
- * 프로필 머리 + 구역 탭 스켈레톤: 레이아웃이 머리를 불러오는 동안. 실제 머리와 같은 클래스, 격자:
- * 아바타, 이름, 명판 줄, 메타 줄, 모드 세그먼트(실제 부품), 수치 자리, 탭 줄(실제 글자)
+ * 프로필 머리와 구역 탭 스켈레톤입니다. 레이아웃이 머리를 불러오는 동안 보이며 실제 머리와 같은 클래스와 격자를 씁니다.
+ * 아바타, 이름, 명판 줄, 메타 줄, 모드 세그먼트(실제 부품), 수치 자리, 탭 줄(실제 글자)로 이룹니다.
  */
-/** 구역 탭 스켈레톤: 머리 안(672 이상)과 카드 밖(672 미만)이 같은 틀 */
+/** 구역 탭 스켈레톤입니다. 머리 안(672 이상)과 카드 밖(672 미만)이 같은 틀을 씁니다. */
 function TabsSkeleton() {
     const t = useTranslations();
     return (
@@ -100,14 +100,14 @@ function TabsSkeleton() {
     );
 }
 
-/** 핵심 수치 띠 스켈레톤: 머리 안(672 이상)과 폰 개요 탭 면이 같은 틀 */
+/** 핵심 수치 띠 스켈레톤입니다. 머리 안(672 이상)과 폰 개요 탭 면이 같은 틀을 씁니다. */
 function HeadlineSkeleton() {
     const t = useTranslations();
     return (
         <div className="nl-profile-headline">
             <dl className="nl-profile-headline__cells">
                 <div className="nl-profile-headline__grade">
-                    {/* 지표 고르기(CompactSelect M): 값은 스크립트 뒤에 채워져 같은 모양의 정적 트리거로 */}
+                    {/* 지표 고르기(CompactSelect M)는 값이 스크립트 뒤에 채워지므로 같은 모양의 정적 트리거로 둡니다. */}
                     <dt>
                         <span className="nl-compact-select nl-control nl-compact-select--compact">
                             <span>{t("profile.grade")}</span>
@@ -176,7 +176,7 @@ export function ProfileHeaderSkeleton() {
                                 width="m"
                             />
                         </p>
-                        {/* 명판 줄: 검정 명판 24 틀(실제는 늘 명판 또는 「검정 기록 없음」) */}
+                        {/* 명판 줄은 검정 명판 24 틀입니다(실제는 늘 명판이거나 검정 기록이 없다는 문구입니다) */}
                         <div className="nl-profile-identity__exams">
                             <span className="nl-exam-badge" data-tier="none">
                                 <SkeletonText
@@ -214,8 +214,8 @@ export function ProfileHeaderSkeleton() {
 }
 
 /**
- * 프로필 상위 폴백: `[id]/loading.tsx` 는 탭 하위 라우트까지 감싸서(Next 문서: loading 은 page 와 그 아래 모든 자식을
- * Suspense 로 감싼다) 탭 주소를 바로 열면 안쪽 탭 폴백보다 먼저 보인다. 그래서 현재 탭의 스켈레톤을 그린다
+ * 프로필 상위 폴백입니다. `[id]/loading.tsx`는 탭 하위 라우트까지 감싸서(Next 문서에서 loading은 page와 그 아래 모든 자식을
+ * Suspense로 감쌉니다) 탭 주소를 바로 열면 안쪽 탭 폴백보다 먼저 보입니다. 그래서 현재 탭의 스켈레톤을 그립니다.
  */
 export function ProfileLoadingForTab() {
     const parts = usePathname().split("/");
@@ -228,8 +228,8 @@ export function ProfileLoadingForTab() {
 }
 
 /**
- * 「개요」 탭 스켈레톤: 실제 개요와 같은 구역, 클래스, 순서.
- * 고정 부분(지표, 기간, 구역 제목, 판정 이름, 「더 보기」)은 실제 부품과 글자 그대로, 값, 그래프, 목록 자리만 스켈레톤
+ * 개요 탭 스켈레톤입니다. 실제 개요와 같은 구역, 클래스, 순서를 씁니다.
+ * 고정 부분(지표, 기간, 구역 제목, 판정 이름, 더 보기)은 실제 부품과 글자를 그대로 쓰고 값, 그래프, 목록 자리만 스켈레톤으로 둡니다.
  */
 export default function ProfileLoading() {
     const t = useTranslations();
@@ -307,7 +307,7 @@ export default function ProfileLoading() {
     );
 }
 
-/** 고정 기록 스켈레톤: 실제 카드(앨범 사진, 제목, 난이도 점수, Grd)와 같은 틀, 모드마다 고정한 곡이라 곡 수는 한도 */
+/** 고정 기록 스켈레톤입니다. 실제 카드(앨범 사진, 제목, 난이도 점수, Grd)와 같은 틀이며, 모드마다 고정한 곡이라 곡 수는 한도만큼 그립니다. */
 function PinnedSkeleton() {
     const t = useTranslations();
     return (
@@ -342,7 +342,7 @@ function PinnedSkeleton() {
     );
 }
 
-/** 업적 구역 스켈레톤: 제목, 개수 링크 자리 + 육각 줄 */
+/** 업적 구역 스켈레톤입니다. 제목과 개수 링크 자리, 육각 줄로 이룹니다. */
 function AchievementsSideSkeleton() {
     const t = useTranslations();
     return (
@@ -371,7 +371,7 @@ function AchievementsSideSkeleton() {
     );
 }
 
-/** 기여 구역 스켈레톤: 제목, 등급 줄, 진행 막대, 종류별 수치 띠(실제 글자) */
+/** 기여 구역 스켈레톤입니다. 제목, 등급 줄, 진행 막대, 종류별 수치 띠(실제 글자)로 이룹니다. */
 function ContributionSideSkeleton() {
     const t = useTranslations();
     return (
@@ -402,7 +402,7 @@ function ContributionSideSkeleton() {
     );
 }
 
-/** 성장 추이 스켈레톤: 제목, 지표 세그먼트, 기간(실제 글자) + 그래프 자리 */
+/** 성장 추이 스켈레톤입니다. 제목, 지표 세그먼트, 기간(실제 글자), 그래프 자리로 이룹니다. */
 function ProgressSkeleton() {
     const t = useTranslations();
     return (
@@ -417,7 +417,7 @@ function ProgressSkeleton() {
                     </h2>
                 </div>
                 <div className="nl-profile-progress__controls">
-                    {/* 셀렉트 값은 스크립트가 돈 뒤 채워져 빈 칸으로 보이므로 같은 모양의 정적 트리거로 */}
+                    {/* 셀렉트 값은 스크립트가 돈 뒤 채워져 빈 칸으로 보이므로 같은 모양의 정적 트리거로 둡니다. */}
                     <span className="nl-compact-select nl-control nl-compact-select--compact">
                         <span>{t("profile.range.90")}</span>
                         <ChevronDown aria-hidden />
@@ -444,8 +444,8 @@ function ProgressSkeleton() {
 }
 
 /**
- * 레벨별 달성 스켈레톤: 제목, (통계 탭) 난이도 세그먼트, 레벨 이름(「1 부터 8」 묶음 + 9 이상 + REAL) + 빈 트랙, 값 자리,
- * 「전체 레벨 보기」, 범례(실제 글자)
+ * 레벨별 달성 스켈레톤입니다. 제목, (통계 탭) 난이도 세그먼트, 레벨 이름(1부터 8 묶음, 9 이상, REAL)과 빈 트랙, 값 자리,
+ * 전체 레벨 보기, 범례(실제 글자)로 이룹니다.
  */
 function ProfileLevelsSkeleton({ variant }: { variant: "summary" | "full" }) {
     const t = useTranslations();
@@ -736,8 +736,8 @@ export function ProfileActivityTabSkeleton() {
 }
 
 /**
- * 「업적」 탭 스켈레톤: 실제 업적 페이지(프로필 탭 안)와 같은 순서: 구역 제목(얻은 수), 분류 칩, 결과 줄(정렬, 보기 전환),
- * 목록 줄(육각 44 × 48 + 이름 entity-title, 조건 body-secondary + 펼치기)
+ * 업적 탭 스켈레톤입니다. 실제 업적 페이지(프로필 탭 안)와 같은 순서로 구역 제목(얻은 수), 분류 칩, 결과 줄(정렬, 보기 전환),
+ * 목록 줄(육각 44 x 48, 이름 entity-title, 조건 body-secondary, 펼치기)을 둡니다.
  */
 export function ProfileAchievementsTabSkeleton() {
     const t = useTranslations();
@@ -864,7 +864,7 @@ export function ProfileAchievementsTabSkeleton() {
     );
 }
 
-/** 「기록」 탭 스켈레톤: 도구 줄(세그먼트 M 「최고 기록 · 모든 기록」 | 고스트 정렬 M), 간격 16, 표 줄 */
+/** 기록 탭 스켈레톤입니다. 도구 줄(세그먼트 M 최고 기록과 모든 기록, 고스트 정렬 M), 간격 16, 표 줄로 이룹니다. */
 export function ProfileRecordsTabSkeleton() {
     const t = useTranslations();
     return (

@@ -47,9 +47,9 @@ export default function ProfilePlaysList({
     kind: "best" | "recent";
     mode: ProfileMode;
     initialData: ProfileListPayload | null;
-    /** 한 번에 불러오는 수: 개요 5, 「활동」 탭 20(제목 옆 링크가 없다) */
+    /** 한 번에 불러오는 수입니다. 개요는 5, 활동 탭은 20 입니다(제목 옆 링크가 없습니다) */
     batch?: typeof PROFILE_BATCH_SIZE | typeof PROFILE_ACTIVITY_BATCH_SIZE;
-    /** 공개 설정으로 숨긴 최근 플레이를 본인이 볼 때: 제목 아래 「나에게만 보입니다」 */
+    /** 공개 설정으로 숨긴 최근 플레이를 본인이 볼 때 제목 아래에 나에게만 보입니다. */
     onlyMe?: boolean;
 }) {
     const t = useTranslations();
@@ -93,8 +93,8 @@ export default function ProfilePlaysList({
     const hidden = data?.pages.some((page) => page.status === "hidden");
     const plays = data?.pages.flatMap((page) => page.items) ?? [];
     const busy = result.isFetching;
-    // 지표, 모드 전환은 순서와 값의 뜻이 바뀐다. 이전 목록을 두지 않고 같은 줄 틀의 스켈레톤.
-    // 「더 보기」 는 같은 지표에 줄만 이어 붙으므로 해당 없음(isPlaceholderData 는 키가 바뀔 때만 true)
+    // 지표나 모드를 바꾸면 순서와 값의 뜻이 바뀝니다. 이전 목록을 두지 않고 같은 줄 틀의 스켈레톤을 보여 줍니다.
+    // 더 보기는 같은 지표에 줄만 이어 붙으므로 해당 없습니다(isPlaceholderData는 키가 바뀔 때만 true 입니다)
     const switching = useDelayedFlag(result.isPlaceholderData && busy);
     if (hidden) return null;
     const title = t(
@@ -166,7 +166,7 @@ export default function ProfilePlaysList({
                         {t("rankings.ratingUnavailable")}
                     </p>
                 ) : switching ? (
-                    // 머리는 그대로 두고 줄만 스켈레톤
+                    // 머리는 그대로 두고 줄만 스켈레톤으로 바꿉니다.
                     <>
                         <LoadingStatus label={t("profile.loading")} />
                         {kind === "best" ? (
@@ -197,7 +197,7 @@ export default function ProfilePlaysList({
                         </ol>
                     </>
                 ) : busy ? (
-                    // 첫 불러오기: 글자 대신 같은 줄 틀의 스켈레톤(안내는 화면 읽기에만)
+                    // 첫 불러오기에서는 글자 대신 같은 줄 틀의 스켈레톤을 보여 줍니다(안내는 화면 읽기에만 둡니다)
                     <>
                         <LoadingStatus label={t("profile.loading")} />
                         {kind === "best" ? (

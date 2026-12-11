@@ -7,10 +7,10 @@ import {
     TIER_MODES,
 } from "@/lib/tiers/tier-scope";
 
-// DB 의 id 는 32비트 정수다. 넘는 값은 쿼리까지 가지 않게 거절한다
+// DB의 id는 32비트 정수입니다. 넘는 값은 쿼리까지 가지 않게 거절합니다.
 const MAX_ROW_ID = 2_147_483_647;
 
-// 모드별 서열표 수의 합: Basic 3 + Recital 1
+// 모드별 서열표 수의 합입니다(Basic 3과 Recital 1).
 const TIER_SCOPE_COUNT = TIER_MODES.reduce(
     (sum, mode) => sum + TIER_MODE_GOALS[mode].length,
     0
@@ -64,7 +64,7 @@ export const opinionQuerySchema = z.object({
     sort: z.enum(["helpful", "newest"]).default("newest"),
     offset: z.coerce.number().int().min(0).max(100_000).default(0),
 });
-// 의견 신고 또는 답글 신고: 둘 중 하나만
+// 의견 신고나 답글 신고 중 하나만 받습니다.
 export const opinionReportSchema = z
     .object({
         evaluationId: z.number().int().positive().max(MAX_ROW_ID).optional(),
@@ -78,7 +78,7 @@ export const opinionReportSchema = z
             (value.replyId === undefined),
         { message: "report_target" }
     );
-// 답글 본문: 의견과 같은 120자
+// 답글 본문은 의견과 같은 120자입니다.
 export const OPINION_REPLY_MAX_LENGTH = 120;
 export const communityTranslateInputSchema = z.object({
     kind: z.enum(["opinion", "reply"]),
@@ -110,7 +110,7 @@ export const communityMutationSchema = z.discriminatedUnion("action", [
         selected: z.boolean(),
     }),
     z.object({ action: z.literal("report"), input: opinionReportSchema }),
-    // 답글: 새로 쓰기는 replyId 없이, 고치기는 replyId 와 함께
+    // 답글은 새로 쓸 때 replyId 없이, 고칠 때 replyId와 함께 보냅니다.
     z.object({
         action: z.literal("reply-save"),
         chartId: z.number().int().positive().max(MAX_ROW_ID),
@@ -149,7 +149,7 @@ const voteDistributionSchema = z.array(
         count: z.number().int().positive().max(MAX_ROW_ID),
     })
 );
-// 글 언어(글자 종류로 판별)와 저장된 번역: 번역 버튼은 보는 사람 언어와 다른 글에만
+// 글 언어(글자 종류로 판별)와 저장된 번역입니다. 번역 버튼은 보는 사람 언어와 다른 글에만 둡니다.
 const textLanguageSchema = z.enum(["ko", "ja", "en"]).nullable();
 const storedTranslationsSchema = z.object({
     ko: z.string().optional(),
@@ -158,7 +158,7 @@ const storedTranslationsSchema = z.object({
 });
 const opinionSchema = z.object({
     id: z.number().int(),
-    // null = 작성자가 지운 의견인데 답글이 남아 있는 자리
+    // null은 작성자가 지운 의견인데 답글이 남아 있는 자리입니다.
     opinion: z.string().nullable(),
     createdAt: z.string(),
     updatedAt: z.string(),
@@ -167,7 +167,7 @@ const opinionSchema = z.object({
         id: z.number().int(),
         username: z.string().nullable(),
         avatar: z.string().nullable(),
-        // 이름 옆 기여 라벨(운영자, 기여 Lv.3 이상)
+        // 이름 옆 기여 라벨입니다(운영자, 기여 Lv.3 이상).
         label: nameLabelSchema.nullable().optional(),
     }),
     helpfulCount: z.number().int(),
@@ -177,7 +177,7 @@ const opinionSchema = z.object({
     replyCount: z.number().int().min(0),
     language: textLanguageSchema,
     translations: storedTranslationsSchema,
-    // 작성자가 번역에 동의했는지: 아니면 번역 버튼을 두지 않는다
+    // 작성자가 번역에 동의했는지 나타냅니다. 동의하지 않았으면 번역 버튼을 두지 않습니다.
     translatable: z.boolean(),
 });
 const opinionReplySchema = z.object({
@@ -190,7 +190,7 @@ const opinionReplySchema = z.object({
         id: z.number().int(),
         username: z.string().nullable(),
         avatar: z.string().nullable(),
-        // 이름 옆 기여 라벨(운영자, 기여 Lv.3 이상)
+        // 이름 옆 기여 라벨입니다(운영자, 기여 Lv.3 이상).
         label: nameLabelSchema.nullable().optional(),
     }),
     likeCount: z.number().int().min(0),
@@ -199,7 +199,7 @@ const opinionReplySchema = z.object({
     canReact: z.boolean(),
     language: textLanguageSchema,
     translations: storedTranslationsSchema,
-    // 작성자가 번역에 동의했는지: 아니면 번역 버튼을 두지 않는다
+    // 작성자가 번역에 동의했는지 나타냅니다. 동의하지 않았으면 번역 버튼을 두지 않습니다.
     translatable: z.boolean(),
 });
 export const opinionReplyListSchema = z.object({
@@ -210,7 +210,7 @@ export const opinionReplyListSchema = z.object({
 export const opinionPageSchema = z.object({
     items: z.array(opinionSchema),
     total: z.number().int(),
-    // 번역 전용 키가 설정돼 있는지: 없으면 번역 버튼을 두지 않는다
+    // 번역 전용 키가 설정돼 있는지 나타냅니다. 없으면 번역 버튼을 두지 않습니다.
     translationEnabled: z.boolean(),
     nextOffset: z.number().int().nullable(),
 });

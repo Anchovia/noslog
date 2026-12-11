@@ -9,11 +9,11 @@ import {
 } from "@/lib/chart-pattern/patternMetrics";
 import { calculateBasicGrade } from "@/lib/music/basic-grade";
 
-// 공식 Grd 는 ×100 정수로 저장한다
+// 공식 Grd는 x100 정수로 저장합니다.
 export const PEER_GRADE_RANGE = 100 * 100;
-// 기여가 큰 순으로 한 곡씩 내려갈 때마다 곱하는 값(osu! 성능 점수 합산과 같은 꼴)
+// 기여가 큰 순으로 한 곡씩 내려갈 때마다 곱하는 값입니다(osu! 성능 점수 합산과 같은 꼴입니다).
 export const PATTERN_SKILL_DECAY = 0.95;
-// 만점 기여가 끝없이 이어질 때의 합(1 ÷ (1 − 감쇠)). 값을 0–100 으로 바꾸는 기준
+// 만점 기여가 끝없이 이어질 때의 합(1 / (1 - 감쇠))입니다. 값을 0 부터 100으로 바꾸는 기준으로 씁니다.
 const PATTERN_SKILL_CEILING = 1 / (1 - PATTERN_SKILL_DECAY);
 
 type Strengths = (number | null)[];
@@ -47,7 +47,7 @@ export interface PatternPlay {
     difficulty: string;
 }
 
-/** 이 채보에서 낼 수 있는 최대 Basic Grd 대비 낸 Grd(0–1). 최대를 알 수 없으면 null */
+/** 이 채보에서 낼 수 있는 최대 Basic Grd 대비 낸 Grd입니다(0 부터 1). 최대를 알 수 없으면 null입니다. */
 export function gradeAchievement(play: PatternPlay) {
     const notes = play.notes;
     if (!notes || notes <= 0) return null;
@@ -73,8 +73,8 @@ export function gradeAchievement(play: PatternPlay) {
 }
 
 /**
- * 칸마다 기록별 기여(칸 세기 × Grd 달성률)를 큰 순으로 줄 세워 0.95 씩 줄여 가며 더한 값을
- * 0–100 으로 바꾼다. 기록을 자르지 않고 전부 쓴다.
+ * 칸마다 기록의 기여(칸 세기 x Grd 달성률)를 구해 큰 순으로 줄 세웁니다. 순서대로 0.95씩 줄여 가며 더한 값을
+ * 0 부터 100으로 바꿉니다. 기록을 자르지 않고 전부 씁니다.
  */
 export function personAxisValues(
     plays: readonly PatternPlay[],

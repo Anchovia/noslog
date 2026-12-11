@@ -44,7 +44,7 @@ import ChartLeaderboard from "./chart-leaderboard";
 import PatternCriteriaDialog from "./pattern-criteria-dialog";
 import TierHistory from "./tier-history";
 
-/** 공개 채보가 없을 때 흐림 뒤에 둘 막대: 읽히지 않는 자리표시라 값에 뜻이 없다 */
+/** 공개 채보가 없을 때 흐림 뒤에 둘 막대입니다. 읽히지 않는 자리표시라서 값에 뜻이 없습니다. */
 const PLACEHOLDER_STRENGTHS: PatternStrengths = {
     stairs: 0.6,
     repetition: 0.35,
@@ -54,9 +54,9 @@ const PLACEHOLDER_STRENGTHS: PatternStrengths = {
 const PLACEHOLDER_METER = 1;
 
 /**
- * 개요 탭: ① 패턴 경향(가로 막대 4줄 + 변박 칸 막대, 제목 줄 오른쪽 기준 전환) ② 내 기록 요약 띠 ③ 채보 정보
- * ④ 서열 변경 이력(접힘). 값이 없는 구역은 두지 않는다.
- * 채보 정보의 BPM, 노트 수, 길이, 수록일은 비어 있어도 줄을 두고 「추가」 로 기여를 받는다
+ * 개요 탭은 패턴 경향(가로 막대 4줄과 변박 칸 막대, 제목 줄 오른쪽 기준 전환), 내 기록 요약 띠, 채보 정보,
+ * 서열 변경 이력(접힘)으로 이루어집니다. 값이 없는 구역은 두지 않습니다.
+ * 채보 정보의 BPM, 노트 수, 길이, 수록일은 비어 있어도 줄을 두고 추가로 기여를 받습니다.
  */
 export default function OverviewPanel({
     data,
@@ -111,7 +111,7 @@ export default function OverviewPanel({
                       ? `${chart.bpm_min}–${chart.bpm_max}`
                       : String(chart.bpm_min),
         },
-        // 공개 채보로 세는 값이라 채보가 없으면 「: 」
+        // 공개 채보로 세는 값이라 채보가 없으면 빈 값 표시를 씁니다.
         {
             label: t("music.info.tempoChanges"),
             band: "values",
@@ -181,7 +181,7 @@ export default function OverviewPanel({
                   band: "list" as const,
                   icon: LockKeyholeOpen,
                   numeric: false,
-                  // 한 단계 = 한 줄: 「, 」 옮겨 간 이벤트 이름
+                  // 한 단계에 한 줄을 쓰며 쉼표 다음에 옮겨 간 이벤트 이름을 적습니다.
                   value: chart.unlockSteps.map((step, index) => (
                       <Fragment key={index}>
                           {index ? <br /> : null}
@@ -271,7 +271,7 @@ export default function OverviewPanel({
                     </h2>
                     <PatternCriteriaDialog />
                     {tendency ? (
-                        // 지금 기준을 글자로, 누르면 다른 기준: max-scouter 패턴 경향 기준 단추와 같다
+                        // 지금 기준을 글자로 보이고 누르면 다른 기준을 고릅니다. max-scouter 패턴 경향 기준 단추와 같습니다.
                         <ActionButton
                             variant="ghost"
                             size="sm"
@@ -311,7 +311,7 @@ export default function OverviewPanel({
                         }
                     />
                 ) : (
-                    // 공개 채보가 없으면 자리표시 막대를 흐리고 그 위에 투표 잠금과 같은 카드로 이유를 둔다
+                    // 공개 채보가 없으면 자리표시 막대를 흐리게 하고 그 위에 투표 잠금과 같은 카드로 이유를 둡니다.
                     <div
                         className="nl-pattern-lock"
                         data-locked={!strengths || undefined}
@@ -335,7 +335,7 @@ export default function OverviewPanel({
                                                 value === null
                                                     ? undefined
                                                     : `${Math.round(value * 100)}%`,
-                                            // 0 부터 4 단계 색을 25% 마다(파랑, 하늘, 노랑, 주황, 빨강)
+                                            // 0 부터 4 단계 색을 25%마다 바꿉니다(파랑, 하늘, 노랑, 주황, 빨강).
                                             color:
                                                 value === null
                                                     ? undefined
@@ -351,7 +351,7 @@ export default function OverviewPanel({
                                             meter === null
                                                 ? undefined
                                                 : t(`pattern.meter.${meter}`),
-                                        // 막대와 같은 단계 색: 3단계를 0 부터 4 색에 비례로 맞춘다
+                                        // 막대와 같은 단계 색을 씁니다. 3단계를 0 부터 4 색에 비례로 맞춥니다.
                                         color:
                                             meter === null
                                                 ? undefined
@@ -377,7 +377,7 @@ export default function OverviewPanel({
                 className="nl-overview__section nl-overview__card"
                 aria-labelledby={`${id}-record`}
             >
-                {/* 로그아웃이면 구역 행동을 제목 줄 오른쪽 끝 제목 링크로 권한다(가이드 2절) */}
+                {/* 로그아웃이면 구역 행동을 제목 줄 오른쪽 끝 제목 링크로 권합니다(가이드 2절). */}
                 <div className="nl-heading-row">
                     <h2 id={`${id}-record`} className="nl-section-title">
                         {t("detail.record")}
@@ -420,7 +420,7 @@ export default function OverviewPanel({
                                       ),
                                       tone: scoreTone(record.score),
                                   },
-                            // 순위가 없으면 칸을 만들지 않는다(수치 띠 규칙)
+                            // 순위가 없으면 칸을 만들지 않습니다(수치 띠 규칙).
                             data.ranking.userRank
                                 ? {
                                       key: "rank",

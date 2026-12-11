@@ -71,7 +71,7 @@ export default function MusicDetailPage({
             accountId: initialData.accountId,
         }),
         initialData: initialTarget ? initialData : undefined,
-        // 바꾸는 동안 머리는 이전 값을 pending 색으로 유지(느린 교체 규칙): 탭 내용은 새 값이 올 때까지 스켈레톤
+        // 바꾸는 동안 머리는 이전 값을 pending 색으로 유지하고(느린 교체 규칙) 탭 내용은 새 값이 올 때까지 스켈레톤으로 둡니다.
         placeholderData: keepPreviousData,
     });
     const data = query.isPlaceholderData ? undefined : query.data;
@@ -101,7 +101,7 @@ export default function MusicDetailPage({
         );
         setSelection((current) => ({ ...current, difficulty, tab, page }));
     };
-    // 그레이드 전환은 헤더, 개요, 순위가 함께 쓴다. 바꾸면 순위는 첫 쪽부터
+    // 그레이드 전환은 헤더, 개요, 순위가 함께 씁니다. 바꾸면 순위는 첫 쪽부터 다시 봅니다.
     const changeGradeMode = (gradeMode: "basic" | "recital") =>
         setSelection((current) => ({ ...current, gradeMode, page: 1 }));
     useEffect(() => {
@@ -147,7 +147,7 @@ export default function MusicDetailPage({
     }, [client, initialData.music.index]);
     return (
         <PageContainer className="nl-music-detail">
-            {/* 1056 미만: 머리, 탭 세로. 1056+: 왼쪽 열(머리 카드, 레일 폭) + 오른쪽 탭 내용 (데스크톱) */}
+            {/* 1056 미만은 머리와 탭을 세로로 놓습니다. 1056 이상은 왼쪽 열(머리 카드, 레일 폭)과 오른쪽 탭 내용으로 나눕니다(데스크톱) */}
             <div className="nl-music-detail__layout">
                 <MusicEntityHeader
                     music={initialData.music}
