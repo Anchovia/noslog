@@ -353,12 +353,12 @@ export function currentArtifactVersion(entries, slug) {
     return { version, published };
 }
 
-/** 공유 폴더 글에서 「review: <아티팩트> version=<id> 검수=<세션> 쓴=<세션>」 줄을 모은다. */
+/** 공유 폴더 글에서 review 줄을 모읍니다. 줄 끝 말이 통과나 불통과로 시작하면 verdict 에 담습니다 */
 export function parseReviewRecords(text) {
     const records = [];
     for (const line of (text ?? "").split("\n")) {
         const m = line.match(
-            /^\s*(?:[-*]\s*)?review:\s*(\S+)\s+version=(\S+)\s+검수=(\S+)\s+쓴=(\S+)/
+            /^\s*(?:[-*]\s*)?review:\s*(\S+)\s+version=(\S+)\s+검수=(\S+)\s+쓴=(\S+)(.*)$/
         );
         if (m)
             records.push({
@@ -366,12 +366,13 @@ export function parseReviewRecords(text) {
                 version: m[2],
                 reviewer: m[3],
                 writer: m[4],
+                verdict: m[5].match(/^\s*(불통과|통과)/)?.[1],
             });
     }
     return records;
 }
 
-/** 위 층에 올리는 보고에 담긴 아티팩트마다 지금 버전의 검수 기록(검수 ≠ 쓴 세션)이 있는지. 없으면 막을 이유. */
+/** 보고에 담긴 아티팩트마다 지금 버전의 검수 기록이 있고 검수 세션이 쓴 세션과 다르며 마지막 판정이 불통과가 아닌지 봅니다. 마지막은 읽은 글의 순서입니다 */
 export function judgeReviewGate({
     text,
     entries,
@@ -391,8 +392,12 @@ export function judgeReviewGate({
         );
         if (!forVersion.length)
             return `아티팩트 ${slug} 의 지금 version id ${version} 에 검수 기록이 없습니다. 쓴 세션과 다른 검수 세션이 공유 폴더에 「review: ${slug} version=${version} 검수=<세션 id> 쓴=<세션 id>」 줄을 남겨야 위 층에 올릴 수 있습니다. 새 버전이 나왔으면 다시 검수해야 합니다 (AGENTS.md 세션 운영)`;
-        if (!forVersion.some((r) => r.reviewer !== r.writer))
+        const independent = forVersion.filter((r) => r.reviewer !== r.writer);
+        if (!independent.length)
             return `아티팩트 ${slug} 의 검수 기록에서 검수 세션이 쓴 세션과 같습니다. 쓴 세션은 자기 결과를 통과시키지 못합니다. 다른 세션이 검수하게 하세요 (AGENTS.md 세션 운영)`;
+        const verdicts = independent.filter((r) => r.verdict);
+        if (verdicts.at(-1)?.verdict === "불통과")
+            return `아티팩트 ${slug} 의 지금 version id ${version} 에 마지막 검수 판정이 불통과입니다. 걸림을 고쳐 새 version 을 게시하고 다시 검수받으세요. 같은 version 을 다시 검수해 통과했다면 같은 파일의 불통과 줄 뒤에 통과로 시작하는 판정을 붙인 review 줄을 더하세요 (AGENTS.md 세션 운영)`;
     }
     return null;
 }

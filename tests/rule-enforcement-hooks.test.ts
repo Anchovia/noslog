@@ -632,6 +632,91 @@ describe("검수 기록 Stop 게이트", () => {
         );
     });
 
+    describe("줄 끝 판정", () => {
+        const v = "1792852303-06a7";
+        const line = (
+            verdict: string,
+            reviewer = "local_a",
+            writer = "local_b"
+        ) =>
+            `review: ${slug} version=${v} 검수=${reviewer} 쓴=${writer}${verdict}`;
+        const judge = (...lines: string[]) =>
+            judgeReviewGate({
+                text: report,
+                entries: read,
+                records: parseReviewRecords(lines.join("\n")),
+                depth: 0,
+            });
+
+        it("통과나 불통과로 시작하는 줄 끝 말을 판정으로 읽고 다른 말은 판정이 아니다", () => {
+            const verdicts = parseReviewRecords(
+                [
+                    line(" 통과"),
+                    line(" 불통과(1회째, 걸림 둘)"),
+                    line(" 멈춤(master 지시)"),
+                    line(""),
+                ].join("\n")
+            ).map((r) => r.verdict);
+            expect(verdicts).toEqual(["통과", "불통과", undefined, undefined]);
+        });
+
+        it("마지막 판정이 통과면 통과", () => {
+            expect(judge(line(" 통과(1회째)"))).toBeNull();
+        });
+
+        it("마지막 판정이 불통과면 막는다", () => {
+            expect(judge(line(" 불통과(걸림 2)"))).toContain(
+                "마지막 검수 판정이 불통과입니다"
+            );
+        });
+
+        it("불통과 뒤에 같은 version 의 통과가 이어지면 통과", () => {
+            expect(
+                judge(line(" 불통과(1회째)"), line(" 통과(2회째)"))
+            ).toBeNull();
+        });
+
+        it("통과 뒤에 불통과가 이어지면 막는다", () => {
+            expect(
+                judge(line(" 통과(1회째)"), line(" 불통과(2회째)"))
+            ).toContain("불통과입니다");
+        });
+
+        it("판정 말이 없는 줄이 뒤따라도 불통과는 풀리지 않는다", () => {
+            expect(judge(line(" 불통과"), line(""))).toContain("불통과입니다");
+        });
+
+        it("판정 말이 없는 줄만 있으면 지금처럼 통과", () => {
+            expect(judge(line(""))).toBeNull();
+        });
+
+        it("쓴 세션이 직접 남긴 통과 줄은 독립 검수의 불통과를 덮지 못한다", () => {
+            expect(
+                judge(
+                    line(" 불통과", "local_a", "local_b"),
+                    line(" 통과", "local_b", "local_b")
+                )
+            ).toContain("불통과입니다");
+        });
+
+        it("다른 version 의 불통과는 보지 않는다", () => {
+            const other = `review: ${slug} version=1792850278-719f 검수=local_a 쓴=local_b 불통과`;
+            expect(judge(other, line(" 통과"))).toBeNull();
+        });
+
+        it("불통과여도 막힌 뒤 다시 멈추는 재시도는 통과", () => {
+            expect(
+                judgeReviewGate({
+                    text: report,
+                    entries: read,
+                    records: parseReviewRecords(line(" 불통과")),
+                    depth: 0,
+                    stopHookActive: true,
+                })
+            ).toBeNull();
+        });
+    });
+
     it("검수 세션이 쓴 세션과 같으면 막는다", () => {
         expect(
             judgeReviewGate({

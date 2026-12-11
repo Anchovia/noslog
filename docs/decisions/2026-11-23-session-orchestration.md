@@ -1,6 +1,6 @@
 # 세션 운영 — 층 이름 · 지시문 다섯 칸 · 독립 검수 · 바로 위 층 호출 · 훅 강제 · Sonnet 직접 개설 금지
 
-- 상태: 일부 대체됨(3 Sonnet 보고 면제 · 6 Sonnet 직접 개설 금지) → [모든 세션은 Sonnet](./2026-12-02-all-sessions-sonnet.md) · [검수 게이트의 면제를 세션 층으로](./2026-12-11-review-gate-by-layer.md)
+- 상태: 일부 대체됨(3 Sonnet 보고 면제와 막는 조건 · 6 Sonnet 직접 개설 금지) → [모든 세션은 Sonnet](./2026-12-02-all-sessions-sonnet.md) · [검수 게이트의 면제를 세션 층으로](./2026-12-11-review-gate-by-layer.md) · [검수 게이트가 마지막 판정이 불통과면 막는다](./2026-12-12-review-gate-reads-verdict.md)
 - 날짜: 2026-11-23
 - 분야: 구조
 - 고른 사람: 사용자(판 1–6 추천 중 판 1 은 C, 나머지는 A 를 고름. 판 7 은 보류)
