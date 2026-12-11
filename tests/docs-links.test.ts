@@ -95,12 +95,15 @@ describe("문서 링크", () => {
 
 describe("결정 기록 목록", () => {
     const dir = join(root, "docs/decisions");
-    const index = readFileSync(join(dir, "README.md"), "utf8");
+    const indexes = readdirSync(dir)
+        .filter((name) => /^index-.+\.md$/.test(name))
+        .map((name) => readFileSync(join(dir, name), "utf8"));
+    const index = indexes.join("\n");
     const decisionFiles = readdirSync(dir).filter((name) =>
         /^\d{4}-\d{2}-\d{2}-.+\.md$/.test(name)
     );
 
-    it("결정 파일마다 README 표에 한 줄이 있다", () => {
+    it("결정 파일마다 분야별 색인 표에 한 줄이 있다", () => {
         expect(
             decisionFiles.filter((name) => !index.includes(`(./${name})`))
         ).toEqual([]);
@@ -116,8 +119,10 @@ describe("결정 기록 목록", () => {
     });
 
     // 새 결정이 옛 결정을 바꾸면 옛 파일 상태 줄과 README 표시를 함께 고친다. 한쪽만 고치면 옛 값이 「유효」 로 읽힌다.
-    it("결정 파일 상태 줄과 README 표 표시가 같다", () => {
-        const [active, replaced = ""] = index.split("## 대체됨");
+    it("결정 파일 상태 줄과 분야별 색인 표시가 같다", () => {
+        const parts = indexes.map((text) => text.split("## 대체됨"));
+        const active = parts.map(([part]) => part).join("\n");
+        const replaced = parts.map(([, part = ""]) => part).join("\n");
         const kindOf = (status: string) =>
             status.startsWith("일부 대체됨")
                 ? "일부 대체됨"
