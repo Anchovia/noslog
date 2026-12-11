@@ -11,9 +11,9 @@ import { arcadeDirectionLinks } from "@/features/arcades/arcade-discovery";
 import type { PublicArcade } from "@/features/arcades/schemas/public-arcade-schema";
 
 /**
- * 길찾기(카카오, 네이버 장소 화면): 누르면 시트: 주소 + 복사, 지도 앱 줄(앱 첫 글자, 이름, 바깥 링크).
- * 국내는 네이버, 카카오, Google, Apple, 해외는 Google, Apple.
- * 폐업한 오락실은 먼저 「그래도 길찾기를 열까요?」 확인 시트. 트리거 모양은 부르는 곳이 정한다(칩 줄, 하단 바)
+ * 길찾기(카카오, 네이버 장소 화면)를 누르면 시트가 열리고, 시트에는 주소와 복사, 지도 앱 줄(앱 첫 글자, 이름, 바깥 링크)이 있습니다.
+ * 국내는 네이버, 카카오, Google, Apple을, 해외는 Google, Apple을 보여 줍니다.
+ * 폐업한 오락실은 먼저 길찾기를 그래도 열지 묻는 확인 시트를 거칩니다. 트리거 모양은 부르는 곳이 정합니다(칩 줄, 하단 바)
  */
 export default function MusecatDirections({
     arcade,

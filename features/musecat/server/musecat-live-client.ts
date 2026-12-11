@@ -18,9 +18,9 @@ import {
 import { serverEnv } from "@/lib/env/server";
 
 /**
- * 실제 뮤즈캣 개발자 API(account:access): MUSECAT_MODE=live.
- * 응답은 모르는 필드를 무시하고(Tolerant Reader) 한 곳에서 NosLog 모양으로 바꾼다.
- * 문서가 비어 있는 동작(신고 철회 본문, 게임 편집 델타)은 추측하지 않고 unsupported 로 둔다.
+ * 실제 뮤즈캣 개발자 API(account:access)를 부릅니다. MUSECAT_MODE=live일 때 씁니다.
+ * 응답은 모르는 필드를 무시하고(Tolerant Reader) 한 곳에서 NosLog 모양으로 바꿉니다.
+ * 문서가 비어 있는 동작(신고 철회 본문, 게임 편집 델타)은 추측하지 않고 unsupported로 둡니다.
  */
 
 const record = (value: unknown): Json =>
@@ -30,7 +30,7 @@ const record = (value: unknown): Json =>
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const text = (value: unknown) =>
     typeof value === "string" && value.trim() ? value : null;
-/** 파트너가 준 링크는 href 에 그대로 들어가므로 http, https 주소만 남긴다 */
+/** 파트너가 준 링크는 href에 그대로 들어가므로 http와 https 주소만 남깁니다. */
 const webLink = (value: unknown) => {
     const link = text(value);
     if (!link) return null;
@@ -41,7 +41,7 @@ const webLink = (value: unknown) => {
         return null;
     }
 };
-/** 뮤즈캣 다국어 칸은 en/kr/jp: NosLog 는 ko 를 먼저 */
+/** 뮤즈캣 다국어 칸은 en, kr, jp이고 NosLog는 ko를 먼저 씁니다. */
 const localized = (value: unknown) => {
     const item = record(value);
     return text(item.kr) ?? text(item.en) ?? text(item.jp);
@@ -128,7 +128,7 @@ function toGame(value: unknown, currency: string): MusecatGame | null {
     };
 }
 
-/** GTK 종류, NosLog 시설 키. 내부 시설 / 카드, 장비로 나눈다 */
+/** GTK 종류를 NosLog 시설 키로 바꿉니다. 시설은 내부 시설과 장비로 나눕니다. */
 const GTK_KEYS: Record<
     string,
     { key: string; group: "interior" | "equipment" }
@@ -155,7 +155,7 @@ function tiptapText(value: unknown): string {
     return children.join(node.type === "doc" ? "\n" : "");
 }
 
-/** 뮤즈캣 id 를 지도 부품용 양의 정수로(같은 id 는 늘 같은 수) */
+/** 뮤즈캣 id를 지도 부품용 양의 정수로 바꿉니다. 같은 id는 늘 같은 수가 됩니다. */
 function musecatNumericId(id: string) {
     let hash = 0;
     for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) | 0;

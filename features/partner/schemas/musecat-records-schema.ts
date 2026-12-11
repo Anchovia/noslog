@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 /**
- * 뮤즈캣 기록 봉투 `musecat-records/v1`(뮤즈캣 Partner Integration Spec v1, record-adapters.md).
- * 키 이름, 한도는 뮤즈캣이 정한 값이다. 바꾸지 않는다(「표준 키의 뜻을 바꾸지 말 것」).
+ * 뮤즈캣 기록 봉투 `musecat-records/v1`입니다(뮤즈캣 Partner Integration Spec v1, record-adapters.md).
+ * 키 이름과 한도는 뮤즈캣이 정한 값이므로 바꾸지 않습니다(표준 키의 뜻을 바꾸지 않습니다).
  */
 export const MUSECAT_RECORDS_SPEC = "musecat-records/v1";
 export const MUSECAT_NOSTALGIA_GAME_SCHEMA = "musecat-game/nostalgia/v1";
@@ -108,7 +108,7 @@ export const musecatRecordsSchema = z
         selection: z.array(musecatSelectionSchema).max(64),
     })
     .superRefine((value, context) => {
-        // 막은 그룹에는 데이터가 없어야 한다(뮤즈캣 spec「User-selected export」)
+        // 막은 그룹에는 데이터가 없어야 합니다(뮤즈캣 spec의 User-selected export).
         for (const { key } of value.selection) {
             if (
                 (key === "player" && value.player) ||

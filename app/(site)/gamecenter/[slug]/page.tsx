@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props) {
     });
 }
 
-// 캐비닛이 이 상세 틀 뒤에 가려지지 않게 loading.tsx 대신 이 페이지 안에서만 Suspense 로 감싼다
+// 캐비닛이 이 상세 틀 뒤에 가려지지 않게 loading.tsx 대신 이 페이지 안에서만 Suspense로 감쌉니다.
 export default function ArcadeDetailRoute({ params }: Props) {
     return (
         <Suspense fallback={<ArcadeDetailLoading />}>
@@ -56,7 +56,7 @@ async function ArcadeDetailContent({ params }: Props) {
             getLocalizedHref(`/gamecenter/${arcade.slug}`, locale)
         );
     const all = await getPublicArcades();
-    // 뮤즈캣 연동: MUSECAT_MODE 가 켜져 있고 뮤즈캣 문서를 받았을 때만 새 상세. 못 받으면 지금 상세 그대로
+    // 뮤즈캣 연동은 MUSECAT_MODE가 켜져 있고 뮤즈캣 문서를 받았을 때만 새 상세를 보여 줍니다. 못 받으면 지금 상세 그대로입니다.
     const musecat =
         getMusecatMode() === "off"
             ? null

@@ -28,7 +28,7 @@ import {
 } from "@/features/musecat/server/musecat-arcade-service";
 import { IMAGE_CONTENT_TYPES } from "@/lib/image-upload-rules";
 
-/** 뮤즈캣 오락실 동작(A 방향): 쓰기는 한 번만 보내고 자동 재시도하지 않는다(뮤즈캣 예제 규칙) */
+/** 뮤즈캣 오락실 동작(A 방향)입니다. 쓰기는 한 번만 보내고 자동 재시도하지 않습니다(뮤즈캣 예제 규칙) */
 const invalid = { ok: false as const, error: "invalid" as const };
 
 function refresh(slug: string) {
@@ -166,7 +166,7 @@ export async function editMusecatNostalgiaGame(input: {
     return result;
 }
 
-/** 목록: 위치(이 기기에만 저장)를 주소에 싣지 않으려고 액션으로 받는다 */
+/** 목록입니다. 위치(이 기기에만 저장)를 주소에 싣지 않으려고 액션으로 받습니다. */
 export async function listMusecatArcadesAction(input: {
     lat: number | null;
     lon: number | null;

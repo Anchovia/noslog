@@ -70,7 +70,7 @@ async function getMusecatViewer(): Promise<MusecatViewer> {
     };
 }
 
-/** 연결 안 한 사람에게는 뮤즈캣 공개 범위와 같게: 고장은 건수만, 요금은 대표 2개까지 */
+/** 연결하지 않은 사람에게는 뮤즈캣 공개 범위와 같게 고장은 건수만, 요금은 대표 2개까지 보여 줍니다. */
 function redactForGuest(arcade: MusecatArcade): MusecatArcade {
     return {
         ...arcade,
@@ -133,7 +133,7 @@ export async function getMusecatArcadePage(slug: string) {
         : null;
 }
 
-// 다른 사용자의 뮤즈캣 제보로도 바뀌어 태그만으로는 새로워지지 않는다. 5분 지나면 다시 묻는다
+// 다른 사용자의 뮤즈캣 제보로도 바뀌어 태그만으로는 새로워지지 않으므로 5분 지나면 다시 묻습니다.
 const MUSECAT_ARCADE_REVALIDATE_SECONDS = 5 * 60;
 
 type LiveArcadeResult =
@@ -146,7 +146,7 @@ class UncachedLiveArcade extends Error {
     }
 }
 
-/** 응답에 「내 신고」, 「내 투표」 가 들어 있어 사람마다 따로 담는다. 토큰은 바뀌므로 키에는 사용자 id 를 쓴다 */
+/** 응답에 내 신고와 내 투표가 들어 있어 사람마다 따로 담습니다. 토큰은 바뀌므로 키에는 사용자 id를 씁니다. */
 async function loadMusecatArcadeLive(
     musecatId: string,
     slug: string,
@@ -173,7 +173,7 @@ async function loadMusecatArcadeLive(
                     slug
                 ),
             };
-            // 공지만 실패한 응답을 5분 동안 「공지 없음」으로 굳히지 않는다
+            // 공지만 실패한 응답을 5분 동안 `공지 없음`으로 굳히지 않습니다.
             if (!notices.ok) throw new UncachedLiveArcade(result);
             return result;
         },
@@ -199,7 +199,7 @@ export interface MusecatListQuery {
     page: number;
 }
 
-/** NOSTALGIA 가 있는 오락실, 가까운 순 15곳씩(뮤즈캣 주변 검색과 같은 흐름): mock 만, live 는 연결 사용자 토큰이 있어야 한다 */
+/** NOSTALGIA가 있는 오락실을 가까운 순으로 15곳씩 돌려줍니다(뮤즈캣 주변 검색과 같은 흐름). mock만 지원하고 live는 연결한 사용자의 토큰이 있어야 합니다. */
 export async function listMusecatArcades(query: MusecatListQuery) {
     if (getMusecatMode() !== "mock") return null;
     const arcades = (await getPublicArcades()).map(toMockMusecatArcade);
@@ -225,7 +225,7 @@ export async function listMusecatArcades(query: MusecatListQuery) {
         ({ item }) =>
             !query.country || item.arcade.countryCode === query.country
     );
-    // 지역 칩(「서울 · 부산 …」): 고른 국가(전체면 모두) 안 지역별 수
+    // 지역 칩(서울, 부산 등)에 쓸 지역별 수입니다. 고른 국가(전체면 모두) 안에서 셉니다.
     const regionTotals = inCountry.reduce<Record<string, number>>(
         (totals, { item }) => {
             if (item.arcade.region)
@@ -389,7 +389,7 @@ export async function reportFault(input: {
             })
         );
     } catch (error) {
-        // 촬영 정보를 빼지 못한 사진은 원본으로 넘기지 않고 신고를 보내지 않는다
+        // 촬영 정보를 빼지 못한 사진은 원본으로 넘기지 않고 신고도 보내지 않습니다.
         logServerError(error, {
             event: "musecat.fault-report.photo-strip.failed",
             routePath: "/gamecenter",
@@ -457,7 +457,7 @@ export async function reactToFault(input: {
     return { ok: true };
 }
 
-/** 본인 신고 거두기: 뮤즈캣 요청 본문 문서가 비어 live 는 아직 막아 둔다 */
+/** 본인 신고를 거둡니다. 뮤즈캣 요청 본문 문서가 비어 있어 live는 아직 막아 둡니다. */
 export async function withdrawFault(input: {
     gameId: string;
     flagId: string;
@@ -488,7 +488,7 @@ export async function setFavorite(input: {
     return result.ok ? { ok: true } : failureFrom(token, result.status);
 }
 
-/** 버전 업데이트 확인: 뮤즈캣에서 오늘 방문 인증을 했어야 한다(캠페인 안 B). 없으면 403, visit_required */
+/** 버전 업데이트를 확인합니다. 뮤즈캣에서 오늘 방문 인증을 했어야 하고(캠페인 안 B) 없으면 403, visit_required를 돌려줍니다. */
 export async function checkCampaign(input: {
     musecatArcadeId: string;
     gameId: string;
@@ -514,7 +514,7 @@ export async function checkCampaign(input: {
     return { ok: true };
 }
 
-/** NOSTALGIA 기체 정보 고치기(정보 수정 안 b): 뮤즈캣 게임 편집 델타 문서가 비어 live 는 아직 막아 둔다 */
+/** NOSTALGIA 기체 정보를 고칩니다(정보 수정 안 b). 뮤즈캣 게임 편집 델타 문서가 비어 있어 live는 아직 막아 둡니다. */
 export async function editNostalgiaGame(input: {
     gameId: string;
     quantity: number;

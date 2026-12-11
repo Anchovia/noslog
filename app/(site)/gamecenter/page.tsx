@@ -21,7 +21,7 @@ export async function generateMetadata() {
     });
 }
 
-// 상세(slug)가 이 목록 틀 뒤에 가려지지 않게 loading.tsx 대신 이 페이지 안에서만 Suspense 로 감싼다
+// 상세(slug)가 이 목록 틀 뒤에 가려지지 않도록 loading.tsx 대신 이 페이지 안에서만 Suspense로 감쌉니다.
 export default function GamecenterPage() {
     return (
         <Suspense fallback={<ArcadeDiscoveryLoading />}>
@@ -30,7 +30,7 @@ export default function GamecenterPage() {
     );
 }
 async function GamecenterContent() {
-    // 뮤즈캣 연동: MUSECAT_MODE=mock 일 때만 새 목록. live 목록은 연결 사용자 토큰, 주변 검색 확정 뒤에 붙인다
+    // 뮤즈캣 연동은 MUSECAT_MODE=mock일 때만 새 목록을 씁니다. live 목록은 연결 사용자 토큰과 주변 검색 확정 뒤에 붙입니다.
     if (getMusecatMode() === "mock")
         return (
             <MusecatArcadeListPage

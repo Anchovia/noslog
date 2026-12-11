@@ -10,7 +10,7 @@ export const MUSECAT_GAME_PRICE_LABEL_MAX = 20;
 export const MUSECAT_GAME_PRICE_LIMIT = 4;
 
 const remoteId = z.string().min(1).max(128);
-// revalidatePath 에 들어가므로 경로를 벗어나는 글자를 받지 않는다
+// revalidatePath에 들어가므로 경로를 벗어나는 글자를 받지 않습니다.
 const slugInput = z.string().regex(/^[^/?#\s]{1,128}$/);
 
 export const musecatFaultTargetSchema = z.object({

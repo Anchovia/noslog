@@ -44,7 +44,7 @@ import {
     imageFileValidationError,
 } from "@/lib/image-upload-rules";
 
-/** 동작 결과, 원인별 문구(401 다시 연결, 403 방문 인증, 409 다시 불러오기, 429 기다리기) */
+/** 동작 결과와 원인별 문구입니다(401 다시 연결, 403 방문 인증, 409 다시 불러오기, 429 기다리기) */
 export function musecatErrorKey(error: string) {
     switch (error) {
         case "login":
@@ -75,10 +75,10 @@ export interface MusecatLinks {
 }
 
 /**
- * 연결 안내: 연결 안 한 사람이 뮤즈캣 동작(고장 신고, 즐겨찾기, 고치기)을 누르면 뜬다.
- * NosLog 로그인 안내 창과 같은 모양(672 미만 아래 시트, 주 버튼 하나), 로그아웃이면 로그인부터
+ * 연결 안내입니다. 연결 안 한 사람이 뮤즈캣 동작(고장 신고, 즐겨찾기, 고치기)을 누르면 뜹니다.
+ * NosLog 로그인 안내 창과 같은 모양(672 미만 아래 시트, 주 버튼 하나)이고 로그아웃이면 로그인부터 합니다.
  */
-/** 연결이 있어야 하는 동작: 안내 창 머리와 문구가 이 동작 이름을 쓴다 */
+/** 연결이 있어야 하는 동작입니다. 안내 창 머리와 문구가 이 동작 이름을 씁니다. */
 export type MusecatAction = "favorite" | "fault" | "edit" | "campaign";
 
 const ACTION_TITLE = {
@@ -129,7 +129,7 @@ export function MusecatConnectPrompt({
     );
 }
 
-/** 고장 신고: 뮤즈캣 arcade/flag 그대로(정도 4단계, 내용, 사진 3장). 쓰기는 한 번만, 자동 재시도는 없다 */
+/** 고장 신고입니다. 뮤즈캣 arcade/flag 그대로(정도 네 가지, 내용, 사진 3장)이고 쓰기는 한 번만 하며 자동 재시도는 없습니다. */
 export function MusecatFaultDialog({
     slug,
     musecatId,
@@ -357,8 +357,8 @@ interface PriceRow {
 }
 
 /**
- * NOSTALGIA 기체 정보 고치기(정보 수정 안 b): 대수, 요금, 위치만 NosLog 안에서.
- * 영업시간, 시설, 사진은 뮤즈캣 편집기로 보낸다. 남이 먼저 고쳤으면(409) 다시 불러오기
+ * NOSTALGIA 기체 정보 고치기(정보 수정 안 b)에서는 대수, 요금, 위치만 NosLog 안에서 고칩니다.
+ * 영업시간, 시설, 사진은 뮤즈캣 편집기로 보냅니다. 남이 먼저 고쳤으면(409) 다시 불러옵니다.
  */
 type CabinetFeatures = PublicArcade["cabinets"][number]["features"];
 type FeatureKey = keyof CabinetFeatures;
@@ -377,7 +377,7 @@ export function MusecatGameEditDialog({
     game: MusecatGame;
     currency: string;
     musecatUrl: string;
-    /** NosLog 기체 특징 칸: 바꾸면 이 기체 앞으로 「기체 상태」 오락실 제보를 보낸다(운영자 확인 뒤 반영) */
+    /** NosLog 기체 특징 칸입니다. 바꾸면 이 기체 앞으로 기체 상태 오락실 제보를 보냅니다(운영자 확인 뒤 반영) */
     arcadeId: number;
     cabinet: PublicArcade["cabinets"][number] | null;
     open: boolean;
@@ -401,7 +401,7 @@ export function MusecatGameEditDialog({
             amount: price.amount === null ? "" : String(price.amount),
         }));
     const [quantity, setQuantity] = useState(game.quantity);
-    // 뮤즈캣 쪽은 이미 저장했고 NosLog 제보만 실패했을 때: 다시 저장하면 제보만 다시 보낸다(뮤즈캣 편집이 두 번 들어가지 않게)
+    // 뮤즈캣 쪽은 이미 저장했고 NosLog 제보만 실패했을 때는 다시 저장하면 제보만 다시 보냅니다(뮤즈캣 편집이 두 번 들어가지 않게 합니다)
     const musecatSaved = useRef(false);
     const [location, setLocation] = useState(game.location ?? "");
     const [prices, setPrices] = useState<PriceRow[]>(initial);
@@ -536,7 +536,7 @@ export function MusecatGameEditDialog({
                     <p className="nl-field__label">{t("musecat.edit.game")}</p>
                     <p className="nl-body">{game.title}</p>
                 </div>
-                {/* 구역 ① 뮤즈캣에 바로 반영: 제목, 간격 4, 설명(뮤즈캣에서만 고치는 것 링크) */}
+                {/* 뮤즈캣에 바로 반영하는 구역입니다. 제목, 간격 4, 설명(뮤즈캣에서만 고치는 것 링크)을 둡니다. */}
                 <div className="nl-musecat-form-section">
                     <h3 className="nl-component-title">
                         {t("musecat.edit.musecatSection")}
@@ -690,7 +690,7 @@ export function MusecatGameEditDialog({
                         onChange={(event) => setLocation(event.target.value)}
                     />
                 </FormField>
-                {/* 구역 ② NosLog 확인 뒤 반영: 기체 특징은 오락실 제보로(운영자 확인). 칸마다 「모름」 이 첫 칸 */}
+                {/* NosLog 확인 뒤 반영하는 구역입니다. 기체 특징은 오락실 제보로 보냅니다(운영자 확인). 칸마다 모름이 첫 칸입니다. */}
                 {cabinet && features ? (
                     <>
                         <hr className="nl-musecat-rule" />
