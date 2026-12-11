@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-/** 화면 설정 「움직임 줄이기」: 이 기기에만 저장하고 `<html data-motion="reduce">` 로 건다 */
+/** 화면 설정 움직임 줄이기는 이 기기에만 저장하고 `<html data-motion="reduce">`로 겁니다. */
 export const MOTION_STORAGE_KEY = "noslog-motion";
 const MOTION_CHANGE_EVENT = "noslog-motion-change";
 
@@ -25,7 +25,7 @@ export function useReduceMotion() {
     return useSyncExternalStore(subscribe, read, () => false);
 }
 
-/** 저장소를 못 쓰면 false 를 돌려주고 이번 방문에만 적용한다 */
+/** 저장소를 못 쓰면 false를 돌려주고 이번 방문에만 적용합니다. */
 export function setReduceMotion(value: boolean) {
     document.documentElement.dataset.motion = value ? "reduce" : "";
     try {

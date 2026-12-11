@@ -8,13 +8,13 @@ function normalizeJacketUrl(url: string) {
 }
 
 export function getLocalJacketUrl(index: string) {
-    // 로컬 자켓은 WebP(긴 변 512px): scripts/convert-music-jackets.mjs
+    // 로컬 자켓은 WebP(긴 변 512px)이며 scripts/convert-music-jackets.mjs가 만듭니다.
     return localJacketIndexSet.has(index) ? `/bg/${index}.webp` : null;
 }
 
 /**
- * 로컬 자켓의 축소판 srcset: 128, 256, 512px. 로컬 파일이 아니면 null(Blob, 외부 주소는 원본 그대로)
- * scripts/convert-music-jackets.mjs 가 public/bg/{128,256} 에 만든다
+ * 로컬 자켓의 축소판 srcset을 만듭니다(128, 256, 512px). 로컬 파일이 아니면 null입니다(Blob과 외부 주소는 원본 그대로 씁니다).
+ * scripts/convert-music-jackets.mjs가 public/bg/{128,256}에 만듭니다.
  */
 export function getLocalJacketSrcSet(url: string) {
     const match = /^\/bg\/([^/]+\.webp)$/.exec(url);
@@ -23,7 +23,7 @@ export function getLocalJacketSrcSet(url: string) {
     return `/bg/128/${file} 128w, /bg/256/${file} 256w, /bg/${file} 512w`;
 }
 
-// 관리자가 직접 올린 자켓의 공개 Blob 경로: 잘못된 로컬 파일, 수집 자켓을 바로잡는 값이라 무엇보다 먼저 쓴다
+// 관리자가 직접 올린 자켓의 공개 Blob 경로입니다. 잘못된 로컬 파일이나 수집 자켓을 바로잡는 값이라 무엇보다 먼저 씁니다.
 export const MANUAL_JACKET_PREFIX = "jackets/manual/";
 
 export function isManualJacketUrl(url: string | null | undefined) {
@@ -40,8 +40,8 @@ export function isManualJacketUrl(url: string | null | undefined) {
     }
 }
 
-// 공식 jacket.html 은 KONAMI 로그인 쿠키가 있어야 이미지를 주고(없으면 404) 방문자 브라우저에서는 항상 실패해 후보에서 뺐다.
-// 없는 자켓은 관리자 동기화 때 북마클릿이 받아 DB background 에 채운다(jacketCollectionService)
+// 공식 jacket.html은 KONAMI 로그인 쿠키가 있어야 이미지를 주고(없으면 404) 방문자 브라우저에서는 항상 실패해 후보에서 뺐습니다.
+// 없는 자켓은 관리자 동기화 때 북마클릿이 받아 DB background에 채웁니다(jacketCollectionService)
 export function getJacketCandidates(index: string, background: string | null) {
     return [
         isManualJacketUrl(background) ? background : null,

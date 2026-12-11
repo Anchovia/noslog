@@ -9,7 +9,7 @@ export const MUSIC_CATEGORY_VALUES = [
 
 export type MusicCategory = (typeof MUSIC_CATEGORY_VALUES)[number];
 
-// DB와 URL의 카테고리 표기를 공식 필터 값으로 통한다
+// DB와 URL의 카테고리 표기를 공식 필터 값으로 통일합니다.
 export function normalizeMusicCategory(value: string) {
     const normalizedValue = value.trim().toLocaleLowerCase("en-US");
 

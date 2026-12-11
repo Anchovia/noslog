@@ -13,7 +13,7 @@ import type { Vid2bmapResult } from "./vid2bmapFile";
 import { beatFrameTimes, matchBeatFrames } from "./vid2bmapFile";
 import { mean, median } from "./vid2bmapShared";
 
-/** 박자선 간격 중앙값으로 본 곡 BPM(첫 타이밍 포인트 박자표 기준). fps 를 모르면 null */
+/** 박자선 간격 중앙값으로 잰 곡의 BPM을 돌려줍니다(첫 타이밍 포인트의 박자표 기준). fps를 모르면 null입니다. */
 export function estimateVid2bmapBpm(
     result: Vid2bmapResult,
     timingPoints: ChartTimingPoint[]
@@ -29,8 +29,8 @@ export function estimateVid2bmapBpm(
 }
 
 /**
- * 초안에 노트가 있으면 첫 박자선을 초안과 가장 많이 맞는 곳으로: 기본값에서 앞뒤 range 박을 시험해
- * 「같음 + 달라짐」(같은 틱, 칸 겹침) 이 가장 많은 위치. 초안이 비었거나 하나도 안 맞으면 null
+ * 초안에 노트가 있으면 기본값에서 앞뒤로 range 박을 시험해 첫 박자선을 초안과 가장 많이 맞는 곳에 둡니다.
+ * 같음과 달라짐(같은 틱, 칸 겹침)이 가장 많은 위치를 고릅니다. 초안이 비었거나 하나도 안 맞으면 null을 돌려줍니다.
  */
 export function alignVid2bmapFirstBarTick(
     result: Vid2bmapResult,
@@ -63,30 +63,30 @@ export interface Vid2bmapTempoPoint {
     bpm: number;
 }
 
-/** 제안 카드 하나: 템포가 바뀐 곳은 포인트 하나, 영상이 박마다 바뀌는 곳은 여럿을 한 카드로 */
+/** 제안 카드 하나입니다. 템포가 바뀐 곳은 포인트 하나를, 영상이 박마다 바뀌는 곳은 여러 포인트를 한 카드로 묶습니다. */
 export interface Vid2bmapTempoChange {
-    /** 첫 타이밍 포인트 자리: 카드를 켜고 끄는 기준 */
+    /** 첫 타이밍 포인트 자리이며 카드를 켜고 끄는 기준입니다. */
     tick: number;
-    /** 넣을 타이밍 포인트(차례대로) */
+    /** 넣을 타이밍 포인트를 차례대로 담습니다. */
     points: Vid2bmapTempoPoint[];
-    /** 마지막 포인트의 BPM */
+    /** 마지막 포인트의 BPM입니다. */
     bpm: number;
-    /** 구간 측정값(소수 둘째 자리): 템포가 한 번 바뀐 곳만 */
+    /** 구간 측정값이며 소수 둘째 자리까지입니다. 템포가 한 번 바뀐 곳에만 있습니다. */
     measuredBpm: number;
-    /** 템포가 한 번 바뀐 곳이면 그 구간 박 수, 박 단위 묶음이면 박 단위로 맞춘 박 수 */
+    /** 템포가 한 번 바뀐 곳이면 그 구간의 박 수이고, 박 단위 묶음이면 박 단위로 맞춘 박 수입니다. */
     beats: number;
-    /** 이 자리 바로 앞의 BPM(타이밍 포인트 또는 앞 제안) */
+    /** 이 자리 바로 앞의 BPM입니다. 타이밍 포인트의 값이거나 앞 제안의 값입니다. */
     fromBpm: number;
-    /** 정수가 아닌 값이면 정수로 뒀을 때 구간 안 가장 큰 어긋남(프레임) */
+    /** 값이 정수가 아니면 정수로 뒀을 때 구간 안에서 가장 크게 어긋나는 프레임 수를 담습니다. */
     integerDriftFrames: number;
-    /** 박 단위로 맞춘 박들의 영상 간격(프레임, 0.5 단위): 템포가 한 번 바뀐 곳이면 빈 배열 */
+    /** 박 단위로 맞춘 박들의 영상 간격(프레임, 0.5 단위)입니다. 템포가 한 번 바뀐 곳이면 빈 배열입니다. */
     beatFrames: number[];
 }
 
 export interface Vid2bmapTempo {
     changes: Vid2bmapTempoChange[];
     /**
-     * 첫 구간(첫 템포 변화 전까지 전체) 측정 BPM 이 시작 타이밍과 다르면: bpm 은 0.5 단위 제안값(* 가져오기 창의 템포 제안 카드로 「시작 타이밍을 BPM ○ 로」, 초안이 비었으면 기본 켬)
+     * 첫 구간(첫 템포 변화 전까지 전체)에서 잰 BPM이 시작 타이밍과 다를 때의 값입니다. bpm은 0.5 단위 제안값입니다. 가져오기 창의 템포 제안 카드가 시작 타이밍을 이 BPM 값으로 바꾸고, 초안이 비었으면 기본으로 켜 둡니다.
      */
     startMismatch: {
         measuredBpm: number;
@@ -97,26 +97,26 @@ export interface Vid2bmapTempo {
     } | null;
 }
 
-/** 박자선이 영상 흔들림보다 이만큼(프레임) 더 어긋나면 그 BPM 은 틀린 것으로 본다 */
+/** 박자선이 영상 흔들림보다 이만큼(프레임) 더 어긋나면 그 BPM은 틀린 것으로 봅니다. */
 const BPM_DRIFT_MARGIN_FRAMES = 0.5;
-/** 시험할 BPM 자릿수: 단순한 값부터 */
+/** 시험할 BPM 자릿수이며 단순한 값부터 차례로 시험합니다. */
 const BPM_STEPS = [1, 0.5, 0.1, 0.01];
 /**
- * 박 위치가 한꺼번에 밀린 곳(계단): 앞뒤 4박 평균이 1.5프레임 넘게 차이 나면 그 앞뒤를 따로 맞춘다(기울기는 함께).
- * 녹화 프레임 누락, 구간 끝에서 템포가 막 바뀌기 시작한 박 같은 것. 정수 프레임 반올림 흔들림은 1프레임 안이라 걸리지 않는다
+ * 박 위치가 한꺼번에 밀린 곳(계단)을 찾습니다. 앞뒤 4박 평균이 1.5프레임 넘게 차이 나면 그 앞뒤를 따로 맞춥니다(기울기는 함께 씁니다).
+ * 녹화 프레임 누락이나 구간 끝에서 템포가 막 바뀌기 시작한 박이 이런 경우입니다. 정수 프레임 반올림 흔들림은 1프레임 안이라 걸리지 않습니다.
  */
 const BPM_STEP_FRAMES = 1.5;
 const BPM_STEP_WINDOW = 4;
 /**
- * 직선 맞춤, 계단 찾기를 할 만큼 긴 구간(박). 짧은 구간은 계단과 템포 변화를 구분할 수 없고 리타르단도처럼 고르지 않기도 해
- * 처음~끝 평균으로 잰다. 다음 구간이 영상과 같은 시각에 시작하게(海神 느린 10박: 직선 108 이면 뒤가 140ms 늦고, 평균 110.8)
+ * 직선 맞춤과 계단 찾기를 할 만큼 긴 구간의 박 수입니다. 짧은 구간은 계단과 템포 변화를 구분할 수 없고 리타르단도처럼 고르지 않기도 해서
+ * 처음~끝 평균으로 잽니다. 그래야 다음 구간이 영상과 같은 시각에 시작합니다(海神 느린 10박은 직선이 108이면 뒤가 140ms 늦고 평균은 110.8입니다).
  */
 const BPM_FIT_MIN_BEATS = 32;
 const BPM_STEP_MAX = 4;
 
 type BeatPiece = [start: number, end: number];
 
-/** 조각마다 따로 평행 이동한 직선들의 공통 기울기(박 하나의 프레임 수) */
+/** 조각마다 따로 평행 이동한 직선들이 함께 쓰는 기울기입니다(박 하나의 프레임 수) */
 function sharedSlope(positions: number[], pieces: BeatPiece[]): number {
     let covariance = 0;
     let variance = 0;
@@ -131,7 +131,7 @@ function sharedSlope(positions: number[], pieces: BeatPiece[]): number {
     return variance > 0 ? covariance / variance : positions[1] - positions[0];
 }
 
-/** 박 하나가 period 프레임일 때 조각마다 가장 잘 맞춘 박 위치와의 차이 */
+/** 박 하나가 period 프레임일 때 조각마다 가장 잘 맞춘 박 위치와의 차이입니다. */
 function beatResiduals(
     positions: number[],
     pieces: BeatPiece[],
@@ -187,25 +187,25 @@ function beatPieces(positions: number[]): BeatPiece[] {
 }
 
 export interface Vid2bmapBpmChoice {
-    /** 제안 값: 정수, 0.5, 0.1, 0.01 중 구간 끝까지 맞는 첫 값 */
+    /** 제안 값입니다. 정수, 0.5, 0.1, 0.01 중 구간 끝까지 맞는 첫 값을 고릅니다. */
     bpm: number;
-    /** 구간 전체 직선 맞춤 측정값(소수 둘째 자리) */
+    /** 구간 전체를 직선에 맞춰 잰 값입니다(소수 둘째 자리) */
     measuredBpm: number;
-    /** 영상 자체의 흔들림(직선에서 가장 먼 박, 프레임) */
+    /** 영상 자체의 흔들림입니다(직선에서 가장 먼 박, 프레임) */
     noiseFrames: number;
-    /** 정수로 뒀을 때 구간 안 가장 큰 어긋남(프레임): 정수가 아닌 값을 고른 이유 */
+    /** 정수로 뒀을 때 구간 안에서 가장 크게 어긋나는 프레임 수입니다. 정수가 아닌 값을 고른 이유가 됩니다. */
     integerDriftFrames: number;
-    /** 이 BPM 으로 계산한 박이 구간 안에서 가장 크게 어긋나는 프레임 */
+    /** 이 BPM으로 계산한 박이 구간 안에서 가장 크게 어긋나는 프레임 수입니다. */
     driftAt: (bpm: number) => number;
 }
 
 /**
- * 영상으로 잰 BPM, 제안 값. 박마다 걸린 프레임 위치(positions, 박마다 하나)를 구간 전체로 직선에 맞춰 재고
- * (60fps 로도 0.01~0.02 BPM 정밀도: Altale 89.983, アルストロメリア 143.994, GAIA 179.986),
- * 정수, 0.5, 0.1, 0.01 순으로 그 값의 박 위치가 구간 끝까지 영상 흔들림 + 0.5프레임 안에 드는 첫 값을 고른다.
- * 222.22 곡은 300박이면 222.2(정수 222 는 끝에서 3.8프레임 어긋남), 짧은 구간이면 그 안에서 구분되지 않아 222.
- * 박 위치가 한꺼번에 밀린 계단은 앞뒤를 따로 맞춘다. 海神 시작 구간은 70박째에서 3프레임 밀려 통째로 재면 159.84, 나눠 재면 160.01.
- * framesToBpm: 박 하나의 프레임 수, BPM(박자표 분모 반영)
+ * 영상으로 잰 BPM과 제안 값을 구합니다. 박마다 걸린 프레임 위치(positions, 박마다 하나)를 구간 전체로 직선에 맞춰 잽니다.
+ * 60fps로도 0.01~0.02 BPM 정밀도가 나옵니다(Altale은 89.983, アルストロメリア는 143.994, GAIA는 179.986).
+ * 그다음 정수, 0.5, 0.1, 0.01 순으로 그 값의 박 위치가 구간 끝까지 영상 흔들림 + 0.5프레임 안에 드는 첫 값을 고릅니다.
+ * 222.22 곡은 300박이면 222.2를 고르고(정수 222는 끝에서 3.8프레임 어긋납니다), 짧은 구간이면 그 안에서 구분되지 않아 222를 고릅니다.
+ * 박 위치가 한꺼번에 밀린 계단은 앞뒤를 따로 맞춥니다. 海神 시작 구간은 70박째에서 3프레임 밀려 통째로 재면 159.84이고 나눠 재면 160.01입니다.
+ * framesToBpm은 박 하나의 프레임 수를 BPM(박자표 분모 반영)으로 바꾸는 함수입니다.
  */
 export function chooseVid2bmapBpm(
     positions: number[],
@@ -221,7 +221,7 @@ export function chooseVid2bmapBpm(
         Math.max(...values.map((value) => Math.abs(value)));
     const noiseFrames = largest(beatResiduals(positions, pieces, slope));
     const measured = framesToBpm(slope);
-    // BPM = K ÷ 박 하나의 프레임 수
+    // BPM은 K를 박 하나의 프레임 수로 나눈 값입니다.
     const scale = framesToBpm(1);
     const driftAt = (bpm: number) =>
         largest(beatResiduals(positions, pieces, scale / bpm));
@@ -240,32 +240,32 @@ export function chooseVid2bmapBpm(
     };
 }
 
-/** 템포가 바뀌었다고 볼 차이(비율) */
+/** 템포가 바뀌었다고 볼 차이(비율)입니다. */
 const TEMPO_TOLERANCE = 0.015;
 /**
- * 박 단위로 맞출 박: 이어진 두 박의 합이 구간 BPM 보다 이만큼(프레임) 넘게 벗어난 곳.
- * 정수 프레임 흔들림(22, 23 번갈아)은 두 박을 합치면 1프레임 안이라 걸리지 않는다
+ * 박 단위로 맞출 박은 이어진 두 박의 합이 구간 BPM보다 이만큼(프레임) 넘게 벗어난 곳입니다.
+ * 정수 프레임 흔들림(22, 23 번갈아)은 두 박을 합치면 1프레임 안이라 걸리지 않습니다.
  */
 const TEMPO_EVENT_PAIR_FRAMES = 2.5;
-/** 박 단위로 맞출 때 모든 박이 영상 박자선에서 이 안(프레임, 60fps 25ms) */
+/** 박 단위로 맞출 때 모든 박이 영상 박자선에서 이 안(프레임, 60fps 25ms)에 들어야 합니다. */
 const TEMPO_BEAT_TOLERANCE_FRAMES = 1.5;
-/** 구간 BPM 으로 가는 박도 영상에서 이만큼(프레임, 60fps 42ms) 넘게 벌어지면 박 단위로 바로잡는다. 정수 프레임 흔들림 1 + 박 단위 끝 1.5 */
+/** 구간 BPM으로 가는 박도 영상에서 이만큼(프레임, 60fps 42ms) 넘게 벌어지면 박 단위로 바로잡습니다. 정수 프레임 흔들림 1에 박 단위 끝 1.5를 더한 값입니다. */
 const TEMPO_DRIFT_LIMIT_FRAMES = 2.5;
-/** 박 단위 구간을 끝낼 BPM 은 뒤따르는 이만큼의 박까지 보고 고른다 */
+/** 박 단위 구간을 끝낼 BPM은 뒤따르는 이만큼의 박까지 보고 고릅니다. */
 const TEMPO_SETTLE_BEATS = 16;
-/** 한 번에 보는 박 수: 이만큼 이어져야 바뀐 것으로 본다 */
+/** 한 번에 보는 박 수이며 이만큼 이어져야 바뀐 것으로 봅니다. */
 const TEMPO_WINDOW = 8;
 
 /**
- * 템포 변화, 타이밍 포인트 제안.
- * vid2bmap 보정 전 실제 프레임(beat_frames)으로 박 간격을 잰다. 보정된 박자선(chart_bar)은 ±10% 흔들린다.
- * 놓친 박자선(간격 ≈ 2박)은 둘로 나누고, 8박 중앙값이 1.5% 넘게 바뀐 곳을 경계로(Altale: 2~62마디 90.00, 63마디부터 83.06).
- * 첫 박자선은 beat_frames 의 격자 줄에서 판정선 줄까지 줄 수만큼(한 줄 = 한 프레임) 뒤의 박자선과 짝짓는다.
+ * 템포 변화와 타이밍 포인트를 제안합니다.
+ * vid2bmap 보정 전 실제 프레임(beat_frames)으로 박 간격을 잽니다. 보정된 박자선(chart_bar)은 +-10% 흔들립니다.
+ * 놓친 박자선(간격 약 2박)은 둘로 나누고, 8박 중앙값이 1.5% 넘게 바뀐 곳을 경계로 삼습니다(Altale은 2~62마디가 90.00이고 63마디부터 83.06입니다).
+ * 첫 박자선은 beat_frames의 격자 줄에서 판정선 줄까지 줄 수만큼(한 줄이 한 프레임) 뒤의 박자선과 짝짓습니다.
  */
 /**
- * 박마다 걸린 원본 프레임 수: 박은 노트 배치와 같은 AI 박자선(barRows, 읽을 때 빈 곳을 메움)으로 세고,
- * 시각은 그 선마다 짝지은 원본 프레임 박자선(beat_frames, 프레임 빠짐 보정 전)으로. 짝이 없는 선은 앞뒤 짝의 차이로 채운다.
- * firstIndex, 끝 = 원본 프레임 박자선이 덮는 처음, 마지막 박자선
+ * 박마다 걸린 원본 프레임 수를 구합니다. 박은 노트 배치와 같은 AI 박자선(barRows, 읽을 때 빈 곳을 메움)으로 세고,
+ * 시각은 그 선마다 짝지은 원본 프레임 박자선(beat_frames, 프레임 빠짐 보정 전)으로 잽니다. 짝이 없는 선은 앞뒤 짝의 차이로 채웁니다.
+ * firstIndex와 끝은 원본 프레임 박자선이 덮는 처음과 마지막 박자선입니다.
  */
 function readBeatTrack(result: Vid2bmapResult) {
     const fps = result.fps;
@@ -287,8 +287,8 @@ function readBeatTrack(result: Vid2bmapResult) {
 }
 
 /**
- * 지금 타이밍이 영상 박자선과 얼마나 어긋나는지: 박마다 (타이밍으로 계산한 시각 − 영상 시각)에서
- * 평균(음원 오프셋 몫)을 빼고 가장 큰 값. 템포 제안과 같은 한도(2.5프레임) 안이면 영상과 맞는 것으로 본다
+ * 지금 타이밍이 영상 박자선과 얼마나 어긋나는지 구합니다. 박마다 (타이밍으로 계산한 시각 - 영상 시각)에서
+ * 평균(음원 오프셋 몫)을 뺀 값 가운데 가장 큰 값입니다. 템포 제안과 같은 한도(2.5프레임) 안이면 영상과 맞는 것으로 봅니다.
  */
 export function vid2bmapTimingDrift(
     result: Vid2bmapResult,
@@ -328,8 +328,8 @@ export function detectVid2bmapTempoChanges(
     if (!track) return null;
     const { fps, durations, firstIndex } = track;
 
-    // 박 간격은 정수 프레임이라 83 BPM(43.37프레임)이면 43, 44 가 번갈아 나온다. 중앙값은 한쪽으로 쏠려
-    // 양 끝 하나씩 뺀 평균으로 본다
+    // 박 간격은 정수 프레임이라 83 BPM(43.37프레임)이면 43과 44가 번갈아 나옵니다. 중앙값은 한쪽으로 쏠리므로
+    // 양 끝 하나씩 뺀 평균으로 봅니다.
     const trimmedMean = (values: number[]) => {
         if (values.length <= 2) {
             return (
@@ -358,7 +358,7 @@ export function detectVid2bmapTempoChanges(
             Math.abs(windowMedian(beat + 4) - current.frames) / current.frames >
                 TEMPO_TOLERANCE;
         if (!moved || !settled) continue;
-        // 바뀐 박을 정확히: 앞은 지금 템포, 뒤는 새 템포에 가장 잘 맞게 나누는 곳
+        // 바뀐 박을 정확히 잡으려고, 앞은 지금 템포에 뒤는 새 템포에 가장 잘 맞는 곳에서 나눕니다.
         const next = trimmedMean(
             durations.slice(beat + 4, beat + 4 + TEMPO_WINDOW * 2)
         );
@@ -394,7 +394,7 @@ export function detectVid2bmapTempoChanges(
         });
         beat = split + TEMPO_WINDOW;
     }
-    // 구간 값은 구간 전체로 다시 재고, 8박보다 짧거나 앞 구간과 사실상 같은 템포면 합친다
+    // 구간 값은 구간 전체로 다시 재고, 8박보다 짧거나 앞 구간과 사실상 같은 템포면 합칩니다.
     const measure = (start: number, end: number) =>
         trimmedMean(durations.slice(start, end));
     let merged = true;
@@ -420,7 +420,7 @@ export function detectVid2bmapTempoChanges(
         }
     }
 
-    // 구간이 하나여도 구간 전체로: 처음 16박만 재면 흔들림이 남는다(アルストロメリア: 144.83, 전체 144.0)
+    // 구간이 하나여도 구간 전체로 잽니다. 처음 16박만 재면 흔들림이 남습니다(アルストロメリア는 144.83이고 전체로 재면 144.0입니다).
     segments.forEach((segment, index) => {
         segment.frames = measure(
             segment.start,
@@ -433,7 +433,7 @@ export function detectVid2bmapTempoChanges(
         ((60 * fps) / frameCount) *
         (beatTicksOf(point) / CHART_TICKS_PER_QUARTER);
     const origin = sorted[0];
-    // 박마다 걸린 프레임을 이어 붙인 박 위치: 구간마다 직선으로 맞춰 BPM 을 고른다(B′)
+    // 박마다 걸린 프레임을 이어 붙인 박 위치에서 구간마다 직선으로 맞춰 BPM을 고릅니다(B')
     const positions = [0];
     for (const duration of durations) {
         positions.push(positions[positions.length - 1] + duration);
@@ -446,7 +446,7 @@ export function detectVid2bmapTempoChanges(
     const first = chooseVid2bmapBpm(positionsOf(0), (frameCount) =>
         toBpm(frameCount, origin)
     );
-    // 지금 시작 BPM 으로 구간 끝까지 영상과 맞으면 제안하지 않는다(사람이 넣은 222.22 를 222.2 로 바꾸지 않게)
+    // 지금 시작 BPM으로 구간 끝까지 영상과 맞으면 제안하지 않습니다. 사람이 넣은 222.22를 222.2로 바꾸지 않으려는 조건입니다.
     const startMismatch =
         first.driftAt(origin.bpm) > first.noiseFrames + BPM_DRIFT_MARGIN_FRAMES
             ? {
@@ -458,8 +458,8 @@ export function detectVid2bmapTempoChanges(
               }
             : null;
 
-    // 박마다 쓸 BPM: 꾸준한 곳은 구간 BPM(B′) 하나, 영상이 그 BPM 에서 벗어난 박만
-    // 영상 박자선에서 1.5프레임 안에 드는 가장 긴 정수 BPM 으로 이어 붙이고 끝나면 구간 BPM 으로 돌아온다
+    // 박마다 쓸 BPM을 정합니다. 꾸준한 곳은 구간 BPM(B') 하나를 쓰고, 영상이 그 BPM에서 벗어난 박만
+    // 영상 박자선에서 1.5프레임 안에 드는 가장 긴 정수 BPM으로 이어 붙입니다. 끝나면 구간 BPM으로 돌아옵니다.
     const beatCount = durations.length;
     const ticks = Array.from({ length: beatCount }, (_, beat) =>
         Math.round(vid2bmapTickAt(firstIndex + beat, firstBarTick, sorted))
@@ -481,7 +481,7 @@ export function detectVid2bmapTempoChanges(
     );
     const segmentBpm = segments.map((segment, index) => {
         if (index === 0) return startBpm;
-        // 이미 그 자리에 타이밍 포인트가 있으면 그 값을 따른다
+        // 이미 그 자리에 타이밍 포인트가 있으면 그 값을 따릅니다.
         const existing = sorted.find(
             (point) => point.tick === ticks[segment.start]
         );
@@ -489,7 +489,7 @@ export function detectVid2bmapTempoChanges(
     });
     const periodAt = (beat: number) =>
         scaleAt(beat) / segmentBpm[segmentOf(beat)];
-    // 짧은 구간(리타르단도 등)은 통째로, 꾸준한 구간은 벗어난 박만 박 단위로
+    // 짧은 구간(리타르단도 등)은 통째로 맞추고, 꾸준한 구간은 벗어난 박만 박 단위로 맞춥니다.
     const event = durations.map((_, beat) => {
         const index = segmentOf(beat);
         const end = segments[index + 1]?.start ?? beatCount;
@@ -509,7 +509,7 @@ export function detectVid2bmapTempoChanges(
     const beatBpm: number[] = [];
     let model = positions[0];
     for (let beat = 0; beat < beatCount;) {
-        // 첫 타이밍 자리까지의 박은 시작 BPM 그대로(그 앞엔 포인트를 둘 수 없다)
+        // 첫 타이밍 자리까지의 박은 시작 BPM을 그대로 씁니다(그 앞에는 포인트를 둘 수 없습니다)
         if (ticks[beat] <= origin.tick) {
             event[beat] = false;
             beatBpm.push(startBpm);
@@ -520,7 +520,7 @@ export function detectVid2bmapTempoChanges(
         if (!event[beat]) {
             const bpm = segmentBpm[segmentOf(beat)];
             const next = model + scaleAt(beat) / bpm;
-            // 두 박씩 봐선 안 걸리는 완만한 흐름도 영상에서 2.5프레임 넘게 벌어지면 이 박부터 바로잡는다
+            // 두 박씩 봐서는 안 걸리는 완만한 흐름도 영상에서 2.5프레임 넘게 벌어지면 이 박부터 바로잡습니다.
             if (
                 Math.abs(next - positions[beat + 1]) <= TEMPO_DRIFT_LIMIT_FRAMES
             ) {
@@ -533,7 +533,7 @@ export function detectVid2bmapTempoChanges(
         }
         const start = beat;
         const scale = scaleAt(start);
-        // 박 하나 프레임 수가 [low, high] 면 start 뒤 박이 모두 영상 박에서 1.5프레임 안
+        // 박 하나 프레임 수가 [low, high]이면 start 뒤 박이 모두 영상 박에서 1.5프레임 안에 듭니다.
         let low = 0;
         let high = Number.POSITIVE_INFINITY;
         let reach = start;
@@ -562,7 +562,7 @@ export function detectVid2bmapTempoChanges(
         }
         let bpm: number;
         if (range) {
-            // 끝 박 하나(정수 프레임 ±1)가 아니라 뒤따르는 박들에 맞는 값: 박 단위 구간이 끝날 때마다 치우침이 쌓이지 않게
+            // 끝 박 하나(정수 프레임 +-1)에 맞추지 않고 뒤따르는 박들에 맞는 값을 고릅니다. 박 단위 구간이 끝날 때마다 치우침이 쌓이지 않게 하기 위해서입니다.
             const settle = (candidate: number) => {
                 let at = model + ((reach - start) * scale) / candidate;
                 let worst = Math.abs(at - positions[reach]);
@@ -588,7 +588,7 @@ export function detectVid2bmapTempoChanges(
                 if (settle(candidate) < settle(bpm)) bpm = candidate;
             }
         } else {
-            // 정수로는 한 박도 못 맞추면 그 박만 정확히
+            // 정수로는 한 박도 못 맞추면 그 박만 정확히 맞춥니다.
             reach = start + 1;
             bpm = Math.round((scale / (positions[reach] - model)) * 100) / 100;
         }
@@ -597,7 +597,7 @@ export function detectVid2bmapTempoChanges(
         beat = reach;
     }
 
-    // BPM 이 바뀌는 박: 타이밍 포인트. 박 단위로 맞춘 박 바로 뒤의 포인트는 같은 카드로 묶는다
+    // BPM이 바뀌는 박에 타이밍 포인트를 둡니다. 박 단위로 맞춘 박 바로 뒤의 포인트는 같은 카드로 묶습니다.
     const changes: Vid2bmapTempoChange[] = [];
     let previousBpm = startBpm;
     for (let beat = 0; beat < beatCount; beat += 1) {
@@ -606,7 +606,7 @@ export function detectVid2bmapTempoChanges(
         previousBpm = bpm;
         if (bpm === fromBpm) continue;
         const tick = ticks[beat];
-        // 첫 타이밍 앞이거나 이미 그 자리에 타이밍 포인트가 있으면 넣지 않는다
+        // 첫 타이밍 앞이거나 이미 그 자리에 타이밍 포인트가 있으면 넣지 않습니다.
         if (tick <= origin.tick || sorted.some((point) => point.tick === tick))
             continue;
         const index = segmentOf(beat);
@@ -640,8 +640,8 @@ export function detectVid2bmapTempoChanges(
 }
 
 /**
- * 시작 타이밍의 BPM, 박자, 시각을 바꾼다. 에디터에서 그 칸을 고치는 것과 같다(뒤 포인트의 박 위치는 그대로).
- * 박자는 x/4 로(영상 추정은 3/4, 4/4 만). 시각을 바꾸면 음원 오프셋을 옮기는 것이라 모든 포인트의 시각을 같은 만큼 옮긴다
+ * 시작 타이밍의 BPM, 박자, 시각을 바꿉니다. 에디터에서 그 칸을 고치는 것과 같습니다(뒤 포인트의 박 위치는 그대로입니다).
+ * 박자는 x/4로 바꿉니다(영상 추정은 3/4와 4/4만 씁니다). 시각을 바꾸면 음원 오프셋을 옮기는 것이라 모든 포인트의 시각을 같은 만큼 옮깁니다.
  */
 export function applyVid2bmapStartTiming(
     timingPoints: ChartTimingPoint[],

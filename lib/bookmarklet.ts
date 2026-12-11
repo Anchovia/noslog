@@ -9,9 +9,9 @@ import { type Locale, localizePath } from "@/lib/i18n/routing";
 interface SyncTokenPayload {
     userId: number;
     version: number;
-    // 발급 시각(초). 만료 규칙 전에 만든 토큰에는 없다
+    // 발급 시각(초)입니다. 만료 규칙 전에 만든 토큰에는 없습니다.
     iat?: number;
-    // 2단계를 켠 관리자 세션에서 발급했을 때만 true. 토큰으로는 세션의 2단계 값을 볼 수 없어 발급 때 새긴다
+    // 2단계를 켠 관리자 세션에서 발급했을 때만 true입니다. 토큰으로는 세션의 2단계 값을 볼 수 없어 발급 때 새깁니다.
     adminMfa?: true;
 }
 
@@ -23,12 +23,12 @@ export type SyncTokenVerification =
 const DAY_MS = 24 * 60 * 60 * 1000;
 const USER_SYNC_TOKEN_LIFETIME_MS = 180 * DAY_MS;
 const ADMIN_SYNC_TOKEN_LIFETIME_MS = 30 * DAY_MS;
-// 발급 시각이 없는 옛 토큰은 역할과 상관없이 이때까지만 받는다(만료 규칙을 넣은 날부터 180일)
+// 발급 시각이 없는 옛 토큰은 역할과 상관없이 이때까지만 받습니다(만료 규칙을 넣은 날부터 180일).
 export const LEGACY_SYNC_TOKEN_EXPIRES_AT = new Date(
     "2027-04-27T00:00:00+09:00"
 );
 
-// /api/receiveJacket 의 상한(MAX_COLLECTED_JACKET_BYTES)과 같은 값: 넘는 파일은 보내지 않는다
+// /api/receiveJacket의 상한(MAX_COLLECTED_JACKET_BYTES)과 같은 값이며 넘는 파일은 보내지 않습니다.
 const MAX_JACKET_BYTES = 1024 * 1024;
 
 const bookmarkletCopy = {
@@ -121,7 +121,7 @@ export function createSyncToken(
     return `${encodedPayload}.${sign(encodedPayload)}`;
 }
 
-/** 역할별 만료: 관리자는 사용자 행을 읽어야 알 수 있어 서명 확인과 따로 묻는다 */
+/** 역할별 만료입니다. 관리자는 사용자 행을 읽어야 알 수 있어 서명 확인과 따로 묻습니다. */
 export function isSyncTokenExpired(
     payload: SyncTokenPayload,
     role: UserRole,
@@ -178,7 +178,7 @@ export function verifySyncToken(
         return { status: "invalid" };
     }
 
-    // 역할을 읽기 전이라 가장 긴 일반 사용자 기한으로 먼저 거른다
+    // 역할을 읽기 전이라 가장 긴 일반 사용자 기한으로 먼저 거릅니다.
     if (isSyncTokenExpired(payload as SyncTokenPayload, "user", now)) {
         return { status: "expired" };
     }
@@ -186,9 +186,9 @@ export function verifySyncToken(
     return { status: "valid", payload: payload as SyncTokenPayload };
 }
 
-// 북마크에는 짧은 로더만 담는다. 모바일 Chrome 은 붙여 넣은 북마크 주소를 5,000자에서 잘라
-// 본체를 통째로 담던 1만 자짜리 북마클릿이 실행조차 되지 않았다. 본체는 /api/bookmarklet 이 내려주고,
-// 토큰은 주소가 아니라 스크립트 태그의 data-token 으로 넘겨 요청 주소, 서버 로그에 남지 않게 한다
+// 북마크에는 짧은 로더만 담습니다. 모바일 Chrome은 붙여 넣은 북마크 주소를 5,000자에서 잘라
+// 본체를 통째로 담던 1만 자짜리 북마클릿이 실행조차 되지 않았습니다. 본체는 /api/bookmarklet이 내려주고,
+// 토큰은 주소가 아니라 스크립트 태그의 data-token으로 넘겨 요청 주소와 서버 로그에 남지 않게 합니다.
 export function createBookmarkletHref(
     appOrigin: string,
     token: string,
@@ -201,10 +201,10 @@ export function createBookmarkletHref(
     return `javascript:${encodeURIComponent(code)}`;
 }
 
-// 로더가 불러오는 동기화 본체: 토큰은 담지 않고, 자기를 불러온 스크립트 태그에서 읽는다
-// 창 모양은 공용 규칙 값을 그대로 옮긴다(공식 사이트 위라 CSS 변수를 못 읽음). 크기, 굵기는 TOKEN_VALUES, 색은 tokens/colors.css 다크 값을
-// 글자로 적었다. 떠 있는 창(elevated, overlay-shadow, radius/large), 결과 링크 = 주 버튼, 닫기 = 보조 버튼,
-// 상태는 글자만(실패만 위험 글자색, 바쁠 때만 공용 스피너와 같은 270° 호)
+// 로더가 불러오는 동기화 본체입니다. 토큰은 담지 않고 자기를 불러온 스크립트 태그에서 읽습니다.
+// 창 모양은 공용 규칙 값을 그대로 옮깁니다(공식 사이트 위라 CSS 변수를 못 읽습니다). 크기와 굵기는 TOKEN_VALUES, 색은 tokens/colors.css 다크 값을
+// 글자로 적었습니다. 떠 있는 창(elevated, overlay-shadow, radius/large)을 따르고, 결과 링크는 주 버튼, 닫기는 보조 버튼입니다.
+// 상태는 글자만 쓰고(실패만 위험 글자색), 바쁠 때만 공용 스피너와 같은 270도 호를 씁니다.
 export function createBookmarkletScript(
     appOrigin: string,
     locale: Locale = "ko"
@@ -227,7 +227,7 @@ export function createBookmarkletScript(
         locale === "en"
             ? TOKEN_VALUES.typeRole.latin
             : TOKEN_VALUES.typeRole.cjk;
-    // 남의 사이트 위 창이라 폭 단계를 따르지 않고 컨트롤 높이 medium(--nl-control-height-medium 40)을 쓴다
+    // 남의 사이트 위 창이라 폭 단계를 따르지 않고 컨트롤 높이 medium(--nl-control-height-medium 40)을 씁니다.
     const controlHeight = space[32] + space[8];
     const receiveUrlString = receiveUrl.toString();
     const resultUrl = new URL(

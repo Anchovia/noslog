@@ -1,7 +1,7 @@
 /**
- * 공개 뷰어의 트릴 모양: 게임처럼 두 자리를 합친 범위 전체에 육각형을 촘촘히 쌓고,
- * 육각형마다 그때 치는 자리 쪽만 진하게, 반대편은 범위 끝까지 옅어지게 그린다(좌우가 번갈아 흔들려 보인다).
- * 육각형 길이는 표시용: 번갈아 치는 간격(trillSnapDivisor)과 따로, 사분음표의 1/12(90 BPM 약 56ms, Altale 영상 실측 약 50ms).
+ * 공개 뷰어의 트릴 모양입니다. 게임처럼 두 자리를 합친 범위 전체에 육각형을 촘촘히 쌓고,
+ * 육각형마다 그때 치는 자리 쪽만 진하게, 반대편은 범위 끝까지 옅어지게 그립니다(좌우가 번갈아 흔들려 보입니다).
+ * 육각형 길이는 표시용이며 번갈아 치는 간격(trillSnapDivisor)과 따로 사분음표의 1/12입니다(90 BPM 약 56ms, Altale 영상 실측 약 50ms)
  */
 import type { ChartNote } from "./schema";
 
@@ -17,7 +17,7 @@ export interface TrillHex extends TrillRange {
     endTick: number;
 }
 
-/** 두 자리를 합친 범위(머리, 끝 막대, 육각형 폭) */
+/** 두 자리를 합친 범위입니다(머리, 끝 막대, 육각형 폭). */
 export function trillUnion(note: ChartNote): TrillRange {
     const pairLane = note.pairLane ?? note.lane;
     const pairWidth = note.pairWidth ?? note.width;
@@ -26,7 +26,7 @@ export function trillUnion(note: ChartNote): TrillRange {
     return { lane, width: right - lane };
 }
 
-/** 육각형 목록: 첫째는 첫 자리, 다음부터 번갈아. lane, width 는 그 육각형에서 진하게 칠할 자리 */
+/** 육각형 목록입니다. 첫째는 첫 자리이고 다음부터 번갈아 갑니다. lane과 width는 그 육각형에서 진하게 칠할 자리입니다. */
 export function trillHexes(note: ChartNote, ticksPerQuarter: number) {
     const step = Math.max(
         1,
@@ -50,8 +50,8 @@ export function trillHexes(note: ChartNote, ticksPerQuarter: number) {
 }
 
 /**
- * 범위 안에서 진한 구간(0~1). 그 밖은 범위 끝으로 갈수록 옅어진다.
- * fadeLeft, fadeRight = 그쪽에 옅어지는 구간이 있는지
+ * 범위 안에서 진한 구간(0~1)입니다. 그 밖은 범위 끝으로 갈수록 옅어집니다.
+ * fadeLeft와 fadeRight는 그쪽에 옅어지는 구간이 있는지 나타냅니다.
  */
 export function trillSolidSpan(active: TrillRange, union: TrillRange) {
     const from = (active.lane - union.lane) / union.width;

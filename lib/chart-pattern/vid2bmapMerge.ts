@@ -19,8 +19,8 @@ const FRACTION_GLYPHS: Record<string, string> = {
 };
 
 /**
- * 틱, 「N마디 M박」(박 안 위치는 분수 글자). 타이밍 포인트마다 새 마디가 시작한다고 본다(에디터 마디 번호와 같다).
- * 첫 포인트보다 앞은 0마디, 음수 마디.
+ * 틱을 N마디 M박(박 안 위치는 분수 글자)으로 나타냅니다. 타이밍 포인트마다 새 마디가 시작한다고 봅니다(에디터 마디 번호와 같습니다).
+ * 첫 포인트보다 앞은 0마디와 음수 마디입니다.
  */
 export function chartPositionLabel(
     tick: number,
@@ -65,21 +65,21 @@ export interface Vid2bmapMergeItem {
     current: ChartNote[];
     incoming: ChartNote[];
     fields: ChartNoteDiffField[];
-    /** 내 초안에만 있는 노트가 가져올 노트와 겹침: 남기면 넣을 수 없으니 기본은 빼기 */
+    /** 내 초안에만 있는 노트가 가져올 노트와 겹친 경우입니다. 남기면 넣을 수 없으니 기본은 뺍니다. */
     blocksIncoming?: boolean;
 }
 
 export interface Vid2bmapMergePlan {
     items: Vid2bmapMergeItem[];
-    /** 지금 초안의 마지막 노트 뒤: 목록 대신 한꺼번에 넣거나 뺀다 */
+    /** 지금 초안의 마지막 노트 뒤 노트는 목록 대신 한꺼번에 넣거나 뺍니다. */
     newSection: ChartNote[];
     sameCount: number;
 }
 
 /**
- * 비교 결과, 고를 항목. 같은 틱에서 칸이 안 겹쳐 「내 초안에만 + 가져온 것에만」 으로 갈린 것은 한 항목(moved)으로 묶는다.
- * 기본 선택(defaultVid2bmapChoice): 달라짐, 옮겨짐, 초안 범위 안 새 노트 = 가져온 것, 내 초안에만 = 내 것
- * (가져올 노트와 겹치면 빼기: 예: 글리산도 가로대를 일반 노트로 두 번 읽어 초안에 들어가 있던 것).
+ * 비교 결과와 고를 항목입니다. 같은 틱에서 칸이 안 겹쳐 내 초안에만 있는 것과 가져온 것에만 있는 것으로 갈린 노트는 한 항목(moved)으로 묶습니다.
+ * 기본 선택(defaultVid2bmapChoice)은 달라짐, 옮겨짐, 초안 범위 안 새 노트면 가져온 것이고, 내 초안에만 있으면 내 것입니다
+ * (가져올 노트와 겹치면 뺍니다. 예를 들어 글리산도 가로대를 일반 노트로 두 번 읽어 초안에 들어가 있던 것이 그런 경우입니다)
  */
 export function planVid2bmapMerge(
     current: ChartNote[],
@@ -153,7 +153,7 @@ export function defaultVid2bmapChoice(item: Vid2bmapMergeItem): Vid2bmapChoice {
         : "incoming";
 }
 
-/** 고른 대로 합친 노트 목록과 새로 들어간 노트 id. 같은 노트는 내 것을 그대로 둔다 */
+/** 고른 대로 합친 노트 목록과 새로 들어간 노트 id 입니다. 같은 노트는 내 것을 그대로 둡니다. */
 export function applyVid2bmapMerge(
     current: ChartNote[],
     plan: Vid2bmapMergePlan,
@@ -176,7 +176,7 @@ export function applyVid2bmapMerge(
     };
 }
 
-/** 틱 길이, 「⅙박」, 「1½박」, 「2박」 (그 자리 박자표의 한 박 기준) */
+/** 틱 길이는 1/6박, 11/2박, 2박입니다(그 자리 박자표의 한 박 기준) */
 export function beatLengthLabel(ticks: number, beatTicks: number) {
     const whole = Math.floor(ticks / beatTicks);
     const remainder = Math.round(ticks - whole * beatTicks);

@@ -29,7 +29,7 @@ export const beatTicksOf = (
 const pointsByTick = new WeakMap<ChartTimingPoint[], ChartTimingPoint[]>();
 const pointsByTime = new WeakMap<ChartTimingPoint[], ChartTimingPoint[]>();
 
-/** 정렬했을 때 조건을 만족하는 마지막 포인트(없으면 맨 앞). 노트, 트릴 조각, 패널마다 불려서 정렬은 배열마다 한 번만 한다 */
+/** 정렬했을 때 조건을 만족하는 마지막 포인트를 찾습니다(없으면 맨 앞입니다). 노트, 트릴 조각, 패널마다 불려서 정렬은 배열마다 한 번만 합니다. */
 function findAnchor(
     points: ChartTimingPoint[],
     cache: WeakMap<ChartTimingPoint[], ChartTimingPoint[]>,
@@ -329,7 +329,7 @@ function getMeasureDurationMs(point: ChartTimingPoint) {
     );
 }
 
-/** 뷰어가 만드는 마디 표시 수: 표시를 만들지 않고 타이밍 구간마다 나눗셈으로 센다 */
+/** 뷰어가 만드는 마디 표시 수를 셉니다. 표시를 만들지 않고 타이밍 구간마다 나눗셈으로 셉니다. */
 export function countChartMeasures(document: ChartDocument) {
     const sorted = sortTimingPoints(document.timingPoints);
     const endTicks = document.notes
@@ -348,7 +348,7 @@ export function countChartMeasures(document: ChartDocument) {
                     document.ticksPerQuarter
         );
     }
-    // 뷰어는 마지막 패널을 채우려고 내용 끝의 박자로 4마디 뒤까지 표시를 만들고, 그 구간의 다음 포인트 박자도 쓴다
+    // 뷰어는 마지막 패널을 채우려고 내용 끝의 박자로 4마디 뒤까지 표시를 만들고 그 구간의 다음 포인트 박자도 씁니다.
     const active =
         sorted.findLast((point) => point.timeMs <= contentEndMs + 0.001) ??
         sorted[0];
@@ -527,7 +527,7 @@ export function formatRevisionDateTime(value: string | number | Date) {
     if (!Number.isFinite(timestamp)) return "-";
 
     // KST는 일광 절약 시간이 없으므로 실행 환경의 로케일에 맡기지 않고
-    // UTC 기준으로 9시간을 더해 항상 같은 24시간 문자열을 만든다.
+    // UTC 기준으로 9시간을 더해 항상 같은 24시간 문자열을 만듭니다.
     const kst = new Date(timestamp + 9 * 60 * 60 * 1_000);
     const month = String(kst.getUTCMonth() + 1).padStart(2, "0");
     const day = String(kst.getUTCDate()).padStart(2, "0");

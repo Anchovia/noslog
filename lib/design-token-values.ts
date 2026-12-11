@@ -1,6 +1,6 @@
 /**
- * CSS 변수를 읽지 못하는 그림(공유 카드 이미지, 캔버스)이 쓰는 토큰 값: `app/styles/tokens/` 의 값을 옮긴 것.
- * 토큰을 바꾸면 여기도 같이 바꾼다. DOM 이 있는 곳은 `readTokenPixels` 로 토큰을 직접 읽는다.
+ * CSS 변수를 읽지 못하는 그림(공유 카드 이미지, 캔버스)이 쓰는 토큰 값으로, `app/styles/tokens/`의 값을 옮긴 것입니다.
+ * 토큰을 바꾸면 여기도 같이 바꿉니다. DOM이 있는 곳은 `readTokenPixels`로 토큰을 직접 읽습니다.
  */
 export const TOKEN_VALUES = {
     spacing: {
@@ -59,7 +59,7 @@ export const TOKEN_VALUES = {
         default: 1,
         strong: 2,
     },
-    /** 글자 역할 값: tokens/typography.css 의 `.noslog-ui` 블록. 모든 언어가 같은 값이라 라틴, CJK 가 같다 */
+    /** 글자 역할 값은 tokens/typography.css의 `.noslog-ui` 블록과 같습니다. 모든 언어가 같은 값이라 라틴과 CJK가 같습니다. */
     typeRole: {
         latin: {
             pageTitleSize: 24,

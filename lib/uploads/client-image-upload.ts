@@ -11,7 +11,7 @@ interface ClientImageUploadGrant {
 
 const REENCODE_MAX_SIDE = 2048;
 
-// 긴 변만 상한에 맞추고 비율은 그대로 둔다. 작은 이미지는 키우지 않는다
+// 긴 변만 상한에 맞추고 비율은 그대로 둡니다. 작은 이미지는 키우지 않습니다.
 export function fitImageSize(
     width: number,
     height: number,
@@ -56,9 +56,9 @@ const EXTENSIONS: Record<string, string> = {
     "image/png": "png",
 };
 
-// 사진 속 위치 정보 같은 메타데이터를 올리지 않으려고 canvas 에 다시 그려 픽셀만 새 파일로 만든다.
-// WebP 를 못 만드는 브라우저(Safari)는 PNG 를 돌려줘 사진이 몇 MB 로 커지므로, JPEG 사진은 JPEG 로 다시 만든다.
-// 그래도 한도를 넘으면 지금처럼 원본을 올린다. 다시 만들기 때문에 올라가던 사진이 막히지 않게
+// 사진 속 위치 정보 같은 메타데이터를 올리지 않으려고 canvas에 다시 그려 픽셀만 새 파일로 만듭니다.
+// WebP를 못 만드는 브라우저(Safari)는 PNG를 돌려줘 사진이 몇 MB로 커지므로, JPEG 사진은 JPEG로 다시 만듭니다.
+// 그래도 한도를 넘으면 지금처럼 원본을 올립니다. 다시 만들기 때문에 올라가던 사진이 막히지 않게 하기 위해서입니다.
 export async function reencodeImageForUpload(file: File) {
     const image = await loadImage(file);
     const size = fitImageSize(image.naturalWidth, image.naturalHeight);

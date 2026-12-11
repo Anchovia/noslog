@@ -7,7 +7,7 @@ export const LOCALE_COOKIE_NAME = "noslog-locale";
 export const LOCALE_REQUEST_HEADER = "x-noslog-locale";
 
 const NON_LOCALIZED_PATH_PREFIXES = [
-    // 파트너가 부르는 OAuth, 메타데이터 주소(뮤즈캣 연동): 언어를 붙이지 않는다
+    // 파트너가 부르는 OAuth와 메타데이터 주소(뮤즈캣 연동)에는 언어를 붙이지 않습니다.
     "/.well-known",
     "/oauth",
     "/admin",

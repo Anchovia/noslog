@@ -1,6 +1,6 @@
 /**
- * NosLog 아이콘(확정 「04A flat-base」): 원 안의 앉은 고양이. 512 상자 기준 좌표(받은 파일 그대로).
- * 원 = 로고 색(identity-mark), 고양이 = 바탕색(surface/canvas): 앱, 탭 아이콘, 홈 머리, 프로필 카드, 공유 미리보기가 같이 쓴다
+ * NosLog 아이콘(`04A flat-base`)은 원 안의 앉은 고양이입니다. 512 상자 기준 좌표를 씁니다(받은 파일 그대로).
+ * 원은 로고 색(identity-mark), 고양이는 바탕색(surface/canvas)이며 앱, 탭 아이콘, 홈 머리, 프로필 카드, 공유 미리보기가 같이 씁니다.
  */
 export const BRAND_MARK_SIZE = 512;
 export const BRAND_MARK_CIRCLE = { cx: 256, cy: 256, r: 240 } as const;

@@ -126,8 +126,8 @@ export function getChartNoteHorizontalResizeHandle(
 ): ChartNoteHorizontalResizeHandle | null {
     const rightLane = note.lane + note.width;
 
-    // Keep a usable move target in the middle of a one-lane note while making
-    // each four-pixel visual handle easier to grab.
+    // 노트 하나짜리 레인의 가운데에 쓸 만한 이동 영역을 남기면서,
+    // 4픽셀짜리 시각 핸들을 더 잡기 쉽게 합니다.
     const insidePaddingInLanes = Math.min(0.42, 10 / Math.max(1, laneWidthPx));
     const outsidePaddingInLanes = includeOutside
         ? Math.min(0.3, 8 / Math.max(1, laneWidthPx))
@@ -354,7 +354,7 @@ export function getGlissandoSnapRenderPoints(
         });
 }
 
-/** 판정 수 = 게임 결과 화면의 노트 수: 글리산도는 가로대 하나가 판정 하나, 나머지는 노트 하나가 하나 */
+/** 판정 수는 게임 결과 화면의 노트 수입니다. 글리산도는 가로대 하나가 판정 하나이고, 나머지는 노트 하나가 하나입니다. */
 export function countChartJudgments(
     notes: ChartNote[],
     ticksPerQuarter: number
@@ -494,7 +494,7 @@ function occupancySegments(
         );
         const endTick = note.tick + note.durationTicks;
         const segments: ChartNoteOccupancySegment[] = [];
-        // 트릴 구간은 길이에 비례해 늘어나므로 상대 노트와 시간이 겹치는 구간만 만든다
+        // 트릴 구간은 길이에 비례해 늘어나므로 상대 노트와 시간이 겹치는 구간만 만듭니다.
         const firstIndex = Math.max(
             0,
             Math.ceil((fromTick - note.tick) / stepTicks) - 1
@@ -621,7 +621,7 @@ export function chartNotesOverlap(
         fromTick,
         toTick
     );
-    // 구간은 시작, 끝 틱 모두 오름차순이라, 시간이 겹치는 쌍만 앞으로 훑으면 된다
+    // 구간은 시작과 끝 틱 모두 오름차순이라, 시간이 겹치는 쌍만 앞으로 훑으면 됩니다.
     let secondStart = 0;
     for (const firstSegment of firstSegments) {
         while (
@@ -682,8 +682,8 @@ export function findChartNoteConflicts(
 }
 
 /**
- * 겹침이 있는지만 본다. 첫 겹침에서 멈추므로, 비교 중인 노트는 한 시점의 칸을 나눠 쓰는 28개를 넘지 않는다.
- * 목록이 필요 없는 서버 검사는 이것을 쓴다
+ * 겹침이 있는지만 봅니다. 첫 겹침에서 멈추므로, 비교 중인 노트는 한 시점의 칸을 나눠 쓰는 28개를 넘지 않습니다.
+ * 목록이 필요 없는 서버 검사는 이것을 씁니다.
  */
 export function hasChartNoteConflicts(
     notes: ChartNote[],

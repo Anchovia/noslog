@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-/** box: 「border-box」 면 안쪽 여백, 테두리까지 잰다(툴팁처럼 자기 폭으로 자리를 잡을 때) */
+/** box가 `border-box` 면 안쪽 여백과 테두리까지 잽니다(툴팁처럼 자기 폭으로 자리를 잡을 때) */
 export default function useElementWidth<Element extends HTMLElement>(
     box: ResizeObserverBoxOptions = "content-box"
 ) {

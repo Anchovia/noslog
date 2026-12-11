@@ -8,7 +8,7 @@ export const chartPianoColors = {
     white: hexToNumber(PIANO_COLORS.white),
     whiteAlt: hexToNumber(PIANO_COLORS.whiteAlt),
     black: hexToNumber(PIANO_COLORS.black),
-    // 눌린 건반: 공개 뷰어와 같은 손 색 섞는다
+    // 눌린 건반은 공개 뷰어와 같은 손 색을 섞습니다.
     pressedLeft: PRESSED_HAND_COLORS.left,
     pressedRight: PRESSED_HAND_COLORS.right,
 } as const;

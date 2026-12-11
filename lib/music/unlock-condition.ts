@@ -1,20 +1,20 @@
 import { type Difficulty, DIFFICULTY_ORDER } from "@/lib/music/difficulty";
 
 /**
- * 해금 조건 원문(BEMANIWiki 「Op.3での解禁方法」, 일본어) 해석.
- * 줄마다 「이벤트 이름 (별조각 수)」. 「, 」 로 시작하는 줄은 앞 이벤트가 끝난 뒤 옮겨 간 곳.
- * 괄호 숫자 4개 = Normal/Hard/Expert/Real, 3개 = Normal/Hard/Expert, 1개 = 곡 전체.
- * 숫자 3개 줄과 1개 줄이 같이 있으면 1개 줄이 Real 몫이다(예: 第四章 (19/29/33), 第八章 (20)).
- * 괄호 설명문은 버린다(解禁不要(誰でもプレー可能), 解禁不要). 줄 전체가 「곡」[난이도]解禁で出現 이면 앞 곡 조건.
+ * 해금 조건 원문(BEMANIWiki의 Op.3での解禁方法 문서, 일본어)을 해석합니다.
+ * 줄마다 이벤트 이름(별조각 수)이 있습니다. `, `로 시작하는 줄은 앞 이벤트가 끝난 뒤 옮겨 간 곳입니다.
+ * 괄호 숫자가 4개면 Normal/Hard/Expert/Real, 3개면 Normal/Hard/Expert, 1개면 곡 전체입니다.
+ * 숫자 3개 줄과 1개 줄이 같이 있으면 1개 줄이 Real 몫입니다(예를 들어 第四章 (19/29/33), 第八章 (20)).
+ * 괄호 설명문은 버립니다(解禁不要(誰でもプレー可能), 解禁不要). 줄 전체가 곡 이름 뒤 [난이도]解禁で出現 꼴이면 앞 곡 조건으로 봅니다.
  */
 export interface UnlockStep {
-    /** 이벤트, 곡 묶음 이름(원문): 번역 사전의 source_text */
+    /** 이벤트나 곡 묶음 이름(원문)입니다. 번역 사전의 source_text입니다. */
     name: string;
-    /** 이 난이도의 필요 별조각 수: 원문에 없으면 null */
+    /** 이 난이도의 필요 별조각 수입니다. 원문에 없으면 null입니다. */
     stardust: number | null;
-    /** 앞 이벤트가 끝난 뒤 옮겨 간 곳 */
+    /** 앞 이벤트가 끝난 뒤 옮겨 간 곳입니다. */
     moved: boolean;
-    /** 다른 곡의 이 난이도를 해금해야 나타남 */
+    /** 다른 곡의 이 난이도를 해금해야 나타납니다. */
     requires: { title: string; difficulty: string } | null;
 }
 
@@ -49,11 +49,11 @@ function parseLine(line: string): ParsedLine | null {
             moved,
             requires: { title: requires[1], difficulty: requires[2] },
         };
-    // 모르는 설명문: 이름이 없으면 원문 그대로 이름으로
+    // 모르는 설명문은 이름이 없으면 원문 그대로 이름으로 씁니다.
     return { name: name || text, counts: null, moved, requires: null };
 }
 
-/** 이 난이도에 해당하는 해금 단계: 원문이 없으면 빈 배열 */
+/** 이 난이도에 해당하는 해금 단계입니다. 원문이 없으면 빈 배열입니다. */
 export function unlockStepsFor(
     raw: string | null | undefined,
     difficulty: Difficulty

@@ -2,7 +2,7 @@ import type { Locale } from "@/lib/i18n/routing";
 
 export function formatProfilePlayTime(source: string | null, locale: Locale) {
     if (!source) return null;
-    // 북마클릿이 가져온 최근 플레이는 「2026/09/12 22:30」: 빗금 날짜는 ISO 로 바꿔야 읽힌다
+    // 북마클릿이 가져온 최근 플레이는 YYYY/MM/DD HH:mm 꼴이라 빗금 날짜를 ISO로 바꿔야 읽힙니다.
     const normalized = source
         .trim()
         .replace(/^(\d{4})\/(\d{1,2})\/(\d{1,2})/, (_, y, m, d) =>
@@ -27,8 +27,8 @@ export function formatProfilePlayTime(source: string | null, locale: Locale) {
     const part = (type: Intl.DateTimeFormatPartTypes) =>
         parts.find((value) => value.type === type)?.value ?? "";
     const time = `${part("hour").padStart(2, "0")}:${part("minute").padStart(2, "0")}`;
-    // ICU versions differ in combined-date literals (comma versus at). Keep
-    // the approved compact composition identical during SSR and hydration.
+    // ICU 버전마다 날짜와 시각을 합친 문자열이 다릅니다(쉼표와 at).
+    // 승인된 간결한 조합을 SSR과 하이드레이션에서 똑같이 유지합니다.
     const label =
         locale === "ko"
             ? `${part("month").padStart(2, "0")}.${part("day").padStart(2, "0")} ${time}`
@@ -38,7 +38,7 @@ export function formatProfilePlayTime(source: string | null, locale: Locale) {
     return { label, dateTime: date.toISOString() };
 }
 
-/** 베스트 기록의 달성 날짜: 올해면 월, 일, 지난해 것은 연도까지. 시각은 두지 않는다 */
+/** 베스트 기록의 달성 날짜를 만듭니다. 올해면 월과 일을, 지난해 것은 연도까지 적고 시각은 두지 않습니다. */
 export function formatProfileRecordDate(
     source: string | null,
     locale: Locale,

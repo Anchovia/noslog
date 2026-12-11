@@ -1760,7 +1760,7 @@ export const koMessages = {
     "record.bestDifference": "최고 점수 대비",
     "record.timingBias": "타이밍 편향",
     "record.balanced": "균형",
-    // Public Tier browser.
+    // Public Tier browser
     "tiers.loadError": "서열 데이터를 불러오지 못했습니다.",
     "tiers.removeCondition": "{condition} 조건 해제",
     "tiers.weight.modePerSong": "{mode} Pianist · 1곡 기준",
@@ -2383,7 +2383,7 @@ export const koMessages = {
     "achievement.condition.minute-waltz.1": "小犬のワルツ S 이상",
     "achievement.condition.minute-waltz.2": "小犬のワルツ 풀콤보",
     "achievement.condition.minute-waltz.3": "小犬のワルツ PIANIST",
-    // 뮤즈캣 연동: 파트너 동의 화면, 설정 › 연결
+    // 아래는 뮤즈캣 연동의 파트너 동의 화면과 설정의 연결 화면 문구입니다.
     "partner.consent.title": "{client}에 내 NosLog 기록을 보냅니다.",
     "partner.consent.otherAccount": "다른 계정",
     "partner.consent.unavailable": "{items}은 아직 보낼 수 없습니다.",
@@ -2473,7 +2473,7 @@ export const koMessages = {
         "NosLog 에서는 바로 끊었어요. 뮤즈캣 쪽 해제를 알리는 중이에요.",
     "partner.status.syncing": "반영 중",
     "partner.status.syncingBody": "바꾼 항목을 뮤즈캣에 알리는 중이에요.",
-    // 뮤즈캣 연동: 오락실 목록, 상세, 고장 신고, 기체 정보 고치기
+    // 아래는 뮤즈캣 연동의 오락실 목록, 상세, 고장 신고, 기체 정보 고치기 화면 문구입니다.
     "musecat.list.sheet": "오락실 목록",
     "musecat.list.defaultPlace": "서울",
     "musecat.list.searching": "찾는 중",

@@ -15,7 +15,7 @@ export function difficultyKey(difficulty: Difficulty): DifficultyKey {
     return difficulty.toLowerCase() as DifficultyKey;
 }
 
-// 주소의 난이도(소문자 등)를 채보 난이도 값으로: 난이도는 enum 이라 대소문자 무시 조회를 못 한다
+// 주소의 난이도(소문자 등)를 채보 난이도 값으로 바꿉니다. 난이도는 enum이라 대소문자 무시 조회를 못 합니다.
 export function parseChartDifficulty(value: string): Difficulty | undefined {
     const lower = value.toLowerCase();
     return DIFFICULTIES.find(

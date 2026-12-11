@@ -11,21 +11,27 @@ import {
 } from "@/lib/metadata/brand-mark";
 
 /**
- * 아이콘, 공유 이미지 색 = tokens/colors.css 다크 값. 이미지는 CSS 변수를 못 읽어 값을 옮겨 둔다.
- * 값이 토큰과 같은지는 tests/brand-image-colors.test.ts 가 tokens/colors.css 를 읽어 확인한다
+ * 아이콘과 공유 이미지 색은 tokens/colors.css의 다크 값입니다. 이미지는 CSS 변수를 못 읽어서 값을 옮겨 둡니다.
+ * 값이 토큰과 같은지는 tests/brand-image-colors.test.ts가 tokens/colors.css를 읽어 확인합니다.
  */
 export const BRAND_IMAGE_DARK_HEX = {
-    background: "#000000", // surface-canvas
-    surface: "#16171b", // surface-surface
-    border: "#ffffff0d", // border-divider
-    primary: "#f3f4f5", // identity-mark (고양이 원)
-    text: "#dcdee3", // content-default (이름 「NosLog」)
-    secondary: "#b0b3ba", // content-subdued
+    // surface-canvas
+    background: "#000000",
+    // surface-surface
+    surface: "#16171b",
+    // border-divider
+    border: "#ffffff0d",
+    // identity-mark(고양이 원)입니다.
+    primary: "#f3f4f5",
+    // content-default(이름 NosLog)입니다.
+    text: "#dcdee3",
+    // content-subdued
+    secondary: "#b0b3ba",
 } as const;
 
 const SOCIAL_IMAGE_FONT = "Pretendard JP";
 
-/** 공유 미리보기 글자도 사이트 글꼴로: Satori 는 woff2 를 읽지 못해 리포의 TTF 원본을 쓴다 */
+/** 공유 미리보기 글자도 사이트 글꼴을 씁니다. Satori는 woff2를 읽지 못해서 리포의 TTF 원본을 씁니다. */
 async function loadSocialImageFonts() {
     const directory = join(process.cwd(), "assets/fonts/pretendard-jp/1.3.9");
     return Promise.all(
@@ -55,7 +61,7 @@ async function loadSocialImageFonts() {
 const colors = BRAND_IMAGE_DARK_HEX;
 const { spacing: space, typeSize, weight, stroke } = TOKEN_VALUES;
 
-/** 이미지용 NosLog 아이콘: 채운 원(로고 색) 안의 고양이(바탕색). 화면은 components/layout/brand-mark.tsx */
+/** 이미지용 NosLog 아이콘입니다. 채운 원(로고 색) 안에 고양이(바탕색)를 넣습니다. 화면은 components/layout/brand-mark.tsx입니다. */
 export function BrandMarkImage({
     size,
     circle = colors.primary,
@@ -95,7 +101,7 @@ export function createBrandIcon(size: number) {
                 width: "100%",
             }}
         >
-            {/* 고양이 원: 지름 68% 상자(maskable 안전 영역 80% 안) */}
+            {/* 고양이 원은 지름 68% 상자입니다(maskable 안전 영역 80% 안입니다). */}
             <BrandMarkImage size={Math.round(size * 0.68)} />
         </div>,
         { height: size, width: size }
@@ -167,7 +173,7 @@ export async function createSocialImage() {
                         noslog.app
                     </div>
                 </div>
-                {/* 오른쪽: 앱 아이콘과 같은 고양이 원 */}
+                {/* 오른쪽에는 앱 아이콘과 같은 고양이 원을 둡니다. */}
                 <BrandMarkImage size={220} />
             </div>
         </div>,

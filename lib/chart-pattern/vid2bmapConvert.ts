@@ -1,11 +1,11 @@
 /**
- * vid2bmap(김영훈, 최성희, KAIST, MIT) 추출 결과, NosLog 채보 노트.
+ * vid2bmap(김영훈, 최성희, KAIST, MIT)의 추출 결과를 NosLog 채보 노트로 바꿉니다.
  *
- * 영상 시각은 쓰지 않는다. vid2bmap 의 프레임 드롭 보정이 시간축을 구간마다 늘였다 줄이기 때문(Altale 실측 ±0.3초).
- * 노트와 박자선은 같은 띠 위에서 함께 흔들리므로 「앞뒤 박자선 사이 어디쯤인가」 로 박 위치를 계산한다.
- * 게임은 박마다 선을 그린다(Altale: BPM 90, 40프레임 간격 = 1박). 첫 박자선이 곡의 몇 번째 틱인지는 사람이 정한다.
- * Altale Real 앞부분 232개로 박 위치, 칸, 폭, 종류가 모두 일치함을 확인.
- * 손은 실행 스크립트가 LR_classification 브랜치 결과에서 붙여 온 것을 쓰고(Altale 232/232), 없으면 칸 위치로 추정한다.
+ * 영상 시각은 쓰지 않습니다. vid2bmap의 프레임 드롭 보정이 시간축을 구간마다 늘였다 줄이기 때문입니다(Altale 실측 0.3초 안팎).
+ * 노트와 박자선은 같은 띠 위에서 함께 흔들리므로 앞뒤 박자선 사이 어디쯤인지로 박 위치를 계산합니다.
+ * 게임은 박마다 선을 그립니다(Altale에서는 BPM 90, 40프레임 간격이 1박입니다). 첫 박자선이 곡의 몇 번째 틱인지는 사람이 정합니다.
+ * Altale Real 앞부분 232개에서 박 위치, 칸, 폭, 종류가 모두 일치하는 것을 확인했습니다.
+ * 손은 실행 스크립트가 LR_classification 브랜치 결과에서 붙여 온 값을 쓰고(Altale 232/232), 값이 없으면 칸 위치로 추정합니다.
  */
 import { chartNotesOverlap, findChartNoteConflicts } from "./editor";
 import { CHART_LANE_COUNT, CHART_TICKS_PER_QUARTER } from "./schema";
@@ -14,27 +14,27 @@ import { activeTimingPoint, beatTicksOf, sortTimingPoints } from "./timing";
 import type { Vid2bmapResult } from "./vid2bmapFile";
 import { FIRST_NOTE_EARLY_BEATS, median } from "./vid2bmapShared";
 
-/** 같은 칸, 같은 종류가 이 프레임 이내로 겹치면 한 노트를 두 번 읽은 것 */
+/** 같은 칸, 같은 종류가 이 프레임 이내로 겹치면 한 노트를 두 번 읽은 것으로 봅니다. */
 export const VID2BMAP_DUPLICATE_FRAMES = 3;
-/** 한 박을 나누는 격자 후보 */
+/** 한 박을 나누는 격자 후보입니다. */
 const VID2BMAP_SNAP_DIVISORS = [2, 3, 4, 6, 8, 12, 16] as const;
 /**
- * 박마다 격자를 고를 때 허용하는 어긋남(영상 프레임). 박자선, 노트 위치의 흔들림은 1프레임 안팎이다.
- * 곡 전체 격자로 이보다 크게 어긋나는 박만 다른 격자로 맞춘다.
- * Altale: 1.5 는 정답 232개 중 14개가 틀리고, 3 은 뭉친 곳이 10곳 남아 2.5(정답 그대로, 뭉친 곳 12, 3)
+ * 박마다 격자를 고를 때 허용하는 어긋남입니다(영상 프레임). 박자선과 노트 위치의 흔들림은 1프레임 안팎입니다.
+ * 곡 전체 격자에서 이보다 크게 어긋나는 박만 다른 격자로 맞춥니다.
+ * Altale에서 1.5는 정답 232개 중 14개가 틀렸고 3은 뭉친 곳이 10곳 남았습니다. 2.5에서는 정답이 그대로이고 뭉친 곳이 12곳 남았습니다.
  */
 const VID2BMAP_LOCAL_GRID_TOLERANCE_FRAMES = 2.5;
-/** 칸 위치로 손을 추정할 때 불확실한 가운데 구간(노트 가운데 칸 기준) */
+/** 칸 위치로 손을 추정할 때 불확실한 가운데 구간입니다(노트 가운데 칸 기준). */
 const HAND_UNCERTAIN_MIN = 12;
 const HAND_UNCERTAIN_MAX = 16;
 /**
- * 손을 읽지 못한 테누토가 이 박 이상 이어지며 다른 노트와 겹치면 영상에 없던 테누토로 본다.
- * 영상 대조: 幻想即興曲 47마디 115박, 64마디 50박, 平均律 30마디 32.5박, パヴァーヌ 37마디 8박: 그 자리엔 일반 노트만 지나감
+ * 손을 읽지 못한 테누토가 이 박 이상 이어지며 다른 노트와 겹치면 영상에 없던 테누토로 봅니다.
+ * 영상 대조에서 幻想即興曲 47마디 115박, 64마디 50박, 平均律 30마디 32.5박, パヴァーヌ 37마디 8박의 그 자리에는 일반 노트만 지나갔습니다.
  */
 const PHANTOM_TENUTO_BEATS = 8;
 /**
- * 손을 읽지 못한 일반 노트가 테누토 머리 뒤 이 박 안, 그 테누토 칸 안에 있으면 테누토 몸통을 다시 읽은 것으로 본다.
- * 영상 대조: 확인한 곳 모두 누르는 동안 콤보 그대로(ピアノ協奏曲 7마디 3박 +⅜박 등, 0.3 부터 0.6박). 1박 뒤는 진짜 노트였다(かぞへうた 9마디 3박)
+ * 손을 읽지 못한 일반 노트가 테누토 머리 뒤 이 박 안에 있고 그 테누토 칸 안에 있으면 테누토 몸통을 다시 읽은 것으로 봅니다.
+ * 영상 대조에서 확인한 곳은 모두 누르는 동안 콤보가 그대로였습니다(ピアノ協奏曲 7마디 3박 +3/8박 등, 0.3부터 0.6박). 1박 뒤의 노트는 진짜 노트였습니다(かぞへうた 9마디 3박).
  */
 const PHANTOM_HEAD_BEATS = 0.75;
 
@@ -46,7 +46,7 @@ export interface Vid2bmapRawNote {
     endY: number | null;
     lane: number;
     width: number;
-    /** 영상에서 읽은 손. 손 열이 없거나 모르면 null */
+    /** 영상에서 읽은 손입니다. 손 열이 없거나 모르면 null입니다. */
     hand: ChartNote["hand"] | null;
 }
 
@@ -62,36 +62,36 @@ interface Vid2bmapCounts {
 export type Vid2bmapWarning =
     | { kind: "missingBar"; tick: number }
     | { kind: "extraBar"; tick: number }
-    /** 읽을 때 바로잡은 박자선: ticks 는 자리, 확인하라고 알린다 */
+    /** 읽을 때 바로잡은 박자선입니다. ticks는 자리이고 사람이 확인하도록 알립니다. */
     | {
           kind: "barRepaired";
           inserted: number;
           removed: number;
           ticks: number[];
       }
-    /** vid2bmap 은 첫, 마지막 박자선 밖의 라벨을 스스로 지운다. 늘 끝부분을 확인하게 한다 */
+    /** vid2bmap은 첫 박자선과 마지막 박자선 밖의 라벨을 스스로 지웁니다. 그래서 늘 끝부분을 확인하게 합니다. */
     | { kind: "endCheck"; lastBarTick: number }
     | {
           kind: "bpmMismatch";
-          /** 박자선 간격이 타이밍과 다른 구간(이어진 곳은 하나로) */
+          /** 박자선 간격이 타이밍과 다른 구간입니다(이어진 곳은 하나로 묶습니다). */
           tick: number;
           endTick: number;
           estimatedBpm: number;
           chartBpm: number;
       }
-    /** 곡 전체 격자로는 크게 어긋나 그 박만 다른 격자(예: 셋잇단 곡 안의 1/8박 연타)로 맞춘 박 수 */
+    /** 곡 전체 격자로는 크게 어긋나서 그 박만 다른 격자로 맞춘 박 수입니다(예를 들어 셋잇단 곡 안의 1/8박 연타). */
     | { kind: "localGrid"; count: number; tick: number; divisors: number[] }
-    /** 어느 격자에도 맞지 않아 영상 위치 그대로 넣은 노트 수: 에디터 「스냅 확인」 에 걸린다 */
+    /** 어느 격자에도 맞지 않아 영상 위치 그대로 넣은 노트 수입니다. 에디터 스냅 확인에 걸립니다. */
     | { kind: "offGrid"; count: number; tick: number }
-    /** 기본 격자로는 한 자리로 뭉쳐 겹친 빠른 노트를 더 촘촘한 격자로 맞춘 수 */
+    /** 기본 격자로는 한 자리에 뭉쳐 겹친 빠른 노트를 더 촘촘한 격자로 맞춘 수입니다. */
     | { kind: "denseSnap"; count: number; tick: number }
     | { kind: "shortTenuto"; count: number }
     | { kind: "trillSplit"; count: number }
-    /** 손을 읽지 못해 영상에 없던 것으로 보고 뺀 긴 테누토, 테누토 안 머리의 자리(틱) */
+    /** 손을 읽지 못해 영상에 없던 것으로 보고 뺀 긴 테누토와 테누토 안 머리의 자리(틱)입니다. */
     | { kind: "phantomDropped"; tenutoTicks: number[]; headTicks: number[] }
-    /** 같은 칸의 다음 노트를 가로질러 그 노트 한 격자 앞에서 끝낸 테누토의 자리(틱) */
+    /** 같은 칸의 다음 노트를 가로질러서 그 노트 한 격자 앞에서 끝낸 테누토의 자리(틱)입니다. */
     | { kind: "tenutoTrimmed"; ticks: number[] }
-    /** 글리산도 조각을 이어 만든 수, 이어지지 않아 버린 조각 수, 가로대를 일반 노트로도 읽어 뺀 수 */
+    /** 글리산도 조각을 이어 만든 수와 이어지지 않아 버린 조각 수, 가로대를 일반 노트로도 읽어서 뺀 수입니다. */
     | {
           kind: "glissandoJoined";
           count: number;
@@ -101,18 +101,18 @@ export type Vid2bmapWarning =
 
 export interface Vid2bmapOptions {
     timingPoints: ChartTimingPoint[];
-    /** 첫 박자선의 틱(박 단위로 옮긴다) */
+    /** 첫 박자선의 틱입니다(박 단위로 옮깁니다). */
     firstBarTick: number;
-    /** 한 박을 몇으로 나눈 격자에 맞출지 */
+    /** 한 박을 몇으로 나눈 격자에 맞출지 정합니다. */
     snapDivisor: number;
     include: Record<Exclude<Vid2bmapKind, "glissando">, boolean> & {
-        /** 조각을 이어 글리산도 노트로(없으면 넣지 않는다) */
+        /** 조각을 이어 글리산도 노트로 만듭니다(없으면 넣지 않습니다). */
         glissando?: boolean;
     };
     createId?: () => string;
 }
 
-/** 템포 제안이 있으면(beat_frames) 보정된 박자선으로 잰 BPM 경고는 내지 않는다. 같은 내용을 더 정확히 제안이 말한다 */
+/** 템포 제안이 있으면(beat_frames) 보정된 박자선으로 잰 BPM 경고는 내지 않습니다. 같은 내용을 제안이 더 정확히 말하기 때문입니다. */
 const hasBeatFrames = (result: Vid2bmapResult) =>
     Boolean(
         result.fps && result.beatFrames && result.beatFrames.frames.length > 8
@@ -120,22 +120,22 @@ const hasBeatFrames = (result: Vid2bmapResult) =>
 
 export interface Vid2bmapConversion {
     notes: ChartNote[];
-    /** 손을 영상에서 읽은 노트 id */
+    /** 손을 영상에서 읽은 노트 id입니다. */
     handKnownIds: string[];
-    /** 손을 칸 위치로 추정했는데 가운데라 확인이 필요한 노트 id */
+    /** 손을 칸 위치로 추정했는데 가운데라서 확인이 필요한 노트 id입니다. */
     handUncertainIds: string[];
-    /** 곡 전체 격자 대신 그 박의 격자로 맞춰 자리가 달라졌거나 영상 위치 그대로 둔 노트 id */
+    /** 곡 전체 격자 대신 그 박의 격자로 맞춰서 자리가 달라졌거나 영상 위치 그대로 둔 노트 id입니다. */
     gridCheckIds: string[];
-    /** 조각을 이어 만든 글리산도 id: 경로는 확인 필요 */
+    /** 조각을 이어 만든 글리산도 id입니다. 경로는 확인이 필요합니다. */
     glissandoIds: string[];
     warnings: Vid2bmapWarning[];
 }
 
-/** 손 열(0 왼손, 1 오른손, -1 모름). 열이 없으면 모름 */
+/** 손 열입니다(0은 왼손, 1은 오른손, -1은 모름). 열이 없으면 모르는 값으로 봅니다. */
 const handOf = (value: number | undefined): ChartNote["hand"] | null =>
     value === 0 ? "left" : value === 1 ? "right" : null;
 
-/** 결과, 노트 목록(같은 노트를 두 번 읽은 것은 합침) */
+/** 결과 노트 목록입니다(같은 노트를 두 번 읽은 것은 합칩니다). */
 export function collectVid2bmapNotes(result: Vid2bmapResult) {
     const all: Vid2bmapRawNote[] = [
         ...result.simple.map(([y, x1, x2, hand]) => ({
@@ -178,8 +178,8 @@ export function collectVid2bmapNotes(result: Vid2bmapResult) {
         const contains = (outer: Vid2bmapRawNote, inner: Vid2bmapRawNote) =>
             outer.lane <= inner.lane &&
             inner.lane + inner.width <= outer.lane + outer.width;
-        // 같은 칸, 폭이거나, 글리산도가 아니면서 한쪽 칸 범위가 다른 쪽 안에 들어가면 같은 노트
-        // (Altale 37마디: 10~12 를 한 프레임 뒤에 11~12 로 한 번 더 읽음: 같은 순간 칸이 겹치는 두 노트는 채보에 없다)
+        // 같은 칸과 폭이거나, 글리산도가 아니면서 한쪽 칸 범위가 다른 쪽 안에 들어가면 같은 노트입니다
+        // Altale 37마디에서 10~12를 한 프레임 뒤에 11~12로 한 번 더 읽었습니다. 같은 순간에 칸이 겹치는 두 노트는 채보에 없습니다.
         const duplicate = kept.find(
             (other) =>
                 other.kind === note.kind &&
@@ -193,13 +193,13 @@ export function collectVid2bmapNotes(result: Vid2bmapResult) {
             continue;
         }
         duplicates += 1;
-        // 넓게 읽은 쪽을 남긴다
+        // 넓게 읽은 쪽을 남깁니다.
         if (note.width > duplicate.width) {
             duplicate.lane = note.lane;
             duplicate.width = note.width;
             duplicate.endY = note.endY;
         }
-        // 먼저 읽은 쪽이 손을 모르면 나중 쪽 손을 쓴다
+        // 먼저 읽은 쪽이 손을 모르면 나중에 읽은 쪽의 손을 씁니다.
         duplicate.hand ??= note.hand;
     }
     const counts: Vid2bmapCounts = {
@@ -213,7 +213,7 @@ export function collectVid2bmapNotes(result: Vid2bmapResult) {
     return { notes: kept, counts };
 }
 
-/** y 를 「첫 박자선부터 몇 번째 박」 으로. 박자선 밖은 가장 가까운 간격으로 늘인다 */
+/** y를 첫 박자선부터 몇 번째 박인지로 바꿉니다. 박자선 밖은 가장 가까운 간격으로 늘려서 계산합니다. */
 export function vid2bmapBeatPosition(barRows: number[], y: number) {
     if (barRows.length < 2) {
         throw new Error("박자선이 2개 이상 있어야 합니다.");
@@ -234,7 +234,7 @@ export function vid2bmapBeatPosition(barRows: number[], y: number) {
     return index + (y - start) / (end - start);
 }
 
-/** 박 위치, 틱. 박자선 사이 한 칸 = 그 자리 박자표의 한 박(분모 단위) */
+/** 박 위치를 틱으로 바꿉니다. 박자선 사이 한 칸은 그 자리 박자표의 한 박(분모 단위)입니다. */
 export function vid2bmapTickAt(
     beatPosition: number,
     firstBarTick: number,
@@ -254,7 +254,7 @@ export function vid2bmapTickAt(
     return tick + remaining * beatTicksOf(activeTimingPoint(sorted, tick));
 }
 
-/** 그 자리 타이밍 포인트를 기준으로 한 박 / divisor 격자에 맞춘다 */
+/** 그 자리 타이밍 포인트를 기준으로 한 박을 divisor로 나눈 격자에 맞춥니다. */
 export function snapVid2bmapTick(
     tick: number,
     snapDivisor: number,
@@ -268,8 +268,8 @@ export function snapVid2bmapTick(
 }
 
 /**
- * 격자 추천: 오차 틱 수는 격자가 촘촘할수록 무조건 작아지므로, 「격자 한 칸 대비 평균 어긋남(0~0.5)」 이 가장 작은 격자.
- * Altale 곡 전체: 1/4 0.12, 1/6 0.10, 1/8 0.12, 1/12 0.13, 1/6(정답 비교에서도 1/6 만 전부 맞는다)
+ * 격자를 추천합니다. 오차 틱 수는 격자가 촘촘할수록 무조건 작아지므로, 격자 한 칸 대비 평균 어긋남(0 부터 0.5)이 가장 작은 격자를 고릅니다.
+ * Altale 곡 전체에서 1/4은 0.12, 1/6은 0.10, 1/8은 0.12, 1/12는 0.13이었습니다. 정답 비교에서도 1/6만 전부 맞았습니다.
  */
 export function suggestVid2bmapSnap(
     barRows: number[],
@@ -297,7 +297,7 @@ export function suggestVid2bmapSnap(
     return { divisor: best.divisor, candidates };
 }
 
-/** 첫 박자선 기본값: 첫 노트가 첫 타이밍 포인트 뒤 첫 박 안에 오도록(관리자가 박 단위로 옮겨 맞춘다) */
+/** 첫 박자선의 기본값입니다. 첫 노트가 첫 타이밍 포인트 뒤 첫 박 안에 오도록 정하고, 관리자가 박 단위로 옮겨 맞춥니다. */
 export function defaultVid2bmapFirstBarTick(
     barRows: number[],
     notes: Vid2bmapRawNote[],
@@ -306,8 +306,8 @@ export function defaultVid2bmapFirstBarTick(
     const first = notes[0];
     const origin = sortTimingPoints(timingPoints)[0];
     if (!first) return origin.tick;
-    // 박자선 바로 앞(0.1박 이내)에 찍힌 첫 노트는 그 박자선의 박: 내림하면 한 박 앞으로 잡혀 첫 노트가 1마디 2박이 된다
-    // (アルストロメリア Real: 첫 노트가 박자선보다 1프레임 앞, 2.96박)
+    // 박자선 바로 앞(0.1박 이내)에 찍힌 첫 노트는 그 박자선의 박으로 봅니다. 내림하면 한 박 앞으로 잡혀서 첫 노트가 1마디 2박이 됩니다.
+    // アルストロメリア Real에서는 첫 노트가 박자선보다 1프레임 앞인 2.96박에 있었습니다.
     const beats = Math.floor(
         vid2bmapBeatPosition(barRows, first.y) + FIRST_NOTE_EARLY_BEATS
     );
@@ -358,13 +358,13 @@ function barWarnings(
         const window = intervals.slice(Math.max(0, index - 4), index + 5);
         const local = median(window);
         const tick = vid2bmapTickAt(index, options.firstBarTick, sorted);
-        // 주변보다 2배 가까이 길면 선을 하나 놓친 것, 절반쯤이면 하나 더 잡은 것: 뒤 노트가 한 박씩 밀린다
+        // 주변보다 2배 가까이 길면 선을 하나 놓친 것이고, 절반쯤이면 하나 더 잡은 것입니다. 어느 쪽이든 뒤 노트가 한 박씩 밀립니다.
         if (interval > local * 1.75)
             warnings.push({ kind: "missingBar", tick });
         else if (interval < local * 0.6)
             warnings.push({ kind: "extraBar", tick });
         if (!result.fps || hasBeatFrames(result)) return;
-        // BPM 추정: 프레임 드롭 보정으로 간격이 ±10% 흔들려 주변 9개 중앙값으로. 벗어난 박이 이어지면 한 구간
+        // BPM은 주변 박 9개의 중앙값으로 추정합니다. 프레임 드롭 보정 때문에 간격이 10% 안팎 흔들리기 때문입니다. 벗어난 박이 이어지면 한 구간으로 묶습니다.
         const point = activeTimingPoint(sorted, tick);
         const estimatedBpm =
             ((60 * result.fps) / local) *
@@ -382,11 +382,11 @@ function barWarnings(
 const defaultId = () => crypto.randomUUID();
 
 /**
- * 박마다 격자 고르기: 그 박의 노트가 곡 전체 격자(base)로 모두 허용 안에 들면 그대로,
- * 아니면 모두 들어오는 가장 성긴 격자(1/2, 1/16). 그것도 없으면 base 로 허용 안에 드는 노트만 base,
- * 나머지는 영상 위치 그대로(격자 밖: 에디터 「스냅 확인」 이 표시한다).
- * Altale 35, 36마디: 1/6박 곡 안의 1/8박 오른손 연타(약 60틱 간격)가 1/6 격자에서 두 개씩 한 자리로 뭉쳐 겹노트가 됐다.
- * frameTicks = 그 자리 영상 한 프레임의 틱 수(박자선 간격으로 잼)
+ * 박마다 격자를 고릅니다. 그 박의 노트가 곡 전체 격자(base)로 모두 허용 안에 들면 base를 그대로 씁니다.
+ * 들지 않으면 모두 들어오는 가장 성긴 격자(1/2, 1/16)를 고릅니다. 그런 격자도 없으면 base로 허용 안에 드는 노트만 base에 맞추고
+ * 나머지는 영상 위치 그대로 둡니다(격자 밖이며 에디터 스냅 확인이 표시합니다).
+ * Altale 35마디와 36마디에서는 1/6박 곡 안의 1/8박 오른손 연타(약 60틱 간격)가 1/6 격자에서 두 개씩 한 자리로 뭉쳐 겹노트가 됐습니다.
+ * frameTicks는 그 자리 영상 한 프레임의 틱 수이며 박자선 간격으로 잽니다.
  */
 function snapByBeat(
     entries: { raw: number; frameTicks: number }[],
@@ -398,7 +398,7 @@ function snapByBeat(
         const point = activeTimingPoint(sorted, raw);
         const beatTicks = beatTicksOf(point);
         const tolerance = VID2BMAP_LOCAL_GRID_TOLERANCE_FRAMES * frameTicks;
-        // 박 끝에 조금 못 미친 노트는 다음 박의 첫 자리로 본다
+        // 박 끝에 조금 못 미친 노트는 다음 박의 첫 자리로 봅니다.
         const beat = Math.floor((raw - point.tick + tolerance) / beatTicks);
         const start = point.tick + beat * beatTicks;
         return { raw, start, beatTicks, tolerance, key: `${point.id}:${beat}` };
@@ -412,8 +412,8 @@ function snapByBeat(
         const step = beatTicks / divisor;
         return Math.round((raw - start) / step);
     };
-    // 허용 안에 들고, 영상에서 허용보다 멀리 떨어진 두 노트를 한 자리로 합치지 않을 때만 맞는 격자
-    // (Altale 35마디 3박: 1/6박으로도 허용 안이지만 4프레임 떨어진 연타 둘이 한 자리, 1/8박)
+    // 허용 안에 들고 영상에서 허용보다 멀리 떨어진 두 노트를 한 자리로 합치지 않을 때만 맞는 격자로 봅니다.
+    // Altale 35마디 3박에서는 1/6박으로도 허용 안이지만 4프레임 떨어진 연타 둘이 한 자리가 되어서 1/8박을 고릅니다.
     const fits = (indexes: number[], divisor: number) =>
         indexes.every((index) => {
             const { raw, start, beatTicks, tolerance } = placed[index];
@@ -434,7 +434,7 @@ function snapByBeat(
                         )
             )
         );
-    /** null = 격자 밖(영상 위치 그대로) */
+    /** null이면 격자 밖이고 영상 위치 그대로 둡니다. */
     const divisors = new Array<number | null>(entries.length).fill(baseDivisor);
     const changedBeats: { tick: number; divisor: number }[] = [];
     const changed = new Set<number>();
@@ -463,7 +463,7 @@ function snapByBeat(
         const step = beatTicks / divisor;
         return Math.round(start + Math.round((raw - start) / step) * step);
     });
-    // 확인 대상은 곡 전체 격자로 맞췄을 때와 자리가 달라진 노트만(같은 박의 나머지는 그대로라 볼 필요가 없다)
+    // 확인 대상은 곡 전체 격자로 맞췄을 때와 자리가 달라진 노트뿐입니다(같은 박의 나머지는 그대로라 볼 필요가 없습니다).
     for (const index of [...changed]) {
         const { raw, start, beatTicks } = placed[index];
         const step = beatTicks / baseDivisor;
@@ -483,7 +483,7 @@ function snapByBeat(
             divisor
         );
     }
-    /** 그 자리 박에서 고른 격자(시작 노트가 없는 박은 곡 전체 격자): 테누토, 트릴 끝 박에 쓴다 */
+    /** 그 자리 박에서 고른 격자입니다. 시작 노트가 없는 박은 곡 전체 격자를 쓰고, 테누토와 트릴 끝 박에 씁니다. */
     const divisorAt = (raw: number, frameTicks: number) => {
         const point = activeTimingPoint(sorted, raw);
         const tolerance = VID2BMAP_LOCAL_GRID_TOLERANCE_FRAMES * frameTicks;
@@ -495,19 +495,19 @@ function snapByBeat(
     return { ticks, changedBeats, changed, offGrid, divisorAt };
 }
 
-/** 글리산도 조각 사이 최대 간격(영상 프레임), 한 조각에서 다음 조각까지 최대 칸 이동: Altale 은 약 5프레임, 1~2칸, 빠진 조각이 있어도 11프레임 */
+/** 글리산도 조각 사이 최대 간격(영상 프레임)과 한 조각에서 다음 조각까지 최대 칸 이동입니다. Altale은 약 5프레임에 1~2칸이고, 빠진 조각이 있어도 11프레임입니다. */
 const VID2BMAP_GLISSANDO_GAP_FRAMES = 12;
 const VID2BMAP_GLISSANDO_LANE_STEP = 4;
 /**
- * AI 가 가로대를 건너뛰었다고 보는 조건: 가로대 간격이 이만큼(프레임) 이상인 느린 글리산도에서, 간격의 RATIO 배 넘게 벌어진 곳만.
- * 빠른 글리산도(2~3프레임)는 간격이 원래 들쭉날쭉해 채우면 판정 수가 넘쳤다(연구실 데이터셋 글리산도 곡 * 114곡 중 83, 104곡, 우리 추출 35곡 중 26, 31곡이 공식, 콤보와 일치. Altale 34마디 11, 4프레임은 그대로 채움)
+ * AI가 가로대를 건너뛰었다고 보는 조건입니다. 가로대 간격이 이만큼(프레임) 이상인 느린 글리산도에서, 간격의 RATIO 배를 넘게 벌어진 곳만 건너뛴 것으로 봅니다.
+ * 빠른 글리산도(2~3프레임)는 간격이 원래 들쭉날쭉해서 채우면 판정 수가 넘쳤습니다(연구실 데이터셋 글리산도 곡 * 114곡 중 83, 104곡, 우리 추출 35곡 중 26, 31곡이 공식 콤보와 일치합니다. Altale 34마디 11, 4프레임은 그대로 채웁니다)
  */
 const VID2BMAP_GLISSANDO_SKIP_MIN_FRAMES = 4;
 const VID2BMAP_GLISSANDO_SKIP_RATIO = 2.5;
 
 /**
- * 글리산도 조각, 줄기. vid2bmap 은 대각선 노트를 가로대(조각)마다 [y, x1, x2] 로 준다(Altale 42조각 = 6줄기).
- * y 순으로 간격, 칸 이동이 한도 안이면 같은 줄기. 조각 하나뿐인 줄기는 버린다(길이, 방향을 알 수가 없다).
+ * 글리산도 조각을 줄기로 묶습니다. vid2bmap은 대각선 노트를 가로대(조각)마다 [y, x1, x2]로 줍니다(Altale 42조각이 6줄기입니다).
+ * y 순으로 보아 간격과 칸 이동이 한도 안이면 같은 줄기입니다. 조각이 하나뿐인 줄기는 길이와 방향을 알 수 없어서 버립니다.
  */
 export function groupVid2bmapGlissando(pieces: Vid2bmapRawNote[]) {
     const sorted = pieces
@@ -532,7 +532,7 @@ export function groupVid2bmapGlissando(pieces: Vid2bmapRawNote[]) {
     };
 }
 
-/** 경로 점 줄이기: 앞뒤 점을 이은 직선에서 1칸 넘게 벗어나는 점만 남긴다(Ramer 부터 Douglas 부터 Peucker) */
+/** 경로 점을 줄입니다. 앞뒤 점을 이은 직선에서 1칸 넘게 벗어나는 점만 남깁니다(Ramer-Douglas-Peucker). */
 function simplifyPath<T extends { tick: number; lane: number }>(
     points: T[]
 ): T[] {
@@ -562,7 +562,7 @@ function simplifyPath<T extends { tick: number; lane: number }>(
     ];
 }
 
-/** 뒤에 시작하는 노트와 겹치는 테누토를 그 노트 한 격자 앞에서 끝낸다(겹침이 여럿이면 가장 앞 노트 기준) */
+/** 뒤에 시작하는 노트와 겹치는 테누토를 그 노트 한 격자 앞에서 끝냅니다(겹침이 여럿이면 가장 앞 노트 기준입니다). */
 function trimVid2bmapTenutos(
     notes: ChartNote[],
     timingPoints: ChartTimingPoint[],
@@ -614,7 +614,7 @@ function trimVid2bmapTenutos(
     };
 }
 
-/** 추출 결과, 초안에 넣을 노트, 손 확인 목록, 경고 */
+/** 추출 결과입니다. 초안에 넣을 노트, 손 확인 목록, 경고를 담습니다. */
 export function convertVid2bmap(
     result: Vid2bmapResult,
     notes: Vid2bmapRawNote[],
@@ -675,8 +675,8 @@ export function convertVid2bmap(
                 ) / snapDivisor;
             const endY = note.endY ?? note.y;
             const endRaw = rawTickOf(endY);
-            // 끝 위치가 아니라 길이를 격자에 맞춘다(Altale 테누토 57개 중 50 정확: 끝을 맞추면 48).
-            // 격자 단위는 끝이 떨어지는 박에서 고른 격자: 1/6박 곡 안의 1/8박 구간에서 끝이 ⅙, ⅓ 사이로 갈리지 않게(여전히 50)
+            // 끝 위치가 아니라 길이를 격자에 맞춥니다(Altale 테누토 57개 중 50개가 정확하고, 끝을 맞추면 48개입니다).
+            // 격자 단위는 끝이 떨어지는 박에서 고른 격자를 씁니다. 1/6박 곡 안의 1/8박 구간에서 끝이 1/6과 1/3 사이로 갈리지 않게 하려는 것이며 결과는 여전히 50개입니다.
             const endPoint = activeTimingPoint(
                 sortTimingPoints(timingPoints),
                 endRaw
@@ -689,7 +689,7 @@ export function convertVid2bmap(
             let duration = Math.round(
                 Math.round((endRaw - rawTick) / lengthStep) * lengthStep
             );
-            // 시작과 끝 박의 격자가 달라 끝이 그 박 격자 밖이면(1/12박 시작 + 1/8박 길이, 23/24 같은 자리) 끝을 그 박 격자에 맞춘다
+            // 시작 박과 끝 박의 격자가 달라 끝이 그 박 격자 밖이면(1/12박 시작에 1/8박 길이, 23/24 같은 자리) 끝을 그 박 격자에 맞춥니다.
             const endOffset = tick + duration - endPoint.tick;
             if (
                 Math.abs(
@@ -709,8 +709,8 @@ export function convertVid2bmap(
             }
             chartNote = { ...base, durationTicks: duration };
             if (note.kind === "trill") {
-                // vid2bmap 은 트릴 머리 폭만 준다. 영상의 육각형은 머리 안에서 한 칸씩 겹쳐 번갈아 간다
-                // (Altale 머리 15~18, 24~27: 두 자리 중심이 약 1칸 차이: 폭 w-1 두 자리). 반으로 나누면 2칸 차이라 어긋남(확인 필요)
+                // vid2bmap은 트릴 머리 폭만 줍니다. 영상의 육각형은 머리 안에서 한 칸씩 겹쳐 번갈아 갑니다.
+                // Altale 머리 15~18, 24~27에서는 두 자리의 중심이 약 1칸 차이여서 폭 w-1인 두 자리로 나눕니다. 반으로 나누면 2칸 차이가 되어 어긋납니다(확인 필요).
                 const pairWidth = Math.max(1, note.width - 1);
                 chartNote = {
                     ...chartNote,
@@ -735,7 +735,7 @@ export function convertVid2bmap(
         output.push(chartNote);
     }
 
-    // 손을 읽지 못한 가짜 노트 빼기: 겹침 재맞춤 전에(가짜와 겹친 노트를 옮기지 않게)
+    // 손을 읽지 못한 가짜 노트를 겹침 재맞춤 전에 뺍니다. 가짜와 겹친 노트를 옮기지 않기 위해서입니다.
     const phantom = dropVid2bmapPhantoms(
         output,
         new Set(handKnownIds),
@@ -743,10 +743,10 @@ export function convertVid2bmap(
     );
     output = phantom.notes;
 
-    // 빠른 구간(Altale 후반 약 0.1박 간격): 기본 격자로 같은 자리에 뭉쳐 칸이 겹친 노트만 ×2, ×4 격자로 다시 맞춘다.
-    // 이미 겹치지 않는 노트는 건드리지 않는다(앞부분 232개 정답 그대로)
+    // 빠른 구간(Altale 후반 약 0.1박 간격)에서는 기본 격자로 같은 자리에 뭉쳐 칸이 겹친 노트만 2배, 4배 격자로 다시 맞춥니다.
+    // 이미 겹치지 않는 노트는 건드리지 않습니다(앞부분 232개는 정답 그대로입니다).
     const refined = new Set<string>();
-    // ×6, ×8 까지(Gaia 1마디: 1프레임 간격 계단 17, 19, 21 이 1/16박으로도 뭉침: 1/24박이면 떨어진다)
+    // 6배와 8배까지 올립니다(Gaia 1마디에서 1프레임 간격 계단 17, 19, 21이 1/16박으로도 뭉치고 1/24박이면 떨어집니다).
     for (const factor of [2, 4, 6, 8]) {
         const clashing = new Set(
             findChartNoteConflicts(output, CHART_TICKS_PER_QUARTER).flatMap(
@@ -770,7 +770,7 @@ export function convertVid2bmap(
 
     const warnings = barWarnings(result, options);
     if (phantom.tenutoTicks.length + phantom.headTicks.length > 0) {
-        // 노트를 지우는 경고라 맨 앞에(처음 3개만 보인다)
+        // 노트를 지우는 경고라서 맨 앞에 둡니다(처음 3개만 보입니다).
         warnings.unshift({
             kind: "phantomDropped",
             tenutoTicks: phantom.tenutoTicks,
@@ -813,8 +813,8 @@ export function convertVid2bmap(
             ),
         });
     }
-    // 글리산도: 조각을 이어 시작, 끝, 꺾이는 점만 남긴 경로로(가로대 간격은 조각 간격).
-    // 겹침 재맞춤 뒤에 넣는다. 경로가 다른 노트를 옮기게 하지 않는다
+    // 글리산도는 조각을 이어 시작, 끝, 꺾이는 점만 남긴 경로로 만듭니다(가로대 간격은 조각 간격입니다).
+    // 겹침 재맞춤 뒤에 넣어서 경로가 다른 노트를 옮기지 않게 합니다.
     const glissandoIds: string[] = [];
     let rungNotes = 0;
     const glissando = groupVid2bmapGlissando(notes);
@@ -840,10 +840,10 @@ export function convertVid2bmap(
                     width: piece.width,
                 }))
             );
-            // 가로대 하나 = 판정 하나(アルストロメリア 6, Gaia 10 모두 조각 수 = 판정 수와 맞음).
-            // 가로대 수 = 조각 수 + AI 가 건너뛴 자리(느린 글리산도에서 보통 간격의 2.5배 넘게 벌어진 곳을 내림으로: Altale 34마디 11, 4, 11, 4프레임은 하나씩).
-            // 세 곡 판정 수와 모두 일치: Altale 1,604, アルストロメリア 1,394, Gaia 1,539
-            // 게임의 가로대 간격은 표준 격자에 딱 맞지 않아(Gaia 180 BPM: 약 1/9박) 첫, 끝 조각 사이를 그 수로 나눈다
+            // 가로대 하나가 판정 하나입니다(アルストロメリア 6, Gaia 10 모두 조각 수가 판정 수와 맞습니다).
+            // 가로대 수는 조각 수에 AI가 건너뛴 자리를 더한 값입니다. 느린 글리산도에서 보통 간격의 2.5배를 넘게 벌어진 곳을 내림으로 세며, Altale 34마디 11, 4, 11, 4프레임은 하나씩 셉니다.
+            // 세 곡의 판정 수와 모두 일치합니다(Altale 1,604, アルストロメリア 1,394, Gaia 1,539).
+            // 게임의 가로대 간격은 표준 격자에 딱 맞지 않아서(Gaia 180 BPM은 약 1/9박) 첫 조각과 끝 조각 사이를 그 수로 나눕니다.
             const frameGaps = chain
                 .slice(1)
                 .map((piece, index) => piece.y - chain[index].y);
@@ -871,7 +871,7 @@ export function convertVid2bmap(
                 rungCount - 1,
                 snapAt(chain[chain.length - 1].y) - tick
             );
-            // 에디터가 그리는 가로대(점 간격 = 온음표 ÷ 연결 간격, 반올림)와 같아지도록 간격, 연결 간격, 간격 순으로 맞춘다
+            // 에디터가 그리는 가로대(점 간격은 온음표를 연결 간격으로 나눈 값이고 반올림합니다)와 같아지도록 간격, 연결 간격, 간격 순으로 맞춥니다.
             const rungDivisor = Math.min(
                 64,
                 Math.max(
@@ -908,7 +908,7 @@ export function convertVid2bmap(
                 points: [
                     ...new Map(
                         path.slice(1).map((point, index, rest) => {
-                            // 꺾이는 점도 가로대 칸에: 칸 밖이면 가로대가 하나 더 그려진다(가로대 수 = 판정 수)
+                            // 꺾이는 점도 가로대 칸에 둡니다. 칸 밖이면 가로대가 하나 더 그려져서 가로대 수가 판정 수와 달라집니다.
                             const tickOffset =
                                 index === rest.length - 1
                                     ? endTick - tick
@@ -933,7 +933,7 @@ export function convertVid2bmap(
             };
             if (hands.length > 0) handKnownIds.push(note.id);
             glissandoIds.push(note.id);
-            // vid2bmap 은 가로대를 일반 노트로도 읽는다(Altale 34마디 3박: 영상엔 띠 하나, 일반 노트 2개가 경로 위에 겹침): 경로와 겹치는 일반 노트는 뺀다
+            // vid2bmap은 가로대를 일반 노트로도 읽습니다(Altale 34마디 3박은 영상에 띠 하나가 있고 일반 노트 2개가 경로 위에 겹칩니다). 그래서 경로와 겹치는 일반 노트는 뺍니다.
             const before = output.length;
             output = output.filter(
                 (other) =>
@@ -953,8 +953,8 @@ export function convertVid2bmap(
             rungNotes,
         });
     }
-    // 같은 칸의 다음 노트를 가로지르는 테누토: 건반을 누른 채 같은 건반을 다시 칠 수 없으니 AI 가 끝을 한참 뒤의 끝 모양과
-    // 짝지은 것(Field of Hopes and Dreams 16, Pink Rose 40곳). 그 노트 한 격자 앞에서 끝낸다. 판정 수는 그대로
+    // 같은 칸의 다음 노트를 가로지르는 테누토는 건반을 누른 채 같은 건반을 다시 칠 수 없어서, AI가 끝을 한참 뒤의 끝 모양과
+    // 짝지은 결과입니다(Field of Hopes and Dreams 16곳, Pink Rose 40곳). 그 노트 한 격자 앞에서 끝내며 판정 수는 그대로입니다.
     const trimmed = trimVid2bmapTenutos(output, timingPoints, snapDivisor);
     output = trimmed.notes;
     if (trimmed.ticks.length > 0)
@@ -975,9 +975,9 @@ export function convertVid2bmap(
 }
 
 /**
- * 손 열이 있는 zip(절반 넘게 손을 읽음)에서 손을 읽지 못한 노트 중 영상에 없던 것으로 보이는 것을 뺀다.
- * LR 실행이 손을 못 읽었다: 그 자리에 노트가 보이지 않았다는 뜻이 많다. 겹침 10곡 영상 대조에서 가짜 58개 중 50개가 손이 없다.
- * 손 열이 없는 옛 zip 은 모두 손이 없으므로 건드리지 않는다
+ * 손 열이 있는 zip(절반 넘게 손을 읽음)에서 손을 읽지 못한 노트 중 영상에 없던 것으로 보이는 것을 뺍니다.
+ * LR 실행이 손을 못 읽었다는 것은 그 자리에 노트가 보이지 않았다는 뜻인 경우가 많습니다. 겹침 10곡을 영상과 대조하니 가짜 58개 중 50개가 손이 없었습니다.
+ * 손 열이 없는 옛 zip은 모두 손이 없으므로 건드리지 않습니다.
  */
 function dropVid2bmapPhantoms(
     notes: ChartNote[],
