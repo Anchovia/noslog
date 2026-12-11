@@ -19,7 +19,7 @@ import { createFeedbackStatusUpdateFormData } from "@/features/feedback/schemas/
 import type { AdminFeedbackReport } from "@/features/feedback/types/feedback-admin";
 import useActionToast from "@/lib/hooks/use-action-toast";
 
-// 표 칸에는 첫 줄만, 전체 본문은 서랍에서 본다
+// 표 칸에는 첫 줄만 보여 주고 전체 본문은 서랍에서 봅니다.
 function firstLine(text: string) {
     const line = text.split("\n")[0] ?? "";
     return line.length > 60 ? `${line.slice(0, 60)}…` : line;
@@ -185,7 +185,7 @@ export default function FeedbackReportRow({
                             </p>
                         </div>
                     ) : null}
-                    {/* 접수 상태에서만 답변 칸: 쓰고 「처리 완료」 를 누르면 제보한 사람에게 보인다 */}
+                    {/* 접수 상태에서만 답변 칸이 있습니다. 쓰고 처리 완료를 누르면 제보한 사람에게 보입니다. */}
                     {report.status === "open" ? (
                         <div className="flex flex-col gap-nl-8">
                             <label

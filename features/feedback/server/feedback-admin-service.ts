@@ -18,7 +18,7 @@ import { logServerError } from "@/lib/observability/server";
 
 type FeedbackStatusUpdateResult = ActionResult<{ status: FeedbackStatus }>;
 
-// 오락실 제보 종류: 관리자 화면은 한국어라 공개 카탈로그(arcades.reportType.*)의 ko 문구를 옮겨 쓴다
+// 오락실 제보 종류입니다. 관리자 화면은 한국어라 공개 카탈로그(arcades.reportType.*)의 ko 문구를 옮겨 씁니다.
 const ARCADE_REPORT_TYPE_LABELS: Record<string, string> = {
     unavailable: "기체 고장·이용 불가",
     condition: "기체 상태·입력 문제",
@@ -46,7 +46,7 @@ function logFeedbackAdminError(
     });
 }
 
-// range 는 관리자 목록의 쪽(adminPageArgs): 주지 않으면 최근 100건
+// range는 관리자 목록의 쪽(adminPageArgs)이며 주지 않으면 최근 100건입니다.
 export async function listFeedbackReports(
     status: FeedbackStatus,
     range: { skip?: number; take: number } = { take: 100 }
@@ -92,7 +92,7 @@ export async function listFeedbackReports(
                     report.user.nostalgiaName ??
                     `유저 ${report.user.id}`,
             },
-            // 어느 오락실, 기체의 무슨 제보인지: 처리 완료로 바꾸면 공개 기체 줄의 「고장 신고 N」 이 줄어든다
+            // 어느 오락실과 기체의 무슨 제보인지 보여 줍니다. 처리 완료로 바꾸면 공개 기체 줄의 고장 신고 N이 줄어듭니다.
             arcade: report.arcade
                 ? {
                       name: report.arcade.name,
@@ -115,7 +115,7 @@ export async function listFeedbackReports(
     }
 }
 
-// 상태 탭의 건수: 상태마다 전체 기준
+// 상태 탭의 건수는 상태마다 전체 기준으로 셉니다.
 export async function countFeedbackReportsByStatus(): Promise<
     Record<FeedbackStatus, number>
 > {
@@ -168,7 +168,7 @@ export async function updateFeedbackStatus(
 
         await db.feedbackReport.update({
             where: { id: feedback.id },
-            // 처리 완료 + 답변: 제보한 사람에게 새 답변(읽음 초기화). 다시 열면 답변은 남겨 둔다
+            // 처리 완료와 답변은 제보한 사람에게 새 답변(읽음 초기화)으로 알립니다. 다시 열면 답변은 남겨 둡니다.
             data: {
                 status: input.status,
                 reviewedAt: input.status === "resolved" ? new Date() : null,
@@ -181,9 +181,9 @@ export async function updateFeedbackStatus(
                     : {}),
             },
         });
-        // 오락실 제보면 공개 오락실 화면의 열린 신고 수(캐시)도 바뀐다
+        // 오락실 제보면 공개 오락실 화면의 열린 신고 수(캐시)도 바뀝니다.
         if (feedback.arcadeId !== null) updateTag(CACHE_TAGS.arcades);
-        // 오락실 제보를 처리 완료하면 제보한 사람에게 기여 1점: 다시 열었다 닫아도 한 번만
+        // 오락실 제보를 처리 완료하면 제보한 사람에게 기여 1점을 주고, 다시 열었다 닫아도 한 번만 줍니다.
         if (input.status === "resolved" && feedback.arcadeId !== null) {
             await awardContribution({
                 userId: feedback.userId,

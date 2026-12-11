@@ -13,7 +13,7 @@ const BINGO_TERMS: Record<string, MessageKey> = {
     "◆JUST": "bingo.term.sjust",
 } as const;
 
-// DB 미션 문구에는 「◆Just」 가 남아 있다. 대소문자를 가리지 않고 찾고, 보여 줄 때는 정해 둔 표기 「◆JUST」 로 쓴다
+// DB 미션 문구에는 마름모 글자가 붙은 Just가 남아 있습니다. 대소문자를 가리지 않고 찾고, 보여 줄 때는 정해 둔 표기(마름모 JUST)로 씁니다.
 const canonicalTerms = new Map(
     Object.keys(BINGO_TERMS).map((term) => [term.toLowerCase(), term])
 );

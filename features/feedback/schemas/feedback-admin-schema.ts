@@ -12,7 +12,7 @@ export const feedbackStatusUpdateSchema = z.object({
         .int("잘못된 피드백입니다.")
         .positive("잘못된 피드백입니다."),
     status: feedbackStatusSchema,
-    // 처리 완료 때 쓰는 답변(선택): 제보한 사람의 「내 제보」 에 보인다
+    // 처리 완료 때 쓰는 답변입니다(선택). 제보한 사람의 내 제보 화면에 보입니다.
     reply: z
         .string()
         .trim()

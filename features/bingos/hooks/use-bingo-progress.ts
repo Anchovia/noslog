@@ -61,11 +61,11 @@ export function useBingoProgress(
                   : progress.richPositions.has(cell.position))
     );
 
-    // 칸, 행 선택은 제자리 상세 카드의 내용만 바꾼다. 스크롤하지 않는다
+    // 칸이나 행을 선택하면 제자리 상세 카드의 내용만 바꿉니다. 스크롤하지 않습니다.
     function select(cell: BingoMission) {
         setSelected(cell.id);
     }
-    // 넓은 화면 오른쪽 상세의 닫기: 선택만 푼다(체크는 바꾸지 않는다)
+    // 넓은 화면 오른쪽 상세의 닫기는 선택만 풉니다(체크는 바꾸지 않습니다)
     function clearSelection() {
         setSelected(null);
     }

@@ -40,24 +40,24 @@ import {
 } from "@/lib/image-upload-rules";
 
 export interface FeedbackDialogViewProps {
-    /** 로그인 안내/작성 화면을 고른다. 저장 서버는 인증을 별도로 다시 검사한다. */
+    /** 로그인 안내와 작성 화면 중 하나를 고릅니다. 저장 서버는 인증을 별도로 다시 검사합니다. */
     isAuthenticated: boolean;
-    /** 제공하면 외부에서 열림을 제어한다. 생략하면 내부 상태를 쓴다. */
+    /** 제공하면 외부에서 열림을 제어하고, 생략하면 내부 상태를 씁니다. */
     open?: boolean;
-    /** 제출 중 닫기 요청은 무시한다. 실제 열림 변경 요청만 전달한다. */
+    /** 제출 중 닫기 요청은 무시하고 실제 열림 변경 요청만 전달합니다. */
     onOpenChange?: (open: boolean) => void;
-    /** Dialog가 닫힐 때 트리거로 돌아갈 포커스를 조정한다. */
+    /** Dialog가 닫힐 때 트리거로 돌아갈 포커스를 조정합니다. */
     onCloseAutoFocus?: (event: Event) => void;
-    /** 생략하면 기본 버튼, null이면 트리거 없는 외부 제어 창이다. */
+    /** 생략하면 기본 버튼을 쓰고, null 이면 트리거 없는 외부 제어 창입니다. */
     trigger?: ReactNode;
-    /** 검증된 값과 선택한 파일을 전달한다. 업로드, 저장은 호출부 책임이다. */
+    /** 검증된 값과 선택한 파일을 전달합니다. 업로드와 저장은 호출부 책임입니다. */
     submitReport: (
         values: FeedbackReportValues,
         file: File | null
     ) => Promise<ActionResult>;
-    /** 읽지 않은 답변이 하나라도 있으면 기존 점 표시를 한다. */
+    /** 읽지 않은 답변이 하나라도 있으면 기존 점 표시를 합니다. */
     unreadCount?: number;
-    /** 내 제보 탭을 선택했을 때만 렌더한다. 조회/읽음 처리도 호출부 책임이다. */
+    /** 내 제보 탭을 선택했을 때만 렌더합니다. 조회와 읽음 처리도 호출부 책임입니다. */
     feedbackList: ReactNode;
 }
 
@@ -82,12 +82,12 @@ export default function FeedbackDialogView({
     const open = controlledOpen ?? internalOpen;
     const [file, setFile] = useState<File | null>(null);
     const [submitted, setSubmitted] = useState(false);
-    // 창 안 두 탭: 새로 쓰기, 내 제보
+    // 창 안에는 새로 쓰기와 내 제보 두 탭이 있습니다.
     const [view, setView] = useState<"write" | "mine">("write");
     const formId = useId();
     const submitLock = useRef(false);
     const requestEpoch = useRef(0);
-    // 외부가 창을 강제로 닫거나 다시 열어도 이전 제출 결과를 새 창에 반영하지 않는다.
+    // 외부가 창을 강제로 닫거나 다시 열어도 이전 제출 결과를 새 창에 반영하지 않습니다.
     useEffect(() => {
         requestEpoch.current += 1;
         return () => {
@@ -114,7 +114,7 @@ export default function FeedbackDialogView({
     const content = useWatch({ control, name: "content" });
     const category =
         (useWatch({ control, name: "category" }) as FeedbackCategory) ?? "bug";
-    // 내용 오류는 칸 아래에, 그 밖(첨부, 서버)은 폼 끝 상태 메시지로
+    // 내용 오류는 칸 아래에 보이고, 그 밖의 오류(첨부, 서버)는 폼 끝 상태 메시지로 보입니다.
     const serverError =
         errors.imageUrl?.message ??
         errors.root?.file?.message ??
@@ -199,8 +199,8 @@ export default function FeedbackDialogView({
                   </button>
               ));
 
-    // 창 안 세 상태: 로그인 필요, 보낸 뒤, 작성 (보낸 뒤는 창 안에 남긴다)
-    // 창 안 두 탭: 창의 구역이라 1단 밑줄 탭. 종류는 입력이라 셀렉트
+    // 창 안에는 로그인 필요, 보낸 뒤, 작성의 세 상태가 있습니다(보낸 뒤는 창 안에 남깁니다)
+    // 창 안 두 탭은 창의 구역이라 1단 밑줄 탭을 쓰고, 종류는 입력이라 셀렉트를 씁니다.
     const viewTabs = (panel: ReactNode) => (
         <AreaTabs<"write" | "mine">
             label={t("feedback.title")}
@@ -262,7 +262,7 @@ export default function FeedbackDialogView({
                         }))}
                     />
                 </FormField>
-                {/* 오류는 안내 문구 자리를 대신하고 글자 수는 그대로: 작은 글자가 두 줄로 쌓이지 않게 (Carbon, Primer) */}
+                {/* 오류는 안내 문구 자리를 대신하고 글자 수는 그대로 둡니다. 작은 글자가 두 줄로 쌓이지 않게 하려는 것입니다(Carbon, Primer) */}
                 <FormField
                     id="feedback-content"
                     label={t("feedback.contentLabel")}
@@ -285,7 +285,7 @@ export default function FeedbackDialogView({
                     <TextArea
                         id="feedback-content"
                         maxLength={1000}
-                        // 5줄 = 줄 높이 20 × 5 + 공용 여러 줄 입력칸 안쪽 11 × 2 + 경계 2 = 124: 높이는 줄 수로만 정한다(부품 규격을 덮어쓰지 않는다)
+                        // 5줄은 줄 높이 20 x 5 에 공용 여러 줄 입력칸 안쪽 11 x 2 와 경계 2 를 더한 124 입니다. 높이는 줄 수로만 정합니다(부품 규격을 덮어쓰지 않습니다)
                         rows={5}
                         readOnly={isSubmitting}
                         aria-invalid={Boolean(errors.content)}
@@ -304,7 +304,7 @@ export default function FeedbackDialogView({
                         </span>
                     </span>
                     {file ? (
-                        // 붙인 파일 = 썸네일, 이름, 크기, 지우기 한 줄(공용 파일 줄: 오락실 제보와 같다)
+                        // 붙인 파일은 썸네일, 이름, 크기, 지우기를 한 줄에 놓습니다(공용 파일 줄이며 오락실 제보와 같습니다)
                         <FileRow
                             file={file}
                             removeLabel={t("feedback.removeImage")}
@@ -314,7 +314,7 @@ export default function FeedbackDialogView({
                     ) : (
                         <label
                             aria-disabled={isSubmitting}
-                            // 첨부 = 입력 칸 역할이라 L: 붙인 뒤 파일 줄(L)과 높이가 같아 자리가 튀지 않는다
+                            // 첨부는 입력 칸 역할이라 L을 씁니다. 붙인 뒤 파일 줄(L)과 높이가 같아 자리가 튀지 않습니다.
                             className={foundationButtonClass({
                                 variant: "secondary",
                             })}
@@ -342,8 +342,8 @@ export default function FeedbackDialogView({
         )
     );
 
-    // 버튼: 폰(전체 화면)은 닫기가 머리 ×라 주 액션 하나, 창은 취소, 주 액션. 보내기는 늘 켜 둔다(비면 칸 아래 오류).
-    // 「내 제보」 는 읽기만 하는 창이라 발이 없고 머리 × 가 닫는다
+    // 버튼은 폰(전체 화면)에서 닫기가 머리 x 라 주 액션 하나만 두고, 창에서는 취소와 주 액션을 둡니다. 보내기는 늘 켜 둡니다(비면 칸 아래에 오류가 보입니다).
+    // 내 제보는 읽기만 하는 창이라 발이 없고 머리 x가 닫습니다.
     const closeAction = (
         <ActionButton onClick={() => changeOpen(false)}>
             {t("common.close")}
@@ -379,7 +379,7 @@ export default function FeedbackDialogView({
         </>
     );
 
-    // 로그아웃이면 입력 칸 없는 로그인 안내 한 덩이라 폰에서도 가운데 작은 창
+    // 로그아웃이면 입력 칸 없는 로그인 안내 한 덩이라 폰에서도 가운데 작은 창으로 보입니다.
     if (!isAuthenticated) {
         return (
             <ModalDialog
@@ -408,7 +408,7 @@ export default function FeedbackDialogView({
         );
     }
 
-    // 긴 창은 672 미만에서 전체 화면
+    // 긴 창은 672 미만에서 전체 화면이 됩니다.
     return (
         <ResponsiveDialog
             open={open}

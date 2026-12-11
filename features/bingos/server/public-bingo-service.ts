@@ -104,11 +104,11 @@ export async function getPublicBingoDetail(id: number) {
             id: cell.id,
             position: cell.position,
             challenge: cell.title,
-            // The legacy import is Korean. Do not mislabel a reverse translation as an official Japanese source.
+            // 옛 데이터는 한국어 원문입니다. 역번역을 공식 일본어 출처로 잘못 표시하지 않습니다.
             language: "ko",
             missionType: cell.missionType,
             musicIndex: cell.musicIndex,
-            // 악곡 칸 링크: 그 곡의 가장 높은 난이도(악곡 목록과 같다)
+            // 악곡 칸 링크는 그 곡의 가장 높은 난이도로 겁니다(악곡 목록과 같습니다)
             musicDifficulty: cell.music
                 ? entryDifficulty((difficulty) =>
                       cell.music!.charts.some(

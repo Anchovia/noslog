@@ -19,7 +19,7 @@ export type FeedbackDialogProps = Omit<
     "submitReport" | "unreadCount" | "feedbackList"
 >;
 
-/** 실제 데이터와 연결하고, 폼 표시는 Storybook과 같은 View를 쓴다. */
+/** 실제 데이터와 연결하고, 폼 표시는 Storybook과 같은 View를 씁니다. */
 export default function FeedbackDialog(props: FeedbackDialogProps) {
     const locale = useLocale();
     const { count, markSeen } = useFeedbackUnread();

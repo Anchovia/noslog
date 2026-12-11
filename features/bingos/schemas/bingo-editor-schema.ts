@@ -63,7 +63,7 @@ const dateInputSchema = z
         "날짜를 확인해주세요."
     );
 
-// 숫자가 아닌 입력은 다른 값으로 바꿔 저장하지 않고 칸 오류로 돌려준다. 범위 밖 숫자만 기존 저장 규칙대로 범위 안으로 맞춘다
+// 숫자가 아닌 입력은 다른 값으로 바꿔 저장하지 않고 칸 오류로 돌려줍니다. 범위 밖 숫자만 기존 저장 규칙대로 범위 안으로 맞춥니다.
 function normalizedIntegerString(normalize: (value: number) => number) {
     return z
         .string()

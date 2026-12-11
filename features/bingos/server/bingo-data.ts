@@ -6,7 +6,7 @@ import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
 import { approvedMusicTranslationsSelect } from "@/lib/i18n/music-title";
 
-// 공개 빙고 목록과 셀 위치는 모든 사용자에게 동일하므로 캐한다
+// 공개 빙고 목록과 셀 위치는 모든 사용자에게 동일하므로 캐시합니다.
 export const getCachedPublishedBingos = unstable_cache(
     async () => {
         const bingos = await db.bingo.findMany({
@@ -45,7 +45,7 @@ export const getCachedPublishedBingos = unstable_cache(
             endsAt: bingo.endsAt?.toISOString() ?? null,
         }));
     },
-    // 검색에 쓰는 과제곡 아티스트를 더하며 v3: 캐시된 옛 모양을 읽지 않게
+    // 검색에 쓰는 과제곡 아티스트를 더하며 v3으로 올려서 캐시된 옛 모양을 읽지 않게 합니다.
     ["published-bingos", "public-v3"],
     {
         revalidate: 3600,
@@ -53,7 +53,7 @@ export const getCachedPublishedBingos = unstable_cache(
     }
 );
 
-// 빙고판과 미션 구성은 id별로 캐한다
+// 빙고판과 미션 구성은 id별로 캐시합니다.
 export const getCachedBingoDetail = unstable_cache(
     async (bingoId: number) => {
         const bingo = await db.bingo.findFirst({
@@ -117,7 +117,7 @@ export const getCachedBingoDetail = unstable_cache(
     }
 );
 
-// 완료 상태는 로그인 사용자마다 다르므로 공유 캐시를 사용하지 않는다
+// 완료 상태는 로그인 사용자마다 다르므로 공유 캐시를 사용하지 않습니다.
 export async function getUserBingoCellProgress(
     userId: number,
     cellIds: number[]

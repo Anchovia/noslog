@@ -44,7 +44,7 @@ export default function BingoCatalogPage({
     const wideLayout = useWideLayout();
     const visible = getBingoCatalog(items, query);
     const searching = query.q.trim() !== "";
-    // 상태 칩: 필터 창 대신 늘 보이는 한 줄, 칩마다 지금 검색어 기준 개수. 게스트는 기록이 없어 칩이 없다
+    // 상태 칩은 필터 창 대신 늘 보이는 한 줄이고 칩마다 지금 검색어 기준 개수를 보여 줍니다. 게스트는 기록이 없어 칩이 없습니다.
     const statuses = (["all", "unlocked", "full"] as const).map((value) => ({
         value,
         label: t(`bingo.catalog.${value}`),
@@ -54,7 +54,7 @@ export default function BingoCatalogPage({
         value,
         label: t(`bingo.catalog.sort.${value}`),
     }));
-    // 정렬, 상태는 한 걸음씩 뒤로가기에 남기고, 검색어 입력은 글자마다 쌓이지 않게 현재 기록을 바꾼다
+    // 정렬과 상태는 한 걸음씩 뒤로가기에 남기고 검색어 입력은 글자마다 쌓이지 않게 현재 기록을 바꿉니다.
     function commit(next: BingoCatalogQuery, replace = false) {
         const nextParams = new URLSearchParams({
             status: next.status,

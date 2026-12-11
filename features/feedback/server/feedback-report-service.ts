@@ -29,7 +29,7 @@ import getSession from "@/lib/session";
 import { getUploadLimitMessage } from "@/lib/upload-rate-limit";
 import { requestImageUploadToken } from "@/lib/uploads/image-upload-token";
 
-/** 오락실이 아닌 일반 피드백은 사람마다 24시간에 이만큼: 오락실 제보와 따로 센다 */
+/** 오락실이 아닌 일반 피드백은 사람마다 24시간에 이만큼만 받습니다. 오락실 제보와 따로 셉니다. */
 const FEEDBACK_DAILY_LIMIT = 10;
 
 type FeedbackFieldName = Extract<keyof FeedbackReportFormValues, string>;
@@ -123,7 +123,7 @@ export async function submitFeedbackReport(
     try {
         const userId = session.id;
         if (imageUrl) await stripPrivateImageBlobMetadata(imageUrl);
-        // 세기와 넣기 사이를 사람마다 잠가 동시에 보낸 요청이 하루 한도를 넘지 않게 한다
+        // 세기와 넣기 사이를 사람마다 잠가 동시에 보낸 요청이 하루 한도를 넘지 않게 합니다.
         const saved = await db.$transaction(async (tx) => {
             const within = await isWithinDailyLimit(tx, {
                 lockKey: `feedback-report:${userId}`,

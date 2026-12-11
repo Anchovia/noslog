@@ -3,7 +3,7 @@ import type {
     BingoCatalogQuery,
 } from "@/features/bingos/schemas/public-bingo-schema";
 
-// 오락실 검색과 같은 맞춤: 전각, 반각과 대소문자를 가리지 않는다
+// 오락실 검색과 같은 맞춤입니다. 전각과 반각과 대소문자를 가리지 않습니다.
 const normalized = (value: string) =>
     value.normalize("NFKC").trim().toLocaleLowerCase();
 

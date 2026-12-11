@@ -48,7 +48,7 @@ export default function BingoDetailPage({
         state.progress.completedLines * bingo.lineRewardNos +
         (state.progress.completedLines === 12 ? bingo.completionRewardNos : 0);
     const positionText = useBingoPosition();
-    // 선택 칸 상자는 모든 폭에서 판 위에 두고, 선택이 비지 않게 첫 칸을 미리 고른다
+    // 선택 칸 상자는 모든 폭에서 판 위에 두고, 선택이 비지 않게 첫 칸을 미리 고릅니다.
     const selectedCell = state.selectedCell ?? bingo.cells[0] ?? null;
     const selectedId = selectedCell?.id ?? null;
     return (
@@ -248,7 +248,7 @@ export default function BingoDetailPage({
                         {state.message}
                     </p>
                     {state.failed ? (
-                        // 저장 실패: 동작 결과 오류 inline + 고스트 M 「다시 시도」(가이드 「상태 메시지」)
+                        // 저장에 실패하면 동작 결과 오류를 inline으로 보여 주고 고스트 M 다시 시도 버튼을 둡니다(가이드 상태 메시지).
                         <StatusMessage
                             severity="danger"
                             role="alert"
