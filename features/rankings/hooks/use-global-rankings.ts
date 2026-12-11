@@ -30,7 +30,7 @@ export default function useGlobalRankings(
             key === initialKey ? (initialData ?? undefined) : undefined,
         placeholderData: keepPreviousData,
     });
-    // A failed replacement must keep the last successful rows and their committed units.
+    // 바꿔 오는 데 실패해도 마지막으로 성공한 행과 확정된 단위를 유지합니다.
     const [committed, setCommitted] = useState(initialData);
     if (result.data && !result.isPlaceholderData && result.data !== committed)
         setCommitted(result.data);

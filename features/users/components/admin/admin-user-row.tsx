@@ -15,7 +15,7 @@ import UserRoleToggleButton from "@/features/users/components/admin/user-role-to
 import type { AdminUserRow as AdminUserRowData } from "@/features/users/types/user-admin";
 import { getSyncHealthTagTone } from "@/lib/admin/sync-health";
 
-// 유저 표 한 줄: 표에 못 넣은 값과 권한, 토큰 동작은 ⋯ 「자세히 보기」 서랍에
+// 유저 표 한 줄입니다. 표에 못 넣은 값과 권한, 토큰 동작은 점 세 개 메뉴의 자세히 보기 서랍에 둡니다.
 export default function AdminUserRow({ user }: { user: AdminUserRowData }) {
     const [open, setOpen] = useState(false);
     const isAdmin = user.role === "admin";

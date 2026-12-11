@@ -4,9 +4,9 @@ import type { Prisma } from "@prisma/client";
 
 import db from "@/lib/db";
 
-// 라우트(로그인, 연동, 관리자 확인)가 쓰는 User 읽기, 쓰기: 라우트에서 옮김
+// 라우트(로그인, 연동, 관리자 확인)가 쓰는 User 읽기와 쓰기입니다. 라우트에서 옮겼습니다.
 
-/** 권한 확인용 역할: 관리자 전용 라우트, 통계 제외 */
+/** 권한 확인용 역할입니다. 관리자 전용 라우트와 통계 제외에 씁니다. */
 export function getUserRole(userId: number) {
     return db.user.findUnique({
         where: { id: userId },
@@ -14,7 +14,7 @@ export function getUserRole(userId: number) {
     });
 }
 
-/** 연동 토큰 판(무효화 확인)과 역할: 자켓 수집 라우트 */
+/** 연동 토큰 판(무효화 확인)과 역할입니다. 자켓 수집 라우트가 씁니다. */
 export function getUserSyncAuth(userId: number) {
     return db.user.findUnique({
         where: { id: userId },
@@ -22,7 +22,7 @@ export function getUserSyncAuth(userId: number) {
     });
 }
 
-/** 온보딩을 마쳤는지 */
+/** 온보딩을 마쳤는지 나타냅니다. */
 export function getProfileCompletedAt(userId: number) {
     return db.user.findUnique({
         where: { id: userId },
@@ -30,7 +30,7 @@ export function getProfileCompletedAt(userId: number) {
     });
 }
 
-/** Discord 연동을 시작한 로그인 사용자 */
+/** Discord 연동을 시작한 로그인 사용자입니다. */
 export function getDiscordLinkingUser(userId: number) {
     return db.user.findUnique({
         where: { id: userId },
@@ -44,7 +44,7 @@ export function getDiscordLinkingUser(userId: number) {
     });
 }
 
-/** 이 Discord 계정에 이미 이어진 사용자 */
+/** 이 Discord 계정에 이미 이어진 사용자입니다. */
 export function findUserByDiscordId(discordId: string) {
     return db.user.findUnique({
         where: { discordId },
@@ -62,7 +62,7 @@ export function findUserByDiscordId(discordId: string) {
     });
 }
 
-/** Discord 이름, 아바타, 연동 id 저장: 세션에 넣을 값을 돌려준다 */
+/** Discord 이름, 아바타, 연동 id를 저장하고 세션에 넣을 값을 돌려줍니다. */
 export function updateDiscordIdentity(
     userId: number,
     data: Pick<
@@ -77,7 +77,7 @@ export function updateDiscordIdentity(
     });
 }
 
-/** Discord 로 처음 들어온 사용자 */
+/** Discord로 처음 들어온 사용자입니다. */
 export function createDiscordUser(data: {
     discordId: string;
     discordName: string | null;

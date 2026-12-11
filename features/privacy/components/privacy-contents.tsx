@@ -38,7 +38,7 @@ export default function PrivacyContents({
         function update() {
             if (anchor.current?.scrollY === window.scrollY) return;
             anchor.current = null;
-            // 읽는 선: 헤더에 가리지 않는 첫 줄(전역 scroll-padding-top) 바로 아래
+            // 읽는 선은 헤더에 가리지 않는 첫 줄(전역 scroll-padding-top) 바로 아래입니다.
             const readingTop =
                 (parseFloat(
                     getComputedStyle(document.documentElement).scrollPaddingTop

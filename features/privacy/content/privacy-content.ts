@@ -11,13 +11,13 @@ import version20261107 from "@/features/privacy/content/versions/2026-11-07.json
 import { privacyCopySchema } from "@/features/privacy/schemas/privacy-copy-schema";
 import type { Locale } from "@/lib/i18n/routing";
 
-// 법률 검토가 끝나기 전까지 「법률 검토 대기」 경고 블록은 지우지 않는다
+// 법률 검토가 끝나기 전까지 법률 검토 대기 경고 블록은 지우지 않습니다.
 export function getPrivacyCopy(locale: Locale) {
     return privacyCopySchema.parse(copy[locale]);
 }
 
-// 이전 시행 버전: 새 시행 버전을 낼 때 직전 policyCopy.json 을 versions/{시행일}.json 으로 손대지 않고 보관하고
-// 여기 맨 앞에 한 줄 더한다. until 은 다음 버전 시행 전날(서울 기준). 지어낸 날짜나 지운 문서로 이력을 만들지 않는다
+// 이전 시행 버전은 새 시행 버전을 낼 때 직전 policyCopy.json을 versions/{시행일}.json으로 손대지 않고 보관하고
+// 여기 맨 앞에 한 줄 더합니다. until은 다음 버전 시행 전날(서울 기준)입니다. 지어낸 날짜나 지운 문서로 이력을 만들지 않습니다.
 export const PRIVACY_PREVIOUS_VERSIONS = [
     {
         id: "2026-11-07",
@@ -86,7 +86,7 @@ export function getPrivacyVersionCopy(version: PrivacyVersion, locale: Locale) {
     return privacyCopySchema.parse(version.copy[locale]);
 }
 
-// 방침 머리의 날짜와 같은 표기: 2026년 7월 27일 / 2026年7月27日 / July 27, 2026
+// 방침 머리의 날짜와 같은 표기를 씁니다(ko, ja, en 날짜 형식).
 function policyDate(key: string, locale: Locale) {
     const [year, month, day] = key.split("-").map(Number);
     if (locale === "ko") return `${year}년 ${month}월 ${day}일`;
