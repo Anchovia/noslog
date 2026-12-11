@@ -16,8 +16,8 @@ import { getServerI18n } from "@/lib/i18n/server";
 import PartnerConsentForm from "./partner-consent-form";
 
 /**
- * 파트너 동의 화면(/{언어}/authorize, 뮤즈캣 연동 B). /oauth/authorize 가 검사한 요청을 세션에서 읽는다.
- * 믿을 수 없는 요청, 만료는 파트너로 돌려보내지 않고 여기서 멈춘다(RFC 9700 §4.11.2).
+ * 파트너 동의 화면입니다(/{언어}/authorize, 뮤즈캣 연동 B). /oauth/authorize가 검사한 요청을 세션에서 읽습니다.
+ * 믿을 수 없는 요청과 만료는 파트너로 돌려보내지 않고 여기서 멈춥니다(RFC 9700 4.11.2절).
  */
 export default async function PartnerConsentPage({
     error,
@@ -55,8 +55,8 @@ export default async function PartnerConsentPage({
             </AuthShell>
         );
     }
-    // 머리: 파트너 표시, 「○○에 내 NosLog 기록을 보냅니다.」, 계정 줄(아바타, 이름, 다른 계정)
-    // (GitHub, Google, Discord 동의 화면)
+    // 머리에는 파트너 표시, 이 파트너에 내 NosLog 기록을 보낸다는 문구, 계정 줄(아바타, 이름, 다른 계정)을 둡니다
+    // (GitHub, Google, Discord 동의 화면을 따릅니다).
     return (
         <AuthShell>
             <div className="nl-auth-head">

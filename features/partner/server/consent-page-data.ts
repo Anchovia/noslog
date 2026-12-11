@@ -8,7 +8,7 @@ import type { PartnerShareItemName } from "@/features/partner/server/partner-out
 import db from "@/lib/db";
 import getSession from "@/lib/session";
 
-/** /oauth/authorize 가 세션에 남긴 동의 대기 요청의 수명 */
+/** /oauth/authorize가 세션에 남긴 동의 대기 요청의 수명입니다. */
 const CONSENT_REQUEST_TTL_MS = 10 * 60 * 1000;
 
 export type ConsentPageData =
@@ -39,7 +39,7 @@ export async function readPendingConsent() {
     return { session, pending };
 }
 
-/** 동의 폼이 보낸 requestId 가 지금 기다리는 요청의 것인지(같은 시간 비교) */
+/** 동의 폼이 보낸 requestId가 지금 기다리는 요청의 것인지 확인합니다(같은 시간 비교) */
 export function consentRequestMatches(
     sent: FormDataEntryValue | null,
     pending: { requestId?: string }
@@ -59,7 +59,7 @@ export async function getConsentPageData(
         return { kind: "error", code: error };
     }
     const { session, pending } = await readPendingConsent();
-    // requestId 를 싣기 전에 시작한 요청은 폼이 동의할 수 없으니 다시 시작하게 한다
+    // requestId를 싣기 전에 시작한 요청은 폼이 동의할 수 없으니 다시 시작하게 합니다.
     if (!pending?.requestId) return { kind: "error", code: "expired" };
     if (!session.id) return { kind: "login" };
     const [clientName, user] = await Promise.all([
@@ -85,7 +85,7 @@ export async function getConsentPageData(
         wantsRecords: (pending.scopes as OAuthScope[]).includes(
             "nostalgia:read"
         ),
-        // 처음이든 다시 묻든 모두 해제: 동의는 매번 직접 고른 것만(법, GDPR 기준)
+        // 처음이든 다시 묻든 모두 해제합니다. 동의는 매번 직접 고른 것만 받습니다(법과 GDPR 기준)
         initialItems: [],
         scoresPrivate: user.hidePlayScores,
         activityPrivate: user.hidePlayActivity,

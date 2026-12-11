@@ -148,14 +148,14 @@ export default function ExamDashboard({
         selected &&
         selected.grade !== null &&
         selected.rewards.length > 0 &&
-        // 보상 종류는 grade, music_unlock 둘뿐
+        // 보상 종류는 grade와 music_unlock 둘뿐입니다.
         selected.rewards.every((reward) => reward.type === "grade")
     );
 
     const hasCover = Boolean(
         selected && selected.mode !== "event" && selected.stages.length >= 3
     );
-    // 합격했거나 자격이 없는 급은 인증 구역을 두지 않는다
+    // 합격했거나 자격이 없는 급은 인증 구역을 두지 않습니다.
     const showProof = Boolean(
         selected &&
         selected.mode !== "event" &&

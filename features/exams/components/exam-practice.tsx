@@ -6,8 +6,8 @@ import { getExamPractice } from "@/features/exams/exam-practice";
 import type { ExamDashboardItem } from "@/features/exams/types/exam-dashboard";
 
 /**
- * 합격까지: 내 베스트를 곡별 조각(차트 범주 색, 곡 순서대로)으로 쌓은 막대 위에
- * 공식 합격선 눈금(1차, 2차, 합격)을 긋는다. 색만으로 구분하지 않게 아래에 「색 · 곡 · 점수」 범례를 늘 둔다
+ * 합격까지 남은 거리를 막대로 보여 줍니다. 내 베스트를 곡별 조각(차트 범주 색, 곡 순서대로)으로 쌓은 막대 위에
+ * 공식 합격선 눈금(1차, 2차, 합격)을 긋습니다. 색만으로 구분하지 않게 아래에 색, 곡, 점수 범례를 늘 둡니다.
  */
 function Margin({ value }: { value: number }) {
     const t = useTranslations();
@@ -89,7 +89,7 @@ export default function ExamPractice({ exam }: { exam: ExamDashboardItem }) {
             </div>
             <div className="nl-exam-progress" aria-hidden>
                 <div className="nl-exam-progress__track">
-                    {/* ⑯ 그래프: 조각만 왼쪽부터 드러나고(트랙, 눈금은 그대로) 길이가 바뀌면 옮겨 간다 */}
+                    {/* 그래프는 조각만 왼쪽부터 드러나고(트랙과 눈금은 그대로) 길이가 바뀌면 옮겨 갑니다. */}
                     <div className="nl-exam-progress__fill nl-chart-reveal">
                         {segments.map((segment) => (
                             <span
@@ -129,7 +129,7 @@ export default function ExamPractice({ exam }: { exam: ExamDashboardItem }) {
                                       count: index + 1,
                                   })}
                         </span>
-                        {/* 눈금 아래: 그 합격선 대비 여유. 비교할 수 없으면 합격선 값 */}
+                        {/* 눈금 아래에는 그 합격선 대비 여유를 보여 주고, 비교할 수 없으면 합격선 값을 보여 줍니다. */}
                         {marginAt(index) === null ? (
                             <span className="nl-metric-value">
                                 {stage.requiredValue.toLocaleString(locale)}
@@ -149,7 +149,7 @@ export default function ExamPractice({ exam }: { exam: ExamDashboardItem }) {
                             aria-hidden
                         />
                         {getStageLabel(stage, index, exam.stages.length)}
-                        {/* 기록이 없으면 값 자리만 흐린 「: 」 */}
+                        {/* 기록이 없으면 값 자리만 흐린 빈 값으로 표시합니다. */}
                         <span
                             className="nl-metric-value"
                             data-empty={stage.bestValue === null || undefined}

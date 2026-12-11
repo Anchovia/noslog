@@ -24,7 +24,7 @@ const reducedSnapshot = () =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const serverReducedSnapshot = () => true;
 
-// 기기별 안내 펼침: 처음 붙을 때 한 번만 폭으로 열고, 그 뒤 폭이 바뀌어도 사용자가 누른 상태를 건드리지 않는다
+// 기기별 안내 펼침은 처음 붙을 때 한 번만 폭으로 열고, 그 뒤 폭이 바뀌어도 사용자가 누른 상태를 건드리지 않습니다.
 const openForDesktop = (node: HTMLDetailsElement | null) => {
     if (node) node.open = window.matchMedia("(min-width: 1056px)").matches;
 };
@@ -109,13 +109,13 @@ export default function SyncSetup({
     useEffect(() => {
         if (bookmarklet) anchor.current?.setAttribute("href", bookmarklet);
     }, [bookmarklet]);
-    // 「복사됨」 은 2초 뒤 원래 글자로(버튼 부품 규칙: 프로필, 서열표 내보내기와 같은 시간)
+    // 복사됨 표시는 2초 뒤 원래 글자로 돌아옵니다(버튼 부품 규칙이며 프로필, 서열표 내보내기와 같은 시간입니다)
     useEffect(() => {
         if (copyState !== "copied") return;
         const timer = window.setTimeout(() => setCopyState("idle"), 2000);
         return () => window.clearTimeout(timer);
     }, [copyState]);
-    // 메인 버튼은 드래그 대상이라 라벨을 바꾸지 않고(드래그하면 북마크 이름이 된다) 토스트로 알린다
+    // 메인 버튼은 드래그 대상이라 라벨을 바꾸지 않고(드래그하면 북마크 이름이 됩니다) 토스트로 알립니다.
     async function copy(announce = false) {
         if (!bookmarklet) return;
         try {

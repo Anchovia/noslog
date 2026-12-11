@@ -24,7 +24,7 @@ export function getExamEligibility(
     if (exam.mode !== "basic" && exam.mode !== "recital") return "reference";
     if (!player) return "signed-out";
 
-    // 같은 모드에서 이 급수 이상(숫자가 같거나 작음)에 합격했으면 이미 달성
+    // 같은 모드에서 이 급수 이상(숫자가 같거나 작음)에 합격했으면 이미 달성한 것입니다.
     const bestGrade = getBestExamGrade(player.examAchievements, exam.mode);
     if (exam.grade !== null && bestGrade !== null && bestGrade <= exam.grade)
         return "achieved";

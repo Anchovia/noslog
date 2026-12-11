@@ -8,8 +8,8 @@ type PlayerStatsValues = Omit<
 >;
 
 /**
- * 동기화가 계산한 사람별 값을 player_stats 에 쓴다.
- * 지금은 User 의 같은 열에도 같은 트랜잭션에서 쓴다(양쪽 쓰기): 읽기를 옮긴 뒤 User 쪽 쓰기를 뺀다
+ * 동기화가 계산한 사람별 값을 player_stats에 씁니다.
+ * 지금은 User의 같은 열에도 같은 트랜잭션에서 씁니다(양쪽 쓰기). 읽기를 옮긴 뒤 User 쪽 쓰기를 뺍니다.
  */
 export function writePlayerStats(
     tx: Prisma.TransactionClient,

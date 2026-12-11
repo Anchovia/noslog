@@ -132,7 +132,7 @@ export default function ExamList({
                                             </span>
                                             {mode === "event" ? null : kind ===
                                               "passed" ? (
-                                                // eslint-disable-next-line @next/next/no-img-element
+                                                // eslint-disable-next-line @next/next/no-img-element -- 정적 SVG 도장이라 next/image 최적화가 필요 없습니다
                                                 <img
                                                     src="/images/exams/cleared-stamp.svg"
                                                     alt={t(
@@ -158,7 +158,7 @@ export default function ExamList({
     );
 }
 
-// 구역마다 지금 열린 검정 수(어림): 실제도 마지막 줄이 덜 차므로 열 수의 배수로 맞추지 않는다
+// 구역마다 지금 열린 검정 수는 어림입니다. 실제도 마지막 줄이 덜 차므로 열 수의 배수로 맞추지 않습니다.
 const SKELETON_TILES: Record<ExamMode, number> = {
     basic: 10,
     recital: 10,

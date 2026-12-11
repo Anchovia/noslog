@@ -10,7 +10,7 @@ import db from "@/lib/db";
 import { serverEnv } from "@/lib/env/server";
 import { logServerError } from "@/lib/observability/server";
 
-/** 동의 화면 항목 순서: enum 값과 같다 */
+/** 동의 화면 항목 순서입니다. enum 값과 같습니다. */
 export const PARTNER_SHARE_ITEMS = [
     "summary",
     "ranks",
@@ -19,11 +19,11 @@ export const PARTNER_SHARE_ITEMS = [
 ] as const satisfies readonly PartnerShareItem[];
 export type PartnerShareItemName = (typeof PARTNER_SHARE_ITEMS)[number];
 
-/** 해제 알림은 24시간 넘게 다시 보낸다(뮤즈캣 spec) */
+/** 해제 알림은 24시간 넘게 다시 보냅니다(뮤즈캣 spec). */
 const GIVE_UP_AFTER_MS = 26 * 60 * 60 * 1000;
 const BACKOFF_BASE_MS = 5_000;
 const BACKOFF_CAP_MS = 5 * 60 * 1000;
-// 한 번에 20건 × 건당 10초를 다 써도 다음 실행이 같은 건을 집지 않는 길이
+// 한 번에 20건에 건당 10초를 다 써도 다음 실행이 같은 건을 집지 않는 길이입니다.
 const LOCK_SECONDS = 300;
 
 export async function enqueuePartnerMessage(
@@ -44,7 +44,7 @@ export async function enqueuePartnerMessage(
     });
 }
 
-/** AWS Full Jitter: 0 부터 min(상한, 기본 × 2^시도) 사이 무작위 */
+/** AWS Full Jitter입니다. 0 부터 min(상한, 기본 x 2^시도) 사이에서 무작위로 고릅니다. */
 function nextPartnerAttemptDelay(attempts: number, random = Math.random) {
     const ceiling = Math.min(BACKOFF_CAP_MS, BACKOFF_BASE_MS * 2 ** attempts);
     return Math.round(random() * ceiling);
@@ -53,7 +53,7 @@ function nextPartnerAttemptDelay(attempts: number, random = Math.random) {
 type PartnerDeliveryResult =
     | { kind: "delivered"; status: number }
     | { kind: "retry"; status: number | null; error: string }
-    /** 아직 받을 곳이 정해지지 않음(뮤즈캣 공동 연결 문서 대기): 실패로 세지 않고 미룬다 */
+    /** 아직 받을 곳이 정해지지 않았다는 뜻입니다(뮤즈캣 공동 연결 문서 대기). 실패로 세지 않고 미룹니다. */
     | { kind: "unsupported"; error: string };
 
 interface PartnerOutboxMessageView {
@@ -67,8 +67,8 @@ export type PartnerSender = (
 ) => Promise<PartnerDeliveryResult>;
 
 /**
- * 보낼지는 화면 모드(MUSECAT_MODE)가 아니라 파트너 설정으로 정한다. 설정이 없으면 보낸 것으로 치지 않고 미뤄 둔다.
- * 「보냄」 은 뮤즈캣이 2xx 로 받았을 때만 남긴다
+ * 보낼지는 화면 모드(MUSECAT_MODE)가 아니라 파트너 설정으로 정합니다. 설정이 없으면 보낸 것으로 치지 않고 미뤄 둡니다.
+ * 보냄 상태는 뮤즈캣이 2xx로 받았을 때만 남깁니다.
  */
 export const sendToMusecat: PartnerSender = async (message) => {
     const origin = serverEnv.MUSECAT_API_ORIGIN;
@@ -112,7 +112,7 @@ export const sendToMusecat: PartnerSender = async (message) => {
     }
 };
 
-/** 보낼 때가 된 줄을 잠그고 가져온다(FOR UPDATE SKIP LOCKED: 여러 실행이 같은 줄을 집지 않게) */
+/** 보낼 때가 된 줄을 잠그고 가져옵니다(FOR UPDATE SKIP LOCKED로 여러 실행이 같은 줄을 집지 않게 합니다). */
 async function claimDueMessages(limit: number) {
     const rows = await db.$queryRaw<{ id: string }[]>`
         UPDATE partner_outbox_messages
@@ -192,7 +192,7 @@ export async function dispatchPartnerOutbox({
     return { claimed: messages.length, delivered };
 }
 
-/** 설정 화면용: 이 연결에 아직 못 보낸 알림이 있는지(「해제 중 · 반영 중」) */
+/** 설정 화면용으로 이 연결에 아직 못 보낸 알림이 있는지 봅니다(해제 중과 반영 중). */
 export async function getPendingPartnerKinds(grantIds: number[]) {
     if (grantIds.length === 0) return new Map<number, PartnerOutboxKind[]>();
     const rows = await db.partnerOutboxMessage.findMany({

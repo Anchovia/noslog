@@ -82,7 +82,7 @@ function StageRow({
                     <span className="nl-exam-stage__best-label">
                         {t("exams.stage.myBest")}
                     </span>
-                    {/* 기록이 없으면 값 자리만 흐린 「: 」 */}
+                    {/* 기록이 없으면 값 자리만 흐린 줄표로 둡니다. */}
                     <span
                         className={cn(
                             "nl-exam-stage__best",
@@ -140,7 +140,7 @@ function StageRow({
                     trigger.current?.focus();
                 }}
             >
-                {/* 채보 고르기: 고르기 목록 줄: 난이도(글자색), 레벨 */}
+                {/* 채보 고르기 목록 줄에는 난이도(글자색)와 레벨을 보입니다. */}
                 <div className="nl-pick-list">
                     {stage.charts.map((chart) => (
                         <IntentLink
@@ -168,7 +168,7 @@ export default function ExamStages({
     personal = false,
 }: {
     exam: ExamDashboardItem;
-    /** 내 베스트, 여유를 보일지: 로그인한 점수형(Basic, 이벤트) 검정만 */
+    /** 내 베스트와 여유를 보일지 정합니다. 로그인한 점수형(Basic, 이벤트) 검정만 보입니다. */
     personal?: boolean;
 }) {
     const t = useTranslations();

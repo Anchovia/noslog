@@ -12,14 +12,14 @@ function normalize(origin: string) {
 }
 
 /**
- * issuer = 서비스 origin(APP_URL, 없으면 요청 origin). 운영은 https 만,
- * 개발은 localhost http 도 받는다(뮤즈캣 개발 모드, mock 확인용).
+ * issuer는 서비스 origin 입니다(APP_URL, 없으면 요청 origin). 운영은 https만,
+ * 개발은 localhost http도 받습니다(뮤즈캣 개발 모드, mock 확인용)
  */
 export function getOAuthIssuer(requestUrl: string) {
     return normalize(serverEnv.APP_URL ?? new URL(requestUrl).origin);
 }
 
-/** Server Action 처럼 요청 URL 이 없는 곳: 같은 규칙으로 호스트 헤더에서 */
+/** Server Action처럼 요청 URL이 없는 곳에서는 같은 규칙으로 호스트 헤더에서 읽습니다. */
 export async function getRequestOAuthIssuer() {
     if (serverEnv.APP_URL) return normalize(serverEnv.APP_URL);
     const list = await headers();

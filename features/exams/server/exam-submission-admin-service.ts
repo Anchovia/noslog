@@ -39,7 +39,7 @@ function logExamSubmissionError(error: unknown, event: string) {
     });
 }
 
-// range 는 관리자 목록의 쪽(adminPageArgs): 주지 않으면 최근 100건
+// range는 관리자 목록의 쪽(adminPageArgs)이며 주지 않으면 최근 100건입니다.
 export async function listExamSubmissions(
     status: ExamSubmissionStatus,
     range: { skip?: number; take: number } = { take: 100 }
@@ -80,7 +80,7 @@ export async function listExamSubmissions(
     }
 }
 
-// 상태 탭의 건수: 상태마다 전체 기준
+// 상태 탭의 건수는 상태마다 전체 기준입니다.
 export async function countExamSubmissionsByStatus(): Promise<
     Record<ExamSubmissionStatus, number>
 > {
@@ -129,7 +129,7 @@ export async function reviewExamSubmission(
         }
         reviewedUserId = submission.userId;
 
-        // 대기 중일 때만: 다른 운영자가 먼저 처리했으면 합격 기록을 건드리지 않는다
+        // 대기 중일 때만 처리하고, 다른 운영자가 먼저 처리했으면 합격 기록을 건드리지 않습니다.
         const claimed = await db.$transaction(async (transaction) => {
             const changed = await transaction.examSubmission.updateMany({
                 where: { id: submission.id, status: "pending" },
@@ -180,7 +180,7 @@ export async function reviewExamSubmission(
     }
 
     refreshExamSubmissions();
-    // 검정 배지는 합격 기록에서 유도되므로 그 사용자의 프로필과 랭킹 행도 새로 그린다
+    // 합격 기록이 검정 배지를 정하므로 그 사용자의 프로필과 랭킹 행도 새로 그립니다.
     updateTag(getUserProfileTag(reviewedUserId));
     updateTag(CACHE_TAGS.userRankings);
     return {
@@ -240,7 +240,7 @@ export async function deleteExamSubmission(
     }
 
     refreshExamSubmissions();
-    // 승인된 인증이면 합격 기록도 함께 지워지므로, 심사 때와 같이 프로필, 랭킹을 새로 그린다
+    // 승인된 인증이면 합격 기록도 함께 지워지므로, 심사 때와 같이 프로필과 랭킹을 새로 그립니다.
     updateTag(getUserProfileTag(deletedUserId));
     updateTag(CACHE_TAGS.userRankings);
     return { success: true, message: "검정 인증을 삭제했습니다." };

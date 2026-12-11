@@ -2,7 +2,7 @@ import "server-only";
 
 import { isPkceS256Challenge } from "@/features/partner/server/oauth-tokens";
 
-/** 뮤즈캣 spec: `profile` 은 모든 연결에 필수, 기록은 `<service>:read` */
+/** 뮤즈캣 spec에서 `profile`은 모든 연결에 필수이고 기록은 `<service>:read`입니다. */
 export const OAUTH_SCOPES = ["profile", "nostalgia:read"] as const;
 export type OAuthScope = (typeof OAUTH_SCOPES)[number];
 
@@ -13,7 +13,7 @@ export interface OAuthClientRegistration {
 }
 
 export type AuthorizeRequestResult =
-    /** client, redirect 를 믿을 수 없으면 돌려보내지 않고 NosLog 화면에서 멈춘다(RFC 9700 §4.11.2) */
+    /** client나 redirect를 믿을 수 없으면 돌려보내지 않고 NosLog 화면에서 멈춥니다(RFC 9700 4.11.2절). */
     | { kind: "stop"; error: "invalid_client" | "invalid_redirect_uri" }
     | {
           kind: "redirect-error";
@@ -48,7 +48,7 @@ export function parseOAuthScope(value: string | null) {
     return [...new Set(scopes)];
 }
 
-/** 응답용 scope 문자열: 순서를 고정해 같은 권한이면 같은 문자열 */
+/** 응답용 scope 문자열입니다. 순서를 고정해서 같은 권한이면 같은 문자열이 나옵니다. */
 export function formatOAuthScope(scopes: readonly string[]) {
     return OAUTH_SCOPES.filter((scope) => scopes.includes(scope)).join(" ");
 }
@@ -58,8 +58,8 @@ function isOAuthScope(value: string): value is OAuthScope {
 }
 
 /**
- * GET /oauth/authorize 검사. 조회한 클라이언트(없으면 null)를 받아 순수하게 판단한다.
- * redirect_uri 는 등록값과 문자열로 정확히 같아야 한다(RFC 9700 §2.1). PKCE 는 S256 만(뮤즈캣 spec).
+ * GET /oauth/authorize를 검사합니다. 조회한 클라이언트(없으면 null)를 받아 순수하게 판단합니다.
+ * redirect_uri는 등록값과 문자열로 정확히 같아야 합니다(RFC 9700 2.1절). PKCE는 S256만 허용합니다(뮤즈캣 spec)
  */
 export function validateAuthorizeRequest(
     params: URLSearchParams,
@@ -90,7 +90,7 @@ export function validateAuthorizeRequest(
         description,
     });
 
-    // RFC 6749 §3.1: 같은 파라미터를 두 번 보내면 거절
+    // RFC 6749 3.1절에 따라 같은 파라미터를 두 번 보내면 거절합니다.
     const repeated = SINGLE_PARAMS.find(
         (name) => params.getAll(name).length > 1
     );
@@ -129,8 +129,8 @@ export function validateAuthorizeRequest(
 }
 
 /**
- * 인가 응답 주소. 성공(code), 오류 모두 iss 를 붙인다(RFC 9207 §2).
- * 등록된 redirect_uri 의 기존 query 는 그대로 둔다. 리다이렉트 자체는 303 으로(RFC 9700 §4.12).
+ * 인가 응답 주소입니다. 성공(code)과 오류 모두 iss를 붙입니다(RFC 9207 2절).
+ * 등록된 redirect_uri의 기존 query는 그대로 둡니다. 리다이렉트 자체는 303으로 합니다(RFC 9700 4.12절)
  */
 export function buildAuthorizationResponseUrl(
     redirectUri: string,

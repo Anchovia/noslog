@@ -42,7 +42,7 @@ export async function updateRecentPlay(
     history: RecentHistoryItem[],
     sync_id: number
 ) {
-    const startTime = Date.now(); // 시작 시간
+    const startTime = Date.now();
     const charts = await db.musicChart.findMany({
         select: { id: true, musicIdx: true, difficulty: true },
     });
@@ -65,7 +65,7 @@ export async function updateRecentPlay(
                 difficulty: data.difficulty,
             });
         }
-        // 플레이 시각(공식 KST)을 timestamptz 로: 같은 플레이를 가르는 키라 시각을 못 읽은 줄은 넣지 않는다
+        // 플레이 시각(공식 KST)을 timestamptz로 바꿉니다. 같은 플레이를 가르는 키라 시각을 못 읽은 줄은 넣지 않습니다.
         const playedAt = recordBestAt(data.play_time);
         if (chart_id && !playedAt) untimed += 1;
         return chart_id && playedAt
@@ -157,8 +157,8 @@ export async function updateRecentPlay(
     const existingByKey = new Map(
         existingRows.map((row) => [identityKey(row), row] as const)
     );
-    // 새 플레이는 한 문장으로 넣고, 이미 있는 플레이는 값이 다를 때만 고친다.
-    // 예전처럼 받은 100건을 모두 upsert 하지 않는다. 고치는 열, 결과 행은 예전과 같다
+    // 새 플레이는 한 문장으로 넣고, 이미 있는 플레이는 값이 다를 때만 고칩니다.
+    // 예전처럼 받은 100건을 모두 upsert하지 않습니다. 고치는 열과 결과 행은 예전과 같습니다.
     const newRows = historyRows.filter(
         (row) => !existingKeys.has(identityKey(row))
     );

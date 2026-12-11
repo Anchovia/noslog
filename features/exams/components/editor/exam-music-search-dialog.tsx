@@ -18,8 +18,8 @@ interface ExamMusicSearchDialogProps {
 }
 
 /**
- * 과제곡, 보상 악곡 고르기: 공용 대화상자 + 검색 칸(Enter 로 찾기) + 고르기 목록.
- * 줄: 곡 이름, 아티스트, 채보 난이도, 레벨(난이도 글자색). 관리자 화면이라 한국어 그대로
+ * 과제곡과 보상 악곡을 고르는 창입니다. 공용 대화상자에 검색 칸(Enter로 찾기)과 고르기 목록을 둡니다.
+ * 줄에는 곡 이름, 아티스트, 채보 난이도, 레벨(난이도 글자색)을 보입니다. 관리자 화면이라 한국어 그대로 씁니다.
  */
 export default function ExamMusicSearchDialog({
     isSearching,

@@ -13,7 +13,7 @@ function getKoreanDate() {
 }
 
 export async function updateGrade(user_id: number) {
-    const startTime = Date.now(); // 시작 시간
+    const startTime = Date.now();
 
     const [basicBestData, recitalBestData] = await Promise.all([
         db.playData.findMany({
@@ -44,19 +44,19 @@ export async function updateGrade(user_id: number) {
         : null;
     console.info("(4)리사이틀 그레이드 합산 완료");
 
-    // 트랜잭션으로 모든 DB 작업을 원자적으로 처리
+    // 트랜잭션으로 모든 DB 작업을 원자적으로 처리합니다.
     await db.$transaction(async (tx) => {
         const today = getKoreanDate();
         const day = new Date(`${today}T00:00:00Z`);
 
-        // 그레이드는 player_stats 에만 쓴다(User 옛 열 쓰기 중단)
+        // 그레이드는 player_stats에만 씁니다(User 옛 열 쓰기는 중단했습니다)
         await writePlayerStats(tx, user_id, {
             gradeBasic: basicGrade,
             gradeRecital: recitalGrade,
         });
         console.info("(5)유저 그레이드 업데이트 완료");
 
-        // 사람당 하루(서울 날짜) 한 줄: 같은 날 다시 동기화하면 그 줄을 지금 값으로(유일 키 user_id, day)
+        // 사람당 하루(서울 날짜)에 한 줄을 두고, 같은 날 다시 동기화하면 그 줄을 지금 값으로 바꿉니다(유일 키 user_id, day)
         await tx.userBestGrade.upsert({
             where: { userId_day: { userId: user_id, day } },
             create: {
@@ -80,8 +80,8 @@ export async function updateGrade(user_id: number) {
 }
 
 /**
- * 바뀐 기록이 없는 동기화: Grd 를 다시 세지 않고 오늘 「하루 한 줄」 만 지금 값으로 남긴다.
- * 오늘 줄이 이미 있으면 그대로 둔다(유일 키 UserBestGrade_user_id_day_key). 지금 값은 player_stats 에서
+ * 바뀐 기록이 없는 동기화는 Grd를 다시 세지 않고 오늘 하루 한 줄만 지금 값으로 남깁니다.
+ * 오늘 줄이 이미 있으면 그대로 둡니다(유일 키 UserBestGrade_user_id_day_key). 지금 값은 player_stats에서 읽습니다.
  */
 export async function keepTodayGrade(user_id: number) {
     const today = getKoreanDate();

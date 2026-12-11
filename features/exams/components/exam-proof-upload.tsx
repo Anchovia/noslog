@@ -39,7 +39,7 @@ export default function ExamProofUpload({
 }: ExamProofUploadProps) {
     const t = useTranslations();
     const locale = useLocale();
-    // 1056 이상 두 열에서는 상자 안 제목이라 상자 제목(component-title), 그 밖은 구역 제목
+    // 1056 이상 두 열에서는 상자 안 제목이라 상자 제목(component-title)을 쓰고, 그 밖은 구역 제목을 씁니다.
     const wide = useWideLayout();
     const inputId = `exam-proof-${exam.id}`;
     const inputRef = useRef<HTMLInputElement | null>(null);
@@ -127,7 +127,7 @@ export default function ExamProofUpload({
                 ) : null}
             </div>
             {!isAuthenticated ? null : complete || pending ? (
-                // 결과 한 줄 = 상태 메시지 inline: 완료는 성공, 심사 중은 안내
+                // 결과 한 줄은 상태 메시지 inline입니다. 완료는 성공, 심사 중은 안내로 보입니다.
                 <StatusMessage
                     severity={complete ? "success" : "info"}
                     role="status"
@@ -169,7 +169,7 @@ export default function ExamProofUpload({
                     ) : null}
                     {preview && proofFile instanceof File ? (
                         <>
-                            {/* Browser-local preview; no upload occurs on file selection. */}
+                            {/* 브라우저 안 미리보기입니다. 파일을 고르는 것만으로는 올라가지 않습니다. */}
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 className="nl-exam-proof__preview"
@@ -239,7 +239,7 @@ export default function ExamProofUpload({
                             )}
                         </Button>
                     )}
-                    {/* 찍을 것을 사진 고르기 전부터 보여 준다 */}
+                    {/* 찍을 것을 사진 고르기 전부터 보여 줍니다. */}
                     <p className="nl-exam-proof__guidance nl-body-secondary nl-muted">
                         {t("exams.proof.checklist")}
                     </p>

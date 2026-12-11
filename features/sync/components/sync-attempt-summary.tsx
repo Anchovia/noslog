@@ -41,7 +41,7 @@ function SyncMetrics({
     );
 }
 
-/** 새 업적 한 줄: 3개까지 이름, 넘치면 「외 N개」, 끝에 「업적 보기」 */
+/** 새 업적 한 줄은 3개까지 이름을 보여 주고 넘치면 외 N개를 보여 주며 끝에 업적 보기를 붙입니다. */
 const NEW_ACHIEVEMENTS_SHOWN = 3;
 
 function SyncNewAchievements({
@@ -91,7 +91,7 @@ export default function SyncAttemptSummary({
     if (compact)
         return (
             <p className="nl-metadata nl-muted nl-sync-history-facts">
-                {/* 숫자는 라벨과 함께: 항목 단위로 줄을 바꾼다 */}
+                {/* 숫자는 라벨과 함께 보여 주고 항목 단위로 줄을 바꿉니다. */}
                 {[
                     t(
                         attempt.scope === "full"
@@ -133,7 +133,7 @@ export default function SyncAttemptSummary({
                         label: t("sync.changedCharts"),
                         value: attempt.changedRecords,
                     },
-                    // 새 업적 칸: 없으면 칸도 두지 않는다
+                    // 새 업적 칸은 없으면 칸도 두지 않습니다.
                     ...(attempt.newAchievements.length
                         ? [
                               {

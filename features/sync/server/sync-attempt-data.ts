@@ -3,7 +3,7 @@ import "server-only";
 import { notifyAdminTodo } from "@/features/social/server/admin-alert";
 import db from "@/lib/db";
 
-// 동기화 시도 기록(DataSync) 읽기, 쓰기: 동기화 API 에서 옮김
+// 동기화 시도 기록(DataSync) 읽기와 쓰기입니다(동기화 API에서 옮겼습니다)
 const SYNC_COOLDOWN_MS = 30 * 1000;
 const SYNC_PROCESSING_TIMEOUT_MS = 5 * 60 * 1000;
 
@@ -11,7 +11,7 @@ export type SyncAttemptResult =
     | { allowed: true; syncId: number; previousCompleted: boolean }
     | { allowed: false; reason: "processing" | "cooldown"; retryAfter: number };
 
-/** 연동 토큰 확인, 권한, 동기화 전 Grd(바뀌었는지로 공용 캐시를 비운다) */
+/** 연동 토큰 확인과 권한과 동기화 전 Grd를 담습니다. Grd가 바뀌었는지로 공용 캐시를 비웁니다. */
 export function getSyncUser(userId: number) {
     return db.user.findUnique({
         where: { id: userId },
@@ -24,7 +24,7 @@ export function getSyncUser(userId: number) {
     });
 }
 
-// 사용자별 DB 잠금으로 여러 서버 인스턴스에서도 동기화 시작을 직렬한다
+// 사용자별 DB 잠금으로 여러 서버 인스턴스에서도 동기화 시작을 직렬로 처리합니다.
 export async function createSyncAttempt(
     userId: number,
     syncScope: "full" | "recent",
@@ -94,12 +94,12 @@ export async function createSyncAttempt(
             previousCompleted: latestSync?.status === "completed",
         };
     });
-    // 처리 시간이 지난 이전 시도를 실패로 닫은 것도 새 실패 건이다
+    // 처리 시간이 지난 이전 시도를 실패로 닫은 것도 새 실패 건입니다.
     if (timedOut) notifyAdminTodo("syncFailed");
     return attempt;
 }
 
-/** 처리를 마친 시도: 안내(제외한 채보 등)가 있으면 errorMessage 에 남긴다 */
+/** 처리를 마친 시도입니다. 안내(제외한 채보 등)가 있으면 errorMessage에 남깁니다. */
 export async function completeSyncAttempt(
     syncId: number,
     result: {
@@ -120,7 +120,7 @@ export async function completeSyncAttempt(
     });
 }
 
-/** 처리 중 실패한 시도 */
+/** 처리 중 실패한 시도입니다. */
 export async function failSyncAttempt(syncId: number, message: string) {
     await db.dataSync.update({
         where: { id: syncId },

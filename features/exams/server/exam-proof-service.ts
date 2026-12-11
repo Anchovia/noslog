@@ -43,7 +43,7 @@ type ExamProofUploadActionResult = ActionResult<{
     token: string;
 }> & { requiresLogin?: boolean };
 
-// 업로드 할당 되돌리기가 실패해도 응답은 그대로 보내되, 실패는 기록에 남긴다(조용히 삼키지 않는다)
+// 업로드 할당 되돌리기가 실패해도 응답은 그대로 보내되 실패는 기록에 남깁니다(조용히 삼키지 않습니다).
 function logQuotaReleaseError(error: unknown) {
     logServerError(error, {
         event: "exam.proof-upload.quota-release.failed",
@@ -273,7 +273,7 @@ export async function submitExamProof(
         });
 
         created = await db.$transaction(async (tx) => {
-            // 같은 사용자의 동시 제출을 직렬화하고 잠금 안에서 중복을 다시 확한다
+            // 같은 사용자의 동시 제출을 직렬화하고 잠금 안에서 중복을 다시 확인합니다.
             await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
             const pending = await tx.examSubmission.findFirst({
                 where: { userId, examId: exam.id, status: "pending" },
@@ -324,7 +324,7 @@ export async function submitExamProof(
     return { success: true, message: t("exams.proof.submitted") };
 }
 
-// 업로드 후 제출 요청이 중단된 경우 DB에서 사용하지 않는 Blob만 정한다
+// 업로드 후 제출 요청이 중단된 경우 DB에서 사용하지 않는 Blob만 정리합니다.
 export async function discardExamProofUpload(
     examId: number,
     proofImageUrl: string

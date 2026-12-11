@@ -3,8 +3,8 @@ import "server-only";
 import { OAUTH_SCOPES } from "@/features/partner/server/oauth-authorize";
 
 /**
- * issuer 는 https origin 하나: 경로, query, fragment 없음(RFC 8414 §2).
- * 뮤즈캣 spec 도 B 방향은 공개 HTTPS 만 받는다.
+ * issuer는 https origin 하나이며 경로, query, fragment가 없습니다(RFC 8414 2절).
+ * 뮤즈캣 spec도 B 방향은 공개 HTTPS만 받습니다.
  */
 export function normalizeOAuthIssuer(
     value: string,
@@ -28,7 +28,7 @@ export function normalizeOAuthIssuer(
     return url.origin;
 }
 
-/** GET /.well-known/oauth-authorization-server (RFC 8414) */
+/** GET /.well-known/oauth-authorization-server를 처리합니다(RFC 8414) */
 export function buildAuthorizationServerMetadata(issuer: string) {
     return {
         issuer,

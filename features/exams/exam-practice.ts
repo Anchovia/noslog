@@ -1,6 +1,6 @@
 import type { ExamStageItem } from "@/features/exams/types/exam-dashboard";
 
-// 미플레이는 0점이 아니며 누적 비교에는 앞선 모든 단계의 기록이 필한다
+// 미플레이는 0점이 아니며 누적 비교에는 앞선 모든 단계의 기록이 필요합니다.
 export function getExamPractice(stages: ExamStageItem[]) {
     let availableTotal = 0;
     let missingCount = 0;

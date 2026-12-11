@@ -20,9 +20,9 @@ import {
 import type { PartnerShareItemName } from "@/features/partner/server/partner-outbox";
 import db from "@/lib/db";
 
-/** access 토큰: 뮤즈캣 spec 300초 이상 권장 */
+/** access 토큰은 뮤즈캣 spec이 300초 이상을 권장합니다. */
 const OAUTH_ACCESS_TTL_SECONDS = 60 * 60;
-/** 바뀐 refresh 토큰을, 새 토큰이 아직 한 번도 안 쓰였을 때만 이 시간 안에 한 번 더 받는다(응답을 놓친 재시도) */
+/** 바뀐 refresh 토큰을 새 토큰이 아직 한 번도 안 쓰였을 때만 이 시간 안에 한 번 더 받습니다(응답을 놓친 재시도입니다). */
 const REFRESH_RETRY_GRACE_MS = 2 * 60 * 1000;
 
 export type OAuthTokenResult =
@@ -83,7 +83,7 @@ async function issueTokens(
     };
 }
 
-/** 클라이언트가 지난 1시간에 받은 토큰이 한도에 닿았는지: 토큰 행을 세므로 따로 기록하지 않는다 */
+/** 클라이언트가 지난 1시간에 받은 토큰이 한도에 닿았는지 봅니다. 토큰 행을 세므로 따로 기록하지 않습니다. */
 export async function isOAuthTokenLimitReached(clientId: string) {
     const issued = await db.oAuthAccessToken.count({
         where: {
@@ -94,7 +94,7 @@ export async function isOAuthTokenLimitReached(clientId: string) {
     return issued >= OAUTH_TOKEN_HOURLY_LIMIT;
 }
 
-/** grant_type=authorization_code. 이미 쓴 code 가 다시 오면 그 연결을 폐기한다(RFC 9700 §4.2.4) */
+/** grant_type=authorization_code입니다. 이미 쓴 code가 다시 오면 그 연결을 폐기합니다(RFC 9700 4.2.4절) */
 export async function exchangeAuthorizationCode(input: {
     clientId: string;
     code: string;
@@ -155,8 +155,8 @@ export async function exchangeAuthorizationCode(input: {
 }
 
 /**
- * grant_type=refresh_token. 쓸 때마다 바꾼다. 바뀐 토큰이 다시 오면 연결을 폐기하되,
- * 새 토큰이 한 번도 안 쓰였고 짧은 시간 안이면 응답을 놓친 재시도로 보고 새 토큰을 다시 낸다(Cloudflare 방식).
+ * grant_type=refresh_token입니다. 쓸 때마다 토큰을 바꿉니다. 바뀐 토큰이 다시 오면 연결을 폐기하되,
+ * 새 토큰이 한 번도 안 쓰였고 짧은 시간 안이면 응답을 놓친 재시도로 보고 새 토큰을 다시 냅니다(Cloudflare 방식입니다).
  */
 export async function refreshAccessToken(input: {
     clientId: string;
@@ -191,7 +191,7 @@ export async function refreshAccessToken(input: {
         if (!row || row.grant.clientId !== input.clientId) {
             return { ok: false, error: "invalid_grant" } as const;
         }
-        // 거둔 refresh 가 다시 오면 새어 나간 토큰으로 보고 살아 있는 연결 전체를 끝낸다(RFC 9700 §4.14.2)
+        // 거둔 refresh가 다시 오면 새어 나간 토큰으로 보고 살아 있는 연결 전체를 끝냅니다(RFC 9700 4.14.2절)
         if (
             row.revokedAt &&
             !row.grant.revokedAt &&
@@ -230,7 +230,7 @@ export async function refreshAccessToken(input: {
                 await revokeGrant(tx, row.grant.id, "replay", now);
                 return { ok: false, error: "invalid_grant" } as const;
             }
-            // 같은 재시도가 동시에 둘 오면 하나만 새 토큰을 받는다
+            // 같은 재시도가 동시에 둘 오면 하나만 새 토큰을 받습니다.
             const retired = await tx.oAuthRefreshToken.updateMany({
                 where: { id: child.id, revokedAt: null },
                 data: { revokedAt: now },
@@ -261,7 +261,7 @@ export async function refreshAccessToken(input: {
     });
 }
 
-/** RFC 7009: 이 클라이언트의 토큰일 때만 효과가 있고, 결과는 늘 200 이다 */
+/** RFC 7009에 따라 이 클라이언트의 토큰일 때만 효과가 있고 결과는 늘 200입니다. */
 export async function revokeOAuthToken(clientId: string, token: string) {
     const hash = hashOAuthSecret(token);
     const now = new Date();
@@ -271,7 +271,7 @@ export async function revokeOAuthToken(clientId: string, token: string) {
             select: { grant: { select: { id: true, clientId: true } } },
         });
         if (refresh && refresh.grant.clientId === clientId) {
-            // refresh 를 거두면 연결 전체를 끝낸다. 파트너가 해제한 것
+            // refresh를 거두면 연결 전체를 끝냅니다. 파트너가 해제한 경우입니다.
             await revokeGrant(tx, refresh.grant.id, "partner", now);
             return;
         }
@@ -300,7 +300,7 @@ export type BearerAuthResult =
       }
     | { ok: false; error: "invalid_token" | "insufficient_scope" };
 
-/** 기록 API, userinfo 의 Bearer 확인. 헤더로만 받는다(쿼리 토큰이 없다) */
+/** 기록 API와 userinfo의 Bearer를 확인합니다. 헤더로만 받습니다(쿼리 토큰이 없습니다). */
 export async function authenticateBearer(
     authorization: string | null,
     requiredScope: OAuthScope
@@ -362,7 +362,7 @@ export async function authenticateBearer(
     };
 }
 
-/** userinfo 에 싣는 닉네임: Discord, 공식 게임 이름은 내보내지 않는다 */
+/** userinfo에 싣는 닉네임입니다. Discord와 공식 게임 이름은 내보내지 않습니다. */
 export async function getPartnerUserName(userId: number) {
     const user = await db.user.findUnique({
         where: { id: userId },
