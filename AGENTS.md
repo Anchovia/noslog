@@ -137,6 +137,7 @@ Tailwind 4: 설정은 CSS(`app/globals.css`), `tailwind.config` 를 만들지 �
     - 일 나누기: 캡처와 숫자 대조는 조사 취합 층이 하고 master 는 판마다 2–3장만 직접 연다([결정](docs/decisions/2026-11-23-session-tiers.md)). 조사 취합 세션도 실측 · 캡처 찍기 · 판 조립 · 게시는 조사(Sonnet) 세션을 띄워 맡기고, 자기는 대조 · 정리 · 검수만 한다.
     - 소통: 막힘 · 질문은 바로 위 층에만 보낸다. 하위 세션은 끝날 때까지 턴을 끝내지 않고 보고는 한 번 한다. 사용자가 지적하거나 물으면 도구보다 답을 먼저 쓴다.
     - 검수: 쓴 세션은 자기 결과를 통과시키지 못하고 다른 세션이 아티팩트 version id 에 묶어 검수한다([결정](docs/decisions/2026-11-23-session-orchestration.md)).
+    - 대조: 숫자 · 출처가 든 하위 보고는 [주장 장부](.claude/templates/claim-ledger.md)를 붙이고, 대조하는 세션이 장부부터 연다([결정](docs/decisions/2026-12-12-claim-ledger.md)).
 - Claude Code 는 `.claude/hooks` 가 강제한다. 규칙 파일은 `CLAUDE.md` 가 한 번 싣고 매 메시지마다 다시 넣지 않는다([결정](docs/decisions/2026-12-01-drop-turn-context-hook.md)). 한글이 20% 아래인 마지막 답은 막아 한국어로 다시 쓰게 한다([결정](docs/decisions/2026-10-27-rule-enforcement-hooks.md)). `start_session` 은 model 이 없거나 Opus 세션에 손작업이 들어 있으면 막고([결정](docs/decisions/2026-11-23-session-tier-hook.md)), 지시문에 다섯 칸(목적 · 출력 형식 · 도구와 출처 · 범위 경계 · 투입 한도, 양식은 `.claude/templates/session-brief.md`)이 없으면 막는다. `SendMessage` 는 바로 위 세션이 아니면 막고, 검수 기록 없는 아티팩트 보고는 조사 층을 뺀 세션에서 Stop 때 막는다([결정](docs/decisions/2026-12-11-review-gate-by-layer.md)).
 - 토큰 · 공용 부품으로만 만든다. 규칙은 [기초값 — 토큰 · 공용 부품으로만](docs/design/foundations.md#토큰--공용-부품으로만). 공통 규칙은 공용 소스(`app/styles/tokens/` · `app/styles/components/` · `components/ui`)에서 고친다.
 - 결정이 나면 같은 작업에서 코드 → 가이드 해당 문서 한 곳 → [결정 파일](docs/decisions/README.md) 하나 → 이 결정이 바꾼 옛 결정의 상태 줄 · 색인 표시 → 테스트 기대값을 맞춘다.
