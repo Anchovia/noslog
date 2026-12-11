@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 import { stripLocaleFromPath } from "@/lib/i18n/routing";
 
-// Root recovery is shared with locked routes. Keep their existing presentation.
+// 루트 복구 화면은 잠긴 경로와 함께 씁니다. 지금 모양을 그대로 둡니다.
 export default function RecoveryBoundary({
     ordinary,
     legacy,

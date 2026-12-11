@@ -41,7 +41,7 @@ export default function AuthLanguage() {
                                 return;
                             }
                             const query = search.toString();
-                            // Refresh the root locale provider and document language.
+                            // 루트 로케일 제공자와 문서 언어를 새로 고칩니다.
                             window.location.assign(
                                 getLocalizedHref(
                                     `${pathname}${query ? `?${query}` : ""}`,

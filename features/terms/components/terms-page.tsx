@@ -9,7 +9,7 @@ import { createTranslator, getMessages } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/routing";
 import { localizePath } from "@/lib/i18n/routing";
 
-// 처리방침과 같은 틀(머리, 목차, 절)이라 처리방침 스타일과 목차를 그대로 쓴다
+// 처리방침과 같은 틀(머리, 목차, 절)이라 처리방침 스타일과 목차를 그대로 씁니다.
 export default function TermsPage({
     locale,
     copy,

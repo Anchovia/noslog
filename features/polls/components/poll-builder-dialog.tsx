@@ -53,9 +53,9 @@ export interface PollBuilderLabels {
 }
 
 /**
- * 투표 만들기 창: 고르는 방법, 질문, 선택지, 익명, 「자세히」(마감, 결과 공개, 선택지 추가).
- * 미리보기는 두지 않는다(Discourse, Strawpoll 둘 다가 없다). 엔터, 「선택지 추가」, 여러 줄 붙여넣기 세 경로를 모두 준다.
- * 표가 들어온 뒤(`locked`)에는 마감 시각과 선택지 추가만, 공개판이 있는 이벤트 글(`published`)은 마감 시각만 열어 둔다.
+ * 투표 만들기 창은 고르는 방법, 질문, 선택지, 익명, 자세히(마감, 결과 공개, 선택지 추가)로 이룹니다.
+ * 미리보기는 두지 않습니다(Discourse와 Strawpoll 둘 다 없습니다). 엔터, 선택지 추가, 여러 줄 붙여넣기 세 경로를 모두 줍니다.
+ * 표가 들어온 뒤(`locked`)에는 마감 시각과 선택지 추가만 열어 두고, 공개판이 있는 이벤트 글(`published`)은 마감 시각만 열어 둡니다.
  */
 export default function PollBuilderDialog({
     open,
@@ -72,10 +72,10 @@ export default function PollBuilderDialog({
     onOpenChange: (open: boolean) => void;
     value: PollInput;
     onSave: (poll: PollInput) => void;
-    /** 저장하지 않고 닫았을 때: 만들다 만 빈 투표를 여는 쪽이 치운다 */
+    /** 저장하지 않고 닫았을 때 부릅니다. 만들다 만 빈 투표를 여는 쪽이 치웁니다. */
     onCancel?: () => void;
     labels: PollBuilderLabels;
-    /** 공지는 ko, ja, en 세 벌, 이벤트는 쓴 언어 한 벌 */
+    /** 공지는 ko, ja, en 세 벌이고 이벤트는 쓴 언어 한 벌입니다. */
     locales: Locale[];
     locked?: boolean;
     published?: boolean;
@@ -88,7 +88,7 @@ export default function PollBuilderDialog({
     const [error, setError] = useState<PollValidationError | null>(null);
     const [paste, setPaste] = useState(false);
     const [pasted, setPasted] = useState("");
-    // 엔터로 만든 칸으로 커서를 옮긴다. 안 옮기면 앞 칸에 계속 써진다
+    // 엔터로 만든 칸으로 커서를 옮깁니다. 안 옮기면 앞 칸에 계속 써집니다.
     const [focusIndex, setFocusIndex] = useState<number | null>(null);
 
     const setOption = (index: number, text: string) =>
@@ -150,7 +150,7 @@ export default function PollBuilderDialog({
 
     const submit = <ActionButton onClick={save}>{labels.submit}</ActionButton>;
 
-    // 폰 전체 화면은 머리 × 가 닫기를 맡아 발에 주 동작 하나만 둔다
+    // 폰 전체 화면에서는 머리의 닫기 단추가 닫기를 맡으므로 발에 주 동작 하나만 둡니다.
     return (
         <ResponsiveDialog
             open={open}
@@ -202,7 +202,7 @@ export default function PollBuilderDialog({
                         label={labels.choiceWay}
                         value={draft.multiple ? "multiple" : "single"}
                         onValueChange={(next) => {
-                            // 표가 들어온 뒤에는 고르는 방법을 바꾸지 못한다
+                            // 표가 들어온 뒤에는 고르는 방법을 바꾸지 못합니다.
                             if (locked) return;
                             setDraft((prev) => ({
                                 ...prev,

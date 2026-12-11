@@ -19,7 +19,7 @@ export interface PollSectionLabels extends PollBuilderLabels {
     create: string;
     edit: string;
     remove: string;
-    /** 「선택지 3개 · 한 개만 고름 · 9월 30일 마감」 을 만드는 조각 */
+    /** 선택지 개수, 한 개만 고르는지, 마감일을 나타내는 요약 문구를 만드는 조각입니다. */
     summaryOptions: (count: number) => string;
     summarySingle: string;
     summaryMultiple: string;
@@ -29,8 +29,8 @@ export interface PollSectionLabels extends PollBuilderLabels {
 }
 
 /**
- * 글쓰기 화면의 투표 구역: 본문 밖에 두고 글과 함께 저장한다.
- * 만들기 전에는 「투표 만들기」 버튼만, 만든 뒤에는 요약 카드 + 「고치기 · 지우기」.
+ * 글쓰기 화면의 투표 구역이며 본문 밖에 두고 글과 함께 저장합니다.
+ * 만들기 전에는 투표 만들기 버튼만, 만든 뒤에는 요약 카드와 고치기, 지우기를 보여 줍니다.
  */
 export default function PollFormSection({
     value,
@@ -47,9 +47,9 @@ export default function PollFormSection({
     locales: Locale[];
     /** 요약을 보여 줄 언어 */
     locale: Locale;
-    /** 이미 들어온 표: 1 이상이면 질문, 선택지가 잠긴다 */
+    /** 이미 들어온 표입니다. 1 이상이면 질문과 선택지가 잠깁니다. */
     votes?: number;
-    /** 공개판이 있는 이벤트 글: 투표를 새로 달거나 지우지 못하고 마감만 바꾼다 */
+    /** 공개판이 있는 이벤트 글에서는 투표를 새로 달거나 지우지 못하고 마감만 바꿉니다. */
     published?: boolean;
 }) {
     const [open, setOpen] = useState(false);
@@ -114,12 +114,12 @@ export default function PollFormSection({
                 </ActionButton>
             )}
             <PollBuilderDialog
-                // 창을 열 때마다 저장된 값에서 다시 시작한다(열림 여부를 key 에 넣어 새로 그린다)
+                // 창을 열 때마다 저장된 값에서 다시 시작합니다(열림 여부를 key에 넣어 새로 그립니다).
                 key={open ? "open" : "closed"}
                 open={open}
                 onOpenChange={setOpen}
                 onCancel={() => {
-                    // 만들다 취소하면 빈 투표를 남기지 않는다(저장하고 닫을 때는 부르지 않는다)
+                    // 만들다 취소하면 빈 투표를 남기지 않습니다(저장하고 닫을 때는 부르지 않습니다).
                     if (value && !pickLocaleText(value.question, locale))
                         onChange(null);
                 }}
