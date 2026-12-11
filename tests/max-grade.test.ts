@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { getGradeProgress, getMaxBasicGrade } from "@/lib/music/max-grade";
+import {
+    getGradeProgress,
+    getMaxBasicGrade,
+    getMaxRecitalGrade,
+} from "@/lib/music/max-grade";
 
 describe("getMaxBasicGrade", () => {
     it("matches recorded Pianist grades", () => {
@@ -40,5 +44,25 @@ describe("getGradeProgress", () => {
         expect(getGradeProgress(null, 14359)).toBe(0);
         expect(getGradeProgress(9505, null)).toBe(0);
         expect(getGradeProgress(15000, 14359)).toBe(1);
+    });
+});
+
+describe("getMaxRecitalGrade", () => {
+    it("식 값을 소수 둘째 자리 아래 버림으로 낸다", () => {
+        expect(getMaxRecitalGrade(6, 300, "Normal")).toBe(
+            Math.floor(9300 * (6 / 20 + (3 * 216) / 14000))
+        );
+    });
+    it("Real 은 Expert 와 같고 Hard 는 1.25 배다", () => {
+        expect(getMaxRecitalGrade(10, 800, "Real")).toBe(
+            getMaxRecitalGrade(10, 800, "Expert")
+        );
+        expect(getMaxRecitalGrade(8, 600, "Hard")).toBe(
+            Math.floor(1.25 * 9600 * (8 / 20 + (3 * 512) / 14000))
+        );
+    });
+    it("상수나 노트 수를 모르면 null", () => {
+        expect(getMaxRecitalGrade(null, 500, "Real")).toBeNull();
+        expect(getMaxRecitalGrade(12, null, "Expert")).toBeNull();
     });
 });

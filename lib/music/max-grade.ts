@@ -29,6 +29,25 @@ export function getMaxBasicGrade(
     return Math.floor(numerator / 480_000);
 }
 
+/**
+ * 채보의 최대 Recital Grd(×100 정수): 난이도 계수 × (9000 + 노트 수) × (레벨 상수 ÷ 20 + 3 × 레벨 상수³ ÷ 14000), 소수 둘째 자리 아래 버림.
+ * 운영 기록에서 맞춘 식이라 게임 공식은 아니다. 레벨 상수와 노트 수가 있는 채보 2,171개 중 1,500개의 관측 최대와 정확히 같고 식보다 높은 기록은 없다
+ */
+export function getMaxRecitalGrade(
+    constant: number | null | undefined,
+    noteCount: number | null | undefined,
+    difficulty: Difficulty
+): number | null {
+    if (constant == null || noteCount == null || noteCount <= 0) return null;
+    // 상수 0.1 단위, 계수 0.25 단위 정수로 계산해 부동소수 오차를 없앤다
+    const tenths = Math.round(constant * 10);
+    const numerator =
+        Math.round(difficultyCoefficient[difficulty] * 4) *
+        (9_000 + noteCount) *
+        (70_000 * tenths + 3 * tenths ** 3);
+    return Math.floor(numerator / 56_000_000);
+}
+
 /** 그레이드 진행 막대 채움(0 부터 1): 최대값을 모르거나 기록이 없으면 0 */
 export function getGradeProgress(
     grade: number | null | undefined,

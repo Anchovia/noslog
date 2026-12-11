@@ -28,7 +28,11 @@ import {
     GRADE_PROGRESS_STOPS,
     gradeProgressColor,
 } from "@/lib/music/grade-progress-color";
-import { getGradeProgress, getMaxBasicGrade } from "@/lib/music/max-grade";
+import {
+    getGradeProgress,
+    getMaxBasicGrade,
+    getMaxRecitalGrade,
+} from "@/lib/music/max-grade";
 import { tierValueColor } from "@/lib/music/tier-value-color";
 import { tierGoalLabels } from "@/lib/tiers/tier-scope";
 
@@ -193,7 +197,6 @@ export default function MusicEntityHeader({
     // 그레이드 줄: 위 「그레이드」(control), 내 Grd(정수, 소수 모두 24/32, 막대 위치 색) / 최대 Grd(Pianist 색, 모르면 흐린: ),
     // 아래 진행 막대(0, 최대, 등급 색 그라데이션, 최대값을 모르면 빈 트랙)
     const formatGrade = (grade: number) => (grade / 100).toFixed(2).split(".");
-    // Recital 은 최대 Grd 식을 모르니 최대값을 모르는 Basic 과 같이 그린다
     const shownGrade =
         gradeMode === "recital"
             ? shownRecord?.grade_recital
@@ -202,10 +205,9 @@ export default function MusicEntityHeader({
         shownGrade === null || shownGrade === undefined
             ? []
             : formatGrade(shownGrade);
-    const maxGrade =
-        gradeMode === "recital"
-            ? null
-            : getMaxBasicGrade(constant, chart?.note_count, difficulty);
+    const maxGrade = (
+        gradeMode === "recital" ? getMaxRecitalGrade : getMaxBasicGrade
+    )(constant, chart?.note_count, difficulty);
     const progress = getGradeProgress(shownGrade, maxGrade);
     const myBest = (
         <div className="nl-my-best" role="group" aria-label={t("detail.grade")}>
