@@ -1,4 +1,4 @@
-// 사용자, 계정, 업적, 고정 기록
+// 사용자, 계정, 업적, 고정 기록을 담습니다.
 
 model User {
   id                        Int                         @id @default(autoincrement())
@@ -19,16 +19,16 @@ model User {
   hidePlayCount             Boolean                     @default(true) @map("hide_play_count")
   hidePreferredArcade       Boolean                     @default(true) @map("hide_preferred_arcade")
   hidePlayActivity          Boolean                     @default(true) @map("hide_play_activity")
-  // 플레이 점수 공개: 켜면 랭킹에서 빠지고 프로필의 점수, 기록이 남에게 가려진다. 기본 공개
+  // 플레이 점수를 공개할지 정합니다. 켜면 랭킹에서 빠지고 프로필의 점수와 기록이 남에게 가려집니다. 기본은 공개입니다.
   hidePlayScores            Boolean                     @default(false) @map("hide_play_scores")
-  // 무료 Gemini 는 보낸 글을 Google 이 학습에 쓸 수 있어 국외 제3자 제공이다. 동의한 사람의 글만 번역한다
+  // 무료 Gemini는 보낸 글을 Google이 학습에 쓸 수 있어 국외 제3자 제공에 해당합니다. 동의한 사람의 글만 번역합니다.
   translationConsentAt      DateTime?                   @map("translation_consent_at")
-  // 제6조 이용 허락을 받았다는 기록: 약관이 생기기 전에 가입한 회원은 비어 있다
+  // 제6조 이용 허락을 받았다는 기록입니다. 약관이 생기기 전에 가입한 회원은 비어 있습니다.
   termsAcceptedAt           DateTime?                   @map("terms_accepted_at")
   preferredArcade           Arcade?                     @relation(fields: [preferredArcadeId], references: [id], onDelete: SetNull)
   role                      UserRole                    @default(user)
   syncTokenVersion          Int                         @default(0) @map("sync_token_version")
-  // 올리면 이전에 받은 로그인 쿠키가 모두 무효가 된다. iron-session 은 서버에 세션을 두지 않아 이 값으로만 끊을 수 있다
+  // 올리면 이전에 받은 로그인 쿠키가 모두 무효가 됩니다. iron-session은 서버에 세션을 두지 않아 이 값으로만 끊을 수 있습니다.
   sessionVersion            Int                         @default(0) @map("session_version")
   createdAt                 DateTime                    @default(now()) @map("created_at")
   updatedAt                 DateTime                    @updatedAt @map("updated_at")
@@ -81,12 +81,12 @@ model User {
   musicCatalogCandidates    MusicCatalogCandidate[]
 
   @@index([preferredArcadeId])
-  // 관리자 대시보드 가입자 집계
+  // 관리자 대시보드의 가입자 집계에 씁니다.
   @@index([createdAt])
   @@map("users")
 }
 
-// 사용자별 이미지 업로드 토큰 발급 횟수를 제한다
+// 사용자별 이미지 업로드 토큰 발급 횟수를 제한합니다.
 model UploadTokenGrant {
   id        Int      @id @default(autoincrement())
   purpose   String
@@ -98,14 +98,14 @@ model UploadTokenGrant {
   @@map("upload_token_grants")
 }
 
-// 업적 단계 획득 기록. 업적 정의(키, 기준)는 코드(features/achievements)에 둔다.
-// 동기화 때 판정해 새 단계만 더한다. 기준을 넘었다가 내려가도 지우지 않는다. 날짜는 NosLog 가 확인한 때
+// 업적 단계 획득 기록입니다. 업적 정의(키, 기준)는 코드(features/achievements)에 둡니다.
+// 동기화 때 판정해 새 단계만 더하며 기준을 넘었다가 내려가도 지우지 않습니다. 날짜는 NosLog가 확인한 때입니다.
 model UserAchievement {
   id         Int      @id @default(autoincrement())
   userId     Int      @map("user_id")
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   key        String
-  // 1 동, 2 은, 3 금
+  // 1은 동, 2는 은, 3은 금입니다.
   tier       Int
   achievedAt DateTime @default(now()) @map("achieved_at")
 
@@ -114,11 +114,11 @@ model UserAchievement {
   @@map("user_achievements")
 }
 
-// 프로필 머리에 거는 업적(최대 3칸). 비어 있으면 높은 단계를 자동으로 보인다
+// 프로필 머리에 거는 업적(최대 3칸)입니다. 비어 있으면 높은 단계를 자동으로 보여 줍니다.
 model UserAchievementShowcase {
   userId   Int    @map("user_id")
   user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  // 1~3
+  // 1부터 3까지입니다.
   position Int
   key      String
 
@@ -127,8 +127,8 @@ model UserAchievementShowcase {
   @@map("user_achievement_showcases")
 }
 
-// 프로필 개요에 고정한 기록(모드마다 최대 3칸, 한 줄 소감, 모드별). 비어 있으면 그 모드 베스트 상위 3곡을 보인다.
-// 동기화 때마다 기록 행이 바뀔 수 있어 채보 기준으로 고정한다
+// 프로필 개요에 고정한 기록(모드마다 최대 3칸, 한 줄 소감)입니다. 비어 있으면 그 모드 베스트 상위 3곡을 보여 줍니다.
+// 동기화 때마다 기록 행이 바뀔 수 있어 채보 기준으로 고정합니다.
 model UserPinnedRecord {
   id        Int              @id @default(autoincrement())
   userId    Int              @map("user_id")
@@ -136,7 +136,7 @@ model UserPinnedRecord {
   chartId   Int              @map("chart_id")
   chart     MusicChart       @relation(fields: [chartId], references: [id], onDelete: Cascade)
   mode      PinnedRecordMode @default(basic)
-  // 1~3(모드 안에서)
+  // 1부터 3까지이며 모드 안에서의 순서입니다.
   position  Int
   comment   String?          @db.VarChar(80)
   createdAt DateTime         @default(now()) @map("created_at")

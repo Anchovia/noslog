@@ -1,6 +1,6 @@
 // 검정, 합격 기록
 
-// 검정 모드별 급수와 응시 조건을 관한다
+// 검정 모드별 급수와 응시 조건을 관리합니다.
 model Exam {
   id            Int               @id @default(autoincrement())
   slug          String            @unique
@@ -25,7 +25,7 @@ model Exam {
   @@map("exams")
 }
 
-// 검정의 과제곡과 단계별 통과 조건을 관한다
+// 검정의 과제곡과 단계별 통과 조건을 관리합니다.
 model ExamStage {
   id              Int                 @id @default(autoincrement())
   position        Int
@@ -45,9 +45,9 @@ model ExamStage {
   @@map("exam_stages")
 }
 
-// 이벤트 검정 등에서 한 과제곡에 허용되는 여러 난이도 채보를 관한다
+// 이벤트 검정 등에서 한 과제곡에 허용되는 여러 난이도 채보를 관리합니다.
 model ExamStageChart {
-  // 외래 키가 복합 기본 키(@@id)의 앞 칸이라 이미 인덱스가 있다. prisma-lint 가 @@id 를 인덱스로 보지 않는다
+  // 외래 키가 복합 기본 키(@@id)의 앞 칸이라 이미 인덱스가 있습니다. prisma-lint는 @@id를 인덱스로 보지 않습니다
   /// prisma-lint-ignore-model require-field-index
   stageId Int        @map("stage_id")
   stage   ExamStage  @relation(fields: [stageId], references: [id], onDelete: Cascade)
@@ -59,7 +59,7 @@ model ExamStageChart {
   @@map("exam_stage_charts")
 }
 
-// 검정 합격 보상을 복수 악곡까지 지원하도록 관한다
+// 검정 합격 보상을 복수 악곡까지 지원하도록 관리합니다.
 model ExamReward {
   id         Int            @id @default(autoincrement())
   position   Int
@@ -75,7 +75,7 @@ model ExamReward {
   @@map("exam_rewards")
 }
 
-// 사용자가 제출한 합격 증빙과 심사 상태를 관한다
+// 사용자가 제출한 합격 증빙과 심사 상태를 관리합니다.
 model ExamSubmission {
   id            Int                  @id @default(autoincrement())
   proofImageUrl String?              @map("proof_image_url")
@@ -83,7 +83,7 @@ model ExamSubmission {
   reviewNote    String?              @map("reviewer_note")
   submittedAt   DateTime             @default(now()) @map("submitted_at")
   reviewedAt    DateTime?            @map("reviewed_at")
-  // 승인, 반려한 운영자: 이 날 전 기록은 비어 있다
+  // 승인하거나 반려한 운영자입니다. 이 날 전 기록은 비어 있습니다.
   reviewedById  Int?                 @map("reviewed_by_id")
   reviewedBy    User?                @relation("ExamSubmissionReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
   createdAt     DateTime             @default(now()) @map("created_at")
@@ -91,10 +91,10 @@ model ExamSubmission {
   userId        Int                  @map("user_id")
   user          User                 @relation("ExamSubmissionAuthor", fields: [userId], references: [id], onDelete: Cascade)
   examId        Int                  @map("exam_id")
-  // 인증 이력이 있는 검정은 지우지 않는다. 앱 규칙을 DB 도 지킨다(예전 Cascade)
+  // 인증 이력이 있는 검정은 지우지 않습니다. 앱 규칙을 DB도 지킵니다(예전에는 Cascade)
   exam          Exam                 @relation(fields: [examId], references: [id], onDelete: Restrict)
   achievement   ExamAchievement?
-  // 스키마 밖: exam_submissions_one_pending: (user_id, exam_id) WHERE status = 'pending'
+  // 스키마 밖의 exam_submissions_one_pending 인덱스는 `(user_id, exam_id) WHERE status = 'pending'`입니다.
 
   @@index([userId, examId, submittedAt])
   @@index([status, submittedAt])
@@ -103,7 +103,7 @@ model ExamSubmission {
   @@map("exam_submissions")
 }
 
-// 승인된 검정 급수를 사용자별로 정규화해 보한다
+// 승인된 검정 급수를 사용자별로 정규화해 보관합니다.
 model ExamAchievement {
   id           Int            @id @default(autoincrement())
   achievedAt   DateTime       @default(now()) @map("achieved_at")

@@ -1,15 +1,15 @@
-// 화면 요청 한 번에 DB 쿼리가 몇 개 나가는지 잰다.
+// 화면 요청 한 번에 DB 쿼리가 몇 개 나가는지 잽니다.
 //
-// 1. 개발 서버를 쿼리 기록을 켜고 띄운다(운영 빌드에서는 켜지지 않는다):
+// 1. 개발 서버를 쿼리 기록을 켜고 띄웁니다(운영 빌드에서는 켜지지 않습니다):
 //      NOSLOG_QUERY_LOG=/tmp/noslog-queries.jsonl npm run dev
-// 2. 다른 터미널에서 같은 파일을 넘겨 잰다:
+// 2. 다른 터미널에서 같은 파일을 넘겨 잽니다:
 //      node scripts/measure-queries.mjs --log /tmp/noslog-queries.jsonl
-//      node scripts/measure-queries.mjs --log … --url /ko/music/<index>/<난이도> --url /ko/profile/<id>
-// 로그인 화면은 브라우저의 세션 쿠키를 NOSLOG_MEASURE_COOKIE 로 넘긴다(화면, 파일에 쓰지 않는다).
+//      node scripts/measure-queries.mjs --log <기록 파일> --url /ko/music/<index>/<난이도> --url /ko/profile/<id>
+// 로그인 화면은 브라우저의 세션 쿠키를 NOSLOG_MEASURE_COOKIE로 넘깁니다(화면과 파일에 쓰지 않습니다).
 //
 // URL 하나를 --runs 번 차례로 부르고, 응답 뒤 기록 파일이 --settle 밀리초 동안 늘지 않을 때까지 기다려
-// 늘어난 줄을 센다. 첫 번은 컴파일, 캐시 미스가 섞이고, 나머지는 캐시가 찬 상태다.
-// 같은 서버에 다른 요청(브라우저, 다른 세션)이 오면 그 쿼리도 섞이니 재는 동안은 서버를 혼자 쓴다.
+// 늘어난 줄을 셉니다. 첫 번은 컴파일과 캐시 미스가 섞이고 나머지는 캐시가 찬 상태입니다.
+// 같은 서버에 다른 요청(브라우저, 다른 세션)이 오면 그 쿼리도 섞이니 재는 동안은 서버를 혼자 씁니다.
 
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
@@ -93,7 +93,7 @@ function readSince(offset) {
         .filter(Boolean);
 }
 
-// 같은 모양의 쿼리를 묶어 N+1 을 찾는다. 값 자리표시($1)와 IN 목록 길이를 지운다
+// 같은 모양의 쿼리를 묶어 N+1을 찾습니다. 값 자리표시($1)와 IN 목록 길이를 지웁니다.
 const shapeOf = (sql) =>
     sql
         .replace(/\$\d+/g, "?")

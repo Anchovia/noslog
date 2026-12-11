@@ -1,5 +1,5 @@
-// 공지, 이벤트, 공식 X 새 글을 NosLog 디스코드 서버와 X 계정(@noslog77)에 자동으로 올리는 기록.
-// 보내는 일은 partner outbox 와 같은 꼴: 원본이 바뀌는 같은 트랜잭션에서 줄을 넣고, 바로 한 번 보내고, 실패한 줄은 cron 이 다시 보낸다
+// 공지, 이벤트, 공식 X 새 글을 NosLog 디스코드 서버와 X 계정(@noslog77)에 자동으로 올린 기록을 담습니다.
+// 보내는 일은 partner outbox와 같은 꼴입니다. 원본이 바뀌는 같은 트랜잭션에서 줄을 넣고, 바로 한 번 보내고, 실패한 줄은 cron이 다시 보냅니다.
 
 enum SocialSource {
   announcement
@@ -33,15 +33,15 @@ enum SocialOutboxStatus {
   @@map("social_outbox_status")
 }
 
-// 원본 하나가 채널마다 밖에 남긴 글. 같은 원본을 같은 채널에 두 번 올리지 않는 고유 키
+// 원본 하나가 채널마다 밖에 남긴 글입니다. 같은 원본을 같은 채널에 두 번 올리지 않는 고유 키를 둡니다.
 model SocialPost {
   id         String                @id @default(uuid()) @db.Uuid
   source     SocialSource
   sourceId   String                @map("source_id")
   channel    SocialChannel
-  // 밖에 올라간 글의 id(디스코드 메시지 id, X 글 id). 아직 안 올라갔거나 지웠으면 비어 있다
+  // 밖에 올라간 글의 id(디스코드 메시지 id, X 글 id)입니다. 아직 안 올라갔거나 지웠으면 비어 있습니다.
   externalId String?               @map("external_id")
-  // 원본이 내려가거나 지워졌다고 알린 시각. 다시 공개되면 비우고 새로 올린다
+  // 원본이 내려가거나 지워졌다고 알린 시각입니다. 다시 공개되면 비우고 새로 올립니다.
   deletedAt  DateTime?             @map("deleted_at")
   createdAt  DateTime              @default(now()) @map("created_at")
   updatedAt  DateTime              @updatedAt @map("updated_at")
@@ -51,7 +51,7 @@ model SocialPost {
   @@map("social_posts")
 }
 
-// 밖으로 보낼 일 하나. payload 는 그때 원본의 글 내용(제목, 본문, 주소)이고 모양은 보낼 때 만든다
+// 밖으로 보낼 일 하나입니다. payload는 그때 원본의 글 내용(제목, 본문, 주소)이고 모양은 보낼 때 만듭니다.
 model SocialOutboxMessage {
   id             String             @id @default(uuid()) @db.Uuid
   postId         String             @map("post_id") @db.Uuid
@@ -61,11 +61,11 @@ model SocialOutboxMessage {
   status         SocialOutboxStatus @default(pending)
   attempts       Int                @default(0)
   nextAttemptAt  DateTime           @default(now()) @map("next_attempt_at")
-  // 보내는 중인 줄: 이 시각이 지나면 다른 실행이 다시 집는다
+  // 보내는 중인 줄은 이 시각이 지나면 다른 실행이 다시 집습니다.
   lockedUntil    DateTime?          @map("locked_until")
   lastHttpStatus Int?               @map("last_http_status")
   lastError      String?            @map("last_error")
-  // 이 시각까지 재시도
+  // 이 시각까지 재시도합니다.
   giveUpAt       DateTime           @map("give_up_at")
   deliveredAt    DateTime?          @map("delivered_at")
   createdAt      DateTime           @default(now()) @map("created_at")
@@ -75,7 +75,7 @@ model SocialOutboxMessage {
   @@map("social_outbox_messages")
 }
 
-// @noslog77 연결 토큰 한 줄. 토큰 값은 AES-256-GCM 암호문
+// @noslog77 연결 토큰 한 줄입니다. 토큰 값은 AES-256-GCM 암호문입니다.
 model SocialXToken {
   id           Int      @id @default(1)
   xUserId      String   @map("x_user_id")

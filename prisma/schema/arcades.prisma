@@ -1,6 +1,6 @@
 // 오락실, 기체, 공개 정보
 
-// 유저가 선택할 수 있는 오락실 목록을 관리자 데이터로 관한다
+// 유저가 선택할 수 있는 오락실 목록을 관리자 데이터로 관리합니다.
 model Arcade {
   id            Int      @id @default(autoincrement())
   name          String   @unique
@@ -25,7 +25,7 @@ model Arcade {
   @@map("arcades")
 }
 
-// Optional verified public facts; legacy editor fields remain intact.
+// 검증된 공개 사실은 선택 값입니다. 옛 편집기 필드는 그대로 둡니다.
 model ArcadePublicDetails {
   arcadeId           Int       @id @map("arcade_id")
   arcade             Arcade    @relation(fields: [arcadeId], references: [id], onDelete: Cascade)
@@ -40,7 +40,7 @@ model ArcadePublicDetails {
   phone              String?
   website            String?
   creditLabel        String?   @map("credit_label")
-  // 시설(주차, 흡연실 …): lib/arcadeDetails ARCADE_FACILITIES 의 값
+  // 시설(주차, 흡연실 등)은 lib/arcadeDetails ARCADE_FACILITIES의 값입니다.
   facilities         String[]  @default([])
   facilitiesAbsent   String[]  @default([]) @map("facilities_absent")
   facilityNotes      Json?     @map("facility_notes")
@@ -62,18 +62,18 @@ model ArcadeCabinet {
   isActive           Boolean              @default(true) @map("is_active")
   availability       String               @default("unknown")
   condition          String               @default("unknown")
-  // 위치 메모(「안쪽 벽」): 이름 옆에 보인다
+  // 위치 메모(안쪽 벽)는 이름 옆에 보입니다.
   note               String?
-  // 상태 이유(「우측 건반 씹힘」): 보통, 주의일 때 상태 라벨 팝오버로 보인다
+  // 상태 이유(우측 건반 씹힘)는 보통이나 주의일 때 상태 라벨 팝오버로 보입니다.
   conditionNote      String?              @map("condition_note")
-  // 태그(방송기체, 헤드폰 단자 …): lib/arcadeDetails ARCADE_CABINET_TAGS 의 값
+  // 태그(방송기체, 헤드폰 단자 등)는 lib/arcadeDetails ARCADE_CABINET_TAGS의 값입니다.
   tags               String[]             @default([])
-  // 특징(정해진 보기 3단계, 모르면 비움): ARCADE_CABINET_FEATURES, 그 밖의 이야기는 featureNote(100자)
+  // 특징(정해진 보기 3단계, 모르면 비움)은 ARCADE_CABINET_FEATURES의 값이고 그 밖의 이야기는 featureNote(100자)에 씁니다.
   keyWeight          String?              @map("key_weight")
   screenLag          String?              @map("screen_lag")
   soundVolume        String?              @map("sound_volume")
   featureNote        String?              @map("feature_note")
-  // 카메라 메모(100자): 방송 카메라 위치 같은 카메라 이야기. featureNote 는 「기타」 칸
+  // 카메라 메모(100자)는 방송 카메라 위치 같은 카메라 이야기를 적습니다. featureNote는 기타 칸입니다.
   cameraNote         String?              @map("camera_note")
   verifiedAt         DateTime?            @map("verified_at")
   validUntil         DateTime?            @map("valid_until")
@@ -86,7 +86,7 @@ model ArcadeCabinet {
   @@map("arcade_cabinets")
 }
 
-// 이용자가 「지금 가동 중」 을 한 번 눌러 남기는 기체 확인 기록. 관리자 검증과 별개의 신선도 출처
+// 이용자가 지금 가동 중을 한 번 눌러 남기는 기체 확인 기록입니다. 관리자 검증과 별개의 신선도 출처입니다.
 model ArcadeCabinetCheck {
   id        Int           @id @default(autoincrement())
   cabinetId Int           @map("cabinet_id")

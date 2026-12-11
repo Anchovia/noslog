@@ -4,10 +4,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Globe } from "lucide-react";
 import { format, resolveConfig } from "prettier";
 
-// Satori cannot run Lucide's React hooks, and Next route handlers cannot import
-// react-dom/server. Preserve the installed official glyph as a generated asset.
+// Satori는 Lucide의 React 훅을 실행하지 못하고 Next 라우트 핸들러는
+// react-dom/server를 가져오지 못합니다. 설치된 공식 글리프를 생성한 자산으로 보존합니다.
+// 색은 content-subdued 다크(PROFILE_CARD_DARK_HEX.subdued)입니다.
 const svg = renderToStaticMarkup(
-    createElement(Globe, { size: 24, color: "#b0b3ba", strokeWidth: 2 }) // content-subdued 다크(PROFILE_CARD_DARK_HEX.subdued)
+    createElement(Globe, { size: 24, color: "#b0b3ba", strokeWidth: 2 })
 );
 const destination = new URL(
     "../features/profile/profile-card-globe.ts",
