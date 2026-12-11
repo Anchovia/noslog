@@ -353,7 +353,7 @@ export function currentArtifactVersion(entries, slug) {
     return { version, published };
 }
 
-/** 공유 폴더 글에서 review 줄을 모읍니다. 줄 끝 말이 통과나 불통과로 시작하면 verdict 에 담습니다 */
+/** 공유 폴더 글에서 review 줄을 모읍니다. 줄 끝 말이 통과나 불통과로 시작하거나 판정= 또는 결과= 바로 뒤에 통과나 불통과가 오면 verdict 에 담습니다 */
 export function parseReviewRecords(text) {
     const records = [];
     for (const line of (text ?? "").split("\n")) {
@@ -366,7 +366,9 @@ export function parseReviewRecords(text) {
                 version: m[2],
                 reviewer: m[3],
                 writer: m[4],
-                verdict: m[5].match(/^\s*(불통과|통과)/)?.[1],
+                verdict: m[5].match(
+                    /^\s*(?:(?:판정|결과)=)?(불통과|통과)/
+                )?.[1],
             });
     }
     return records;

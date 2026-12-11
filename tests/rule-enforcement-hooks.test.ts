@@ -660,6 +660,41 @@ describe("검수 기록 Stop 게이트", () => {
             expect(verdicts).toEqual(["통과", "불통과", undefined, undefined]);
         });
 
+        it("판정= 이나 결과= 바로 뒤의 통과 · 불통과도 판정으로 읽고 걸림은 판정이 아니다", () => {
+            const verdicts = parseReviewRecords(
+                [
+                    line(" 판정=통과"),
+                    line(" 판정=불통과(걸림 5)"),
+                    line(" 결과=통과 기록=a.md"),
+                    line(" 결과=불통과(걸림 8) 기록=b.md"),
+                    line(" 판정=걸림1(a.md:3)"),
+                ].join("\n")
+            ).map((r) => r.verdict);
+            expect(verdicts).toEqual([
+                "통과",
+                "불통과",
+                "통과",
+                "불통과",
+                undefined,
+            ]);
+        });
+
+        it("접두 꼴 통과는 통과", () => {
+            expect(judge(line(" 판정=통과(걸림 0)"))).toBeNull();
+        });
+
+        it("접두 꼴 불통과는 막는다", () => {
+            expect(judge(line(" 결과=불통과(걸림 8) 기록=a.md"))).toContain(
+                "마지막 검수 판정이 불통과입니다"
+            );
+        });
+
+        it("접두 꼴 불통과 뒤에 같은 version 의 접두 꼴 통과가 이어지면 통과", () => {
+            expect(
+                judge(line(" 판정=불통과(걸림 5)"), line(" 판정=통과"))
+            ).toBeNull();
+        });
+
         it("마지막 판정이 통과면 통과", () => {
             expect(judge(line(" 통과(1회째)"))).toBeNull();
         });
