@@ -7,7 +7,6 @@ import { describe, expect, it } from "vitest";
 
 import {
     HANDOFF_MIN_TOKENS,
-    HOOK_CONTEXT_MAX_CHARS,
     hangulRatio,
     isMachinePrompt,
     descendantSessionIds,
@@ -17,7 +16,7 @@ import {
     judgeSessionBrief,
     parseReviewRecords,
     readNotes,
-    transcriptModel,
+    sessionDepth,
     findSelf,
     loadSessionMetas,
     judgeHandoff,
@@ -258,19 +257,6 @@ describe("훅 스크립트", () => {
         );
     });
 
-    const ruleFiles = ["AGENTS.md", "docs/ai-check.md"];
-    const turnContext = (file: string, projectDir = process.cwd()) =>
-        execFileSync(
-            "node",
-            [join(process.cwd(), ".claude/hooks/turn-context.mjs"), file],
-            {
-                input: "{}",
-                encoding: "utf8",
-                stdio: "pipe",
-                env: { ...process.env, CLAUDE_PROJECT_DIR: projectDir },
-            }
-        );
-
     it("settings.json 은 매 메시지 규칙 파일 원문 훅(turn-context)을 걸지 않는다", () => {
         const settings = JSON.parse(
             readFileSync(".claude/settings.json", "utf8")
@@ -282,28 +268,6 @@ describe("훅 스크립트", () => {
         expect(
             commands.some((command) => command.includes("turn-context.mjs"))
         ).toBe(false);
-    });
-
-    it.each(ruleFiles)(
-        "turn-context 는 %s 원문 전체를 훅 출력 한도 안에서 넣는다",
-        (file) => {
-            const context = JSON.parse(turnContext(file)).hookSpecificOutput
-                .additionalContext;
-            expect(context.length).toBeLessThanOrEqual(HOOK_CONTEXT_MAX_CHARS);
-            expect(context).toContain(readFileSync(file, "utf8"));
-        }
-    );
-
-    it("turn-context 는 한도를 넘는 파일이면 stderr 로 알리고 exit 1", () => {
-        writeFileSync(
-            join(directory, "big.md"),
-            "가".repeat(HOOK_CONTEXT_MAX_CHARS)
-        );
-        expect(() => turnContext("big.md", directory)).toThrow(/한도/);
-    });
-
-    it("turn-context 는 규칙 파일이 없으면 stderr 로 알리고 exit 1", () => {
-        expect(() => turnContext("AGENTS.md", directory)).toThrow(/ENOENT/);
     });
 });
 
@@ -425,38 +389,6 @@ describe("지시문 다섯 칸", () => {
     it("proposal_id · offer 는 통과", () => {
         expect(judgeSessionBrief({ proposal_id: "p1" })).toBeNull();
         expect(judgeSessionBrief({ initiation: "offer" })).toBeNull();
-    });
-});
-
-describe("Sonnet 의 세션 개설", () => {
-    it("기록의 마지막 assistant 모델을 쓰고, 없으면 시작 model 항목을 쓴다", () => {
-        expect(
-            transcriptModel([
-                assistant("a", [], {
-                    message: { id: "a", model: "claude-opus-5-5", content: [] },
-                }),
-                {
-                    type: "assistant",
-                    message: {
-                        id: "b",
-                        model: "claude-sonnet-5-5",
-                        content: [],
-                    },
-                },
-            ])
-        ).toBe("claude-sonnet-5-5");
-        expect(
-            transcriptModel([
-                {
-                    type: "attachment",
-                    attachment: {
-                        type: "model",
-                        identity: { modelId: "claude-sonnet-5-5" },
-                    },
-                },
-            ])
-        ).toBe("claude-sonnet-5-5");
-        expect(transcriptModel([])).toBeNull();
     });
 });
 
@@ -643,7 +575,7 @@ describe("검수 기록 Stop 게이트", () => {
                 text: report,
                 entries: read,
                 records: record("1792852303-06a7", "local_a", "local_b"),
-                model: "claude-opus-5-5",
+                depth: 0,
             })
         ).toBeNull();
     });
@@ -654,7 +586,7 @@ describe("검수 기록 Stop 게이트", () => {
                 text: report,
                 entries: read,
                 records: [],
-                model: "claude-opus-5-5",
+                depth: 0,
             })
         ).toContain("검수 기록이 없습니다");
     });
@@ -665,7 +597,7 @@ describe("검수 기록 Stop 게이트", () => {
                 text: report,
                 entries: read,
                 records: record("1792850278-719f", "local_a", "local_b"),
-                model: "claude-opus-5-5",
+                depth: 0,
             })
         ).toContain("1792852303-06a7");
     });
@@ -706,7 +638,7 @@ describe("검수 기록 Stop 게이트", () => {
                 text: report,
                 entries: read,
                 records: record("1792852303-06a7", "local_b", "local_b"),
-                model: "claude-opus-5-5",
+                depth: 0,
             })
         ).toContain("쓴 세션은 자기 결과를 통과시키지 못합니다");
     });
@@ -717,44 +649,87 @@ describe("검수 기록 Stop 게이트", () => {
                 text: report,
                 entries: [],
                 records: [],
-                model: "claude-opus-5-5",
+                depth: 0,
             })
         ).toContain("get_artifact");
     });
 
-    it("이 세션이 직접 게시한 버전 · Sonnet 세션 · 아티팩트 없는 보고 · 재시도는 통과(교착 방지)", () => {
+    it("이 세션이 직접 게시한 버전 · 조사 층(깊이 2) · 세션 메타를 못 읽은 세션 · 아티팩트 없는 보고 · 재시도는 통과(교착 방지)", () => {
         const own = publishEntries(
             "mcp__claude-artifacts__publish_version",
             "1792852303-06a7",
             "Published"
         );
         const base = { text: report, records: [] };
-        expect(
-            judgeReviewGate({ ...base, entries: own, model: "claude-opus-5-5" })
-        ).toBeNull();
+        expect(judgeReviewGate({ ...base, entries: own, depth: 0 })).toBeNull();
         expect(
             judgeReviewGate({
                 ...base,
                 entries: read,
-                model: "claude-sonnet-5-5",
+                depth: 2,
             })
         ).toBeNull();
+        expect(
+            judgeReviewGate({ ...base, entries: read, depth: null })
+        ).toBeNull();
+        expect(judgeReviewGate({ ...base, entries: read, depth: 1 })).toContain(
+            "검수 기록이 없습니다"
+        );
         expect(
             judgeReviewGate({
                 text: "끝났습니다",
                 entries: read,
                 records: [],
-                model: "claude-opus-5-5",
+                depth: 0,
             })
         ).toBeNull();
         expect(
             judgeReviewGate({
                 ...base,
                 entries: read,
-                model: "claude-opus-5-5",
+                depth: 0,
                 stopHookActive: true,
             })
         ).toBeNull();
+    });
+});
+
+describe("세션 층 깊이", () => {
+    const tree = [
+        { sessionId: "local_top" },
+        { sessionId: "local_mid", spawnedFrom: { sessionId: "local_top" } },
+        { sessionId: "local_low", spawnedFrom: { sessionId: "local_mid" } },
+    ];
+    it("최상위 0, 조사 취합 1, 조사 2 로 센다", () => {
+        expect(sessionDepth(tree, tree[0])).toBe(0);
+        expect(sessionDepth(tree, tree[1])).toBe(1);
+        expect(sessionDepth(tree, tree[2])).toBe(2);
+    });
+    it("최상위로 떼어 낸 세션은 위 세션이 있어도 0 에서 센다", () => {
+        const detached = [
+            { sessionId: "local_old" },
+            {
+                sessionId: "local_top",
+                spawnedFrom: { sessionId: "local_old" },
+                lineageDetached: true,
+            },
+            { sessionId: "local_mid", spawnedFrom: { sessionId: "local_top" } },
+        ];
+        expect(sessionDepth(detached, detached[1])).toBe(0);
+        expect(sessionDepth(detached, detached[2])).toBe(1);
+    });
+    it("순환이나 빠진 위 세션이 있어도 끝난다", () => {
+        const loop = [
+            { sessionId: "a", spawnedFrom: { sessionId: "b" } },
+            { sessionId: "b", spawnedFrom: { sessionId: "a" } },
+        ];
+        expect(sessionDepth(loop, loop[0])).toBe(2);
+        expect(
+            sessionDepth([], {
+                sessionId: "x",
+                spawnedFrom: { sessionId: "y" },
+            })
+        ).toBe(1);
     });
 });
 

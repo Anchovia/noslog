@@ -1,4 +1,4 @@
-// Stop 훅: 위 층에 올리는 보고의 아티팩트마다 지금 version id 의 검수 기록(검수 세션 ≠ 쓴 세션)이 없으면 막는다.
+// Stop 훅: 위 층에 올리는 보고의 아티팩트마다 지금 version id 의 검수 기록(검수 세션 ≠ 쓴 세션)이 없으면 막는다. 조사 층 · 세션 메타를 못 읽는 세션은 막지 않는다.
 import { join } from "node:path";
 
 import {
@@ -13,7 +13,7 @@ import {
     readNotes,
     readStdinJson,
     readTail,
-    transcriptModel,
+    sessionDepth,
 } from "./rules.mjs";
 
 try {
@@ -38,7 +38,7 @@ try {
         text,
         entries,
         records: parseReviewRecords(readNotes(folders)),
-        model: transcriptModel(entries) ?? self?.model,
+        depth: self ? sessionDepth(metas, self) : null,
         stopHookActive: input.stop_hook_active,
     });
     if (reason) {

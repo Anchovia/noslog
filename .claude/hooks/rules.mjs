@@ -13,8 +13,6 @@ import { join } from "node:path";
 // 기준값은 이 리포 세션 기록으로 정했다(docs/decisions/2026-10-27-rule-enforcement-hooks.md)
 export const KOREAN_MIN_RATIO = 0.2;
 export const KOREAN_MIN_LETTERS = 40;
-// Claude Code 훅 출력 문자열 하나의 한도. 넘으면 2,000자 미리보기만 들어간다(code.claude.com/docs/en/hooks).
-export const HOOK_CONTEXT_MAX_CHARS = 10_000;
 // 쉰 시간은 보지 않고 컨텍스트 크기만 본다(docs/decisions/2026-12-01-handoff-context-only.md)
 export const HANDOFF_MIN_TOKENS = 800_000;
 
@@ -160,7 +158,7 @@ export function judgeSessionTier(toolInput) {
     if (input.proposal_id) return null;
     const model = typeof input.model === "string" ? input.model.trim() : "";
     if (!model)
-        return "세션 층을 정해 model 을 적으세요. 실측 · 캡처 찍기 · 판 조립 · 게시 = Sonnet, 대조 · 정리 · 검수 = Opus 중간–낮음 (AGENTS.md 3층)";
+        return "세션 층을 정해 model 을 적으세요. 모든 세션은 Sonnet 이고 master · 조사 취합은 높음, 조사는 중간 (AGENTS.md 일하는 방식 master 줄)";
     const prompt = typeof input.prompt === "string" ? input.prompt : "";
     if (
         /opus/i.test(model) &&
@@ -263,15 +261,27 @@ export function descendantSessionIds(metas, sessionId) {
     return [...found];
 }
 
-/** 기록 파일에서 부른 세션의 모델. 마지막 assistant 메시지, 없으면 시작 때 넣는 model 항목. */
-export function transcriptModel(entries) {
-    const last = entries.findLast(isAssistant);
-    if (last?.message?.model) return last.message.model;
-    const first = entries.find(
-        (entry) =>
-            entry?.type === "attachment" && entry.attachment?.type === "model"
-    );
-    return first?.attachment?.identity?.modelId ?? null;
+// 조사(worker) 층은 최상위(master)에서 두 칸 아래다. 이 층의 보고는 검수 게이트를 거치지 않는다(교착 방지).
+export const WORKER_MIN_DEPTH = 2;
+
+/** 최상위(위 세션이 없거나 lineageDetached)에서 이 세션까지 spawnedFrom 으로 몇 칸인지. master 0, 조사 취합 1, 조사 2. */
+export function sessionDepth(metas, self) {
+    const seen = new Set();
+    let depth = 0;
+    let current = self;
+    while (
+        current &&
+        !current.lineageDetached &&
+        current.spawnedFrom?.sessionId &&
+        !seen.has(current.sessionId)
+    ) {
+        seen.add(current.sessionId);
+        depth += 1;
+        current = metas.find(
+            (meta) => meta.sessionId === current.spawnedFrom.sessionId
+        );
+    }
+    return depth;
 }
 
 /** SendMessage 가 바로 위 세션(또는 이 세션이 띄운 아래 세션, 세션이 아닌 서브에이전트)이 아닌 세션으로 가면 막을 이유. */
@@ -366,10 +376,11 @@ export function judgeReviewGate({
     text,
     entries,
     records,
-    model,
+    depth,
     stopHookActive = false,
 }) {
-    if (stopHookActive || /sonnet/i.test(model ?? "")) return null;
+    if (stopHookActive || depth == null || depth >= WORKER_MIN_DEPTH)
+        return null;
     for (const slug of artifactSlugs(text)) {
         const { version, published } = currentArtifactVersion(entries, slug);
         if (!version)
