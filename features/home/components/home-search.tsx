@@ -79,15 +79,15 @@ export default function HomeSearch() {
     const total = data?.total ?? 0;
     useEffect(() => {
         const anchor = regionRef.current;
-        // 미리보기가 열려 있을 때만 잰다. 닫혀 있으면 스크롤마다 레이아웃을 다시 읽지 않는다
+        // 미리보기가 열려 있을 때만 잽니다. 닫혀 있으면 스크롤마다 레이아웃을 다시 읽지 않습니다.
         if (!anchor || !open) return;
         function measure() {
             const viewport = window.visualViewport;
             const bottom =
                 (viewport?.offsetTop ?? 0) +
                 (viewport?.height ?? window.innerHeight);
-            // 미리보기: 검색칸 아래 8, 안쪽 16 위아래, 화면 끝 16, 카드 64 사이 8(home.css, entity.css)
-            // 「전체 결과」 줄 = 컨트롤 높이
+            // 미리보기는 검색칸 아래 8, 안쪽 위아래 16, 화면 끝 16, 카드 64 사이 8입니다(home.css, entity.css)
+            // 전체 결과 줄은 컨트롤 높이입니다.
             const gap = readTokenPixels(anchor!, "--nl-spacing-8");
             const inset = readTokenPixels(anchor!, "--nl-spacing-16");
             const row = readTokenPixels(anchor!, "--nl-spacing-64") + gap;
@@ -133,12 +133,12 @@ export default function HomeSearch() {
             `/music/${item.index}/${item.difficulty?.toLowerCase() ?? "normal"}${scope === "chart" ? "/pattern" : ""}`
         )
     );
-    // 채보 결과는 「모두 보기」 로 갈 목록이 없다
+    // 채보 결과는 모두 보기로 갈 목록이 없습니다.
     const showHandoff = scope === "music" && total > items.length;
     if (showHandoff) destinations.push(allHref);
     const showPopup =
         open && current && (Boolean(data) || query.isError || pending);
-    // 결과 없이 불러오는 중이면 판째 nl-loading-delay 로 숨겨 짧은 요청에서 빈 판이 번쩍이지 않게 한다
+    // 결과 없이 불러오는 중이면 판째 nl-loading-delay로 숨겨 짧은 요청에서 빈 판이 번쩍이지 않게 합니다.
     const loadingOnly = pending && !data && !query.isError;
     const activeId =
         showPopup && active >= 0 && active < destinations.length
@@ -297,7 +297,7 @@ export default function HomeSearch() {
                     ) : null}
                 </div>
                 {loadingOnly ? (
-                    // 미리보기와 같은 카드 틀의 스켈레톤: 짧게 끝나면 판째 보이지 않는다
+                    // 미리보기와 같은 카드 틀의 스켈레톤이며 짧게 끝나면 판째 보이지 않습니다.
                     <div aria-busy="true">
                         <LoadingStatus label={t("home.previewLoading")} />
                         <div

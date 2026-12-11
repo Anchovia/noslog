@@ -53,7 +53,7 @@ export default async function OfficialXPost({
                 <OfficialXPostArticle
                     post={post.post}
                     locale={locale}
-                    // 일본어 방문자는 원문만 본다
+                    // 일본어 방문자는 원문만 봅니다.
                     translated={
                         locale === "ja"
                             ? null

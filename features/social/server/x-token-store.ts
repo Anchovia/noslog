@@ -20,15 +20,15 @@ export const X_SCOPES = [
     "media.write",
     "offline.access",
 ] as const;
-/** 액세스 토큰(2시간)이 이만큼 남았으면 쓰기 전에 갱신한다 */
+/** 액세스 토큰(2시간)이 이만큼 남았으면 쓰기 전에 갱신합니다. */
 const REFRESH_SKEW_MS = 5 * 60 * 1000;
-/** 토큰 교환, 계정 확인, 갱신 요청 하나의 시간 상한 */
+/** 토큰 교환, 계정 확인, 갱신 요청 하나의 시간 상한입니다. */
 export const X_TOKEN_TIMEOUT_MS = 10_000;
-/** 갱신 트랜잭션을 시작하기까지 기다리는 상한과 트랜잭션(줄 잠금 대기 포함) 전체의 상한 */
+/** 갱신 트랜잭션을 시작하기까지 기다리는 상한과 트랜잭션(줄 잠금 대기 포함) 전체의 상한입니다. */
 export const X_REFRESH_TX_MAX_WAIT_MS = 2_000;
 export const X_REFRESH_TX_TIMEOUT_MS = 20_000;
 const TOKEN_ROW_ID = 1;
-/** 연결하는 동안 state, PKCE verifier 를 두는 쿠키 */
+/** 연결하는 동안 state와 PKCE verifier를 두는 쿠키입니다. */
 export const X_CONNECT_COOKIE = "noslog-social-x-connect";
 
 const aad = (column: "access" | "refresh") => `social_x|${column}`;
@@ -72,7 +72,7 @@ async function requestToken(body: URLSearchParams) {
     return { status: response.status, json };
 }
 
-/** 관리자 연결 시작: state, PKCE(S256) 를 만들고 X 동의 화면 주소를 돌려준다 */
+/** 관리자 연결을 시작합니다. state와 PKCE(S256)를 만들고 X 동의 화면 주소를 돌려줍니다. */
 export function createXAuthorization(redirectUri: string) {
     const state = randomBytes(24).toString("base64url");
     const verifier = randomBytes(48).toString("base64url");
@@ -111,7 +111,7 @@ async function saveToken(
     });
 }
 
-/** 연결 끝: code 를 토큰으로 바꾸고 연결한 X 계정 id 를 확인해 암호화해 저장한다 */
+/** 연결을 끝냅니다. code를 토큰으로 바꾸고 연결한 X 계정 id를 확인해 암호화해 저장합니다. */
 export async function completeXConnect({
     code,
     verifier,
@@ -168,9 +168,9 @@ export type XAccess =
       };
 
 /**
- * 쓰기에 쓸 액세스 토큰. 만료가 가까우면 갱신하고 새 토큰 한 벌을 통째로 저장한다.
- * refresh token 이 바뀔 수 있어(문서에 회전 여부가 없다) 응답의 새 값을 늘 저장한다.
- * 두 실행이 함께 갱신하지 않게 줄을 잠근다
+ * 쓰기에 쓸 액세스 토큰을 돌려줍니다. 만료가 가까우면 갱신하고 새 토큰 한 벌을 통째로 저장합니다.
+ * refresh token이 바뀔 수 있어서(문서에 회전 여부가 없습니다) 응답의 새 값을 늘 저장합니다.
+ * 두 실행이 함께 갱신하지 않게 줄을 잠급니다.
  */
 export async function getXAccess(): Promise<XAccess> {
     if (!isXConfigured()) return { ok: false, error: "x_not_configured" };
@@ -185,7 +185,7 @@ export async function getXAccess(): Promise<XAccess> {
             xUserId: current.xUserId,
         };
     }
-    // 새 토큰을 받은 뒤 저장이 롤백되면 옛 refresh token 만 남아 연결을 다시 해야 하므로 원인을 남긴다
+    // 새 토큰을 받은 뒤 저장이 롤백되면 옛 refresh token만 남아 연결을 다시 해야 하므로 원인을 남깁니다.
     return db
         .$transaction(
             async (tx): Promise<XAccess> => {
@@ -194,7 +194,7 @@ export async function getXAccess(): Promise<XAccess> {
                     where: { id: TOKEN_ROW_ID },
                 });
                 if (!row) return { ok: false, error: "x_not_connected" };
-                // 기다리는 사이 다른 실행이 이미 갱신했을 수 있다
+                // 기다리는 사이 다른 실행이 이미 갱신했을 수 있습니다.
                 if (row.expiresAt.getTime() - Date.now() > REFRESH_SKEW_MS) {
                     return {
                         ok: true,

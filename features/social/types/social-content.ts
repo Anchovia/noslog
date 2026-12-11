@@ -1,4 +1,4 @@
-/** 밖으로 보낼 글의 원본 내용. outbox 줄의 payload 로 저장하고, 디스코드, X 모양은 보낼 때 만든다 */
+/** 밖으로 보낼 글의 원본 내용입니다. outbox 줄의 payload로 저장하고, 디스코드와 X 모양은 보낼 때 만듭니다. */
 export type SocialContent =
     | {
           kind: "announcement";

@@ -35,7 +35,7 @@ function shiftKey(key: string, days: number) {
         .slice(0, 10);
 }
 
-// endKey 까지 거꾸로 days 칸: 오래된 날부터
+// endKey까지 거꾸로 days 칸을 만들고 오래된 날부터 놓습니다.
 function dayKeys(endKey: string, days: number) {
     return Array.from({ length: days }, (_, index) =>
         shiftKey(endKey, index - days + 1)
@@ -46,7 +46,7 @@ function seoulStart(key: string) {
     return new Date(`${key}T00:00:00+09:00`);
 }
 
-// 실패 사유는 첫 줄 앞부분으로 묶는다. 오류 문장 뒤의 값이 달라도 같은 사유로 센다
+// 실패 사유는 첫 줄 앞부분으로 묶습니다. 오류 문장 뒤의 값이 달라도 같은 사유로 셉니다.
 function failureReason(message: string | null) {
     const line = (message ?? "").split("\n")[0].trim();
     return line ? line.slice(0, 80) : "사유 없음";
@@ -140,7 +140,7 @@ function summarizeVisits(
     };
 }
 
-// 가입: 하루별, 오늘 시각별, 직전 기간은 previousEnd 앞까지
+// 가입은 하루별, 오늘 시각별로 세고 직전 기간은 previousEnd 앞까지 셉니다.
 function summarizeSignups(
     users: { createdAt: Date }[],
     {
@@ -165,7 +165,7 @@ function summarizeSignups(
     return { signupsByDay, hourlySignups, currentSignups, previousSignups };
 }
 
-// 동기화: 큰 숫자는 동기화를 끝낸 사람 수(여러 번 해도 1), 시도, 실패, 처리 중은 따로
+// 동기화에서 큰 숫자는 동기화를 끝낸 사람 수입니다(여러 번 해도 1). 시도와 실패와 처리 중은 따로 셉니다.
 function summarizeSyncs(
     syncs: {
         userId: number;
@@ -256,7 +256,7 @@ function buildKpis({
     > = {
         visitors: {
             value: sumDays(visitorsByDay, current),
-            // 방문자는 시각별로 세지 않아 오늘은 어제 같은 시각까지를 낼 수 없다
+            // 방문자는 시각별로 세지 않아 오늘은 어제 같은 시각까지를 낼 수 없습니다.
             previous: days === 1 ? null : visitPrevious(visitorsByDay),
         },
         pageviews: {
@@ -280,7 +280,7 @@ function buildKpis({
     }));
 }
 
-// 활성 사용자, 새 기여자: 동기화를 끝냈거나 무언가 새로 쓴 사람. 방문 기록은 쓰지 않는다
+// 활성 사용자와 새 기여자는 동기화를 끝냈거나 무언가 새로 쓴 사람입니다. 방문 기록은 쓰지 않습니다.
 function summarizeActivity({
     evaluationAuthors,
     goalVoters,
@@ -363,8 +363,8 @@ function summarizeActivity({
 }
 
 /**
- * 대시보드 한 화면: 기간의 하루별 합계와 바로 앞 같은 길이 기간(증감 비교),
- * 자주 보는 페이지, API, 외부 호출(기간 합계), 처리할 일(지금 개수), 활성 사용자, 동기화 상태
+ * 대시보드 한 화면에 필요한 값을 돌려줍니다. 기간의 하루별 합계와 바로 앞 같은 길이 기간(증감 비교),
+ * 자주 보는 페이지, API, 외부 호출(기간 합계), 처리할 일(지금 개수), 활성 사용자, 동기화 상태입니다.
  */
 export async function getAdminDashboard(
     { range, metric }: { range: DashboardRange; metric: DashboardMetric },
@@ -378,18 +378,18 @@ export async function getAdminDashboard(
     const since = seoulStart(previous[0]);
     const currentStart = seoulStart(current[0]);
     const hourNow = analyticsHourKey(now);
-    // 오늘 보기는 어제 같은 시각대(지금 시각의 59분)까지와 비교한다. 오전에 늘 「감소」 로 보이지 않게
+    // 오늘 보기는 어제 같은 시각대(지금 시각의 59분)까지와 비교합니다. 오전에 늘 감소로 보이지 않게 하려는 것입니다.
     const previousEnd =
         days === 1
             ? new Date(since.getTime() + (Number(hourNow) + 1) * HOUR_MS)
             : currentStart;
-    // 방문 합계는 수집 시작일부터 있고 보관 기간이 지나면 지워진다. 직전 기간이 그 밖에 걸치면 비교하지 않는다
+    // 방문 합계는 수집 시작일부터 있고 보관 기간이 지나면 지워집니다. 직전 기간이 그 밖에 걸치면 비교하지 않습니다.
     const retainedFrom = analyticsDateKey(
         new Date(now.getTime() - ANALYTICS_RETENTION_DAYS * DAY_MS)
     );
     const visitsComparable =
         previous[0] >= ANALYTICS_START_DATE && previous[0] >= retainedFrom;
-    // 활성 사용자는 기간 선택과 관계없이 오늘까지 7일, 28일(서울 날짜 기준 롤링)
+    // 활성 사용자는 기간 선택과 관계없이 오늘까지 7일과 28일(서울 날짜 기준 롤링)로 셉니다.
     const active7Start = seoulStart(shiftKey(todayKey, -6));
     const active28Start = seoulStart(shiftKey(todayKey, -27));
 
@@ -458,7 +458,7 @@ export async function getAdminDashboard(
         db.musicCatalogCandidate.count({ where: { status: "pending" } }),
         db.chartFieldProposal.count({ where: { status: "pending" } }),
         db.chartDraft.count({ where: { status: "pending" } }),
-        // 전환 흐름: 기간에 가입한 사람이 온보딩, 연동(성공한 동기화), 기록까지 갔는지
+        // 전환 흐름은 기간에 가입한 사람이 온보딩, 연동(성공한 동기화), 기록까지 갔는지 봅니다.
         db.user.findMany({
             where: { ...NOT_ADMIN, createdAt: { gte: currentStart } },
             select: {
@@ -472,8 +472,8 @@ export async function getAdminDashboard(
                 playData: { select: { id: true }, take: 1 },
             },
         }),
-        // 기여 활동: 기간에 새로 쓴 것만. 고치기, 번역 저장, 숨김은 updated_at 만 바꿔 세지 않는다.
-        // 패턴 평가는 패턴 값이 있는 평가: 의견만 쓴 줄은 의견으로 센다
+        // 기여 활동은 기간에 새로 쓴 것만 셉니다. 고치기, 번역 저장, 숨김은 updated_at만 바꿔 세지 않습니다.
+        // 패턴 평가는 패턴 값이 있는 평가이고, 의견만 쓴 줄은 의견으로 셉니다.
         db.communityChartEvaluation.count({
             where: {
                 user: NOT_ADMIN,
@@ -506,7 +506,7 @@ export async function getAdminDashboard(
                 createdAt: { gte: currentStart },
             },
         }),
-        // 활성 사용자: 28일 안에 동기화를 끝낸 사람의 마지막 동기화
+        // 활성 사용자는 28일 안에 동기화를 끝낸 사람의 마지막 동기화로 셉니다.
         db.dataSync.groupBy({
             by: ["userId"],
             where: {
@@ -516,7 +516,7 @@ export async function getAdminDashboard(
             },
             _max: { startedAt: true },
         }),
-        // 기여한 사람마다 처음, 마지막 기여: 새 기여자와 활성 사용자에 함께 쓴다
+        // 기여한 사람마다 처음과 마지막 기여를 구합니다. 새 기여자와 활성 사용자에 함께 씁니다.
         db.communityChartEvaluation.groupBy({
             by: ["userId"],
             where: { user: NOT_ADMIN },
@@ -591,8 +591,8 @@ export async function getAdminDashboard(
         range,
         metric,
         days,
-        // 오늘은 날짜 하나뿐이라 시각별로: 아직 오지 않은 시각은 빈 칸으로 둔다.
-        // 방문자는 하루 단위로만 세므로 시각별 값이 없다
+        // 오늘은 날짜 하나뿐이라 시각별로 셉니다. 아직 오지 않은 시각은 빈 칸으로 둡니다.
+        // 방문자는 하루 단위로만 세므로 시각별 값이 없습니다.
         hourly:
             days === 1
                 ? Array.from({ length: 24 }, (_, hour) => {
@@ -609,7 +609,7 @@ export async function getAdminDashboard(
                       };
                   })
                 : null,
-        // 오늘 보기의 증감 기준 시각(어제 이 시각의 59분까지), 방문 합계를 비교할 수 있는지
+        // 오늘 보기의 증감 기준 시각(어제 이 시각의 59분까지)과 방문 합계를 비교할 수 있는지 구합니다.
         comparison: {
             untilHour: days === 1 ? Number(hourNow) : null,
             visitsComparable,
@@ -645,7 +645,7 @@ export async function getAdminDashboard(
         active: {
             week: active7,
             month: active28,
-            // 28일 활성 중 7일 안에도 온 비율: 없으면 null
+            // 28일 활성 중 7일 안에도 온 비율입니다. 없으면 null입니다.
             ratio: active28 ? Math.round((active7 / active28) * 100) : null,
         },
         syncHealth: {
@@ -677,7 +677,7 @@ export async function getAdminDashboard(
         from: current[0],
         to: current[current.length - 1],
         kpis,
-        // 수집 시작 전 날짜의 방문 값은 0 이 아니라 빈 칸(null)으로: 그래프 선이 끊긴다
+        // 수집 시작 전 날짜의 방문 값은 0이 아니라 빈 칸(null)으로 둡니다. 그래프 선이 끊깁니다.
         series: current.map((key) => {
             const counted = key >= ANALYTICS_START_DATE;
             return {
@@ -704,8 +704,8 @@ export async function getAdminDashboard(
                 ? EXTERNAL_EVENTS[key]
                 : { label: key, detail: "" }
         ),
-        // 누르면 그 탭 목록으로. 0 인 일은 화면에서 한 줄(「나머지 없음」)로 접는다.
-        // 동기화 실패, 지연은 운영 감시라 관리자 시도도 센다. 위 지표(관리자 제외)와 숫자가 다를 수 있어 이름에 적는다
+        // 누르면 그 탭 목록으로 갑니다. 0인 일은 화면에서 한 줄(나머지 없음 문구)로 접습니다.
+        // 동기화 실패와 지연은 운영 감시라 관리자 시도도 셉니다. 위 지표(관리자 제외)와 숫자가 다를 수 있어 이름에 적습니다.
         todo: [
             {
                 label: "인증 심사 대기",

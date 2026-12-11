@@ -25,7 +25,7 @@ import AdminDashboardChart, {
 const HOURLY_NOTE_DAILY = "날짜별 그래프는 7일 이상에서 보입니다.";
 const HOURLY_NOTE_UNCOUNTED = "시간대별로 모으지 않습니다";
 
-// 방문자는 시각별로 세지 않아 「시간대별 방문자 · 서울 기준」 을 붙이지 않는다
+// 방문자는 시각별로 세지 않아서 시간대별 방문자(서울 기준) 글을 붙이지 않습니다.
 function HourlyNote({
     metric,
     label,
@@ -117,7 +117,7 @@ export function AdminDashboardTrend({
 }) {
     const metric = useDashboardMetric(initialMetric);
     const label = DASHBOARD_METRICS[metric];
-    // 방문자는 하루 단위로만 세어 시각별 값이 없다
+    // 방문자는 하루 단위로만 세므로 시각별 값이 없습니다.
     const hourlyMetric = metric === "visitors" ? null : metric;
     return (
         <AdminCard>
@@ -168,7 +168,7 @@ export function AdminDashboardTrend({
     );
 }
 
-/** 추이 카드 로딩: 오늘 보기도 수치와 관계없이 같은 그래프 틀이라 그래프 자리 스켈레톤 하나 */
+/** 추이 카드 로딩입니다. 오늘 보기도 수치와 관계없이 같은 그래프 틀이라 그래프 자리에 스켈레톤 하나를 둡니다. */
 export function AdminDashboardTrendLoading({
     initialMetric,
     hourly,
@@ -201,7 +201,7 @@ export function AdminDashboardTrendLoading({
     );
 }
 
-// 처리할 일 줄 끝 ⋯: 그 일의 목록으로
+// 처리할 일 줄 끝의 점 세 개 메뉴는 그 일의 목록으로 갑니다.
 export function AdminDashboardTodoMenu({
     label,
     href,

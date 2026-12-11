@@ -14,7 +14,7 @@ export type OfficialXPost =
     | { status: "empty" }
     | { status: "error" };
 
-// Home only reads persisted data. Cache invalidation can never call X or Gemini.
+// 홈은 저장된 데이터만 읽습니다. 캐시 무효화가 X나 Gemini를 부르는 일은 없습니다.
 const readStoredPost = unstable_cache(
     async (): Promise<OfficialXPost> => {
         const feed = await db.officialXFeed.findUnique({
@@ -22,7 +22,7 @@ const readStoredPost = unstable_cache(
             select: { content: true, lastSuccessAt: true },
         });
         if (!feed || (!feed.content && !feed.lastSuccessAt)) {
-            // Do not cache an uninitialized feed or a missing migration as an empty account.
+            // 초기화되지 않은 피드나 빠진 마이그레이션을 빈 계정으로 캐시하지 않습니다.
             throw new Error("Official X feed has not been initialized");
         }
         return feed.content

@@ -1,11 +1,11 @@
-// Pure helpers shared by the server service, the card component, and tests.
+// 서버 서비스, 카드 부품, 테스트가 함께 쓰는 순수 함수입니다.
 
 export type OfficialXPostLink = {
-    /** The t.co URL exactly as it appears in the post text. */
+    /** 게시 글 본문에 나온 그대로의 t.co URL 입니다. */
     url: string;
     expandedUrl: string;
     displayUrl: string;
-    /** Set when the link only points at the post's own attached media. */
+    /** 링크가 게시 글에 붙은 미디어만 가리킬 때 켭니다. */
     isMedia: boolean;
 };
 
@@ -26,13 +26,13 @@ export type OfficialXPostContent = {
     author: { name: string; username: string; avatarUrl: string | null };
     image: OfficialXPostImage | null;
     links: OfficialXPostLink[];
-    /** Machine translations of `text`; null when unavailable. Links keep their t.co form. */
+    /** `text`의 기계 번역입니다. 없으면 null 이고, 링크는 t.co 형태를 유지합니다. */
     translations: OfficialXPostTranslations | null;
 };
 
 /**
- * Swaps every t.co URL for an opaque placeholder so a translator cannot
- * rewrite it, and returns the inverse mapping to put the URLs back.
+ * 모든 t.co URL을 알아볼 수 없는 자리표시자로 바꿔 번역기가
+ * 고쳐 쓰지 못하게 하고, URL을 되돌릴 역방향 대응표를 함께 돌려줍니다.
  */
 export function maskOfficialXPostLinks(
     text: string,
@@ -59,10 +59,10 @@ export type OfficialXPostSegment =
     | { type: "link"; href: string; label: string };
 
 /**
- * Splits the post text into plain runs and links. Every t.co URL is replaced
- * by its readable display form pointing at the expanded destination, and the
- * trailing link that X appends for the attached photo is dropped because the
- * card shows the photo itself.
+ * 게시 글 본문을 일반 글과 링크로 나눕니다. 모든 t.co URL은
+ * 펼친 목적지를 가리키는 읽기 좋은 표시 꼴로 바꾸고,
+ * X가 첨부 사진 때문에 끝에 붙이는 링크는 카드가
+ * 사진을 직접 보여 주므로 뺍니다.
  */
 export function buildOfficialXPostSegments(
     text: string,
@@ -90,7 +90,7 @@ export function buildOfficialXPostSegments(
         rest = rest.slice(at + link.url.length);
     }
     pushText(rest);
-    // Trim the whitespace X leaves around the removed media link.
+    // X가 지운 미디어 링크 둘레에 남기는 공백을 다듬습니다.
     const last = segments.at(-1);
     if (last?.type === "text") {
         last.value = last.value.replace(/\s+$/, "");

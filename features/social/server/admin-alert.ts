@@ -9,7 +9,7 @@ import {
 import { SITE_URL } from "@/lib/metadata/site";
 import { logServerError } from "@/lib/observability/server";
 
-/** 관리자 대시보드 「처리할 일」 표와 같은 이름과 링크. 새 건이 생기는 자리마다 종류 하나를 건다 */
+/** 관리자 대시보드 처리할 일 표와 같은 이름과 링크입니다. 새 건이 생기는 자리마다 종류 하나를 겁니다. */
 export const ADMIN_ALERTS = {
     examSubmission: {
         label: "인증 심사 대기",
@@ -44,8 +44,8 @@ function wait(ms: number) {
 }
 
 /**
- * 운영자 채널에 알림 한 줄을 보낸다. 429, 5xx, 네트워크 오류는 몇 번 다시 보내고, 끝내 안 되면 로그만 남긴다
- * (보낼 일 대기열 표를 쓰지 않아 크론 재시도는 없다)
+ * 운영자 채널에 알림 한 줄을 보냅니다. 429, 5xx, 네트워크 오류는 몇 번 다시 보내고, 끝내 안 되면 로그만 남깁니다
+ * (보낼 일 대기열 표를 쓰지 않아 크론 재시도는 없습니다)
  */
 export async function sendAdminAlert(
     kind: AdminAlertKind,
@@ -70,7 +70,7 @@ export async function sendAdminAlert(
     }
 }
 
-/** 새 건을 저장한 뒤 응답 뒤에 알린다. 알림이 실패해도 요청은 실패하지 않는다 */
+/** 새 건을 저장한 뒤 응답 뒤에 알립니다. 알림이 실패해도 요청은 실패하지 않습니다. */
 export function notifyAdminTodo(kind: AdminAlertKind) {
     if (!isDiscordAdminConfigured()) return;
     after(() =>

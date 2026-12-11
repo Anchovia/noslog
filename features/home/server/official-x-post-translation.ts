@@ -10,12 +10,12 @@ import {
 } from "@/features/home/official-x-post-content";
 import { serverEnv } from "@/lib/env/server";
 
-// Free-tier Gemini Flash, most reliable first (measured). The free lane sheds load with 503s,
-// so the next model in the list is tried before giving up.
+// 무료 등급 Gemini Flash를 실측 기준으로 안정적인 순서로 둡니다. 무료 구간은 503으로 부하를 덜어 내므로
+// 포기하기 전에 목록의 다음 모델을 시도합니다.
 export const OFFICIAL_X_TRANSLATION_MODELS = [
-    // 앞에서부터 시도. 3.6 을 맨 앞에: 실측(같은 지시문 4회)에서 3.6 4/4, 3.8 1/4, 3.5 0/4 성공.
-    // 무료 한도는 모델마다 따로다(AI Studio: Flash 하루 20회, Flash Lite 하루 500회).
-    // 이용자 글 번역도 같은 키, 같은 목록이라 Flash 둘이 바닥나면 Lite 가 받친다. 3.5 Flash 는 무료 한도 표에 없어 뺐다
+    // 앞에서부터 시도합니다. 3.6을 맨 앞에 둔 이유는 실측(같은 지시문 4회)에서 3.6이 4/4, 3.8이 1/4, 3.5가 0/4 성공했기 때문입니다.
+    // 무료 한도는 모델마다 따로입니다(AI Studio 기준 Flash는 하루 20회, Flash Lite는 하루 500회).
+    // 이용자 글 번역도 같은 키와 같은 목록을 쓰므로 Flash 둘이 바닥나면 Lite가 받칩니다. 3.5 Flash는 무료 한도 표에 없어서 뺐습니다.
     "gemini-3.6-flash",
     "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
@@ -25,7 +25,7 @@ export const OFFICIAL_X_TRANSLATION_MODELS = [
 ] as const;
 export const OFFICIAL_X_TRANSLATION_MODEL = OFFICIAL_X_TRANSLATION_MODELS[0];
 const TRANSLATION_TIMEOUT_MS = 20_000;
-// 리듬게임 공지 특유의 용어를 고정하고 링크, 해시태그, 고유명사는 손대지 않게 한다.
+// 리듬게임 공지 특유의 용어를 고정하고 링크, 해시태그, 고유명사는 손대지 않게 합니다.
 export const OFFICIAL_X_TRANSLATION_INSTRUCTION = `You translate short Japanese posts from the official X account of NOSTALGIA, a Konami arcade rhythm game played on a piano-style keyboard, into Korean and English for a fan site.
 
 Rules:
@@ -61,10 +61,10 @@ export function parseOfficialXPostTranslations(
     }
 }
 
-// 다음 모델로 넘어갈 가치가 있는 오류: 429(쿼터), 5xx(과부하), 404(그 키에서 안 되는 모델), 403(권한),
-// 그리고 시간 초과, 네트워크 오류(ApiError 가 아니다). 예전에는 첫 모델에서 막히면 나머지를
-// 시도조차 하지 않아 번역이 통째로 멈췄다(무료 등급은 과부하가 날마다 모델을 옮겨 다닌다. 09-24 실측 3.8 0/3, 3.5 3/3).
-// 잘못된 요청(400)처럼 모델을 바꿔도 같은 결과인 오류만 즉시 포기한다
+// 다음 모델로 넘어갈 가치가 있는 오류는 429(쿼터), 5xx(과부하), 404(그 키에서 안 되는 모델), 403(권한)이고
+// 시간 초과와 네트워크 오류(ApiError가 아닙니다)도 해당합니다. 예전에는 첫 모델에서 막히면 나머지를
+// 시도조차 하지 않아 번역이 통째로 멈췄습니다(무료 등급은 과부하가 날마다 모델을 옮겨 다닙니다. 실측으로 3.8은 0/3, 3.5는 3/3이었습니다).
+// 잘못된 요청(400)처럼 모델을 바꿔도 같은 결과인 오류만 즉시 포기합니다.
 export function shouldTryNextTranslationModel(error: unknown) {
     if (!(error instanceof ApiError)) return true;
     return (
@@ -76,8 +76,8 @@ export function shouldTryNextTranslationModel(error: unknown) {
 }
 
 /**
- * Translates one post into ko/en. Returns null whenever translation is not
- * configured or every model fails, so the card falls back to the original.
+ * 글 하나를 ko와 en으로 번역합니다. 번역이 설정되지 않았거나 모든 모델이 실패하면
+ * null을 돌려 주고, 카드는 원문으로 되돌아갑니다.
  */
 export async function translateOfficialXPost(
     text: string,
@@ -114,7 +114,7 @@ export async function translateOfficialXPost(
             }
             return { ko: restore(parsed.ko), en: restore(parsed.en) };
         } catch (error) {
-            // 어느 모델이 어떤 상태로 막혔는지 로그 한 줄로: 운영에서 원인을 좁히는 단서
+            // 어느 모델이 어떤 상태로 막혔는지 로그 한 줄로 남깁니다. 운영에서 원인을 좁히는 단서입니다.
             const status = error instanceof ApiError ? error.status : "?";
             console.error(
                 `[official-x] ${model} failed to translate the latest post (status ${status})`,

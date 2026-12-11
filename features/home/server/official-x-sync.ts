@@ -23,7 +23,7 @@ import {
 } from "./official-x-timeline";
 
 const OFFICIAL_X_SYNC_INTERVAL_MS = 12 * 60 * 60 * 1000;
-// Longer than the route's hard duration; protects a run just before a slot boundary.
+// 경로의 최대 실행 시간보다 길게 잡아 슬롯 경계 직전에 시작한 실행을 지킵니다.
 const RUN_GUARD_MS = 3 * 60 * 1000;
 
 type ClaimedFeed = { content: Prisma.JsonValue; lastSuccessAt: Date | null };
@@ -40,8 +40,8 @@ export async function syncOfficialXFeed(): Promise<OfficialXSyncResult> {
             OFFICIAL_X_SYNC_INTERVAL_MS
     );
     const guard = new Date(now.getTime() - RUN_GUARD_MS);
-    // One atomic DB claim across processes/deployments, including duplicate deliveries.
-    // Failures consume this slot too: no automatic paid retries until the next slot.
+    // 프로세스와 배포를 가로질러 DB에서 한 번만 선점하며 중복 전달도 포함합니다.
+    // 실패도 이 슬롯을 쓴 것으로 세므로 다음 슬롯 전에는 유료 재시도를 자동으로 하지 않습니다.
     const [feed] = await db.$queryRaw<ClaimedFeed[]>`
         INSERT INTO official_x_feeds ("id", "last_attempt_at")
         VALUES (${OFFICIAL_X_FEED_ID}, ${now})
@@ -64,7 +64,7 @@ export async function syncOfficialXFeed(): Promise<OfficialXSyncResult> {
 
     async function save(content: OfficialXPostContent) {
         const result = await db.officialXFeed.updateMany({
-            // Fence a stale worker: it must not overwrite a newer run's content.
+            // 낡은 워커를 막습니다. 더 새로운 실행의 내용을 덮어쓰면 안 됩니다.
             where: { id: OFFICIAL_X_FEED_ID, lastAttemptAt: now },
             data: { content, lastSuccessAt: new Date() },
         });
@@ -81,8 +81,8 @@ export async function syncOfficialXFeed(): Promise<OfficialXSyncResult> {
             incoming.text !== previous.text ||
             JSON.stringify(incoming.links) !== JSON.stringify(previous.links))
     ) {
-        // 처음 받는 것(기준 글이 없다)은 지난 글 5개일 수 있어 자동 게시하지 않는다.
-        // 보낼 줄은 기준 글을 옮기기 전에 넣는다. 저장이 실패해 다시 받아도 같은 글은 한 번만 들어간다
+        // 처음 받는 것(기준 글이 없다)은 지난 글 5개일 수 있어 자동 게시하지 않습니다.
+        // 보낼 줄은 기준 글을 옮기기 전에 넣습니다. 저장이 실패해 다시 받아도 같은 글은 한 번만 들어갑니다.
         if (previous && newPosts.length > 0) {
             await db.$transaction(async (tx) => {
                 for (const newPost of newPosts) {
@@ -91,7 +91,7 @@ export async function syncOfficialXFeed(): Promise<OfficialXSyncResult> {
             });
             dispatchSocialAfterResponse();
         }
-        // Persist the cursor/raw post BEFORE Gemini: translation failures never refetch this post.
+        // Gemini 호출 전에 커서와 원문 글을 먼저 남기므로 번역이 실패해도 이 글을 다시 가져오지 않습니다.
         post = { ...incoming, translations: null };
         await save(post);
     } else if (previous) {
@@ -106,7 +106,7 @@ export async function syncOfficialXFeed(): Promise<OfficialXSyncResult> {
         if (!translations) return { status: "translation-pending" };
         await save({ ...post, translations });
     } else if (!post && !feed.lastSuccessAt) {
-        // A successful empty initial response is distinct from uninitialized/error.
+        // 처음 응답이 성공했지만 비어 있는 것은 초기화 전이나 오류와 다릅니다.
         const result = await db.officialXFeed.updateMany({
             where: { id: OFFICIAL_X_FEED_ID, lastAttemptAt: now },
             data: { lastSuccessAt: new Date() },
@@ -114,7 +114,7 @@ export async function syncOfficialXFeed(): Promise<OfficialXSyncResult> {
         if (result.count !== 1)
             throw new Error("Official X sync ownership lost");
     }
-    // Also heals a prior cache-invalidation failure; unchanged content is never rewritten.
+    // 앞선 캐시 무효화 실패도 고치며, 바뀌지 않은 내용은 다시 쓰지 않습니다.
     revalidateTag(OFFICIAL_X_CACHE_TAG, { expire: 0 });
     return { status: changed ? "updated" : "unchanged" };
 }

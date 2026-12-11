@@ -9,7 +9,7 @@ import type { getHomeLiveEvents } from "@/features/events/server/event-service";
 import { getLocalizedHref } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
 
-// 홈 「진행 중인 이벤트」: 공지사항 바로 아래, 늘 보인다(이벤트로 가는 길). 이벤트 목록과 같은 카드(배너 아래 제목, 기간 칸)
+// 홈 진행 중인 이벤트는 공지사항 바로 아래에 늘 보입니다(이벤트로 가는 길). 이벤트 목록과 같은 카드(배너 아래 제목, 기간 칸)를 씁니다.
 export default async function HomeEvents({
     events: live,
 }: {
@@ -30,7 +30,7 @@ export default async function HomeEvents({
                 </IntentLink>
             </div>
             {live.status === "error" ? (
-                // 불러오지 못하면 빈 목록 안내와 구별해 공식 소식과 같은 상태 상자로 알린다
+                // 불러오지 못하면 빈 목록 안내와 구별해 공식 소식과 같은 상태 상자로 알립니다.
                 <p className="nl-home-news-state nl-body-secondary nl-muted">
                     {t("home.liveEventsError")}
                 </p>
@@ -68,7 +68,7 @@ export default async function HomeEvents({
                     ))}
                 </ul>
             ) : (
-                /* 빈 상태는 한 줄만: 「이벤트 글쓰기」 는 제목 줄 「전체 이벤트 ›」 와 겹쳐 꽉 차 보였다 */
+                /* 빈 상태는 한 줄만 둡니다. 이벤트 글쓰기는 제목 줄 전체 이벤트 링크와 겹쳐 꽉 차 보였습니다. */
                 <div className="nl-home-events__empty">
                     <p className="nl-body-secondary nl-muted">
                         {t("events.empty.live")}
