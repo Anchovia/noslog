@@ -4,7 +4,7 @@
     gap: var(--nl-space-box-gap);
     min-width: 0;
 }
-/* 구역 제목, 내용 12 (간격), 구역 사이는 구역 간격 토큰 */
+/* 구역 제목과 내용 사이는 12(간격)이고, 구역 사이는 구역 간격 토큰입니다 */
 .noslog-ui .nl-community-votes {
     min-width: 0;
 }
@@ -16,8 +16,8 @@
     flex-direction: column;
     gap: var(--nl-space-box-gap);
 }
-/* 날짜 묶음 하나 = 카드 하나(공용 펼침 card, 요약 줄 컨트롤 높이, 안쪽 = 상자 안쪽), 카드 사이 = 열 안 상자 사이.
-   구역 제목, 날짜, 항목이 상자로 갈린다. 들여쓰기 대신 컨테이너 */
+/* 날짜 묶음 하나가 카드 하나입니다(공용 펼침 card, 요약 줄은 컨트롤 높이, 안쪽은 상자 안쪽). 카드 사이는 열 안 상자 사이와 같습니다.
+   구역 제목, 날짜, 항목이 상자로 갈리며 들여쓰기 대신 컨테이너를 씁니다 */
 .noslog-ui .nl-tier-history__day > .nl-disclosure__body {
     padding: var(--nl-spacing-8) var(--nl-box-padding) var(--nl-box-padding);
 }
@@ -47,11 +47,11 @@
     width: 100%;
     text-align: start;
 }
-/* 펼치는 줄은 ▶, 이름, 값 세 칸이라 space-between 이 이름을 가운데로 보낸다. 이름이 남는 폭을 가져 왼쪽에 붙인다 */
+/* 펼치는 줄은 오른쪽 삼각형, 이름, 값의 세 칸이라 space-between이 이름을 가운데로 보냅니다. 이름이 남는 폭을 가져 왼쪽에 붙입니다 */
 .noslog-ui .nl-vote-row > .nl-control {
     margin-inline-end: auto;
 }
-/* 안 열리는 줄은 ▶ 자리에 같은 폭의 「−」 를 둬 이름이 펼치는 줄과 같은 x 에서 시작한다 */
+/* 안 열리는 줄은 삼각형 자리에 같은 폭의 빼기 부호를 둬서 이름이 펼치는 줄과 같은 x에서 시작합니다 */
 .noslog-ui .nl-vote-row__closed {
     flex-shrink: 0;
     color: var(--nl-content-subdued);
@@ -217,8 +217,8 @@
     color: var(--nl-content-strong);
     font-weight: var(--nl-type-weight-bold);
 }
-/* 평가할 수 없을 때: 목록 흐림 5px(투명도는 그대로) + 가운데 떠 있는 카드(떠 있는 창 규격: elevated 면, 다크 둘레, 모서리 large, 그림자).
-   패턴 투표 잠금과 공개 채보가 없는 개요 패턴 경향에만 쓴다 */
+/* 평가할 수 없을 때는 목록을 5px 흐리게(투명도는 그대로) 하고 가운데에 떠 있는 카드를 얹습니다. 카드는 떠 있는 창 규격(elevated 면, 다크 둘레, 모서리 large, 그림자)을 따릅니다.
+   패턴 투표 잠금과 공개 채보가 없는 개요 패턴 경향에만 씁니다 */
 .noslog-ui .nl-pattern-lock {
     position: relative;
 }
@@ -227,7 +227,7 @@
     pointer-events: none;
     user-select: none;
 }
-/* 흐린 자리표시 막대는 값이 아니라 드러날 것이 없다. 드러남(clip-path)이 도는 동안 흐림 가장자리가 막대 상자 높이로 잘려 보인다 */
+/* 흐린 자리표시 막대는 값이 아니라서 드러날 것이 없습니다. 드러남(clip-path)이 도는 동안 흐림 가장자리가 막대 상자 높이로 잘려 보입니다 */
 .noslog-ui .nl-pattern-lock[data-locked] .nl-chart-reveal {
     animation: none;
 }
@@ -238,7 +238,7 @@
     align-items: center;
     justify-content: center;
     padding: var(--nl-spacing-16);
-    /* 안쪽 카드의 떠 있는 층(400)이 창(300) 위로 새지 않게 이 층을 쌓임 맥락으로 가둔다 */
+    /* 안쪽 카드의 떠 있는 층(400)이 창(300) 위로 새지 않게 이 층을 쌓임 맥락으로 가둡니다 */
     z-index: var(--nl-layer-above);
 }
 .noslog-ui .nl-pattern-lock__card {
@@ -336,7 +336,7 @@
     height: var(--nl-spacing-20);
     background: var(--nl-content-default);
 }
-/* 막대 위 핀: 슬라이더 양끝을 손잡이 반(12)만큼 밖으로 빼서 핀 중심이 막대 왼쪽, 가운데, 오른쪽 끝에 놓인다 */
+/* 막대 위 핀은 슬라이더 양끝을 손잡이 반(12)만큼 밖으로 빼서 핀 중심이 막대 왼쪽, 가운데, 오른쪽 끝에 놓이게 합니다 */
 .noslog-ui .nl-pattern-axis__vote {
     grid-area: bar;
     position: relative;
@@ -365,7 +365,7 @@
     flex-direction: column;
     gap: var(--nl-spacing-12);
 }
-/* 투표 입력 한 줄: 셀렉트, 저장, 삭제 모두 공용 기본 L 한 단계(페이지에서 크기를 덮어쓰지 않는다) */
+/* 투표 입력 한 줄에서 셀렉트, 저장, 삭제는 모두 공용 기본 L 한 단계를 씁니다(페이지에서 크기를 덮어쓰지 않습니다) */
 .noslog-ui .nl-vote-form__row > :first-child {
     flex: 1;
     min-width: 0;
@@ -376,14 +376,14 @@
 .noslog-ui .nl-opinions {
     min-width: 0;
 }
-/* 제목 오른쪽에 건수 알약(24)이 붙는다. 알약은 제목 줄 안에 두어 오른쪽 action 과 겹치지 않는다 */
+/* 제목 오른쪽에 건수 알약(24)이 붙습니다. 알약은 제목 줄 안에 두어 오른쪽 action과 겹치지 않습니다 */
 .noslog-ui .nl-opinions__title {
     display: inline-flex;
     align-items: center;
     gap: var(--nl-spacing-8);
 }
-/* 의견 목록: 상자도 구분선도 없이 간격 16 으로만 가른다.
-   형식이 반복되는 목록에는 구분선을 쓰지 않는다(Material 3), 실측한 YouTube 댓글도 배경, 테두리 없이 간격 16 */
+/* 의견 목록은 상자도 구분선도 없이 간격 16 으로만 가릅니다.
+   형식이 반복되는 목록에는 구분선을 쓰지 않으며(Material 3), 실측한 YouTube 댓글도 배경과 테두리 없이 간격 16 입니다 */
 .noslog-ui .nl-opinions__list {
     display: flex;
     flex-direction: column;
@@ -399,8 +399,8 @@
 .noslog-ui .nl-opinion-row > .nl-avatar:has(> svg) {
     box-shadow: inset 0 0 0 var(--nl-stroke-default) var(--nl-border-divider);
 }
-/* 첫 줄 = 이름, 날짜, ⋯: ⋯(아이콘 버튼)은 이름 줄 높이(ui)에 맞춰 위아래로 (컨트롤 − 줄 높이) / 2, 오른쪽으로 (컨트롤 − 아이콘 20) / 2 당긴다 */
-/* 이름 줄은 글자 줄 높이(ui) 그대로: 이름과 본문이 한 덩어리로 붙는다 */
+/* 첫 줄은 이름, 날짜, 점 세 개 버튼 순서입니다. 점 세 개 아이콘 버튼은 이름 줄 높이(ui)에 맞춰 위아래로 (컨트롤 - 줄 높이) / 2, 오른쪽으로 (컨트롤 - 아이콘 20) / 2 당깁니다 */
+/* 이름 줄은 글자 줄 높이(ui) 그대로라서 이름과 본문이 한 덩어리로 붙습니다 */
 .noslog-ui .nl-opinion-row__header {
     display: flex;
     align-items: center;
@@ -432,7 +432,7 @@
     overflow-wrap: anywhere;
     color: var(--nl-content-default);
 }
-/* 의견 작성 칸: 쉬는 상태 = 아바타 32 + 한 줄 입력 L, 펼치면 여러 줄(입력칸 textarea 96), 도움말 8, 버튼 줄 12 */
+/* 의견 작성 칸은 쉬는 상태에서 아바타 32 와 한 줄 입력 L로 이루어지고, 펼치면 여러 줄(입력칸 textarea 96), 도움말 8, 버튼 줄 12 가 됩니다 */
 .noslog-ui .nl-opinion-composer {
     display: grid;
     grid-template-columns: var(--nl-spacing-32) minmax(0, 1fr);
@@ -455,7 +455,7 @@
 .noslog-ui textarea.nl-opinion-composer__input:not([data-expanded]) {
     min-height: var(--nl-input-height);
     height: var(--nl-input-height);
-    /* 한 줄일 때 글줄이 높이 가운데: 입력칸과 같은 식(ui 줄, 1px 선) */
+    /* 한 줄일 때 글줄을 높이 가운데에 둡니다. 입력칸과 같은 식(ui 줄, 1px 선)입니다 */
     padding-block: calc(
         (var(--nl-input-height) - var(--nl-type-line-height-ui)) / 2 -
             var(--nl-stroke-default)
@@ -479,7 +479,7 @@
     gap: var(--nl-spacing-8);
     margin-top: var(--nl-spacing-12);
 }
-/* 의견 동작 줄: 본문 아래. 누르는 자리는 컨트롤 높이, 잉크는 본문 선에 맞춰 왼쪽으로 당긴다 */
+/* 의견 동작 줄은 본문 아래에 놓입니다. 누르는 자리는 컨트롤 높이이고, 잉크는 본문 선에 맞춰 왼쪽으로 당깁니다 */
 .noslog-ui .nl-opinion-row__actions {
     display: flex;
     align-items: center;
@@ -498,13 +498,13 @@
     color: var(--nl-content-subdued);
     text-decoration: none;
 }
-/* 누르는 좋아요 = 공용 고스트(Spectrum 2 ActionButton quiet) 값: gray-800, medium, 올림, 키 포커스, 누름 = 면 gray-200, 글자 gray-900.
-   포커스 선은 공용 :focus-visible 그대로. 누르지 않는 개수 표시(data-static)는 흐린 글자 그대로 */
+/* 누르는 좋아요는 공용 고스트(Spectrum 2 ActionButton quiet) 값을 씁니다. gray-800, medium, 올림, 키 포커스를 쓰고 누르면 면은 gray-200, 글자는 gray-900 입니다.
+   포커스 선은 공용 :focus-visible 그대로이고, 누르지 않는 개수 표시(data-static)는 흐린 글자 그대로 둡니다 */
 .noslog-ui .nl-opinion-like:is(button, a) {
     color: var(--nl-content-default);
     font-weight: var(--nl-type-weight-medium);
 }
-/* 좋아요 수는 메타 값(13/18/400), 같은 줄의 번역, 답글 글자 버튼만 medium */
+/* 좋아요 수는 메타 값(13/18/400)이고, 같은 줄의 번역과 답글 글자 버튼만 medium 입니다 */
 .noslog-ui .nl-opinion-like.nl-metadata:is(button, a) {
     font-weight: var(--nl-type-weight-regular);
 }
@@ -521,7 +521,7 @@
 .noslog-ui .nl-opinion-like[data-static] {
     cursor: default;
 }
-/* 눌림 = 채운 하트 + like-active 색: 모양과 색 둘로 말한다 */
+/* 눌리면 하트가 채워지고 like-active 색이 됩니다. 모양과 색 둘로 상태를 말합니다 */
 .noslog-ui .nl-opinion-like[aria-pressed="true"] > svg {
     color: var(--nl-like-active);
 }
@@ -531,7 +531,7 @@
 .noslog-ui .nl-opinions__sort {
     display: flex;
 }
-/* 답글: 의견 내용 열 안에서 한 단계. 사진 24(점수 자 핀과 같은 값), 줄 사이 12 */
+/* 답글은 의견 내용 열 안에서 한 단계 들어갑니다. 사진은 24(점수 자 핀과 같은 값)이고 줄 사이는 12 입니다 */
 .noslog-ui .nl-opinion-row[data-reply] {
     grid-template-columns: var(--nl-spacing-24) minmax(0, 1fr);
 }
@@ -564,12 +564,12 @@
         color: var(--nl-content-strong);
     }
 }
-/* 답글 사진 스켈레톤: 답글 줄 사진과 같은 24(간격 토큰) */
+/* 답글 사진 스켈레톤은 답글 줄 사진과 같은 24(간격 토큰)입니다 */
 .noslog-ui .nl-opinion-row[data-reply] > .nl-avatar.nl-skeleton {
     width: var(--nl-spacing-24);
     height: var(--nl-spacing-24);
 }
-/* 번역 표시: 본문 바로 아래 한 줄: 「일본어에서 번역됨 · Gemini · 원문 보기」 */
+/* 번역 표시는 본문 바로 아래 한 줄입니다. 일본어에서 번역됨, Gemini, 원문 보기를 가운뎃점으로 잇습니다 */
 .noslog-ui .nl-opinion-row__translation {
     display: flex;
     flex-wrap: wrap;

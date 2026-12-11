@@ -1,4 +1,4 @@
-/* 숨긴 입력이 포커스를 받는 부품은 보이는 상자에 같은 선을 그린다 */
+/* 숨긴 입력이 포커스를 받는 부품은 보이는 상자에 같은 선을 그립니다. */
 .noslog-ui .nl-check input:focus-visible + .nl-check__box {
     outline: var(--nl-stroke-strong) solid var(--nl-focus-ring);
     outline-offset: var(--nl-stroke-strong);
@@ -17,8 +17,8 @@
     height: var(--nl-check-box-size);
     opacity: 0;
 }
-/* 체크박스, 라디오 = Spectrum 2: 1px 경계 gray-800, 면 gray-25, 고른 면 gray-800.
-   올림, 누름, 키 포커스에도 몸통은 그대로, 비활성 gray-400 */
+/* 체크박스와 라디오는 Spectrum 2를 따릅니다. 1px 경계 gray-800, 면 gray-25, 고른 면 gray-800입니다.
+   올림, 누름, 키 포커스에도 몸통은 그대로이고 비활성은 gray-400입니다. */
 .noslog-ui .nl-check__box {
     display: flex;
     align-items: center;
@@ -29,11 +29,11 @@
     border: var(--nl-stroke-default) solid var(--nl-border-input);
     border-radius: var(--nl-radius-small);
     background: transparent;
-    /* ⑨ 고르면 바탕색이 바뀐다(당근 SEED 체크박스) */
+    /* 움직임 표 9번입니다. 고르면 바탕색이 바뀝니다(당근 SEED 체크박스). */
     transition: background-color var(--nl-motion-duration-d3)
         var(--nl-ease-easing);
 }
-/* 체크는 상자보다 6 작게(상자 20, 14). Lucide 모양 그대로 선만 3 */
+/* 체크는 상자보다 6 작게 그립니다(상자 20, 체크 14). Lucide 모양 그대로 선만 3입니다. */
 .noslog-ui .nl-check__box > svg {
     width: calc(var(--nl-check-box-size) - var(--nl-spacing-6));
     height: calc(var(--nl-check-box-size) - var(--nl-spacing-6));

@@ -7,13 +7,13 @@
     animation: nl-pop-out var(--nl-motion-duration-d2) var(--nl-ease-exit)
         forwards;
 }
-/* 업적: 단계 색은 achievement-bronze … diamond */
+/* 업적의 단계 색은 achievement-bronze부터 diamond까지입니다. */
 
-/* 목록 육각 폭 44: 육각, 사다리 들여쓰기, 격자 칸, 프로필 한 줄 칸 수(JS)가 같은 값을 쓴다 */
+/* 목록 육각 폭 44는 육각, 사다리 들여쓰기, 격자 칸, 프로필 한 줄 칸 수(JS)가 같은 값으로 씁니다. */
 .noslog-ui {
     --nl-achievement-hex-row-width: 44px;
 }
-/* 육각: 테두리 = 단계 금속 색(동, 은, 금, 플래티넘, 다이아), 못 얻은 단계는 같은 금속 색에 투명도 0.5(단계가 없으면 동) */
+/* 육각 테두리는 단계 금속 색(동, 은, 금, 플래티넘, 다이아)을 씁니다. 못 얻은 단계는 같은 금속 색에 투명도 0.5를 주고, 단계가 없으면 동을 씁니다. */
 .noslog-ui .nl-achievement-hex {
     --nl-achievement-metal: var(--nl-achievement-bronze);
     --nl-achievement-hex-stroke: var(--nl-stroke-strong);
@@ -69,7 +69,7 @@
     position: relative;
     z-index: var(--nl-layer-above);
 }
-/* 목록 48, 그림 24(강조) */
+/* 목록은 48이고 그림은 24(강조)입니다. */
 .noslog-ui .nl-achievement-hex[data-size="row"] {
     width: var(--nl-achievement-hex-row-width);
     height: var(--nl-spacing-48);
@@ -78,7 +78,7 @@
     width: var(--nl-icon-large);
     height: var(--nl-icon-large);
 }
-/* 머리, 한 줄 24(명판, 태그와 같은 높이), 그림 16, 선 1 */
+/* 머리의 한 줄은 24(명판, 태그와 같은 높이)이고 그림은 16, 선은 1입니다. */
 .noslog-ui .nl-achievement-hex[data-size="inline"] {
     --nl-achievement-hex-stroke: var(--nl-stroke-default);
     width: calc(var(--nl-spacing-24) - var(--nl-spacing-2));
@@ -88,7 +88,7 @@
     width: var(--nl-icon-small);
     height: var(--nl-icon-small);
 }
-/* 단계 숫자 알약: 금속 면 위 어두운 글자(대비 6:1 이상), 오른쪽 아래에 걸친다 */
+/* 단계 숫자 알약은 금속 면 위에 어두운 글자(대비 6:1 이상)를 쓰고 오른쪽 아래에 걸칩니다. */
 .noslog-ui .nl-achievement-hex__tier {
     position: absolute;
     right: calc(var(--nl-spacing-4) * -1);
@@ -103,7 +103,7 @@
     text-align: center;
 }
 
-/* 프로필 머리: 명판, 기여 라벨 줄 뒤에 배지만 이어서(개수 글자가 없다), 넘치면 다음 줄로 흐른다 */
+/* 프로필 머리에서는 명판과 기여 라벨 줄 뒤에 배지만 이어 붙이고(개수 글자가 없습니다), 넘치면 다음 줄로 흐릅니다. */
 .noslog-ui .nl-achievement-showcase {
     display: inline-flex;
     align-items: center;
@@ -111,7 +111,7 @@
     min-height: var(--nl-spacing-24);
 }
 
-/* 목록 줄: 육각 48, 제목, 조건, 진행 막대. 줄 = 폰 작은 격자 칸과 같은 면(상자) */
+/* 목록 줄은 육각 48, 제목, 조건, 진행 막대로 이루어집니다. 줄은 폰 작은 격자 칸과 같은 면(상자)입니다. */
 .noslog-ui .nl-achievement-list {
     display: flex;
     flex-direction: column;
@@ -130,12 +130,12 @@
     background: var(--nl-surface-surface);
     box-shadow: var(--nl-box-shadow);
 }
-/* 면 안에서는 머리 단추의 테두리, 안쪽 여백을 걷는다(상자 안 선 금지, 안쪽 여백은 줄 면이 준다) */
+/* 면 안에서는 머리 단추의 테두리와 안쪽 여백을 걷습니다(상자 안 선 금지, 안쪽 여백은 줄 면이 줍니다). */
 .noslog-ui .nl-achievement-row > .nl-achievement-row__main {
     padding-inline: 0;
     border: 0;
 }
-/* 머리 줄 전체가 펼침 단추: 올림, 포커스는 펼침 줄(nl-disclosure > summary)과 같다 */
+/* 머리 줄 전체가 펼침 단추입니다. 올림과 포커스는 펼침 줄(nl-disclosure > summary)과 같습니다. */
 .noslog-ui .nl-achievement-row__main {
     display: flex;
     align-items: center;
@@ -167,7 +167,7 @@
     color: var(--nl-content-subdued);
 }
 
-/* 상세: 단계 사다리, 육각 24, 조건, 날짜 또는 진행, 달성 인원 */
+/* 상세에는 단계 사다리, 육각 24, 조건, 날짜 또는 진행, 달성 인원을 보여 줍니다. */
 .noslog-ui .nl-achievement-ladder {
     display: flex;
     flex-direction: column;
@@ -206,7 +206,7 @@
     flex-basis: 100%;
 }
 
-/* 동기화 결과: 새 업적 한 줄 */
+/* 동기화 결과에서 새 업적 한 줄을 그립니다. */
 .noslog-ui .nl-sync-achievements {
     display: flex;
     flex-wrap: wrap;
@@ -219,14 +219,14 @@
     gap: var(--nl-spacing-4);
 }
 
-/* 설정 「프로필 업적」 칸: 선호 오락실 칸 모양, 값 자리에 한 줄 육각 */
+/* 설정의 프로필 업적 칸은 선호 오락실 칸 모양을 따르고 값 자리에 한 줄 육각을 둡니다. */
 .noslog-ui .nl-achievement-settings__value {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--nl-spacing-8);
 }
-/* 고르기 창: 3칸(고른 순서), 간격 16, 「얻은 업적」, 간격 8, 고를 업적 격자(고정 기록, 선호 오락실 창과 같은 묶음 사이 16, 묶음 라벨, 목록 8) */
+/* 고르기 창은 3칸(고른 순서), 간격 16, 얻은 업적, 간격 8, 고를 업적 격자 순서로 쌓습니다(고정 기록, 선호 오락실 창과 같은 묶음 사이 16, 묶음 라벨, 목록 8). */
 .noslog-ui .nl-achievement-picker {
     display: flex;
     flex-direction: column;
@@ -256,8 +256,8 @@
     );
     gap: var(--nl-spacing-8);
 }
-/* 칸 = 칩과 같은 바탕 면 + 입력 경계 선, 고른 것 = 고른 칩과 같은 반전 면.
-   3칸이 차면 나머지는 비활성: 그림을 품은 칸이라 색 대신 투명도로 흐린다 */
+/* 칸은 칩과 같은 바탕 면에 입력 경계 선을 쓰고, 고른 것은 고른 칩과 같은 반전 면을 씁니다.
+   3칸이 차면 나머지는 비활성이 됩니다. 그림을 품은 칸이라 색 대신 투명도로 흐리게 합니다. */
 .noslog-ui .nl-achievement-picker__choice {
     background: var(--nl-surface-canvas);
     box-shadow: inset 0 0 0 var(--nl-stroke-default) var(--nl-border-default);
@@ -274,7 +274,7 @@
     cursor: not-allowed;
     opacity: var(--nl-disabled-opacity);
 }
-/* 올림, 키 포커스, 누름 = 칩과 같은 면 gray-200, 글자 gray-900 */
+/* 올림, 키 포커스, 누름은 칩과 같은 면 gray-200과 글자 gray-900을 씁니다. */
 .noslog-ui
     .nl-achievement-picker__choice:not(:disabled):is(:focus-visible, :active) {
     background-color: var(--nl-press-row);
@@ -304,7 +304,7 @@
     }
 }
 
-/* 배지 정보 창 큰 육각: 58 × 64, 선 2, 그림 32 */
+/* 배지 정보 창의 큰 육각은 58 x 64이고 선은 2, 그림은 32입니다. */
 .noslog-ui .nl-achievement-hex[data-size="large"] {
     width: 58px;
     height: var(--nl-spacing-64);
@@ -313,8 +313,8 @@
     width: var(--nl-spacing-32);
     height: var(--nl-spacing-32);
 }
-/* 머리 배지 정보 창(osu! 메달 창 순서): 분류, 큰 육각, 제목, 조건, 구분선, 달성 인원, 달성일, 가운데 정렬, 폭 240, 안쪽 16 */
-/* 업적 카드 팝오버는 툴팁이 아니라 카드: 떠 있는 면 그대로(툴팁 면, 그림자를 쓰지 않는다) */
+/* 머리 배지 정보 창은 osu! 메달 창 순서를 따릅니다. 분류, 큰 육각, 제목, 조건, 구분선, 달성 인원, 달성일 순으로 가운데 정렬하고 폭은 240, 안쪽은 16입니다. */
+/* 업적 카드 팝오버는 툴팁이 아니라 카드라서 떠 있는 면을 그대로 씁니다(툴팁 면과 그림자를 쓰지 않습니다). */
 .noslog-ui.nl-term__popover.nl-achievement-card-popover {
     background: var(--nl-floating-surface);
     width: 240px;
@@ -330,7 +330,7 @@
     text-align: center;
     overflow-wrap: anywhere;
 }
-/* 가운데 맞춘 조건 글이 두 줄이 되면 둘째 줄에 낱말 하나만 남지 않게 줄 길이를 고르게 */
+/* 가운데 맞춘 조건 글이 두 줄이 되면 둘째 줄에 낱말 하나만 남지 않도록 줄 길이를 고르게 맞춥니다. */
 .noslog-ui .nl-achievement-card > p.nl-control {
     text-wrap: balance;
 }
@@ -346,13 +346,13 @@
     border-top: var(--nl-stroke-default) solid var(--nl-border-divider);
 }
 
-/* 진행 막대: 쫓는 다음 등급의 색. 움직임은 ⑯ 공용 클래스(nl-chart-reveal, nl-chart-bar) */
+/* 진행 막대는 쫓는 다음 등급의 색을 씁니다. 움직임은 공용 클래스(nl-chart-reveal, nl-chart-bar)가 맡습니다. */
 .noslog-ui .nl-bar-list__fill.nl-achievement-progress {
     background: var(--nl-achievement-metal);
 }
 
-/* 결과 줄: 왼쪽 정렬, 오른쪽 보기 전환(악곡, 서열표와 같은 문법) */
-/* 판, 칸 모두 공용 알약(안쪽 6, 판 44). 칸 사이만 4 로 두어 폭을 칸 수와 상관없이 같은 규칙으로 맞춘다 */
+/* 결과 줄은 왼쪽 정렬이고 오른쪽에 보기 전환을 둡니다(악곡과 서열표와 같은 문법입니다). */
+/* 판과 칸은 모두 공용 알약(안쪽 6, 판 44)입니다. 칸 사이만 4로 두어서 폭을 칸 수와 상관없이 같은 규칙으로 맞춥니다. */
 .noslog-ui .nl-achievements-view {
     --nl-segments-gap: var(--nl-spacing-4);
 }
@@ -403,7 +403,7 @@
     background: var(--nl-surface-surface);
     box-shadow: var(--nl-box-shadow);
 }
-/* 폰 작은 격자 칸: 칸 안에 머리 줄(육각, 글, ›)과 아래 사다리가 세로로 쌓인다. › 는 열리면 90° 돌아 ⌄ */
+/* 폰 작은 격자 칸 안에는 머리 줄(육각, 글, 오른쪽 꺾쇠)과 아래 사다리가 세로로 쌓입니다. 오른쪽 꺾쇠는 열리면 90도 돌아 아래쪽 꺾쇠가 됩니다. */
 .noslog-ui .nl-achievement-cell--fold {
     flex-direction: column;
     align-items: stretch;

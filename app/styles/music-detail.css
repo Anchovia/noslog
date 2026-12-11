@@ -1,4 +1,4 @@
-/* 소수 칸은 글자 역할(component-title)이 색을 따로 정해 바깥 숫자의 등급 색을 끊으므로 바깥 색을 그대로 받는다 */
+/* 소수 칸은 글자 역할(component-title)이 색을 따로 정해서 바깥 숫자의 등급 색을 끊으므로, 바깥 색을 그대로 받습니다. */
 .noslog-ui .nl-my-best__grd-fraction {
     color: inherit;
 }
@@ -32,8 +32,8 @@
     gap: var(--nl-space-group);
     min-width: 0;
 }
-/* 자켓, 제목 묶음, 난이도 세그먼트 16 (제목, 첫 내용) */
-/* 자켓 위 고정, 글자 묶음은 자켓 높이(80) 안이면 세로 가운데, 길면 아래로 늘어남 */
+/* 자켓, 제목 묶음, 난이도 세그먼트 사이는 16입니다(제목과 첫 내용 사이). */
+/* 자켓은 위에 고정하고, 글자 묶음은 자켓 높이(80) 안이면 세로 가운데에 두며 길면 아래로 늘어납니다. */
 .noslog-ui .nl-music-entity__identity {
     display: flex;
     gap: var(--nl-spacing-16);
@@ -58,9 +58,9 @@
     gap: var(--nl-spacing-8);
     text-align: left;
 }
-/* 제목(페이지 제목 고정), 번역, 아티스트는 접힌 상태에서 모두 한 줄, 넘치면 끝 페이드.
-   등급 아이콘은 제목 줄 높이(모든 폭 32: 제목이 모든 폭 24/32)로 제목 글자 끝 8 뒤(제목이 넘치면 제목이 그 앞에서 흐려짐).
-   번역은 등급 자리(아이콘 + 8) 앞에서 끝. 펼치면 등급 아이콘은 숨김 */
+/* 제목(페이지 제목 고정), 번역, 아티스트는 접힌 상태에서 모두 한 줄로 두고 넘치면 끝을 페이드합니다.
+   등급 아이콘은 제목 줄 높이(모든 폭 32이고 제목은 모든 폭 24/32)를 쓰며 제목 글자 끝에서 8 뒤에 놓입니다(제목이 넘치면 제목이 그 앞에서 흐려집니다).
+   번역은 등급 자리(아이콘과 8) 앞에서 끝납니다. 펼치면 등급 아이콘은 숨깁니다. */
 .noslog-ui .nl-music-entity__heading {
     display: flex;
     flex-direction: column;
@@ -105,9 +105,9 @@
     width: var(--nl-type-line-height-32);
     height: var(--nl-type-line-height-32);
 }
-/* 그레이드: 수치 상자 맨 위 칸(surface, 안쪽 8/12, 줄과 막대 사이 8). 위 줄 = 왼쪽 「그레이드」 control,
-   오른쪽 내 Grd = 정수 page-title--fixed, 소수 component-title + 「/ 최대 Grd」 body-secondary 흐림(모르면 「/: 」).
-   기록이 없다 「: 」, 로그아웃이면 오른쪽에 「로그인하고 보기 ›」 */
+/* 그레이드는 수치 상자의 맨 위 칸(surface, 안쪽 8/12, 줄과 막대 사이 8)에 둡니다. 위 줄의 왼쪽은 그레이드 control입니다.
+   오른쪽에는 내 Grd를 정수는 page-title--fixed, 소수는 component-title로 쓰고 `/ 최대 Grd`를 body-secondary 흐림으로 붙입니다(모르면 `/: `).
+   기록이 없으면 `: `를 쓰고, 로그아웃이면 오른쪽에 로그인하고 보기 문구와 오른쪽 꺾쇠를 둡니다. */
 .noslog-ui .nl-my-best {
     display: flex;
     flex-direction: column;
@@ -115,7 +115,7 @@
     padding: var(--nl-spacing-8) var(--nl-spacing-12) var(--nl-spacing-12);
     background: var(--nl-surface-surface);
 }
-/* 위 줄 높이 32 고정: 기록, 로그아웃, 기록이 없다 어느 상태든 아래 칸이 흔들리지 않게 */
+/* 위 줄 높이를 32로 고정해서 기록이 있든, 로그아웃이든, 기록이 없든 아래 칸이 흔들리지 않게 합니다. */
 .noslog-ui .nl-my-best__row > .nl-control,
 .noslog-ui .nl-my-best .nl-heading-link {
     color: var(--nl-content-strong);
@@ -133,20 +133,20 @@
     gap: var(--nl-spacing-12);
     height: var(--nl-type-line-height-32);
 }
-/* 내 Grd 숫자 = 막대 위치 색(최대값을 모르면 기본 글자색), 최대 Grd = Pianist 색 */
+/* 내 Grd 숫자는 막대 위치의 색을 쓰고(최대값을 모르면 기본 글자색), 최대 Grd는 Pianist 색을 씁니다. */
 .noslog-ui .nl-my-best__grd-max-value {
     background: var(--nl-score-goal-pianist);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
 }
-/* 그레이드 진행 막대: 트랙은 공용 막대 목록 트랙(nl-bar-list__track), 0, 최대 Grd.
-   채움 색 = 막대 전체 기준 등급 그라데이션(채운 만큼만 보인다): 경계, 색은 lib/music/grade-progress-color.
-   oklch 로 섞음(지원 안 되면 sRGB) */
+/* 그레이드 진행 막대의 트랙은 공용 막대 목록 트랙(nl-bar-list__track)이며 0부터 최대 Grd까지입니다.
+   채움 색은 막대 전체를 기준으로 한 등급 그라데이션이고 채운 만큼만 보입니다. 경계와 색은 lib/music/grade-progress-color가 정합니다.
+   oklch로 섞으며 지원하지 않으면 sRGB를 씁니다. */
 .noslog-ui .nl-grade-progress__fill {
-    /* 채움 비율(0 부터 1): 컴포넌트가 인라인으로 덮어씀 */
+    /* 채움 비율(0 부터 1)입니다. 컴포넌트가 인라인으로 덮어씁니다. */
     --nl-grade-progress: 1;
-    /* 색 지점: 컴포넌트가 lib/music/grade-progress-color 의 목록으로 덮어씀(숫자 색과 한 곳에서) */
+    /* 색 지점입니다. 컴포넌트가 lib/music/grade-progress-color의 목록으로 덮어쓰며 숫자 색과 한 곳에서 정합니다. */
     --nl-grade-progress-stops: transparent 0%, transparent 100%;
     display: block;
     width: calc(var(--nl-grade-progress) * 100%);
@@ -154,7 +154,7 @@
     border-radius: inherit;
     background-image: linear-gradient(90deg, var(--nl-grade-progress-stops));
     background-repeat: no-repeat;
-    /* 그라데이션은 트랙 전체 폭 기준: 막대 길이가 옮겨 가는 동안에도 색 위치가 흔들리지 않게 트랙 폭(cqw)으로 */
+    /* 그라데이션은 트랙 전체 폭을 기준으로 합니다. 막대 길이가 옮겨 가는 동안에도 색 위치가 흔들리지 않도록 트랙 폭(cqw)으로 계산합니다. */
     background-size: 100cqw 100%;
 }
 .noslog-ui .nl-grade-progress {
@@ -174,9 +174,9 @@
     align-items: baseline;
     gap: var(--nl-spacing-4);
 }
-/* 정수 = nl-page-title, 소수 = nl-component-title: 글자 클래스로 */
-/* 카테고리 배지 = 공용 태그(nl-tag)의 카테고리 변형: 크기, 모서리, 글자는 태그 그대로, 면, 글자색만 자켓 판과 같게 해 목록 카드와 이어진다.
-   배지, 제목 4(글자 묶음 사이 8 에서 당김) */
+/* 정수는 nl-page-title, 소수는 nl-component-title 글자 클래스를 씁니다. */
+/* 카테고리 배지는 공용 태그(nl-tag)의 카테고리 변형입니다. 크기, 모서리, 글자는 태그 그대로 쓰고 면과 글자색만 자켓 판과 같게 해서 목록 카드와 이어집니다.
+   배지와 제목 사이는 4입니다(글자 묶음 사이 8에서 당깁니다). */
 .noslog-ui .nl-tag.nl-music-entity__category {
     align-self: flex-start;
     margin-bottom: calc(var(--nl-spacing-4) - var(--nl-spacing-8));
@@ -201,7 +201,7 @@
 .noslog-ui .nl-music-entity__category[data-category="Cl/Jz"] {
     color: var(--nl-category-cljz);
 }
-/* 접은 글자가 있을 때만: 글자 묶음 전체를 누르면 펼침, 접힘 */
+/* 접은 글자가 있을 때만 글자 묶음 전체를 눌러서 펼치고 접습니다. */
 .noslog-ui .nl-music-entity__expand {
     position: absolute;
     inset: 0;
@@ -211,12 +211,12 @@
     border-radius: var(--nl-radius-control);
     cursor: pointer;
 }
-/* 난이도 세그먼트: 칸 안쪽은 공용 촘촘한 변형, 넓은 폭 세로 변형이 맡고, 여기서는 이름, 색 레벨 숫자 8 만 둔다 */
+/* 난이도 세그먼트의 칸 안쪽은 공용 촘촘한 변형과 넓은 폭 세로 변형이 맡으므로, 여기서는 이름과 색 레벨 숫자 사이 8만 둡니다. */
 .noslog-ui .nl-difficulty-selector .nl-segments__item {
     gap: var(--nl-spacing-8);
 }
-/* 375 미만(4칸이 「Expert 11」 을 못 담는 폭)은 약칭 N, H, EX, R */
-/* 폰 폭(672 미만)은 칸 수와 상관없이 난이도 줄 전체를 본문 가운데에 둔다(넘치면 자동 여백이 0 이라 왼쪽부터 그대로) */
+/* 375 미만(4칸이 `Expert 11`을 담지 못하는 폭)에서는 약칭 N, H, EX, R을 씁니다. */
+/* 폰 폭(672 미만)에서는 칸 수와 상관없이 난이도 줄 전체를 본문 가운데에 둡니다(넘치면 자동 여백이 0이라서 왼쪽부터 그대로 놓입니다). */
 @media (max-width: 671px) {
     .noslog-ui .nl-music-entity > .nl-difficulty-selector {
         margin-inline: auto;
@@ -231,7 +231,7 @@
         font-size: var(--nl-type-size-14);
     }
 }
-/* 개요 탭: 구역 사이, 구역 제목, 내용 = 구역 간격 토큰, 제목 줄 오른쪽 끝 「평가하기 ›」(고스트 M, 잉크를 오른쪽 선에) */
+/* 개요 탭에서 구역 사이, 구역 제목, 내용은 구역 간격 토큰을 쓰고, 제목 줄 오른쪽 끝에 평가하기 링크(고스트 M, 잉크를 오른쪽 선에 맞춤)를 둡니다. */
 .noslog-ui .nl-overview {
     display: flex;
     flex-direction: column;
@@ -244,7 +244,7 @@
     gap: var(--nl-space-group);
     min-width: 0;
 }
-/* 개요 묶음 상자: Spectrum 2 secondary 카드(layer-1 면, emphasized 그림자, 모서리 box) */
+/* 개요 묶음 상자는 Spectrum 2 secondary 카드입니다(layer-1 면, emphasized 그림자, 모서리 box). */
 .noslog-ui .nl-overview__card .nl-bar-list .nl-bar-list__track {
     background: var(--nl-surface-control);
 }
@@ -283,8 +283,8 @@
     text-align: end;
     min-width: 0;
 }
-/* 기여 받는 칸(BPM, 노트 수, 길이, 수록일): 값, 「검토 중」, 「추가」 또는 ⋯ 를 한 줄에.
-   태그(높이 20)는 그대로 두고, ⋯(컨트롤 높이)만 위아래로 당겨 줄 높이를 늘리지 않으며 잉크는 오른쪽 선에 맞춰 당긴다 */
+/* 기여를 받는 칸(BPM, 노트 수, 길이, 수록일)은 값, 검토 중 태그, 추가 단추 또는 더보기 단추를 한 줄에 둡니다.
+   태그(높이 20)는 그대로 두고, 더보기 단추(컨트롤 높이)만 위아래로 당겨서 줄 높이를 늘리지 않으며, 잉크는 오른쪽 선에 맞춰 당깁니다. */
 .noslog-ui .nl-facts__value {
     display: flex;
     align-items: center;
@@ -293,7 +293,7 @@
     gap: var(--nl-spacing-8);
 }
 .noslog-ui .nl-facts__empty,
-/* 출처가 없는 값: 확인된 값과 구분해 흐린 글자로 */
+/* 출처가 없는 값은 확인된 값과 구분되도록 흐린 글자로 씁니다. */
 .noslog-ui .nl-facts__value[data-verified="false"] {
     color: var(--nl-content-subdued);
 }
@@ -329,7 +329,7 @@
         (var(--nl-icon-medium) - var(--nl-icon-button-size)) / 2
     );
 }
-/* 채보 정보: 라벨 열은 가장 긴 라벨 폭 하나, 값은 그 옆 같은 시작선, ⋯, 「추가」 는 줄 오른쪽 끝 */
+/* 채보 정보에서 라벨 열은 가장 긴 라벨 폭 하나로 맞추고, 값은 그 옆 같은 시작선에 둡니다. 더보기 단추와 추가 단추는 줄 오른쪽 끝에 놓입니다. */
 .noslog-ui .nl-facts--chart {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
@@ -358,7 +358,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--nl-spacing-16);
 }
-/* 탭 불러오기 스켈레톤: 최근 판정 추이 플롯(선 그래프 기본 높이 200), 점수 자(72) 자리 */
+/* 탭 불러오기 스켈레톤은 최근 판정 추이 플롯(선 그래프 기본 높이 200)과 점수 자(72) 자리를 잡습니다. */
 .noslog-ui .nl-detail-loading__trend {
     height: calc(var(--nl-spacing-64) * 3 + var(--nl-spacing-8));
 }
@@ -370,7 +370,7 @@
     flex-direction: column;
     min-width: 0;
 }
-/* 판정 분석: 소구역(요약, 판정, 최근 판정 추이) 사이, 소제목(component-title), 내용 모두 상자 안 세로 12 */
+/* 판정 분석에서 소구역(요약, 판정, 최근 판정 추이) 사이와 소제목(component-title), 내용 사이는 모두 상자 안 세로 12입니다. */
 .noslog-ui .nl-analysis-content {
     display: flex;
     flex-direction: column;
@@ -634,8 +634,8 @@
     }
 }
 
-/* 최근 판정 추이 선 색: 판정 목록의 색 점과 같은 색.
-   MISS 빨강은 판정 색에 빨강이 없어 feedback/destructive 를 빌려 쓴다(결정 기록 예외) */
+/* 최근 판정 추이의 선 색은 판정 목록의 색 점과 같은 색입니다.
+   MISS 빨강은 판정 색에 빨강이 없어서 feedback/destructive를 빌려 씁니다(결정 기록의 예외입니다). */
 .noslog-ui .nl-performance-chart .nl-heading-row {
     flex-wrap: nowrap;
 }
@@ -643,7 +643,7 @@
     flex: none;
     white-space: nowrap;
 }
-/* 제목과 한 행. 모자라면 세그먼트 안에서 가로로 민다 */
+/* 제목과 한 행에 둡니다. 모자라면 세그먼트 안에서 가로로 밉니다. */
 .noslog-ui .nl-performance-chart__metric {
     margin-left: auto;
     flex: 0 1 auto;
@@ -667,8 +667,8 @@
     --nl-series-fast: var(--nl-judgement-near);
 }
 
-/* 패턴 경향 단계 색: 기존 토큰 별칭(새 색이 없다). 테마마다 가리키는 값이 따라 바뀌게 개요 안에서 정의.
-   기준 창(포털)의 단계 목록도 같은 색 네모를 쓰므로 그 목록에서도 정의 */
+/* 패턴 경향 단계 색은 기존 토큰 별칭이라 새 색이 없습니다. 테마마다 가리키는 값이 따라 바뀌도록 개요 안에서 정의합니다.
+   기준 창(포털)의 단계 목록도 같은 색 네모를 쓰므로 그 목록에서도 정의합니다. */
 .noslog-ui .nl-overview {
     --nl-pattern-level-0: var(--nl-content-tertiary);
     --nl-pattern-level-1: var(--nl-difficulty-normal);
@@ -735,7 +735,7 @@
     justify-content: flex-start;
 }
 
-/* 폰 폭(672 미만): 내 순위는 랭크, 점수 줄 아래 한 줄, 판정 네 칸은 줄바꿈 없이 한 줄. 최근 플레이는 「열 고르기」 글자 없이 칩 한 행을 옆으로 밀고, 표 영역만 옆으로 민다 */
+/* 폰 폭(672 미만)에서 내 순위는 랭크와 점수 줄 아래 한 줄에 두고, 판정 네 칸은 줄바꿈 없이 한 줄에 둡니다. 최근 플레이는 열 고르기 글자 없이 칩 한 행을 옆으로 밀고, 표 영역만 옆으로 밉니다. */
 @media (max-width: 671.98px) {
     .noslog-ui .nl-record-best__head {
         flex-wrap: wrap;

@@ -1,4 +1,4 @@
-/* 쪽 번호: 칸 = xsmall 32 정사각, 숫자 사이 6, 이전, 다음과 숫자 묶음 사이 24 */
+/* 쪽 번호는 칸이 xsmall 32 정사각이고 숫자 사이는 6이며 이전과 다음과 숫자 묶음 사이는 24입니다. */
 .noslog-ui .nl-pagination {
     width: 100%;
     min-width: 0;
@@ -17,11 +17,11 @@
     height: var(--nl-pagination-item-size);
     align-items: center;
     justify-content: center;
-    /* 따로 누르는 상자: 높이 32, 끝까지 둥긂 */
+    /* 따로 누르는 상자는 높이 32에 끝까지 둥급니다. */
     border-radius: var(--nl-radius-full);
     color: var(--nl-content-subdued);
 }
-/* 올림, 누름, 키 포커스 = 면 없는 누르는 것: interaction/row 면, 글자 content/strong */
+/* 올림과 누름과 키 포커스는 면 없는 누르는 것으로 interaction/row 면과 글자 content/strong을 씁니다. */
 @media (hover: hover) {
     .noslog-ui
         :is(a, button).nl-pagination__item:not(
@@ -42,7 +42,7 @@
     background: var(--nl-press-row);
     color: var(--nl-content-strong);
 }
-/* 현재 쪽: 고른 칩과 같은 반전 면 */
+/* 현재 쪽은 고른 칩과 같은 반전 면을 씁니다. */
 .noslog-ui .nl-pagination__item[aria-current="page"] {
     background: var(--nl-selected-surface);
     color: var(--nl-selected-content);
@@ -53,7 +53,7 @@
     background: transparent;
     color: var(--nl-content-disabled);
 }
-/* 이전, 다음 칸: 숫자 묶음과 24, 꺾쇠 16. 누를 수 있으면 면 surface + 그림자, 못 누르면 면 control */
+/* 이전과 다음 칸은 숫자 묶음과 24 떨어지고 꺾쇠는 16입니다. 누를 수 있으면 면 surface와 그림자를, 못 누르면 면 control을 씁니다. */
 .noslog-ui .nl-pagination__item:has(> .nl-icon) {
     background: var(--nl-surface-surface);
     box-shadow: var(--nl-card-shadow);

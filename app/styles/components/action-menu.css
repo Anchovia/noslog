@@ -1,4 +1,4 @@
-/* 액션 메뉴(의견, 답글 「⋯」): 최소 폭 160(menu.md), 화면 끝 여백, 행 사이 0(셀렉트, 정렬 메뉴와 같게) */
+/* 액션 메뉴(의견과 답글의 점 세 개 버튼)는 최소 폭 160(menu.md)에 화면 끝 여백을 두고 행 사이는 0입니다(셀렉트와 정렬 메뉴와 같게 둡니다). */
 .noslog-ui .nl-action-menu {
     display: flex;
     flex-direction: column;
@@ -6,7 +6,7 @@
     min-width: 160px;
     max-width: calc(100vw - var(--nl-spacing-32));
 }
-/* 되돌릴 수 없는 항목은 위험 버튼과 같은 글자색 */
+/* 되돌릴 수 없는 항목은 위험 버튼과 같은 글자색을 씁니다. */
 .noslog-ui .nl-action-menu__item[data-destructive] {
     color: var(--nl-feedback-destructive);
 }
@@ -26,7 +26,7 @@
     background-color: var(--nl-press-row);
     color: var(--nl-content-strong);
 }
-/* 위험 항목은 올려도 글자 빨강 그대로: 면만 바뀐다 */
+/* 위험 항목은 올려도 글자가 빨강 그대로이고 면만 바뀝니다. */
 @media (hover: hover) {
     .noslog-ui .nl-action-menu__item[data-destructive]:hover {
         color: var(--nl-feedback-destructive);

@@ -28,9 +28,9 @@
     max-width: calc(var(--nl-spacing-64) * 4);
     min-width: 0;
 }
-/* 폰(672 미만): 검색칸이 맨 위 전폭, 그 아래 한 행에 정렬(왼쪽), 상태 칩(오른쪽, 가로로 넘김) */
+/* 폰(672 미만)에서는 검색칸이 맨 위 전폭이고, 그 아래 한 행에 정렬(왼쪽)과 상태 칩(오른쪽, 가로로 넘김)을 둡니다 */
 @media (max-width: 671px) {
-    /* 큰 제목은 화면 읽기에만 둔다(소식 목록 머리와 같은 숨김) */
+    /* 큰 제목은 화면 읽기에만 둡니다(소식 목록 머리와 같은 숨김) */
     .noslog-ui .nl-bingo-catalog > .nl-page-title {
         position: absolute;
         width: 1px;
@@ -89,7 +89,7 @@
     box-shadow: var(--nl-box-shadow);
     min-width: 0;
 }
-/* 누르는 카드: 구역 면 위 한 단계 면이라 올림, 누름, 키 포커스에 한 단계 위 면(악곡 카드와 같다) */
+/* 누르는 카드는 구역 면 위 한 단계 면이라 올림, 누름, 키 포커스에 한 단계 위 면을 씁니다(악곡 카드와 같습니다) */
 @media (hover: hover) {
     .noslog-ui a.nl-bingo-card:hover {
         background: var(--nl-surface-elevated);

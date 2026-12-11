@@ -1,22 +1,22 @@
-/* 꼬리표: 다크에서 무채색 테두리만 쓰면 형태 단서가 3 : 1 에 못 미쳐 덩어리로 안 보인다.
-   그래서 면을 깔고 테두리를 없앤다. 면 #2b2e35, 글자 #dcdee3, 12/16, 700, 높이 20, 좌우 안쪽 6, 모서리 4 */
+/* 꼬리표는 다크에서 무채색 테두리만 쓰면 형태 단서가 3 대 1 에 못 미쳐 덩어리로 안 보입니다.
+   그래서 면을 깔고 테두리를 없앱니다. 면은 #2b2e35, 글자는 #dcdee3 이고 12/16, 700, 높이 20, 좌우 안쪽 6, 모서리 4 입니다 */
 .noslog-ui .nl-tag {
     display: inline-flex;
     align-items: center;
     height: var(--nl-tag-height);
     padding-inline: calc(var(--nl-spacing-6) - var(--nl-stroke-default));
-    /* 배지: gray-400 면, 흰 글자, 테두리 없음(투명 선은 상태 태그와 크기를 맞춘다) */
+    /* 배지는 gray-400 면에 흰 글자이고 테두리가 없습니다(투명 선으로 상태 태그와 크기를 맞춥니다) */
     border: var(--nl-stroke-default) solid transparent;
     border-radius: var(--nl-tag-radius);
     background: var(--nl-tag-surface);
     color: var(--nl-tag-content);
-    /* 글자 = 태그 글자 12/16, 700(typography.css nl-tag-label): 부모 글자 크기를 물려받지 않는다 */
+    /* 글자는 태그 글자 12/16, 700(typography.css nl-tag-label)입니다. 부모 글자 크기를 물려받지 않습니다 */
     white-space: nowrap;
 }
 .noslog-ui .nl-tag:has(> svg) {
     gap: var(--nl-spacing-4);
 }
-/* 링크인 태그(프로필 기여): 면(gray-300)이 있어 올림, 누름, 키 포커스 = 한 단계 위 면 control-hover */
+/* 링크인 태그(프로필 기여)는 면(gray-300)이 있어서 올림, 누름, 키 포커스에서 한 단계 위 면 control-hover로 바뀝니다 */
 @media (hover: hover) {
     .noslog-ui a.nl-tag:hover {
         background: var(--nl-press-surface);
@@ -25,8 +25,8 @@
 .noslog-ui a.nl-tag:is(:active, :focus-visible) {
     background: var(--nl-press-surface);
 }
-/* 상태 태그(이벤트 진행, 글 승인, -c) = 글자만 알림 표시색. 기본 배지 면(gray-400 #444) 위에서는 초록 3.93, 빨강 3.26 : 1 로
-   4.5 에 못 미쳐(axe) 상태 태그만 카드 면 + 둘레 선으로 둔다. 색 단독으로 뜻을 전하지 않는다. 글자가 늘 상태 이름을 말한다(WCAG 1.4.1) */
+/* 상태 태그(이벤트 진행, 글 승인, -c)는 글자만 알림 표시색을 씁니다. 기본 배지 면(gray-400 #444) 위에서는 초록 3.93, 빨강 3.26 대 1 로
+   4.5 에 못 미치므로(axe) 상태 태그만 카드 면과 둘레 선으로 둡니다. 색 단독으로 뜻을 전하지 않고 글자가 늘 상태 이름을 말합니다(WCAG 1.4.1) */
 .noslog-ui .nl-tag--status {
     background: var(--nl-surface-surface);
     border-color: var(--nl-border-default);

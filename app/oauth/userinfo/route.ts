@@ -6,7 +6,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-/** 파트너가 받는 기본 프로필: sub(클라이언트마다 다른 고정 값), 닉네임. Discord, 공식 이름은 내보내지 않는다 */
+/** 파트너가 받는 기본 프로필입니다. sub(클라이언트마다 다른 고정 값)와 닉네임을 담고 Discord와 공식 이름은 내보내지 않습니다. */
 async function userinfo(request: Request) {
     const auth = await authenticateBearer(
         request.headers.get("authorization"),

@@ -1,5 +1,5 @@
 @media (forced-colors: active) {
-    /* 단계 막대는 면 색으로 진행을 보여 체크박스처럼 시스템 색을 직접 준다 */
+    /* 단계 막대는 면 색으로 진행을 보여 주므로 체크박스처럼 시스템 색을 직접 줍니다. */
     .noslog-ui .nl-step-bar {
         forced-color-adjust: none;
         border: var(--nl-stroke-default) solid ButtonText;
@@ -11,14 +11,14 @@
     }
 }
 
-/* 관리자 대시보드(C안): 넓은 화면은 본문 8 : 레일 4, 좁은 화면은 처리할 일, 지표, API */
+/* 관리자 대시보드(C안)에서 넓은 화면은 본문 8 대 레일 4로 나누고, 좁은 화면은 처리할 일, 지표, API 순으로 쌓습니다. */
 .noslog-ui .nl-dashboard {
     display: flex;
     flex-direction: column;
     gap: var(--nl-spacing-24);
     padding-block: var(--nl-spacing-24) var(--nl-spacing-48);
 }
-/* 기간, 지표 전환: 현재 값은 잠깐 pending 색으로 두고, 공용 지연 뒤 같은 대시보드 틀의 스켈레톤을 위에 놓는다 */
+/* 기간과 지표를 전환하면 현재 값은 잠깐 pending 색으로 두고, 공용 지연 뒤 같은 대시보드 틀의 스켈레톤을 위에 놓습니다. */
 .noslog-ui .nl-dashboard__pending-region {
     display: grid;
     min-width: 0;
@@ -48,13 +48,13 @@
     color: var(--nl-content-subdued);
     text-decoration: none;
 }
-/* 링크로 만든 세그먼트: 고른 칸은 공용 [aria-checked=true] 규칙(components/segments.css)과 같은 값. 공용 값이 바뀌면 함께 맞춘다 */
+/* 링크로 만든 세그먼트에서 고른 칸은 공용 [aria-checked=true] 규칙(components/segments.css)과 같은 값을 씁니다. 공용 값이 바뀌면 함께 맞춥니다. */
 .noslog-ui .nl-dashboard__ranges .nl-segments__item[aria-current="true"] {
     background: var(--nl-primary-default);
     color: var(--nl-primary-on-primary);
     font-weight: var(--nl-type-weight-bold);
 }
-/* 공용 올림, 누름, 포커스 규칙은 [aria-checked] 만 빼므로 고른 링크 칸도 반전 면 글자를 지키게 한다 */
+/* 공용 올림, 누름, 포커스 규칙은 [aria-checked]만 빼므로 고른 링크 칸도 반전 면 글자를 지키게 합니다. */
 @media (hover: hover) {
     .noslog-ui
         .nl-dashboard__ranges
@@ -67,7 +67,7 @@
     .nl-segments__item[aria-current="true"]:is(:active, :focus-visible) {
     color: var(--nl-primary-on-primary);
 }
-/* 홈 나머지 패널(Umami): 1056 이상 같은 폭 2열, 사이 12, 같은 줄은 같은 높이, 홀수로 남는 마지막 패널은 전폭 */
+/* 홈 나머지 패널(Umami)은 1056 이상에서 같은 폭 2열이고 사이는 12입니다. 같은 줄은 같은 높이이며 홀수로 남는 마지막 패널은 전폭입니다. */
 .noslog-ui .nl-dashboard__grid {
     display: grid;
     gap: var(--nl-spacing-12);
@@ -80,7 +80,7 @@
         grid-column: 1 / -1;
     }
 }
-/* 활성 사용자 숫자 셋: 지표 칸과 같은 글자, 간격, 누르는 칸이 아니라 틀 없이 */
+/* 활성 사용자 숫자 셋은 지표 칸과 같은 글자와 간격을 쓰고 누르는 칸이 아니라서 틀이 없습니다. */
 .noslog-ui .nl-dashboard__stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -101,11 +101,11 @@
     align-items: baseline;
     gap: var(--nl-spacing-8);
 }
-/* 홈 기간 고르기: 좁은 폭에서 「28일」 이 두 줄로 꺾이지 않게 */
+/* 홈 기간 고르기에서 좁은 폭일 때 28일이 두 줄로 꺾이지 않게 합니다. */
 .noslog-ui .nl-dashboard__ranges .nl-segments__item {
     white-space: nowrap;
 }
-/* 홈 패널 = 관리자 카드 꼴: 머리 줄(제목, 아래 선) + 줄 목록, 좌우 24 */
+/* 홈 패널은 관리자 카드 꼴입니다. 머리 줄(제목, 아래 선)과 줄 목록으로 이뤄지고 좌우는 24입니다. */
 .noslog-ui .nl-dashboard__panel {
     display: flex;
     min-width: 0;
@@ -160,7 +160,7 @@
     border-color: var(--nl-border-input);
     background: var(--nl-surface-surface);
 }
-/* 면 있는 이동 칸: 한 단계 위 면 + 강한 글자. 고른 칸 규칙보다 뒤에 두어 고른 칸도 반응한다 */
+/* 면 있는 이동 칸은 한 단계 위 면과 강한 글자를 씁니다. 고른 칸 규칙보다 뒤에 두어 고른 칸도 반응합니다. */
 @media (hover: hover) {
     .noslog-ui a.nl-dashboard__kpi:hover {
         background: var(--nl-surface-elevated);
@@ -171,7 +171,7 @@
     background: var(--nl-surface-elevated);
     color: var(--nl-content-strong);
 }
-/* 시각별로 세지 않는 수치는 빈 틀 가운데에 공용 그래프 안내(nl-line-chart__state)를 둔다 */
+/* 시각별로 세지 않는 수치는 빈 틀 가운데에 공용 그래프 안내(nl-line-chart__state)를 둡니다. */
 .noslog-ui .nl-dashboard__chart {
     position: relative;
     height: calc(var(--nl-spacing-32) * 5);
@@ -194,7 +194,7 @@
     min-height: calc(var(--nl-spacing-48) - var(--nl-spacing-4));
     padding: var(--nl-spacing-4) var(--nl-spacing-8);
 }
-/* 합계 비율 막대: 글자 뒤에 깔린다 */
+/* 합계 비율 막대는 글자 뒤에 깔립니다. */
 .noslog-ui .nl-dashboard__bar {
     position: absolute;
     inset: var(--nl-spacing-2) auto var(--nl-spacing-2) 0;
@@ -214,7 +214,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-/* 묶음 제목은 패널 제목, 빈 상태, 주석과 같은 선에서 시작한다(행 글자는 막대 안쪽 8: 자주 보는 페이지와 같은 짜임) */
+/* 묶음 제목은 패널 제목, 빈 상태, 주석과 같은 선에서 시작합니다(행 글자는 막대 안쪽 8이며 자주 보는 페이지와 같은 짜임입니다). */
 .noslog-ui .nl-dashboard__group {
     padding-block: var(--nl-spacing-12) var(--nl-spacing-4);
 }
@@ -231,7 +231,7 @@
     }
 }
 
-/* 관리자 단독 링크: 평소 글자색, 굵기는 그 자리 것을 두고 올림, 누름, 키 포커스만 nl-link 와 같은 값 */
+/* 관리자 단독 링크는 평소 글자색을 쓰고 굵기는 그 자리 것을 둡니다. 올림, 누름, 키 포커스만 nl-link와 같은 값을 씁니다. */
 .noslog-ui .nl-admin-link {
     text-underline-offset: var(--nl-underline-offset);
 }
@@ -246,7 +246,7 @@
     text-decoration: underline;
 }
 
-/* 관리자 네이티브 셀렉트(nl-input): 올림, 누름, 키 포커스는 셀렉트 규칙대로 면, 글자를 바꾼다 */
+/* 관리자 네이티브 셀렉트(nl-input)는 올림, 누름, 키 포커스에서 셀렉트 규칙대로 면과 글자를 바꿉니다. */
 @media (hover: hover) {
     .noslog-ui.nl-admin select.nl-input:not(:disabled):hover {
         background: var(--nl-press-surface);
@@ -266,13 +266,13 @@
     background-color: var(--nl-press-row);
 }
 
-/* 공지 관리: 편집 폼 */
+/* 공지 관리 편집 폼의 스타일입니다. */
 .noslog-ui .nl-admin-form__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--nl-spacing-16);
 }
-/* 도움말 줄: 왼쪽 안내(오류면 오류), 오른쪽 「쓴 수 / 최대」 */
+/* 도움말 줄은 왼쪽에 안내(오류면 오류)를, 오른쪽에 쓴 수 / 최대를 둡니다. */
 .noslog-ui .nl-admin-form__help-row {
     display: flex;
     justify-content: space-between;
@@ -298,7 +298,7 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
-/* 수치마다 제 색: 수치 칸 아래 색 줄. 그래프 선, 막대와 같은 색 */
+/* 수치마다 제 색을 쓰며, 수치 칸 아래의 색 줄은 그래프 선과 막대와 같은 색입니다. */
 .noslog-ui .nl-dashboard__kpi-tone {
     display: block;
     /* 탭 밑줄과 같은 두께 2 */
@@ -337,7 +337,7 @@
 .noslog-ui .nl-dashboard__legend .nl-metric-value:last-child {
     margin-left: auto;
 }
-/* 수치, 가입자/손님 색: 데이터 색 토큰만(인라인 금지). 그래프 선, 막대 색(dashboardParams)과 같은 토큰 */
+/* 수치와 가입자 / 손님 색은 데이터 색 토큰만 씁니다(인라인 금지). 그래프 선과 막대 색(dashboardParams)과 같은 토큰입니다. */
 .noslog-ui .nl-dashboard__kpi-tone[data-metric="visitors"] {
     background: var(--nl-local-data-categorical-1);
 }
@@ -357,8 +357,8 @@
     background: var(--nl-local-data-bucket-5);
 }
 
-/* 관리자, 채보 에디터 폭, 격자: Tailwind 기본 스케일, 임의값 대신 토큰으로 만든 식(값 그대로) */
-/* 폰 폭 = 좁은 열 358 + 양옆 16(가이드 1절): 에디터 옛 셸, 옛 헤더 메뉴 */
+/* 관리자와 채보 에디터의 폭과 격자는 Tailwind 기본 스케일이며, 임의값 대신 토큰으로 만든 식입니다(값은 그대로입니다). */
+/* 폰 폭은 좁은 열 358 + 양옆 16(가이드 1절)이며 에디터 옛 셸과 옛 헤더 메뉴에 씁니다. */
 .noslog-ui .nl-admin-phone-frame {
     max-width: calc(var(--nl-container-narrow) + var(--nl-spacing-16) * 2);
 }
@@ -378,7 +378,7 @@
 .noslog-ui .nl-admin-scroll-list--short {
     max-height: calc(var(--nl-spacing-64) * 2);
 }
-/* 넓은 표: 좁은 화면에서 가로로 민다 */
+/* 넓은 표는 좁은 화면에서 가로로 밉니다. */
 .noslog-ui .nl-admin-table-wide {
     min-width: var(--nl-container-compact);
 }
@@ -389,7 +389,7 @@
 .noslog-ui .nl-admin-cell {
     max-width: calc(var(--nl-spacing-64) * 3);
 }
-/* 셀렉트 셋 한 줄: 좁은 폭은 쌓고 중간 폭(672)부터 셋 */
+/* 셀렉트 셋을 한 줄에 놓되, 좁은 폭은 쌓고 중간 폭(672)부터 셋으로 놓습니다. */
 .noslog-ui .nl-admin-filter-row {
     grid-template-columns: minmax(0, 1fr);
 }
@@ -403,7 +403,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
-/* 채보 에디터: 캔버스 옆 패널, 레일, 메뉴 폭은 편집 조작과 맞물려 값 그대로(320, 192, 240) */
+/* 채보 에디터에서 캔버스 옆 패널과 레일과 메뉴 폭은 편집 조작과 맞물려 값을 그대로 둡니다(320, 192, 240). */
 .noslog-ui .nl-editor-panel {
     width: calc(var(--nl-spacing-64) * 5);
 }
@@ -430,18 +430,18 @@
 .noslog-ui .nl-editor-waveform {
     height: calc(var(--nl-spacing-64) + var(--nl-spacing-16));
 }
-/* 목록 최대 높이: 타이밍 포인트 192, 영상 추출 노트 목록 288 */
+/* 목록 최대 높이는 타이밍 포인트 192, 영상 추출 노트 목록 288입니다. */
 .noslog-ui .nl-editor-point-list {
     max-height: calc(var(--nl-spacing-64) * 3);
 }
 .noslog-ui .nl-editor-file-list {
     max-height: calc(var(--nl-spacing-48) * 6);
 }
-/* 스냅 확인 구역: 속성 칸 높이의 비율(45%)이라 토큰 밖 길이가 아니다 */
+/* 스냅 확인 구역은 속성 칸 높이의 비율(45%)이라 토큰 밖 길이가 아닙니다. */
 .noslog-ui .nl-editor-snap {
     max-height: 45%;
 }
-/* 에디터는 넓은 폭(1056 이상) 전용: 더 좁으면 에디터 대신 안내 */
+/* 에디터는 넓은 폭(1056 이상) 전용이며, 더 좁으면 에디터 대신 안내를 보여 줍니다. */
 .noslog-ui .nl-editor-wide {
     display: none;
 }
@@ -453,7 +453,7 @@
         display: none;
     }
 }
-/* 손 고르기: 고른 칸은 고른 면(선이 없다)에 손 색 글자 */
+/* 손 고르기에서 고른 칸은 고른 면(선이 없습니다)에 손 색 글자를 씁니다. */
 .noslog-ui .nl-editor-hand[aria-pressed="true"] {
     border-color: transparent;
     background: var(--nl-surface-control);
@@ -464,26 +464,26 @@
 .noslog-ui .nl-editor-hand[aria-pressed="true"][data-hand="right"] {
     color: var(--nl-hand-right);
 }
-/* 캔버스 위에 떠 있는 것(가져오기 메뉴, 범례, 확대 막대): 떠 있는 창 둘레 */
+/* 캔버스 위에 떠 있는 것(가져오기 메뉴, 범례, 확대 막대)은 떠 있는 창 둘레를 씁니다. */
 .noslog-ui .nl-editor-floating {
     border: var(--nl-stroke-default) solid var(--nl-border-default);
 }
-/* 전체 화면 에디터 위에서 여는 확인 창: 에디터 층보다 위 */
+/* 전체 화면 에디터 위에서 여는 확인 창은 에디터 층보다 위에 둡니다. */
 .noslog-ui:has(> .nl-editor-dialog) > .nl-dialog-overlay {
     z-index: var(--nl-window-layer);
 }
 .noslog-ui .nl-dialog.nl-editor-dialog {
     z-index: calc(var(--nl-window-layer) + var(--nl-layer-above));
 }
-/* 시험 편집기 보상 이름: 회색 줄 안 맨 입력, 글자는 입력칸과 같은 토큰 */
+/* 시험 편집기의 보상 이름은 회색 줄 안의 맨 입력이며 글자는 입력칸과 같은 토큰을 씁니다. */
 .noslog-ui .nl-admin-reward__input {
     font-size: var(--nl-type-input-size);
     line-height: var(--nl-type-line-height-22);
     font-weight: var(--nl-type-weight-regular);
 }
 
-/* 관리자 셸(Medusa): 1056 이상은 왼쪽 사이드바 216 + 위 막대, 좁은 폭은 헤더 아래 가로 탭 그대로.
-   폭(사이드바 216, 상세 오른쪽 열 440, 서랍 560)은 가이드 밖 부품 변수로 둔다(대화상자 폭과 같은 방식) */
+/* 관리자 셸(Medusa)은 1056 이상에서 왼쪽 사이드바 216과 위 막대를 두고, 좁은 폭에서는 헤더 아래 가로 탭을 그대로 둡니다.
+   폭(사이드바 216, 상세 오른쪽 열 440, 서랍 560)은 가이드 밖 부품 변수로 둡니다(대화상자 폭과 같은 방식입니다). */
 .noslog-ui .nl-admin-frame {
     --nl-admin-sidebar-width: 216px;
     --nl-admin-side-width: 440px;
@@ -508,7 +508,7 @@
     display: flex;
     align-items: center;
     gap: var(--nl-spacing-8);
-    /* 좁은 폭은 컨트롤 높이가 40 이라 작은 컨트롤 높이로 재 넓은 폭과 같은 56 이 되게 한다 */
+    /* 좁은 폭은 컨트롤 높이가 40이라서 작은 컨트롤 높이로 재어 넓은 폭과 같은 56이 되게 합니다. */
     min-height: calc(var(--nl-control-height-compact) + var(--nl-spacing-24));
     padding-inline: var(--nl-spacing-12);
     box-shadow: inset 0 calc(var(--nl-stroke-default) * -1) 0
@@ -600,7 +600,7 @@
     background: var(--nl-surface-control);
     color: var(--nl-content-strong);
 }
-/* 계정 링크는 목록 맨 아래에 붙는다 */
+/* 계정 링크는 목록 맨 아래에 붙습니다. */
 .noslog-ui .nl-admin-sidebar__account {
     margin-top: auto;
     padding-block: var(--nl-spacing-12);
@@ -620,7 +620,7 @@
     font-weight: var(--nl-type-weight-medium);
 }
 
-/* 좁은 폭 메뉴 서랍(Medusa): 왼쪽, 위, 아래 가장자리 8, 최대 폭 304, 안은 사이드바와 같은 항목 */
+/* 좁은 폭 메뉴 서랍(Medusa)은 왼쪽, 위, 아래 가장자리 8, 최대 폭 304이고 안은 사이드바와 같은 항목입니다. */
 .noslog-ui .nl-admin-menu-drawer {
     --nl-admin-menu-width: 304px;
     position: fixed;
@@ -653,7 +653,7 @@
     padding-block: var(--nl-spacing-4);
 }
 
-/* 관리자 카드: 머리 줄, 도구 줄, 표, 페이지 줄을 한 카드에 쌓는다 */
+/* 관리자 카드는 머리 줄, 도구 줄, 표, 페이지 줄을 한 카드에 쌓습니다. */
 .noslog-ui .nl-admin-stack {
     display: flex;
     flex-direction: column;
@@ -701,7 +701,7 @@
     color: var(--nl-content-subdued);
     text-align: center;
 }
-/* 표 안 화면 낭독용 글자(절대 위치)가 스크롤 밖으로 쪽을 넓히지 않게 기준 상자가 된다 */
+/* 표 안 화면 낭독용 글자(절대 위치)가 스크롤 밖으로 쪽을 넓히지 않도록 기준 상자가 됩니다. */
 .noslog-ui .nl-admin-table-scroll {
     position: relative;
     overflow-x: auto;
@@ -734,14 +734,14 @@
     min-width: calc(var(--nl-spacing-64) * 3);
     white-space: normal;
 }
-/* 줄 끝 ⋯ 칸: 가장 좁게, 오른쪽 */
+/* 줄 끝 점 세 개 칸은 가장 좁게 오른쪽에 둡니다. */
 .noslog-ui .nl-admin-table .nl-admin-table__menu {
     width: var(--nl-spacing-48);
     padding-block: 0;
     padding-inline: var(--nl-spacing-8) var(--nl-spacing-16);
     text-align: right;
 }
-/* 줄을 눌러 「자세히 보기」 를 여는 표 */
+/* 줄을 눌러 자세히 보기를 여는 표입니다. */
 .noslog-ui .nl-admin-table .nl-admin-table__row-open {
     cursor: pointer;
 }
@@ -777,7 +777,7 @@
     color: var(--nl-content-disabled);
 }
 
-/* 기여 검토 일괄 선택 막대(Medusa CommandBar): 줄을 고르면 본문 아래 가운데에 뜨는 알약. 높이 40, 바닥에서 32 */
+/* 기여 검토 일괄 선택 막대(Medusa CommandBar)는 줄을 고르면 본문 아래 가운데에 뜨는 알약입니다. 높이는 40이고 바닥에서 32 띄웁니다. */
 .noslog-ui .nl-admin-command-bar {
     position: fixed;
     bottom: var(--nl-spacing-32);
@@ -835,7 +835,7 @@
     line-height: var(--nl-type-line-height-16);
 }
 
-/* 대기열 상태 탭(GitLab): 왼쪽부터 글자 폭만, 탭 사이 24, 탭마다 건수 알약 */
+/* 대기열 상태 탭(GitLab)은 왼쪽부터 글자 폭만 차지하고 탭 사이는 24이며 탭마다 건수 알약이 붙습니다. */
 .noslog-ui .nl-admin-tabs {
     gap: var(--nl-spacing-24);
 }
@@ -854,7 +854,7 @@
     font-weight: var(--nl-type-weight-regular);
 }
 
-/* 상세: 왼쪽 본문 + 오른쪽 열 440, 사이 12. 읽기 줄 「이름 | 값」 */
+/* 상세는 왼쪽 본문과 오른쪽 열 440으로 이뤄지고 사이는 12입니다. 읽기 줄은 이름 | 값입니다. */
 .noslog-ui .nl-admin-detail {
     display: grid;
     gap: var(--nl-spacing-12);
@@ -884,7 +884,7 @@
     font-size: var(--nl-type-size-14);
     line-height: var(--nl-type-line-height-20);
 }
-/* 서랍 본문은 이미 안쪽 24 라 읽기 줄은 좌우를 비우지 않는다 */
+/* 서랍 본문은 이미 안쪽 24라서 읽기 줄은 좌우를 비우지 않습니다. */
 .noslog-ui .nl-admin-drawer__body .nl-admin-read-row {
     padding-inline: 0;
 }
@@ -897,7 +897,7 @@
     overflow-wrap: anywhere;
 }
 
-/* 오른쪽 서랍(Medusa Drawer): 화면 가장자리 8, 폭 560. 나타날 때 페이드만 */
+/* 오른쪽 서랍(Medusa Drawer)은 화면 가장자리 8, 폭 560이고 나타날 때 페이드만 씁니다. */
 .noslog-ui .nl-admin-drawer {
     --nl-admin-drawer-width: 560px;
     position: fixed;
@@ -954,7 +954,7 @@
     border-top: var(--nl-stroke-default) solid var(--nl-border-divider);
 }
 
-/* 삭제 확인(Supabase): 설명, 이름 입력, 전폭 위험 버튼 */
+/* 삭제 확인(Supabase)은 설명과 이름 입력과 전폭 위험 버튼으로 이뤄집니다. */
 .noslog-ui .nl-admin-delete {
     display: flex;
     flex-direction: column;

@@ -122,7 +122,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                     priority: 0.5,
                 })
             ),
-            // 이벤트 조회가 실패해도 나머지 사이트맵은 살린다
+            // 이벤트 조회가 실패해도 나머지 사이트맵은 살립니다.
             ...(await getSitemapEvents().catch(() => [])).flatMap((item) =>
                 localizedEntries(`/events/${item.id}`, {
                     lastModified: item.lastModified,

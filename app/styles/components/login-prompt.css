@@ -1,4 +1,4 @@
-/* 로그인 안내: 제목, 간격 4, 설명. 원 면, 아이콘 없음(안내, 상태 글은 글자만) */
+/* 로그인 안내는 제목, 간격 4, 설명 순서입니다. 원 면과 아이콘은 없습니다(안내와 상태 글은 글자만 씁니다). */
 .noslog-ui .nl-login-prompt {
     display: flex;
     flex-direction: column;

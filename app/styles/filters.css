@@ -1,11 +1,11 @@
-/* 정렬, 필터 트리거 행: 기본은 인라인 피어 gap 8 */
+/* 정렬과 필터 트리거 행은 기본이 인라인 피어이고 gap은 8 입니다 */
 .noslog-ui .nl-filter-toolbar {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: var(--nl-spacing-8);
 }
-/* 레일 안에서는 그룹 간격 16 + 그룹 자체 상단 16 으로 구분선 위아래가 같다 */
+/* 레일 안에서는 그룹 간격 16 에 그룹 자체 상단 16 을 더해 구분선 위아래가 같게 합니다 */
 .noslog-ui .nl-discovery__rail,
 .noslog-ui .nl-tier-rail {
     gap: var(--nl-spacing-16);

@@ -1,4 +1,4 @@
-/* 기준 설명 ⓘ: 보이는 아이콘 16, 누르는 영역만 컨트롤 높이 정사각(보이지 않고 자리도 차지하지 않는다) */
+/* 기준 설명 정보 아이콘은 보이는 아이콘이 16 이고, 누르는 영역만 컨트롤 높이 정사각입니다(보이지 않고 자리도 차지하지 않습니다) */
 .noslog-ui .nl-info-trigger {
     position: relative;
     display: inline-flex;
@@ -15,7 +15,7 @@
     position: absolute;
     inset: calc((var(--nl-icon-small) - var(--nl-control-height-small)) / 2);
 }
-/* 올림, 누름, 키 포커스: 아이콘 둘레 원 24 면(Spectrum 2 ContextualHelp). 면은 자리를 차지하지 않는다 */
+/* 올림, 누름, 키 포커스에서는 아이콘 둘레에 원 24 면이 깔립니다(Spectrum 2 ContextualHelp). 면은 자리를 차지하지 않습니다 */
 .noslog-ui .nl-info-trigger {
     isolation: isolate;
 }

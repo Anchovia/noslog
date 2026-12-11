@@ -1,11 +1,11 @@
-/* 상위 페이지로 돌아가는 링크: 폭은 내용만큼 (빈 공간 클릭이 이동으로 이어지지 않게) */
+/* 상위 페이지로 돌아가는 링크의 폭은 내용만큼입니다(빈 공간 클릭이 이동으로 이어지지 않게 합니다). */
 .noslog-ui .nl-back-link {
     display: flex;
     width: fit-content;
     align-items: center;
     gap: var(--nl-spacing-8);
     min-height: var(--nl-back-link-height);
-    /* 단독 링크: Spectrum 2 secondary 링크(.nl-link 와 같은 값). TSX 의 nl-muted 보다 뒤에 읽혀 이 색이 이긴다 */
+    /* 단독 링크는 Spectrum 2 secondary 링크(.nl-link와 같은 값)를 씁니다. TSX의 nl-muted보다 뒤에 읽혀서 이 색이 이깁니다. */
     color: var(--nl-content-default);
     font-weight: var(--nl-type-weight-medium);
     text-underline-offset: var(--nl-underline-offset);

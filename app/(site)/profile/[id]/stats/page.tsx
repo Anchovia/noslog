@@ -36,7 +36,7 @@ export async function generateMetadata({
     });
 }
 
-/** 프로필 「통계」 탭: 판정 요약, 랭크 분포, 레벨별 달성 전체 */
+/** 프로필 통계 탭은 판정 요약, 랭크 분포, 레벨별 달성 전체를 보여 줍니다. */
 export default async function ProfileStatsRoute({
     params,
 }: {
@@ -52,7 +52,7 @@ export default async function ProfileStatsRoute({
     ]);
     if (!profileData) notFound();
     const isOwner = session.id === profileData.user.id;
-    // 점수 비공개: 탭은 숨기지만 주소로 들어오면 개요와 같은 잠금
+    // 점수가 비공개이면 탭은 숨기지만 주소로 들어오면 개요와 같은 잠금을 보여 줍니다.
     if (!isOwner && profileData.user.hide_play_scores)
         return (
             <PublicProfilePage
@@ -68,7 +68,7 @@ export default async function ProfileStatsRoute({
     const [stats, pattern, ownerPrivate] = await Promise.all([
         getProfileStats(id),
         getProfilePatternSkill(id),
-        // 본인에게는 숨긴 플레이 횟수도 자물쇠와 함께
+        // 본인에게는 숨긴 플레이 횟수도 자물쇠와 함께 보여 줍니다.
         isOwner ? getOwnerPrivateFields(id) : null,
     ]);
     return (

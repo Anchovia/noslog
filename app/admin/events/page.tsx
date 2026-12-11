@@ -31,7 +31,7 @@ const LABELS: Record<EventStatus, string> = {
     approved: "공개",
     rejected: "반려",
 };
-// 관리자 화면의 시각은 한국 시간으로
+// 관리자 화면의 시각은 한국 시간으로 보입니다.
 const dateFormat = new Intl.DateTimeFormat("ko-KR", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -52,7 +52,7 @@ export default async function AdminEventsPage({
         status,
         adminPageArgs(page)
     );
-    // 승인 탭은 모두 공개 중이라 「공개 중」 칸을 다른 탭에서만 보인다
+    // 승인 탭은 모두 공개 중이라서 공개 중 칸은 다른 탭에서만 보입니다.
     const showLive = status !== "approved";
     return (
         <div className="nl-admin-stack">

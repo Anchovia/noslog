@@ -1,6 +1,6 @@
-/* Tailwind aliases only: the existing --nl-* tokens remain the source of truth.
-   The nl namespace preserves the meaning of existing utilities such as gap-16.
-   Use these utilities inside noslog-ui, including existing portal wrappers. */
+/* Tailwind 별칭만 둡니다. 기존 --nl-* 토큰이 값의 정본입니다.
+      nl 네임스페이스는 gap-16 같은 기존 유틸리티의 뜻을 그대로 둡니다.
+      이 유틸리티는 기존 포털 래퍼를 포함해 noslog-ui 안에서 씁니다. */
 @theme inline {
     --color-nl-canvas: var(--nl-surface-canvas);
     --color-nl-surface: var(--nl-surface-surface);
@@ -11,7 +11,7 @@
     --color-nl-divider: var(--nl-border-divider);
     --color-nl-input: var(--nl-border-input);
     --color-nl-error: var(--nl-feedback-destructive);
-    /* 관리자, 채보 에디터가 쓰던 옛 이름의 자리: 있는 토큰만 가리킨다 */
+    /* 관리자와 채보 에디터가 쓰던 옛 이름의 자리이며 있는 토큰만 가리킵니다. */
     --color-nl-disabled: var(--nl-content-disabled);
     --color-nl-primary: var(--nl-primary-default);
     --color-nl-on-primary: var(--nl-primary-on-primary);
@@ -45,7 +45,7 @@
     --radius-nl-large: var(--nl-radius-large);
     --radius-nl-overlay: var(--nl-radius-overlay);
     --radius-nl-full: var(--nl-radius-full);
-    /* 선 두께, 층, 그림자: border-nl-stroke, z-nl-sticky, shadow-nl-overlay */
+    /* 선 두께, 층, 그림자 유틸리티는 border-nl-stroke, z-nl-sticky, shadow-nl-overlay입니다. */
     --border-width-nl-stroke: var(--nl-stroke-default);
     --border-width-nl-stroke-strong: var(--nl-stroke-strong);
     --ring-width-nl-stroke: var(--nl-stroke-default);
@@ -59,7 +59,7 @@
     --transition-duration-nl-state: var(--nl-motion-duration-d3);
     --transition-duration-nl-move: var(--nl-motion-duration-d4);
     --ease-nl-enter: var(--nl-ease-enter);
-    /* ① 올림 색을 Tailwind transition-colors 로 쓴 곳도 같은 곡선 */
+    /* 올림 색을 Tailwind transition-colors로 쓴 곳도 같은 곡선을 씁니다. */
     --default-transition-timing-function: var(--nl-ease-easing);
     --font-nl-mono: var(--nl-font-family-mono);
 }

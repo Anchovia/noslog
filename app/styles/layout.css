@@ -1,4 +1,4 @@
-/* ③ ≡ 창 = 떠 있는 메뉴: 열 때 페이드 + .95 에서 커짐(원점은 ≡ 단추 쪽), 닫을 때 페이드 + .95 로 줄어듦. 폰 뒤 어둠은 페이드만 */
+/* 메뉴 창(세 줄 단추로 여는 떠 있는 메뉴)은 열 때 페이드와 .95에서 커지고(원점은 단추 쪽), 닫을 때 페이드와 .95로 줄어듭니다. 폰 뒤 어둠은 페이드만 씁니다 */
 .noslog-ui .nl-destinations {
     transform-origin: top right;
 }
@@ -58,7 +58,7 @@
 .noslog-ui .nl-container--reading {
     max-width: var(--nl-container-reading);
 }
-/* 페이지 제목(또는 제목 + 설명), 첫 내용 16: 컨테이너 간격(구역 사이)을 제목 아래에서만 16 으로 */
+/* 페이지 제목(또는 제목과 설명)과 첫 내용은 16입니다. 컨테이너 간격(구역 사이)을 제목 아래에서만 16으로 둡니다 */
 .noslog-ui .nl-container > :is(.nl-page-title, .nl-page-heading) {
     margin-bottom: calc(var(--nl-spacing-16) - var(--nl-space-section));
 }
@@ -75,7 +75,7 @@
     left: var(--nl-spacing-8);
     z-index: var(--nl-window-layer);
     transform: translateY(-200%);
-    /* 주 버튼 모양: 원 끝이라 좌우 안쪽 = 높이 ÷ 2 */
+    /* 주 버튼 모양은 원 끝이라 좌우 안쪽이 높이의 절반입니다 */
     display: flex;
     min-height: var(--nl-control-height-large);
     align-items: center;
@@ -94,13 +94,13 @@
     z-index: var(--nl-attached-layer);
     height: var(--nl-header-height);
     flex-shrink: 0;
-    /* 헤더: 바탕보다 한 단계 밝은 면, 아래 선 없음(Steam). 가운데 띠(__bar)도 같은 면 */
+    /* 헤더는 바탕보다 한 단계 밝은 면이고 아래 선이 없습니다(Steam). 가운데 띠(__bar)도 같은 면입니다 */
     background: var(--nl-surface-surface);
 }
 .noslog-ui .nl-header__interaction {
     position: relative;
 }
-/* 앵커, 포커스 이동이 sticky 헤더에 가리지 않게: 스크롤하는 요소가 html 이라 전역 한 곳에 둔다 */
+/* 앵커와 포커스 이동이 sticky 헤더에 가리지 않게 합니다. 스크롤하는 요소가 html이라 전역 한 곳에 둡니다 */
 html:has(.noslog-ui .nl-header) {
     scroll-padding-top: var(--nl-header-height);
 }
@@ -114,7 +114,7 @@ html:has(.noslog-ui .nl-header) {
     padding: var(--nl-spacing-8) var(--nl-page-margin);
     background: var(--nl-surface-surface);
 }
-/* 채보 에디터 옛 셸 헤더: 좌우 여백, 1056 이상 늘 보임은 셸 헤더와 같은 폭 단계 */
+/* 채보 에디터 옛 셸 헤더는 좌우 여백이 있고, 1056 이상에서 늘 보이는 것은 셸 헤더와 같은 폭 단계입니다 */
 .noslog-ui .nl-editor-header {
     padding-inline: var(--nl-page-margin);
 }
@@ -127,7 +127,7 @@ html:has(.noslog-ui .nl-header) {
     color: var(--nl-content-default);
     flex-shrink: 0;
 }
-/* NosLog 아이콘: 채운 원 = 로고 색, 고양이 = 바탕색. 크기는 감싼 칸이 정한다 */
+/* NosLog 아이콘은 채운 원이 로고 색이고 고양이가 바탕색입니다. 크기는 감싼 칸이 정합니다 */
 .noslog-ui .nl-brand-mark {
     display: block;
     width: 100%;
@@ -139,7 +139,7 @@ html:has(.noslog-ui .nl-header) {
 .noslog-ui .nl-brand-mark__cat {
     fill: var(--nl-surface-canvas);
 }
-/* 넓은 화면 헤더 메뉴: 1056 이상에서 이동 메뉴를 로고 옆에 나란히. 그 아래 폭은 ≡ 안에만 */
+/* 넓은 화면 헤더 메뉴는 1056 이상에서 이동 메뉴를 로고 옆에 나란히 놓습니다. 그 아래 폭은 세 줄 단추 안에만 있습니다 */
 .noslog-ui .nl-header__nav {
     display: none;
 }
@@ -148,7 +148,7 @@ html:has(.noslog-ui .nl-header) {
     gap: var(--nl-spacing-8);
     align-items: center;
 }
-/* 헤더 오른쪽 프로필, 로그인, ≡ = 컨트롤 높이(같은 줄 메뉴와 한 단계) */
+/* 헤더 오른쪽의 프로필, 로그인, 세 줄 단추는 컨트롤 높이입니다(같은 줄 메뉴와 한 단계) */
 .noslog-ui .nl-account {
     display: flex;
     width: var(--nl-control-height-large);
@@ -179,7 +179,7 @@ html:has(.noslog-ui .nl-header) {
     width: var(--nl-icon-large);
     height: var(--nl-icon-large);
 }
-/* 로그인, 헤더 이동, ≡ = Spectrum 2 ActionButton quiet. 키 포커스, 누름도 올림과 같은 색, hover 만 미디어 쿼리 안 */
+/* 로그인, 헤더 이동, 세 줄 단추는 Spectrum 2 ActionButton quiet 모양입니다. 키 포커스와 누름도 올림과 같은 색이고 hover만 미디어 쿼리 안에 있습니다 */
 .noslog-ui
     :is(.nl-login, .nl-header__nav-item, .nl-nav-trigger):is(
         :focus-visible,
@@ -211,11 +211,11 @@ html:has(.noslog-ui .nl-header) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--nl-spacing-4);
     padding: var(--nl-spacing-8);
-    /* 폰은 헤더 바로 아래에 붙으므로 위 모서리, 위 선이 없다 */
+    /* 폰은 헤더 바로 아래에 붙으므로 위 모서리와 위 선이 없습니다 */
     border-radius: 0 0 var(--nl-radius-large) var(--nl-radius-large);
     background: var(--nl-surface-elevated);
     box-shadow: var(--nl-overlay-shadow);
-    /* 고대비 모드는 그림자 둘레를 지우므로 그때만 보이는 투명 둘레(대화상자와 같다) */
+    /* 고대비 모드는 그림자 둘레를 지우므로 그때만 보이는 투명 둘레를 둡니다(대화상자와 같습니다) */
     outline: var(--nl-stroke-default) solid transparent;
     outline-offset: calc(var(--nl-stroke-default) * -1);
     max-height: calc(100dvh - var(--nl-header-height) - var(--nl-spacing-16));
@@ -232,7 +232,7 @@ html:has(.noslog-ui .nl-header) {
     text-align: start;
     font-weight: var(--nl-type-weight-regular);
 }
-/* ≡ 이동 줄 = Spectrum 2 메뉴 항목. 올림, 키 포커스, 누름 = interaction/row 면, 글자 content/strong */
+/* 세 줄 단추의 이동 줄은 Spectrum 2 메뉴 항목입니다. 올림, 키 포커스, 누름은 interaction/row 면이고 글자는 content/strong입니다 */
 .noslog-ui .nl-destination:is(:focus-visible, :active) {
     background: var(--nl-press-row);
     color: var(--nl-content-strong);
@@ -243,7 +243,7 @@ html:has(.noslog-ui .nl-header) {
         color: var(--nl-content-strong);
     }
 }
-/* 지금 화면: 공용 nl-selected--inverse. 줄 기본 굵기가 더 무거워 굵기만 다시 주고, 올림, 포커스, 누름 때는 반전 면 올림 값 */
+/* 지금 화면은 공용 nl-selected--inverse를 씁니다. 줄 기본 굵기가 더 무거워 굵기만 다시 주고, 올림과 포커스와 누름 때는 반전 면 올림 값을 씁니다 */
 .noslog-ui .nl-destination[aria-current="page"] {
     font-weight: var(--nl-type-weight-bold);
 }
@@ -268,7 +268,7 @@ html:has(.noslog-ui .nl-header) {
     height: var(--nl-stroke-default);
     background: var(--nl-border-divider);
 }
-/* 푸터: 헤더와 같은 면, 위 선 없음(Steam) */
+/* 푸터는 헤더와 같은 면이고 위 선이 없습니다(Steam) */
 .noslog-ui .nl-footer {
     background: var(--nl-surface-surface);
 }
@@ -294,7 +294,7 @@ html:has(.noslog-ui .nl-header) {
     color: var(--nl-content-default);
     text-underline-offset: var(--nl-underline-offset);
 }
-/* 푸터 링크: 글자 2단 medium, 평소 밑줄이 없다, 올림 때 밑줄. 처리방침 링크만 글자 1단 bold(nl-emphasis-label)로 구별 */
+/* 푸터 링크는 글자 2단 medium이고 평소 밑줄이 없으며 올림 때 밑줄이 생깁니다. 처리방침 링크만 글자 1단 bold(nl-emphasis-label)로 구별합니다 */
 .noslog-ui .nl-footer__links a:not(.nl-emphasis-label) {
     font-weight: var(--nl-type-weight-medium);
 }
@@ -319,7 +319,7 @@ html:has(.noslog-ui .nl-header) {
     min-width: 0;
     text-align: center;
 }
-/* 헤더 메뉴 이동 줄: 1055 이하 medium 40, 1056 이상 large 48 */
+/* 헤더 메뉴 이동 줄은 1055 이하에서 medium 40, 1056 이상에서 large 48입니다 */
 @media (min-width: 1056px) {
     .noslog-ui .nl-destination {
         min-height: var(--nl-control-height-large);
@@ -341,7 +341,7 @@ html:has(.noslog-ui .nl-header) {
         color: var(--nl-content-default);
         white-space: nowrap;
     }
-    /* 1056 이상 머리 오른쪽: 로그인, ≡ 높이 48, 로그인 글자 strong */
+    /* 1056 이상 머리 오른쪽에서는 로그인과 세 줄 단추 높이가 48이고 로그인 글자는 strong입니다 */
     .noslog-ui .nl-login {
         height: var(--nl-control-height-large);
         color: var(--nl-content-strong);
@@ -350,7 +350,7 @@ html:has(.noslog-ui .nl-header) {
         width: var(--nl-control-height-large);
         height: var(--nl-control-height-large);
     }
-    /* :where: 지금 위치도 올림, 포커스, 누름 때는 위 규칙의 gray-900 을 받게 */
+    /* :where를 써서 지금 위치도 올림, 포커스, 누름 때는 위 규칙의 gray-900을 받게 합니다 */
     .noslog-ui .nl-header__nav-item:where([aria-current="page"]) {
         color: var(--nl-content-default);
         font-weight: var(--nl-type-weight-strong);
@@ -366,7 +366,7 @@ html:has(.noslog-ui .nl-header) {
         box-shadow: var(--nl-overlay-shadow);
     }
 }
-/* 1056 이상 ≡ 창은 설정, 피드백, 관리자만 담는 한 열. 위치는 672 이상과 같이 헤더 아래 8 */
+/* 1056 이상에서 세 줄 단추 창은 설정, 피드백, 관리자만 담는 한 열입니다. 위치는 672 이상과 같이 헤더 아래 8입니다 */
 @media (min-width: 1056px) {
     .noslog-ui .nl-destinations {
         width: 248px;

@@ -38,7 +38,7 @@ export async function GET(request: Request) {
         },
         async () => {
             const session = await getSession();
-            // 답글: 의견 하나의 답글 목록
+            // 답글은 의견 하나의 답글 목록입니다.
             if (params.get("area") === "replies") {
                 const replies = opinionReplyQuerySchema.safeParse(
                     Object.fromEntries(params)

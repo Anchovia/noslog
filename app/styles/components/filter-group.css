@@ -1,7 +1,7 @@
-/* 필터, 정렬 공통 문법: FilterGroup, FilterChips, SortMenu, AppliedTokens, FilterSurface
-   그릇(전체 레이어, 레일, 팝오버)은 페이지별 결정을 유지하고 안쪽 문법만 여기서 통일한다 */
-/* 그룹: 제목 component-title + 오른쪽 슬롯(제목, 내용 8). 형제 사이는 1px divider 위아래 같은 값:
-   레일, 팝오버 16(그릇 gap 16 + 그룹 padding 16), 전체 화면 창 24 */
+/* 필터와 정렬 공통 문법은 FilterGroup, FilterChips, SortMenu, AppliedTokens, FilterSurface가 함께 씁니다.
+   그릇(전체 레이어, 레일, 팝오버)은 페이지별 결정을 유지하고 안쪽 문법만 여기서 통일합니다. */
+/* 그룹은 제목 component-title에 오른쪽 슬롯을 두고(제목과 내용 사이 8) 형제 사이에는 1px divider를 위아래 같은 값으로 둡니다.
+   레일과 팝오버는 16(그릇 gap 16과 그룹 padding 16)이고 전체 화면 창은 24입니다. */
 .noslog-ui .nl-filter-group {
     display: flex;
     flex-direction: column;
@@ -30,7 +30,7 @@
     gap: var(--nl-spacing-16);
     color: var(--nl-content-subdued);
 }
-/* 「초기화」 같은 단독 링크 = Spectrum 2 secondary 링크(.nl-link 와 같은 값) */
+/* 초기화 같은 단독 링크는 Spectrum 2 secondary 링크(.nl-link와 같은 값)를 씁니다. */
 .noslog-ui .nl-filter-group__aside button,
 .noslog-ui .nl-filter-group__aside a:not(.nl-heading-link) {
     position: relative;
@@ -60,7 +60,7 @@
         text-decoration: underline;
     }
 }
-/* 접는 그룹: 제목 줄 전체가 접기 단추(누르는 자리), 오른쪽 끝에 접기 아이콘(눌림은 아래 제목 줄 단추가 받는다). 「초기화」 는 그 위에서 따로 눌린다 */
+/* 접는 그룹은 제목 줄 전체가 접기 단추(누르는 자리)이고 오른쪽 끝에 접기 아이콘을 둡니다(눌림은 아래 제목 줄 단추가 받습니다). 초기화 단추는 그 위에서 따로 눌립니다. */
 .noslog-ui .nl-filter-group__head:has(.nl-filter-group__toggle) {
     position: relative;
 }
@@ -90,7 +90,7 @@
 .noslog-ui .nl-filter-group__chevron[data-open="true"] {
     transform: rotate(180deg);
 }
-/* 펼친 그룹은 머리 아래에 구분선 하나: 닫힌 그룹은 머리만이고 선이 없다 */
+/* 펼친 그룹은 머리 아래에 구분선 하나를 둡니다. 닫힌 그룹은 머리만 있고 선이 없습니다. */
 .noslog-ui
     .nl-filter-group__head:has(.nl-filter-group__toggle[aria-expanded="true"]) {
     border-bottom: var(--nl-stroke-default) solid var(--nl-border-divider);

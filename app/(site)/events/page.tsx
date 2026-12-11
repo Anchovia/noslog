@@ -21,7 +21,7 @@ export async function generateMetadata() {
         path: localizePath("/events", locale),
     });
 }
-// 하위 라우트(mine, new, edit)에 목록 틀이 번지지 않게 loading.tsx 대신 이 페이지 안에서만 Suspense 로 감싼다
+// 하위 라우트(mine, new, edit)에 목록 틀이 번지지 않게 loading.tsx 대신 이 페이지 안에서만 Suspense로 감쌉니다.
 export default function EventsPage({ searchParams }: { searchParams: Search }) {
     return (
         <Suspense fallback={<EventBoardLoading />}>

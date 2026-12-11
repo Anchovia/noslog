@@ -7,7 +7,7 @@
     padding-block: var(--nl-spacing-8);
     text-align: start;
 }
-/* 표 머리: 보조 글자(Spectrum 2 gray-700) */
+/* 표 머리는 보조 글자(Spectrum 2 gray-700)를 씁니다. */
 .noslog-ui .nl-chart-table thead th {
     color: var(--nl-content-subdued);
 }

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
-// 색: 바탕 토큰 surface/canvas(#000000), 아이콘 192, 512 + maskable.
-// 로고 원은 지름 68% 라 maskable 안전 영역(지름 80%) 안에 들어가 512 를 그대로 maskable 로도 쓴다
+// 색은 바탕 토큰 surface/canvas(#000000)이고 아이콘은 192, 512와 maskable입니다.
+// 로고 원은 지름 68%라 maskable 안전 영역(지름 80%) 안에 들어가므로 512를 그대로 maskable로도 씁니다.
 export default function manifest(): MetadataRoute.Manifest {
     return {
         name: "NosLog",

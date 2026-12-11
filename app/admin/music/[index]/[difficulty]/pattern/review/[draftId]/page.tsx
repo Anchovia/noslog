@@ -7,8 +7,8 @@ import { getNameLabels } from "@/features/contributions/server/contribution-poin
 import { requireAdmin } from "@/lib/admin";
 
 /**
- * 유저 채보 초안 검토: 같은 에디터를 읽기 전용 검토 모드로.
- * 시각 댓글을 남기고 「수정 요청」 또는 「공개」 한다.
+ * 유저 채보 초안을 검토합니다. 같은 에디터를 읽기 전용 검토 모드로 보여 줍니다.
+ * 시각 댓글을 남기고 수정 요청 또는 공개를 합니다.
  */
 export default async function AdminChartDraftReviewPage({
     params,

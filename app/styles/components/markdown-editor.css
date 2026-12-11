@@ -2,9 +2,9 @@
     outline: var(--nl-stroke-strong) solid var(--nl-focus-ring);
     outline-offset: 0;
 }
-/* 마크다운 입력(MarkdownEditor): 「쓰기 / 미리보기」 탭 + 서식 버튼, GitHub 구조를 우리 규격으로.
-   상자 = 입력칸 경계, 모서리, 면 입력 면. 머리 줄 = 가라앉은 면 + 아래 divider, 탭, 서식 버튼 모두 컨트롤 L(한 줄 한 단계).
-   입력 = 본문 글자, 안쪽 8/12(입력칸 글자 자리), 처음 8줄, 글 따라 늘어남. 포커스는 상자 둘레에 붙은 링이 그려진다(경계 색은 그대로) */
+/* 마크다운 입력(MarkdownEditor)은 쓰기와 미리보기 탭과 서식 버튼으로 이루며 GitHub 구조를 우리 규격으로 옮겼습니다.
+   상자는 입력칸 경계, 모서리, 면 입력 면을 씁니다. 머리 줄은 가라앉은 면과 아래 divider를 쓰고 탭과 서식 버튼은 모두 컨트롤 L(한 줄 한 단계)입니다.
+   입력은 본문 글자와 안쪽 8/12(입력칸 글자 자리)를 쓰고 처음 8줄에서 글을 따라 늘어납니다. 포커스는 상자 둘레에 붙은 링으로 그립니다(경계 색은 그대로입니다) */
 .noslog-ui .nl-markdown-editor {
     min-width: 0;
     overflow: hidden;
@@ -15,7 +15,7 @@
 .noslog-ui .nl-markdown-editor[data-invalid] {
     border-color: var(--nl-feedback-destructive);
 }
-/* 읽기 전용(보내는 중) = 입력칸 읽기 전용과 같이 경계 투명, surface/surface */
+/* 읽기 전용(보내는 중)은 입력칸 읽기 전용과 같이 경계가 투명하고 surface/surface를 씁니다 */
 .noslog-ui .nl-markdown-editor[data-readonly] {
     border-color: transparent;
     background: var(--nl-surface-surface);
@@ -38,7 +38,7 @@
 .noslog-ui .nl-markdown-editor__tools::-webkit-scrollbar {
     display: none;
 }
-/* 입력 높이: 8줄에서 시작해 35줄까지 늘고, 그 뒤로는 칸 안에서 스크롤 */
+/* 입력 높이는 8줄에서 시작해 35줄까지 늘고, 그 뒤로는 칸 안에서 스크롤합니다 */
 .noslog-ui .nl-markdown-editor__input {
     display: block;
     width: 100%;
@@ -63,9 +63,9 @@
 .noslog-ui .nl-markdown-editor__input[hidden] {
     display: none;
 }
-/* 미리보기: 전체 화면 창 안에서 공개 화면과 같은 폭(읽기 폭)으로 그린다 */
+/* 미리보기는 전체 화면 창 안에서 공개 화면과 같은 폭(읽기 폭)으로 그립니다 */
 .noslog-ui .nl-markdown-editor__preview {
-    /* width 없이 가운데 정렬만 두면 세로 flex 안에서 내용 크기로 커져 창을 넘는다 */
+    /* width 없이 가운데 정렬만 두면 세로 flex 안에서 내용 크기로 커져 창을 넘습니다 */
     width: 100%;
     min-width: 0;
     max-width: var(--nl-container-reading);

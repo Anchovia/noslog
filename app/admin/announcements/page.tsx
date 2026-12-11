@@ -27,7 +27,7 @@ import {
     parseAdminPage,
 } from "@/lib/admin/page";
 
-// 관리자 화면의 시각은 서버 시간대와 무관하게 한국 시간으로
+// 관리자 화면의 시각은 서버 시간대와 무관하게 한국 시간으로 보입니다.
 const dateFormat = new Intl.DateTimeFormat("ko-KR", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -44,11 +44,11 @@ export default async function AdminAnnouncementsPage({
     const page = parseAdminPage((await searchParams).page);
     const { announcements, totalCount, published } =
         await listAdminAnnouncements(page);
-    // 공개 화면과 같은 판정으로 「실제로 보이는가」 를 계한다
+    // 공개 화면과 같은 판정으로 실제로 보이는지 계산합니다.
     const visible = eligibleAnnouncements(published, now);
     const home = selectHomeAnnouncements(visible, now);
     const visibleIds = new Set(visible.map((item) => item.id));
-    // 중대 공지는 목록 맨 위 고정으로 들어 있다(홈 배너는 뺌)
+    // 중대 공지는 목록 맨 위 고정으로 들어 있습니다(홈 배너는 뺍니다).
     const homeIds = new Set(home.list.map((item) => item.record.id));
 
     return (

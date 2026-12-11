@@ -1,4 +1,4 @@
-/* 이벤트 게시판, 글쓰기. 목록 = 「소식」 입구 탭, 상태 칩, 배너 카드, 상세 = 공지 상세 문법 */
+/* 이벤트 게시판과 글쓰기 스타일입니다. 목록은 소식 입구 탭, 상태 칩, 배너 카드로 이루어지고 상세는 공지 상세 문법을 따릅니다. */
 .noslog-ui .nl-events {
     padding-bottom: var(--nl-page-bottom);
 }
@@ -15,7 +15,7 @@
     gap: var(--nl-spacing-12);
     min-width: 0;
 }
-/* 배너 카드: 폰 한 열, 672 이상 두 열, 1056 이상 세 열(한 장 376). 카드 사이 12 */
+/* 배너 카드는 폰에서 한 열, 672 이상에서 두 열, 1056 이상에서 세 열입니다(한 장 376). 카드 사이는 12입니다. */
 .noslog-ui .nl-events__cards {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -31,7 +31,7 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
-/* 이벤트 카드 한 부품(홈, 목록) = 면 elevated, 놓인 것 그림자, 모서리 large. 배너, 그림 아래 칸(높이 77, 위 1px 선, 가운데, 제목, 간격 4, 기간) */
+/* 이벤트 카드 한 부품(홈, 목록)은 면 elevated, 놓인 것 그림자, 모서리 large입니다. 배너와 그림 아래 칸(높이 77, 위 1px 선, 가운데 정렬, 제목, 간격 4, 기간)으로 이루어집니다. */
 .noslog-ui .nl-event-card {
     position: relative;
     display: flex;
@@ -60,7 +60,7 @@
 .noslog-ui .nl-event-card__caption > * {
     max-width: 100%;
 }
-/* 누르는 카드 올림, 누름, 키 포커스 = 겹침(interaction/row), 그림자가 없다 */
+/* 누르는 카드의 올림, 누름, 키 포커스는 겹침(interaction/row)으로 나타내며 그림자는 없습니다. */
 .noslog-ui .nl-event-card::after {
     content: "";
     position: absolute;
@@ -86,7 +86,7 @@
     border-radius: 0;
     background: var(--nl-surface-control);
 }
-/* 대표 이미지 2.4 : 1: 모서리 large, 둘레가 없다. 없으면 같은 비율의 elevated 면(카드 안에서는 surface/control) */
+/* 대표 이미지는 2.4 대 1이고 모서리 large에 둘레가 없습니다. 이미지가 없으면 같은 비율의 elevated 면을 씁니다(카드 안에서는 surface/control). */
 .noslog-ui .nl-event-banner {
     position: relative;
     width: 100%;
@@ -96,7 +96,7 @@
     border-radius: var(--nl-radius-large);
     background: var(--nl-surface-elevated);
 }
-/* ⑰ 카드 그림 올림: 카드 틀은 그대로, 안쪽 그림만 커진다 */
+/* 카드 그림을 올리면 카드 틀은 그대로 두고 안쪽 그림만 커집니다. */
 @media (hover: hover) {
     .noslog-ui .nl-event-card:hover > .nl-event-banner img {
         scale: var(--nl-motion-scale-card-media);
@@ -108,7 +108,7 @@
     height: 100%;
     object-fit: cover;
 }
-/* 상세: 구역 사이 40(머리, 배너, 본문), 본문 글자색 strong. 공지 상세가 같은 틀을 쓴다 */
+/* 상세는 구역 사이를 40(머리, 배너, 본문)으로 두고 본문 글자색은 strong입니다. 공지 상세가 같은 틀을 씁니다. */
 .noslog-ui :is(.nl-events__detail, .nl-announcements__detail) {
     display: flex;
     flex-direction: column;
@@ -125,7 +125,7 @@
     .nl-announcement-body {
     color: var(--nl-content-strong);
 }
-/* 머리: 가운데 정렬: 상태 꼬리표, 16, 제목, 12, 작성자, 기간 16/24 기본 글자색 */
+/* 머리는 가운데 정렬입니다. 상태 꼬리표, 16, 제목, 12, 작성자, 기간 16/24 순이며 기본 글자색을 씁니다. */
 .noslog-ui :is(.nl-events__heading, .nl-announcements__heading) {
     display: flex;
     flex-direction: column;
@@ -145,11 +145,11 @@
     line-height: var(--nl-type-line-height-24);
     color: var(--nl-content-default);
 }
-/* 글쓰기: 검토 메모 상자, 내용 16(열 안 상자 사이). 컨테이너 간격(구역 사이)에서 당긴다 */
+/* 글쓰기의 검토 메모 상자는 내용 간격이 16입니다(열 안 상자 사이). 컨테이너 간격(구역 사이)에서 당겨 옵니다. */
 .noslog-ui .nl-events > .nl-status + * {
     margin-top: calc(var(--nl-space-box-gap) - var(--nl-space-section));
 }
-/* 반려된 글: 안내, 간격 16, 「삭제」 */
+/* 반려된 글에는 안내, 간격 16, 삭제 버튼을 둡니다. */
 .noslog-ui .nl-events__rejected {
     display: flex;
     flex-direction: column;
@@ -162,7 +162,7 @@
     gap: var(--nl-spacing-8);
 }
 
-/* 정렬(왼쪽 끝) + 칩 줄(오른쪽 끝) */
+/* 정렬은 왼쪽 끝에, 칩 줄은 오른쪽 끝에 둡니다. */
 .noslog-ui .nl-events__filters {
     display: flex;
     align-items: center;
@@ -170,7 +170,7 @@
     gap: var(--nl-spacing-12);
     flex-wrap: wrap;
 }
-/* 내 글 줄: 높이 44, 제목, 상태 96, 날짜 110 */
+/* 내 글 줄은 높이 44이고 제목, 상태 96, 날짜 110으로 나눕니다. */
 .noslog-ui .nl-my-events__row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 96px 110px;
@@ -198,7 +198,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
 }
-/* 넓은 폭: 처리방침, 설정과 같은 틀. 왼쪽 사이드바 272, 오른쪽 글 쓰는 열 768, 위 막대는 글 쓰는 열 위 */
+/* 넓은 폭은 처리방침, 설정과 같은 틀입니다. 왼쪽 사이드바는 272, 오른쪽 글 쓰는 열은 768이고 위 막대는 글 쓰는 열 위에 놓입니다. */
 @media (min-width: 1056px) {
     .noslog-ui .nl-event-editor {
         grid-template-columns:
@@ -432,7 +432,7 @@
     margin-inline: auto;
 }
 
-/* 상세 머리 글줄(공지, 이벤트): 폰 폭(672 미만)은 「 · 」 없이 항목마다 한 줄 */
+/* 상세 머리 글줄(공지, 이벤트)은 폰 폭(672 미만)에서 가운뎃점 없이 항목마다 한 줄로 둡니다. */
 @media (max-width: 671.98px) {
     .noslog-ui .nl-post-meta__item {
         display: block;
@@ -442,7 +442,7 @@
     }
 }
 
-/* 이벤트 글쓰기 폰 폭(672 미만): 위 막대는 「게시 요청」 만 남기고 도움말, 임시저장, 미리보기를 ⋯ 로, 서식 막대는 소제목, 굵게, 기울임, 취소선만 앞에 두고 나머지를 ⋯ 로 */
+/* 이벤트 글쓰기 폰 폭(672 미만)에서는 위 막대에 게시 요청 버튼만 남기고 도움말, 임시저장, 미리보기를 더보기 메뉴로 옮깁니다. 서식 막대는 소제목, 굵게, 기울임, 취소선만 앞에 두고 나머지를 더보기 메뉴로 옮깁니다. */
 .noslog-ui .nl-event-editor__bar-tools {
     display: contents;
 }

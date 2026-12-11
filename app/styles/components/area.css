@@ -1,4 +1,4 @@
-/* 1단 탭 구역(AreaTabs): 탭, 간격 24, 내용. 악곡 상세, 피드백 창 */
+/* 1단 탭 구역(AreaTabs)은 탭, 간격 24, 내용 순서입니다. 악곡 상세와 피드백 창에 씁니다. */
 .noslog-ui .nl-area {
     display: flex;
     flex-direction: column;

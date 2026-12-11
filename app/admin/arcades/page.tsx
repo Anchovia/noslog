@@ -22,7 +22,7 @@ export default async function AdminArcadesPage({
             arcades={arcades.map((arcade) => ({
                 id: arcade.id,
                 name: arcade.name,
-                // 지역, 주소는 공개 정보가 정본
+                // 지역과 주소는 공개 정보가 정본입니다.
                 region: arcade.publicDetails?.administrativeArea ?? null,
                 address: arcade.publicDetails?.addressLines.join("\n") || null,
                 latitude: arcade.latitude,

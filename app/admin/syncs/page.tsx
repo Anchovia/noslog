@@ -60,7 +60,7 @@ export default async function AdminSyncsPage({
 
     return (
         <div className="nl-admin-stack">
-            {/* 업적 다시 판정: 배포 뒤 첫 판정, 기준 수치를 바꾼 뒤 */}
+            {/* 업적 다시 판정은 배포 뒤 첫 판정과 기준 수치를 바꾼 뒤에 씁니다. */}
             <AchievementRejudgePanel />
             <section className="grid grid-cols-2 gap-nl-8">
                 {summaries.map((summary) => (

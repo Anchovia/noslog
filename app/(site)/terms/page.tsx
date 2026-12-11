@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     });
 }
 
-// 하위 라우트(history)에 문서 틀이 번지지 않게 loading.tsx 대신 이 페이지 안에서만 Suspense 로 감싼다
+// 하위 라우트(history)에 문서 틀이 번지지 않게 loading.tsx 대신 이 페이지 안에서만 Suspense로 감쌉니다.
 export default function TermsRoute() {
     return (
         <Suspense fallback={<PolicyLoading kind="terms" />}>

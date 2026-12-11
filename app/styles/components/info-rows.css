@@ -1,6 +1,6 @@
-/* 정보 창 줄 목록(GitHub, GitLab, tldraw, Excalidraw 도움말 창)
-   소제목(metadata), 간격 8, 구분선 줄 목록. 줄 = 이름 칸(가장 긴 이름 폭으로 맞춤), 값/설명 칸, 줄 안 위아래 0, 좌우 4,
-   줄 사이 12(목록 줄 규칙). --value = 값을 오른쪽 끝에 */
+/* 정보 창 줄 목록(GitHub, GitLab, tldraw, Excalidraw 도움말 창)입니다.
+   소제목(metadata), 간격 8, 구분선 줄 목록으로 이뤄지고 줄은 이름 칸(가장 긴 이름 폭으로 맞춤), 값/설명 칸, 줄 안 위아래 0, 좌우 4를 둡니다.
+   줄 사이는 12(목록 줄 규칙)이고 --value는 값을 오른쪽 끝에 놓습니다. */
 .noslog-ui .nl-info-section {
     display: flex;
     flex-direction: column;

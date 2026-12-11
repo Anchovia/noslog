@@ -1,11 +1,11 @@
-/* 표 머리 면: 순위표, 곡 상세 순위표, 프로필 기록 표, 악곡 상세 기록 표의 머리 줄은 한 단계 위 면(`surface/control`)을 칠한다.
-   칸 사이 세로 구분선은 두지 않는다. 표 머리 규칙은 여기 한 곳이다 */
+/* 표 머리 면은 순위표, 곡 상세 순위표, 프로필 기록 표, 악곡 상세 기록 표의 머리 줄에 한 단계 위 면(`surface/control`)을 칠합니다.
+   칸 사이 세로 구분선은 두지 않습니다. 표 머리 규칙은 여기 한 곳입니다 */
 .noslog-ui .nl-ranking-head,
 .noslog-ui .nl-profile-play-head,
 .noslog-ui .nl-recent-plays__table thead th {
     background: var(--nl-surface-control);
 }
-/* 프로필 기록 표 머리 칸은 열 폭 전체를 차지해야 글자 맞춤이 몸 줄과 같은 열에 놓인다 */
+/* 프로필 기록 표 머리 칸은 열 폭 전체를 차지해야 글자 맞춤이 몸 줄과 같은 열에 놓입니다 */
 .noslog-ui .nl-profile-play-head > * {
     justify-self: stretch;
 }

@@ -19,7 +19,7 @@ export async function generateMetadata() {
 }
 
 async function requestOrigin() {
-    // 주소에 동기화 토큰이 실리므로 요청 헤더보다 설정한 주소를 먼저 쓴다
+    // 주소에 동기화 토큰이 실리므로 요청 헤더보다 설정한 주소를 먼저 씁니다.
     if (serverEnv.APP_URL) return serverEnv.APP_URL.replace(/\/$/, "");
     const requestHeaders = await headers();
     const host =
@@ -48,7 +48,7 @@ export default async function BookmarkletPage() {
         createSyncToken({
             userId: user.id,
             version: user.syncTokenVersion,
-            // getUser 가 2단계 없는 관리자를 user 로 낮추므로 admin 이면 2단계가 켜진 세션이다
+            // getUser가 2단계 없는 관리자를 user로 낮추므로 admin이면 2단계가 켜진 세션입니다.
             adminMfa: user.role === "admin" ? true : undefined,
         }),
         locale

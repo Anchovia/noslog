@@ -37,9 +37,9 @@ export async function generateMetadata({
 }
 
 /**
- * 프로필 「활동」 탭: 활동 달력, 요약, 최근 플레이(한 판씩). 「플레이 활동 비공개」 면 남에게는 탭이 없고 주소로 들어오면 잠금
- * (본인에게는 보인다),
- * 점수 비공개 프로필을 남이 보면 달력, 요약만(점수가 있는 목록이 없다)
+ * 프로필 활동 탭은 활동 달력, 요약, 최근 플레이(한 판씩)를 보입니다. 플레이 활동 비공개면 남에게는 탭이 없고 주소로 들어오면 잠금이 보입니다
+ * (본인에게는 탭이 보입니다).
+ * 점수 비공개 프로필을 남이 보면 달력과 요약만 보입니다(점수가 있는 목록이 없습니다)
  */
 export default async function ProfileActivityRoute({
     params,
@@ -56,7 +56,7 @@ export default async function ProfileActivityRoute({
     ]);
     if (!profileData) notFound();
     const isOwner = session.id === profileData.user.id;
-    // 「플레이 활동 비공개」: 남에게는 잠금, 본인에게는 「나에게만 보입니다」 와 함께 보인다
+    // 플레이 활동 비공개면 남에게는 잠금이 보이고, 본인에게는 나에게만 보입니다 문구와 함께 보입니다.
     if (profileData.user.hide_play_activity && !isOwner)
         return <ProfileActivityHidden />;
     const scoresHidden = !isOwner && profileData.user.hide_play_scores;

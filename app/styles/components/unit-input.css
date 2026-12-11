@@ -1,7 +1,7 @@
 .noslog-ui .nl-unit-input:has(.nl-unit-input__field[aria-invalid="true"]) {
     border-color: var(--nl-feedback-destructive);
 }
-/* 단위 붙은 입력칸 UnitInput: 겉 상자 = nl-input, 포커스는 안 입력이 잡고 겉 상자 둘레에 포커스 링을 그린다(안 입력은 선을 그리지 않는다) */
+/* 단위 붙은 입력칸 UnitInput은 겉 상자가 nl-input이고, 포커스는 안 입력이 잡고 겉 상자 둘레에 포커스 링을 그립니다(안 입력은 선을 그리지 않습니다). */
 .noslog-ui .nl-unit-input:has(.nl-unit-input__field:focus-visible) {
     outline: var(--nl-stroke-strong) solid var(--nl-focus-ring);
     outline-offset: 0;
@@ -25,7 +25,7 @@
     color: inherit;
     font: inherit;
 }
-/* 숫자 칸의 브라우저 기본 ▲▼ 는 두지 않는다. 단위 입력은 값 칸과 단위 글자뿐이다 */
+/* 숫자 칸의 브라우저 기본 증감 화살표는 두지 않습니다. 단위 입력은 값 칸과 단위 글자뿐입니다. */
 .noslog-ui .nl-unit-input__field {
     appearance: textfield;
 }

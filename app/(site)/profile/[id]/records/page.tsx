@@ -37,7 +37,7 @@ export async function generateMetadata({
     });
 }
 
-/** 프로필 「기록」 탭: 베스트 50, 모든 기록 표와 정렬(검색, 필터는 두지 않는다) */
+/** 프로필 기록 탭입니다. 베스트 50과 모든 기록 표와 정렬을 보여 주고 검색과 필터는 두지 않습니다. */
 export default async function ProfileRecordsRoute({
     params,
     searchParams,
@@ -56,7 +56,7 @@ export default async function ProfileRecordsRoute({
     ]);
     if (!profileData) notFound();
     const isOwner = session.id === profileData.user.id;
-    // 점수 비공개: 탭은 숨기지만 주소로 들어오면 개요와 같은 잠금
+    // 점수 비공개이면 탭은 숨기지만 주소로 들어오면 개요와 같은 잠금을 보여 줍니다.
     if (!isOwner && profileData.user.hide_play_scores)
         return (
             <PublicProfilePage

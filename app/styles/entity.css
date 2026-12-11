@@ -9,7 +9,7 @@
 .noslog-ui .nl-jacket[data-empty="true"] {
     box-shadow: inset 0 0 0 var(--nl-stroke-default) var(--nl-border-divider);
 }
-/* ⑰ 카드 그림 올림: 악곡 카드(목록, 격자, 촘촘)는 틀은 그대로, 안쪽 자켓 그림만 커진다 */
+/* 카드 그림 올림(움직임 17번)에서 악곡 카드(목록, 격자, 촘촘)는 틀은 그대로 두고 안쪽 자켓 그림만 커집니다 */
 .noslog-ui .nl-music-card > .nl-jacket > img {
     transition: scale var(--nl-motion-duration-d6) var(--nl-ease-card-media);
 }
@@ -27,7 +27,7 @@
     transform: translate(-50%, -50%);
     color: var(--nl-content-subdued);
 }
-/* 카테고리 레이블: 오른쪽 아래(시선 흐름 4번 자리라 자켓 아트를 덜 가림), 플레이트 유지, 글자만 카테고리 색 */
+/* 카테고리 레이블은 오른쪽 아래에 둡니다(시선 흐름 4번 자리라 자켓 아트를 덜 가립니다). 플레이트는 유지하고 글자만 카테고리 색입니다 */
 .noslog-ui .nl-jacket__category {
     position: absolute;
     right: var(--nl-spacing-4);
@@ -58,7 +58,7 @@
 .noslog-ui .nl-jacket__category[data-category="Cl/Jz"] {
     color: var(--nl-category-cljz);
 }
-/* 악곡 카드: 바탕보다 한 단계 밝은 면, 놓인 것 그림자, 모서리 control */
+/* 악곡 카드는 바탕보다 한 단계 밝은 면에 놓인 것 그림자, 모서리 control을 씁니다 */
 .noslog-ui .nl-music-card {
     display: flex;
     min-width: 0;
@@ -66,7 +66,7 @@
     background: var(--nl-surface-surface);
     box-shadow: var(--nl-card-shadow);
 }
-/* 누르는 악곡 카드, 채보 줄 = 한 단계 면이라 올림, 누름, 키 포커스도 홈 이동 칸처럼 한 단계 위 면 */
+/* 누르는 악곡 카드와 채보 줄은 한 단계 면이라서 올림, 누름, 키 포커스도 홈 이동 칸처럼 한 단계 위 면을 씁니다 */
 @media (hover: hover) {
     .noslog-ui a.nl-music-card:not([aria-disabled="true"]):hover {
         background: var(--nl-surface-elevated);
@@ -101,7 +101,7 @@
     gap: var(--nl-spacing-12);
     padding-right: var(--nl-spacing-12);
 }
-/* 자켓 80 정사각: 카드 높이. 번역 제목이 있는 세 줄(8 + 16 + 24 + 24 + 8)도 80 이라 두 줄, 세 줄 카드 높이가 같다 */
+/* 자켓은 80 정사각이고 카드 높이가 됩니다. 번역 제목이 있는 세 줄(8 + 16 + 24 + 24 + 8)도 80 이라 두 줄 카드와 세 줄 카드의 높이가 같습니다 */
 .noslog-ui .nl-music-card--list > .nl-jacket {
     width: calc(var(--nl-spacing-64) + var(--nl-spacing-16));
     height: calc(var(--nl-spacing-64) + var(--nl-spacing-16));
@@ -138,13 +138,13 @@
 .noslog-ui .nl-music-card--grid .nl-music-card__identity {
     gap: var(--nl-spacing-2);
 }
-/* 격자 카드 이름은 14(emphasis-label), 이름 묶음, 판 8 (상자 안 묶음). 촘촘은 안쪽 8 (역할값) */
+/* 격자 카드 이름은 14(emphasis-label)이고 이름 묶음과 판은 8 입니다(상자 안 묶음). 촘촘은 안쪽 8 입니다(역할값) */
 
 .noslog-ui .nl-music-card--dense .nl-music-card__body {
     padding: var(--nl-spacing-8);
 }
-/* 난이도 판 4칸: 고정 순서, 판 24(목록) / 20(격자, 촘촘), 사이 4, 면이 없다.
-   숫자는 metric-value(14 tabular) + 난이도 글자색. 없는 난이도는 빈 자리 */
+/* 난이도 판은 4칸이고 순서가 고정입니다. 판은 24(목록) 또는 20(격자, 촘촘), 사이는 4 이고 면이 없습니다.
+   숫자는 metric-value(14 tabular)에 난이도 글자색을 쓰고, 없는 난이도는 빈 자리로 둡니다 */
 .noslog-ui .nl-difficulty-levels {
     --nl-level-size: var(--nl-spacing-24);
     display: inline-flex;
@@ -163,7 +163,7 @@
     justify-content: center;
     font-weight: var(--nl-type-weight-bold);
 }
-/* 칸 아래 막대 4: 난이도 글자색을 그대로 쓰는 둥근 막대, 없는 난이도는 막대도 없다 */
+/* 칸 아래 막대는 4 이고 난이도 글자색을 그대로 쓰는 둥근 막대입니다. 없는 난이도는 막대도 없습니다 */
 .noslog-ui .nl-level:not(.nl-level--empty)::after {
     content: "";
     width: 100%;

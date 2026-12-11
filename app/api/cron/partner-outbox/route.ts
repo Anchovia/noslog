@@ -7,7 +7,7 @@ import { serverEnv } from "@/lib/env/server";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-/** 파트너에게 못 보낸 알림(해제, 캐시 무효화)을 다시 보낸다. Vercel Cron 이 부른다 */
+/** 파트너에게 못 보낸 알림(해제, 캐시 무효화)을 다시 보냅니다. Vercel Cron이 부릅니다. */
 export async function GET(request: Request) {
     const headers = { "Cache-Control": "no-store" };
     return runCronRoute(request, {

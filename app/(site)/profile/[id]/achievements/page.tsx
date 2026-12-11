@@ -35,7 +35,7 @@ export async function generateMetadata({
     });
 }
 
-/** 프로필 「업적」 탭: 머리, 탭은 레이아웃이 그리고 여기는 내용만 */
+/** 프로필 업적 탭입니다. 머리와 탭은 레이아웃이 그리고 여기는 내용만 그립니다. */
 export default async function ProfileAchievementsRoute({
     params,
 }: {
@@ -51,14 +51,14 @@ export default async function ProfileAchievementsRoute({
     ]);
     if (!profileData) notFound();
     const isOwner = session.id === profileData.user.id;
-    // 점수 비공개: 남에게는 점수에서 나온 업적(실력, 수집)을 넘기지 않는다
+    // 점수 비공개이면 남에게는 점수에서 나온 업적(실력, 수집)을 넘기지 않습니다.
     const scoresHidden = !isOwner && profileData.user.hide_play_scores;
     const records = achievementRecordsForViewer(
         profileData.user.achievements,
         scoresHidden,
         !isOwner && profileData.user.hide_play_activity
     );
-    // 진행 값은 본인에게만: 남의 기록 값은 불러오지 않는다
+    // 진행 값은 본인에게만 주고, 남의 기록 값은 불러오지 않습니다.
     const [metrics, recipients, syncEmpty] = await Promise.all([
         isOwner ? collectAchievementMetrics(id) : null,
         getAchievementRecipientCounts(),

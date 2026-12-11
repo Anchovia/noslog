@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
         (isLocale(cookieLocale)
             ? cookieLocale
             : localeFromAcceptLanguage(request.headers.get("accept-language")));
-    // 다른 사이트의 링크가 진행 중인 인증 값과 재확인 값을 지우지 못하게 한다(Fetch Metadata). 헤더를 안 보내는 옛 브라우저는 그대로 둔다
+    // 다른 사이트의 링크가 진행 중인 인증 값과 재확인 값을 지우지 못하게 합니다(Fetch Metadata). 헤더를 안 보내는 옛 브라우저는 그대로 둡니다.
     const fetchSite = request.headers.get("sec-fetch-site");
     if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") {
         const url = new URL(
@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
     const state = randomBytes(32).toString("hex");
     delete session.deletionVerification;
     delete session.adminVerification;
-    // 계정 변경은 재확인 뒤 한 번 더 시작하므로 그 값만 남긴다
+    // 계정 변경은 재확인 뒤 한 번 더 시작하므로 그 값만 남깁니다.
     if (mode !== "change") delete session.discordChangeVerification;
     session.discordOAuthState = state;
     session.discordOAuthReturnTo = returnTo;
