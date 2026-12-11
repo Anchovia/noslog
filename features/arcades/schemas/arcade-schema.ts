@@ -33,7 +33,7 @@ export const ARCADE_CREDIT_LABEL_MAX_LENGTH = 20;
 export const ARCADE_PHONE_MAX_LENGTH = 30;
 export const ARCADE_WEBSITE_MAX_LENGTH = 300;
 export const ARCADE_HOURS_EXCEPTION_MAX = 30;
-// 공개 상세 사진 자리 0, 1, 2(ArcadePublicPhoto.slot): 첫 사진이 대표
+// 공개 상세 사진 자리 0, 1, 2(ArcadePublicPhoto.slot)에서 첫 사진이 대표입니다.
 export const ARCADE_PHOTO_MAX = 3;
 export const ARCADE_PHOTO_ALT_MAX_LENGTH = 120;
 
@@ -52,7 +52,7 @@ const conditionValues = ARCADE_CABINET_CONDITIONS.map(({ value }) => value) as [
     ...(typeof ARCADE_CABINET_CONDITIONS)[number]["value"][],
 ];
 
-// 공개 상세가 http, https 주소만 링크로 보여 준다(publicWebsite): 같은 규칙으로 받는다
+// 공개 상세는 http와 https 주소만 링크로 보여 주므로(publicWebsite) 같은 규칙으로 받습니다.
 function isHttpUrl(value: string) {
     try {
         return ["https:", "http:"].includes(new URL(value).protocol);
@@ -61,7 +61,7 @@ function isHttpUrl(value: string) {
     }
 }
 
-// 2026-02-30 같은 없는 날짜를 거른다
+// 달력에 없는 날짜를 거릅니다.
 function isCalendarDate(value: string) {
     if (!datePattern.test(value)) return false;
     const date = new Date(`${value}T00:00:00Z`);
@@ -105,7 +105,7 @@ const businessHoursSchema = z.object({
     sunday: dayHoursSchema,
 });
 
-// 날짜별 예외 한 줄: 휴무면 시간은 쓰지 않는다
+// 날짜별 예외 한 줄입니다. 휴무면 시간은 쓰지 않습니다.
 const hoursExceptionSchema = z.object({
     date: z.string().trim(),
     closed: z.boolean(),
@@ -122,7 +122,7 @@ const facilityValues = ARCADE_FACILITIES.map(({ value }) => value) as [
     ...(typeof ARCADE_FACILITIES)[number]["value"][],
 ];
 
-// 특징 한 칸: 빈 값(모름) 또는 그 항목의 보기 중 하나
+// 특징 한 칸은 빈 값(모름)이거나 그 항목의 보기 중 하나입니다.
 function featureValueSchema(
     key: (typeof ARCADE_CABINET_FEATURES)[number]["key"]
 ) {
@@ -139,7 +139,7 @@ function featureValueSchema(
         .transform((value) => knownFeatureValue(key, value));
 }
 
-// 기체 한 줄: 공개 기체 행과 같은 규칙: 상태(양호, 보통, 주의)는 가동일 때만 남기고, 보통, 주의는 상태 이유 필수
+// 기체 한 줄은 공개 기체 행과 같은 규칙입니다. 상태(양호, 보통, 주의)는 가동일 때만 남기고 보통과 주의는 상태 이유가 필수입니다.
 const cabinetSchema = z
     .object({
         cabinetId: z
@@ -177,7 +177,7 @@ const cabinetSchema = z
         availability: z.enum(availabilityValues, {
             error: "가동 여부를 선택해주세요.",
         }),
-        // 태그, 특징: 이 칸을 모르는 옛 화면에서 온 저장은 빈 값으로 받는다
+        // 태그와 특징은 이 칸을 모르는 옛 화면에서 온 저장을 빈 값으로 받습니다.
         tags: z
             .array(
                 z.enum(cabinetTagValues, { error: "기체 태그를 확인해주세요." })
@@ -261,7 +261,7 @@ const arcadeBaseSchema = z.object({
     longitude: z.string().trim(),
     playPrice: optionalIntegerTextSchema("플레이 요금은", 1, 100000),
     coinCount: optionalIntegerTextSchema("코인 수는", 1, 100),
-    // 공개 요금 줄 「₩500 / 1크레딧」 의 단위 자리: 비우면 코인 수로 적는다
+    // 공개 요금 줄 `500원 / 1크레딧`의 단위 자리입니다. 비우면 코인 수로 적습니다.
     creditLabel: z
         .string()
         .trim()
@@ -296,7 +296,7 @@ const arcadeBaseSchema = z.object({
         )
         .transform((value) => value || null),
     businessHours: businessHoursSchema,
-    // 시설(주차, 흡연실 …): 이 칸을 모르는 옛 화면에서 온 저장은 저장된 시설을 그대로 둔다(null)
+    // 시설(주차, 흡연실 등)은 이 칸을 모르는 옛 화면에서 온 저장이면 저장된 시설을 그대로 둡니다(null)
     facilities: z
         .array(z.enum(facilityValues, { error: "시설을 확인해주세요." }))
         .optional()
@@ -305,7 +305,7 @@ const arcadeBaseSchema = z.object({
                 ? null
                 : knownArcadeValues(ARCADE_FACILITIES, values)
         ),
-    // 없으면(이 칸을 모르는 옛 화면에서 보낸 저장) 저장된 예외를 그대로 둔다
+    // 없으면(이 칸을 모르는 옛 화면에서 보낸 저장) 저장된 예외를 그대로 둡니다.
     hoursExceptions: z
         .array(hoursExceptionSchema, { error: "날짜별 예외를 확인해주세요." })
         .max(
@@ -449,7 +449,7 @@ function normalizeArcadeInput(data: ArcadeBaseInput) {
         ...data,
         latitude: data.latitude === "" ? null : Number(data.latitude),
         longitude: data.longitude === "" ? null : Number(data.longitude),
-        // 옛 영업시간 칸도 같은 입력으로 계속 채운다(연중무휴 = 일곱 요일 모두 영업)
+        // 옛 영업시간 칸도 같은 입력으로 계속 채웁니다(연중무휴는 일곱 요일 모두 영업입니다)
         businessHours:
             enabledDays > 0
                 ? {
@@ -457,7 +457,7 @@ function normalizeArcadeInput(data: ArcadeBaseInput) {
                       openEveryDay: enabledDays === ARCADE_WEEKDAYS.length,
                   }
                 : null,
-        // 공개 영업시간 JSON 의 exceptions 형식(날짜, 분 단위 영업, 휴무 null), 날짜순. null 이면 저장된 예외 유지
+        // 공개 영업시간 JSON의 exceptions 형식은 날짜, 분 단위 영업, 휴무 null이고 날짜순입니다. null이면 저장된 예외를 유지합니다.
         hoursExceptions: data.hoursExceptions
             ? Object.fromEntries(
                   [...data.hoursExceptions]
@@ -517,7 +517,7 @@ interface ArcadeFormSource {
     playPrice: number | null;
     coinCount: number | null;
     businessHours?: unknown;
-    // 공개 영업시간(ArcadePublicDetails.hours): 있으면 옛 영업시간보다 먼저 쓴다. 날짜별 예외도 여기서 읽는다
+    // 공개 영업시간(ArcadePublicDetails.hours)이 있으면 옛 영업시간보다 먼저 씁니다. 날짜별 예외도 여기서 읽습니다.
     hours?: unknown;
     phone?: string | null;
     website?: string | null;
@@ -622,7 +622,7 @@ function booleanFromFormData(value: FormDataEntryValue | null) {
     return value === "true" || value === "on";
 }
 
-// 기체, 날짜별 예외처럼 여러 줄인 칸은 JSON 한 칸으로 주고받는다
+// 기체나 날짜별 예외처럼 여러 줄인 칸은 JSON 한 칸으로 주고받습니다.
 function listFromFormData(value: FormDataEntryValue | null): unknown {
     if (typeof value !== "string" || value === "") return [];
     try {
@@ -695,7 +695,7 @@ export function createArcadeFormData(values: ArcadeValues, id?: number) {
         formData.set(`hours_${key}_open`, schedule?.open ?? "");
         formData.set(`hours_${key}_close`, schedule?.close ?? "");
     }
-    // 정규화된 예외(분 단위)를 입력 줄 형식으로 되돌려 보낸다. 서버가 같은 스키마로 다시 검증한다
+    // 정규화된 예외(분 단위)를 입력 줄 형식으로 되돌려 보냅니다. 서버가 같은 스키마로 다시 검증합니다.
     if (values.hoursExceptions !== null)
         formData.set(
             "hoursExceptions",

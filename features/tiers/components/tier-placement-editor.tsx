@@ -15,7 +15,7 @@ import {
     formatTierValue,
 } from "@/lib/tiers/tier-scope";
 
-// 관리자 악곡 관리(musicMetadataForms)와 같은 난이도 색
+// 관리자 악곡 관리(musicMetadataForms)와 같은 난이도 색을 씁니다.
 const difficultyColor: Record<string, string> = {
     normal: "text-nl-difficulty-normal",
     hard: "text-nl-difficulty-hard",

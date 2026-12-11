@@ -13,7 +13,7 @@ export default function AnnouncementCodeBlock({
 }: {
     language: string | null;
     code: string;
-    // LocaleProvider 없이 렌더되는 곳(테스트)에서도 그려지게 서버가 문구를 넘긴다
+    // LocaleProvider 없이 렌더되는 곳(테스트)에서도 그려지게 서버가 문구를 넘깁니다.
     labels: { copy: string; copied: string; failed: string };
 }) {
     const [copied, setCopied] = useState(false);

@@ -42,7 +42,7 @@ export default function AnnouncementBannerBuilder({
     disabled?: boolean;
 }) {
     const id = useId();
-    // 고치지 않은 언어는 제목을 따라간다
+    // 고치지 않은 언어는 제목을 따라갑니다.
     const [headings, setHeadings] = useState<Partial<Record<Locale, string>>>(
         {}
     );
@@ -114,7 +114,7 @@ export default function AnnouncementBannerBuilder({
                 previewUrls.current = next.map((item) => item.url);
                 setPreviews(next);
             } else {
-                // 세 장이 모두 올라간 뒤에만 글에 넣어 언어마다 판이 달라지지 않게 한다
+                // 세 장이 모두 올라간 뒤에만 글에 넣어 언어마다 판이 달라지지 않게 합니다.
                 const urls = await Promise.all(
                     previews.map((item) => upload(item.file))
                 );
@@ -224,7 +224,7 @@ export default function AnnouncementBannerBuilder({
                 {previews.length > 0 ? (
                     <div className="nl-stack">
                         {previews.map((item) => (
-                            // eslint-disable-next-line @next/next/no-img-element -- 아직 올리지 않은 브라우저 안 미리보기
+                            // eslint-disable-next-line @next/next/no-img-element -- 아직 올리지 않은 브라우저 안 미리보기라서 씁니다
                             <img
                                 key={item.locale}
                                 src={item.url}

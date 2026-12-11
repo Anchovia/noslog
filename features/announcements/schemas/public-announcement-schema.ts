@@ -19,7 +19,7 @@ export const ANNOUNCEMENT_CATEGORIES = [
 ] as const;
 export type AnnouncementCategory = (typeof ANNOUNCEMENT_CATEGORIES)[number];
 
-// 목록 분류 필터 주소: ?category=update (소문자). 없으면 전체(null), 모르는 값이면 undefined
+// 목록 분류 필터 주소는 ?category=update(소문자)입니다. 없으면 전체(null)이고, 모르는 값이면 undefined입니다.
 export function announcementCategoryFromQuery(
     value: string | undefined
 ): AnnouncementCategory | null | undefined {
@@ -97,7 +97,7 @@ export function announcementSummaryText(markdown: string) {
         .trim();
     return Array.from(plain).slice(0, SUMMARY_MAX_LENGTH).join("");
 }
-// 목록은 본문 대신 DB에서 계산한 검증 결과만 받는다. 공개 조건은 상세와 동일하다.
+// 목록은 본문 대신 DB에서 계산한 검증 결과만 받습니다. 공개 조건은 상세와 동일합니다.
 const publicAnnouncementSummarySchema = announcementMetadataSchema
     .extend({
         translations: z
@@ -233,7 +233,7 @@ function eligibleRecords<T extends SummaryBase>(
         );
 }
 
-// 활성 중대 공지: 목록 맨 위에 고정되는 항목(홈 배너는 에서 뺌: 같은 글이 두 번 나와서)
+// 활성 중대 공지는 목록 맨 위에 고정되는 항목이며 같은 글이 두 번 나오지 않게 홈 배너에서는 뺍니다.
 function activeCriticalAnnouncements<T extends SummaryBase>(
     records: T[],
     now: Date
@@ -270,8 +270,8 @@ export function selectHomeAnnouncements<T extends SummaryBase>(
     };
 }
 
-// 전체 공지 한 페이지: 고른 분류 안에서, 활성 중대 공지는 1페이지 맨 위에 고정하고
-// 날짜 목록에서는 빼서 두 번 보이지 않게 한다. 쪽수는 고정을 뺀 목록으로 센다.
+// 전체 공지 한 페이지에서는 고른 분류 안에서 활성 중대 공지를 1페이지 맨 위에 고정하고
+// 날짜 목록에서는 빼서 두 번 보이지 않게 합니다. 쪽수는 고정을 뺀 목록으로 셉니다.
 export function selectArchivePage<T extends SummaryBase>(
     records: T[],
     now: Date,
@@ -300,7 +300,7 @@ export function selectArchivePage<T extends SummaryBase>(
     };
 }
 
-// 상세 끝 이전, 다음 글: 분류와 관계없이 게시 순서. 이전 = 더 오래된 글, 다음 = 더 새 글
+// 상세 끝의 이전 글과 다음 글은 분류와 관계없이 게시 순서입니다. 이전은 더 오래된 글이고 다음은 더 새 글입니다.
 export function adjacentAnnouncements<T extends SummaryBase>(
     records: T[],
     id: number

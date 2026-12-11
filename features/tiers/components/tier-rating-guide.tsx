@@ -20,9 +20,9 @@ import {
 import { TIER_BAND_VALUES, tierListLabel } from "@/lib/tiers/tier-scope";
 
 /**
- * 서열표 안내: 제목 아래 메타 글줄 끝 「안내」 글자 링크가 여는 설명 창. 제목 뒤에는 스위처 꺾쇠만 둔다.
- * 이 표의 설명, 쓰는 법, 업데이트 날짜, 목표 기준(Pianist 는 서열 상수별 기여 그래프)
- * 설명, 핵심 값 줄(달성 기준, 업데이트, 구분선, 값 오른쪽), 쓰는 법
+ * 서열표 안내는 제목 아래 메타 글줄 끝 안내 글자 링크가 여는 설명 창입니다. 제목 뒤에는 스위처 꺾쇠만 둡니다.
+ * 이 표의 설명, 쓰는 법, 업데이트 날짜, 목표 기준(Pianist는 서열 상수별 기여 그래프)을 담습니다.
+ * 구성은 설명, 핵심 값 줄(달성 기준, 업데이트, 구분선, 값 오른쪽), 쓰는 법 순서입니다.
  */
 export default function TierRatingGuide({
     query,
@@ -33,7 +33,7 @@ export default function TierRatingGuide({
 }: {
     query: TierBrowserQuery;
     overview: TierBrowserOverview;
-    /** 제목 줄 ⋯ 메뉴 「서열표 안내」 도 같은 창을 연다. 주면 열림을 밖에서 쥔다 */
+    /** 제목 줄 점 세 개 메뉴의 서열표 안내도 같은 창을 엽니다. 주면 열림을 밖에서 쥡니다. */
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
     onCloseAutoFocus?: (event: Event) => void;
@@ -47,7 +47,7 @@ export default function TierRatingGuide({
         goal: tierListLabel(query.mode, query.goal),
     });
     const max = overview.theoreticalMax;
-    // S, 990k 는 달성 기준 점수를 이름, 값 줄로. Pianist 는 아래 기여 그래프가 기준을 설명한다
+    // S와 990k는 달성 기준 점수를 이름과 값 줄로 보여 주고, Pianist는 아래 기여 그래프가 기준을 설명합니다.
     const minScore =
         query.goal === "s" ? 950_000 : query.goal === "990k" ? 990_000 : null;
     const points = max
@@ -65,7 +65,7 @@ export default function TierRatingGuide({
             onCloseAutoFocus={onCloseAutoFocus}
             title={title}
             trigger={
-                // 보이는 글자(「안내」)는 접근 이름(「S 서열표 안내」) 안에 들어 있다
+                // 보이는 글자(안내)는 접근 이름(S 서열표 안내) 안에 들어 있습니다.
                 <button
                     type="button"
                     className="nl-tier-meta__guide nl-link nl-text-link--underlined"
@@ -77,7 +77,7 @@ export default function TierRatingGuide({
         >
             <div className="nl-tier-guide">
                 {overview.list?.description ? (
-                    // 운영자가 한국어로 쓰는 데이터 글이라 화면 언어와 상관없이 한국어 줄바꿈(낱말 단위)
+                    // 운영자가 한국어로 쓰는 데이터 글이라 화면 언어와 상관없이 한국어 줄바꿈(낱말 단위)을 씁니다.
                     <p className="nl-control" lang="ko">
                         {overview.list.description}
                     </p>

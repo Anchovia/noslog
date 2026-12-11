@@ -17,7 +17,7 @@ import AnnouncementSearch from "./announcement-search";
 import AnnouncementSort from "./announcement-sort";
 import NewsTabs from "./news-tabs";
 
-// 소식 목록, 글 상세 불러오기: 제목, 탭, 칩, 검색은 실제 부품, 줄, 카드, 본문 자리만 스켈레톤
+// 소식 목록과 글 상세 불러오기에서는 제목, 탭, 칩, 검색은 실제 부품을 쓰고 줄, 카드, 본문 자리만 스켈레톤으로 둡니다.
 export async function AnnouncementArchiveLoading() {
     const { locale, t } = await getServerI18n();
     const base = localizePath("/announcements", locale);
@@ -126,7 +126,7 @@ export async function EventBoardLoading() {
     );
 }
 
-// 공지, 이벤트 상세: 같은 머리(태그, 제목, 한 줄)와 본문 단락
+// 공지와 이벤트 상세는 같은 머리(태그, 제목, 한 줄)와 본문 단락을 씁니다.
 export async function PostDetailLoading({
     kind,
 }: {

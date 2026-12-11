@@ -13,7 +13,7 @@ interface SortableTierChartProps {
     onSelect: () => void;
 }
 
-// 서열표 채보의 선택과 드래그 상태를 한곳에서 관한다
+// 서열표 채보의 선택과 드래그 상태를 한곳에서 관리합니다.
 export default function SortableTierChart({
     entry,
     bandId,
@@ -22,7 +22,7 @@ export default function SortableTierChart({
 }: SortableTierChartProps) {
     const { attributes, listeners, setNodeRef, isDragging } = useSortable({
         id: getEntryDragId(entry.id),
-        // 놓은 뒤 자리 바뀜은 한 프레임에(움직임이 없다)
+        // 놓은 뒤 자리 바뀜은 한 프레임에 끝납니다(움직임이 없습니다)
         animateLayoutChanges: () => false,
         transition: null,
         data: {

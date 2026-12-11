@@ -13,7 +13,7 @@ import { createTranslator, getMessages } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/routing";
 import { MAX_IMAGE_SIZE } from "@/lib/image-upload-rules";
 
-/** 사용자가 적용한 2026-10-08 재배치의 고정 집계. 다음 공지에는 명시적으로만 불러온다. */
+/** 적용이 끝난 재배치의 고정 집계입니다. 다음 공지에는 명시적으로만 불러옵니다. */
 export const TIER_REBALANCE_2026_10_08: TierRebalanceImageData = {
     date: "2026-10-08",
     chartsPerTier: 2172,
@@ -64,7 +64,7 @@ export function tierRebalanceImageAlt(
     });
 }
 
-/** 승인된 한글 A안: 1200×960, 네 서열표의 변경 수와 구간별 최대 밀집도를 비교한다. */
+/** 승인된 한글 A안이며 1200x960 크기로 네 서열표의 변경 수와 구간별 최대 밀집도를 비교합니다. */
 export async function createTierRebalanceImage(
     input: TierRebalanceImageData
 ): Promise<File> {
@@ -93,7 +93,7 @@ export async function createTierRebalanceImage(
         maxWidth = 1088
     ) => {
         context.font = `${weight} ${size}px ${TIER_IMAGE_FONT_FAMILY}`;
-        // 고정 칸 폭을 넘는 숫자는 축소, 잘라내기 대신 입력 오류로 알린다.
+        // 고정 칸 폭을 넘는 숫자는 축소하거나 잘라내지 않고 입력 오류로 알립니다.
         if (context.measureText(value).width > maxWidth)
             throw new Error(
                 "数字が画像の欄に収まりません。集計範囲を分けてください。"

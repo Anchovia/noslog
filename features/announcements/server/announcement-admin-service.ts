@@ -106,8 +106,8 @@ function slugConflict(error: unknown): AnnouncementFailure | null {
     return null;
 }
 
-// 공개 자격(publishedAt <= activeFrom)을 지키도록 중대 공지의 노출 시작을 공개 시각 이후로 맞춤.
-// 일반 공지는 일정, 우선순위를 쓰지 않으므로 비움
+// 공개 자격(publishedAt <= activeFrom)을 지키도록 중대 공지의 노출 시작을 공개 시각 이후로 맞춥니다.
+// 일반 공지는 일정과 우선순위를 쓰지 않으므로 비웁니다.
 function resolveSchedule(input: AnnouncementValues, publishedAt: Date | null) {
     if (input.placement !== "SERVICE_CRITICAL") {
         return { activeFrom: null, expiresAt: null, priority: 0 };
@@ -137,7 +137,7 @@ const INVALID_BODY_IMAGE: AnnouncementFailure = {
     message: "본문 이미지는 JPG · PNG · WebP 파일만 넣을 수 있습니다.",
 };
 
-// 언어마다 본문에 새로 들어온 이미지를 본다
+// 언어마다 본문에 새로 들어온 이미지를 봅니다.
 async function hasInvalidAnnouncementImage(
     input: AnnouncementValues,
     previous: { locale: string; content: string }[] = []
@@ -150,7 +150,7 @@ async function hasInvalidAnnouncementImage(
     return false;
 }
 
-// 투표 저장이 막힌 이유를 관리자 화면 문구로
+// 투표 저장이 막힌 이유를 관리자 화면 문구로 바꿉니다.
 class PollSaveAbort extends Error {
     constructor(readonly reason: PollSaveError) {
         super(reason);
@@ -186,7 +186,7 @@ export async function createAnnouncement(
         const created = await db.$transaction(async (tx) => {
             const row = await tx.announcement.create({
                 data: {
-                    // 본문은 번역 표가 정본: 공지 표에 ko 사본을 쓰지 않는다
+                    // 본문은 번역 표가 정본이라 공지 표에 ko 사본을 쓰지 않습니다.
                     publicSlug: input.publicSlug,
                     placement: input.placement,
                     category: input.category,
@@ -277,7 +277,7 @@ export async function updateAnnouncement(
             await tx.announcement.update({
                 where: { id },
                 data: {
-                    // 본문은 번역 표가 정본: 공지 표에 ko 사본을 쓰지 않는다
+                    // 본문은 번역 표가 정본이라 공지 표에 ko 사본을 쓰지 않습니다.
                     publicSlug: input.publicSlug,
                     placement: input.placement,
                     category: input.category,
@@ -303,7 +303,7 @@ export async function updateAnnouncement(
                                     },
                                 },
                                 create: row,
-                                // 내용이 바뀐 번역만 수정 시각을 남김
+                                // 내용이 바뀐 번역만 수정 시각을 남깁니다.
                                 update: changed
                                     ? {
                                           title: row.title,
@@ -318,7 +318,7 @@ export async function updateAnnouncement(
                 },
                 select: { id: true },
             });
-            // 글과 투표를 한 번에: 투표가 막히면 글 저장도 되돌린다
+            // 글과 투표를 한 번에 저장합니다. 투표가 막히면 글 저장도 되돌립니다.
             const failed = await savePollWithPost(
                 tx,
                 { announcementId: id },
@@ -381,7 +381,7 @@ export async function deleteAnnouncement(
     return { success: true, message: "공지사항을 삭제했습니다.", id };
 }
 
-// 본문 이미지 올리기: 관리자만. 공개 저장소 announcements/{관리자}/image 아래 한 장 전용 토큰
+// 본문 이미지 올리기는 관리자만 합니다. 공개 저장소 announcements/{관리자}/image 아래 한 장 전용 토큰을 씁니다.
 export async function requestAnnouncementImageUpload(
     contentType: string
 ): Promise<ActionResult<{ pathname: string; token: string }>> {

@@ -18,7 +18,7 @@ export const ANNOUNCEMENT_LOCALE_LABELS: Record<Locale, string> = {
     ja: "日本語",
     en: "English",
 };
-// 분류 태그(ANN-CAT). 공개 화면 라벨은 announcements.category.* 메시지를 쓰고, 여기는 관리자 화면용 한국어
+// 분류 태그(ANN-CAT)입니다. 공개 화면 라벨은 announcements.category.* 메시지를 쓰고, 여기는 관리자 화면용 한국어입니다.
 export const ANNOUNCEMENT_CATEGORY_LABELS: Record<
     AnnouncementCategory,
     string
@@ -44,7 +44,7 @@ const titleSchema = z
         ANNOUNCEMENT_TITLE_MAX_LENGTH,
         `공지 제목은 ${ANNOUNCEMENT_TITLE_MAX_LENGTH}자 이하로 입력해주세요.`
     );
-// 브라우저가 textarea 값을 CRLF 로 보내므로 LF 로 통일해 무의미한 수정 시각을 막는다
+// 브라우저가 textarea 값을 CRLF로 보내므로 LF로 통일해 무의미한 수정 시각을 막습니다.
 const contentSchema = z
     .string()
     .transform((value) => value.replace(/\r\n?/g, "\n"))
@@ -58,7 +58,7 @@ const contentSchema = z
                 `공지 내용은 ${ANNOUNCEMENT_CONTENT_MAX_LENGTH}자 이하로 입력해주세요.`
             )
     );
-// 칸이 없으면 undefined(그대로 둠), 빈 문자열이면 null(배너 빼기)
+// 칸이 없으면 undefined(그대로 둠)이고, 빈 문자열이면 null(배너 빼기)입니다.
 const bannerUrlSchema = z
     .string()
     .trim()
@@ -72,9 +72,9 @@ const translationSchema = z.object({
     content: contentSchema,
     bannerUrl: bannerUrlSchema,
 });
-// 관리자 화면은 한국어 전용: datetime-local 값(시간대 없는 `YYYY-MM-DDTHH:mm`)은 서버 시간대와 무관하게
-// 한국 시간(UTC+9)으로 읽고 쓴다. 운영 서버(UTC)에서 `new Date("…T10:00")` 이 9시간 뒤로 밀려
-// 중대 공지가 예정보다 늦게 활성화되던 문제
+// 관리자 화면은 한국어 전용이라 datetime-local 값(시간대 없는 `YYYY-MM-DDTHH:mm`)을 서버 시간대와 무관하게
+// 한국 시간(UTC+9)으로 읽고 씁니다. 운영 서버(UTC)에서 `new Date("...T10:00")`이 9시간 뒤로 밀려
+// 중대 공지가 예정보다 늦게 활성화되던 문제가 있었기 때문입니다.
 const ADMIN_TIME_ZONE = "Asia/Seoul";
 const ADMIN_UTC_OFFSET = "+09:00";
 const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/;
@@ -83,7 +83,7 @@ function parseAdminDateTime(value: string) {
         LOCAL_DATE_TIME.test(value) ? `${value}${ADMIN_UTC_OFFSET}` : value
     );
 }
-// datetime-local 입력값(빈 문자열 = 미지정)을 Date | null 로 정규한다
+// datetime-local 입력값(빈 문자열은 미지정)을 Date | null로 정규화합니다.
 const optionalDateTimeSchema = z
     .string()
     .trim()
@@ -118,7 +118,7 @@ export const announcementFormSchema = z
         placement: z.enum(ANNOUNCEMENT_PLACEMENTS, {
             error: "공지 종류를 선택해주세요.",
         }),
-        // 분류는 placement 와 별개. 값이 없으면 기본 NOTICE
+        // 분류는 placement와 별개이고, 값이 없으면 기본 NOTICE입니다.
         category: z
             .string()
             .optional()
@@ -141,7 +141,7 @@ export const announcementFormSchema = z
             ja: translationSchema,
             en: translationSchema,
         }),
-        // 글에 딸린 투표: 화면은 JSON 한 덩이로 싣고, 칸이 없으면 그대로 둔다
+        // 글에 딸린 투표는 화면이 JSON 한 덩이로 싣고, 칸이 없으면 그대로 둡니다.
         poll: createPollFormValueSchema(
             "투표를 저장하지 못했습니다."
         ).optional(),
@@ -170,7 +170,7 @@ export const announcementFormSchema = z
 export const ANNOUNCEMENT_BANNER_REQUIRED =
     "배너 이미지를 넣어야 게시할 수 있습니다.";
 
-// 칸이 없으면 저장된 배너를 그대로 두므로 이전 값까지 본다
+// 칸이 없으면 저장된 배너를 그대로 두므로 이전 값까지 봅니다.
 export function announcementMissingBannerLocales(
     input: Pick<AnnouncementValues, "isPublished" | "translations">,
     previous: { locale: string; bannerUrl: string | null }[] = []
@@ -227,7 +227,7 @@ export function announcementFormInputFromFormData(formData: FormData) {
                 },
             ])
         ),
-        // 글에 딸린 투표: 칸이 없으면 undefined(그대로 둠), 지우면 null
+        // 글에 딸린 투표는 칸이 없으면 undefined(그대로 둠)이고, 지우면 null입니다.
         poll: formData.has("poll") ? readString(formData, "poll") : undefined,
     };
 }
@@ -243,7 +243,7 @@ export function announcementDeleteInputFromFormData(formData: FormData) {
     return { id: formData.get("id") };
 }
 
-// Date 는 FormData 로 넘길 수 없으므로 ISO 문자열로 직렬한다
+// Date는 FormData로 넘길 수 없으므로 ISO 문자열로 직렬화합니다.
 export function createAnnouncementFormData(
     values: AnnouncementValues,
     id?: number
@@ -276,7 +276,7 @@ export function createAnnouncementDeleteFormData(id: number) {
     return formData;
 }
 
-// datetime-local 입력값 `YYYY-MM-DDTHH:mm`: 한국 시간으로 쓴다(parseAdminDateTime 의 역방향)
+// datetime-local 입력값 `YYYY-MM-DDTHH:mm`을 한국 시간으로 씁니다(parseAdminDateTime의 역방향입니다).
 const adminDateTimeFormat = new Intl.DateTimeFormat("sv-SE", {
     timeZone: ADMIN_TIME_ZONE,
     year: "numeric",
@@ -291,7 +291,7 @@ export function toDateTimeLocalValue(date: Date | null | undefined) {
     return adminDateTimeFormat.format(date).replace(" ", "T");
 }
 
-// 제목에서 공개 주소 초안을 만든다. 라틴 문자가 없으면 빈 문자열
+// 제목에서 공개 주소 초안을 만듭니다. 라틴 문자가 없으면 빈 문자열입니다.
 export function suggestAnnouncementSlug(title: string) {
     return title
         .normalize("NFKD")

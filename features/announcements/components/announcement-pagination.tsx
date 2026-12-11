@@ -15,7 +15,7 @@ export default function AnnouncementPagination({
 }: {
     page: number;
     totalPages: number;
-    /** 쪽을 넘겨도 분류 필터를 유지한다 */
+    /** 쪽을 넘겨도 분류 필터를 유지합니다. */
     category: AnnouncementCategory | null;
     search: string;
 }) {

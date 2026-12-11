@@ -6,17 +6,17 @@ import type { TierGoal } from "@/lib/tiers/tier-scope";
 import { formatTierValue, isTierGoalAchieved } from "@/lib/tiers/tier-scope";
 
 /**
- * 서열표 이미지 내보내기(JPEG): 브라우저 캔버스로 그린다.
- * 폭 1200, 한 줄 자켓 12, 한 장 500곡까지. 색, 글자, 여백은 모두 지금 페이지의 토큰을 읽어 쓴다
- * (화면 카드와 같은 규칙: 달성 테두리, 미달성 흑백, 자켓 위 띠, 오른쪽 아래 난이도 판)
+ * 서열표 이미지(JPEG)를 브라우저 캔버스로 그려 내보냅니다.
+ * 폭은 1200이고 한 줄 자켓은 12개이며 한 장에 500곡까지 담습니다. 색과 글자와 여백은 모두 지금 페이지의 토큰을 읽어 씁니다.
+ * (화면 카드와 같은 규칙으로 달성 테두리, 미달성 흑백, 자켓 위 띠, 오른쪽 아래 난이도 판을 그립니다).
  */
 export const TIER_EXPORT_MAX = 500;
 const TIER_EXPORT_WIDTH = 1200;
 const TIER_EXPORT_COLUMNS = 12;
 
 /**
- * 창의 기본 구간: 지금 조건의 구간이 한 장(500곡)에 들면 전부, 넘으면 위(높은 구간)부터 이어서 500곡 안까지.
- * 가장 큰 구간도 500 안(434)이라 구간 하나는 늘 담긴다
+ * 창의 기본 구간은 지금 조건의 구간이 한 장(500곡)에 들면 전부이고, 넘으면 위(높은 구간)부터 이어서 500곡 안까지입니다.
+ * 가장 큰 구간도 500 안(434)이라 구간 하나는 늘 담깁니다.
  */
 export function defaultExportBands(
     bands: { value: number; totalCount: number }[],
@@ -42,7 +42,7 @@ export interface TierExportBand {
 }
 
 export interface TierExportInput {
-    /** 토큰을 읽을 기준 요소(.noslog-ui 안) */
+    /** 토큰을 읽을 기준 요소입니다(.noslog-ui 안) */
     host: HTMLElement;
     title: string;
     subtitle: string | null;
@@ -53,7 +53,7 @@ export interface TierExportInput {
     stripValue: (entry: TierBrowserEntry) => string | null;
     achievedLabel: (count: number, total: number) => string;
     showNames: boolean;
-    /** 로그인하고 「내 달성 표시」를 켰을 때: 테두리, 흑백, 띠, 구간 달성 수 */
+    /** 로그인하고 `내 달성 표시`를 켰을 때 쓰는 테두리, 흑백, 띠, 구간 달성 수입니다. */
     showAchievement: boolean;
 }
 
@@ -157,7 +157,7 @@ function ellipsize(
     return `${text.slice(0, end)}…`;
 }
 
-/** 자켓 그림만 흑백: 캔버스 filter 를 못 쓰는 브라우저도 같게 화소를 직접 바꾼다 */
+/** 자켓 그림만 흑백으로 바꿉니다. 캔버스 filter를 못 쓰는 브라우저도 같게 화소를 직접 바꿉니다. */
 function desaturate(
     context: CanvasRenderingContext2D,
     x: number,
@@ -208,7 +208,7 @@ export async function drawTierImage(input: TierExportInput) {
                 tokens.color(`var(--nl-score-goal-pianist-${step})`)
             ),
         };
-        // 난이도 판 글자: 난이도 글자색 그대로(화면 서열 카드와 같게)
+        // 난이도 판 글자는 난이도 글자색 그대로 씁니다(화면 서열 카드와 같게)
         const difficultyColor = (difficulty: string) =>
             tokens.color(`var(--nl-difficulty-${difficulty.toLowerCase()})`);
         const hairline = tokens.px("--nl-stroke-default");
@@ -217,26 +217,26 @@ export async function drawTierImage(input: TierExportInput) {
         const gap = space(8);
         const radius = tokens.px("--nl-radius-control");
         const plateRadius = tokens.px("--nl-radius-small");
-        // 머리 = page-title 크기, 줄 높이, 굵기(언어별 역할 값), content/strong, 「NosLog」 = 헤더 이름과 같은 600
+        // 머리는 page-title 크기와 줄 높이와 굵기(언어별 역할 값)와 content/strong 색을 쓰고, `NosLog`는 헤더 이름과 같은 600을 씁니다.
         const titleSize = tokens.px("--nl-type-page-title-size");
         const titleLine = tokens.px("--nl-type-page-title-line-height");
         const titleFont = font(titleSize, weight("heading"));
         const subtitleFont = font(size(14), weight("regular"));
         const bandFont = font(size(20), weight("bold"));
         const brandFont = font(size(20), weight("semibold"));
-        // 메타 줄 자간은 nl-metadata 자간 토큰(--nl-type-tracking-detail)을 읽는다
+        // 메타 줄 자간은 nl-metadata 자간 토큰(--nl-type-tracking-detail)을 읽습니다.
         const metaFont = font(size(12), weight("medium"));
         const metaTracking = `${(parseFloat(tokens.raw("--nl-type-tracking-detail")) || 0) * size(12)}px`;
         const plateFont = metaFont;
 
         const canvas = document.createElement("canvas");
         const context = canvas.getContext("2d", { willReadFrequently: true })!;
-        // 자간은 메타 줄에만: 글꼴을 바꿀 때마다 같이 정한다
+        // 자간은 메타 줄에만 적용합니다. 글꼴을 바꿀 때마다 같이 정합니다.
         const setFont = (value: string) => {
             context.font = value;
             context.letterSpacing = value === metaFont ? metaTracking : "0px";
         };
-        // 구간 열 폭: 구간 값, 달성 수 중 넓은 글자 + 16
+        // 구간 열 폭은 구간 값과 달성 수 중 넓은 글자에 16을 더한 값입니다.
         const achievedCount = (band: TierExportBand) =>
             band.entries.filter((entry) =>
                 isTierGoalAchieved(entry.record, input.goal)
@@ -291,7 +291,7 @@ export async function drawTierImage(input: TierExportInput) {
         context.fillStyle = colors.canvas;
         context.fillRect(0, 0, canvas.width, canvas.height);
 
-        // 머리: 왼쪽 서열표, 조건 / 아래 달성 요약, 오른쪽 NosLog, 날짜
+        // 머리의 왼쪽에는 서열표와 조건을, 아래에는 달성 요약을 두고 오른쪽에는 NosLog와 날짜를 둡니다.
         context.fillStyle = colors.strong;
         setFont(titleFont);
         const brandWidth = (() => {
@@ -317,7 +317,7 @@ export async function drawTierImage(input: TierExportInput) {
                 padding + titleLine + space(4) + (line(20) - size(14)) / 2
             );
         }
-        // NosLog = 사이트 글꼴 글자, content/default(헤더 이름과 같은 색)
+        // NosLog는 사이트 글꼴 글자이고 색은 content/default(헤더 이름과 같은 색)입니다.
         context.textAlign = "right";
         context.fillStyle = colors.text;
         setFont(brandFont);
@@ -339,7 +339,7 @@ export async function drawTierImage(input: TierExportInput) {
         const jackets = await loadJackets(entries);
         let y = padding + headerHeight + space(24);
         input.bands.forEach((band, bandIndex) => {
-            // 구간 값(서열 값 그라데이션 색), 아래 달성 수
+            // 구간 값은 서열 값 그라데이션 색으로 쓰고 그 아래에 달성 수를 씁니다.
             setFont(bandFont);
             context.fillStyle = tokens.color(tierValueColor(band.value));
             context.fillText(
@@ -380,7 +380,7 @@ export async function drawTierImage(input: TierExportInput) {
                 context.fillRect(x, top, cell, cell);
                 const image = jackets.get(entry.chart.music.index);
                 if (!image) {
-                    // 자켓이 없으면 화면(MusicJacket)과 같은 음표 대체 아이콘: icon-large, content/subdued
+                    // 자켓이 없으면 화면(MusicJacket)과 같은 음표 대체 아이콘(icon-large, content/subdued)을 그립니다.
                     const icon = tokens.px("--nl-icon-large");
                     const scale = icon / 24;
                     context.save();
@@ -420,13 +420,13 @@ export async function drawTierImage(input: TierExportInput) {
                         try {
                             desaturate(context, x, top, cell);
                         } catch {
-                            // 교차 출처 허용이 없는 자켓은 화소를 못 읽어 컬러 그대로 둔다
+                            // 교차 출처 허용이 없는 자켓은 화소를 못 읽으므로 컬러 그대로 둡니다.
                         }
                     }
                 }
                 context.restore();
 
-                // 자켓 위 띠: 고른 값(공식 Grd, 레이팅)
+                // 자켓 위 띠에는 고른 값(공식 Grd 또는 레이팅)을 씁니다.
                 const stripText = input.showAchievement
                     ? input.stripValue(entry)
                     : null;
@@ -449,9 +449,9 @@ export async function drawTierImage(input: TierExportInput) {
                     context.textAlign = "left";
                 }
 
-                // 오른쪽 아래 난이도 판
+                // 오른쪽 아래에 난이도 판을 그립니다.
                 setFont(plateFont);
-                // 칸이 폰 카드(375 이상)보다 커서 판은 약칭 없이 전체 이름
+                // 칸이 폰 카드(375 이상)보다 커서 판은 약칭 없이 전체 이름을 씁니다.
                 const plateText = `${entry.chart.difficulty} ${entry.chart.level}`;
                 const plateWidth =
                     context.measureText(plateText).width + space(4) * 2;
@@ -475,7 +475,7 @@ export async function drawTierImage(input: TierExportInput) {
                     plateY + space(2) + (line(16) - size(12)) / 2
                 );
 
-                // 테두리: 달성 = 기준 색(달성 + FC = FC 초록, 기준 색), 그 밖은 빈 칸 선
+                // 테두리는 달성이면 기준 색(달성에 FC가 겹치면 FC 초록)을 쓰고 그 밖은 빈 칸 선을 씁니다.
                 if (input.showAchievement && achieved) {
                     const stroke = tokens.px("--nl-stroke-strong");
                     if (input.goal === "pianist") {
@@ -544,7 +544,7 @@ export async function drawTierImage(input: TierExportInput) {
                 (bandIndex < input.bands.length - 1 ? space(24) : 0);
         });
 
-        // 바닥: 구분선, 이 서열표 주소
+        // 바닥에는 구분선과 이 서열표 주소를 씁니다.
         y += space(16);
         context.fillStyle = colors.divider;
         context.fillRect(padding, y, TIER_EXPORT_WIDTH - padding * 2, hairline);

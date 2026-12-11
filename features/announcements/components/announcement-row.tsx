@@ -28,9 +28,9 @@ export default function AnnouncementRow({
     announcement: PublicAnnouncementSummary;
     locale: Locale;
     categoryLabel: string;
-    // 활성 중대 공지로 목록 최상단에 고정된 행. 홈은 면 없이 고정 표시만, 전체 목록은 면 카드
+    // 활성 중대 공지로 목록 최상단에 고정된 행입니다. 홈은 면 없이 고정 표시만, 전체 목록은 면 카드로 보입니다.
     pinned?: boolean;
-    // 고정 표시: 날짜 앞 핀 아이콘 16, 이름은 화면 읽기로
+    // 고정 표시는 날짜 앞 핀 아이콘 16이고 이름은 화면 읽기로만 보입니다.
     pinnedLabel?: string;
 }) {
     return (
@@ -38,7 +38,7 @@ export default function AnnouncementRow({
             className="nl-announcement-row"
             data-pinned={pinned ? "" : undefined}
         >
-            {/* 한 줄: 분류 태그, 제목, 오른쪽 (고정 핀, ) 날짜. 폰은 「태그 … 날짜」 위, 제목 아래 */}
+            {/* 한 줄에 분류 태그, 제목, 오른쪽에 고정 핀과 날짜를 둡니다. 폰은 태그와 날짜가 위, 제목이 아래입니다. */}
             <div className="nl-announcement-meta">
                 <AnnouncementCategoryTag
                     category={announcement.category}

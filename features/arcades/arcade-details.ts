@@ -71,7 +71,7 @@ export function normalizeArcadeBusinessHours(
     };
 }
 
-// 기체 한 대의 가동, 상태: 공개 기체 행(ArcadeCabinet)과 같은 값
+// 기체 한 대의 가동과 상태이며 공개 기체 행(ArcadeCabinet)과 같은 값입니다.
 export const ARCADE_CABINET_AVAILABILITIES = [
     { value: "unknown", label: "미확인" },
     { value: "available", label: "가동" },
@@ -86,9 +86,9 @@ export const ARCADE_CABINET_CONDITIONS = [
 ] as const;
 
 /**
- * 기체 태그, 오락실 시설, 기체 특징.
- * 있다 / 없다로 말하는 것 = 태그, 시설(아이콘 + 글자), 정도로 말하는 것 = 특징(정해진 보기 3단계).
- * 값(value)은 DB 에 저장되는 키: 화면 글자는 번역(arcades.cabinetTag.*, arcades.facility.*, arcades.feature.*), label 은 관리자 화면용
+ * 기체 태그, 오락실 시설, 기체 특징입니다.
+ * 있다 / 없다로 말하는 것은 태그와 시설(아이콘 + 글자)이고, 정도로 말하는 것은 특징(정해진 보기 3단계)입니다.
+ * 값(value)은 DB에 저장되는 키이며 화면 글자는 번역(arcades.cabinetTag.*, arcades.facility.*, arcades.feature.*)을 쓰고 label은 관리자 화면용입니다.
  */
 export const ARCADE_CABINET_TAGS = [
     { value: "broadcast", label: "방송기체" },
@@ -144,7 +144,7 @@ export type ArcadeCabinetFeatureKey =
 
 export const ARCADE_CABINET_FEATURE_NOTE_MAX_LENGTH = 100;
 
-/** 저장된 목록에서 아는 값만, 정해진 순서로(모르는 옛 값, 중복은 버림) */
+/** 저장된 목록에서 아는 값만 정해진 순서로 가져옵니다(모르는 옛 값과 중복은 버립니다). */
 export function knownArcadeValues<T extends string>(
     options: readonly { value: T }[],
     values: readonly string[] | null | undefined
@@ -155,7 +155,7 @@ export function knownArcadeValues<T extends string>(
         .filter((value) => set.has(value));
 }
 
-/** 특징 한 칸: 그 항목의 보기에 없는 값(옛 값, 빈 값)은 null */
+/** 특징 한 칸이며 그 항목의 보기에 없는 값(옛 값, 빈 값)은 null입니다. */
 export function knownFeatureValue(
     key: ArcadeCabinetFeatureKey,
     value: string | null | undefined
@@ -173,7 +173,7 @@ interface PublicHoursInterval {
     close: number;
 }
 
-// 공개 영업시간의 요일 칸: 월요일 0, 분 단위. null 은 휴무, 키가 없으면 미확인
+// 공개 영업시간의 요일 칸이며 월요일이 0이고 분 단위입니다. null은 휴무이고 키가 없으면 미확인입니다.
 export type PublicArcadeWeekly = Partial<
     Record<string, PublicHoursInterval | null>
 >;
@@ -188,7 +188,7 @@ function timeFromMinutes(value: number) {
     return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
-// 관리자 시각 입력(HH:MM), 공개 영업시간 한 칸(분). 종료가 시작보다 이르거나 같으면 다음 날로 넘긴다
+// 관리자 시각 입력(HH:MM)을 공개 영업시간 한 칸(분)으로 바꿉니다. 종료가 시작보다 이르거나 같으면 다음 날로 넘깁니다.
 export function toPublicArcadeInterval(
     open: string,
     close: string
@@ -198,7 +198,7 @@ export function toPublicArcadeInterval(
     return { open: start, close: end <= start ? end + MINUTES_PER_DAY : end };
 }
 
-// 관리자 요일 입력, 공개 영업시간. 체크하지 않은 요일은 휴무로 적는다. 체크한 요일이 하나도 없으면 미확인(null)
+// 관리자 요일 입력을 공개 영업시간으로 바꿉니다. 체크하지 않은 요일은 휴무로 적고, 체크한 요일이 하나도 없으면 미확인(null)입니다.
 export function toPublicArcadeWeekly(
     weekly: ArcadeBusinessHours["weekly"]
 ): Record<string, PublicHoursInterval | null> | null {
@@ -214,8 +214,8 @@ export function toPublicArcadeWeekly(
     );
 }
 
-// 옛 영업시간(요일 이름, HH:MM), 공개 영업시간. 적힌 요일만 옮기고 없는 요일은 미확인으로 둔다.
-// 옮길 요일이 하나도 없으면 null
+// 옛 영업시간(요일 이름, HH:MM)을 공개 영업시간으로 옮깁니다. 적힌 요일만 옮기고 없는 요일은 미확인으로 둡니다.
+// 옮길 요일이 하나도 없으면 null입니다.
 export function legacyToPublicArcadeHours(value: unknown) {
     const legacy = normalizeArcadeBusinessHours(value);
     if (!legacy) return null;
@@ -228,7 +228,7 @@ export function legacyToPublicArcadeHours(value: unknown) {
     return Object.keys(weekly).length > 0 ? { weekly, exceptions: {} } : null;
 }
 
-// 날짜별 예외 한 줄: 관리자 입력 형식. closed 면 그날 휴무, 아니면 open 부터 close 영업
+// 날짜별 예외 한 줄은 관리자 입력 형식입니다. closed이면 그날 휴무이고, 아니면 open부터 close까지 영업합니다.
 export interface ArcadeHoursExceptionInput {
     date: string;
     closed: boolean;
@@ -236,7 +236,7 @@ export interface ArcadeHoursExceptionInput {
     close: string;
 }
 
-// DB 에 저장된 공개 영업시간 JSON 의 날짜별 예외, 관리자 입력 줄(날짜순)
+// DB에 저장된 공개 영업시간 JSON의 날짜별 예외를 관리자 입력 줄(날짜순)로 바꿉니다.
 export function readPublicArcadeExceptions(
     value: unknown
 ): ArcadeHoursExceptionInput[] {
@@ -270,7 +270,7 @@ export function readPublicArcadeExceptions(
     return rows.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-// 공개 영업시간, 관리자 요일 입력. 휴무, 미확인 요일은 체크 해제로 돌아온다
+// 공개 영업시간을 관리자 요일 입력으로 바꿉니다. 휴무와 미확인 요일은 체크 해제로 돌아옵니다.
 export function fromPublicArcadeWeekly(
     weekly: PublicArcadeWeekly
 ): ArcadeBusinessHours["weekly"] {
@@ -286,7 +286,7 @@ export function fromPublicArcadeWeekly(
     return result;
 }
 
-// DB 에 저장된 공개 영업시간 JSON 에서 요일 칸만 읽는다. 읽을 칸이 없으면 null
+// DB에 저장된 공개 영업시간 JSON에서 요일 칸만 읽습니다. 읽을 칸이 없으면 null입니다.
 export function readPublicArcadeWeekly(
     value: unknown
 ): PublicArcadeWeekly | null {

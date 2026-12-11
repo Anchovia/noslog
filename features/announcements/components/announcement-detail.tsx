@@ -33,7 +33,7 @@ export default async function AnnouncementDetail({
     return (
         <PageContainer width="reading" className="nl-announcements">
             <article className="nl-announcements__detail">
-                {/* 이벤트 상세와 같은 머리: 가운데 정렬, 분류 태그, 제목, 게시일, 수정일 */}
+                {/* 이벤트 상세와 같은 머리이며 가운데 정렬에 분류 태그, 제목, 게시일, 수정일을 둡니다. */}
                 <header className="nl-announcements__heading">
                     <AnnouncementCategoryTag
                         category={announcement.category}
@@ -80,7 +80,7 @@ export default async function AnnouncementDetail({
                     siteUrl={SITE_URL}
                     externalLabel={t("shell.externalLink")}
                 />
-                {/* 글에 딸린 투표: 본문 끝에 붙는다 */}
+                {/* 글에 딸린 투표는 본문 끝에 붙습니다. */}
                 {poll ? (
                     <PollWidget poll={poll} isAuthenticated={Boolean(user)} />
                 ) : null}

@@ -59,7 +59,7 @@ function today() {
     );
 }
 
-/** 공지 편집기의 생성 칸. 미리보기는 로컬이며 명시적인 첨부만 onAttach를 호출한다. */
+/** 공지 편집기의 생성 칸입니다. 미리보기는 로컬이며 명시적인 첨부만 onAttach를 호출합니다. */
 export default function TierChangeImageBuilder({
     locale,
     onAttach,
@@ -72,9 +72,9 @@ export default function TierChangeImageBuilder({
     onAttach: (file: File, data: TierChangeImageData) => Promise<void>;
     onBusyChange?: (busy: boolean) => void;
     disabled?: boolean;
-    /** 저장된 생성용 데이터 또는 격리된 스토리 입력. 실제 서열표는 수정하지 않는다. */
+    /** 저장된 생성용 데이터 또는 격리된 스토리 입력입니다. 실제 서열표는 수정하지 않습니다. */
     initialData?: TierChangeImageData;
-    /** 스토리에서 검색만 격리하는 어댑터. 기본은 기존 공개 음악 검색이다. */
+    /** 스토리에서 검색만 격리하는 어댑터입니다. 기본은 기존 공개 음악 검색입니다. */
     searchMusics?: (
         query: string,
         signal: AbortSignal
@@ -440,7 +440,7 @@ export default function TierChangeImageBuilder({
                 </ActionButton>
                 {preview ? (
                     <div className="nl-stack">
-                        {/* 생성 PNG의 원본 비율만 줄인다. 관리자 UI의 크기, 색, 간격은 바꾸지 않는다. */}
+                        {/* 생성 PNG의 원본 비율만 줄입니다. 관리자 UI의 크기, 색, 간격은 바꾸지 않습니다. */}
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                             src={preview.url}

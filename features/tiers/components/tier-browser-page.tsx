@@ -75,13 +75,13 @@ export default function TierBrowserPage({
     const query = parseTierBrowserQuery(new URLSearchParams(searchParams));
     const [draft, setDraft] = useState(initialQuery);
     const [open, setOpen] = useState(false);
-    // 제목 줄 ⋯ 메뉴: 이미지 내보내기, 링크 복사, 서열표 안내. 메뉴가 연 창을 닫으면 포커스는 ⋯ 로
+    // 제목 줄 더보기 메뉴에는 이미지 내보내기, 링크 복사, 서열표 안내가 있습니다. 메뉴가 연 창을 닫으면 포커스는 더보기 단추로 돌아갑니다.
     const [exportOpen, setExportOpen] = useState(false);
     const [guideOpen, setGuideOpen] = useState(false);
     const [showNames, setShowNames] = useState(false);
     const moreRef = useRef<HTMLButtonElement>(null);
     const guideFromMenu = useRef(false);
-    // 검색어는 받아 둔 목록에서 거른다. 개요, 목록, 내 기록은 검색어 없이 한 번만 받는다
+    // 검색어는 받아 둔 목록에서 거릅니다. 개요, 목록, 내 기록은 검색어 없이 한 번만 받습니다.
     const options = tierBrowserOverviewOptions({ ...query, q: "" }, viewerId);
     const sameFilters =
         JSON.stringify(options.queryKey) ===
@@ -89,7 +89,7 @@ export default function TierBrowserPage({
             tierBrowserOverviewOptions({ ...initialQuery, q: "" }, viewerId)
                 .queryKey
         );
-    // 첫 화면(SSR)의 개요, 첫 구간은 그때 검색어로 좁혀 온다. 조건과 검색어가 같을 때만 쓴다
+    // 첫 화면(SSR)의 개요와 첫 구간은 그때 검색어로 좁혀 옵니다. 조건과 검색어가 같을 때만 씁니다.
     const initial = sameFilters && query.q === initialQuery.q;
     const result = useQuery({
         ...options,
@@ -99,7 +99,7 @@ export default function TierBrowserPage({
                 : undefined,
         placeholderData: keepPreviousData,
     });
-    // 필터 창의 결과 수 미리보기는 고르는 중인 조건이라 받아 둔 목록이 없다. 검색어까지 서버가 센다
+    // 필터 창의 결과 수 미리보기는 고르는 중인 조건이라 받아 둔 목록이 없습니다. 검색어까지 서버가 셉니다.
     const preview = useQuery({
         ...tierBrowserOverviewOptions(draft, viewerId),
         enabled: open,
@@ -110,7 +110,7 @@ export default function TierBrowserPage({
         ...tierBrowserListOptions(query, locale, titlePreference !== false),
         enabled: titlePreference !== undefined,
     });
-    // 내 기록을 받을지는 개요가 알려 준 로그인 상태를 따른다(개요를 받기 전에는 첫 화면의 세션)
+    // 내 기록을 받을지는 개요가 알려 준 로그인 상태를 따릅니다(개요를 받기 전에는 첫 화면의 세션을 봅니다)
     const recordsViewerId = result.data ? result.data.viewerId : viewerId;
     const records = useQuery(tierBrowserRecordsOptions(query, recordsViewerId));
     const listed = Boolean(
@@ -123,7 +123,7 @@ export default function TierBrowserPage({
                 records.data?.records ?? null,
                 query.q
             );
-        // 목록을 받기 전에는 첫 화면이 준 첫 구간만 있다
+        // 목록을 받기 전에는 첫 화면이 준 첫 구간만 있습니다.
         return initial && initialBand
             ? new Map([[initialBand.id, initialBand]])
             : null;
@@ -138,7 +138,7 @@ export default function TierBrowserPage({
     const contentError = list.isError || records.isError;
     const base = result.data;
     const settled = listed && !result.isPlaceholderData;
-    // 검색 중의 구간별 곡 수, 달성 수는 받아 둔 목록에서 센다. 목록을 받기 전에는 첫 화면이 준 개요를 쓴다
+    // 검색 중의 구간별 곡 수와 달성 수는 받아 둔 목록에서 셉니다. 목록을 받기 전에는 첫 화면이 준 개요를 씁니다.
     const searched = useMemo(
         () =>
             query.q && settled && base?.list && content
@@ -188,13 +188,13 @@ export default function TierBrowserPage({
         );
         setOpen(false);
     }
-    // 곡 검색: 악곡 목록 검색과 같은 방식: 300ms 쉬면 주소 q= 에 반영(기록은 덮어씀), 한글 조합 중에는 기다린다
+    // 곡 검색은 악곡 목록 검색과 같은 방식입니다. 300ms 쉬면 주소 q= 에 반영하고(기록은 덮어씁니다), 한글 조합 중에는 기다립니다.
     const [search, setSearch] = useState(query.q);
     const committedSearch = useRef(query.q);
     const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const composing = useRef(false);
     useEffect(() => {
-        // 뒤로 가기 등 바깥에서 검색어가 바뀐 경우만 입력칸을 맞춘다
+        // 뒤로 가기 등 바깥에서 검색어가 바뀐 경우만 입력칸을 맞춥니다.
         if (query.q === committedSearch.current) return;
         committedSearch.current = query.q;
         setSearch(query.q);
@@ -268,7 +268,7 @@ export default function TierBrowserPage({
                   count: selected.length - 1,
               });
     }
-    // 제목 아래 메타 글줄: 「9월 2일 업데이트 · 안내」. 어느 폭에서나 곡 수는 쓰지 않는다
+    // 제목 아래 메타 글줄에는 업데이트 날짜와 안내 링크를 둡니다. 어느 폭에서나 곡 수는 쓰지 않습니다.
     const updated = data?.list ? new Date(data.list.updatedAt) : null;
     const seoulYear = (date: Date) =>
         new Intl.DateTimeFormat("en", {
@@ -301,7 +301,7 @@ export default function TierBrowserPage({
                       open={guideOpen}
                       onOpenChange={setGuideOpen}
                       onCloseAutoFocus={(event) => {
-                          // 메뉴에서 열었으면 ⋯ 로, 메타 줄 링크로 열었으면 링크로(기본)
+                          // 메뉴에서 열었으면 더보기 단추로, 메타 줄 링크로 열었으면 링크로 포커스를 돌립니다(기본)
                           if (!guideFromMenu.current) return;
                           guideFromMenu.current = false;
                           event.preventDefault();
@@ -321,7 +321,7 @@ export default function TierBrowserPage({
             ))}
         </div>
     );
-    // 보기 방식: 격자(자켓), 목록(행). 악곡 목록과 같은 부품, 문구. 폰은 결과 줄에 M, Wide 는 결과 머리 줄에 L
+    // 보기 방식은 격자(자켓)와 목록(행)입니다. 악곡 목록과 같은 부품과 문구를 씁니다. 폰은 결과 줄에 M, Wide는 결과 머리 줄에 L을 둡니다.
     const viewSwitch = (
         <SegmentedControl
             label={t("discovery.view")}
@@ -343,8 +343,8 @@ export default function TierBrowserPage({
             ]}
         />
     );
-    // 정렬: 구간 안 곡 순서. 악곡 목록과 같은 SortMenu, 자리(폰 결과 줄 왼쪽 고스트 M, Wide 툴바 왼쪽 L).
-    // 점수 낮은 순은 로그인했을 때만 보인다. 구간과 같은 기준(받은 서열 데이터의 viewerId)
+    // 정렬은 구간 안 곡 순서를 정합니다. 악곡 목록과 같은 SortMenu를 쓰고 자리도 같습니다(폰 결과 줄 왼쪽 고스트 M, Wide 툴바 왼쪽 L).
+    // 점수 낮은 순은 로그인했을 때만 보입니다. 구간과 같은 기준(받은 서열 데이터의 viewerId)을 씁니다.
     const signedIn = (data?.viewerId ?? viewerId) !== null;
     const sorts = TIER_BROWSER_SORTS.filter(
         (value) => value !== "score" || signedIn
@@ -466,8 +466,8 @@ export default function TierBrowserPage({
         >
             <div className="nl-page-heading">
                 <div className="nl-stack nl-stack--8">
-                    {/* 제목 = 서열표 스위처: 네 서열표를 여기서 고른다.
-                        h1 은 화면 읽기용 「S 서열표」, 고르기 버튼은 h1 밖(접근성: 제목 안 버튼은 h1 이 「서열표 서열표 선택」 으로 읽혔다) */}
+                    {/* 제목은 서열표 스위처이며 네 서열표를 여기서 고릅니다.
+                        h1 은 화면 읽기용 `S 서열표` 이고, 고르기 버튼은 h1 밖에 둡니다(접근성 문제로, 제목 안 버튼은 h1 이 `서열표 서열표 선택`으로 읽혔습니다) */}
                     <div className="nl-tier-heading">
                         <h1 className="sr-only">
                             {t("tiers.goalOption", {
@@ -507,7 +507,7 @@ export default function TierBrowserPage({
                         className="nl-tier-rail"
                         aria-label={t("tiers.conditions")}
                     >
-                        {/* 필터 그룹 제목(h3) 위 단계: 화면에 안 보이게(접근성 heading-order) */}
+                        {/* 필터 그룹 제목(h3) 위 단계이며 화면에는 안 보이게 둡니다(접근성 heading-order) */}
                         <h2 className="sr-only">{t("tiers.conditions")}</h2>
                         <TierFilterFields
                             query={query}
@@ -520,8 +520,8 @@ export default function TierBrowserPage({
                 <div className="nl-tier-results">
                     {!wide ? (
                         <div className="nl-filter-control-block">
-                            {/* 폰, 중간 폭: 검색 + ☰ 필터 아이콘 버튼 / 정렬, 띠 값, 보기 전환 M.
-                            넓은 폭의 정렬 줄은 머리 오른쪽 열로 올라가 있다 */}
+                            {/* 폰과 중간 폭에서는 검색과 필터 아이콘 버튼, 정렬, 띠 값, 보기 전환 M을 둡니다.
+                            넓은 폭의 정렬 줄은 머리 오른쪽 열로 올라가 있습니다. */}
                             <div className="nl-tier-search">
                                 {searchField}
                                 {!wide ? (
@@ -605,7 +605,7 @@ export default function TierBrowserPage({
                                     </FullScreenDialog>
                                 ) : null}
                             </div>
-                            {/* 폰 결과 줄: 왼쪽 정렬(고스트 M), 오른쪽 보기 전환 M, 체크는 정렬 칩 바로 오른쪽 */}
+                            {/* 폰 결과 줄은 왼쪽에 정렬(고스트 M), 오른쪽에 보기 전환 M을 두고, 체크는 정렬 칩 바로 오른쪽에 둡니다. */}
                             <div className="nl-tier-scope">
                                 {sortMenu}
                                 {namesCheck}
@@ -701,7 +701,7 @@ export default function TierBrowserPage({
                         />
                     ) : null}
                     {!data && pending ? (
-                        // 첫 불러오기: 서열 구역 하나와 같은 틀(구역 머리, 카드 격자)의 스켈레톤
+                        // 첫 불러오기에서는 서열 구역 하나와 같은 틀(구역 머리, 카드 격자)의 스켈레톤을 보여 줍니다.
                         <div className="nl-tier-bands" aria-hidden="true">
                             <section className="nl-tier-band">
                                 <header className="nl-tier-band__header">
@@ -740,7 +740,7 @@ export default function TierBrowserPage({
                             {!data.list ? (
                                 <ResultState message={t("tiers.noPublished")} />
                             ) : !total && query.q ? (
-                                // 검색 결과 없음: 한 줄 + 「검색어 지우기」(필터는 그대로)
+                                // 검색 결과가 없으면 한 줄과 `검색어 지우기`를 보여 줍니다(필터는 그대로 둡니다)
                                 <ResultState
                                     message={t("tiers.searchEmpty", {
                                         query: query.q,

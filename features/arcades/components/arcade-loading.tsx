@@ -12,8 +12,8 @@ import ArcadeMapSheet from "./arcade-map-sheet";
 
 const noop = () => {};
 
-// 지도는 모양을 모르는 한 덩어리: 지도 자신의 로딩 상태와 같은 가운데 스피너 하나.
-// 이미 떠 있는 지도가 있으면 스피너 대신 그 지도를 그대로 둔다
+// 지도는 모양을 모르는 한 덩어리라서 지도 자신의 로딩 상태와 같은 가운데 스피너 하나를 둡니다.
+// 이미 떠 있는 지도가 있으면 스피너 대신 그 지도를 그대로 둡니다.
 function MapLoading() {
     const t = useTranslations();
     const mapActive = useArcadeMapActive();
@@ -98,7 +98,7 @@ export function ArcadeDiscoveryLoading() {
     );
 }
 
-// 1056 미만은 실제처럼 틀 없이 패널 내용만(지도 없는 별도 쪽)
+// 1056 미만은 실제처럼 틀 없이 패널 내용만 둡니다(지도 없는 별도 쪽)
 function PanelFrame({ children }: { children: React.ReactNode }) {
     const wide = useMediaQuery("(min-width: 1056px)");
     if (!wide) return <>{children}</>;

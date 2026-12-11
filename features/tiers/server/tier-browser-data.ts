@@ -91,8 +91,8 @@ export const getModePianistRatingBasis = unstable_cache(
 );
 
 /**
- * 검색어에 맞는 악곡 코드: 악곡 목록 검색과 같은 필드, 대소문자 무시 부분 일치.
- * 검색어가 없으면 null(좁히지 않는다)
+ * 검색어에 맞는 악곡 코드이며 악곡 목록 검색과 같은 필드에서 대소문자를 무시하고 부분 일치로 찾습니다.
+ * 검색어가 없으면 null입니다(좁히지 않습니다).
  */
 const findMatchingMusic = cache(async (q: string) => {
     if (!q) return null;
@@ -208,7 +208,7 @@ export async function getTierBrowserOverview(
 
 type TierBrowserRecord = NonNullable<TierBrowserEntry["record"]>;
 
-// 구간 본문(공개): 서열표, 레이팅 기준, 곡 검색으로 좁힌 구간
+// 구간 본문(공개)은 서열표, 레이팅 기준, 곡 검색으로 좁힌 구간입니다.
 async function loadTierBrowserBand(query: TierBrowserQuery, bandId: number) {
     const [list, basis, music] = await Promise.all([
         getPublishedTierInventory(query.mode, query.goal),
@@ -278,8 +278,8 @@ function toPublicTierBrowserBand(
 }
 
 /**
- * 구간 하나의 공개 본문: 첫 화면(SSR)의 첫 구간에 쓴다.
- * 세션을 읽지 않고, 내 기록은 getTierBrowserBandRecords 로 따로 받는다
+ * 구간 하나의 공개 본문이며 첫 화면(SSR)의 첫 구간에 씁니다.
+ * 세션을 읽지 않고, 내 기록은 getTierBrowserBandRecords로 따로 받습니다.
  */
 export async function getPublicTierBrowserBand(
     query: TierBrowserQuery,
@@ -293,8 +293,8 @@ export async function getPublicTierBrowserBand(
 }
 
 /**
- * 서열표 전체 공개 응답: 세션을 읽지 않아 같은 주소면 누구에게나 같다(CDN 캐시).
- * 검색어로 좁히지 않는다(검색은 브라우저가 받아 둔 목록에서 거른다). 곡이 없는 구간은 뺀다
+ * 서열표 전체의 공개 응답입니다. 세션을 읽지 않아 같은 주소면 누구에게나 같습니다(CDN 캐시).
+ * 검색어로 좁히지 않고(검색은 브라우저가 받아 둔 목록에서 거릅니다) 곡이 없는 구간은 뺍니다.
  */
 export async function getPublicTierBrowserList(
     query: TierBrowserQuery,
@@ -354,7 +354,7 @@ function toTierBrowserRecords(
             (mode === "basic" || (record.gradeRecital ?? 0) > 0);
         if (!played) continue;
         const constant = constants.get(record.chartId);
-        // 공식 Grd 가 0 이면(상위 기록 밖이라 수집되지 않는다) 값이 없는 것: 띠, 기여에 「+0.00」 대신 비운다
+        // 공식 Grd가 0이면(상위 기록 밖이라 수집되지 않습니다) 값이 없는 것이므로 띠와 기여에 +0.00 대신 비웁니다.
         const grade =
             mode === "basic" ? record.gradeBasic : record.gradeRecital;
         result[record.chartId] = {
@@ -378,7 +378,7 @@ function toTierBrowserRecords(
     return result;
 }
 
-/** 구간 안 내 기록(채보 id, 기록): 사람마다 달라 캐시하지 않는다 */
+/** 구간 안 내 기록(채보 id, 기록)입니다. 사람마다 달라 캐시하지 않습니다. */
 export async function getTierBrowserBandRecords(
     query: TierBrowserQuery,
     bandId: number,
@@ -401,7 +401,7 @@ export async function getTierBrowserBandRecords(
     return toTierBrowserRecords(records, query.mode, basis);
 }
 
-/** 서열표 전체의 내 기록(채보 id, 기록): 공개 목록과 따로 한 번에 받는다. 사람마다 달라 캐시하지 않는다 */
+/** 서열표 전체의 내 기록(채보 id, 기록)입니다. 공개 목록과 따로 한 번에 받고, 사람마다 달라 캐시하지 않습니다. */
 export async function getTierBrowserRecords(
     query: TierBrowserQuery,
     viewerId: number
@@ -425,7 +425,7 @@ export async function getTierBrowserRecords(
     return toTierBrowserRecords(records, query.mode, basis);
 }
 
-/** 공개 구간 + 내 기록: 첫 화면(SSR)이 한 번에 쓴다 */
+/** 공개 구간과 내 기록을 첫 화면(SSR)이 한 번에 씁니다. */
 export async function getTierBrowserBand(
     query: TierBrowserQuery,
     bandId: number,
@@ -449,7 +449,7 @@ export async function getTierBrowserBand(
     };
 }
 
-/** 옛 서열표 주소(/tiers/{slug})를 모드, 목표 주소로 넘길 때 쓰는 표의 범위(화면에서 옮김) */
+/** 옛 서열표 주소(/tiers/{slug})를 모드와 목표 주소로 넘길 때 쓰는 표의 범위입니다(화면에서 옮겼습니다). */
 export function getTierListScope(slug: string) {
     return db.tierList.findFirst({
         where: { slug, status: "published" },

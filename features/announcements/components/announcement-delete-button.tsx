@@ -8,7 +8,7 @@ import ActionButton from "@/components/ui/action-button";
 import { createAnnouncementDeleteFormData } from "@/features/announcements/schemas/announcement-schema";
 import useActionToast from "@/lib/hooks/use-action-toast";
 
-// 삭제는 되돌릴 수 없으므로 제목을 입력해 확인한 뒤 목록으로 돌아감
+// 삭제는 되돌릴 수 없으므로 제목을 입력해 확인한 뒤 목록으로 돌아갑니다.
 export default function AnnouncementDeleteButton({
     id,
     title,

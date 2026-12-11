@@ -174,7 +174,7 @@ export async function deleteTierList(
     if (!result.success) return invalidTierMutation(result.error);
 
     try {
-        // 지우는 것은 보관 서열표만: 화면에서 버튼을 숨긴 것과 같은 검사를 서버에서도 한다
+        // 지우는 것은 보관 서열표만 허용합니다. 화면에서 버튼을 숨긴 것과 같은 검사를 서버에서도 합니다.
         const list = await db.tierList.findUnique({
             where: { id: result.data.id },
             select: { id: true },

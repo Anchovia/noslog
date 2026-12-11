@@ -49,7 +49,7 @@ export default async function AnnouncementArchive({
                 }
             />
             <NewsTabs current="announcements" />
-            {/* 분류 필터: 태그를 누르게 하지 않고 목록 위에 따로 */}
+            {/* 분류 필터는 태그를 누르게 하지 않고 목록 위에 따로 둡니다. */}
             <div className="nl-announcements__controls">
                 <AnnouncementSort />
                 <FilterChipLinks
@@ -88,7 +88,7 @@ export default async function AnnouncementArchive({
                     ) : null}
                     {announcements.length ? (
                         <ul className="nl-announcements__list">
-                            {/* 월 제목 없음: 날짜가 줄마다 오른쪽에 있다 */}
+                            {/* 월 제목은 없습니다. 날짜가 줄마다 오른쪽에 있습니다. */}
                             {announcements.map((announcement) => (
                                 <li key={announcement.id}>
                                     <AnnouncementRow

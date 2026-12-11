@@ -15,7 +15,7 @@ export const ARCADE_REPORT_TYPES = [
 export function createArcadeReportSchema(
     t: ReturnType<typeof createTranslator>
 ) {
-    // 오락실 제보는 피드백의 종류, 새 글자 규칙을 따르지 않는다. 원래 규칙(10~1000자) 그대로
+    // 오락실 제보는 피드백의 종류와 새 글자 규칙을 따르지 않고 원래 규칙(10~1000자)을 그대로 씁니다.
     return createFeedbackReportSchema(t)
         .omit({ category: true })
         .extend({

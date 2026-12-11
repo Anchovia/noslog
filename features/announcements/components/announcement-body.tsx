@@ -35,9 +35,9 @@ export function announcementLink(
     }
 }
 
-// 본문 이미지: 우리 공개 이미지 저장소에 공지, 이벤트 글쓰기로 올린 것만 그린다.
-// 다른 사이트 주소, 다른 저장소, 쿼리 붙은 주소는 그리지 않는다(추적 픽셀, 외부 요청 차단).
-// 저장소 호스트는 next.config.mjs 의 env 가 빌드 때 넣고, 없으면 본문 이미지를 그리지 않는다
+// 본문 이미지는 우리 공개 이미지 저장소에 공지와 이벤트 글쓰기로 올린 것만 그립니다.
+// 다른 사이트 주소, 다른 저장소, 쿼리 붙은 주소는 그리지 않습니다(추적 픽셀과 외부 요청을 막습니다).
+// 저장소 호스트는 next.config.mjs의 env가 빌드 때 넣고, 없으면 본문 이미지를 그리지 않습니다.
 const BODY_IMAGE_PATHS = ["/announcements/", "/events/"];
 export function announcementImage(src: string) {
     const host = process.env.BLOB_PUBLIC_HOST;
@@ -56,8 +56,8 @@ export function announcementImage(src: string) {
     }
 }
 
-// 라벨 항목: 「**채보 뷰어:** 설명」, 「**채보 뷰어**: 설명」 처럼 굵은 라벨 + 「:」 로 시작하는 문단이 둘 이상 이어지면
-// 라벨 한 줄(dt) + 설명(dd) 목록으로 그린다. 글 쓰는 방식은 그대로, 한 개뿐이면 문단 그대로 둔다
+// 라벨 항목은 `**채보 뷰어:** 설명`이나 `**채보 뷰어**: 설명`처럼 굵은 라벨과 `:`로 시작하는 문단이 둘 이상 이어지면
+// 라벨 한 줄(dt)과 설명(dd) 목록으로 그립니다. 글 쓰는 방식은 그대로이고, 한 개뿐이면 문단 그대로 둡니다.
 function labelParts(node: ElementContent) {
     if (node.type !== "element" || node.tagName !== "p") return null;
     const [first, ...rest] = node.children;
@@ -68,14 +68,14 @@ function labelParts(node: ElementContent) {
     let label: ElementContent[];
     let body: ElementContent[];
     if (last?.type === "text" && colon.test(last.value)) {
-        // 「**라벨:** 설명」
+        // `**라벨:** 설명` 꼴입니다.
         label = [
             ...first.children.slice(0, -1),
             { ...last, value: last.value.replace(colon, "") },
         ];
         body = [...rest];
     } else if (next?.type === "text" && /^\s*[:：]/u.test(next.value)) {
-        // 「**라벨**: 설명」
+        // `**라벨**: 설명` 꼴입니다.
         label = [...first.children];
         body = [
             { ...next, value: next.value.replace(/^\s*[:：]/u, "") },
@@ -127,7 +127,7 @@ function rehypeLabelItems() {
                 pending.push(node);
                 continue;
             }
-            // 문단 사이 줄바꿈 글자는 묶음을 끊지 않는다
+            // 문단 사이 줄바꿈 글자는 묶음을 끊지 않습니다.
             if (node.type === "text" && !node.value.trim() && run.length) {
                 continue;
             }
@@ -159,7 +159,7 @@ export default function AnnouncementBody({
     locale: Locale;
     siteUrl: string;
     externalLabel: string;
-    /** 주면 절 제목(h2)에 `${접두}-${순번}` 아이디를 달아 쪽 목차가 찾아가게 한다 */
+    /** 주면 절 제목(h2)에 `${접두}-${순번}` 아이디를 달아서 쪽 목차가 찾아가게 합니다. */
     headingIdPrefix?: string;
 }) {
     let headingIndex = 0;
@@ -168,11 +168,11 @@ export default function AnnouncementBody({
         <div className="nl-announcement-body nl-body-reading">
             <Markdown
                 skipHtml
-                // 표, 취소선은 GFM 문법
+                // 표와 취소선은 GFM 문법입니다.
                 remarkPlugins={[remarkGfm]}
                 rehypePlugins={[rehypeLabelItems]}
-                // 허용 목록 밖 요소(제목 h1 등)는 태그만 벗기고 글자는 남긴다.
-                // 백틱으로 감싼 글자가 통째로 사라지던 문제(v2.9.2 공지)
+                // 허용 목록 밖 요소(제목 h1 등)는 태그만 벗기고 글자는 남깁니다.
+                // 백틱으로 감싼 글자가 통째로 사라지던 문제가 있었습니다(v2.9.2 공지).
                 unwrapDisallowed
                 allowedElements={[
                     "p",
@@ -235,7 +235,7 @@ export default function AnnouncementBody({
                             </h2>
                         );
                     },
-                    // 한 줄짜리 `GET /경로` 글은 메서드 배지 + 경로
+                    // 한 줄짜리 `GET /경로` 글은 메서드 배지와 경로로 그립니다.
                     code: ({ children, className }) => {
                         const endpoint =
                             !className && typeof children === "string"
@@ -297,20 +297,20 @@ export default function AnnouncementBody({
                             />
                         );
                     },
-                    // 표는 열을 줄이면 뜻이 망가지므로 접지 않고 표만 가로로 민다
+                    // 표는 열을 줄이면 뜻이 망가지므로 접지 않고 표만 가로로 밉니다.
                     table: ({ children }) => (
                         <div className="nl-announcement-body__table">
                             <table>{children}</table>
                         </div>
                     ),
-                    // 본문 폭, 모서리 6, 원래 비율. 설명([ ] 글)은 화면 읽기용으로만
+                    // 본문 폭, 모서리 6, 원래 비율로 그립니다. 설명([ ] 글)은 화면 읽기용으로만 씁니다.
                     img: ({ src, alt }) => {
                         const image =
                             typeof src === "string"
                                 ? announcementImage(src)
                                 : null;
                         return image ? (
-                            // eslint-disable-next-line @next/next/no-img-element -- 글쓴이가 올린 크기 모르는 이미지, 저장소 주소 그대로
+                            // eslint-disable-next-line @next/next/no-img-element -- 글쓴이가 올린 크기 모르는 이미지라서 저장소 주소 그대로 씁니다
                             <img
                                 src={image}
                                 alt={alt ?? ""}

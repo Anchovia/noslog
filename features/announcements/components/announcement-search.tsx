@@ -21,7 +21,7 @@ export default function AnnouncementSearch({
     category?: AnnouncementCategory | null;
     search: string;
     keep?: Record<string, string>;
-    /** 폰 폭에서 제목 선택을 뺀다 */
+    /** 폰 폭에서 제목 선택을 뺍니다. */
     phoneNoScope?: boolean;
 }) {
     const t = useTranslations();

@@ -15,7 +15,7 @@ export function arcadeOpenState(
     arcade: PublicArcade,
     now: Date
 ): "open" | "closed" | "unknown" {
-    // 입력된 영업시간을 그대로 믿는다. 확인 날짜, 유효 기한은 보지 않는다(틀리면 이용자 제보로 고친다)
+    // 입력된 영업시간을 그대로 믿습니다. 확인 날짜와 유효 기한은 보지 않습니다(틀리면 이용자 제보로 고칩니다)
     if (!arcade.hours) return "unknown";
     try {
         const parts = new Intl.DateTimeFormat("en-CA", {
@@ -38,7 +38,7 @@ export function arcadeOpenState(
         const today = Object.hasOwn(arcade.hours.exceptions, date)
             ? arcade.hours.exceptions[date]
             : weekly[String(day) as keyof typeof weekly];
-        // An exceptional closure also cancels an overnight opening from yesterday.
+        // 예외 휴무는 어제부터 이어지는 자정 넘김 영업도 취소합니다.
         if (Object.hasOwn(arcade.hours.exceptions, date) && today === null)
             return "closed";
         if (today && minutes >= today.open && minutes < today.close)
@@ -96,7 +96,7 @@ export function arcadeTodayHours(arcade: PublicArcade, now: Date) {
     return arcade.hours.weekly[String(day) as keyof typeof arcade.hours.weekly];
 }
 
-/** 며칠 전인지: 0 은 오늘. 미래 시각은 0 으로 본다 */
+/** 며칠 전인지 셉니다. 0 은 오늘이고 미래 시각은 0 으로 봅니다. */
 export function daysAgo(iso: string | null, now: Date) {
     if (!iso) return null;
     const at = new Date(iso).getTime();
@@ -121,7 +121,7 @@ export function arcadeCabinetSummary(arcade: PublicArcade) {
     };
 }
 
-/** 오늘 영업의 끝(영업 중이면 마감, 아니면 다음 개점): 「23:00까지」, 「10:00 개점」 */
+/** 오늘 영업의 끝입니다(영업 중이면 마감, 아니면 다음 개점). 예를 들면 23:00까지, 10:00 개점입니다. */
 export function arcadeScheduleHint(
     arcade: PublicArcade,
     now: Date
@@ -134,7 +134,7 @@ export function arcadeScheduleHint(
     return { kind: "opens", time: formatArcadeTime(today.open) };
 }
 
-/** 플레이 요금: 「₩500 / 1코인」. 요금 정보가 없으면 null */
+/** 플레이 요금입니다. 예를 들면 500 / 1코인입니다. 요금 정보가 없으면 null 입니다. */
 export function formatArcadePrice(
     arcade: Pick<
         PublicArcade,
@@ -158,27 +158,27 @@ export function formatArcadeTime(minutes: number) {
     return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
-/** 마감 시각: 자정은 24:00, 자정을 넘기면 다음 날 실제 시각(26:00, 02:00) */
+/** 마감 시각입니다. 자정은 24:00 이고, 자정을 넘기면 다음 날 실제 시각(26:00, 02:00)입니다. */
 export function formatArcadeClose(minutes: number) {
     return formatArcadeTime(minutes === 1440 ? 1440 : minutes % 1440);
 }
 
 export type ArcadeDayHours = {
-    /** 오락실 현지 날짜 YYYY-MM-DD */
+    /** 오락실 현지 날짜입니다(YYYY-MM-DD) */
     date: string;
-    /** 월요일 = 0 */
+    /** 월요일이 0 입니다. */
     weekday: number;
     month: number;
     day: number;
     today: boolean;
     exception: boolean;
-    /** null = 휴무, undefined = 미확인 */
+    /** null은 휴무, undefined는 미확인입니다. */
     hours: { open: number; close: number } | null | undefined;
 };
 
 /**
- * 오늘부터 7일: 날짜별 예외가 먼저, 없으면 요일 기본값, 그것도 없으면 옛 영업시간 형식.
- * 영업시간 정보가 전혀 없으면 null
+ * 오늘부터 7일을 돌려줍니다. 날짜별 예외가 먼저이고, 없으면 요일 기본값, 그것도 없으면 옛 영업시간 형식입니다.
+ * 영업시간 정보가 전혀 없으면 null 입니다.
  */
 export function arcadeWeekHours(
     arcade: PublicArcade,
@@ -205,7 +205,7 @@ export function arcadeWeekHours(
         const [hour, minute] = value.split(":").map(Number);
         return hour * 60 + minute;
     };
-    // 옛 형식은 「HH:MM」 이고 자정 넘김을 마감 < 개점으로 적는다
+    // 옛 형식은 HH:MM 이고 자정 넘김을 마감 < 개점으로 적습니다.
     const legacyHours = (weekday: number) => {
         const old = legacy?.weekly[ARCADE_WEEKDAYS[weekday].key];
         if (!old) return undefined;
@@ -312,7 +312,7 @@ export function selectArcades(
                     : values.sort === "distance"
                       ? byDistance() || byName
                       : byName;
-            // 검색어가 있으면 일치도가 먼저
+            // 검색어가 있으면 일치도가 먼저입니다.
             const byRelevance = relevance(b) - relevance(a);
             if (byRelevance) return byRelevance;
             if (values.near && origin) {
@@ -355,8 +355,8 @@ export function arcadeDirections(arcade: PublicArcade) {
 }
 
 /**
- * 길찾기 메뉴 항목: 국내는 네이버 지도, 카카오맵, 해외는 Google 지도, Apple 지도.
- * 좌표가 있으면 목적지로, 없으면 주소 검색으로 연다. 열 곳이 없으면 빈 목록
+ * 길찾기 메뉴 항목입니다. 국내는 네이버 지도와 카카오맵, 해외는 Google 지도와 Apple 지도를 씁니다.
+ * 좌표가 있으면 목적지로, 없으면 주소 검색으로 엽니다. 열 곳이 없으면 빈 목록입니다.
  */
 export function arcadeDirectionLinks(arcade: PublicArcade) {
     const hasCoordinates =
@@ -376,7 +376,7 @@ export function arcadeDirectionLinks(arcade: PublicArcade) {
             href: `https://maps.apple.com/?daddr=${encodeURIComponent(destination)}`,
         },
     ];
-    // 국내는 네이버, 카카오를 위에 두고 Google, Apple 도 함께. 두 국내 앱은 국내 길찾기만 되어 해외에는 두지 않는다
+    // 국내는 네이버와 카카오를 위에 두고 Google과 Apple도 함께 둡니다. 두 국내 앱은 국내 길찾기만 되어 해외에는 두지 않습니다.
     if (arcade.countryCode === "KR") {
         return [
             {

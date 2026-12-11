@@ -30,11 +30,11 @@ type HostContext = {
 const MapHostContext = createContext<HostContext | null>(null);
 
 /**
- * 오락실 목록, 상세, 기체 화면이 한 지도를 나눠 쓴다. 지도는 이 레이아웃에서 한 번만 만들고,
- * 화면이 바뀌면 지도 DOM 을 새 화면의 자리(`ArcadeMapSlot`)로 옮겨 카메라만 움직인다.
+ * 오락실 목록, 상세, 기체 화면이 한 지도를 나눠 씁니다. 지도는 이 레이아웃에서 한 번만 만들고,
+ * 화면이 바뀌면 지도 DOM을 새 화면의 자리(`ArcadeMapSlot`)로 옮겨 카메라만 움직입니다.
  */
 export function ArcadeMapHost({ children }: { children: ReactNode }) {
-    // 서버에는 DOM 이 없다. 지도는 화면이 자리를 등록한 뒤에야 그려지므로 하이드레이션 마크업은 같다
+    // 서버에는 DOM이 없습니다. 지도는 화면이 자리를 등록한 뒤에야 그려지므로 하이드레이션 마크업은 같습니다.
     const [host] = useState(() => {
         if (typeof document === "undefined") return null;
         const element = document.createElement("div");
@@ -44,7 +44,7 @@ export function ArcadeMapHost({ children }: { children: ReactNode }) {
     const [props, setProps] = useState<MapProps | null>(null);
     const [mapState, setMapState] = useState<MapState>("loading");
     const slots = useRef(0);
-    // 화면이 바뀌는 사이 자리가 잠깐 비어도 지도를 지우지 않는다. 자리가 끝내 없을 때만 내린다
+    // 화면이 바뀌는 사이 자리가 잠깐 비어도 지도를 지우지 않습니다. 자리가 끝내 없을 때만 내립니다.
     const mountSlot = useCallback(() => {
         slots.current += 1;
         return () => {
@@ -85,8 +85,8 @@ export function useArcadeMapActive() {
 }
 
 /**
- * 지도가 들어갈 자리. `mapProps` 가 있으면 그 화면의 핀, 선택, 이동 요청을 지도에 넘기고,
- * 없으면(로딩 틀) 이미 떠 있는 지도를 그대로 보여 주기만 한다.
+ * 지도가 들어갈 자리입니다. `mapProps`가 있으면 그 화면의 핀, 선택, 이동 요청을 지도에 넘기고,
+ * 없으면(로딩 틀) 이미 떠 있는 지도를 그대로 보여 주기만 합니다.
  */
 export function ArcadeMapSlot({
     mapProps,

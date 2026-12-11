@@ -21,7 +21,7 @@ import { translatorFor } from "@/lib/i18n/messages";
 import { logServerError } from "@/lib/observability/server";
 import getSession from "@/lib/session";
 
-/** 오락실 제보는 사람마다 24시간에 이만큼: 일반 피드백과 따로 센다 */
+/** 오락실 제보는 사람마다 24시간에 이만큼 받습니다. 일반 피드백과 따로 셉니다. */
 const ARCADE_REPORT_DAILY_LIMIT = 30;
 
 export async function submitArcadeReport(
@@ -83,7 +83,7 @@ export async function submitArcadeReport(
             .filter(Boolean)
             .join(" · ");
         const userId = session.id;
-        // 세기와 넣기 사이를 사람마다 잠가 동시에 보낸 요청이 하루 한도를 넘지 않게 한다
+        // 세기와 넣기 사이를 사람마다 잠가 동시에 보낸 요청이 하루 한도를 넘지 않게 합니다.
         const saved = await db.$transaction(async (tx) => {
             const within = await isWithinDailyLimit(tx, {
                 lockKey: `feedback-report:${userId}`,
@@ -98,7 +98,7 @@ export async function submitArcadeReport(
                     }),
             });
             if (!within) return false;
-            // Preserve context in the existing moderator view without changing /admin UI.
+            // /admin 화면은 바꾸지 않고 기존 운영자 화면에서 맥락을 남깁니다.
             await tx.feedbackReport.upsert({
                 where: { userId_submissionId: { userId, submissionId } },
                 create: {
@@ -119,7 +119,7 @@ export async function submitArcadeReport(
             return { success: false, message: t("feedback.dailyLimit") };
         notifyAdminTodo("arcadeReport");
         revalidatePath("/admin/feedback");
-        // 공개 오락실 화면의 열린 신고 수(캐시)도 바로 바뀌게
+        // 공개 오락실 화면의 열린 신고 수(캐시)도 바로 바뀌게 합니다.
         updateTag(CACHE_TAGS.arcades);
         return { success: true, message: t("feedback.success") };
     } catch (error) {

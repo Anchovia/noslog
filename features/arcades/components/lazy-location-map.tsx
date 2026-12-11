@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * 위치 지도는 화면 가까이(200px) 올 때 만든다. 아래쪽에 있어 안 보는 방문에도 지도 SDK, 지도, 통계 신호가 나가지 않게.
- * 그 전에는 지도와 같은 상자(nl-arcade-map)로 자리를 지킨다
+ * 위치 지도는 화면 가까이(200px) 올 때 만듭니다. 아래쪽에 있어 안 보는 방문에도 지도 SDK, 지도, 통계 신호가 나가지 않게 하려는 것입니다.
+ * * 그 전에는 지도와 같은 상자(nl-arcade-map)로 자리를 지킵니다.
  */
 export default function LazyLocationMap({
     children,

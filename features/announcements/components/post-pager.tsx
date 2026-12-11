@@ -11,7 +11,7 @@ export type PostPagerItem = {
     publishedAt: string;
 };
 
-// 공지, 이벤트 상세 끝의 이전(더 오래된), 다음(더 새) 글 줄 둘. 없는 줄은 빼고 둘 다 없으면 줄째 없앤다
+// 공지와 이벤트 상세 끝의 이전(더 오래된) 글 줄과 다음(더 새) 글 줄 둘입니다. 없는 줄은 빼고 둘 다 없으면 줄째 없앱니다.
 export default function PostPager({
     older,
     newer,

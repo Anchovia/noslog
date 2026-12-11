@@ -22,7 +22,7 @@ const tierChangeImageRowSchema = z
         error: "변경 전후 값이 같습니다.",
     });
 
-/** 생성용 입력만 검증한다. 실제 서열표나 공지를 저장하는 스키마가 아니다. */
+/** 생성용 입력만 검증합니다. 실제 서열표나 공지를 저장하는 스키마가 아닙니다. */
 export const tierChangeImageSchema = z
     .object({
         mode: z.enum(TIER_MODES),

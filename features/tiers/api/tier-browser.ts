@@ -49,7 +49,7 @@ function tierBrowserFilterParams(
     });
 }
 
-// 서열표 전체 공개 본문(CDN): 검색어, 구간, 정렬은 받아 둔 목록에서 브라우저가 처리한다
+// 서열표 전체 공개 본문(CDN)은 검색어, 구간, 정렬을 받아 둔 목록에서 브라우저가 처리합니다.
 export function tierBrowserListOptions(
     query: TierBrowserQuery,
     locale: Locale,
@@ -74,7 +74,7 @@ export function tierBrowserListOptions(
     });
 }
 
-// 서열표 전체의 내 기록: 로그인했을 때만 공개 목록과 따로 한 번 받는다
+// 서열표 전체의 내 기록은 로그인했을 때만 공개 목록과 따로 한 번 받습니다.
 export function tierBrowserRecordsOptions(
     query: TierBrowserQuery,
     viewerId: number | null

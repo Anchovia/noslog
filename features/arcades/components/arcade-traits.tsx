@@ -33,8 +33,8 @@ import type {
 import type { MessageKey } from "@/lib/i18n/messages";
 
 /**
- * 오락실 시설, 기체 태그, 기체 특징.
- * 있다 / 없다 = 아이콘 + 글자(시설, 태그), 정도 = 정해진 보기 키-값(특징). 입력한 것만, 없으면 자리는 없다
+ * 오락실 시설, 기체 태그, 기체 특징을 보여 줍니다.
+ * 있다 / 없다는 아이콘 + 글자(시설, 태그)로, 정도는 정해진 보기 키-값(특징)으로 보여 줍니다. 입력한 것만 보여 주고, 없으면 자리도 없습니다.
  */
 const FACILITY_ICONS: Record<
     PublicArcade["facilities"][number],
@@ -64,7 +64,7 @@ const FEATURE_ICONS = {
     soundVolume: Volume2,
 } as const satisfies Record<keyof ArcadeCabinet["features"], LucideIcon>;
 
-// 특징 보기의 번역 키: 항목마다 보기가 달라 조합 대신 표로 둔다(없는 조합을 타입으로 막는다)
+// 특징 보기의 번역 키는 항목마다 보기가 달라 조합 대신 표로 둡니다(없는 조합을 타입으로 막습니다).
 export const FACILITY_ICON_MAP = FACILITY_ICONS;
 
 export const FEATURE_VALUE_KEYS = {
@@ -90,7 +90,7 @@ export const FEATURE_VALUE_KEYS = {
     >;
 };
 
-/** 기체 카드 안 태그: 아이콘 16, 글자 metadata 흐림(위치 메모, 확인 시각과 같은 급) */
+/** 기체 카드 안 태그이며 아이콘 16, 글자 metadata 흐림입니다(위치 메모, 확인 시각과 같은 급). */
 export function CabinetTags({ tags }: { tags: ArcadeCabinet["tags"] }) {
     const t = useTranslations();
     if (!tags.length) return null;

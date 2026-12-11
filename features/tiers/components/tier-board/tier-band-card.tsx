@@ -18,7 +18,7 @@ interface TierBandCardProps {
     onAddChart: (chartId: number) => void;
 }
 
-// 한 상수 구간의 헤더, 채보와 검색 영역을 조한다
+// 한 상수 구간의 헤더, 채보와 검색 영역을 조합합니다.
 export default function TierBandCard({
     band,
     selectedEntryId,

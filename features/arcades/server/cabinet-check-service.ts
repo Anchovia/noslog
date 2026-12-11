@@ -13,15 +13,15 @@ import { localizePath, resolveLocale } from "@/lib/i18n/routing";
 import { logServerError } from "@/lib/observability/server";
 import getSession from "@/lib/session";
 
-// 같은 사람이 같은 기체를 하루에 여러 번 눌러도 기록은 하나
+// 같은 사람이 같은 기체를 하루에 여러 번 눌러도 기록은 하나만 남습니다.
 const CHECK_DEDUPE_MS = 24 * 60 * 60 * 1000;
 
 export type CabinetCheckActionResult = ActionResult<{ checkedAt: string }>;
 
 /**
- * 「가동 확인」 한 번 누르기. 로그인 이용자가 기체가 지금 돌아간다고 남기는 기록이며,
- * 공개 데이터에서는 기체별 마지막 확인 시각, 확인 인원과 상세 레일 「최근 확인」(날짜, 기체, 확인한 사람 이름)으로 드러난다.
- * 선호 오락실을 숨긴 사람은 「최근 확인」 에 이름과 프로필 링크 없이 나온다.
+ * 가동 확인을 한 번 누르는 동작입니다. 로그인 이용자가 기체가 지금 돌아간다고 남기는 기록이며,
+ * 공개 데이터에서는 기체별 마지막 확인 시각과 확인 인원으로 드러나고 상세 레일의 최근 확인 영역(날짜, 기체, 확인한 사람 이름)에도 나옵니다.
+ * 선호 오락실을 숨긴 사람은 최근 확인 영역에 이름과 프로필 링크 없이 나옵니다.
  */
 export async function confirmCabinetRunning(
     cabinetId: number,
@@ -60,7 +60,7 @@ export async function confirmCabinetRunning(
 
         const userId = session.id;
         const now = new Date();
-        // 동시에 여러 번 눌러도 조회와 넣기 사이에 다른 요청이 끼어들지 못하게 잠근다
+        // 동시에 여러 번 눌러도 조회와 넣기 사이에 다른 요청이 끼어들지 못하게 잠급니다.
         const { recent, check } = await db.$transaction(async (tx) => {
             await lockInTransaction(
                 tx,
@@ -85,7 +85,7 @@ export async function confirmCabinetRunning(
                 }));
             return { recent, check };
         });
-        // 새 확인이면 기여 적립: 기체가 여럿이어도 서울 날짜로 하루 1점
+        // 새 확인이면 기여를 적립합니다. 기체가 여럿이어도 서울 날짜로 하루 1점입니다.
         if (!recent) {
             await awardContribution({
                 userId,
@@ -116,7 +116,7 @@ export async function confirmCabinetRunning(
     }
 }
 
-/** 이 사용자가 24시간 안에 확인을 남긴 기체 id: 상세 화면의 「확인함」 상태 */
+/** 이 사용자가 24시간 안에 확인을 남긴 기체 id입니다. 상세 화면의 확인함 상태에 씁니다. */
 export async function getUserCheckedCabinetIds(
     userId: number,
     cabinetIds: number[]
@@ -136,14 +136,14 @@ export async function getUserCheckedCabinetIds(
 
 export type RecentCabinetCheck = {
     username: string | null;
-    /** 선호 오락실을 숨긴 사람은 null: 이름, id 를 내보내지 않는다 */
+    /** 선호 오락실을 숨긴 사람은 null이며 이름과 id를 내보내지 않습니다. */
     userId: number | null;
     cabinetPosition: number;
     cabinetLabel: string | null;
     checkedAt: string;
 };
 
-/** 오락실의 최근 확인 기록(레일 「최근 확인」): 최근 30일, 사람마다 가장 최근 것 하나 */
+/** 오락실의 최근 확인 기록(레일의 최근 확인 영역)입니다. 최근 30일 안에서 사람마다 가장 최근 것 하나만 둡니다. */
 export async function getRecentCabinetChecks(
     arcadeId: number,
     limit = 5
@@ -167,7 +167,7 @@ export async function getRecentCabinetChecks(
     for (const row of rows) {
         if (seen.has(row.userId)) continue;
         seen.add(row.userId);
-        // 어느 오락실에 다니는지 드러나므로 선호 오락실 공개 설정을 따른다
+        // 어느 오락실에 다니는지 드러나므로 선호 오락실 공개 설정을 따릅니다.
         const hidden = row.user.hidePreferredArcade;
         result.push({
             username: hidden ? null : row.user.username,
@@ -183,7 +183,7 @@ export async function getRecentCabinetChecks(
 
 export type CabinetCheckHistory = {
     total: number;
-    /** 이름은 내보내지 않는다. 기체 화면 「최근 확인」 은 시각만 보인다 */
+    /** 이름은 내보내지 않습니다. 기체 화면의 최근 확인은 시각만 보입니다. */
     checkedAt: string[];
 };
 

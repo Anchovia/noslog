@@ -52,8 +52,8 @@ import ArcadePhotos from "./arcade-photos";
 import ArcadeReportDialog from "./arcade-report-dialog";
 
 /**
- * 오락실 상세: 모든 폭이 같은 패널 틀(사진 + 검색 줄, 이름, 개요, 기체, 시설 탭, 동작 줄은 몸 안).
- * 1056 이상은 지도 왼쪽 패널 안, 그 아래는 지도 없는 별도 쪽. 선호 인원은 하트 옆 숫자.
+ * 오락실 상세는 모든 폭이 같은 패널 틀(사진 + 검색 줄, 이름, 개요, 기체, 시설 탭, 동작 줄은 몸 안)을 씁니다.
+ * 1056 이상은 지도 왼쪽 패널 안에, 그 아래는 지도 없는 별도 쪽에 놓입니다. 선호 인원은 하트 옆 숫자입니다.
  */
 export default function ArcadeDetailPage({
     arcade,
@@ -105,8 +105,8 @@ export default function ArcadeDetailPage({
             ? t("arcades.closesAt", { time: hint.time })
             : t("arcades.opensAt", { time: hint.time })
         : null;
-    // 누르면 지정, 채운 하트를 다시 누르면 해제.
-    // 결과 알림은 공용 토스트
+    // 누르면 지정하고, 채운 하트를 다시 누르면 해제합니다.
+    // 결과 알림은 공용 토스트입니다.
     function togglePreferred() {
         const clearing = preferred;
         startTransition(async () => {
@@ -125,11 +125,11 @@ export default function ArcadeDetailPage({
                 return;
             }
             toast.success(result.message);
-            // 액션이 updateTag 를 불러 같은 응답에 이 페이지를 다시 그려 온다(선호 인원 포함)
+            // 액션이 updateTag를 불러 같은 응답에 이 페이지를 다시 그려 옵니다. 선호 인원도 같이 옵니다.
             setPreferred(!clearing);
         });
     }
-    // 주소 복사 결과는 공용 토스트: 정보 행 사이에 글줄을 끼워 배치를 흔들지 않는다
+    // 주소 복사 결과는 공용 토스트로 알립니다. 정보 행 사이에 글줄을 끼워 배치를 흔들지 않습니다.
     async function copyAddress() {
         if (!arcade.address) return;
         try {
@@ -140,7 +140,7 @@ export default function ArcadeDetailPage({
         }
     }
 
-    // 선호 인원: 3명 이상일 때만 하트 옆 숫자(개인이 드러나지 않게 서버가 3명 미만은 null)
+    // 선호 인원은 3명 이상일 때만 하트 옆 숫자로 보여 줍니다(개인이 드러나지 않게 서버가 3명 미만은 null로 줍니다).
     const preferredCount = arcade.preferredCount;
     const withPreferredCount = (label: string) =>
         preferredCount === null

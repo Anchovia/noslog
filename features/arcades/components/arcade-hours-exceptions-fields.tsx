@@ -22,7 +22,7 @@ import {
 } from "@/features/arcades/schemas/arcade-schema";
 import { cn } from "@/lib/cn";
 
-// 새 예외 줄의 기본 날짜: 서버, 브라우저 시간대가 달라도 서울 기준 오늘(en-CA 는 YYYY-MM-DD)
+// 새 예외 줄의 기본 날짜는 서버와 브라우저 시간대가 달라도 서울 기준 오늘입니다(en-CA는 YYYY-MM-DD 꼴입니다).
 function todayInSeoul() {
     return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(
         new Date()
@@ -30,15 +30,15 @@ function todayInSeoul() {
 }
 
 /**
- * 날짜별 예외: 임시 휴무, 특별 영업시간처럼 그날만 요일 기본값과 다른 날.
- * 공개 상세의 7일 영업시간 표가 요일 기본값보다 먼저 쓴다(arcadeWeekHours)
+ * 날짜별 예외는 임시 휴무나 특별 영업시간처럼 그날만 요일 기본값과 다른 날입니다.
+ * 공개 상세의 7일 영업시간 표가 요일 기본값보다 먼저 씁니다(arcadeWeekHours)
  */
 export default function ArcadeHoursExceptionsFields({
     control,
     register,
     errors,
 }: {
-    // 폼의 control 은 저장 형식(ArcadeValues)까지 싣는다. 같은 제네릭으로 받아야 넘길 수 있다
+    // 폼의 control은 저장 형식(ArcadeValues)까지 싣습니다. 같은 제네릭으로 받아야 넘길 수 있습니다.
     control: Control<ArcadeFormValues, unknown, ArcadeValues>;
     register: UseFormRegister<ArcadeFormValues>;
     errors: FieldErrors<ArcadeFormValues>;

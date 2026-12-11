@@ -6,7 +6,7 @@ import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
 
 async function queryActiveArcades() {
-    // 지역은 공개 정보가 정본
+    // 지역은 공개 정보가 정본입니다.
     const arcades = await db.arcade.findMany({
         where: { isActive: true },
         select: {

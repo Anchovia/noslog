@@ -26,7 +26,7 @@ const row = z.object({
     afterMax: count,
 });
 
-/** 같은 채보 집합을 사용하는 네 서열표의 전체 재배치 요약. 유지 건수는 계산한다. */
+/** 같은 채보 집합을 사용하는 네 서열표의 전체 재배치 요약입니다. 유지 건수는 계산합니다. */
 export const tierRebalanceImageSchema = z
     .object({
         date: z.iso.date({ error: "변경 날짜를 확인해주세요." }),
