@@ -26,7 +26,7 @@ const render = (props: Partial<Parameters<typeof LineChart>[0]>) =>
 
 describe("LineChart plot geometry for sparse data", () => {
     it("keeps the plot frame and places the empty message inside it when asked", () => {
-        // 점 하나는 틀 유지 옵션이어도 일반 그래프로 그린다. 설명 문장이 없다
+        // 점 하나는 틀 유지 옵션이어도 일반 그래프로 그립니다. 설명 문장이 없습니다.
         const plain = render({ points: [point], keepPlotGeometry: true });
         expect(plain).not.toContain("nl-line-chart__series--placeholder");
         expect(plain).not.toContain("nl-line-chart__state");
@@ -61,11 +61,11 @@ describe("LineChart plot geometry for sparse data", () => {
         expect(single).toContain("nl-line-chart__x");
         expect(single).toContain('data-single=""');
         expect(single).toContain("<table");
-        // 평평한 선, 속 빈 점 없이 가리킨 점과 같은 채운 점(반지름 4) 하나
+        // 평평한 선과, 속 빈 점 없이 가리킨 점과 같은 채운 점(반지름 4) 하나를 그립니다.
         expect(single).not.toContain("<polyline");
         expect(single.match(/<circle/g)).toHaveLength(1);
         expect(single).toMatch(/<circle[^>]*r="4"[^>]*data-active/);
-        // 점 표시를 끈 차트도 점 하나는 찍는다
+        // 점 표시를 끈 차트도 점 하나는 찍습니다.
         expect(render({ points: [point], showPoints: false })).toContain(
             "<circle"
         );

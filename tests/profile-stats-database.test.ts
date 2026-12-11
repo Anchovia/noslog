@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-// 프로필 통계 탭의 원시 SQL 집계가 실제 Postgres 의 지금 표, 열에서 돌고, 예전 JS 집계와 같은 칸 규칙인지 본다
+// 프로필 통계 탭의 원시 SQL 집계가 실제 Postgres의 지금 표와 열에서 돌고, 예전 JS 집계와 같은 칸 규칙인지 봅니다.
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock("@/lib/db", async () => {
     const value = process.env.TEST_DATABASE_URL;
@@ -47,7 +47,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             });
             userId = (await db.user.create({ data: { username: musicIndex } }))
                 .id;
-            // Normal: Pianist(P), Hard: FC 램프 2, Expert: NEAR 풀콤보(1)는 FC 가 아니라 A+, Real: 판정 칸이 비어 합계에서 빠짐
+            // Normal은 Pianist(P), Hard는 FC 램프 2, Expert는 NEAR 풀콤보(1)라 FC가 아니라 A+, Real은 판정 칸이 비어 합계에서 빠집니다.
             const rows = [
                 { fcType: 3, rank: "P", score: 1_000_000, judged: true },
                 { fcType: 2, rank: "S", score: 980_000, judged: true },

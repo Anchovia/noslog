@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-// Match the developer-controlled product flag; preserve Light cases for re-enabling it.
+// 개발자가 제어하는 제품 플래그에 맞춥니다. 라이트 경우는 다시 켤 때를 위해 남겨 둡니다.
 export const reviewThemes: readonly ("dark" | "light")[] =
     process.env.NEXT_PUBLIC_ENABLE_THEME_SWITCHING === "true"
         ? ["dark", "light"]
@@ -47,7 +47,7 @@ export const localeCopy = {
 
 export type TestLocale = keyof typeof localeCopy;
 
-// 1056 이상은 이동 메뉴가 헤더에 나와 있고 ≡ 는 「더 보기」(설정, 피드백)만 연다
+// 1056 이상은 이동 메뉴가 헤더에 나와 있고 햄버거 메뉴는 더 보기(설정, 피드백)만 엽니다.
 export function headerMenuCopy(page: Page, locale: TestLocale) {
     const wide = (page.viewportSize()?.width ?? 0) >= 1056;
     return {
@@ -58,7 +58,7 @@ export function headerMenuCopy(page: Page, locale: TestLocale) {
 }
 
 export async function expectNoHorizontalOverflow(page: Page) {
-    // ResizeObserver-driven charts settle after viewport changes and font loading.
+    // ResizeObserver로 그리는 차트는 뷰포트나 글꼴이 바뀐 뒤에 자리를 잡습니다.
     await expect
         .poll(
             () =>

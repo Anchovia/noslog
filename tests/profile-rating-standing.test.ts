@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({
     users: vi.fn(),
     records: vi.fn(),
     basis: vi.fn(),
-    // 레이팅 저장 표: 랭킹이 비어 있으면 기록에서 다시 세어 채운다
+    // 레이팅 저장 표는 랭킹이 비어 있으면 기록에서 다시 세어 채웁니다.
     ratings: [] as { userId: number; mode: string }[],
 }));
 vi.mock("next/cache", () => ({
@@ -77,7 +77,7 @@ describe("profile rating standing (2026-09-26 T1)", () => {
             player(3, "ko-KR", true),
             player(4, "ko-KR"),
         ]);
-        // 높은 점수일수록 레이팅이 높다: 2 > 3(비공개) > 1 > 4
+        // 높은 점수일수록 레이팅이 높습니다. 순서는 2 > 3(비공개) > 1 > 4입니다.
         const score = { 1: 990000, 2: 1000000, 3: 995000, 4: 980000 } as const;
         mocks.records.mockResolvedValue(
             [1, 2, 3, 4].flatMap((userId) =>

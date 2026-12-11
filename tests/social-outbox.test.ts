@@ -124,7 +124,7 @@ describe("dispatchSocialOutbox", () => {
                   ? { kind: "delivered", status: 204, externalId: null }
                   : { kind: "delivered", status: 200 }
         );
-        // 한 번에는 글마다 가장 앞선 줄 하나씩(디스코드 올리기, X 올리기)
+        // 한 번에는 글마다 가장 앞선 줄 하나씩 보냅니다(디스코드 올리기, X 올리기).
         expect(await dispatchSocialOutbox({ sender })).toEqual({
             claimed: 2,
             delivered: 2,
@@ -219,7 +219,7 @@ describe("dispatchSocialOutbox", () => {
             await new Promise((resolve) => setTimeout(resolve, 60));
             return { kind: "delivered", status: 200, externalId: "m" };
         });
-        // 최대 150ms, 줄 하나 최악 100ms: 처음(0ms)은 시작하고 60ms 뒤에는 160 > 150 이라 시작하지 않는다
+        // 최대 150ms에 줄 하나 최악 100ms라서 처음(0ms)은 시작하고 60ms 뒤에는 160 > 150이라 시작하지 않습니다.
         await dispatchSocialOutbox({
             sender,
             maxDurationMs: 150,
@@ -249,7 +249,7 @@ describe("dispatchSocialOutbox", () => {
         } = await import("@/features/social/server/x-token-store");
         const { maxDuration } =
             await import("@/app/api/cron/social-outbox/route");
-        // 트랜잭션 시작 대기 + 트랜잭션(잠금 대기 포함) + 트랜잭션이 끊지 못하는 갱신 요청 + X 호출 셋의 상한
+        // 트랜잭션 시작 대기, 트랜잭션(잠금 대기 포함), 트랜잭션이 끊지 못하는 갱신 요청, X 호출 셋의 상한을 더한 값입니다.
         expect(LINE_WORST_MS).toBe(
             X_REFRESH_TX_MAX_WAIT_MS +
                 X_REFRESH_TX_TIMEOUT_MS +
@@ -257,7 +257,7 @@ describe("dispatchSocialOutbox", () => {
                 3 * X_TIMEOUT_MS
         );
         expect(LINE_WORST_MS).toBe(77_000);
-        // 줄 시작은 경과 23초까지: 120 - 77 - 20
+        // 줄 시작은 경과 23초까지 허용합니다(120 - 77 - 20).
         expect(
             CRON_MAX_DURATION_MS - LINE_WORST_MS - CRON_SAFETY_MARGIN_MS
         ).toBe(23_000);

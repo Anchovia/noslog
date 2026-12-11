@@ -57,26 +57,26 @@ describe("개인정보 처리방침 이전 버전", () => {
                 JSON.stringify(
                     copy.sections.find((section) => section.id === id)
                 );
-            // 제3자 제공: 뮤즈캣 연결과 무료 Gemini 번역은 동의를 받는 제공
+            // 제3자 제공은 뮤즈캣 연결과 무료 Gemini 번역이며 동의를 받고 제공합니다.
             expect(text("third-party")).toContain("Google LLC");
             expect(text("third-party")).toContain("musecat.app");
-            // 국외 이전: 받는 자 연락처와 저장 위치
+            // 국외 이전은 받는 자 연락처와 저장 위치를 적습니다.
             expect(text("transfer")).toContain("privacy@vercel.com");
             expect(text("transfer")).toContain("privacy@planetscale.com");
             expect(text("transfer")).toContain("asia-northeast3");
-            // 보호책임자 실명과 권익침해 구제 기관
+            // 보호책임자 실명과 권익침해 구제 기관을 적습니다.
             expect(text("contact")).toContain("전병훈");
             for (const phone of ["1833-6972", "118", "182", "1301"])
                 expect(text("contact")).toContain(phone);
-            // 기기 저장: 운영 화면에 없는 오락실 기준 위치 저장은 적지 않는다
+            // 기기 저장은 운영 화면에 없는 오락실 기준 위치 저장을 적지 않습니다.
             expect(text("storage")).not.toContain("noslog.musecat.origin");
-            // 개정 전후 대조표
+            // 개정 전후 대조표를 확인합니다.
             expect(
                 copy.sections
                     .find((section) => section.id === "history")
                     ?.blocks.some((block) => block.kind === "table")
             ).toBe(true);
-            // 공개 설정: 기여, 업적, 고정 기록 공개 범위는 이전 판 문장을 그대로 둔다
+            // 공개 설정에서 기여와 업적과 고정 기록 공개 범위는 이전 판 문장을 그대로 둡니다.
             expect(text("public")).toContain(
                 { ko: "제안자 이름", ja: "提案者名", en: "Your name" }[locale]
             );
@@ -119,7 +119,7 @@ describe("개인정보 처리방침 이전 버전", () => {
         expect(privacyVersionPeriod(first, "en")).toBe(
             "July 27, 2026 – September 12, 2026"
         );
-        // 방문 통계를 알린 버전: 지금 방침 시행 전날까지
+        // 방문 통계를 알린 버전이며 지금 방침 시행 전날까지입니다.
         const second = getPrivacyVersion("2026-09-13")!;
         expect(privacyVersionPeriod(second, "ko")).toBe(
             "2026년 9월 13일 – 2026년 9월 19일"

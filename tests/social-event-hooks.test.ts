@@ -64,7 +64,7 @@ beforeEach(() => {
         content: "c",
         startsAt: updatedAt,
         endsAt: updatedAt,
-        // 승인은 대표 이미지가 있는 글만 받는다
+        // 승인은 대표 이미지가 있는 글만 받습니다.
         bannerUrl: "https://example.com/banner.png",
         publishedAt: null,
         publishedBannerUrl: null,

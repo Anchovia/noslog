@@ -212,13 +212,18 @@ describe("요약(프로필 구역 · 머리)", () => {
     });
 
     it("최근 달성 점 — 한국 시간 날짜로 오늘 포함 7일 안", () => {
-        const now = new Date("2026-12-03T10:00:00.000Z"); // KST 12-03 19:00
+        // 한국 시간 19:00입니다.
+        const now = new Date("2026-12-03T10:00:00.000Z");
         const at = (value: string) => isRecentAchievement(value, now);
         expect(at("2026-12-03T10:00:00.000Z")).toBe(true);
-        expect(at("2026-11-27T00:00:00.000Z")).toBe(true); // KST 11-27 09:00, 6일 전
-        expect(at("2026-11-26T15:00:00.000Z")).toBe(true); // KST 11-27 00:00
-        expect(at("2026-11-26T14:59:59.000Z")).toBe(false); // KST 11-26 23:59, 7일 전
-        expect(at("2026-12-04T00:00:00.000Z")).toBe(true); // 미래
+        // 한국 시간 09:00이고 6일 전입니다.
+        expect(at("2026-11-27T00:00:00.000Z")).toBe(true);
+        // 한국 시간 00:00입니다.
+        expect(at("2026-11-26T15:00:00.000Z")).toBe(true);
+        // 한국 시간 23:59이고 7일 전입니다.
+        expect(at("2026-11-26T14:59:59.000Z")).toBe(false);
+        // 미래 시각입니다.
+        expect(at("2026-12-04T00:00:00.000Z")).toBe(true);
         expect(isRecentAchievement(undefined, now)).toBe(false);
         expect(isRecentAchievement("not-a-date", now)).toBe(false);
     });
@@ -257,7 +262,7 @@ describe("점수 비공개(남이 볼 때)", () => {
         expect(Object.keys(visible.recipients)).toEqual(["opinion:1"]);
         const summary = summarizeAchievements(visible, true);
         expect(summary.earned).toBe(1);
-        // 분모는 보이는 업적이 가진 단계 수의 합(커뮤니티 업적도 다섯 단계가 아닌 것이 있다)
+        // 분모는 보이는 업적이 가진 단계 수의 합입니다(커뮤니티 업적도 다섯 단계가 아닌 것이 있습니다).
         expect(summary.total).toBe(
             achievementStepTotal(visibleAchievementDefinitions(true))
         );

@@ -130,7 +130,7 @@ beforeEach(() => {
         startedAt: syncTime,
     }));
     mocks.db.musicChart.findMany.mockResolvedValue([chart]);
-    // 랭크별 수: 서비스가 SQL 로 세는 값을 같은 규칙으로 메모리에서 센다. 그 밖(행 잠금)은 빈 결과
+    // 랭크별 수는 서비스가 SQL로 세는 값을 같은 규칙으로 메모리에서 셉니다. 그 밖(행 잠금)은 빈 결과를 돌려줍니다.
     mocks.db.$queryRaw.mockImplementation(
         async (strings: TemplateStringsArray, ...values: unknown[]) => {
             if (!strings.join("?").includes("FILTER")) return [];
@@ -157,7 +157,7 @@ beforeEach(() => {
     mocks.db.playerStats.findUnique.mockImplementation(async () => ({
         lastFullRecordAt: state.fullAt,
     }));
-    // 동기화 결과는 player_stats 에만 쓴다
+    // 동기화 결과는 player_stats에만 씁니다.
     mocks.db.playerStats.upsert.mockImplementation(
         async ({ update }: { update: Record<string, unknown> }) => {
             if (update.lastFullRecordAt instanceof Date)
@@ -185,7 +185,7 @@ beforeEach(() => {
             else state.records.push(structuredClone(create));
         }
     );
-    // 전체 기록: 응답에 없는 채보만 지우고, 바뀐 줄은 (userId, chartId) 로 넣거나 고친다
+    // 전체 기록에서는 응답에 없는 채보만 지우고 바뀐 줄은 (userId, chartId)로 넣거나 고칩니다.
     mocks.db.playData.deleteMany.mockImplementation(
         async ({
             where,
@@ -361,7 +361,7 @@ describe("recent/full record persistence with an isolated transaction double", (
             gradeRecital: 8000,
         });
         expect(state.fullAt).toEqual(syncTime);
-        // A newly discovered overlap is not a new lifetime play.
+        // 새로 찾은 겹침은 새 평생 플레이가 아닙니다.
         state.history.push(
             history(2, "2026/09/20 10:30"),
             history(3, "2026/09/20 12:00", 995000)
@@ -394,7 +394,7 @@ describe("recent/full record persistence with an isolated transaction double", (
     });
     it("writes only changed full records and keeps unchanged rows in place", async () => {
         await updatePlayData(1, full(), 2);
-        // 늘리기 단계: User 와 같은 값을 player_stats 에도 쓴다
+        // 늘리기 단계에서는 User와 같은 값을 player_stats에도 씁니다.
         expect(mocks.db.playerStats.upsert).toHaveBeenCalledWith(
             expect.objectContaining({
                 where: { userId: 1 },

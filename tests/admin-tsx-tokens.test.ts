@@ -9,9 +9,9 @@ import {
     reachableTsxFiles,
 } from "../tooling/design/tsx-tokens.mjs";
 
-// 관리자, 채보 에디터도 공개 화면과 같은 검사: Tailwind 는 nl 별칭만, 기본 스케일, 임의값, 중단점, 색 팔레트, 옛 이름 금지,
-// 캔버스 색은 정본 상수 파일에서만. 대상: /admin 라우트가 import 로 닿는 모든 TSX, TS(관리자 전용 부품, 채보 에디터, 에디터 옛 셸 포함).
-// 공개 화면 검사는 design-tsx-tokens
+// 관리자와 채보 에디터도 공개 화면과 같은 검사를 받습니다. Tailwind는 nl 별칭만 쓰고 기본 스케일, 임의값, 중단점, 색 팔레트, 옛 이름은 금지하며,
+// 캔버스 색은 정본 상수 파일에서만 씁니다. 대상은 /admin 라우트가 import로 닿는 모든 TSX와 TS(관리자 전용 부품, 채보 에디터, 에디터 옛 셸을 포함합니다).
+// 공개 화면 검사는 design-tsx-tokens가 맡습니다.
 describe("관리자 · 채보 에디터 TSX 토큰", () => {
     it("관리자 경로가 닿는 TSX 가 토큰 · nl 별칭만 쓴다", () => {
         const files = reachableTsxFiles(resolve("."), {
@@ -20,10 +20,10 @@ describe("관리자 · 채보 에디터 TSX 토큰", () => {
         }).filter(
             (path) =>
                 !path.endsWith(".stories.tsx") &&
-                // 공개 채보 뷰어(미리보기가 씀)는 공개 화면 검사 쪽 계약
+                // 공개 채보 뷰어(미리보기가 씁니다)는 공개 화면 검사 쪽 계약입니다.
                 !path.startsWith("components/chart-pattern/")
         );
-        // 관리자 화면, 에디터, 관리자 전용 기능 부품이 실제로 들어오는지
+        // 관리자 화면, 에디터, 관리자 전용 기능 부품이 실제로 들어오는지 확인합니다.
         for (const path of [
             "app/admin/syncs/page.tsx",
             "components/admin/chart-pattern/chartTimingEditor.tsx",
@@ -52,7 +52,7 @@ describe("관리자 · 채보 에디터 TSX 토큰", () => {
                 allowColorLiterals: colorConstantFiles.has(file),
             })
         );
-        // 토큰으로 옮기면 모양이 바뀌는 자리만: 이유와 함께
+        // 토큰으로 옮기면 모양이 바뀌는 자리만 이유와 함께 적습니다.
         const allowed = [
             {
                 file: "features/music/components/admin/music-translation-coverage.tsx",

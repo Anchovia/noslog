@@ -201,7 +201,7 @@ describe("dashboard metric navigation", () => {
     });
 });
 
-// 기간 세그먼트는 링크(aria-current)라 공용 고른 칸 규칙([aria-checked=true])을 따로 옮겨 적는다. 두 값이 갈라지지 않게
+// 기간 세그먼트는 링크(aria-current)라서 공용 고른 칸 규칙([aria-checked=true])을 따로 옮겨 적습니다. 두 값이 갈라지지 않게 하려는 것입니다.
 describe("dashboard range segments", () => {
     const selected = (file: string, selector: string) => {
         const values: Record<string, string> = {};

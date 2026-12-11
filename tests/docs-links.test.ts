@@ -2,8 +2,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// 문서가 가리키는 파일, 폴더가 실제로 있는지 본다. 파일을 옮기거나 지우면 여기서 걸린다.
-// 보관 폴더(archive)는 그때 모습 그대로 두므로 뺀다. 조사, 분석, 결정 기록은 그날의 경로를 적은 기록이라 백틱 경로 검사만 뺀다.
+// 문서가 가리키는 파일과 폴더가 실제로 있는지 봅니다. 파일을 옮기거나 지우면 여기서 걸립니다.
+// 보관 폴더(archive)는 그때 모습 그대로 두므로 뺍니다. 조사, 분석, 결정 기록은 그날의 경로를 적은 기록이라 백틱 경로 검사만 뺍니다.
 
 const root = resolve(__dirname, "..");
 
@@ -25,7 +25,7 @@ const files = [
     ...markdownFiles(join(root, ".claude/skills")),
 ];
 
-// 코드 블록, 인라인 코드 안의 [..](..) 는 링크가 아니다
+// 코드 블록과 인라인 코드 안의 [..](..)는 링크가 아닙니다.
 function withoutCode(text: string) {
     return text.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
 }
@@ -118,7 +118,7 @@ describe("결정 기록 목록", () => {
         expect(wrong).toEqual([]);
     });
 
-    // 새 결정이 옛 결정을 바꾸면 옛 파일 상태 줄과 README 표시를 함께 고친다. 한쪽만 고치면 옛 값이 「유효」 로 읽힌다.
+    // 새 결정이 옛 결정을 바꾸면 옛 파일 상태 줄과 README 표시를 함께 고칩니다. 한쪽만 고치면 옛 값이 유효로 읽힙니다.
     it("결정 파일 상태 줄과 분야별 색인 표시가 같다", () => {
         const parts = indexes.map((text) => text.split("## 대체됨"));
         const active = parts.map(([part]) => part).join("\n");
@@ -152,8 +152,8 @@ describe("결정 기록 목록", () => {
 });
 
 describe("가이드 「바뀐 기록」", () => {
-    // 링크 제목에 값을 적으면 결정이 바뀐 뒤 옛 값이 가이드 옆에 남는다. 값은 가이드 본문에만 둔다.
-    // 「」 안 화면 문구와 「24곳 · 3단계」 같은 개수는 값이 아니다.
+    // 링크 제목에 값을 적으면 결정이 바뀐 뒤 옛 값이 가이드 옆에 남습니다. 값은 가이드 본문에만 둡니다.
+    // 낫표 안의 화면 문구와 24곳, 3단계 같은 개수는 값이 아닙니다.
     const value =
         /\d+\s*(?:px|%|ms)|#[0-9a-fA-F]{3,8}\b|\d+\s*[:×]\s*\d+|`(?:--|nl-)[^`]*`|`[^`]*\/[^`]*`|(?<![\d.])\d+(?![\d.]|\s*(?:곳|건|단계|개|명|종|칸|단|번째|일|월|년))/;
 
@@ -182,7 +182,7 @@ describe("가이드 「바뀐 기록」", () => {
 });
 
 describe("조사 원문", () => {
-    // 조사는 그것을 쓴 결정의 「근거」 에서 가리킨다(보관 기록은 백틱 경로로 적은 곳도 있다). 아무도 가리키지 않는 조사는 숫자를 다시 확인할 길이 끊긴다.
+    // 조사는 그것을 쓴 결정의 근거 절에서 가리킵니다(보관 기록은 백틱 경로로 적은 곳도 있습니다). 아무도 가리키지 않는 조사는 숫자를 다시 확인할 길이 끊깁니다.
     it("docs/research 파일마다 다른 문서가 가리킨다", () => {
         const research = join(root, "docs/research");
         const sources = files.map((file) => ({

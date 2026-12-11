@@ -23,7 +23,7 @@ describe("마크다운 입력 서식 버튼", () => {
         expect(result.value).toBe("see [docs](https://)");
         expect(result.value.slice(result.start, result.end)).toBe("https://");
     });
-    // 기울임, 취소선, 코드, 인용, 작은 소제목, 구분선, 표
+    // 기울임, 취소선, 코드, 인용, 작은 소제목, 구분선, 표를 다룹니다.
     it("wraps the selection for italic, strikethrough and inline code", () => {
         expect(applyMarkdownTool("abc", 0, 3, "italic").value).toBe("*abc*");
         expect(applyMarkdownTool("abc", 0, 3, "strike").value).toBe("~~abc~~");

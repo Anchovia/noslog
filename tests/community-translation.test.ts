@@ -50,7 +50,7 @@ describe("의견 글 언어 판별", () => {
         expect(detectTextLanguage("後半のトリルが重い")).toBe("ja");
         expect(detectTextLanguage("縦連注意")).toBe("ja");
         expect(detectTextLanguage("Nice chart!")).toBe("en");
-        // 한국어 글에 곡 제목(가나)이 섞여도 한국어
+        // 한국어 글에 곡 제목(가나)이 섞여도 한국어로 판정합니다.
         expect(detectTextLanguage("アクアリウム 후반이 제일 어렵네요")).toBe(
             "ko"
         );

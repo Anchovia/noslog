@@ -140,7 +140,7 @@ describe("점검 모드", () => {
                 new NextRequest(`https://noslog.app${pathname}`)
             );
 
-            // 점검 화면으로 돌리지 않고 그대로 내보낸다
+            // 점검 화면으로 돌리지 않고 그대로 내보냅니다.
             expect(response?.status ?? 200).toBe(200);
             expect(response?.headers.get("x-middleware-rewrite")).toBeFalsy();
             expect(mocks.getSession).not.toHaveBeenCalled();

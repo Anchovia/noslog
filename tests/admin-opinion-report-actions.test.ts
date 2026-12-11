@@ -104,7 +104,7 @@ describe("관리자 의견 신고 처리", () => {
                 href: "/music/123/hard",
             },
         });
-        // 답글이 지워져 채보를 찾지 못하면 링크 없이 본문 사본만 보인다
+        // 답글이 지워져 채보를 찾지 못하면 링크 없이 본문 사본만 보입니다.
         expect(reports[1]).toMatchObject({
             target: "reply",
             reason: "기타",

@@ -97,7 +97,7 @@ describe("profile records tab", () => {
             userId: 7,
             score: { gt: 0 },
         });
-        // 최근순은 기록 시각 best_at, 시각 모름은 맨 뒤
+        // 최근순은 기록 시각 best_at으로 정하고, 시각 모름은 맨 뒤에 둡니다.
         expect(mocks.findMany.mock.calls[0][0].orderBy[0]).toEqual({
             bestAt: { sort: "desc", nulls: "last" },
         });
@@ -153,7 +153,7 @@ describe("profile records tab", () => {
     });
 
     it("shows the KST minute and treats an unknown record time as no date", () => {
-        // 옛 「1970-01-01 09:00」 자리표시는 best_at 이 NULL
+        // 옛 `1970-01-01 09:00` 자리표시는 best_at이 NULL 입니다.
         expect(recordPlayedAt(null)).toBeNull();
         expect(recordPlayedAt(new Date("2025-03-13T11:34:00Z"))).toBe(
             "2025-03-13 20:34"

@@ -19,7 +19,8 @@ import {
 import type { PublicArcade } from "@/features/arcades/schemas/public-arcade-schema";
 import { legacyToPublicArcadeHours } from "@/features/arcades/arcade-details";
 
-const now = new Date("2026-09-07T15:30:00Z"); // Tuesday 00:30 in Tokyo/Seoul.
+// 도쿄와 서울 기준 화요일 00:30 입니다.
+const now = new Date("2026-09-07T15:30:00Z");
 const base: PublicArcade = {
     id: 1,
     slug: "1",
@@ -83,7 +84,7 @@ describe("public arcade truth and discovery", () => {
         expect(formatArcadeClose(1440)).toBe("24:00");
         expect(formatArcadeClose(1560)).toBe("02:00");
         expect(formatArcadeClose(1320)).toBe("22:00");
-        // Tuesday 12:00 in Tokyo: open until midnight
+        // 도쿄 기준 화요일 12:00 에는 자정까지 엽니다.
         expect(
             arcadeScheduleHint(base, new Date("2026-09-08T03:00:00Z"))
         ).toEqual({ kind: "closes", time: "24:00" });
@@ -182,7 +183,7 @@ describe("public arcade truth and discovery", () => {
             weekly: { "1": { open: 630, close: 1740 } },
             exceptions: {},
         });
-        // Tuesday 12:00 and Wednesday 02:00 in Tokyo: both inside 10:30 부터 05:00
+        // 도쿄 기준 화요일 12:00 과 수요일 02:00 은 둘 다 10:30 부터 05:00 사이에 듭니다.
         expect(
             arcadeOpenState(
                 { ...base, hours },
@@ -254,7 +255,7 @@ describe("public arcade truth and discovery", () => {
             arcadeCabinetSchema.safeParse({ ...cabinet, conditionNote: " " })
                 .success
         ).toBe(false);
-        // 메모를 나누기 전 기체: 이유가 위치 메모에만 있어도 공개 목록에서 빠지지 않는다
+        // 메모를 나누기 전 기체는 이유가 위치 메모에만 있어도 공개 목록에서 빠지지 않습니다.
         expect(
             arcadeCabinetSchema.safeParse({
                 ...cabinet,

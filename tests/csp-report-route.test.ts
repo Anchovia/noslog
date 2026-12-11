@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { POST } from "@/app/api/csp-report/route";
 
-// 위반 보고는 함수 로그에 요약만: 주소의 쿼리(OAuth code 등)는 남기지 않는다
+// 위반 보고는 함수 로그에 요약만 남기고, 주소의 쿼리(OAuth code 등)는 남기지 않습니다.
 describe("POST /api/csp-report", () => {
     afterEach(() => vi.restoreAllMocks());
 

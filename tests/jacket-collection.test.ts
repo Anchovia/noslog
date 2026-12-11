@@ -37,7 +37,7 @@ import {
 } from "@/features/music/server/jacket-collection-service";
 
 const origin = "https://p.eagate.573.jp";
-// 로컬 /bg 에 파일이 있는 곡(tests/tiers.test.ts 와 같은 곡)
+// 로컬 /bg에 파일이 있는 곡입니다(tests/tiers.test.ts와 같은 곡).
 const localIndex = "818b48940c2d17325904fbab68689046";
 const png = Buffer.from([
     0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13,
@@ -66,7 +66,7 @@ describe("getMissingJacketIndexes", () => {
         ]);
 
         await expect(getMissingJacketIndexes()).resolves.toEqual(["missing-a"]);
-        // unlockType 이 빈 곡은 공식 사이트에도 자켓이 없어(404) 묻지 않는다
+        // unlockType이 빈 곡은 공식 사이트에도 자켓이 없어(404) 묻지 않습니다.
         expect(mocks.musicFindMany).toHaveBeenCalledWith(
             expect.objectContaining({
                 where: { background: null, unlockType: { not: null } },

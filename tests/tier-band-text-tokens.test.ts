@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-// 서열 밴드 글자 토큰 규칙(docs/design/pages/tiers.md): 밴드 색과 같은 색상, 채도에서 OKLCH 명도만 0.30, sRGB 밖이면 채도를 줄인다
+// 서열 밴드 글자 토큰 규칙(docs/design/pages/tiers.md)은 밴드 색과 같은 색상을 쓰고 채도에서 OKLCH 명도만 0.30으로 두며 sRGB 밖이면 채도를 줄입니다.
 const css = readFileSync(
     join(process.cwd(), "app/styles/tokens/colors.css"),
     "utf8"

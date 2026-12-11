@@ -2,7 +2,7 @@ import { vi } from "vitest";
 
 type Row = Record<string, unknown>;
 
-/** 자동 게시 표 둘을 메모리에서 흉내 낸 db: claim SQL 의 규칙(기한, 잠금, 앞선 대기 줄)도 같은 뜻으로 따른다 */
+/** 자동 게시 표 둘을 메모리에서 흉내 낸 db입니다. claim SQL의 규칙(기한, 잠금, 앞선 대기 줄)도 같은 뜻으로 따릅니다. */
 export function createSocialFakeDb() {
     const posts: Row[] = [];
     const messages: Row[] = [];

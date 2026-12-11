@@ -135,7 +135,7 @@ describe("Discord OAuth", () => {
         mocks.getSession.mockResolvedValue(mocks.session);
         mocks.userUpdate.mockResolvedValue({ id: 1 });
         mocks.userCreate.mockResolvedValue({ id: 1 });
-        // 토큰, 사용자 응답 다음 요청은 Discord 사진 내려받기다
+        // 토큰과 사용자 응답 다음 요청은 Discord 사진 내려받기입니다.
         mocks.fetch.mockImplementation(async () => new Response(PNG_BYTES));
         mocks.blobPut.mockImplementation(async (pathname: string) => ({
             url: `${BLOB_ORIGIN}/${pathname}`,
@@ -279,7 +279,7 @@ describe("Discord OAuth", () => {
         expect(location.pathname).toBe("/login");
         expect(location.searchParams.get("error")).toBe("invalid_state");
         expect(mocks.fetch).not.toHaveBeenCalled();
-        // 다른 사이트가 틀린 state 로 이 주소를 열어도 진행 중인 인증은 남는다
+        // 다른 사이트가 틀린 state로 이 주소를 열어도 진행 중인 인증은 남습니다.
         expect(mocks.session.discordOAuthState).toBe("expected-state");
         expect(mocks.session.save).not.toHaveBeenCalled();
     });
@@ -927,7 +927,7 @@ describe("Discord OAuth", () => {
             return new URL(response.headers.get("location")!).searchParams;
         };
 
-        // 훔친 쿠키만으로는 다른 계정을 연결하지 못한다
+        // 훔친 쿠키만으로는 다른 계정을 연결하지 못합니다.
         expect((await complete("other")).get("discordError")).toBe(
             "change_verification_required"
         );
@@ -941,7 +941,7 @@ describe("Discord OAuth", () => {
             discordId: "discord-1",
         });
 
-        // 변경을 다시 시작해도 재확인은 남고, 다른 인증을 시작하면 지워진다
+        // 변경을 다시 시작해도 재확인은 남고 다른 인증을 시작하면 지워집니다.
         mocks.session.profileCompleted = true;
         await startDiscordOAuth(request("/discord/start?mode=change"));
         expect(mocks.session.discordChangeVerification).toBeDefined();

@@ -27,7 +27,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                     data: {
                         username: `rank-${Date.now()}-${i}`,
                         country: "ja-JP",
-                        // Grd 는 player_stats 에서 읽는다
+                        // Grd는 player_stats에서 읽습니다.
                         stats: {
                             create: {
                                 gradeBasic:
@@ -77,7 +77,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 page: 2,
             });
         });
-        // 검정 배지는 승인된 합격 기록에서만 나온다(d7772509). 여기서는 합격 기록이 없으니 null.
+        // 검정 배지는 승인된 합격 기록에서만 나옵니다. 여기서는 합격 기록이 없으니 null입니다.
         it("keeps profile rank consistent with the published ranking", async () => {
             expect(
                 await getUserRankingPosition({

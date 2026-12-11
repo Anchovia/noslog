@@ -15,7 +15,7 @@ describe("tab indicator geometry", () => {
     });
 
     it("converts back to layout values while the dialog is scaled up", () => {
-        // 대화상자가 1.3 배로 나타나는 동안 상자 값이 1.3 배로 잰다
+        // 대화상자가 1.3배로 나타나는 동안 상자 값도 1.3배로 잽니다.
         const scale = 1.3;
         const result = indicatorGeometry(
             { left: 10, width: 300 * scale },

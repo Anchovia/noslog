@@ -10,7 +10,7 @@ describe("NosLog design foundation", () => {
         .map(String)
         .filter((name) => name.endsWith(".css") && name !== "pretendard-jp.css")
         .sort();
-    // 토큰 파일과 글자 클래스 파일은 값을 정하는 곳이라 「토큰으로만」 검사에서 뺀다
+    // 토큰 파일과 글자 클래스 파일은 값을 정하는 곳이라 토큰으로만 검사에서 뺍니다.
     const definesValues = (name: string) =>
         name.startsWith("tokens/") || name === "typography.css";
     const styles = files.map((name) =>
@@ -46,7 +46,7 @@ describe("NosLog design foundation", () => {
         expect(unscoped).toEqual([]);
     });
 
-    // 회색 단계는 역할 토큰만 가리킨다. 화면, 부품 CSS 는 역할 토큰으로만 쓴다
+    // 회색 단계는 역할 토큰만 가리킵니다. 화면과 부품 CSS는 역할 토큰으로만 씁니다.
     it("keeps gray steps behind the role tokens", () => {
         const direct = files.filter(
             (name, index) =>
@@ -56,18 +56,18 @@ describe("NosLog design foundation", () => {
         expect(direct).toEqual([]);
     });
 
-    // 선언만 있고 쓰는 곳이 없는 토큰을 막는다. 이름을 조합해 쓰는 토큰만 이유와 함께 아래에 적는다
+    // 선언만 있고 쓰는 곳이 없는 토큰을 막습니다. 이름을 조합해 쓰는 토큰만 이유와 함께 아래에 적습니다.
     it("declares no token that nothing references", () => {
         const composed = new Set([
-            // 악곡 탐색 레벨 슬라이더가 `--nl-difficulty-${난이도}` 로 부른다(discovery-filters.tsx)
+            // 악곡 탐색 레벨 슬라이더가 `--nl-difficulty-${난이도}`로 부릅니다(discovery-filters.tsx).
             "--nl-difficulty-normal",
             "--nl-difficulty-real",
-            // 서열표 내보내기 이미지가 weight(heading), weight(semibold) 로 읽는다(tier-export-image.ts)
+            // 서열표 내보내기 이미지가 weight(heading)와 weight(semibold)로 읽습니다(tier-export-image.ts).
             "--nl-type-weight-heading",
             "--nl-type-weight-semibold",
-            // 공유 미리보기 이미지가 TOKEN_VALUES.typeSize[32] 로 읽는다(brand-image.tsx)
+            // 공유 미리보기 이미지가 TOKEN_VALUES.typeSize[32]로 읽습니다(brand-image.tsx).
             "--nl-type-size-32",
-            // SEED palette-gray 11단 가운데 역할이 가리키지 않는 한 단(대응표 1절)
+            // SEED palette-gray 11단 가운데 역할이 가리키지 않는 한 단입니다(대응표 1절).
             "--nl-gray-900",
         ]);
         const sources = ["app", "features", "components", "lib"]
@@ -97,11 +97,11 @@ describe("NosLog design foundation", () => {
                 !new RegExp(`${name}(?![\\w-])(?!\\s*:)`).test(sources)
         );
         expect(unused).toEqual([]);
-        // 예외 목록에 쓰지 않는 이름이 남지 않게 한다
+        // 예외 목록에 쓰지 않는 이름이 남지 않게 합니다.
         expect([...composed].filter((name) => !declared.has(name))).toEqual([]);
     });
 
-    // 움직임은 tokens/animations.css 의 움직임 토큰만 쓴다. 시간, 곡선을 직접 쓰지 않는다(가이드 「움직임」 절)
+    // 움직임은 tokens/animations.css의 움직임 토큰만 씁니다. 시간과 곡선을 직접 쓰지 않습니다(가이드 움직임 절).
     it("takes every transition and animation timing from the motion tokens", () => {
         const raw: string[] = [];
         files.forEach((name, index) => {
@@ -122,20 +122,20 @@ describe("NosLog design foundation", () => {
         expect(raw).toEqual([]);
     });
 
-    // 간격, 모서리, 색, 글자 크기와 층, 굵기, 줄 높이, 선 두께는 토큰으로만 쓴다(가이드 「간격 · 모서리 · 높이 · 아이콘」 절).
-    // 계산식(calc 등) 안의 크기 숫자와 폭, 높이는 보지 않는다. 관리자 화면(admin.css)도 같은 검사를 받는다.
-    // 토큰으로 옮기면 모양이 바뀌는 값만 아래 예외에 이유와 함께 적는다. 새 예외는 사용자 결정이 있을 때만
+    // 간격, 모서리, 색, 글자 크기와 층, 굵기, 줄 높이, 선 두께는 토큰으로만 씁니다(가이드 간격, 모서리, 높이, 아이콘 절).
+    // 계산식(calc 등) 안의 크기 숫자와 폭, 높이는 보지 않습니다. 관리자 화면(admin.css)도 같은 검사를 받습니다.
+    // 토큰으로 옮기면 모양이 바뀌는 값만 아래 예외에 이유와 함께 적습니다. 새 예외는 결정이 난 뒤에만 더합니다.
     describe("takes appearance values from tokens", () => {
         const allowed = new Set([
-            // 랭킹 행 명판: 이름 글줄(20)에 맞춘 상자 여백 2/6
+            // 랭킹 행 명판은 이름 글줄(20)에 맞춘 상자 여백 2와 6을 씁니다.
             "global-rankings.css: padding: var(--nl-spacing-2) 6px",
-            // 빙고 미니 판 칸(6), 범례 네모(12): 모서리 토큰 4 는 크기에 비해 크다
+            // 빙고 미니 판 칸(6)과 범례 네모(12)는 모서리 토큰 4가 크기에 비해 커서 예외입니다.
             "bingos.css: border-radius: 1px",
             "bingos.css: border-radius: 2px",
-            // 지도 핀 그림자: 지도 타일 위라 면 토큰과 무관한 검정
+            // 지도 핀 그림자는 지도 타일 위라 면 토큰과 무관한 검정을 씁니다.
             "arcades.css: filter: drop-shadow(0 1px 2px rgb(0 0 0 / 40%))",
         ]);
-        // 안쪽부터 지운다. 이름 없는 괄호는 계산식 안의 묶음
+        // 안쪽부터 지웁니다. 이름 없는 괄호는 계산식 안의 묶음입니다.
         const functionCall =
             /(?:\b(?:var|calc|min|max|clamp)|(?<![\w-]))\([^()]*\)/g;
         function literals(check: (prop: string, bare: string) => boolean) {
@@ -179,7 +179,7 @@ describe("NosLog design foundation", () => {
                 )
             ).toEqual([]);
         });
-        // 마스크의 #000 은 색이 아니라 가림 값이라 뺀다
+        // 마스크의 #000은 색이 아니라 가림 값이라 뺍니다.
         it("color", () => {
             expect(
                 literals(
@@ -194,8 +194,8 @@ describe("NosLog design foundation", () => {
                 literals((prop, bare) => prop === "font-size" && pixels(bare))
             ).toEqual([]);
         });
-        // 토큰, 공용 부품으로만(가이드 1절): 층, 굵기, 줄 높이, 선 두께, 헤더 높이도 숫자로 쓰지 않는다
-        // 층: 전역은 --nl-layer-*, 부품 안쪽 쌓기는 calc(var(--nl-layer-above) + n)(아래로는 * -1)
+        // 토큰과 공용 부품으로만 씁니다(가이드 1절). 층, 굵기, 줄 높이, 선 두께, 헤더 높이도 숫자로 쓰지 않습니다
+        // 층은 전역이면 --nl-layer-*를 쓰고, 부품 안쪽 쌓기는 calc(var(--nl-layer-above) + n)을 씁니다(아래로는 * -1).
         it("layer", () => {
             expect(
                 literals(
@@ -220,7 +220,7 @@ describe("NosLog design foundation", () => {
                 literals((prop, bare) => prop === "line-height" && pixels(bare))
             ).toEqual([]);
         });
-        // 선 두께: --nl-stroke-default, -strong(outline-offset 포함, 가이드 「선 두께」)
+        // 선 두께는 --nl-stroke-default와 -strong(outline-offset 포함, 가이드 선 두께)을 씁니다.
         it("stroke width", () => {
             expect(
                 literals(
@@ -231,8 +231,8 @@ describe("NosLog design foundation", () => {
                 )
             ).toEqual([]);
         });
-        // 헤더 높이(1055 이하 56, 1056 이상 64)를 숫자로 다시 쓰지 않는다. 높이 64 는 자켓, 배지 같은 부품 크기와 겹쳐
-        // 헤더 아래에 붙이는 top 에서만 잡는다
+        // 헤더 높이(1055 이하 56, 1056 이상 64)를 숫자로 다시 쓰지 않습니다. 높이 64는 자켓, 배지 같은 부품 크기와 겹쳐서
+        // 헤더 아래에 붙이는 top에서만 잡습니다.
         it("header height", () => {
             expect(
                 literals(
@@ -246,7 +246,7 @@ describe("NosLog design foundation", () => {
         });
     });
 
-    // 세로 폼 칸 사이는 공용 24 하나: 투표 만들기 창과 그 「자세히」 안은 제 간격을 두지 않아 공용 규칙을 받는다
+    // 세로 폼 칸 사이는 공용 24 하나입니다. 투표 만들기 창과 그 자세히 안은 제 간격을 두지 않아 공용 규칙을 받습니다.
     it("lets the poll builder take the shared form field gap", () => {
         const sharedGap: string[] = [];
         const builderGaps: string[] = [];
@@ -269,7 +269,7 @@ describe("NosLog design foundation", () => {
         expect(builderGaps).toEqual([]);
     });
 
-    // 올림은 포인터 장치에서만(가이드 「포커스 · 상태」): :not(:hover) 로 평소 색을 정하는 규칙만 밖에 둔다
+    // 올림은 포인터 장치에서만 씁니다(가이드 포커스와 상태 절). :not(:hover)로 평소 색을 정하는 규칙만 밖에 둡니다.
     it("keeps every hover rule inside @media (hover: hover)", () => {
         const outside: string[] = [];
         files.forEach((name, index) => {
@@ -321,7 +321,7 @@ describe("NosLog design foundation", () => {
             files: { filename: string; sha256: string }[];
         };
         expect(manifest.version).toBe("1.3.9");
-        // 화면은 저작권자가 배포한 분할판, 한 파일 원본은 북마클릿 오버레이용으로 남는다
+        // 화면은 저작권자가 배포한 분할판을 쓰고, 한 파일 원본은 북마클릿 오버레이용으로 남깁니다.
         expect(manifest.delivery).toBe("dynamic-subset");
         expect(manifest.cssSource).toContain(
             "orioncactus/pretendard/v1.3.9/dist/web/variable/pretendardvariable-jp-dynamic-subset.css"

@@ -54,7 +54,7 @@ const recentChartPlays = scoreTrend.map((point, index) => ({
     play_time: `${point.play_time} 21:04`,
 }));
 
-// Browser response fixtures exercise private UI states without forging a login or writing account data.
+// 브라우저 응답 픽스처로 비공개 화면 상태를 확인합니다. 로그인을 위조하거나 계정 데이터를 쓰지 않습니다.
 async function openRecord(
     page: Page,
     locale = "ko",
@@ -116,7 +116,7 @@ async function openRecord(
         await route.fulfill({ json: { ...body, result } });
     });
     await page.goto(`/${locale}${musicPath}`);
-    // 영역 탭은 모든 폭에서 탭(좁으면 가로 스크롤)
+    // 영역 탭은 모든 폭에서 탭이고 폭이 좁으면 가로로 스크롤합니다.
     await page.getByRole("tab").nth(1).click();
     await expect(page).toHaveURL(/tab=record/);
 }
@@ -125,7 +125,7 @@ test("Peer comparison is always visible and omits unavailable averages", async (
     page,
 }) => {
     await openRecord(page, "ko", "peer");
-    // 켜기 없이 늘 보인다. 기준 인원은 판정 소제목 줄 오른쪽
+    // 켜는 조작 없이 늘 보입니다. 기준 인원은 판정 소제목 줄 오른쪽에 있습니다.
     await expect(
         page.locator(".nl-record-analysis").getByRole("checkbox")
     ).toHaveCount(0);
@@ -135,14 +135,14 @@ test("Peer comparison is always visible and omits unavailable averages", async (
             .getByText("유사 Grd 10명 기준", { exact: true })
     ).toBeVisible();
     const analysis = page.locator(".nl-record-analysis");
-    // 나, 평균 누적 막대 두 줄
+    // 나와 평균의 누적 막대 두 줄을 확인합니다.
     await expect(analysis.locator(".nl-stacked-bar__row")).toHaveCount(2);
     await expect(analysis).toContainText("평균 85%");
-    // 음표별 성공률은 판정 분석 밖 독립 구역이고 「평균」 메타는 화면에서 뺐다
+    // 음표별 성공률은 판정 분석 밖의 독립 구역이고 평균 메타는 화면에서 뺐습니다.
     await expect(page.locator(".nl-record-disclosures")).not.toContainText(
         "평균 97%"
     );
-    // 평균이 없는 항목(트릴)은 평균 줄 자체가 없다
+    // 평균이 없는 항목(트릴)은 평균 줄 자체가 없습니다.
     await expect(analysis.getByText("평균 —")).toHaveCount(0);
 });
 
@@ -150,7 +150,7 @@ test("Record preserves primary order and exposes exact values to keyboard and to
     page,
 }) => {
     await openRecord(page);
-    // 제목 한 줄(넘치면 끝 페이드), 글자 끝 8 뒤 내 등급 아이콘 = 제목 줄 높이(모든 폭 24/32)
+    // 제목은 한 줄이고(넘치면 끝을 페이드합니다) 글자 끝에서 8 뒤에 내 등급 아이콘이 오며 높이는 제목 줄 높이입니다(모든 폭 24/32).
     const grade = page.locator(".nl-music-entity__grade");
     await expect(grade).toHaveAttribute("alt", "S 랭크");
     await expect(grade).toHaveCSS("width", "32px");
@@ -176,7 +176,7 @@ test("Record preserves primary order and exposes exact values to keyboard and to
             })
         )
         .toEqual({ gap: 8, centered: true });
-    // 수치 상자 맨 위 「그레이드」 줄: 내 Grd / 최대 Grd+ 진행 막대, 점수, 메달이 없다
+    // 수치 상자 맨 위 그레이드 줄에는 내 Grd, 최대 Grd, 진행 막대가 있고 점수와 메달은 없습니다.
     const gradeRow = page.getByRole("group", { name: "그레이드" });
     await expect(gradeRow.getByRole("img")).toHaveCount(0);
     await expect(gradeRow).not.toContainText("976,654");
@@ -187,8 +187,8 @@ test("Record preserves primary order and exposes exact values to keyboard and to
         "height",
         "8px"
     );
-    // 다섯 구역이 한 목록(구역 펼침): 최고 기록, 음표별 성공률(독립 구역), 판정 분석은 기본 펼침,
-    // 성장 추이는 기본 펼침, 최근 플레이는 기본 접힘
+    // 다섯 구역이 구역 펼침 한 목록입니다. 최고 기록과 음표별 성공률(독립 구역)과 판정 분석은 기본으로 펼치고,
+    // 성장 추이도 기본으로 펼치며 최근 플레이는 기본으로 접습니다.
     const sections = page.locator(
         ".nl-record-disclosures details.nl-disclosure"
     );
@@ -202,13 +202,13 @@ test("Record preserves primary order and exposes exact values to keyboard and to
     await expect(sections.nth(2)).toHaveClass(/nl-record-analysis/);
     await expect(sections.nth(3)).toHaveAttribute("open", "");
     await expect(sections.nth(4)).not.toHaveAttribute("open");
-    // 구역 사이는 상자 사이 16
+    // 구역 사이는 상자 사이 간격 16입니다.
     await expect(page.locator(".nl-record-disclosures")).toHaveCSS(
         "gap",
         "16px"
     );
     await expect(page.locator(".nl-record-analysis")).toHaveAttribute("open");
-    // 최고 기록 점선 목록: 최대 콤보는 숫자만, 「x」 를 붙이지 않는다
+    // 최고 기록 점선 목록에서 최대 콤보는 숫자만 쓰고 x를 붙이지 않습니다.
     await expect(page.locator(".nl-record-best__facts")).toContainText("1,204");
     await expect(page.locator(".nl-record-best__facts")).not.toContainText(
         "1,204x"
@@ -218,7 +218,7 @@ test("Record preserves primary order and exposes exact values to keyboard and to
         exact: true,
     });
     await expect(chart.getByRole("row")).toHaveCount(4);
-    // 날짜, 최고 점수 표는 그래프와 중복이라 화면에서 숨김(화면 읽기용)
+    // 날짜와 최고 점수 표는 그래프와 중복이라서 화면에서 숨깁니다(화면 읽기용입니다).
     await expect(
         chart.locator(".nl-chart-table").locator("xpath=..")
     ).toHaveClass(/sr-only/);
@@ -240,7 +240,7 @@ test("Record preserves primary order and exposes exact values to keyboard and to
     await expect(
         page.locator(".nl-recent-plays__table tbody tr").first()
     ).toContainText("FAST +6");
-    // 비교할 기록이 없으면 기준 인원, 평균 줄이 없다, 평균 막대는 회색 한 줄
+    // 비교할 기록이 없으면 기준 인원과 평균 줄이 없고 평균 막대는 회색 한 줄입니다.
     const bars = page.locator(".nl-record-analysis .nl-stacked-bar__row");
     await expect(bars).toHaveCount(2);
     await expect(bars.nth(1).locator(".nl-stacked-bar__segment")).toHaveCount(
@@ -252,7 +252,7 @@ test("Record preserves primary order and exposes exact values to keyboard and to
     ).toHaveCount(0);
     await page.getByRole("radio", { name: "FAST/SLOW", exact: true }).click();
     const timing = page.getByRole("figure", { name: "FAST/SLOW", exact: true });
-    // 최근 판정 추이 표도 화면 읽기용으로만
+    // 최근 판정 추이 표도 화면 읽기용으로만 둡니다.
     await expect(
         timing.locator(".nl-chart-table").locator("xpath=..")
     ).toHaveClass(/sr-only/);
@@ -273,7 +273,7 @@ for (const variant of ["empty", "single", "guest", "partial"] as const) {
     test(`Record ${variant} state retains its meaning`, async ({ page }) => {
         await openRecord(page, "ko", variant);
         if (variant === "empty") {
-            // 기록이 없어도 구역 틀 그대로, 내 값 자리만 「: 」
+            // 기록이 없어도 구역 틀은 그대로이고 내 값 자리만 빈 값 표시입니다.
             await expect(
                 page.getByText("등록된 기록이 없습니다.", { exact: true })
             ).toHaveCount(0);
@@ -283,7 +283,7 @@ for (const variant of ["empty", "single", "guest", "partial"] as const) {
                     .filter({ hasText: /^—$/ })
             ).toHaveCount(4);
             await expect(page.locator(".nl-record-analysis")).toBeVisible();
-            // 기록이 없으면 그레이드 줄은 「: 」, 제목 옆 등급 아이콘이 없다
+            // 기록이 없으면 그레이드 줄은 빈 값 표시이고 제목 옆 등급 아이콘이 없습니다.
             await expect(
                 page.getByRole("group", { name: "그레이드" })
             ).toContainText("—");
@@ -291,7 +291,7 @@ for (const variant of ["empty", "single", "guest", "partial"] as const) {
                 0
             );
         } else if (variant === "single") {
-            // 성장 추이: 구역 펼침 넷째(최고 기록, 음표별 성공률, 판정 분석 다음, 기본 접힘)
+            // 성장 추이는 구역 펼침의 넷째입니다(최고 기록, 음표별 성공률, 판정 분석 다음이며 기본 접힘입니다).
             await page
                 .locator(".nl-record-disclosures details.nl-disclosure")
                 .nth(3)
@@ -301,7 +301,7 @@ for (const variant of ["empty", "single", "guest", "partial"] as const) {
                 name: "최고 점수",
                 exact: true,
             });
-            // 한 건이어도 틀, 축, 표는 그대로, 점 하나만 가운데: 설명 문장이 없다
+            // 한 건이어도 틀, 축, 표는 그대로이고 점 하나만 가운데에 놓입니다. 설명 문장은 없습니다.
             await expect(chart.locator(".nl-line-chart__series")).toBeVisible();
             await expect(chart.locator("circle")).toHaveCount(1);
             await expect(chart.locator(".nl-line-chart__target")).toHaveCount(
@@ -316,11 +316,11 @@ for (const variant of ["empty", "single", "guest", "partial"] as const) {
                 page.locator(".nl-overview__card").getByRole("link")
             ).toHaveAttribute("href", /returnTo=.*tab%3Drecord/);
         } else {
-            // 비어 있는 값은 「: 」 이 말한다. 덧붙인 안내 줄은 두지 않는다
+            // 비어 있는 값은 빈 값 표시가 말해 주므로 덧붙인 안내 줄은 두지 않습니다.
             await expect(
                 page.getByText(/상세 판정을 확인할 수 있습니다/)
             ).toHaveCount(0);
-            // 최고 기록 상자 판정 줄과 음표별 성공률 수치 띠
+            // 최고 기록 상자의 판정 줄과 음표별 성공률 수치 띠를 확인합니다.
             await expect(
                 page.locator(".nl-record-best__judgements")
             ).toContainText("GOOD—");
@@ -340,7 +340,7 @@ for (const locale of ["ko", "ja", "en"]) {
         await openRecord(page, locale);
         for (const width of [320, 390, 768, 1024, 1055, 1056, 1280, 1470]) {
             await page.setViewportSize({ width, height: 900 });
-            // 판정 분석의 판정 | 최근 판정 추이는 1056 이상에서 2열, 좁은 폭은 한 열
+            // 판정 분석의 판정과 최근 판정 추이는 1056 이상에서 2열이고 좁은 폭에서는 한 열입니다.
             await expect
                 .poll(() =>
                     page
@@ -363,7 +363,7 @@ for (const locale of ["ko", "ja", "en"]) {
                     )
                 )
                 .toBe(true);
-            // 구역 펼침 요약 줄: 40(공용 부품 4단계, 컨트롤 크기 다섯 단계, 가이드 「펼침」 구역 40)
+            // 구역 펼침 요약 줄 높이는 40입니다(공용 부품 4단계, 컨트롤 크기 다섯 단계, 가이드 펼침 구역 40).
             await expect(
                 page.locator(".nl-record-analysis > summary")
             ).toHaveCSS("min-height", "40px");

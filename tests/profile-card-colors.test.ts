@@ -11,7 +11,7 @@ import { darkToken } from "./helpers/design-tokens";
 describe("프로필 공유 카드 색", () => {
     const token = (name: string) =>
         darkToken(name)?.match(/^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i)?.[0];
-    // 반투명 토큰(rgb(255 255 255 / 10%))은 이미지가 읽는 rgba(255, 255, 255, 0.1) 꼴로 맞춰 비교한다. 불투명 hex 토큰은 그대로
+    // 반투명 토큰(rgb(255 255 255 / 10%))은 이미지가 읽는 rgba(255, 255, 255, 0.1) 꼴로 맞춰 비교합니다. 불투명 hex 토큰은 그대로 비교합니다.
     const rgba = (name: string) => {
         const solid = token(name);
         if (solid) return solid;

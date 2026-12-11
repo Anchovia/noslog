@@ -132,7 +132,7 @@ describe("유저 초안 틱 한도", () => {
             width: 1,
             points: [],
         };
-        // 4/4 로는 이 틱이 마디 한도에 먼저 닿으므로 틱 한도만 보도록 마디를 늘린다
+        // 4/4 로는 이 틱이 마디 한도에 먼저 닿으므로 틱 한도만 보도록 마디를 늘립니다.
         const longMeasures = document.timingPoints.map((point) => ({
             ...point,
             numerator: 8,

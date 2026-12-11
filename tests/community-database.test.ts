@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-// 공개 커뮤니티 캐시는 Next 밖이라 그대로 부른다
+// 공개 커뮤니티 캐시는 Next 밖이라 그대로 부릅니다.
 vi.mock("next/cache", async (importOriginal) => ({
     ...(await importOriginal<typeof import("next/cache")>()),
     unstable_cache: (fn: unknown) => fn,

@@ -304,7 +304,7 @@ describe("P11 restricted Markdown", () => {
         ])
             expect(html).not.toContain(unsafe);
     });
-    // 인용, 코드, 표, 취소선, 구분선까지 그린다
+    // 인용, 코드, 표, 취소선, 구분선까지 그립니다.
     it("renders quotes, code, tables, strikethrough and rules", () => {
         const html = render(
             "> 인용\n\n줄이 `내 Grd` 로 바뀌고 *기울임* · ~~취소선~~ 도 남는다\n\n```\nnpm run build\n```\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n---"
@@ -323,7 +323,7 @@ describe("P11 restricted Markdown", () => {
             expect(html).toContain(element);
         expect(html).toContain('class="nl-announcement-body__table"');
     });
-    // 라벨 항목: 「**라벨:** 설명」 문단이 둘 이상 이어지면 라벨(dt) + 설명(dd) 목록
+    // 라벨 항목은 `**라벨:** 설명` 문단이 둘 이상 이어지면 라벨(dt)과 설명(dd) 목록이 됩니다.
     it("renders consecutive bold-label paragraphs as a label list", () => {
         const html = render(
             "## 새 기능\n\n**채보 뷰어:** 16:9로 고정했습니다.\n\n**전체화면 · 조작:** 스페이스로 [재생](/ko/music)합니다.\n\n고친 것: 번역 문제를 고쳤습니다."

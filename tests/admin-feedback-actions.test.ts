@@ -122,7 +122,7 @@ describe("관리자 피드백 처리", () => {
                 imageUrl: null,
                 createdAt,
                 user,
-                // 공개 정보가 아직 없는 오락실: 주소는 id 로
+                // 공개 정보가 아직 없는 오락실은 주소를 id로 씁니다.
                 arcade: { id: 3, name: "불광 오락타운", publicDetails: null },
                 cabinet: null,
                 arcadeReportType: "hours",

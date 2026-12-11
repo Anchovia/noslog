@@ -5,7 +5,7 @@ import {
     TIER_EXPORT_MAX,
 } from "@/features/tiers/lib/tier-export-image";
 
-// S 서열표 실제 구간 수(위 = 높은 구간)
+// S 서열표 실제 구간 수입니다(위가 높은 구간)
 const S_LIST = [
     [13.5, 1],
     [13, 78],
@@ -22,7 +22,7 @@ describe("defaultExportBands", () => {
     });
 
     it("picks consecutive bands from the top until the next would overflow", () => {
-        // 1 + 78 + 2 = 81, 12.0(434)을 더하면 515 로 넘어서 멈춘다
+        // 1 + 78 + 2 = 81이고, 12.0(434)을 더하면 515로 넘어서 멈춥니다.
         expect(defaultExportBands(S_LIST)).toEqual([13.5, 13, 12.5]);
         expect(
             defaultExportBands([

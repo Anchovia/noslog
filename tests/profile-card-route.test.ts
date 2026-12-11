@@ -10,7 +10,7 @@ vi.mock("@/lib/session", () => ({ default: mocks.getSession }));
 vi.mock("@/features/profile/server/public-profile-data", () => ({
     getCachedProfileData: mocks.getCachedProfileData,
 }));
-// 그림은 그리지 않고 응답 머리만 본다
+// 그림은 그리지 않고 응답 머리만 봅니다.
 vi.mock("next/og", () => ({
     ImageResponse: class {
         constructor(

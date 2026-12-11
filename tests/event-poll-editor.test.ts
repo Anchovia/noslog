@@ -4,10 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createTranslator, getMessages } from "@/lib/i18n/messages";
 
-// 이벤트 글쓰기: 공개판이 있는 글의 투표는 화면에서도 마감만 열어 둔다(서버 규칙은 event-poll-save.test.ts)
+// 이벤트 글쓰기에서 공개판이 있는 글의 투표는 화면에서도 마감만 열어 둡니다(서버 규칙은 event-poll-save.test.ts입니다).
 const t = createTranslator(getMessages("ko"));
 
-// 실제 창은 포털이라 서버 렌더에 나오지 않는다. 열린 창의 내용만 그대로 그린다
+// 실제 창은 포털이라 서버 렌더에 나오지 않으므로 열린 창의 내용만 그대로 그립니다.
 vi.mock("@/components/ui/responsive-dialog", () => ({
     default: ({
         open,
@@ -61,7 +61,7 @@ const poll: PollInput = {
     allowAddOptions: false,
 };
 
-/** 여는 태그(button 은 닫는 태그까지)마다 하나씩: 속성, 글자로 고른다 */
+/** 여는 태그(button은 닫는 태그까지)마다 하나씩 속성과 글자로 고릅니다. */
 function tags(html: string, element: "button" | "input", has: string) {
     return html
         .split(`<${element}`)

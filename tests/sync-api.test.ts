@@ -550,7 +550,7 @@ describe("POST /api/receivePlayerData", () => {
             insertedPlays: 1,
             changedRecords: 1,
         });
-        // 북마클릿이 보내는 브로치, NOS 는 받은 뒤 버린다
+        // 북마클릿이 보내는 브로치와 NOS는 받은 뒤 버립니다.
         expect(mocks.updatePlayerProfile).toHaveBeenCalledWith(1, {
             name: "CAROL",
             play_count: 100,
@@ -565,9 +565,9 @@ describe("POST /api/receivePlayerData", () => {
         expect(mocks.updateRecentBestRecords).toHaveBeenCalledWith(1, 10);
         expect(mocks.updateGrade).toHaveBeenCalledWith(1);
         expect(mocks.recordProfileRatings).toHaveBeenCalledWith(1, 10);
-        // 랭킹용 저장 레이팅도 이 사람만 다시 센다
+        // 랭킹용 저장 레이팅도 이 사람만 다시 셉니다.
         expect(mocks.refreshUserPlayerRatings).toHaveBeenCalledWith(1);
-        // 바뀐 채보 하나만: 전체 순위, 모든 프로필, 빙고는 그대로
+        // 바뀐 채보 하나만 다시 세고 전체 순위, 모든 프로필, 빙고는 그대로 둡니다.
         expect(mocks.revalidateTag).toHaveBeenCalledWith(
             "chart-ranking-21",
             "max"
@@ -626,7 +626,7 @@ describe("POST /api/receivePlayerData", () => {
         expect(response.status).toBe(200);
         expect(mocks.updateGrade).toHaveBeenCalledWith(1);
         expect(mocks.recordProfileRatings).toHaveBeenCalledWith(1, 10);
-        // 랭킹용 저장 레이팅도 이 사람만 다시 센다
+        // 랭킹용 저장 레이팅도 이 사람만 다시 셉니다.
         expect(mocks.refreshUserPlayerRatings).toHaveBeenCalledWith(1);
     });
 
@@ -644,7 +644,7 @@ describe("POST /api/receivePlayerData", () => {
         expect(response.status).toBe(200);
         expect(mocks.updateGrade).not.toHaveBeenCalled();
         expect(mocks.refreshUserPlayerRatings).not.toHaveBeenCalled();
-        // 그래프 점(레이팅 이력)과 Grd 「하루 한 줄」 은 남긴다
+        // 그래프 점(레이팅 이력)과 Grd 하루 한 줄은 남깁니다.
         expect(mocks.keepTodayGrade).toHaveBeenCalledWith(1);
         expect(mocks.recordProfileRatings).toHaveBeenCalledWith(1, 10);
     });
@@ -731,7 +731,7 @@ describe("POST /api/receivePlayerData", () => {
             1,
             requestBody(true).totalData?.data.music,
             10,
-            // 곡 목록 반영 뒤 한 번 읽은 채보 지도를 넘긴다
+            // 곡 목록 반영 뒤 한 번 읽은 채보 지도를 넘깁니다.
             expect.any(Map),
             []
         );
@@ -746,7 +746,7 @@ describe("POST /api/receivePlayerData", () => {
         ]) {
             expect(mocks.revalidateTag).toHaveBeenCalledWith(tag, "max");
         }
-        // Grd 가 그대로이고 새 업적, 카탈로그 변경이 없으면 전체 순위, 모든 프로필, 빙고는 두고
+        // Grd가 그대로이고 새 업적과 카탈로그 변경이 없으면 전체 순위, 모든 프로필, 빙고의 캐시를 비우지 않습니다.
         for (const tag of ["chart-rankings", "user-profiles", "bingos"])
             expect(mocks.revalidateTag).not.toHaveBeenCalledWith(tag, "max");
         expect(mocks.revalidateTag).not.toHaveBeenCalledWith(

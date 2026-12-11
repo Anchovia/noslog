@@ -8,7 +8,7 @@ import {
 
 describe("getMaxBasicGrade", () => {
     it("matches recorded Pianist grades", () => {
-        // 운영 기록의 Pianist(전부 ◆JUST, 풀콤보) grade_basic
+        // 운영 기록의 Pianist(전부 JUST, 풀콤보) grade_basic입니다.
         expect(getMaxBasicGrade(6, 292, "Hard")).toBe(5927);
         expect(getMaxBasicGrade(6, 887, "Hard")).toBe(5963);
         expect(getMaxBasicGrade(7, 581, "Hard")).toBe(6935);
@@ -21,9 +21,9 @@ describe("getMaxBasicGrade", () => {
         expect(getMaxBasicGrade(13.5, 1000, "Real")).toBe(
             getMaxBasicGrade(13.5, 1000, "Expert")
         );
-        // 13.5 × 1.5 × 9.9 × (95500 + 1000) ÷ 1200 = 16121.53, 16121 (1004 의 1의 자리 버림 = 1000)
+        // 13.5 x 1.5 x 9.9 x (95500 + 1000) / 1200 = 16121.53이고 정수로 16121입니다(1004의 1의 자리를 버리면 1000입니다)
         expect(getMaxBasicGrade(13.5, 1004, "Real")).toBe(16121);
-        // 4 × 1 × 9.9 × (95500 + 300) ÷ 1200 = 3161.4, 3161
+        // 4 x 1 x 9.9 x (95500 + 300) / 1200 = 3161.4이고 정수로 3161입니다.
         expect(getMaxBasicGrade(4, 300, "Normal")).toBe(3161);
     });
 

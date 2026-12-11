@@ -64,7 +64,7 @@ const point = (
     denominator,
 });
 
-/** NumPy .npy 바이트 (v1, C 순서) */
+/** NumPy .npy 바이트(v1, C 순서)를 만듭니다. */
 function npy(descr: string, shape: number[], values: number[]) {
     const shapeText =
         shape.length === 1 ? `(${shape[0]},)` : `(${shape.join(", ")})`;
@@ -84,7 +84,7 @@ function npy(descr: string, shape: number[], values: number[]) {
     return bytes;
 }
 
-/** 저장(0), deflate(8) 섞인 zip */
+/** 저장(0)과 deflate(8) 방식이 섞인 zip을 만듭니다. */
 async function zip(files: [string, Uint8Array<ArrayBuffer>, boolean][]) {
     const encoder = new TextEncoder();
     const locals: Uint8Array<ArrayBuffer>[] = [];
@@ -221,7 +221,7 @@ describe("vid2bmap beat positions", () => {
 
     it("measures notes between neighbouring bar lines, not by video time", () => {
         expect(vid2bmapBeatPosition(rows, 120)).toBe(0.5);
-        // 간격이 60 으로 늘어난 구간도 같은 한 박으로 본다(프레임 드롭 보정의 흔들림)
+        // 간격이 60으로 늘어난 구간도 프레임 드롭 보정의 흔들림이라 같은 한 박으로 봅니다.
         expect(vid2bmapBeatPosition(rows, 210)).toBe(2.5);
         expect(vid2bmapBeatPosition(rows, 90)).toBe(-0.25);
         expect(vid2bmapBeatPosition(rows, 270)).toBe(3.5);
@@ -367,7 +367,7 @@ describe("vid2bmap warnings", () => {
         expect(kinds).toContain("missingBar");
         expect(kinds).toContain("extraBar");
         expect(kinds).toContain("endCheck");
-        // 40프레임 간격 @60fps = 90 BPM ≠ 120: 곡 전체가 한 구간이라 경고 하나
+        // 40프레임 간격 @60fps는 90 BPM이라 120과 다릅니다. 곡 전체가 한 구간이라 경고도 하나입니다.
         expect(kinds.filter((kind) => kind === "bpmMismatch")).toHaveLength(1);
     });
 
@@ -381,7 +381,7 @@ describe("vid2bmap warnings", () => {
             trill.width,
             trill.pairLane,
             trill.pairWidth,
-            // 머리 10~15(폭 6), 10~14 ↔ 11~15(영상: 한 칸씩 겹쳐 번갈아)
+            // 머리 10~15(폭 6)가 오고 10~14와 11~15가 번갈아 옵니다. 영상에서는 한 칸씩 겹쳐 번갈아 나옵니다.
         ]).toEqual([10, 5, 11, 5]);
         expect(conversion.warnings).toContainEqual({
             kind: "trillSplit",
@@ -435,12 +435,12 @@ describe("vid2bmap hands from the LR run", () => {
         startSec: null,
         barRows: [0, 40, 80, 120],
         simple: [
-            // 가운데지만 영상에서 왼손으로 읽는다
+            // 가운데 칸이지만 영상에서는 왼손으로 읽습니다.
             [20, 13, 15, 0],
-            // 모름, 3프레임 뒤 중복이 왼손을 알려 줌
+            // 처음에는 손을 모르지만 3프레임 뒤 중복이 왼손을 알려 줍니다.
             [20, 2, 4, -1],
             [22, 2, 4, 0],
-            // 손 열이 없는 옛 zip 줄: 가운데라 확인 필요
+            // 손 열이 없는 옛 zip 줄이라 가운데로 두고 확인이 필요합니다.
             [60, 13, 15],
         ],
         tenuto: [[40, 60, 20, 22, 1]],
@@ -489,7 +489,7 @@ describe("vid2bmap hands from the LR run", () => {
 });
 
 describe("vid2bmap tenuto crossing a later note", () => {
-    // 테누토(0~3박) 가 같은 칸의 2박 노트를 가로지른다. AI 가 끝을 뒤의 끝 모양과 짝지은 경우
+    // 테누토(0~3박)가 같은 칸의 2박 노트를 가로지릅니다. AI가 끝을 뒤의 끝 모양과 짝지은 경우입니다.
     const result: Vid2bmapResult = {
         fps: null,
         startSec: null,
@@ -535,18 +535,18 @@ describe("vid2bmap tenuto crossing a later note", () => {
 });
 
 describe("vid2bmap notes the hand run did not see", () => {
-    // 40프레임 = 1박(90 BPM 4/4), 첫 박자선 = 틱 0
+    // 40프레임이 1박(90 BPM 4/4)이고 첫 박자선이 틱 0입니다.
     const rows = {
-        // 손을 읽은 테누토(1박, ½박): 머리 ¼박 뒤 칸 안의 손 없는 일반 노트는 몸통을 다시 읽은 것
+        // 손을 읽은 테누토(1박, 1/2박)에서 머리 1/4박 뒤 칸 안의 손 없는 일반 노트는 몸통을 다시 읽은 것입니다.
         heldHalf: [40, 60, 20, 22, 1],
         ghost: [50, 21, 22, -1],
-        // 손을 읽은 2박 테누토: 1박 뒤 칸 안의 손 없는 노트는 진짜일 수 있어 남긴다
+        // 손을 읽은 2박 테누토에서 1박 뒤 칸 안의 손 없는 노트는 진짜일 수 있어 남깁니다.
         heldTwo: [120, 200, 5, 7, 0],
         oneBeatLater: [160, 6, 7, -1],
-        // 손 없는 9박 테누토가 다른 노트와 겹침, 영상에 없던 테누토
+        // 손 없는 9박 테누토는 다른 노트와 겹치고 영상에도 없던 테누토입니다.
         phantom: [240, 600, 12, 15, -1],
         underPhantom: [280, 13, 14, 0],
-        // 손을 읽은 9박 테누토는 겹쳐도 남긴다(길이만 틀린 진짜 테누토)
+        // 손을 읽은 9박 테누토는 겹쳐도 남깁니다. 길이만 틀린 진짜 테누토이기 때문입니다.
         longRead: [240, 600, 1, 3, 0],
         underLongRead: [320, 2, 3, 0],
     };
@@ -658,7 +658,7 @@ describe("chart note diff for notes moved to a nearby beat", () => {
     });
 
     it("pairs the same lane moved within 1/8 of a quarter as a tick change, not remove + add", () => {
-        // 예전 1/6박 초안의 ⅓박(160), ⅚박(400), 박마다 격자의 ¼박(120), ¾박(360)
+        // 예전 1/6박 초안의 1/3박(160)과 5/6박(400), 박마다 격자의 1/4박(120)과 3/4박(360)입니다.
         const current = [
             note("a", 160, 8),
             note("b", 400, 8),
@@ -676,7 +676,7 @@ describe("chart note diff for notes moved to a nearby beat", () => {
             ["a", "x", ["tick"]],
             ["b", "y", ["tick"]],
         ]);
-        // 종류가 다르면 옮겨진 것으로 보지 않는다
+        // 종류가 다르면 옮겨진 것으로 보지 않습니다.
         expect(diff.onlyCurrent.map((n) => n.id)).toEqual(["c"]);
         expect(diff.onlyIncoming.map((n) => n.id)).toEqual(["z"]);
     });
@@ -688,7 +688,7 @@ describe("vid2bmap merge plan with draft notes in the way", () => {
             hand: "left" as const,
             points: [],
         };
-        // 초안: 가로대를 일반 노트로 읽은 것(1박 뒤 4번 칸), 가져올 것: 0, 8번 칸 글리산도(1박 길이 2박)
+        // 초안은 가로대를 일반 노트로 읽은 것(1박 뒤 4번 칸)이고, 가져올 것은 0번과 8번 칸의 글리산도(1박 길이 2박)입니다.
         const current: ChartNote[] = [
             {
                 ...base,
@@ -940,7 +940,7 @@ describe("vid2bmap alignment with an existing draft", () => {
 
 describe("vid2bmap very fast staircase", () => {
     it("keeps a one-frame staircase apart instead of clashing (Gaia 1마디)", () => {
-        // 20프레임: 1박. 박자선 120, 140 사이 136, 137, 138 에 17, 19, 21번 칸(칸이 겹침), 140 에 23번 칸
+        // 20프레임이 1박입니다. 박자선 120과 140 사이의 136, 137, 138에 17, 19, 21번 칸을 두고(칸이 겹칩니다) 140에 23번 칸을 둡니다.
         const stairs: Vid2bmapResult = {
             fps: 60,
             startSec: 0,
@@ -977,7 +977,7 @@ describe("vid2bmap dense passages", () => {
             fps: 60,
             startSec: 0,
             barRows: [0, 40, 80, 120],
-            // 박자선 간격 40: 1박(한 프레임 12틱). 1.5박, 1.55박(칸이 겹침, 1/6박 허용 안) + 2⅓박 근처
+            // 박자선 간격이 40이라 1박은 한 프레임 12틱입니다. 1.5박과 1.55박(칸이 겹치고 1/6박 허용 안입니다), 2와 1/3박 근처를 둡니다.
             simple: [
                 [60, 5, 7],
                 [62, 6, 8],
@@ -998,7 +998,7 @@ describe("vid2bmap dense passages", () => {
         const ticks = conversion.notes
             .map((note) => note.tick)
             .sort((a, b) => a - b);
-        // 1/6박(80)로는 둘 다 720, 겹침. 겹친 둘만 1/12박(40)으로 720, 760, 나머지는 그대로 1120
+        // 1/6박(80)으로는 둘 다 720이라 겹칩니다. 겹친 둘만 1/12박(40)으로 720과 760에 두고 나머지는 그대로 1120에 둡니다.
         expect(ticks).toEqual([720, 760, 1120]);
         expect(conversion.warnings).toContainEqual({
             kind: "denseSnap",
@@ -1031,7 +1031,7 @@ describe("vid2bmap grid per beat", () => {
     };
 
     it("keeps a 1/8-beat run in a 1/6-beat song apart instead of pairing it (Altale 35마디)", () => {
-        // 40프레임 = 1박, 5프레임 = 1/8박. 오른손 20, 17번 칸 번갈아
+        // 40프레임이 1박이고 5프레임이 1/8박입니다. 오른손이 20번과 17번 칸을 번갈아 칩니다.
         const run = Array.from({ length: 8 }, (_, index) => [
             40 + index * 5,
             index % 2 === 0 ? 20 : 17,
@@ -1046,7 +1046,7 @@ describe("vid2bmap grid per beat", () => {
             tick: 480,
             divisors: [8],
         });
-        // 확인 대상은 1/6박으로 맞췄을 때와 자리가 달라진 것만(0, 240 은 같다, 다음 박 노트도 아님)
+        // 확인 대상은 1/6박으로 맞췄을 때와 자리가 달라진 것뿐입니다(0과 240은 같고 다음 박 노트도 아닙니다).
         expect(conversion.gridCheckIds).toEqual([
             "n2",
             "n3",
@@ -1058,7 +1058,7 @@ describe("vid2bmap grid per beat", () => {
     });
 
     it("ends a tenuto on the grid of the beat it ends in", () => {
-        // 0박에서 시작한 테누토가 1/8박 연타 박(1박)의 ⅜ 자리(프레임 55)에서 끝남, 660틱(1/6박 격자면 640)
+        // 0박에서 시작한 테누토가 1/8박 연타 박(1박)의 3/8 자리(프레임 55)에서 끝나며 660틱입니다(1/6박 격자면 640입니다).
         const result: Vid2bmapResult = {
             fps: 60,
             startSec: 0,
@@ -1089,7 +1089,7 @@ describe("vid2bmap grid per beat", () => {
     });
 
     it("leaves a note no grid fits at its video position for the snap check", () => {
-        // 120프레임 = 1박(한 프레임 4틱, 허용 10틱). 16틱은 어느 격자(1/16 = 30틱)에서도 10틱 넘게 벗어남
+        // 120프레임이 1박입니다(한 프레임 4틱, 허용 10틱). 16틱은 어느 격자(1/16 = 30틱)에서도 10틱 넘게 벗어납니다.
         const conversion = convert(
             [0, 120, 240, 360],
             [
@@ -1113,14 +1113,14 @@ describe("vid2bmap default first bar", () => {
             fps: 60,
             startSec: 0,
             barRows: [32, 56, 82, 108, 132],
-            // アルストロメリア Real: 첫 노트 107 = 박자선 108 보다 1프레임 앞(2.96박)
+            // アルストロメリア Real은 첫 노트 107이 박자선 108보다 1프레임 앞입니다(2.96박).
             simple: [[107, 3, 5]],
             tenuto: [],
             trill: [],
             glissando: [],
             beatFrames: null,
         }).notes;
-        // 첫 노트가 첫 타이밍 포인트(0틱)의 박 안에: 첫 박자선은 3박 앞
+        // 첫 노트가 첫 타이밍 포인트(0틱)의 박 안에 있어서 첫 박자선은 3박 앞입니다.
         expect(
             defaultVid2bmapFirstBarTick([32, 56, 82, 108, 132], notes, [
                 point(0, 0, 144),
@@ -1130,7 +1130,7 @@ describe("vid2bmap default first bar", () => {
 });
 
 describe("vid2bmap meter from accents", () => {
-    // 박자선 40프레임마다 48개. 마디 첫 박에 화음 + 테누토, 나머지 박에 노트 하나
+    // 박자선 40프레임마다 48개를 만듭니다. 마디 첫 박에는 화음과 테누토를 두고 나머지 박에는 노트 하나를 둡니다.
     const build = (numerator: number, phase: number, firstBeat = 0) => {
         const barRows = Array.from({ length: 48 }, (_, index) => index * 40);
         const simple: number[][] = [];
@@ -1171,7 +1171,7 @@ describe("vid2bmap meter from accents", () => {
     });
 
     it("starts measure 1 at the last downbeat before the first note (Altale: first note on beat 3½)", () => {
-        // 3/4, 마디 첫 박 = 박자선 1, 4, 7 … , 첫 노트 박자선 3, 1마디는 박자선 1 = 첫 박자선이 2박 앞
+        // 3/4박자이고 마디 첫 박은 박자선 1, 4, 7 ...입니다. 첫 노트는 박자선 3이고 1마디는 박자선 1이므로 첫 박자선이 2박 앞입니다.
         const song = build(3, 1, 3);
         const meter = estimateVid2bmapMeter(song.result, song.notes)!;
         expect(
@@ -1183,7 +1183,7 @@ describe("vid2bmap meter from accents", () => {
 
     it("calls weak accents weak", () => {
         const flat = build(4, 0);
-        // 모든 박을 같게: 강세가 없다
+        // 모든 박을 같게 두므로 강세가 없습니다.
         const even: Vid2bmapResult = {
             ...flat.result,
             simple: flat.result.barRows.map((row) => [row, 10, 12]),
@@ -1198,7 +1198,7 @@ describe("vid2bmap meter from accents", () => {
 });
 
 describe("vid2bmap glissando", () => {
-    // 40프레임: 1박. 1박부터 5프레임마다 한 칸씩 오르는 조각 9개(0, 8번 칸) + 멀리 떨어진 조각 하나
+    // 40프레임이 1박입니다. 1박부터 5프레임마다 한 칸씩 오르는 조각 9개(0, 8번 칸)와 멀리 떨어진 조각 하나를 둡니다.
     const pieces = Array.from({ length: 9 }, (_, index) => [
         40 + index * 5,
         index,
@@ -1208,7 +1208,7 @@ describe("vid2bmap glissando", () => {
         fps: 60,
         startSec: 0,
         barRows: [0, 40, 80, 120, 160],
-        // 경로 위 일반 노트: 가로대를 두 번 읽은 것
+        // 경로 위 일반 노트는 가로대를 두 번 읽은 것입니다.
         simple: [[60, 4, 6]],
         tenuto: [],
         trill: [],
@@ -1246,7 +1246,7 @@ describe("vid2bmap glissando", () => {
             durationTicks: 480,
             lane: 0,
             width: 3,
-            // 5프레임(= 1/8박)마다 조각, 가로대 1/32
+            // 5프레임(= 1/8박)마다 조각을 두고 가로대는 1/32입니다.
             glissandoSnapDivisor: 32,
             points: [{ tickOffset: 480, lane: 8, width: 3 }],
         });
@@ -1260,7 +1260,7 @@ describe("vid2bmap glissando", () => {
     });
 
     it("makes one rung per piece even when the game spacing is off the grid (Gaia: 10 pieces in a beat)", () => {
-        // 20프레임 = 1박(180 BPM). 조각 10개가 2~3프레임 간격으로 한 박에: 판정 10개
+        // 20프레임이 1박(180 BPM)입니다. 조각 10개가 2~3프레임 간격으로 한 박에 있어 판정이 10개입니다.
         const ys = [0, 2, 5, 8, 10, 12, 14, 16, 18, 21];
         const gaia: Vid2bmapResult = {
             ...result,
@@ -1314,14 +1314,14 @@ describe("vid2bmap glissando", () => {
                 },
             }
         );
-        // 조각 5 + 11프레임 간격마다 하나 = 7
+        // 조각 5개에 11프레임 간격마다 하나를 더해 7개입니다.
         expect(
             getGlissandoSnapRenderPoints(conversion.notes[0], 480)
         ).toHaveLength(7);
     });
 
     it("does not fill gaps in a fast glissando whose spacing is uneven by nature (2026-10-19)", () => {
-        // 2~3프레임 간격 사이에 5프레임: 빠른 글리산도는 간격이 원래 들쭉날쭉해 건너뛴 가로대로 보지 않는다(조각 수 = 판정 수)
+        // 2~3프레임 간격 사이에 5프레임이 있어도 빠른 글리산도는 간격이 원래 들쭉날쭉하므로 건너뛴 가로대로 보지 않습니다(조각 수와 판정 수가 같습니다).
         const ys = [0, 2, 4, 7, 12, 14, 16, 19];
         const fast: Vid2bmapResult = {
             ...result,
@@ -1360,7 +1360,7 @@ describe("vid2bmap glissando", () => {
 });
 
 describe("vid2bmap bar line repair", () => {
-    // 160 BPM(22.5프레임) 80박. AI 박자선(y) = 원본 프레임 + 9(격자 12번 줄, 판정선, 22줄)
+    // 160 BPM(22.5프레임) 80박입니다. AI 박자선(y)은 원본 프레임에 9를 더한 값입니다(격자 12번 줄, 판정선, 22줄)
     const beats = Array.from({ length: 80 }, (_, beat) =>
         Math.round(30 + beat * 22.5)
     );
@@ -1390,7 +1390,7 @@ describe("vid2bmap bar line repair", () => {
             kind: "inserted",
             evidence: "spacing",
         });
-        // 한 박을 1.55배로 끄는 페르마타: 원본에도 선이 없으면 그대로 한 박
+        // 한 박을 1.55배로 끄는 페르마타는 원본에도 선이 없으면 그대로 한 박으로 봅니다.
         const fermata = beats.map((frame, beat) =>
             beat > 40 ? frame + 12 : frame
         );
@@ -1411,7 +1411,7 @@ describe("vid2bmap bar line repair", () => {
         expect(repaired.repairs).toMatchObject([
             { kind: "removed", evidence: "spacing" },
         ]);
-        // 원본 프레임에 없는 박(20번째)만 짝이 없다
+        // 원본 프레임에 없는 박(20번째)만 짝이 없습니다.
         const matched = matchBeatFrames(rowsOf(beats), frames([20]));
         expect(matched.filter((frame) => frame === null)).toHaveLength(1);
         expect(matched[20]).toBeNull();
@@ -1442,7 +1442,7 @@ describe("vid2bmap bar line repair", () => {
 });
 
 describe("vid2bmap tempo changes from raw beat frames", () => {
-    // 60fps, 90 BPM = 40프레임, 83 BPM = 43.37프레임. 박자선은 격자 12번 줄(22줄), 판정선까지 9프레임
+    // 60fps에서 90 BPM은 40프레임이고 83 BPM은 43.37프레임입니다. 박자선은 격자 12번 줄(22줄)이고 판정선까지 9프레임입니다.
     const build = (drop?: number) => {
         const frames: number[] = [];
         let frame = 30;
@@ -1473,7 +1473,7 @@ describe("vid2bmap tempo changes from raw beat frames", () => {
         expect(tempo?.startMismatch).toBeNull();
         expect(tempo?.changes).toHaveLength(1);
         const [change] = tempo!.changes;
-        // 60번째 박자선 = -480 + 60 × 480
+        // 60번째 박자선은 -480 + 60 * 480입니다.
         expect(change.tick).toBe(28320);
         expect(change.bpm).toBe(83);
         expect(change.fromBpm).toBe(90);
@@ -1488,8 +1488,8 @@ describe("vid2bmap tempo changes from raw beat frames", () => {
     });
 
     it("proposes the start BPM measured over the whole first section", () => {
-        // 144 BPM(25프레임) 곡: 영상처럼 정수 프레임, 처음 16박은 조금씩 앞당겨졌다(최대 1.5프레임) 되돌아옴.
-        // 구간 전체 직선 맞춤은 143.98, 정수 144 가 끝까지 흔들림 안에 든다. 새 초안은 기본 120
+        // 144 BPM(25프레임) 곡은 영상처럼 정수 프레임입니다. 처음 16박은 조금씩 앞당겨졌다 되돌아옵니다(최대 1.5프레임).
+        // 구간 전체 직선 맞춤은 143.98이지만 정수 144가 끝까지 흔들림 안에 듭니다. 새 초안은 기본 120입니다.
         const frames = Array.from({ length: 120 }, (_, beat) =>
             Math.round(30 + 25 * beat - (beat < 16 ? beat * 0.1 : 0))
         );
@@ -1518,7 +1518,7 @@ describe("vid2bmap tempo changes from raw beat frames", () => {
         expect(
             applyVid2bmapStartTiming(points, { bpm: null, numerator: 3 })
         ).toEqual([{ ...points[0], numerator: 3 }, points[1]]);
-        // 시작 시각(음원 오프셋)을 옮기면 뒤 포인트도 같은 만큼: 박 사이 간격은 그대로
+        // 시작 시각(음원 오프셋)을 옮기면 뒤 포인트도 같은 만큼 움직이고 박 사이 간격은 그대로입니다.
         expect(applyVid2bmapStartTiming(points, { timeMs: 500 })).toEqual([
             { ...points[0], timeMs: 500 },
             { ...points[1], timeMs: 2440 },
@@ -1526,22 +1526,22 @@ describe("vid2bmap tempo changes from raw beat frames", () => {
     });
 
     it("picks the simplest BPM that stays on the video's beats to the end of the section", () => {
-        // 60fps, 박 위치를 정수 프레임으로(영상처럼). 흔들림은 반올림만
+        // 60fps에서 박 위치를 영상처럼 정수 프레임으로 둡니다. 흔들림은 반올림뿐입니다.
         const beatsAt = (bpm: number, count: number) =>
             Array.from({ length: count }, (_, index) =>
                 Math.round((index * 3600) / bpm)
             );
         const toBpm = (framesPerBeat: number) => 3600 / framesPerBeat;
-        // 222.22, 300박: 정수 222 는 끝에서 어긋나 소수 첫째 자리까지
+        // 222.22에 300박이면 정수 222는 끝에서 어긋나므로 소수 첫째 자리까지 맞춥니다.
         const long = chooseVid2bmapBpm(beatsAt(222.22, 300), toBpm);
         expect(long.bpm).toBe(222.2);
         expect(long.integerDriftFrames).toBeGreaterThan(long.noiseFrames + 0.5);
-        // 정수 곡은 정수 그대로, 반 BPM 곡은 0.5
+        // 정수 곡은 정수 그대로 두고 반 BPM 곡은 0.5 단위로 둡니다.
         expect(chooseVid2bmapBpm(beatsAt(180, 300), toBpm).bpm).toBe(180);
         expect(chooseVid2bmapBpm(beatsAt(150.5, 200), toBpm).bpm).toBe(150.5);
-        // 짧은 구간이면 그 안에서 222 와 222.22 가 구분되지 않는다
+        // 짧은 구간이면 그 안에서 222와 222.22가 구분되지 않습니다.
         expect(chooseVid2bmapBpm(beatsAt(222.22, 40), toBpm).bpm).toBe(222);
-        // 160 곡 180박: 70박째부터 박 위치가 3프레임 밀린 계단(녹화 프레임 누락처럼)은 앞뒤를 따로 맞춰 160
+        // 160 곡 180박에서 70박째부터 박 위치가 3프레임 밀린 계단(녹화 프레임 누락처럼)은 앞뒤를 따로 맞춰 160으로 만듭니다.
         const stepped = beatsAt(160, 180).map((frame, index) =>
             index >= 70 ? frame + 3 : frame
         );
@@ -1549,7 +1549,7 @@ describe("vid2bmap tempo changes from raw beat frames", () => {
     });
 
     it("follows a tempo that moves beat by beat so every beat stays on the video's beat lines", () => {
-        // 곡마다 규칙을 맞추지 않아도: 두 박 멈칫, 12박 리타르단도, 곡 전체 박마다 흔들림(유비트 채보처럼)
+        // 곡마다 규칙을 맞추지 않아도 두 박 멈칫, 12박 리타르단도, 곡 전체 박마다 흔들림(유비트 채보처럼)을 모두 다룹니다.
         const cases = {
             dip: (beat: number) => (beat === 60 || beat === 61 ? 140 : 160),
             ritardando: (beat: number) =>
@@ -1561,7 +1561,7 @@ describe("vid2bmap tempo changes from raw beat frames", () => {
         };
         const results = Object.fromEntries(
             Object.entries(cases).map(([name, bpmAt]) => {
-                // 60fps 정수 프레임(영상처럼)
+                // 60fps 정수 프레임으로 둡니다(영상처럼)
                 const frames: number[] = [];
                 let frame = 30;
                 for (let beat = 0; beat < 200; beat += 1) {
@@ -1581,7 +1581,7 @@ describe("vid2bmap tempo changes from raw beat frames", () => {
                     }),
                     tempo.changes
                 );
-                // 박자선 n번째 = n × 480틱. 영상 박자선과의 차이(ms): 60fps 2.5프레임 = 42ms 안
+                // 박자선 n번째는 n * 480틱입니다. 영상 박자선과의 차이는 60fps 2.5프레임인 42ms 안입니다.
                 const worst = Math.max(
                     ...frames.map((value, beat) =>
                         Math.abs(
@@ -1595,7 +1595,7 @@ describe("vid2bmap tempo changes from raw beat frames", () => {
                     {
                         tempo,
                         worst,
-                        // 가져오기 창의 「기존 타이밍 포인트를 영상 타이밍으로」 기준: 넣기 전은 어긋나고, 넣은 뒤는 맞는다
+                        // 가져오기 창의 기존 타이밍 포인트를 영상 타이밍으로 맞추면 넣기 전은 어긋나고 넣은 뒤는 맞습니다.
                         before: vid2bmapTimingDrift(song, 0, base),
                         after: vid2bmapTimingDrift(song, 0, timing),
                     },
@@ -1607,17 +1607,17 @@ describe("vid2bmap tempo changes from raw beat frames", () => {
             expect(before?.onVideo).toBe(false);
             expect(after?.onVideo).toBe(true);
         }
-        // 멈칫은 한 카드에 포인트 둘(느려졌다 160 으로 돌아옴), 영상 박 간격을 함께
+        // 멈칫은 한 카드에 포인트 둘(느려졌다 160으로 돌아옵니다)과 영상 박 간격을 함께 담습니다.
         const [dip] = results.dip.tempo.changes;
         expect(results.dip.tempo.changes).toHaveLength(1);
         expect(dip.points).toHaveLength(2);
         expect(dip.points[1].bpm).toBe(160);
         expect(dip.beatFrames.length).toBeGreaterThan(0);
-        // 꾸준한 곡에서 한 번 바뀌는 곳은 지금처럼 포인트 하나(아래 Altale 테스트)
+        // 꾸준한 곡에서 한 번 바뀌는 곳은 지금처럼 포인트 하나입니다(아래 Altale 테스트)
     });
 
     it("puts the bar lines back on the song's downbeat after a card ending mid-bar, like osu! mappers do", () => {
-        // 4/4, 160. 2마디 3박부터 120, 3마디 2박에 160 으로 돌아옴(마디 중간), 4마디 1박에 160 한 번 더
+        // 4/4박자에 160 BPM입니다. 2마디 3박부터 120이 되고 3마디 2박에 160으로 돌아오며(마디 중간) 4마디 1박에 160이 한 번 더 나옵니다.
         const base = [point(0, 0, 160, 4, 4)];
         const card = (ticks: [number, number][]) => ({
             tick: ticks[0][0],
@@ -1644,12 +1644,12 @@ describe("vid2bmap tempo changes from raw beat frames", () => {
             [9, 160],
             [12, 160],
         ]);
-        // 4마디부터 마디선(강박)이 곡의 마디 첫 박에 다시 온다
+        // 4마디부터 마디선(강박)이 곡의 마디 첫 박에 다시 옵니다.
         const accents = getBeatMarkers(timing, 480, 0, 12000)
             .filter((marker) => marker.accent && marker.tick >= 12 * 480)
             .map((marker) => (marker.tick / 480) % 4);
         expect(new Set(accents)).toEqual(new Set([0]));
-        // 마지막 포인트가 마디 첫 박이거나, 다음 마디 첫 박까지 다른 포인트가 있으면 더하지 않는다
+        // 마지막 포인트가 마디 첫 박이거나 다음 마디 첫 박까지 다른 포인트가 있으면 더하지 않습니다.
         const dip = card([
             [6 * 480, 150],
             [8 * 480, 160],
@@ -1686,7 +1686,7 @@ describe("vid2bmap tempo changes from raw beat frames", () => {
     });
 
     it("turns proposals into timing points continuing the time and signature", () => {
-        // 3/4 의 마디 첫 박(60박째)이라 마디선 맞춤 포인트는 붙지 않는다
+        // 3/4박자의 마디 첫 박(60박째)이라 마디선 맞춤 포인트는 붙지 않습니다.
         const points = applyVid2bmapTempoChanges(
             altalePoints,
             [

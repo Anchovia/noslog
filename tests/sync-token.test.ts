@@ -16,7 +16,7 @@ function after(days: number, extraMs = 0) {
     return new Date(issuedAt.getTime() + days * DAY_MS + extraMs);
 }
 
-// 만료 규칙 전 발급 꼴: 페이로드에 iat 가 없다
+// 만료 규칙 전에 발급한 꼴입니다. 페이로드에 iat가 없습니다.
 function legacyToken(payload: Record<string, unknown>) {
     const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
     const signature = createHmac("sha256", process.env.BOOKMARKLET_SECRET!)

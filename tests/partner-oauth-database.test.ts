@@ -33,7 +33,7 @@ import { hashOAuthSecret } from "@/features/partner/server/oauth-tokens";
 import { dispatchPartnerOutbox } from "@/features/partner/server/partner-outbox";
 import db from "@/lib/db";
 
-// 파트너 OAuth 흐름(뮤즈캣 연동): 실제 Postgres 로 code 1회, refresh 회전, 재사용 폐기, 해제 알림을 본다
+// 파트너 OAuth 흐름(뮤즈캣 연동)을 실제 Postgres로 확인합니다. code 1회 사용, refresh 회전, 재사용 폐기, 해제 알림을 봅니다.
 describe.skipIf(!process.env.TEST_DATABASE_URL)(
     "partner OAuth on isolated PostgreSQL",
     () => {
@@ -112,7 +112,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 sharedItems: ["summary", "recent_plays"],
             });
             if (auth.ok) expect(auth.subject.startsWith("nl_")).toBe(true);
-            // 같은 code 를 다시 쓰면 연결 전체를 폐기
+            // 같은 code를 다시 쓰면 연결 전체를 폐기합니다.
             const replay = await exchangeAuthorizationCode({
                 clientId,
                 code,
@@ -161,7 +161,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 scope: null,
             });
             expect(rotated.ok).toBe(true);
-            // 응답을 놓친 재시도: 새 토큰이 아직 안 쓰였으니 한 번 더 받아 준다
+            // 응답을 놓친 재시도는 새 토큰이 아직 안 쓰였으니 한 번 더 받아 줍니다.
             const retried = await refreshAccessToken({
                 clientId,
                 refreshToken: firstRefresh,
@@ -175,7 +175,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                     "profile"
                 )
             ).toEqual({ ok: false, error: "invalid_token" });
-            // 재시도로 받은 토큰을 쓰고, 그 다음 토큰까지 쓰인 뒤 옛 토큰이 다시 오면 폐기
+            // 재시도로 받은 토큰을 쓰고 그다음 토큰까지 쓰인 뒤 옛 토큰이 다시 오면 폐기합니다.
             const next = await refreshAccessToken({
                 clientId,
                 refreshToken: retried.body.refresh_token,
@@ -217,7 +217,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                     where: { userId: grantUser.id, clientId },
                     orderBy: { id: "asc" },
                 });
-            // 동시에 처음 연결해도 활성 연결은 하나
+            // 동시에 처음 연결해도 활성 연결은 하나입니다.
             await Promise.all([approve(), approve(), approve(), approve()]);
             expect(await grants()).toHaveLength(1);
             const [first] = await grants();
@@ -230,7 +230,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             await approve();
             expect((await grants()).map((g) => g.generation)).toEqual([1, 2]);
 
-            // 만료만 된 줄은 닫히고 다음 세대가 시작된다
+            // 만료만 된 줄은 닫히고 다음 세대가 시작됩니다.
             const [, second] = await grants();
             await db.oAuthGrant.update({
                 where: { id: second.id },
@@ -408,14 +408,14 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 refreshToken: first,
                 scope: null,
             });
-            // 응답을 놓친 재시도: 먼저 낸 토큰은 거두고 새 토큰을 다시 낸다
+            // 응답을 놓친 재시도에서는 먼저 낸 토큰을 거두고 새 토큰을 다시 냅니다.
             const retried = await refreshAccessToken({
                 clientId,
                 refreshToken: first,
                 scope: null,
             });
             if (!lost.ok || !retried.ok) throw new Error("rotation failed");
-            // 다른 클라이언트가 내밀면 연결은 그대로
+            // 다른 클라이언트가 내밀면 연결은 그대로 둡니다.
             expect(
                 await refreshAccessToken({
                     clientId: "someone-else",
@@ -478,7 +478,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                     payload: { sub: subject?.subject, service: "nostalgia" },
                 },
             ]);
-            // 기록 범위가 없는 연결에는 보내지 않는다
+            // 기록 범위가 없는 연결에는 보내지 않습니다.
             await revokeGrantByUser(userId, clientId);
             await approveAuthorization({
                 userId,

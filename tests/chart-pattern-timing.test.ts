@@ -348,10 +348,10 @@ describe("시간 변환 기준 포인트", () => {
             point("b1", 960, 500, 240),
             point("b2", 960, 400, 90),
         ];
-        // 틱이 같으면 시각이 큰 쪽, 틱, 시각이 모두 같으면 뒤에 온 쪽
+        // 틱이 같으면 시각이 큰 쪽을, 틱과 시각이 모두 같으면 뒤에 온 쪽을 고릅니다.
         expect(tickToMilliseconds(1_440, points, 480)).toBe(750);
         expect(millisecondsToTick(600, points, 480)).toBe(1_152);
-        // 조건을 만족하는 포인트가 없으면 맨 앞 포인트
+        // 조건을 만족하는 포인트가 없으면 맨 앞 포인트를 고릅니다.
         expect(tickToMilliseconds(-480, points, 480)).toBe(-500);
         expect(millisecondsToTick(-500, points, 480)).toBe(-480);
     });

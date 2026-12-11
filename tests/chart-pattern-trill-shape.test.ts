@@ -24,7 +24,7 @@ const trill = (extra: Partial<ChartNote> = {}): ChartNote => ({
 describe("trill shape (B′)", () => {
     it("spans both positions for the head, tail and hexagons", () => {
         expect(trillUnion(trill())).toEqual({ lane: 15, width: 4 });
-        // 에디터 기본(바로 옆에 붙음)
+        // 에디터 기본입니다(바로 옆에 붙습니다).
         expect(trillUnion(trill({ pairLane: 18 }))).toEqual({
             lane: 15,
             width: 6,
@@ -33,13 +33,13 @@ describe("trill shape (B′)", () => {
 
     it("stacks 1/12-quarter hexagons alternating from the first position", () => {
         const hexes = trillHexes(trill(), 480);
-        // ½박(240틱) ÷ 40틱 = 6개
+        // 1/2박(240틱)을 40틱으로 나누면 6개입니다.
         expect(hexes).toHaveLength(6);
         expect(hexes.map((hex) => hex.lane)).toEqual([15, 16, 15, 16, 15, 16]);
         expect([hexes[0].startTick, hexes.at(-1)!.endTick]).toEqual([
             1200, 1440,
         ]);
-        // 끝이 격자에 안 맞으면 마지막 육각형이 짧다
+        // 끝이 격자에 안 맞으면 마지막 육각형이 짧습니다.
         expect(
             trillHexes(trill({ durationTicks: 100 }), 480).map(
                 (hex) => hex.endTick - hex.startTick

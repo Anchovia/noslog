@@ -72,7 +72,7 @@ describe("cabinet running check", () => {
             data: { cabinetId: 4, userId: 9 },
             select: { checkedAt: true },
         });
-        // 조회와 넣기 앞에 사람, 기체 키로 잠근다
+        // 조회와 넣기 앞에 사람과 기체 키로 잠급니다.
         expect(mocks.lock.mock.calls[0]).toContain("cabinet-check:9:4");
         expect(mocks.lock.mock.invocationCallOrder[0]).toBeLessThan(
             mocks.recent.mock.invocationCallOrder[0]

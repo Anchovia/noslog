@@ -17,7 +17,7 @@ describe("gradeProgressColor", () => {
 
     it("lands exactly on a boundary color and mixes between boundaries", () => {
         expect(gradeProgressColor(0.737)).toBe("var(--nl-score-goal-s)");
-        // A+ 59.6, S 73.7 사이 66.2% = A+ 쪽 53%
+        // A+ 59.6 과 S 73.7 사이의 66.2% 는 A+ 쪽 53% 입니다.
         expect(gradeProgressColor(0.662)).toBe(
             "color-mix(in oklch, var(--nl-score-grade-a) 53%, var(--nl-score-goal-s))"
         );

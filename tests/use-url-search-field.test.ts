@@ -13,7 +13,7 @@ import useUrlSearchField from "@/lib/hooks/use-url-search-field";
 
 type CommitSpy = ReturnType<typeof vi.fn<(q: string) => void>>;
 
-// 화면처럼 반영한 검색어가 곧바로 주소 값(query)으로 돌아오게 한다
+// 화면처럼 반영한 검색어가 곧바로 주소 값(query)으로 돌아오게 합니다.
 function createAddress(initial: string) {
     let q = initial;
     const listeners = new Set<() => void>();

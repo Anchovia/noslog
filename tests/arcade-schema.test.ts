@@ -63,7 +63,7 @@ describe("관리자 오락실 스키마", () => {
             website: " https://example.com/arcade ",
             creditLabel: " 1크레딧 ",
             hoursExceptions: [
-                // 자정을 넘기면 다음 날로(26:00 = 1560분)
+                // 자정을 넘기면 다음 날로 봅니다(26:00은 1560분입니다).
                 {
                     date: "2026-12-31",
                     closed: false,
@@ -82,7 +82,7 @@ describe("관리자 오락실 스키마", () => {
                 "2026-12-31": { open: 600, close: 1560 },
             },
         });
-        // 예외 칸 없이 온 저장은 null: 서버가 저장된 예외를 그대로 둔다
+        // 예외 칸 없이 온 저장은 null입니다. 서버가 저장된 예외를 그대로 둡니다.
         const withoutExceptions = validArcadeInput();
         delete withoutExceptions.hoursExceptions;
         expect(
@@ -165,7 +165,7 @@ describe("관리자 오락실 스키마", () => {
                     confirm: false,
                 },
             ],
-            // 시설 칸 없이 온 입력은 저장된 시설을 그대로 둔다
+            // 시설 칸 없이 온 입력은 저장된 시설을 그대로 둡니다.
             facilities: null,
             notes: "이어폰 단자 지원",
             isActive: true,
@@ -236,7 +236,7 @@ describe("관리자 오락실 스키마", () => {
 
         const caution = arcadeFormSchema.safeParse({
             ...validArcadeInput(),
-            // 위치 메모가 있어도 상태 이유는 따로 적어야 한다
+            // 위치 메모가 있어도 상태 이유는 따로 적어야 합니다.
             cabinets: [
                 { ...cabinet, condition: "caution", conditionNote: " " },
             ],

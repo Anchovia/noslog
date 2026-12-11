@@ -150,7 +150,7 @@ describe("BEMANI 악곡 카탈로그 자동 감지", () => {
             overLimit: 0,
         });
         expect(mocks.updateMusic).not.toHaveBeenCalled();
-        // 한 번 읽고 묶어서 쓴다
+        // 한 번 읽고 묶어서 씁니다.
         expect(mocks.candidateFindMany).toHaveBeenCalledOnce();
         expect(mocks.candidateCreateMany).toHaveBeenCalledWith({
             data: [

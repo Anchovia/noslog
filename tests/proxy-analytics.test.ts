@@ -51,7 +51,7 @@ describe("API 통계 수집", () => {
         });
         expect(mocks.recordApiCall).not.toHaveBeenCalled();
         expect(event.waitUntil).not.toHaveBeenCalled();
-        // 역할을 세션에 채워 다음 호출부터는 DB 를 읽지 않는다
+        // 역할을 세션에 채워 다음 호출부터는 DB를 읽지 않습니다.
         expect(session).toMatchObject({ role: "admin" });
         expect(session.save).toHaveBeenCalledOnce();
     });

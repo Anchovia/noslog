@@ -7,7 +7,7 @@ import { BRAND_IMAGE_DARK_HEX } from "@/lib/metadata/brand-image";
 
 import { darkToken } from "./helpers/design-tokens";
 
-/** favicon.ico 의 가장 큰 PNG 판을 RGBA 줄로 푼다(8비트 RGBA 만: 만든 파일 형식) */
+/** favicon.ico의 가장 큰 PNG 판을 RGBA 줄로 풉니다(8비트 RGBA만 다룹니다. 만든 파일 형식입니다). */
 function decodeLargestIcoFrame(file: string) {
     const ico = readFileSync(resolve(file));
     const count = ico.readUInt16LE(4);
@@ -64,7 +64,7 @@ function decodeLargestIcoFrame(file: string) {
 describe("아이콘 · 공유 이미지 색", () => {
     const token = (name: string) =>
         darkToken(name)?.match(/^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i)?.[0];
-    // 반투명 토큰(rgb(255 255 255 / 10%))은 이미지가 읽는 rgba(255, 255, 255, 0.1) 꼴로 맞춰 비교한다. 불투명 hex 토큰은 그대로
+    // 반투명 토큰(rgb(255 255 255 / 10%))은 이미지가 읽는 rgba(255, 255, 255, 0.1) 꼴로 맞춰 비교하고, 불투명 hex 토큰은 그대로 비교합니다.
     const rgba = (name: string) => {
         const solid = token(name);
         if (solid) return solid;
@@ -90,7 +90,7 @@ describe("아이콘 · 공유 이미지 색", () => {
         const { size, hex, alpha } = decodeLargestIcoFrame("app/favicon.ico");
         expect(size).toBe(48);
         expect(alpha(0, 0)).toBe(0);
-        // 원 위쪽 가장자리 안, 고양이 몸통 가운데(512 상자 256,40, 240,380 을 48 로 줄인 자리)
+        // 원 위쪽 가장자리 안, 고양이 몸통 가운데(512 상자 256,40, 240,380을 48로 줄인 자리)를 잽니다.
         expect(hex(24, 4)).toBe(token("identity-mark")?.toLowerCase());
         expect(hex(22, 36)).toBe(token("surface-canvas")?.toLowerCase());
     });
