@@ -15,7 +15,7 @@ import { getServerI18n } from "@/lib/i18n/server";
 
 type Translate = Awaited<ReturnType<typeof getServerI18n>>["t"];
 
-/** 버튼 자리: 실제 버튼 클래스, 글자로 크기를 잡고 글자는 숨긴다(글자 길이에 따라 폭이 달라 줄이 튀지 않게) */
+/** 버튼 자리입니다. 실제 버튼 클래스를 쓰고 글자로 크기를 잡으며 글자는 숨깁니다(글자 길이에 따라 폭이 달라 줄이 튀지 않게 합니다). */
 function ButtonSkeleton({ label }: { label: string }) {
     return (
         <span
@@ -216,7 +216,7 @@ function ConnectionRows({ t }: { t: Translate }) {
     );
 }
 
-/** 연결 상세 머리: 로고 원, 이름(고정 글자), 메타 줄 자리 */
+/** 연결 상세 머리는 로고 원, 이름(고정 글자), 메타 줄 자리로 이뤄집니다. */
 function ConnectionDetailHead({
     partner,
     t,
@@ -247,7 +247,7 @@ function ConnectionDetailHead({
     );
 }
 
-/** 상세 항목 상자: 항목 이름은 실제 글자, 오른쪽 값만 스켈레톤(값이 없는 줄은 이름만) */
+/** 상세 항목 상자는 항목 이름을 실제 글자로 두고 오른쪽 값만 스켈레톤으로 둡니다(값이 없는 줄은 이름만 둡니다). */
 function DetailRows({
     labels,
     withValue,
@@ -366,9 +366,9 @@ function AccountRows({ t }: { t: Translate }) {
 }
 
 /**
- * 설정 분류 불러오기: 상세와 같은 줄 목록 틀(`nl-settings__rows`, `nl-settings__row`)을 그대로 쓴다.
- * 고정된 라벨, 설명, 로고는 실제 글자, 값, 사진, 조작부 자리만 스켈레톤. 프로필은 닉네임 칸(라벨 위)까지.
- * 안내 문장은 화면 읽기에만
+ * 설정 분류 불러오기는 상세와 같은 줄 목록 틀(`nl-settings__rows`, `nl-settings__row`)을 그대로 씁니다.
+ * 고정된 라벨, 설명, 로고는 실제 글자로 두고 값, 사진, 조작부 자리만 스켈레톤으로 둡니다. 프로필은 닉네임 칸(라벨 위)까지 둡니다.
+ * 안내 문장은 화면 읽기에만 둡니다.
  */
 export default async function SettingsLoading({
     category,

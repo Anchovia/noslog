@@ -32,7 +32,7 @@ const FIELD_LABELS: Record<ChartFieldProposalField, string> = {
     duration: "길이",
     released_at: "수록일",
 };
-/** 정해 둔 반려 사유: 고르면 기여자 화면에 그대로 보인다 */
+/** 정해 둔 반려 사유입니다. 고르면 기여자 화면에 그대로 보입니다. */
 const REJECT_REASON_LABELS: Record<ProposalRejectReason, string> = {
     evidence: "근거가 값을 뒷받침하지 않음",
     url: "주소를 열 수 없음 · 영상이 아님",
@@ -51,8 +51,8 @@ function shown(field: ChartFieldProposalField, value: string | null) {
 }
 
 /**
- * 기여 검토 표: 여러 건 골라 한 번에 반영, 반려(사유 필수), 줄마다 ⋯ 메뉴로 반영, 고쳐서 반영, 반려.
- * 제안 뒤 값이 바뀌었으면 경고를 보인다.
+ * 기여 검토 표입니다. 여러 건을 골라 한 번에 반영하거나 반려(사유 필수)할 수 있고, 줄마다 더 보기 메뉴로 반영, 고쳐서 반영, 반려를 합니다.
+ * 제안 뒤 값이 바뀌었으면 경고를 보입니다.
  */
 export default function ChartFieldProposalReview({
     proposals,
@@ -116,7 +116,7 @@ export default function ChartFieldProposalReview({
     const allSelected =
         proposals.length > 0 && selected.size === proposals.length;
 
-    // 막대가 떠 있는 동안 R 은 반려 사유 펼침, A 는 반영(Medusa CommandBar). 글을 쓰는 칸에서는 받지 않는다
+    // 막대가 떠 있는 동안 R은 반려 사유 펼침이고 A는 반영입니다(Medusa CommandBar). 글을 쓰는 칸에서는 받지 않습니다.
     useEffect(() => {
         if (!reviewable || !selected.size || isPending) return;
         function onKeyDown(event: KeyboardEvent) {
@@ -142,7 +142,7 @@ export default function ChartFieldProposalReview({
             {reviewable && rejecting && selected.size ? (
                 <AdminCardTools>
                     <div className="flex w-full flex-col gap-nl-8">
-                        {/* 정해 둔 사유: 고른 사유가 기여자 화면에 그대로 보인다 */}
+                        {/* 정해 둔 사유입니다. 고른 사유가 기여자 화면에 그대로 보입니다. */}
                         <div className="flex flex-col gap-nl-4">
                             {PROPOSAL_REJECT_REASONS.map((code) => (
                                 <label
@@ -285,14 +285,14 @@ function ProposalRow({
     const router = useRouter();
     const { isPending, run } = useActionToast();
     const [open, setOpen] = useState(false);
-    // 서랍 안에서 하는 일: 읽기, 고쳐서 반영, 반려 사유 고르기
+    // 서랍 안에서 하는 일은 읽기, 고쳐서 반영, 반려 사유 고르기입니다.
     const [mode, setMode] = useState<"view" | "edit" | "reject">("view");
     const [editValue, setEditValue] = useState("");
     const [reason, setReason] = useState("");
     const [reasonCode, setReasonCode] =
         useState<ProposalRejectReason>("evidence");
 
-    // 대기 중이면 지금 값, 제안 값(그 사이 바뀌었으면 경고), 처리된 건은 제안 당시 값, 제안 값
+    // 대기 중이면 지금 값과 제안 값(그 사이 바뀌었으면 경고)을 보이고, 처리된 건은 제안 당시 값과 제안 값을 보입니다.
     const changed = reviewable && item.currentValue !== item.previousValue;
     const before = reviewable ? item.currentValue : item.previousValue;
     const chartLabel = `${item.chart.title} · ${item.chart.difficulty} ${item.chart.level}`;
@@ -501,7 +501,7 @@ function ProposalRow({
                             {item.createdAt.toLocaleString("ko-KR")}
                         </AdminReadRow>
                     </AdminReadRows>
-                    {/* 고쳐서 반영: 값이 살짝 틀렸을 때 반려, 재제출 왕복을 없앤다 */}
+                    {/* 고쳐서 반영합니다. 값이 살짝 틀렸을 때 반려와 재제출 왕복을 없앱니다. */}
                     {reviewable && mode === "edit" ? (
                         <input
                             value={editValue}
@@ -512,7 +512,7 @@ function ProposalRow({
                             className="nl-input"
                         />
                     ) : null}
-                    {/* 정해 둔 사유: 고른 사유가 기여자 화면에 그대로 보인다 */}
+                    {/* 정해 둔 사유입니다. 고른 사유가 기여자 화면에 그대로 보입니다. */}
                     {reviewable && mode === "reject" ? (
                         <div className="flex flex-col gap-nl-8">
                             <div className="flex flex-col gap-nl-4">

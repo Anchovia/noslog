@@ -31,7 +31,7 @@ function invalidateDeletedAccount(userId: number) {
     }
 }
 
-/** 계정을 지울 때 함께 지울 업로드 파일이 든 칸 */
+/** 계정을 지울 때 함께 지울 업로드 파일이 든 칸입니다. */
 export const ACCOUNT_UPLOADS_SELECT = {
     avatar: true,
     feedbackReports: { select: { imageUrl: true } },
@@ -39,8 +39,8 @@ export const ACCOUNT_UPLOADS_SELECT = {
 } as const;
 
 /**
- * 계정과 딸린 데이터 삭제: 탈퇴와 가입을 끝내지 않은 계정 정리가 함께 쓴다.
- * 재인증, 세션, 기록은 부르는 쪽이 맡는다
+ * 계정과 딸린 데이터를 삭제합니다. 탈퇴와 가입을 끝내지 않은 계정 정리가 함께 씁니다.
+ * 재인증, 세션, 기록은 부르는 쪽이 맡습니다.
  */
 export async function deleteAccountData(
     userId: number,
@@ -60,11 +60,11 @@ export async function deleteAccountData(
         ].filter((url): url is string => Boolean(url))
     );
     // DB를 먼저 지우면 Blob 정리에 실패해도 파일을 다시 찾을 수 없으므로
-    // 파일 삭제가 모두 성공한 뒤 계정과 연관 데이터를 삭한다
+    // 파일 삭제가 모두 성공한 뒤 계정과 연관 데이터를 삭제합니다.
     for (const url of uploadedUrls) {
         await deleteBlobStrict(url);
     }
-    // 연결 표는 계정과 함께 지워지므로, 그 전에 뮤즈캣 쪽 토큰을 폐기하고 해제 알림을 outbox 에 넣는다
+    // 연결 표는 계정과 함께 지워지므로, 그 전에 뮤즈캣 쪽 토큰을 폐기하고 해제 알림을 outbox에 넣습니다.
     await revokeGrantByUser(userId, MUSECAT_OAUTH_CLIENT_ID);
     await disconnectMusecat(userId);
     await db.user.delete({ where: { id: userId } });

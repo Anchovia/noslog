@@ -14,7 +14,7 @@ type AvatarUploadActionResult = ActionResult<{
     token: string;
 }>;
 
-// 로그인한 사용자에게 프로필 이미지 한 장 전용 업로드 토큰을 발한다
+// 로그인한 사용자에게 프로필 이미지 한 장 전용 업로드 토큰을 발급합니다.
 export async function requestProfileAvatarUpload(
     contentType: string,
     requestedLocale?: Locale

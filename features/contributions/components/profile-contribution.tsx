@@ -57,7 +57,7 @@ const STATUS_TONES: Record<string, "warning" | "success" | "danger"> = {
     approved: "success",
     rejected: "danger",
 };
-// 채보 초안 상태: 가이드 상태 태그: 검토 대기 = 경고, 수정 요청 = 정보, 공개 = 성공, 작성 중 = 중립
+// 채보 초안 상태는 가이드 상태 태그를 씁니다. 검토 대기는 경고, 수정 요청은 정보, 공개는 성공, 작성 중은 중립입니다.
 const DRAFT_TONES: Record<string, "warning" | "info" | "success" | undefined> =
     {
         draft: undefined,
@@ -70,7 +70,7 @@ type MineItem =
     | { kind: "field"; at: string; item: MyChartFieldProposal }
     | { kind: "chart"; at: string; item: MyChartDraftItem };
 
-/** 곡 정보 제안 + 채보 초안을 최근 순으로 한 목록에 */
+/** 곡 정보 제안과 채보 초안을 최근 순으로 한 목록에 담습니다. */
 async function loadMine(limit: number): Promise<MineItem[]> {
     const [fields, drafts] = await Promise.all([
         listMyChartFieldProposals(limit),
@@ -146,7 +146,7 @@ function DraftRow({ item }: { item: MyChartDraftItem }) {
                     ) : null}
                 </div>
             </div>
-            {/* 메타 줄 = 난이도(난이도 색), 종류, 그때그때 다른 값: 최근 플레이, 기록 표와 같은 문법 */}
+            {/* 메타 줄은 난이도(난이도 색), 종류, 그때그때 다른 값을 담습니다. 최근 플레이와 기록 표와 같은 문법입니다. */}
             <p className="nl-metadata nl-muted">
                 <span
                     className={`nl-level--${item.chart.difficulty.toLowerCase()}`}
@@ -226,7 +226,7 @@ function ProposalList({ items }: { items: MineItem[] }) {
                                 )}
                             </span>
                         </div>
-                        {/* 메타 줄: 난이도, 칸 이름, 값 변화 */}
+                        {/* 메타 줄에는 난이도, 칸 이름, 값 변화를 둡니다. */}
                         <p className="nl-metadata nl-muted">
                             <span
                                 className={`nl-level--${item.chart.difficulty.toLowerCase()}`}
@@ -277,7 +277,7 @@ function ProposalList({ items }: { items: MineItem[] }) {
     );
 }
 
-/** 불러오는 동안: 제안 줄과 같은 틀(제목, 값), 글자 자리만 스켈레톤 */
+/** 불러오는 동안 제안 줄과 같은 틀(제목, 값)을 쓰고 글자 자리만 스켈레톤으로 둡니다. */
 function ProposalListSkeleton({ count }: { count: number }) {
     return (
         <ul className="nl-profile-contribution__list" aria-busy="true">
@@ -294,8 +294,8 @@ function ProposalListSkeleton({ count }: { count: number }) {
 }
 
 /**
- * 내 제안 상태별 수(본인만): 종류별 대신 검토 중, 반영된다, 반려를 센다.
- * 거절을 한 덩어리로 뭉개지 않는 MusicBrainz 편집 목록과 같은 셈법. 종류별 수는 등급 줄 옆 글줄이 말한다
+ * 내 제안 상태별 수입니다(본인만). 종류별 수 대신 검토 중, 반영된 것, 반려된 것을 셉니다.
+ * 거절을 한 덩어리로 뭉개지 않는 MusicBrainz 편집 목록과 같은 셈법입니다. 종류별 수는 등급 줄 옆 글줄이 말합니다.
  */
 function MyProposalCounts() {
     const t = useTranslations();
@@ -306,7 +306,7 @@ function MyProposalCounts() {
         staleTime: 60_000,
         retry: false,
     });
-    // 처음 받는 동안에는 라벨은 실제 글자, 값 자리만 스켈레톤(가이드 「로딩」)
+    // 처음 받는 동안에는 라벨은 실제 글자로 두고 값 자리만 스켈레톤으로 둡니다(가이드 로딩).
     return (
         <StatStrip
             items={CHART_FIELD_PROPOSAL_STATUSES.map((status) => ({
@@ -331,7 +331,7 @@ function useRecentProposals() {
     });
 }
 
-/** 구역 제목 줄 오른쪽 「모두 보기 ›」(다른 구역과 같은 링크 모양): 누르면 창에 최근 100건 */
+/** 구역 제목 줄 오른쪽의 모두 보기 링크입니다(다른 구역과 같은 링크 모양). 누르면 창에 최근 100건을 보여 줍니다. */
 function AllProposalsLink() {
     const t = useTranslations();
     const [open, setOpen] = useState(false);
@@ -382,19 +382,19 @@ function AllProposalsLink() {
     );
 }
 
-/** 내 제안(본인만): 최근 3건. 전체는 구역 제목 줄 오른쪽 「모두 보기 ›」 */
+/** 내 제안(본인만)은 최근 3건을 보여 줍니다. 전체는 구역 제목 줄 오른쪽의 모두 보기 링크로 봅니다. */
 function MyProposals() {
     const t = useTranslations();
     const recent = useRecentProposals();
     const items = recent.data ?? [];
     if (!recent.isPending && !recent.isError && !items.length) return null;
     return (
-        // 「내 제안 · 나에게만 보입니다」 머리 줄은 두지 않는다(목록만으로 충분)
+        // 내 제안 머리 줄에는 나에게만 보입니다 문구를 두지 않습니다(목록만으로 충분합니다).
         <div className="nl-profile-contribution__mine">
             {recent.isPending ? (
                 <ProposalListSkeleton count={RECENT_COUNT} />
             ) : recent.isError ? (
-                // 구역 불러오기 실패: quiet + 「다시 시도」(가이드 상태 메시지, 규칙 맞춤)
+                // 구역 불러오기에 실패하면 quiet 단추와 다시 시도를 둡니다(가이드 상태 메시지, 규칙 맞춤).
                 <StatusMessage
                     tone="quiet"
                     severity="danger"
@@ -418,8 +418,8 @@ function MyProposals() {
 }
 
 /**
- * 새 결과 점: 아직 보지 않은 처리 결과가 있으면 구역 제목 뒤에 점 8.
- * 피드백 새 답변과 같은 부품, 같은 문법이고, 구역을 열어 본 순간 본 것으로 표시한다
+ * 새 결과 점입니다. 아직 보지 않은 처리 결과가 있으면 구역 제목 뒤에 점 8을 둡니다.
+ * 피드백 새 답변과 같은 부품이고 같은 문법이며, 구역을 열어 본 순간 본 것으로 표시합니다.
  */
 function UnseenResultDot() {
     const t = useTranslations();
@@ -443,9 +443,9 @@ function UnseenResultDot() {
 }
 
 /**
- * 프로필 「기여」 구역: 넓은 화면은 오른쪽 열(기록 개요, 최근 플레이 아래), 폰은 맨 아래.
- * 모두에게: 등급, 점수, 다음 등급까지, 종류별 반영 수. 본인에게만: 내 제안(반려 사유 포함).
- * 남의 프로필에서 기여가 없으면 구역을 두지 않는다.
+ * 프로필 기여 구역입니다. 넓은 화면은 오른쪽 열(기록 개요와 최근 플레이 아래)에 놓고 폰은 맨 아래에 놓습니다.
+ * 모두에게는 등급, 점수, 다음 등급까지, 종류별 반영 수를 보여 줍니다. 본인에게만 내 제안과 반려 사유를 보여 줍니다.
+ * 남의 프로필에서 기여가 없으면 구역을 두지 않습니다.
  */
 export default function ProfileContribution({
     totals,

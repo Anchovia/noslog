@@ -16,7 +16,7 @@ export default function useAccountResultNotice() {
         if (!/^\/(ko|ja|en)\/?$/.test(url.pathname)) return;
         const status = url.searchParams.get("accountStatus");
         if (status !== "logged-out" && status !== "deleted") return;
-        // This parent effect runs after the Toaster child's subscription effect.
+        // 이 부모 효과는 Toaster 자식의 구독 효과 뒤에 실행됩니다.
         consumed.current = true;
         url.searchParams.delete("accountStatus");
         window.history.replaceState(window.history.state, "", url);

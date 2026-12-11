@@ -43,7 +43,7 @@ export default function ExperienceSettings() {
                 const stored = localStorage.getItem("noslog-theme");
                 if (stored === "dark" || stored === "light") value = stored;
             } catch {
-                /* Device storage is optional. */
+                /* 기기 저장소는 없어도 됩니다. */
             }
             setTheme(value);
             document.documentElement.dataset.theme =
@@ -68,8 +68,8 @@ export default function ExperienceSettings() {
                     setError(result.message);
                     return;
                 }
-                // Locale lives in the root layout; a full navigation refreshes both
-                // its provider and <html lang> after the preference is committed.
+                // 로케일은 루트 레이아웃에 있으므로 설정을 저장한 뒤 전체 이동으로
+                // 제공자와 <html lang>을 함께 새로 고칩니다.
                 window.location.assign(
                     new URL(
                         `${localizePath("/settings", value)}?${params}`,
@@ -92,7 +92,7 @@ export default function ExperienceSettings() {
         try {
             localStorage.setItem("noslog-theme", value);
         } catch {
-            /* Apply in this tab even without storage. */
+            /* 저장소를 못 써도 이 탭에는 적용합니다. */
         }
         window.dispatchEvent(new Event("noslog-theme-change"));
     };
@@ -105,7 +105,7 @@ export default function ExperienceSettings() {
         setError("");
         if (!setReduceMotion(value)) setError(t("settings.preferenceFailed"));
     };
-    // 줄 목록: 라벨 왼쪽, 드롭다운 오른쪽. 언어는 고르는 즉시 바뀐다
+    // 줄 목록은 라벨이 왼쪽, 드롭다운이 오른쪽입니다. 언어는 고르는 즉시 바뀝니다.
     return (
         <div
             className="nl-settings__form nl-stack nl-stack--24"

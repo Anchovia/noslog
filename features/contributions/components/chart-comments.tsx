@@ -35,14 +35,14 @@ import type { ChartCommentItem } from "@/features/contributions/server/chart-com
 import { formatProfileDate } from "@/features/profile/profile-utils";
 import useMediaQuery from "@/lib/hooks/use-media-query";
 
-/** 뷰어(진행 막대 눈금)와 의견 구역이 같은 목록을 나눠 쓴다 */
+/** 뷰어(진행 막대 눈금)와 의견 구역이 같은 목록을 나눠 씁니다. */
 export function chartCommentsOptions(
     chartId: number,
     initialComments: ChartCommentItem[]
 ) {
     return {
         queryKey: contributionKeys.chartComments(chartId),
-        // 읽을 수 없으면(null) 빈 목록: 공개 채보 댓글은 누구나 읽으므로 실제로는 오지 않는다
+        // 읽을 수 없으면(null) 빈 목록을 씁니다. 공개 채보 댓글은 누구나 읽으므로 실제로는 오지 않습니다.
         queryFn: async () => (await listChartComments({ chartId })) ?? [],
         initialData: initialComments,
         staleTime: 30_000,
@@ -50,9 +50,9 @@ export function chartCommentsOptions(
 }
 
 /**
- * 공개 채보 뷰어의 「채보 의견」 구역: 머리 아래 구역 하나.
- * 제목 줄, 간격 16, 목록(Frame.io 카드). 쓰기는 무대 오른쪽 위 의견 말풍선이 연다.
- * 시각을 누르면 뷰어가 그 시각으로 가고 주소에 `?t=` 가 붙는다. 가리기는 운영자만.
+ * 공개 채보 뷰어의 채보 의견 구역으로 머리 아래 구역 하나입니다.
+ * 제목 줄, 간격 16, 목록(Frame.io 카드) 순입니다. 쓰기는 무대 오른쪽 위 의견 말풍선이 엽니다.
+ * 시각을 누르면 뷰어가 그 시각으로 가고 주소에 `?t=`가 붙습니다. 가리기는 운영자만 합니다.
  */
 export default function ChartComments({
     chartId,
@@ -121,8 +121,8 @@ export default function ChartComments({
 }
 
 /**
- * 쓰기 칸 상태: 무대 아래(1056 이상)와 의견 구역(1055 이하) 두 자리가 나눠 쓴다.
- * 폭을 바꿔 자리가 바뀌어도 쓰던 글이 유지된다.
+ * 쓰기 칸 상태를 무대 아래(1056 이상)와 의견 구역(1055 이하) 두 자리가 나눠 씁니다.
+ * 폭을 바꿔 자리가 바뀌어도 쓰던 글이 유지됩니다.
  */
 export function useChartCommentDraft(chartId: number) {
     const locale = useLocale();
@@ -163,12 +163,12 @@ export function useChartCommentDraft(chartId: number) {
 export type ChartCommentDraft = ReturnType<typeof useChartCommentDraft>;
 
 /**
- * 의견 말풍선(니코니코 한 줄 + Frame.io 핀): 머리 도구 줄의 보기 전환 왼쪽 단추(전환과 같은 높이).
- * 누르면 재생을 멈추고 단추 아래로 쓰기 창(떠 있는 창, 최대 480, 전체 악보 600)이 열린다. 창 오른쪽 끝이 단추 오른쪽 끝이고 왼쪽 아래로 뻗으며(폰 폭은 단추가 왼쪽 끝이라 왼쪽 끝 맞춤, 오른쪽 아래로),
- * 단추, 머리 줄은 그대로다. 첫 줄 [시각 + 「에 의견 남기기」 | ✕], 둘째 줄 [입력 | 남기기].
- * 시각은 열려 있는 동안 늘 지금 재생 위치(0.1초 단위)이고 저장되는 값도 같다. 쓰던 글은 시각이 바뀌어도 그대로다.
- * 닫기는 ✕, Esc, 바깥 누르기, 단추 다시 누르기이고 닫으면 쓰던 값은 버린다. 로그아웃이면 같은 자리 단추가 로그인으로 간다.
- * 전체화면이면 창을 전체화면 요소 안에 그려야 보인다.
+ * 의견 말풍선(니코니코 한 줄과 Frame.io 핀)은 머리 도구 줄의 보기 전환 왼쪽 단추입니다(전환과 같은 높이).
+ * 누르면 재생을 멈추고 단추 아래로 쓰기 창(떠 있는 창, 최대 480, 전체 악보 600)이 열립니다. 창 오른쪽 끝이 단추 오른쪽 끝이고 왼쪽 아래로 뻗으며(폰 폭은 단추가 왼쪽 끝이라 왼쪽 끝 맞춤으로 오른쪽 아래로 뻗습니다),
+ * 단추와 머리 줄은 그대로입니다. 첫 줄은 [시각 + 에 의견 남기기 문구 | 닫기 단추]이고 둘째 줄은 [입력 | 남기기]입니다.
+ * 시각은 열려 있는 동안 늘 지금 재생 위치(0.1초 단위)이고 저장되는 값도 같습니다. 쓰던 글은 시각이 바뀌어도 그대로입니다.
+ * 닫기는 닫기 단추, Esc, 바깥 누르기, 단추 다시 누르기로 하고 닫으면 쓰던 값은 버립니다. 로그아웃이면 같은 자리 단추가 로그인으로 갑니다.
+ * 전체화면이면 창을 전체화면 요소 안에 그려야 보입니다.
  */
 export function ChartCommentBubble({
     signedIn,
@@ -182,19 +182,19 @@ export function ChartCommentBubble({
     returnTo: string;
     draft: ChartCommentDraft;
     clock: PlaybackClock;
-    /** 상자를 열 때: 재생 중이면 멈춘다 */
+    /** 상자를 열 때 재생 중이면 멈춥니다. */
     onOpen: () => void;
     placement: "stage" | "sheet";
 }) {
     const t = useTranslations();
     const href = useLocalizedHref();
     const id = useId();
-    // 폰 폭(672 미만)은 말풍선이 줄 왼쪽 끝이라 창이 단추 왼쪽 끝에서 오른쪽 아래로 뻗는다
+    // 폰 폭(672 미만)은 말풍선이 줄 왼쪽 끝이라 창이 단추 왼쪽 끝에서 오른쪽 아래로 뻗습니다.
     const phone = !useMediaQuery("(min-width: 672px)");
     const input = useRef<HTMLInputElement>(null);
     const [open, setOpen] = useState(false);
     const { body, setBody, error, mutation } = draft;
-    // 표시 단위(0.1초)가 바뀔 때만 다시 그린다. 재생 중 60ms 마다 그리지 않고 입력 칸 포커스도 그대로
+    // 표시 단위(0.1초)가 바뀔 때만 다시 그립니다. 재생 중 60ms마다 그리지 않고 입력 칸 포커스도 그대로 둡니다.
     const tenths = useSyncExternalStore(
         clock.subscribe,
         () => Math.round(clock.get() / 100),

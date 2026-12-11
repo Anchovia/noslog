@@ -22,7 +22,7 @@ export interface ContributionAward {
     points?: number;
 }
 
-/** 적립 한 줄: 트랜잭션에 넣을 때 쓴다(대화형 트랜잭션이면 그 tx 를 넘긴다). 같은 기여는 한 번만(유일 키) */
+/** 적립 한 줄입니다. 트랜잭션에 넣을 때 쓰고(대화형 트랜잭션이면 그 tx를 넘깁니다) 같은 기여는 한 번만 적립합니다(유일 키). */
 export function contributionAwardQuery(
     awards: ContributionAward[],
     client: Pick<Prisma.TransactionClient, "contributionPoint"> = db
@@ -39,15 +39,15 @@ export function contributionAwardQuery(
 }
 
 /**
- * 적립 뒤 그 사람 프로필 캐시 갱신: 라벨이 바로 바뀌게.
- * 랭킹 캐시에는 기여 정보가 없고 라벨은 캐시 밖에서 읽어(global-ranking-data) 랭킹은 비우지 않는다
+ * 적립 뒤 그 사람 프로필 캐시를 갱신해서 라벨이 바로 바뀌게 합니다.
+ * 랭킹 캐시에는 기여 정보가 없고 라벨은 캐시 밖에서 읽으므로(global-ranking-data) 랭킹은 비우지 않습니다.
  */
 export function refreshContributionViews(userIds: number[]) {
     for (const userId of new Set(userIds)) updateTag(getUserProfileTag(userId));
 }
 
 /**
- * 원래 동작과 떼어 적립: 적립이 실패해도 제보 처리, 기체 확인은 그대로 성공시킨다(로그만 남김)
+ * 원래 동작과 떼어 적립합니다. 적립이 실패해도 제보 처리와 기체 확인은 그대로 성공시킵니다(로그만 남깁니다)
  */
 export async function awardContribution(award: ContributionAward) {
     try {
@@ -75,7 +75,7 @@ function emptyTotals(): ContributionTotals {
     };
 }
 
-/** 여러 사람의 점수, 종류별 수를 한 번에: 랭킹, 의견 목록처럼 이름이 여럿 나오는 곳 */
+/** 여러 사람의 점수와 종류별 수를 한 번에 가져옵니다. 랭킹이나 의견 목록처럼 이름이 여럿 나오는 곳에 씁니다. */
 async function getContributionTotals(
     userIds: readonly number[]
 ): Promise<Map<number, ContributionTotals>> {
@@ -110,8 +110,8 @@ export async function getContributionTotal(userId: number) {
 }
 
 /**
- * 이름 옆 라벨을 여러 사람 한 번에: minLevel 이상의 「기여 Lv.N」.
- * 라벨이 없는 사람은 Map 에 null.
+ * 이름 옆 라벨을 여러 사람 몫으로 한 번에 구합니다. minLevel 이상의 기여 Lv.N이 대상입니다.
+ * 라벨이 없는 사람은 Map에 null로 넣습니다.
  */
 export async function getNameLabels(
     userIds: readonly number[],

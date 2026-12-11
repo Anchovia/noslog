@@ -27,8 +27,8 @@ import { createAccountDeletionSchema } from "@/features/settings/schemas/account
 import { announceSessionEnded } from "@/lib/session-broadcast";
 
 /**
- * 계정 설정: 회원 탈퇴. 탈퇴 창은 입력 칸이 있는 폼 창(닫기, 발 버튼, 확인 창에서 옮김):
- * 지워지는 것 상자, 1. Discord 다시 인증, 2. 확인 글자 입력(인증 전엔 잠김)
+ * 계정 설정은 회원 탈퇴를 다룹니다. 탈퇴 창은 입력 칸이 있는 폼 창입니다(닫기, 발 버튼, 확인 창에서 옮겼습니다).
+ * 지워지는 것 상자, 첫째 Discord 다시 인증, 둘째 확인 글자 입력(인증 전에는 잠깁니다) 순으로 나옵니다.
  */
 export default function AccountSettings({
     summary,
@@ -78,7 +78,7 @@ export default function AccountSettings({
     function finish(status: "deleted") {
         cache.clear();
         announceSessionEnded();
-        // A new document also discards account-sensitive Next router and component caches.
+        // 새 문서로 이동하면 계정 정보가 든 Next 라우터와 컴포넌트 캐시도 버려집니다.
         window.location.assign(
             new URL(
                 `${href("/")}?accountStatus=${status}`,
@@ -109,7 +109,7 @@ export default function AccountSettings({
     }
     return (
         <div className="nl-settings__form nl-stack nl-stack--24">
-            {/* 회원 탈퇴: 네이버, 치지직, note, 당근 식 보통 줄 + 꺾쇠. 빨간 채운 버튼은 확인 창의 확정 버튼에만 */}
+            {/* 회원 탈퇴는 네이버, 치지직, note, 당근 식 보통 줄에 꺾쇠를 둡니다. 빨간 채운 버튼은 확인 창의 확정 버튼에만 씁니다. */}
             <section className="nl-settings__zone">
                 <div className="nl-settings__rows">
                     <ModalDialog
@@ -212,7 +212,7 @@ export default function AccountSettings({
                             <div className="nl-account-reauth">
                                 {!verified ? (
                                     <ButtonLink
-                                        // 로그인 화면과 같은 Discord 색 버튼: 어디로 가는지 색이 먼저 말한다
+                                        // 로그인 화면과 같은 Discord 색 버튼입니다. 어디로 가는지 색이 먼저 말합니다.
                                         plain
                                         variant="secondary"
                                         className="nl-auth-discord"
@@ -239,7 +239,7 @@ export default function AccountSettings({
                         >
                             <FormField
                                 id={id}
-                                // 단계 제목은 emphasis-label
+                                // 단계 제목은 emphasis-label입니다.
                                 label={
                                     <span className="nl-emphasis-label">
                                         {t("settings.deleteStepConfirm", {

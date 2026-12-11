@@ -28,10 +28,10 @@ import getSession from "@/lib/session";
 import { claimUploadTokenQuota } from "@/lib/upload-rate-limit";
 
 /**
- * 바뀐 값이 들어 있는 캐시만 비운다. 본인 프로필은 늘.
- * ranking: 랭킹, 악곡 랭킹, 점수 분포 줄에 나오는 닉네임, 아바타, 국가, 점수 비공개
- * positions: 다른 사람 프로필의 순위 숫자: 점수 비공개, 국가가 바뀌면 남의 (국가) 순위가 한 칸 움직인다
- * arcade: 선호 오락실(오락실 공개 정보)
+ * 바뀐 값이 들어 있는 캐시만 비웁니다. 본인 프로필은 늘 비웁니다.
+ * ranking은 랭킹, 악곡 랭킹, 점수 분포 줄에 나오는 닉네임, 아바타, 국가, 점수 비공개입니다.
+ * positions는 다른 사람 프로필의 순위 숫자입니다. 점수 비공개나 국가가 바뀌면 남의 (국가) 순위가 한 칸 움직입니다.
+ * arcade는 선호 오락실(오락실 공개 정보)입니다.
  */
 function refreshPublicIdentity(
     userId: number,
@@ -109,7 +109,7 @@ export async function saveSettingsProfile(
                 },
             };
     }
-    // 업적 진열: 얻은 업적, 3개까지만. 잘못된 값이면 프로필도 저장하지 않는다
+    // 업적 진열은 얻은 업적 3개까지만 받습니다. 잘못된 값이면 프로필도 저장하지 않습니다.
     const showcaseKeys =
         values.achievementShowcase === undefined
             ? null
@@ -129,7 +129,7 @@ export async function saveSettingsProfile(
                     },
                 };
         }
-        // 고정 기록: 점수가 있는 채보만. 잘못된 값이면 프로필도 저장하지 않는다
+        // 고정 기록은 점수가 있는 채보만 받습니다. 잘못된 값이면 프로필도 저장하지 않습니다.
         for (const mode of ["basic", "recital"] as const) {
             const field =
                 mode === "basic"
@@ -166,8 +166,8 @@ export async function saveSettingsProfile(
             },
         });
     } catch (error) {
-        // Keep a staged upload after failure so it can be retried. Deleting it
-        // here could also remove the winning upload from a concurrent save.
+        // 실패한 뒤에도 단계에 올린 업로드를 남겨 다시 시도할 수 있게 합니다. 여기서 지우면
+        // 동시에 저장한 쪽에서 이긴 업로드까지 지울 수 있습니다.
         if (
             typeof error === "object" &&
             error !== null &&
@@ -235,13 +235,13 @@ export async function saveSettingsPrivacy(
                     hidePlayCount: !values.showPlayCount,
                     hidePlayActivity: !values.showPlayActivity,
                     hidePlayScores: !values.showPlayScores,
-                    // 처음 동의한 시각을 남긴다. 다시 저장해도 바꾸지 않는다
+                    // 처음 동의한 시각을 남깁니다. 다시 저장해도 바꾸지 않습니다.
                     translationConsentAt: values.allowTranslation
                         ? (current?.translationConsentAt ?? new Date())
                         : null,
                 },
             });
-            // 동의를 거두면 만들어 둔 번역도 지운다. 남은 번역문이 보이면 철회가 화면에 드러나지 않는다
+            // 동의를 거두면 만들어 둔 번역도 지웁니다. 남은 번역문이 보이면 철회가 화면에 드러나지 않습니다.
             if (current?.translationConsentAt && !values.allowTranslation) {
                 await tx.communityChartEvaluation.updateMany({
                     where: { userId },
@@ -252,7 +252,7 @@ export async function saveSettingsPrivacy(
                     data: { translations: Prisma.DbNull },
                 });
             }
-            // 파트너가 이미 받아 간 기록도 거둬야 하니 공개, 비공개일 때 무효화를 알린다
+            // 파트너가 이미 받아 간 기록도 거둬야 하므로 공개와 비공개로 바뀔 때 무효화를 알립니다.
             if (
                 (current?.hidePlayScores === false && !values.showPlayScores) ||
                 (current?.hidePlayActivity === false &&
@@ -270,7 +270,7 @@ export async function saveSettingsPrivacy(
         });
         return { success: false, message: t("settings.privacySaveError") };
     }
-    // 랭킹 줄에 영향을 주는 건 점수 비공개뿐: 나머지 스위치는 본인 프로필만
+    // 랭킹 줄에 영향을 주는 것은 점수 비공개뿐입니다. 나머지 스위치는 본인 프로필에만 영향이 있습니다.
     refreshPublicIdentity(userId, {
         ranking: scoresVisibilityChanged,
         positions: scoresVisibilityChanged,

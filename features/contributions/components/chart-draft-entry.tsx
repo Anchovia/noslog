@@ -12,7 +12,7 @@ import { contributionKeys } from "@/features/contributions/api/contribution-quer
 
 import ChartDraftCopyButton from "./chart-draft-copy-button";
 
-/** 에디터는 넓은 화면 도구: 이 폭 아래에서는 들어가는 대신 안내 */
+/** 에디터는 넓은 화면 도구라서 이 폭 아래에서는 들어가는 대신 안내를 보여 줍니다. */
 const EDITOR_MIN_WIDTH = 1056;
 
 function myChartDraftOptions(chartId: number, signedIn: boolean) {
@@ -25,14 +25,14 @@ function myChartDraftOptions(chartId: number, signedIn: boolean) {
     } as const;
 }
 
-/** 내 초안 상태가 있으면 글자가 상태를 말한다. 없으면 기본 글자 */
+/** 내 초안 상태가 있으면 글자가 상태를 말하고 없으면 기본 글자를 씁니다. */
 export function useChartDraftText(
     chartId: number,
     signedIn: boolean,
     label: string
 ) {
     const t = useTranslations();
-    // 공개까지 끝난 초안은 다시 열면 지금 공개본으로 새로 시작하므로 상태 대신 원래 글(「고치기」)
+    // 공개까지 끝난 초안은 다시 열면 지금 공개본으로 새로 시작하므로 상태 대신 원래 글(고치기)을 씁니다.
     const found = useQuery(myChartDraftOptions(chartId, signedIn)).data;
     const draft = found?.status === "approved" ? null : found;
     const text = draft
@@ -43,7 +43,7 @@ export function useChartDraftText(
     return { draft, text };
 }
 
-/** 좁은 화면에서 에디터 대신 보이는 「넓은 화면에서」 안내 창(주소 복사) */
+/** 좁은 화면에서 에디터 대신 보이는, 넓은 화면에서 열라는 안내 창(주소 복사)입니다. */
 export function ChartDraftNarrowDialog({
     open,
     onOpenChange,
@@ -76,9 +76,9 @@ export function ChartDraftNarrowDialog({
 }
 
 /**
- * 채보 초안으로 들어가는 링크: 곡 상세 「채보 만들기 ›」, 뷰어 머리 「고치기 ›」.
- * 내 초안이 있으면 글자가 상태를 말한다(「내 초안 · 수정 요청 ›」). 로그아웃이면 로그인으로,
- * 좁은 화면이면 에디터 대신 「넓은 화면에서」 안내 창(주소 복사).
+ * 채보 초안으로 들어가는 링크입니다. 곡 상세의 채보 만들기와 뷰어 머리의 고치기에서 씁니다.
+ * 내 초안이 있으면 글자가 상태를 말하고(내 초안, 수정 요청) 로그아웃이면 로그인으로 보냅니다.
+ * 좁은 화면이면 에디터 대신 넓은 화면에서 열라는 안내 창(주소 복사)을 보여 줍니다.
  */
 export default function ChartDraftEntry({
     chartId,
@@ -94,15 +94,15 @@ export default function ChartDraftEntry({
     draftHref: string;
     loginHref: string;
     signedIn: boolean;
-    /** 초안이 없을 때 글자: 「채보 만들기」, 「고치기」 */
+    /** 초안이 없을 때 쓰는 글자입니다(채보 만들기, 고치기) */
     label: string;
     className: string;
-    /** 글자 앞 아이콘: 채보 뷰어 동작 버튼 */
+    /** 글자 앞 아이콘입니다. 채보 뷰어 동작 버튼에서 씁니다. */
     icon?: ReactNode;
     chevron?: ReactNode;
 }) {
     const [narrow, setNarrow] = useState(false);
-    // 공개까지 끝난 초안은 다시 열면 지금 공개본으로 새로 시작하므로 상태 대신 원래 글(「고치기」)
+    // 공개까지 끝난 초안은 다시 열면 지금 공개본으로 새로 시작하므로 상태 대신 원래 글(고치기)을 씁니다.
     const { draft, text } = useChartDraftText(chartId, signedIn, label);
     if (!signedIn)
         return (

@@ -4,7 +4,7 @@ import type { MessageKey } from "@/lib/i18n/message-types";
 
 type Translate = (key: MessageKey) => string;
 
-/** 유저가 제안할 수 있는 채보 정보 칸: 레벨 상수는 운영자만 고친다 */
+/** 유저가 제안할 수 있는 채보 정보 칸입니다. 레벨 상수는 운영자만 고칩니다. */
 const CHART_FIELD_PROPOSAL_FIELDS = [
     "bpm",
     "note_count",
@@ -31,7 +31,7 @@ export function isChartFieldProposalStatus(
     return (CHART_FIELD_PROPOSAL_STATUSES as readonly string[]).includes(value);
 }
 
-/** 한 사람이 하루(24시간)에 낼 수 있는 제안 수: 장난 방지 */
+/** 한 사람이 하루(24시간)에 낼 수 있는 제안 수입니다. 장난을 막으려고 제한합니다. */
 export const CHART_FIELD_PROPOSAL_DAILY_LIMIT = 30;
 export const PROPOSAL_EVIDENCE_URL_MAX = 500;
 export const PROPOSAL_EVIDENCE_NOTE_MAX = 200;
@@ -55,8 +55,8 @@ function todayIso() {
 }
 
 /**
- * 입력 글자를 칸마다 저장 형식으로: 알아들을 수 없으면 null.
- * BPM 「60」, 「60-120」(같으면 하나), 노트 수 정수, 길이 「2:04」 또는 초, 초, 수록일 YYYY-MM-DD
+ * 입력 글자를 칸마다 저장 형식으로 바꿉니다. 알아들을 수 없으면 null을 돌려줍니다.
+ * BPM은 `60`과 `60-120`(같으면 하나)을, 노트 수는 정수를, 길이는 `2:04` 또는 초를, 수록일은 YYYY-MM-DD를 받습니다.
  */
 export function normalizeProposalValue(
     field: ChartFieldProposalField,
@@ -109,7 +109,7 @@ export interface ChartFieldValues {
     released_at: Date | string | null;
 }
 
-/** Prisma 채보 값(camelCase)을 위 모양으로: 화면 응답과 같은 이름 */
+/** Prisma 채보 값(camelCase)을 위 모양으로 바꿉니다. 화면 응답과 같은 이름을 씁니다. */
 export function toChartFieldValues(chart: {
     bpmMin: number | null;
     bpmMax: number | null;
@@ -126,7 +126,7 @@ export function toChartFieldValues(chart: {
     };
 }
 
-/** 지금 채보의 값을 제안과 같은 저장 형식으로: 비어 있으면 null */
+/** 지금 채보의 값을 제안과 같은 저장 형식으로 바꿉니다. 비어 있으면 null입니다. */
 export function chartFieldValue(
     chart: ChartFieldValues,
     field: ChartFieldProposalField
@@ -153,7 +153,7 @@ export function chartFieldValue(
     return date.slice(0, 10);
 }
 
-/** 저장 형식을 화면 표기로: 길이는 m:ss, BPM 범위는 en dash */
+/** 저장 형식을 화면 표기로 바꿉니다. 길이는 m:ss이고 BPM 범위는 en dash입니다. */
 export function formatProposalValue(
     field: ChartFieldProposalField,
     value: string,
@@ -168,7 +168,7 @@ export function formatProposalValue(
     return value;
 }
 
-/** 저장 형식을 채보 칸 값으로: 반영할 때 쓴다 */
+/** 저장 형식을 채보 칸 값으로 바꿉니다. 반영할 때 씁니다. */
 export function chartFieldUpdate(
     field: ChartFieldProposalField,
     value: string
@@ -179,7 +179,7 @@ export function chartFieldUpdate(
     durationSeconds?: number;
     releasedAt?: Date;
 } {
-    // Prisma 채보 칸 이름으로: 제안의 field 값(note_count 등)은 저장된 값이라 그대로
+    // Prisma 채보 칸 이름으로 바꿉니다. 제안의 field 값(note_count 등)은 저장된 값이라 그대로 둡니다.
     if (field === "bpm") {
         const [min, max = min] = value.split("-").map(Number);
         return { bpmMin: min, bpmMax: max };
@@ -260,8 +260,8 @@ export function createChartFieldProposalSchema(t: Translate) {
 }
 
 /**
- * 정해 둔 반려 사유: 자유 글만 받으면 건마다 뜻이 달라지고 번역도 매번 새로 쓴다.
- * Stack Overflow(라디오 + 짧은 자유 글), Wikipedia AfC 방식
+ * 정해 둔 반려 사유입니다. 자유 글만 받으면 건마다 뜻이 달라지고 번역도 매번 새로 써야 합니다.
+ * Stack Overflow(라디오와 짧은 자유 글)와 Wikipedia AfC 방식을 따릅니다.
  */
 export const PROPOSAL_REJECT_REASONS = [
     "evidence",
@@ -275,7 +275,7 @@ export type ProposalRejectReason = (typeof PROPOSAL_REJECT_REASONS)[number];
 export const chartFieldProposalReviewSchema = z.discriminatedUnion("decision", [
     z.object({
         decision: z.literal("apply"),
-        /** 운영자가 본 판: 그 뒤에 작성자가 값을 바꿨으면 반영하지 않는다 */
+        /** 운영자가 본 판입니다. 그 뒤에 작성자가 값을 바꿨으면 반영하지 않습니다. */
         versions: z
             .array(
                 z.object({
@@ -285,7 +285,7 @@ export const chartFieldProposalReviewSchema = z.discriminatedUnion("decision", [
             )
             .min(1)
             .max(100),
-        /** 고쳐서 반영: 한 건만 고를 때, 비어 있으면 제안 값 그대로 */
+        /** 고쳐서 반영하는 값입니다. 한 건만 고를 때 쓰며 비어 있으면 제안 값 그대로 반영합니다. */
         value: z.string().trim().min(1).max(64).optional(),
     }),
     z
@@ -293,7 +293,7 @@ export const chartFieldProposalReviewSchema = z.discriminatedUnion("decision", [
             decision: z.literal("reject"),
             ids: z.array(z.coerce.number().int().positive()).min(1).max(100),
             reasonCode: z.enum(PROPOSAL_REJECT_REASONS),
-            // 덧붙일 말: 「그 밖」 이면 반드시 쓴다
+            // 덧붙일 말은 사유가 그 밖이면 반드시 씁니다.
             reason: z
                 .string()
                 .trim()

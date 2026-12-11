@@ -29,7 +29,7 @@ export default function AvatarCropDialog({
     const [error, setError] = useState("");
     const [zoom, setZoom] = useState(1);
     const [position, setPosition] = useState({ x: 0, y: 0 });
-    // 좌표는 302 칸 기준이다. 가운데 240 정사각이 내보내는 자르기이고, 원 경계는 프로필 사진 모양을 미리 보인다
+    // 좌표는 302 칸 기준입니다. 가운데 240 정사각이 내보내는 자르기이고, 원 경계는 프로필 사진 모양을 미리 보입니다.
     const diameter = 240;
     useEffect(() => {
         const url = URL.createObjectURL(file);
@@ -97,7 +97,7 @@ export default function AvatarCropDialog({
         try {
             const image = source.current;
             const output = document.createElement("canvas");
-            // Avoid enlarging a small source; bound encoding cost for large photos.
+            // 작은 원본은 키우지 않고 큰 사진은 인코딩 비용을 제한합니다.
             const size = Math.min(1024, Math.floor(diameter / limits.scale));
             output.width = output.height = Math.max(1, size);
             const context = output.getContext("2d");
