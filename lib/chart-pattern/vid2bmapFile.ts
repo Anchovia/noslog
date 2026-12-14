@@ -4,7 +4,7 @@
  * .npy는 NumPy 고정 형식(v1~v3, C 순서) 중 vid2bmap이 쓰는 정수, 불리언, 실수만 읽습니다.
  */
 
-export interface NpyArray {
+interface NpyArray {
     shape: number[];
     values: number[];
 }
@@ -35,7 +35,7 @@ export interface Vid2bmapResult {
     barRepairs?: Vid2bmapBarRepair[];
 }
 
-export interface Vid2bmapBarRepair {
+interface Vid2bmapBarRepair {
     row: number;
     kind: "inserted" | "removed";
     /** frames는 원본 프레임 박자선에 그 선이 있었다는 뜻이고 spacing은 둘 다 없어 간격 배수로 채웠다는 뜻입니다. */

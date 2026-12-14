@@ -115,19 +115,19 @@ export function moveTickBySnapSteps(
     return stableFloat((baseIndex + wholeSteps) * step);
 }
 
-export interface BeatMarker {
+interface BeatMarker {
     tick: number;
     timeMs: number;
     accent: boolean;
 }
 
-export interface SnapGridMarker {
+interface SnapGridMarker {
     tick: number;
     timeMs: number;
     subdivision: number;
 }
 
-export interface MeasurePanel {
+interface MeasurePanel {
     index: number;
     startMs: number;
     endMs: number;

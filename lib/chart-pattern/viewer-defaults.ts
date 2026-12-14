@@ -1,4 +1,4 @@
-export type ViewerViewMode = "falling" | "sheet";
+type ViewerViewMode = "falling" | "sheet";
 
 export type ViewerDefaults = {
     view: ViewerViewMode;
@@ -11,10 +11,10 @@ export type ViewerDefaults = {
 export const VIEWER_DEFAULTS_STORAGE_KEY = "noslog-viewer-defaults";
 export const VIEWER_DEFAULTS_CHANGE_EVENT = "noslog-viewer-defaults-change";
 
-export const NOTE_SPEED_MIN = 1;
-export const NOTE_SPEED_MAX = 4;
+const NOTE_SPEED_MIN = 1;
+const NOTE_SPEED_MAX = 4;
 
-export const DEFAULT_VIEWER_DEFAULTS: ViewerDefaults = {
+const DEFAULT_VIEWER_DEFAULTS: ViewerDefaults = {
     view: "falling",
     noteSpeed: 2,
     handGuide: true,
@@ -26,7 +26,7 @@ export const NOTE_SPEED_OPTIONS = Array.from({ length: 31 }, (_, index) => {
     return { value, label: value };
 });
 
-export function normalizeNoteSpeed(value: unknown) {
+function normalizeNoteSpeed(value: unknown) {
     if (typeof value !== "number" || !Number.isFinite(value))
         return DEFAULT_VIEWER_DEFAULTS.noteSpeed;
     return (

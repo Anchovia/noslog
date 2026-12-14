@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const CHART_FORMAT_VERSION = 1;
+const CHART_FORMAT_VERSION = 1;
 export const CHART_LANE_COUNT = 28;
 export const CHART_LANE_GROUP_BOUNDARIES = [
     0, 3, 6, 9, 12, 16, 19, 22, 25, 28,
@@ -13,8 +13,8 @@ export function isChartLaneGroupBoundary(lane: number) {
     return CHART_LANE_GROUP_BOUNDARIES.some((boundary) => boundary === lane);
 }
 
-export const chartHandSchema = z.enum(["left", "right"]);
-export const chartNoteTypeSchema = z.enum([
+const chartHandSchema = z.enum(["left", "right"]);
+const chartNoteTypeSchema = z.enum([
     "standard",
     "tenuto",
     "glissando",
@@ -36,7 +36,7 @@ export const timeSignatureDenominatorSchema = z.union([
     z.literal(32),
 ]);
 
-export const chartTimingPointSchema = z
+const chartTimingPointSchema = z
     .object({
         id: z.string().min(1).max(64),
         tick: z.number().int().min(-10_000_000).max(1_000_000_000),
@@ -47,7 +47,7 @@ export const chartTimingPointSchema = z
     })
     .strict();
 
-export const chartPathPointSchema = z
+const chartPathPointSchema = z
     .object({
         tickOffset: z.number().int().min(0).max(1_000_000_000),
         lane: z
@@ -63,7 +63,7 @@ export const chartPathPointSchema = z
         message: "노트 경로가 28칸 범위를 벗어났습니다.",
     });
 
-export const chartNoteSchema = z
+const chartNoteSchema = z
     .object({
         id: z.string().min(1).max(64),
         type: chartNoteTypeSchema,

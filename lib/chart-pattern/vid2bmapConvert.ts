@@ -118,7 +118,7 @@ const hasBeatFrames = (result: Vid2bmapResult) =>
         result.fps && result.beatFrames && result.beatFrames.frames.length > 8
     );
 
-export interface Vid2bmapConversion {
+interface Vid2bmapConversion {
     notes: ChartNote[];
     /** 손을 영상에서 읽은 노트 id입니다. */
     handKnownIds: string[];

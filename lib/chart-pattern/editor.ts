@@ -7,14 +7,14 @@ import {
 } from "./schema";
 import { snapTick, tickToMilliseconds } from "./timing";
 
-export const DEFAULT_CHART_EDITOR_DURATION_MS = 5 * 60 * 1_000;
+const DEFAULT_CHART_EDITOR_DURATION_MS = 5 * 60 * 1_000;
 export const CHART_EDITOR_SNAP_DIVISORS = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32];
 const DEFAULT_JUDGMENT_LINE_RATIO = 0.76;
 const PIANO_HEIGHT_RATIO = 0.18;
 const MIN_PIANO_HEIGHT = 84;
 const MAX_PIANO_HEIGHT = 124;
 
-export interface ChartEditorVerticalLayout {
+interface ChartEditorVerticalLayout {
     judgmentY: number;
     pianoHeight: number;
 }
@@ -43,7 +43,7 @@ export function clampChartLane(lane: number, width = 1) {
     return Math.min(CHART_LANE_COUNT - width, Math.max(0, Math.round(lane)));
 }
 
-export interface ChartNoteRenderPoint {
+interface ChartNoteRenderPoint {
     lane: number;
     width: number;
     tick: number;
@@ -51,7 +51,7 @@ export interface ChartNoteRenderPoint {
     sourceIndex: number | null;
 }
 
-export interface ChartSelectionRect {
+interface ChartSelectionRect {
     minLane: number;
     maxLane: number;
     minTick: number;
@@ -116,7 +116,7 @@ export function getChartEditorNavigationDurationMs(
         : Math.max(DEFAULT_CHART_EDITOR_DURATION_MS, knownDurationMs);
 }
 
-export type ChartNoteHorizontalResizeHandle = "left" | "right";
+type ChartNoteHorizontalResizeHandle = "left" | "right";
 
 export function getChartNoteHorizontalResizeHandle(
     note: Pick<ChartNote, "lane" | "width">,
@@ -461,7 +461,7 @@ interface ChartNoteOccupancySegment {
     endWidth: number;
 }
 
-export interface ChartNoteConflict {
+interface ChartNoteConflict {
     firstId: string;
     secondId: string;
 }

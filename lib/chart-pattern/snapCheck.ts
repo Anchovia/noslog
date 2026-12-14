@@ -15,7 +15,7 @@ import {
 /** 에디터 스냅 선택지와 같은 격자입니다. */
 const CHART_SNAP_CHECK_DIVISORS = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32] as const;
 
-export interface OffGridNote {
+interface OffGridNote {
     id: string;
     tick: number;
     /** 가장 가까운 격자 자리입니다(같은 거리면 성긴 격자) */

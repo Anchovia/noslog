@@ -7,12 +7,12 @@ import type { ChartNote } from "./schema";
 
 const TRILL_HEX_PER_QUARTER = 12;
 
-export interface TrillRange {
+interface TrillRange {
     lane: number;
     width: number;
 }
 
-export interface TrillHex extends TrillRange {
+interface TrillHex extends TrillRange {
     startTick: number;
     endTick: number;
 }

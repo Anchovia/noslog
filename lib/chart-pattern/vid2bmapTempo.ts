@@ -83,7 +83,7 @@ export interface Vid2bmapTempoChange {
     beatFrames: number[];
 }
 
-export interface Vid2bmapTempo {
+interface Vid2bmapTempo {
     changes: Vid2bmapTempoChange[];
     /**
      * 첫 구간(첫 템포 변화 전까지 전체)에서 잰 BPM이 시작 타이밍과 다를 때의 값입니다. bpm은 0.5 단위 제안값입니다. 가져오기 창의 템포 제안 카드가 시작 타이밍을 이 BPM 값으로 바꾸고, 초안이 비었으면 기본으로 켜 둡니다.
@@ -186,7 +186,7 @@ function beatPieces(positions: number[]): BeatPiece[] {
     return piecesOf();
 }
 
-export interface Vid2bmapBpmChoice {
+interface Vid2bmapBpmChoice {
     /** 제안 값입니다. 정수, 0.5, 0.1, 0.01 중 구간 끝까지 맞는 첫 값을 고릅니다. */
     bpm: number;
     /** 구간 전체를 직선에 맞춰 잰 값입니다(소수 둘째 자리) */

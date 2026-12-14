@@ -69,7 +69,7 @@ export interface Vid2bmapMergeItem {
     blocksIncoming?: boolean;
 }
 
-export interface Vid2bmapMergePlan {
+interface Vid2bmapMergePlan {
     items: Vid2bmapMergeItem[];
     /** 지금 초안의 마지막 노트 뒤 노트는 목록 대신 한꺼번에 넣거나 뺍니다. */
     newSection: ChartNote[];

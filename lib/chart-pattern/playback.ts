@@ -47,7 +47,7 @@ export interface PreparedPlaybackNote {
     };
 }
 
-export interface PlaybackProjection {
+interface PlaybackProjection {
     left: number;
     right: number;
     center: number;
@@ -55,13 +55,13 @@ export interface PlaybackProjection {
     depth: number;
 }
 
-export interface PlaybackTrajectoryPoint {
+interface PlaybackTrajectoryPoint {
     x: number;
     y: number;
     depth: number;
 }
 
-export interface PlaybackPianoRange {
+interface PlaybackPianoRange {
     lane: number;
     width: number;
     hand: ChartHand;
