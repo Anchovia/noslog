@@ -35,13 +35,11 @@ export default function AccountSettings({
     expiresAt,
     error,
     result,
-    deleteAction = deleteAccount,
 }: {
     summary: AccountDeletionSummary;
     expiresAt: number | null;
     error?: string;
     result?: string;
-    deleteAction?: typeof deleteAccount;
 }) {
     const t = useTranslations();
     const locale = useLocale();
@@ -91,7 +89,7 @@ export default function AccountSettings({
         busyRef.current = true;
         setDeleteError("");
         try {
-            const response = await deleteAction(values.confirmation, locale);
+            const response = await deleteAccount(values.confirmation, locale);
             if (response.success) {
                 finish("deleted");
                 return;

@@ -43,13 +43,11 @@ const summaries: Record<SettingsCategory, MessageKey> = {
 export default async function SettingsLayout({
     category,
     authenticated,
-    accountHref,
     subpage,
     children,
 }: {
     category?: SettingsCategory;
     authenticated: boolean;
-    accountHref?: string;
     /** 분류 안 한 단계 아래(연결 아래 뮤즈캣)입니다. 뒤로 링크는 그 분류로 가고, 제목은 하위 쪽이 로고와 함께 그립니다. */
     subpage?: boolean;
     children: ReactNode;
@@ -76,11 +74,7 @@ export default async function SettingsLayout({
                         {categories.map((item) => (
                             <a
                                 key={item}
-                                href={
-                                    item === "account" && accountHref
-                                        ? accountHref
-                                        : `${root}?category=${item}`
-                                }
+                                href={`${root}?category=${item}`}
                                 className={cn(
                                     "nl-settings__category",
                                     current === item &&

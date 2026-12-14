@@ -18,12 +18,10 @@ import type { PublicArcade } from "@/features/arcades/schemas/public-arcade-sche
 export default function MusecatDirections({
     arcade,
     closed,
-    size,
     className,
 }: {
     arcade: PublicArcade;
     closed: boolean;
-    size?: "sm";
     className?: string;
 }) {
     const t = useTranslations();
@@ -32,7 +30,6 @@ export default function MusecatDirections({
     return (
         <>
             <Button
-                size={size}
                 className={className}
                 disabled={!links.length}
                 onClick={() => setStep(closed ? "confirm" : "menu")}
