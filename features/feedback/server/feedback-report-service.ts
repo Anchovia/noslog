@@ -43,9 +43,15 @@ type FeedbackUploadActionResult = ActionResult<{
 }>;
 
 async function cleanupFeedbackImage(imageUrl: string, userId: number) {
-    if (await isValidPrivateImageBlob(imageUrl, `feedback/${userId}/report`)) {
-        await deleteBlobIfOwned(imageUrl);
-    }
+    if (!(await isValidPrivateImageBlob(imageUrl, `feedback/${userId}/report`)))
+        return;
+    // 이미 보낸 의견에 붙은 첨부는 지우지 않습니다. 주소만 다시 보내도 운영자가 볼 첨부가 사라지기 때문입니다.
+    const submitted = await db.feedbackReport.findFirst({
+        where: { userId, imageUrl },
+        select: { id: true },
+    });
+    if (submitted) return;
+    await deleteBlobIfOwned(imageUrl);
 }
 
 export async function requestFeedbackImageUpload(
