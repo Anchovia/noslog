@@ -2,14 +2,14 @@ type ApiFieldErrors<TFieldName extends string = string> = Partial<
     Record<TFieldName, string[]>
 >;
 
-export type ApiSuccess<T> = {
+type ApiSuccess<T> = {
     isSuccess: true;
     code: string;
     message: string;
     result: T;
 };
 
-export type ApiFailure<TFieldName extends string = string> = {
+type ApiFailure<TFieldName extends string = string> = {
     isSuccess: false;
     code: string;
     message: string;
@@ -17,7 +17,7 @@ export type ApiFailure<TFieldName extends string = string> = {
     fieldErrors?: ApiFieldErrors<TFieldName>;
 };
 
-export type ApiResponse<T, TFieldName extends string = string> =
+type ApiResponse<T, TFieldName extends string = string> =
     ApiSuccess<T> | ApiFailure<TFieldName>;
 
 type ApiSuccessOptions = {

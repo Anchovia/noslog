@@ -63,7 +63,7 @@ export function logServerError(error: unknown, context: ServerErrorContext) {
 }
 
 /** 칸을 정해 두어 토큰, 비밀값, 세션 원문이 로그에 들어가지 않게 합니다. */
-export interface SecurityEvent {
+interface SecurityEvent {
     event: string;
     actorUserId?: number;
     targetUserId?: number;

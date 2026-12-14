@@ -2,7 +2,7 @@
 // 목록에 없는 경로는 세지 않습니다(오타나 공격성 요청이 표를 채우지 않게 합니다). 서버와 브라우저 어디서나 쓰는 순수 모듈입니다.
 // 방문 신호를 보내는 공개 셸(app/(site))의 페이지는 모두 목록에 있어야 합니다. tests/analytics.test.ts가 맞춰 봅니다.
 
-export interface AnalyticsRoute {
+interface AnalyticsRoute {
     pattern: string;
     label: string;
 }

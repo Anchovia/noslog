@@ -1,7 +1,6 @@
 export const STALE_SYNC_THRESHOLD_MS = 10 * 60 * 1000;
 
-export type SyncHealthTone =
-    "healthy" | "processing" | "warning" | "danger" | "muted";
+type SyncHealthTone = "healthy" | "processing" | "warning" | "danger" | "muted";
 
 export interface SyncHealth {
     label: string;

@@ -51,7 +51,7 @@ export const BASIC_RATING_CURVES = {
     },
 } as const satisfies Record<string, BasicRatingCurve>;
 
-export type BasicRatingCurveId = keyof typeof BASIC_RATING_CURVES;
+type BasicRatingCurveId = keyof typeof BASIC_RATING_CURVES;
 export const BASIC_RATING_ACTIVE_CURVE: BasicRatingCurveId = "mastery";
 
 export interface BasicRatingRecord {
@@ -66,7 +66,7 @@ interface BasicRatingContribution extends BasicRatingRecord {
     points: number;
 }
 
-export interface BasicRatingResult {
+interface BasicRatingResult {
     rating: number;
     rawTotal: number;
     theoreticalMax: number;

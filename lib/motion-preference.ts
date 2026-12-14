@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /** 화면 설정 움직임 줄이기는 이 기기에만 저장하고 `<html data-motion="reduce">`로 겁니다. */
-export const MOTION_STORAGE_KEY = "noslog-motion";
+const MOTION_STORAGE_KEY = "noslog-motion";
 const MOTION_CHANGE_EVENT = "noslog-motion-change";
 
 function read() {

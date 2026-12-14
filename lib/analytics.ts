@@ -13,7 +13,7 @@ import db from "@/lib/db";
 // 날짜별 합계의 종류입니다. visitors와 pageviews는 열쇠 없이 하루 합계이고, page, api, external은 경로와 이름별,
 // hour는 시각(00~23)별 페이지뷰이고, audience와 audienceVisitor는 로그인 여부(member, guest)별 합계입니다.
 // 누가 왔는지는 남기지 않습니다. 합계만 올립니다.
-export type AnalyticsKind =
+type AnalyticsKind =
     | "visitors"
     | "pageviews"
     | "page"

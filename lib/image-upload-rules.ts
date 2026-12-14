@@ -9,7 +9,7 @@ export const IMAGE_CONTENT_TYPES = [
 export const IMAGE_ACCEPT = IMAGE_CONTENT_TYPES.join(",");
 
 export type ImageContentType = (typeof IMAGE_CONTENT_TYPES)[number];
-export type ImageFileValidationError = "type" | "size";
+type ImageFileValidationError = "type" | "size";
 
 export function isImageContentType(value: string): value is ImageContentType {
     return IMAGE_CONTENT_TYPES.some((contentType) => contentType === value);

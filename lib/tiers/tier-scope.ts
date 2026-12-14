@@ -113,7 +113,7 @@ export function formatOfficialChartLevel(difficulty: string, level: number) {
         : `Lv.${level}`;
 }
 
-export type TierRecordStatus =
+type TierRecordStatus =
     "pianist" | "fc" | "s" | "a_plus" | "played" | "unplayed";
 
 export const MIN_TIER_VALUE = 1;

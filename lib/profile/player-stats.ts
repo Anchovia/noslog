@@ -4,7 +4,7 @@ import type { Prisma } from "@prisma/client";
  * 동기화가 계산한 사람별 값은 player_stats에서 읽습니다.
  * User의 같은 이름 열(grade_*, score_*, play_count ...)은 뒤 단계에서 지웁니다. 새 코드는 User에서 읽지 않습니다.
  */
-export type StatsMode = "basic" | "recital";
+type StatsMode = "basic" | "recital";
 
 export const STATS_GRADE_SELECT = {
     gradeBasic: true,

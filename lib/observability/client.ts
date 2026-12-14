@@ -1,6 +1,6 @@
 "use client";
 
-export interface ClientDiagnostic {
+interface ClientDiagnostic {
     type: "error" | "unhandled-rejection" | "navigation";
     message: string;
     path: string;

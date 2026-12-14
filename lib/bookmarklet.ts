@@ -15,7 +15,7 @@ interface SyncTokenPayload {
     adminMfa?: true;
 }
 
-export type SyncTokenVerification =
+type SyncTokenVerification =
     | { status: "valid"; payload: SyncTokenPayload }
     | { status: "invalid" }
     | { status: "expired" };
