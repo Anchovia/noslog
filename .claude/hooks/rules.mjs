@@ -6,9 +6,10 @@ import {
     readdirSync,
     readFileSync,
     readSync,
+    realpathSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { basename, dirname, join, resolve, sep } from "node:path";
 
 // 기준값은 이 리포 세션 기록으로 정했습니다.
 export const KOREAN_MIN_RATIO = 0.2;
@@ -310,6 +311,101 @@ export function judgeSendMessage({ to, self, metas, isSubagent = false }) {
     );
     if (!isSession) return null;
     return `이 세션의 바로 위 세션은 ${parent} 입니다. 막힘 · 질문 · 요청은 바로 위 층에만 보내고 층을 건너뛰지 않습니다(조사 → 조사 취합 → master → 사용자). to 를 ${parent} 로 하세요 (AGENTS.md 세션 운영)`;
+}
+
+// master 세션이 쓰는 도구입니다. 이 밖의 도구와 모르는 도구는 모두 막습니다.
+export const MASTER_ALLOWED_TOOLS = [
+    "Skill",
+    "ToolSearch",
+    "SendMessage",
+    "mcp__claude-artifacts__get_artifact",
+    "mcp__claude-artifacts__read_artifact",
+    "mcp__claude-artifacts__list_files",
+    "mcp__claude-artifacts__read_file",
+];
+
+export const MASTER_ALLOWED_PREFIXES = [
+    "mcp__ccd_session__",
+    "mcp__ccd_session_mgmt__",
+    "mcp__ccd_turn__",
+    "mcp__claude-in-chrome__",
+];
+
+const IMAGE_EXTENSIONS = /\.(png|jpe?g|gif|webp)$/i;
+const MASTER_TEMPLATE = ".claude/templates/session-brief.md";
+
+/** master가 Read로 열 수 있는 폴더입니다. 폴더 안인지는 심볼릭 링크를 푼 실제 경로로 가립니다. */
+export function masterReadRoots(home = homedir()) {
+    return [
+        join(home, "noslog-research"),
+        join(home, "Library/Application Support/Claude/side-session-notes"),
+        "/private/tmp/claude-501",
+        join(home, ".claude/projects"),
+    ];
+}
+
+/** `..`와 심볼릭 링크를 풀어 실제 경로를 돌려줍니다. 없는 파일은 있는 맨 안쪽 폴더까지만 풀고 나머지를 붙입니다. */
+export function resolveRealPath(path) {
+    let current = resolve(path);
+    const rest = [];
+    for (;;) {
+        try {
+            return join(realpathSync(current), ...rest.reverse());
+        } catch {
+            const parent = dirname(current);
+            if (parent === current) return resolve(path);
+            rest.push(basename(current));
+            current = parent;
+        }
+    }
+}
+
+function isInside(path, root) {
+    return path === root || path.startsWith(root + sep);
+}
+
+function judgeMasterRead({ toolInput, cwd, projectDir, home }) {
+    const target = toolInput?.file_path;
+    if (typeof target !== "string" || !target)
+        return {
+            decision: "deny",
+            reason: "Read 에 file_path 가 없어 막았습니다. master 는 허용된 경로의 파일만 읽습니다 (AGENTS.md 일하는 방식 master 줄)",
+        };
+    const real = resolveRealPath(resolve(cwd, target));
+    if (IMAGE_EXTENSIONS.test(real))
+        return { decision: "allow", reason: "Read 이미지 파일" };
+    if (real === resolveRealPath(join(projectDir, MASTER_TEMPLATE)))
+        return { decision: "allow", reason: "Read 세션 지시문 양식" };
+    const root = masterReadRoots(home).find((candidate) =>
+        isInside(real, resolveRealPath(candidate))
+    );
+    if (root) return { decision: "allow", reason: `Read ${root}` };
+    return {
+        decision: "deny",
+        reason: `master 세션은 이 파일을 직접 읽지 않습니다(${real}). 읽을 수 있는 곳은 조사 폴더, 공유 노트 폴더, 세션 스크래치패드, 세션 기록 폴더, 이미지 파일, 세션 지시문 양식뿐입니다. 코드와 문서를 읽는 일은 하위 세션에 맡기세요 (AGENTS.md 일하는 방식 master 줄)`,
+    };
+}
+
+/** master 세션의 도구 호출을 허용 목록에 대어 `{ decision, reason }`을 돌려줍니다. decision은 allow나 deny이고, deny의 reason은 stderr로 내보낼 안내문입니다. */
+export function judgeMasterTool({
+    toolName,
+    toolInput,
+    cwd = process.cwd(),
+    projectDir = cwd,
+    home = homedir(),
+}) {
+    const name = typeof toolName === "string" ? toolName : "";
+    if (name === "Read")
+        return judgeMasterRead({ toolInput, cwd, projectDir, home });
+    if (
+        MASTER_ALLOWED_TOOLS.includes(name) ||
+        MASTER_ALLOWED_PREFIXES.some((prefix) => name.startsWith(prefix))
+    )
+        return { decision: "allow", reason: "허용 목록" };
+    return {
+        decision: "deny",
+        reason: `master 세션은 ${name || "이름 없는 도구"} 를 쓰지 않습니다. 허용 목록 밖이라 막았습니다. 조사 · 캡처 · 판 조립 · 게시 · 검수는 하위 세션(mcp__ccd_session__start_session)에 맡기세요. master 는 지시 · 결정 · 정리만 합니다 (AGENTS.md 일하는 방식 master 줄)`,
+    };
 }
 
 const ARTIFACT_URL = /claude\.ai\/(?:code\/)?artifact\/([A-Za-z0-9_-]+)/g;

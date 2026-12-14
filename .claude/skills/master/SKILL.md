@@ -1,6 +1,13 @@
 ---
 name: master
 description: NosLog master 세션을 시작한다. 자기를 최상위로 떼어 내고 하위 세션 계층(조사 취합 → 조사)을 만든다. 사용자가 「master」 「마스터 세션」 「/master」 라고 하거나 여러 세션을 거느리는 일을 시킬 때 쓴다.
+hooks:
+    PreToolUse:
+        - matcher: "*"
+          hooks:
+              - type: command
+                command: 'node "${CLAUDE_PROJECT_DIR}/.claude/hooks/master-guard.mjs"'
+                timeout: 10
 ---
 
 # master 세션 시작
