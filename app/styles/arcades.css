@@ -1112,34 +1112,6 @@
 .noslog-ui .nl-arcade-detail__actions [data-active] svg {
     fill: currentColor;
 }
-.noslog-ui .nl-arcade-cabinet {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-8);
-    padding: calc(var(--nl-box-padding) - var(--nl-stroke-default));
-    border: var(--nl-stroke-default) solid transparent;
-    border-radius: var(--nl-box-radius);
-    background: var(--nl-surface-surface);
-    box-shadow: var(--nl-box-shadow);
-}
-/* 두 열로 나눕니다. 왼쪽은 이름(14, ui 줄) 아래 위치 메모(12/16), 오른쪽은 상태(14, ui 줄) 아래 확인 시각(12/16)입니다. 첫 줄끼리 같은 줄 높이라 위 맞춤이 곧 글자선 맞춤입니다 */
-.noslog-ui .nl-arcade-cabinet__row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--nl-spacing-12);
-}
-.noslog-ui .nl-arcade-cabinet__status {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-4);
-    min-width: 0;
-}
-.noslog-ui .nl-arcade-cabinet__status {
-    flex-shrink: 0;
-    align-items: flex-end;
-    text-align: end;
-}
 .noslog-ui .nl-arcade-cabinet__state {
     display: inline-flex;
     align-items: center;
@@ -1269,19 +1241,6 @@
 }
 .noslog-ui .nl-arcade-cabinet__feature > span:first-child {
     flex-shrink: 0;
-}
-/* 한 줄에 같은 폭 버튼 둘(가동 확인, 고장 신고)을 놓습니다. 보조 버튼은 32 입니다 */
-.noslog-ui .nl-arcade-cabinet__actions {
-    display: flex;
-    gap: var(--nl-spacing-8);
-}
-.noslog-ui .nl-arcade-cabinet__actions > * {
-    flex: 1 1 0;
-    min-width: 0;
-}
-/* 버튼 글자 오른쪽 건수(확인한 사람, 신고)는 버튼 글자 색을 그대로 따릅니다 */
-.noslog-ui .nl-arcade-cabinet__count {
-    color: inherit;
 }
 .noslog-ui .nl-arcade-detail__map .nl-arcade-map {
     height: calc(var(--nl-spacing-64) * 2 + var(--nl-spacing-32));

@@ -90,28 +90,6 @@ export const FEATURE_VALUE_KEYS = {
     >;
 };
 
-/** 기체 카드 안 태그이며 아이콘 16, 글자 metadata 흐림입니다(위치 메모, 확인 시각과 같은 급). */
-export function CabinetTags({ tags }: { tags: ArcadeCabinet["tags"] }) {
-    const t = useTranslations();
-    if (!tags.length) return null;
-    return (
-        <ul
-            className="nl-arcade-cabinet__tags nl-metadata nl-muted"
-            aria-label={t("arcades.cabinetTags")}
-        >
-            {tags.map((tag) => {
-                const Icon = CABINET_TAG_ICONS[tag];
-                return (
-                    <li key={tag}>
-                        <Icon className="nl-icon-small" aria-hidden />
-                        {t(`arcades.cabinetTag.${tag}`)}
-                    </li>
-                );
-            })}
-        </ul>
-    );
-}
-
 export function CabinetFeatures({
     features,
     note,
