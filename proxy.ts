@@ -102,6 +102,14 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
     const pathLocale = getPathLocale(requestedPathname);
     const pathname = stripLocaleFromPath(requestedPathname);
 
+    // 언어를 붙이지 않는 주소(API, 관리자, OAuth 등)에 언어가 붙어 오면 원래 주소로 보냅니다.
+    // 그대로 이어 주면 같은 핸들러가 주소 둘로 열려, 경로로 건 방화벽 규칙과 API 호출 통계를 비켜 갑니다.
+    if (pathLocale && isNonLocalizedPath(pathname)) {
+        const bareUrl = request.nextUrl.clone();
+        bareUrl.pathname = pathname;
+        return NextResponse.redirect(bareUrl, 308);
+    }
+
     // 예약 작업(cron)과 통계 수집 자체는 세지 않고, 목록에 없는 경로는 recordApiCall이 버립니다.
     // 관리자를 제외하려고 세션을 확인한 뒤 응답 뒤에서 기록합니다.
     const shouldRecordApiCall = Boolean(
