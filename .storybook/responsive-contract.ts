@@ -1,9 +1,7 @@
-import { expect, waitFor } from "storybook/test";
-
 // 폼의 폭 계약입니다(옛 visual 잡의 responsive forms 검사를 이어받습니다).
 // Vitest 애드온이 스토리의 globals.viewport로 브라우저 폭을 바꿉니다. 경계 폭만 잽니다.
 const contractWidths = [320, 671, 672, 1055, 1056] as const;
-export type ContractWidth = (typeof contractWidths)[number];
+type ContractWidth = (typeof contractWidths)[number];
 
 export const contractViewports = Object.fromEntries(
     contractWidths.map((width) => [
@@ -22,16 +20,4 @@ export function contractStory(width: ContractWidth, locale = "ko") {
         tags: ["!dev", "!autodocs"],
         globals: { viewport: { value: `contract${width}` }, locale },
     };
-}
-
-export async function expectFormContract(
-    input: HTMLElement,
-    expectations: { height?: string } = {}
-) {
-    await waitFor(() => expect(getComputedStyle(input).fontSize).toBe("16px"));
-    if (expectations.height)
-        expect(getComputedStyle(input).height).toBe(expectations.height);
-    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
-        window.innerWidth
-    );
 }
