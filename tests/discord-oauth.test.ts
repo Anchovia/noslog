@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
             | undefined,
         sessionVersion: undefined as number | undefined,
         discordMfaEnabled: undefined as boolean | undefined,
+        authenticatedAt: undefined as number | undefined,
         discordOAuthUserId: undefined as number | undefined,
         onboardingReturnTo: undefined as string | undefined,
         save: vi.fn(),
@@ -130,6 +131,7 @@ describe("Discord OAuth", () => {
         mocks.session.discordChangeVerification = undefined;
         mocks.session.sessionVersion = undefined;
         mocks.session.discordMfaEnabled = undefined;
+        mocks.session.authenticatedAt = undefined;
         mocks.session.discordOAuthUserId = undefined;
         mocks.session.onboardingReturnTo = undefined;
         mocks.getSession.mockResolvedValue(mocks.session);
@@ -525,6 +527,50 @@ describe("Discord OAuth", () => {
         expect(new URL(response.headers.get("location")!).pathname).toBe(
             "/onboarding"
         );
+    });
+
+    it("로그인하면 로그인한 때를 세션에 넣는다", async () => {
+        mocks.session.discordOAuthState = "state";
+        mockDiscordSuccess();
+        mocks.userFindUnique.mockResolvedValueOnce({
+            id: 3,
+            avatar: null,
+            profileCompletedAt: new Date("2026-07-19"),
+        });
+        mocks.userUpdate.mockResolvedValueOnce({ id: 3 });
+        const before = Date.now();
+
+        await completeDiscordOAuth(
+            request("/discord/complete?code=code&state=state")
+        );
+
+        expect(mocks.session.id).toBe(3);
+        expect(mocks.session.authenticatedAt).toBeGreaterThanOrEqual(before);
+    });
+
+    it("정보 새로고침은 로그인한 때를 바꾸지 않는다", async () => {
+        mocks.session.id = 1;
+        mocks.session.authenticatedAt = 1000;
+        mocks.session.discordOAuthState = "state";
+        mocks.session.discordOAuthMode = "refresh";
+        mocks.session.discordOAuthUserId = 1;
+        mocks.session.discordOAuthReturnTo =
+            "/ko/settings?category=connections";
+        mockDiscordSuccess({ id: "same-discord" });
+        mocks.userFindUnique
+            .mockResolvedValueOnce({
+                id: 1,
+                discordId: "same-discord",
+                avatar: null,
+                sessionVersion: 0,
+            })
+            .mockResolvedValueOnce({ id: 1 });
+
+        await completeDiscordOAuth(
+            request("/discord/complete?code=code&state=state")
+        );
+
+        expect(mocks.session.authenticatedAt).toBe(1000);
     });
 
     it("현재 DB에 없는 오래된 세션은 새 로그인으로 교체한다", async () => {
@@ -962,6 +1008,34 @@ describe("Discord OAuth", () => {
         };
         await startDiscordOAuth(request("/discord/start?mode=refresh"));
         expect(mocks.session.discordChangeVerification).toBeUndefined();
+    });
+
+    it("연결을 거절한 다른 Discord 계정의 2단계 값은 세션에 남기지 않는다", async () => {
+        const user = {
+            id: 1,
+            discordId: "discord-1",
+            avatar: null,
+            role: "user",
+            sessionVersion: 0,
+        };
+        mocks.session.id = 1;
+        mocks.session.discordOAuthState = "state";
+        mocks.session.discordOAuthReturnTo = "/profile/settings";
+        mockDiscordSuccess({ id: "other", mfa: true });
+        mocks.userFindUnique
+            .mockResolvedValueOnce(user)
+            .mockResolvedValueOnce(null);
+
+        const response = await completeDiscordOAuth(
+            request("/discord/complete?code=code&state=state")
+        );
+
+        expect(
+            new URL(response.headers.get("location")!).searchParams.get(
+                "discordError"
+            )
+        ).toBe("change_verification_required");
+        expect(mocks.session.discordMfaEnabled).toBeUndefined();
     });
 
     it("실패를 사유와 함께 남기고 받은 code 는 남기지 않는다", async () => {

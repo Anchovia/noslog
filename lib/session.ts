@@ -39,6 +39,8 @@ interface SessionContent {
     sessionVersion?: number;
     /** 마지막 Discord 인증 때 받은 mfa_enabled입니다. true가 아니면 관리자 권한을 주지 않습니다. */
     discordMfaEnabled?: boolean;
+    /** 로그인한 때입니다. 쿠키 수명은 저장할 때마다 새로 시작하므로, 이 값으로 로그인부터의 상한을 따로 셉니다. */
+    authenticatedAt?: number;
     onboardingReturnTo?: string;
     /** 파트너 OAuth 동의 대기입니다. /oauth/authorize가 검사한 요청을 동의 화면까지 들고 갑니다. */
     oauthAuthorize?: {
@@ -63,10 +65,29 @@ interface SessionContent {
 }
 
 const SESSION_TTL_SECONDS = 14 * 24 * 60 * 60;
+const SESSION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
-/** 권한을 판단하지 않고 언어와 온보딩 이동만 보는 proxy용입니다. 모든 요청에서 DB를 읽지 않게 버전을 비교하지 않습니다. */
+function clearLogin(session: SessionContent) {
+    delete session.id;
+    delete session.profileCompleted;
+    delete session.role;
+    delete session.discordMfaEnabled;
+    delete session.authenticatedAt;
+    delete session.adminVerification;
+    delete session.deletionVerification;
+    delete session.discordChangeVerification;
+    delete session.oauthAuthorize;
+    delete session.musecatConnect;
+    delete session.musecatMock;
+    delete session.onboardingReturnTo;
+}
+
+/**
+ * 권한을 판단하지 않고 언어와 온보딩 이동만 보는 proxy용입니다. 모든 요청에서 DB를 읽지 않게 버전을 비교하지 않습니다.
+ * 로그인한 지 상한을 넘긴 세션은 DB 없이 알 수 있어 여기서 로그아웃으로 돌려줍니다.
+ */
 export async function getUncheckedSession() {
-    return getIronSession<SessionContent>(await cookies(), {
+    const session = await getIronSession<SessionContent>(await cookies(), {
         cookieName: "user_session_cookie",
         password: serverEnv.COOKIE_PASSWORD,
         ttl: SESSION_TTL_SECONDS,
@@ -78,6 +99,13 @@ export async function getUncheckedSession() {
             priority: "high",
         },
     });
+    if (session.id) {
+        // 로그인한 때가 없는 옛 쿠키는 다음에 저장될 때부터 셉니다. 저장되지 않으면 쿠키 수명으로 끝납니다.
+        session.authenticatedAt ??= Date.now();
+        if (Date.now() - session.authenticatedAt > SESSION_MAX_AGE_MS)
+            clearLogin(session);
+    }
+    return session;
 }
 
 const readSessionVersion = cache((userId: number) =>
@@ -104,17 +132,7 @@ export default async function getSession(options: GetSessionOptions = {}) {
     // 서버 컴포넌트에서는 쿠키를 지울 수 없어 이 요청에서만 로그아웃 상태로 돌려줍니다. 쿠키는 다음 저장이나 로그인이 덮어씁니다
     // 탈퇴로 사용자가 없어진 쿠키도 같이 끊습니다.
     if (!user || (session.sessionVersion ?? 0) !== user.sessionVersion) {
-        delete session.id;
-        delete session.profileCompleted;
-        delete session.role;
-        delete session.discordMfaEnabled;
-        delete session.adminVerification;
-        delete session.deletionVerification;
-        delete session.discordChangeVerification;
-        delete session.oauthAuthorize;
-        delete session.musecatConnect;
-        delete session.musecatMock;
-        delete session.onboardingReturnTo;
+        clearLogin(session);
         return session;
     }
     if (session.profileCompleted === false && !options.allowIncompleteProfile) {

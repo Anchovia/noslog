@@ -165,8 +165,10 @@ export async function GET(request: NextRequest) {
             currentUser?.discordId !== discordUser.id
         )
             return errorResponse("identity_mismatch");
-        session.discordMfaEnabled = discordUser.mfa_enabled === true;
+        // 2단계 값은 이 인증을 계정의 것으로 받아들인 자리에서만 세션에 넣습니다. 연결을 거절한 다른 Discord 계정의 값이 남으면 그 값으로 관리자 판정을 지납니다.
+        const mfaEnabled = discordUser.mfa_enabled === true;
         if (mode === "admin" && currentUser) {
+            session.discordMfaEnabled = mfaEnabled;
             if (!session.discordMfaEnabled) {
                 await session.save();
                 return errorResponse("admin_mfa_required");
@@ -185,6 +187,7 @@ export async function GET(request: NextRequest) {
             return NextResponse.redirect(new URL("/admin/users", request.url));
         }
         if (mode === "delete" && currentUser) {
+            session.discordMfaEnabled = mfaEnabled;
             session.deletionVerification = {
                 userId: currentUser.id,
                 discordId: discordUser.id,
@@ -232,6 +235,7 @@ export async function GET(request: NextRequest) {
                 };
                 changeVerified = true;
             }
+            session.discordMfaEnabled = mfaEnabled;
 
             const avatar =
                 mode === "refresh"
@@ -314,6 +318,8 @@ export async function GET(request: NextRequest) {
             revalidateTag(CACHE_TAGS.chartRankings, "max");
         }
         session.id = user.id;
+        session.authenticatedAt = Date.now();
+        session.discordMfaEnabled = mfaEnabled;
         session.role = user.role;
         session.sessionVersion = user.sessionVersion;
         session.profileCompleted = profileCompleted;
