@@ -21,8 +21,12 @@ const seoulDate = new Intl.DateTimeFormat("en-CA", {
 });
 
 export async function getExamPassers(examId: number): Promise<ExamPassers> {
+    // 서버 액션 인자는 타입과 다른 값으로도 옵니다. 객체가 오면 Prisma가 조건으로 읽어 모든 검정의 합격 기록을 돌려주므로 양의 정수만 받습니다.
+    if (!Number.isSafeInteger(examId) || examId < 1) {
+        return { total: 0, first: null, steps: [], list: [] };
+    }
     const rows = await db.examAchievement.findMany({
-        where: { examId },
+        where: { examId, exam: { status: "published" } },
         orderBy: [{ achievedAt: "asc" }, { id: "asc" }],
         select: {
             achievedAt: true,
