@@ -129,6 +129,35 @@ describe("의견 번역 — 「번역 보기」 를 누를 때 한 번 번역해
         expect(mocks.generate).toHaveBeenCalledTimes(1);
     });
 
+    it("원문보다 크게 길거나 원문에 없는 주소가 든 번역은 저장하지 않는다", async () => {
+        for (const ko of [
+            "가".repeat(9 * 4 + 41),
+            "후반 트릴이 무겁다 https://example.com/prize",
+        ]) {
+            mocks.generate.mockResolvedValue({
+                text: JSON.stringify({ ko, en: "The late trills are heavy" }),
+            });
+            await expect(
+                fillCommunityTranslations("opinion", 1, 7)
+            ).resolves.toEqual({});
+        }
+        expect(mocks.opinionUpdate).not.toHaveBeenCalled();
+
+        // 원문에 있던 주소는 그대로 옮긴 것이라 받습니다.
+        mocks.opinionFind.mockResolvedValue({
+            opinion: "後半のトリル https://example.com/a",
+            opinionTranslations: null,
+        });
+        mocks.generate.mockResolvedValue({
+            text: JSON.stringify({
+                ko: "후반 트릴 https://example.com/a",
+                en: "Late trills https://example.com/a",
+            }),
+        });
+        await fillCommunityTranslations("opinion", 1, 7);
+        expect(mocks.opinionUpdate).toHaveBeenCalledOnce();
+    });
+
     it("키가 없으면 번역하지 않는다", async () => {
         mocks.env.GEMINI_API_KEY = undefined;
         await expect(
