@@ -20,6 +20,7 @@ import {
 } from "@/features/partner/server/partner-outbox";
 import { localizePath } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
+import { claimUploadTokenQuota } from "@/lib/upload-rate-limit";
 
 /** 지금은 보낼 수 없는 항목입니다(뮤즈캣과 형식을 맞추기 전). 골라도 저장하지 않습니다. */
 const UNAVAILABLE_ITEMS: PartnerShareItemName[] = ["song_records"];
@@ -54,6 +55,19 @@ export async function approvePartnerConsent(formData: FormData) {
     }
     if (!consentRequestMatches(formData.get("requestId"), pending)) {
         redirect(localizePath("/authorize", locale));
+    }
+    // 항목을 줄여 다시 동의하면 설정 화면에서 줄일 때와 같은 무효화 알림이 생기므로 설정 저장과 같은 한도로 셉니다.
+    // 넘으면 잠시 받을 수 없다는 오류로 돌려보냅니다(RFC 6749 4.1.2.1절).
+    if (!(await claimUploadTokenQuota(session.id, "settings-save")).allowed) {
+        delete session.oauthAuthorize;
+        await session.save();
+        redirect(
+            buildAuthorizationResponseUrl(
+                pending.redirectUri,
+                await getRequestOAuthIssuer(),
+                { error: "temporarily_unavailable", state: pending.state }
+            ).toString()
+        );
     }
     const chosen = formData.getAll("item").map(String);
     const sharedItems = pending.scopes.includes("nostalgia:read")

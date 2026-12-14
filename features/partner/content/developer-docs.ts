@@ -44,9 +44,11 @@ GET /oauth/authorize
 
 - \`profile\` 은 늘 필요합니다. 기록을 읽으려면 \`nostalgia:read\` 를 더합니다.
 - 같은 매개변수를 두 번 보내면 \`invalid_request\` 입니다.
+- \`state\` 는 512자까지 받습니다. 넘으면 \`invalid_request\` 이고 응답에 \`state\` 를 붙이지 않습니다.
 - \`client_id\` · \`redirect_uri\` 가 틀리면 리디렉트하지 않고 NosLog 화면에서 멈춥니다.
 - 응답에는 RFC 9207 \`iss\` 가 붙습니다. 메타데이터의 \`issuer\` 와 같은지 꼭 확인하세요.
 - 거절하면 \`error=access_denied\` 로 돌아갑니다.
+- 같은 이용자의 동의가 짧은 시간에 너무 많으면 \`error=temporarily_unavailable\` 로 돌아갑니다.
 
 ## 2. 토큰
 
@@ -156,9 +158,11 @@ GET /oauth/authorize
 
 - \`profile\` is always required. Add \`nostalgia:read\` to read records.
 - Repeating a parameter returns \`invalid_request\`.
+- \`state\` can be up to 512 characters. A longer value returns \`invalid_request\` without \`state\`.
 - If \`client_id\` or \`redirect_uri\` is wrong, NosLog stops on its own page and does not redirect.
 - Responses carry the RFC 9207 \`iss\` parameter. Check that it equals the metadata \`issuer\`.
 - If the user declines you get \`error=access_denied\`.
+- If one user approves too many times in a short period you get \`error=temporarily_unavailable\`.
 
 ## 2. Tokens
 
@@ -268,9 +272,11 @@ GET /oauth/authorize
 
 - \`profile\` は常に必要です。記録を読むには \`nostalgia:read\` を加えます。
 - 同じパラメーターを二度送ると \`invalid_request\` です。
+- \`state\` は 512 文字までです。超えると \`invalid_request\` になり、応答に \`state\` は付きません。
 - \`client_id\`・\`redirect_uri\` が誤っている場合はリダイレクトせず NosLog の画面で止まります。
 - 応答には RFC 9207 の \`iss\` が付きます。メタデータの \`issuer\` と一致するか必ず確認してください。
 - 拒否されると \`error=access_denied\` で戻ります。
+- 同じユーザーの同意が短時間に多すぎると \`error=temporarily_unavailable\` で戻ります。
 
 ## 2. トークン
 

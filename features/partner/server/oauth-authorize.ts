@@ -6,6 +6,9 @@ import { isPkceS256Challenge } from "@/features/partner/server/oauth-tokens";
 export const OAUTH_SCOPES = ["profile", "nostalgia:read"] as const;
 export type OAuthScope = (typeof OAUTH_SCOPES)[number];
 
+/** state는 동의가 끝날 때까지 세션 쿠키에 실립니다. 세션의 다른 칸이 모두 차도 쿠키 상한 4,096바이트를 넘지 않는 길이입니다. */
+export const OAUTH_STATE_MAX_LENGTH = 512;
+
 export interface OAuthClientRegistration {
     clientId: string;
     redirectUris: readonly string[];
@@ -78,6 +81,16 @@ export function validateAuthorizeRequest(
     }
     const states = params.getAll("state");
     const state = states.length === 1 ? states[0] : null;
+    // 너무 긴 state는 세션에도 응답 주소에도 싣지 않습니다.
+    if (state !== null && state.length > OAUTH_STATE_MAX_LENGTH) {
+        return {
+            kind: "redirect-error",
+            redirectUri: redirectUri[0],
+            state: null,
+            error: "invalid_request",
+            description: "state is too long",
+        };
+    }
     const fail = (
         error:
             "invalid_request" | "unsupported_response_type" | "invalid_scope",
