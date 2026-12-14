@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 
-export interface BarListRow {
+interface BarListRow {
     key: string;
     label: ReactNode;
     /** 0 ~ max입니다. null이면 막대 없이 값 자리에 빈 값 표시를 둡니다. */
@@ -25,15 +25,13 @@ export default function BarList({
     rows,
     max,
     label,
-    className,
 }: {
     rows: BarListRow[];
     max: number;
     label?: string;
-    className?: string;
 }) {
     return (
-        <dl className={cn("nl-bar-list", className)} aria-label={label}>
+        <dl className="nl-bar-list" aria-label={label}>
             {rows.map((row) => (
                 <div key={row.key} className="nl-bar-list__row">
                     <dt className="nl-control">{row.label}</dt>
@@ -98,15 +96,9 @@ export default function BarList({
  * 막대 목록 스켈레톤입니다. 항목 이름은 고정 글자라 실제 글자 그대로 쓰고 막대 트랙은 빈 채로 두며,
  * 값 자리만 스켈레톤으로 둡니다.
  */
-export function BarListSkeleton({
-    labels,
-    className,
-}: {
-    labels: ReactNode[];
-    className?: string;
-}) {
+export function BarListSkeleton({ labels }: { labels: ReactNode[] }) {
     return (
-        <dl className={cn("nl-bar-list", className)} aria-hidden="true">
+        <dl className="nl-bar-list" aria-hidden="true">
             {labels.map((label, index) => (
                 <div key={index} className="nl-bar-list__row">
                     <dt className="nl-control">{label}</dt>
