@@ -34,7 +34,3 @@
     width: var(--nl-control-height-medium);
     height: var(--nl-control-height-medium);
 }
-.noslog-ui .nl-avatar--large {
-    width: var(--nl-spacing-64);
-    height: var(--nl-spacing-64);
-}

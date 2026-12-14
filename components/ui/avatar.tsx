@@ -11,12 +11,11 @@ const IMAGE_SIZE_HINT = {
     small: 24,
     compact: 32,
     medium: 40,
-    large: 64,
     profile: 100,
 } as const;
 const DEFAULT_IMAGE_SIZE_HINT = 44;
 
-export type AvatarSize = keyof typeof IMAGE_SIZE_HINT;
+type AvatarSize = keyof typeof IMAGE_SIZE_HINT;
 
 export default function Avatar({
     src,
