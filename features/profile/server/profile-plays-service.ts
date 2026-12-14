@@ -146,7 +146,8 @@ export async function getPublicProfilePlays(
             status: "available",
             hasMore: plays.length > PROFILE_BATCH_SIZE,
             items: shown.map((play, index) => ({
-                id: play.id,
+                // 기록 행 번호는 모든 사람이 함께 쓰는 순번이라 처음 기록한 때를 가늠하게 합니다. 줄을 가르는 값은 채보 번호로 줍니다.
+                id: play.chartId,
                 musicIndex: play.chart.musicIdx,
                 title: play.chart.music.title,
                 background: play.chart.music.background,
@@ -195,7 +196,7 @@ export async function getPublicProfilePlays(
             return play
                 ? [
                       {
-                          id: play.id,
+                          id: play.chartId,
                           musicIndex: play.chart.musicIdx,
                           title: play.chart.music.title,
                           background: play.chart.music.background,

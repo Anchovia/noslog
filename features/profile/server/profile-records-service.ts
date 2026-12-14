@@ -109,6 +109,7 @@ export async function getPublicProfileRecords(
             take: PROFILE_RECORDS_PAGE_SIZE,
             select: {
                 id: true,
+                chartId: true,
                 level: true,
                 score: true,
                 rank: true,
@@ -133,7 +134,8 @@ export async function getPublicProfileRecords(
         total,
         hasMore: query.offset + plays.length < total,
         items: plays.map((play) => ({
-            id: play.id,
+            // 기록 행 번호는 모든 사람이 함께 쓰는 순번이라 처음 기록한 때를 가늠하게 합니다. 줄을 가르는 값은 채보 번호로 줍니다.
+            id: play.chartId,
             musicIndex: play.chart.musicIdx,
             title: play.chart.music.title,
             background: play.chart.music.background,

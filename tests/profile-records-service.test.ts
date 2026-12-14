@@ -23,6 +23,7 @@ import { profileRecordsQuerySchema } from "@/features/profile/schemas/public-pro
 function play(id: number) {
     return {
         id,
+        chartId: id + 1000,
         level: 3,
         score: 970000,
         rank: "S",
@@ -79,6 +80,8 @@ describe("profile records tab", () => {
         expect(second.orderBy[0]).toEqual({ score: "desc" });
         expect(second.take).toBe(20);
         expect(result?.items.map((item) => item.position)).toEqual([3, 1]);
+        // 줄을 가르는 값으로 기록 행 번호가 아니라 채보 번호를 줍니다.
+        expect(result?.items.map((item) => item.id)).toEqual([1013, 1011]);
         expect(result?.items[0].chartRank).toBe(4);
         expect(result?.items[0].contribution).toBe(120);
         expect(result?.total).toBe(3);
