@@ -14,7 +14,7 @@ const EMPTY = "__nl-select-empty__";
 const toItem = (value: string) => (value === "" ? EMPTY : value);
 const fromItem = (value: string) => (value === EMPTY ? "" : value);
 
-export interface SelectOption {
+interface SelectOption {
     value: string;
     label: string;
     disabled?: boolean;

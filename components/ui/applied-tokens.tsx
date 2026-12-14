@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import ActionButton from "@/components/ui/action-button";
 import type { ChoiceTone } from "@/components/ui/filter-chips";
 
-export interface AppliedToken {
+interface AppliedToken {
     key: string;
     label: ReactNode;
     /** 글자 색은 필터 칩과 같은 색입니다(난이도, 분류, 기록). 삭제 표시는 기본 글자색 그대로입니다. */

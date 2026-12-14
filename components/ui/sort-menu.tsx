@@ -11,7 +11,7 @@ import { useTranslations } from "@/components/i18n/locale-provider";
 import ActionButton from "@/components/ui/action-button";
 import { overlayPosition } from "@/components/ui/overlay-position";
 
-export interface SortMenuOption<Value extends string> {
+interface SortMenuOption<Value extends string> {
     value: Value;
     label: string;
     description?: string;

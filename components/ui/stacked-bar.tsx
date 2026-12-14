@@ -12,7 +12,7 @@ interface StackedBarSegment {
     dimmed?: boolean;
 }
 
-export interface StackedBarRow {
+interface StackedBarRow {
     key: string;
     /** 줄 라벨입니다. 모든 줄에 없으면 라벨 열 없이 막대만 그립니다(프로필 판정 요약 한 줄). */
     label?: string;

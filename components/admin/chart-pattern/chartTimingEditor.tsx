@@ -94,7 +94,7 @@ import ActionButton from "@/components/ui/action-button";
 import { foundationButtonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
-export interface ChartEditorRevision {
+interface ChartEditorRevision {
     id: number;
     number: number;
     kind: string;
@@ -119,7 +119,7 @@ export interface ChartEditorMetadata {
  * admin은 운영자 초안(버전 저장, 공개, 영상 추출), contributor는 내 초안(자동 저장, 검토 요청),
  * review는 운영자가 유저 초안을 읽기 전용으로 보는 모드입니다(시각 댓글, 수정 요청, 공개)
  */
-export type ChartEditorMode =
+type ChartEditorMode =
     | { kind: "admin"; revisions: ChartEditorRevision[] }
     | {
           kind: "contributor";

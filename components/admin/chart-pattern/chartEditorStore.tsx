@@ -16,10 +16,10 @@ import type {
 } from "@/lib/chart-pattern/schema";
 import { sortTimingPoints } from "@/lib/chart-pattern/timing";
 
-export type ChartSaveStatus = "idle" | "saving" | "saved" | "error";
+type ChartSaveStatus = "idle" | "saving" | "saved" | "error";
 
 /** 영상 추출 가져오기 미리보기입니다. 캔버스에만 그리고 초안과 되돌리기 기록에는 들어가지 않습니다. */
-export interface ChartImportPreview {
+interface ChartImportPreview {
     /** 넣으면 새로 들어갈 노트입니다(노랑). */
     incoming: ChartNote[];
     /** 넣으면 빠질 지금 초안 노트입니다. */

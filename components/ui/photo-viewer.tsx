@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "@/components/i18n/locale-provider";
 import useOverlayHistory from "@/lib/hooks/use-overlay-history";
 
-export interface ViewerPhoto {
+interface ViewerPhoto {
     id: number;
     url: string;
     alt: string;
