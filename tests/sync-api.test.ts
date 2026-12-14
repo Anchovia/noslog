@@ -490,6 +490,20 @@ describe("POST /api/receivePlayerData", () => {
         expect(mocks.dataSyncCreate).not.toHaveBeenCalled();
     });
 
+    it("쿨다운 중인 요청은 전체 채보를 읽기 전에 돌려보낸다", async () => {
+        mocks.dataSyncFindFirst.mockResolvedValue({
+            id: 9,
+            status: "completed",
+            startedAt: new Date(),
+        });
+
+        const response = await POST(createRequest(requestBody(true)));
+
+        expect(response.status).toBe(429);
+        expect(mocks.musicChartFindMany).not.toHaveBeenCalled();
+        expect(mocks.transaction).not.toHaveBeenCalled();
+    });
+
     it("5분 넘게 멈춘 동기화를 실패 처리하고 새 요청을 시작한다", async () => {
         mocks.dataSyncFindFirst.mockResolvedValue({
             id: 9,
@@ -631,7 +645,7 @@ describe("POST /api/receivePlayerData", () => {
     });
 
     it("바뀐 기록이 없고 직전 동기화가 완료됐으면 Grd · 랭킹 레이팅을 다시 세지 않는다", async () => {
-        mocks.dataSyncFindFirst.mockResolvedValueOnce({
+        mocks.dataSyncFindFirst.mockResolvedValue({
             id: 9,
             status: "completed",
             startedAt: new Date(Date.now() - 60 * 60 * 1000),

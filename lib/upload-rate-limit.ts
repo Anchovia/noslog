@@ -10,7 +10,7 @@ const IMAGE_UPLOAD_QUOTA = { limit: 10, windowMs: HOUR_MS };
 // 스크립트 반복만 막는 쓰기 한도입니다. 사람이 쓰는 속도로는 닿지 않습니다.
 const WRITE_QUOTA = { limit: 300, windowMs: 5 * 60 * 1000 };
 
-// 목적마다 한도와 창을 두며 이미지 업로드 토큰 말고도 비용이 드는 요청(이용자 글 번역)을 같은 표로 셉니다.
+// 목적마다 한도와 창을 두며 이미지 업로드 토큰 말고도 비용이 드는 요청(이용자 글 번역, 운영자 알림)을 같은 표로 셉니다.
 const QUOTAS = {
     "profile-avatar": IMAGE_UPLOAD_QUOTA,
     "exam-proof": IMAGE_UPLOAD_QUOTA,
@@ -21,6 +21,7 @@ const QUOTAS = {
     "event-image": IMAGE_UPLOAD_QUOTA,
     "announcement-image": IMAGE_UPLOAD_QUOTA,
     "community-translation": { limit: 20, windowMs: HOUR_MS },
+    "admin-alert": { limit: 10, windowMs: HOUR_MS },
     "event-save": WRITE_QUOTA,
     "draft-comment": WRITE_QUOTA,
     "draft-save": WRITE_QUOTA,

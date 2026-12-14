@@ -19,6 +19,7 @@ import { runSync } from "@/features/sync/server/run-sync";
 import {
     createSyncAttempt,
     failSyncAttempt,
+    getSyncBlock,
     getSyncUser,
 } from "@/features/sync/server/sync-attempt-data";
 import { hasDuplicateCharts } from "@/features/sync/server/sync-filters";
@@ -91,6 +92,19 @@ function json(
     );
 }
 
+function syncBlockedResponse(
+    copy: ReturnType<typeof getResponseCopy>,
+    blocked: { reason: "processing" | "cooldown"; retryAfter: number }
+) {
+    const processing = blocked.reason === "processing";
+    return json(
+        processing ? copy.processing : copy.cooldown,
+        processing ? 409 : 429,
+        { retryAfter: blocked.retryAfter },
+        { "Retry-After": String(blocked.retryAfter) }
+    );
+}
+
 export async function POST(request: NextRequest) {
     const copy = getResponseCopy(request);
 
@@ -133,6 +147,10 @@ export async function POST(request: NextRequest) {
     ) {
         return json(copy.expiredToken, 401);
     }
+
+    // 처리 중이거나 방금 동기화한 사람의 요청은 전체 채보를 읽기 전에 돌려보냅니다.
+    const blocked = await getSyncBlock(user.id);
+    if (blocked) return syncBlockedResponse(copy, blocked);
 
     // 관리자 권한은 2단계를 켠 세션에서 발급한 토큰에만 줍니다. 자기 기록 동기화는 어느 토큰이든 됩니다.
     const adminSync = user.role === "admin" && tokenPayload.adminMfa === true;
@@ -180,16 +198,7 @@ export async function POST(request: NextRequest) {
         music ? "full" : "recent",
         history.length
     );
-    if (!syncAttempt.allowed) {
-        return json(
-            syncAttempt.reason === "processing"
-                ? copy.processing
-                : copy.cooldown,
-            syncAttempt.reason === "processing" ? 409 : 429,
-            { retryAfter: syncAttempt.retryAfter },
-            { "Retry-After": String(syncAttempt.retryAfter) }
-        );
-    }
+    if (!syncAttempt.allowed) return syncBlockedResponse(copy, syncAttempt);
 
     const syncId = syncAttempt.syncId;
 
@@ -235,6 +244,7 @@ export async function POST(request: NextRequest) {
 
         await failSyncAttempt(
             syncId,
+            user.id,
             error instanceof Error ? error.message : "Unknown error"
         );
 

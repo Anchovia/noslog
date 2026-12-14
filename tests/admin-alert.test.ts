@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
     },
     afterCallbacks: [] as (() => unknown)[],
     logServerError: vi.fn(),
+    claim: vi.fn(),
 }));
 
 vi.mock("@/lib/env/server", () => mocks.env);
@@ -19,6 +20,9 @@ vi.mock("@/lib/observability/server", () => ({
 }));
 vi.mock("next/server", () => ({
     after: (callback: () => unknown) => mocks.afterCallbacks.push(callback),
+}));
+vi.mock("@/lib/upload-rate-limit", () => ({
+    claimUploadTokenQuota: mocks.claim,
 }));
 
 import {
@@ -37,6 +41,7 @@ beforeEach(() => {
         "https://discord.com/api/webhooks/9/admin-token";
     mocks.afterCallbacks = [];
     mocks.logServerError.mockClear();
+    mocks.claim.mockReset();
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -151,5 +156,21 @@ describe("운영자 알림 보내기(가짜 디스코드 서버)", () => {
         expect(mocks.afterCallbacks).toHaveLength(1);
         await mocks.afterCallbacks[0]!();
         expect(fetch).toHaveBeenCalledTimes(1);
+        expect(mocks.claim).not.toHaveBeenCalled();
+    });
+
+    it("한 사람의 알림이 한 시간 한도를 넘으면 보내지 않는다", async () => {
+        const fetch = vi.fn().mockResolvedValue(ok());
+        vi.stubGlobal("fetch", fetch);
+        mocks.claim
+            .mockResolvedValueOnce({ allowed: true, grantId: 1 })
+            .mockResolvedValueOnce({ allowed: false, grantId: null });
+        notifyAdminTodo("chartDraft", 7);
+        notifyAdminTodo("chartDraft", 7);
+        await mocks.afterCallbacks[0]!();
+        await mocks.afterCallbacks[1]!();
+        expect(mocks.claim).toHaveBeenCalledWith(7, "admin-alert");
+        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(mocks.logServerError).not.toHaveBeenCalled();
     });
 });

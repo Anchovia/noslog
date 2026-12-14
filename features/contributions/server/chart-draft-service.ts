@@ -325,7 +325,8 @@ export async function submitMyChartDraft(
         });
         if (!submitted.count)
             return { success: false, message: t("contribution.draft.locked") };
-        notifyAdminTodo("chartDraft");
+        // 검토 요청과 취소를 번갈아 부르면 요청마다 알림이 가므로 사람마다 셉니다.
+        notifyAdminTodo("chartDraft", session.id);
         revalidatePath("/admin");
         revalidatePath("/admin/contributions");
         return { success: true, message: t("contribution.draft.submitted") };

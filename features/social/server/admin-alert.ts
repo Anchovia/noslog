@@ -8,6 +8,7 @@ import {
 } from "@/features/social/server/discord-webhook";
 import { SITE_URL } from "@/lib/metadata/site";
 import { logServerError } from "@/lib/observability/server";
+import { claimUploadTokenQuota } from "@/lib/upload-rate-limit";
 
 /** 관리자 대시보드 처리할 일 표와 같은 이름과 링크입니다. 새 건이 생기는 자리마다 종류 하나를 겁니다. */
 export const ADMIN_ALERTS = {
@@ -70,12 +71,24 @@ export async function sendAdminAlert(
     }
 }
 
-/** 새 건을 저장한 뒤 응답 뒤에 알립니다. 알림이 실패해도 요청은 실패하지 않습니다. */
-export function notifyAdminTodo(kind: AdminAlertKind) {
+/**
+ * 새 건을 저장한 뒤 응답 뒤에 알립니다. 알림이 실패해도 요청은 실패하지 않습니다.
+ * 한 사람이 거듭 만들 수 있는 건은 `fromUserId`를 넘깁니다. 그 사람의 알림이 한 시간 한도를 넘으면 건은 그대로 두고 알림만 건너뜁니다.
+ * 한 계정이 웹훅 한도를 채우면 다른 알림이 버려지기 때문입니다.
+ */
+export function notifyAdminTodo(kind: AdminAlertKind, fromUserId?: number) {
     if (!isDiscordAdminConfigured()) return;
-    after(() =>
-        sendAdminAlert(kind).catch((error: unknown) => {
+    after(async () => {
+        try {
+            if (
+                fromUserId !== undefined &&
+                !(await claimUploadTokenQuota(fromUserId, "admin-alert"))
+                    .allowed
+            )
+                return;
+            await sendAdminAlert(kind);
+        } catch (error) {
             logServerError(error, { event: "admin_alert_failed" });
-        })
-    );
+        }
+    });
 }
