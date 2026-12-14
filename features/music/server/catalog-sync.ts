@@ -266,8 +266,31 @@ async function recordPendingCatalogCandidates(
                 fingerprint: update.fingerprint,
             })),
         },
-        select: { id: true, musicIndex: true, fingerprint: true, status: true },
+        select: {
+            id: true,
+            musicIndex: true,
+            fingerprint: true,
+            status: true,
+            createdAt: true,
+            submittedById: true,
+        },
     });
+    // 관측 횟수는 한 사람이 후보 하나에 한 번만 올립니다. 내가 만든 후보와, 후보가 생긴 뒤에 내가 이미 전체 동기화를 보낸 후보는 다시 세지 않습니다.
+    // 지금 처리 중인 동기화는 빼고 봅니다. 실패한 동기화도 후보를 이미 본 것으로 칩니다.
+    const lastFullSync = existing.length
+        ? await db.dataSync.findFirst({
+              where: {
+                  userId: submittedById,
+                  syncScope: "full",
+                  status: { not: "processing" },
+              },
+              orderBy: { startedAt: "desc" },
+              select: { startedAt: true },
+          })
+        : null;
+    const firstSeen = (item: (typeof existing)[number]) =>
+        item.submittedById !== submittedById &&
+        (!lastFullSync || item.createdAt > lastFullSync.startedAt);
     const found = new Set(
         existing.map((item) => key(item.musicIndex, item.fingerprint))
     );
@@ -276,11 +299,14 @@ async function recordPendingCatalogCandidates(
             !found.has(key(update.payload.musicIndex, update.fingerprint))
     );
     const pending = existing
-        .filter((item) => item.status === "pending")
+        .filter((item) => item.status === "pending" && firstSeen(item))
         .map((item) => item.id);
     // 반려하거나 반영한 후보는 다시 봐도 검토 대기로 되돌리지 않습니다.
     const settled = existing
-        .filter((item) => item.status !== "pending")
+        .filter((item) => item.status !== "pending" && firstSeen(item))
+        .map((item) => item.id);
+    const seenAgain = existing
+        .filter((item) => !firstSeen(item))
         .map((item) => item.id);
     const now = new Date();
     // 세기와 넣기를 한 잠금 안에서 해서 여러 사람이 동시에 동기화해도 전체 상한을 넘지 않게 합니다.
@@ -354,6 +380,11 @@ async function recordPendingCatalogCandidates(
             await tx.musicCatalogCandidate.updateMany({
                 where: { id: { in: settled } },
                 data: { seenCount: { increment: 1 }, lastSeenAt: now },
+            });
+        if (seenAgain.length)
+            await tx.musicCatalogCandidate.updateMany({
+                where: { id: { in: seenAgain } },
+                data: { lastSeenAt: now },
             });
         return created.length;
     });
