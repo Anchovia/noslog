@@ -35,7 +35,7 @@ export type ContributionTotals = Record<ContributionKind, number> & {
     points: number;
 };
 
-export interface ContributionLevel {
+interface ContributionLevel {
     /** 0 은 아직 기여가 없다는 뜻입니다. */
     level: number;
     points: number;

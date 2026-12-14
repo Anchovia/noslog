@@ -22,7 +22,7 @@ const INTERIOR: Facility[] = [
 const EQUIPMENT: Facility[] = ["card_sales", "gloves"];
 const ABSENT_SECTIONS = ["parking", "smoking"] as const;
 
-export type FacilityNotes = Partial<Record<string, string>>;
+type FacilityNotes = Partial<Record<string, string>>;
 
 function FacilityGrid({ keys }: { keys: Facility[] }) {
     const t = useTranslations();

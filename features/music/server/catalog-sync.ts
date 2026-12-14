@@ -52,7 +52,7 @@ export const musicCatalogSnapshotSchema = z.object({
         .max(4),
 });
 
-export type MusicCatalogSnapshot = z.infer<typeof musicCatalogSnapshotSchema>;
+type MusicCatalogSnapshot = z.infer<typeof musicCatalogSnapshotSchema>;
 
 interface DetectedCatalogUpdate {
     input: SyncMusicInput;

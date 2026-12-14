@@ -139,8 +139,7 @@ export const ARCADE_CABINET_FEATURES = [
     },
 ] as const;
 
-export type ArcadeCabinetFeatureKey =
-    (typeof ARCADE_CABINET_FEATURES)[number]["key"];
+type ArcadeCabinetFeatureKey = (typeof ARCADE_CABINET_FEATURES)[number]["key"];
 
 export const ARCADE_CABINET_FEATURE_NOTE_MAX_LENGTH = 100;
 
@@ -229,7 +228,7 @@ export function legacyToPublicArcadeHours(value: unknown) {
 }
 
 // 날짜별 예외 한 줄은 관리자 입력 형식입니다. closed이면 그날 휴무이고, 아니면 open부터 close까지 영업합니다.
-export interface ArcadeHoursExceptionInput {
+interface ArcadeHoursExceptionInput {
     date: string;
     closed: boolean;
     open: string;

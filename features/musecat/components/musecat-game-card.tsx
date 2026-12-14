@@ -31,7 +31,7 @@ import {
 } from "./musecat-dialogs";
 
 /** 쓰는 사람이 연결과 로그인 상태를 알려 줍니다. 연결 안 했으면 동작 대신 연결 안내를 띄웁니다. */
-export interface MusecatGameViewer {
+interface MusecatGameViewer {
     connected: boolean;
     username: string | null;
     requireConnection: (action: MusecatAction) => boolean;

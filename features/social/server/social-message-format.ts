@@ -8,7 +8,7 @@ const DISCORD_DESCRIPTION_MAX = 1800;
 const X_POST_MAX = 280;
 const X_LINK_LENGTH = 23;
 
-export interface DiscordEmbed {
+interface DiscordEmbed {
     title: string;
     url: string;
     description?: string;
@@ -21,7 +21,7 @@ export interface DiscordMessageBody {
     allowed_mentions: { parse: [] };
 }
 
-export interface XPostDraft {
+interface XPostDraft {
     text: string;
     imageUrl: string | null;
 }

@@ -54,7 +54,7 @@ export function maskOfficialXPostLinks(
     return { masked, restore };
 }
 
-export type OfficialXPostSegment =
+type OfficialXPostSegment =
     | { type: "text"; value: string }
     | { type: "link"; href: string; label: string };
 

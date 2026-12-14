@@ -30,7 +30,7 @@ const restoreInputSchema = z.object({
     baseVersion: z.number().int().nonnegative(),
 });
 
-export interface ChartPatternActionResult {
+interface ChartPatternActionResult {
     success: boolean;
     message: string;
     draftVersion?: number;

@@ -7,7 +7,7 @@ export const OAUTH_SCOPES = ["profile", "nostalgia:read"] as const;
 export type OAuthScope = (typeof OAUTH_SCOPES)[number];
 
 /** state는 동의가 끝날 때까지 세션 쿠키에 실립니다. 세션의 다른 칸이 모두 차도 쿠키 상한 4,096바이트를 넘지 않는 길이입니다. */
-export const OAUTH_STATE_MAX_LENGTH = 512;
+const OAUTH_STATE_MAX_LENGTH = 512;
 
 export interface OAuthClientRegistration {
     clientId: string;
@@ -15,7 +15,7 @@ export interface OAuthClientRegistration {
     allowedScopes: readonly OAuthScope[];
 }
 
-export type AuthorizeRequestResult =
+type AuthorizeRequestResult =
     /** client나 redirect를 믿을 수 없으면 돌려보내지 않고 NosLog 화면에서 멈춥니다(RFC 9700 4.11.2절). */
     | { kind: "stop"; error: "invalid_client" | "invalid_redirect_uri" }
     | {

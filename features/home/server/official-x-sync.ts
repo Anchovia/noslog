@@ -27,7 +27,7 @@ const OFFICIAL_X_SYNC_INTERVAL_MS = 12 * 60 * 60 * 1000;
 const RUN_GUARD_MS = 3 * 60 * 1000;
 
 type ClaimedFeed = { content: Prisma.JsonValue; lastSuccessAt: Date | null };
-export type OfficialXSyncResult = {
+type OfficialXSyncResult = {
     status: "skipped" | "unchanged" | "updated" | "translation-pending";
 };
 

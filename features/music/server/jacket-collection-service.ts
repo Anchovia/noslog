@@ -53,7 +53,7 @@ export async function getMissingJacketIndexes() {
         );
 }
 
-export type SaveCollectedJacketResult = "saved" | "skipped" | "invalid";
+type SaveCollectedJacketResult = "saved" | "skipped" | "invalid";
 
 // 아직 자켓이 없는 곡에만 저장합니다. 한 번 채워지면 목록에서 빠져 다음 동기화부터는 받지 않습니다.
 export async function saveCollectedJacket(

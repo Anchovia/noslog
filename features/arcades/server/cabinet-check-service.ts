@@ -17,7 +17,7 @@ import { claimUploadTokenQuota } from "@/lib/upload-rate-limit";
 // 같은 사람이 같은 기체를 하루에 여러 번 눌러도 기록은 하나만 남습니다.
 const CHECK_DEDUPE_MS = 24 * 60 * 60 * 1000;
 
-export type CabinetCheckActionResult = ActionResult<{ checkedAt: string }>;
+type CabinetCheckActionResult = ActionResult<{ checkedAt: string }>;
 
 /**
  * 가동 확인을 한 번 누르는 동작입니다. 로그인 이용자가 기체가 지금 돌아간다고 남기는 기록이며,
@@ -138,7 +138,7 @@ export async function getUserCheckedCabinetIds(
     return rows.map((row) => row.cabinetId);
 }
 
-export type RecentCabinetCheck = {
+type RecentCabinetCheck = {
     username: string | null;
     /** 선호 오락실을 숨긴 사람은 null이며 이름과 id를 내보내지 않습니다. */
     userId: number | null;

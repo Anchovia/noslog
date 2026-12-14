@@ -10,7 +10,7 @@ type ChartLimit = { noteCount: number | null; levelConstant: number | null };
 /** 곡 index:난이도, 노트 수, 상수입니다. 모르는 값은 null이고 판정과 콤보 검사를 건너뜁니다. */
 export type ChartLimitMap = Map<string, ChartLimit>;
 
-export type SyncedChartValues = {
+type SyncedChartValues = {
     difficulty: Difficulty;
     score: number;
     rank: string;

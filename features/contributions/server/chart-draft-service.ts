@@ -204,7 +204,7 @@ export async function openMyChartDraft(
 }
 
 /** 자동 저장 결과입니다. 관리자 에디터 결과처럼 충돌(conflict)을 따로 알립니다. */
-export interface SaveMyDraftResult {
+interface SaveMyDraftResult {
     success: boolean;
     message: string;
     version?: number;

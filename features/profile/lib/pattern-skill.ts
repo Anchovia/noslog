@@ -12,7 +12,7 @@ import { calculateBasicGrade } from "@/lib/music/basic-grade";
 // 공식 Grd는 x100 정수로 저장합니다.
 export const PEER_GRADE_RANGE = 100 * 100;
 // 기여가 큰 순으로 한 곡씩 내려갈 때마다 곱하는 값입니다(osu! 성능 점수 합산과 같은 꼴입니다).
-export const PATTERN_SKILL_DECAY = 0.95;
+const PATTERN_SKILL_DECAY = 0.95;
 // 만점 기여가 끝없이 이어질 때의 합(1 / (1 - 감쇠))입니다. 값을 0 부터 100으로 바꾸는 기준으로 씁니다.
 const PATTERN_SKILL_CEILING = 1 / (1 - PATTERN_SKILL_DECAY);
 

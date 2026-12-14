@@ -2,7 +2,7 @@ import "server-only";
 
 export type BemaniJudgeCounts = [number, number, number, number, number];
 
-export type BemaniNoteSuccessRates = [number, number, number, number];
+type BemaniNoteSuccessRates = [number, number, number, number];
 
 export function normalizeBemaniRank(rank: string) {
     return rank.toUpperCase();

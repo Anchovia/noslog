@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import { canEnterExam } from "@/features/exams/exam-dashboard-utils";
 import type { ExamDashboardItem } from "@/features/exams/types/exam-dashboard";
 
-export type ExamStatusKind =
+type ExamStatusKind =
     "passed" | "pending" | "rejected" | "available" | "insufficient" | "sync";
 
 /** 급 상태입니다. 이벤트와 로그아웃은 상태가 없습니다. */

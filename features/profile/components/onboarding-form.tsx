@@ -8,7 +8,7 @@ import {
 import type { OnboardingFormViewProps } from "./onboarding-form-view";
 import OnboardingFormView from "./onboarding-form-view";
 
-export type OnboardingFormProps = Omit<
+type OnboardingFormProps = Omit<
     OnboardingFormViewProps,
     "submitAction" | "checkAction"
 > & {

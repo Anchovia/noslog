@@ -36,12 +36,12 @@ export function defaultExportBands(
 const JPEG_QUALITY = 0.9;
 const JACKET_LOADS = 8;
 
-export interface TierExportBand {
+interface TierExportBand {
     value: number;
     entries: TierBrowserEntry[];
 }
 
-export interface TierExportInput {
+interface TierExportInput {
     /** 토큰을 읽을 기준 요소입니다(.noslog-ui 안) */
     host: HTMLElement;
     title: string;

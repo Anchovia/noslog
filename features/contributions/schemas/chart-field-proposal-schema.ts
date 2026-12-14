@@ -101,7 +101,7 @@ export function normalizeProposalValue(
     return text;
 }
 
-export interface ChartFieldValues {
+interface ChartFieldValues {
     bpm_min: number | null;
     bpm_max: number | null;
     note_count: number | null;

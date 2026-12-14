@@ -12,7 +12,7 @@ const OAUTH_TOKEN_PREFIXES = {
     refresh: "nlr_",
 } as const;
 
-export type OAuthTokenKind = keyof typeof OAUTH_TOKEN_PREFIXES;
+type OAuthTokenKind = keyof typeof OAUTH_TOKEN_PREFIXES;
 
 export function hashOAuthSecret(value: string) {
     return createHash("sha256").update(value, "utf8").digest("hex");

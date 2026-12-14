@@ -13,7 +13,7 @@ import { logServerError } from "@/lib/observability/server";
 const X_TOKEN_URL = "https://api.x.com/2/oauth2/token";
 const X_AUTHORIZE_URL = "https://x.com/i/oauth2/authorize";
 const X_ME_URL = "https://api.x.com/2/users/me";
-export const X_SCOPES = [
+const X_SCOPES = [
     "tweet.read",
     "tweet.write",
     "users.read",
@@ -160,7 +160,7 @@ export async function completeXConnect({
     return { ok: true as const };
 }
 
-export type XAccess =
+type XAccess =
     | { ok: true; accessToken: string; xUserId: string }
     | {
           ok: false;

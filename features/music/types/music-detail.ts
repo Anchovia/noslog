@@ -95,7 +95,7 @@ export interface PerformanceTrendPoint {
 }
 
 /** 해금 단계가 가리키는 상세 화면입니다. 미션 빙고(표지 악곡이 이 곡인 빙고)와 검정(합격 보상이 이 곡인 검정)이 있습니다. */
-export type UnlockLink =
+type UnlockLink =
     { kind: "bingo"; id: number } | { kind: "exam"; slug: string };
 
 export interface ChartDetail {

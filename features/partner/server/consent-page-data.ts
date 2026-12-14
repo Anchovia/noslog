@@ -11,7 +11,7 @@ import getSession from "@/lib/session";
 /** /oauth/authorize가 세션에 남긴 동의 대기 요청의 수명입니다. */
 const CONSENT_REQUEST_TTL_MS = 10 * 60 * 1000;
 
-export type ConsentPageData =
+type ConsentPageData =
     | {
           kind: "error";
           code: "invalid_client" | "invalid_redirect_uri" | "expired";

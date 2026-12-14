@@ -163,7 +163,7 @@ export function formatArcadeClose(minutes: number) {
     return formatArcadeTime(minutes === 1440 ? 1440 : minutes % 1440);
 }
 
-export type ArcadeDayHours = {
+type ArcadeDayHours = {
     /** 오락실 현지 날짜입니다(YYYY-MM-DD) */
     date: string;
     /** 월요일이 0 입니다. */

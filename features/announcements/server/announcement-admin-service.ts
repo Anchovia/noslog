@@ -48,7 +48,7 @@ type AnnouncementFieldName =
     | `translations.${AnnouncementLocale}.title`
     | `translations.${AnnouncementLocale}.content`
     | `translations.${AnnouncementLocale}.bannerUrl`;
-export type AnnouncementActionResult = ActionResult<
+type AnnouncementActionResult = ActionResult<
     { id: number },
     AnnouncementFieldName
 >;

@@ -1,4 +1,4 @@
-export interface BingoProgressCell {
+interface BingoProgressCell {
     id: number;
     position: number;
     isCompleted: boolean;

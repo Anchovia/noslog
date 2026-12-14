@@ -23,7 +23,7 @@ const REFRESH_LEASE_MS = 15_000;
 /** 쓰기 직전 만료가 이만큼 남았으면 refresh합니다. 미리 refresh하지 않는 이유는 회전만 늘어 위험해지기 때문입니다. */
 const REFRESH_SKEW_MS = 60_000;
 
-export type MusecatConnectionView =
+type MusecatConnectionView =
     | { status: "none" }
     | {
           status: "active" | "needs_reconnect";

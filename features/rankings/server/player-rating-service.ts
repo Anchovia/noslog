@@ -21,14 +21,14 @@ import { TIER_MODES } from "@/lib/tiers/tier-scope";
  * 예전에는 랭킹 캐시가 빌 때마다 모든 사람의 기록(500명이면 약 45만 줄)을 읽어 다시 셌습니다.
  * 계산 규칙은 그때와 같습니다. 서열 상수가 있는 채보만, 95만 점 이상만 쓰고 Recital은 그 기록의 Recital Grd가 있을 때만 씁니다.
  */
-export interface RatingBasis {
+interface RatingBasis {
     constants: Map<number, number>;
     theoreticalMax: number;
     /** 계산식 판과 피아니스트 서열 상수의 지문입니다. 기준이 바뀌면 달라집니다. */
     version: string;
 }
 
-export interface PlayerRatingValue {
+interface PlayerRatingValue {
     userId: number;
     mode: TierMode;
     rating: number;

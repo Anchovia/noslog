@@ -8,7 +8,7 @@ export const ARCADE_REGIONS = [
     "기타",
 ] as const;
 
-export type ArcadeRegion = (typeof ARCADE_REGIONS)[number];
+type ArcadeRegion = (typeof ARCADE_REGIONS)[number];
 
 // 주소에 줄임말이 아니라 정식 이름으로 적힌 지역입니다. 충청남도 천안시 같은 주소는 충남을 포함하지 않습니다.
 const REGION_ALIASES: Partial<Record<ArcadeRegion, readonly string[]>> = {

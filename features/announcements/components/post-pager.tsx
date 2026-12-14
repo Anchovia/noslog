@@ -5,7 +5,7 @@ import { type Locale, localizePath } from "@/lib/i18n/routing";
 
 import { announcementDate } from "./announcement-row";
 
-export type PostPagerItem = {
+type PostPagerItem = {
     path: string;
     title: string;
     publishedAt: string;

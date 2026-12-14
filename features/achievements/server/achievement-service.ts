@@ -179,7 +179,7 @@ export async function collectAchievementMetrics(
     };
 }
 
-export interface NewAchievement {
+interface NewAchievement {
     key: string;
     tier: AchievementTier;
 }
@@ -194,7 +194,7 @@ export async function evaluateUserAchievements(
     return (await judgeUserAchievements(userId, false)).added;
 }
 
-export interface AchievementJudgement {
+interface AchievementJudgement {
     added: NewAchievement[];
     /** 뺀 단계 수입니다. prune일 때만 있습니다. */
     removed: number;
@@ -322,7 +322,7 @@ export const getAchievementRecipientCounts = unstable_cache(
     }
 );
 
-export type AchievementShowcaseResult =
+type AchievementShowcaseResult =
     | { status: "ok"; keys: string[] }
     | { status: "too-many" | "not-earned" | "unknown" };
 
@@ -362,7 +362,7 @@ export async function setAchievementShowcase(
 
 const ACHIEVEMENT_REJUDGE_BATCH = 50;
 
-export interface AchievementRejudgeBatch {
+interface AchievementRejudgeBatch {
     /** 이번에 판정한 사용자 수입니다. */
     judged: number;
     /** 이번에 새로 더한 단계 수입니다. */

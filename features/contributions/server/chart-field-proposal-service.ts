@@ -297,7 +297,7 @@ export async function countChartFieldProposalsByStatus(): Promise<
     return counts;
 }
 
-export interface ChartFieldQueueStatus {
+interface ChartFieldQueueStatus {
     /** 검토를 기다리는 제안 수(전체)입니다. */
     pending: number;
     /** 가장 오래 기다린 제안의 날수입니다. 대기가 없으면 null입니다. */
@@ -334,10 +334,7 @@ export async function getChartFieldQueueStatus(
     };
 }
 
-export type MyChartFieldProposalCounts = Record<
-    ChartFieldProposalStatus,
-    number
->;
+type MyChartFieldProposalCounts = Record<ChartFieldProposalStatus, number>;
 
 /** 내 제안의 상태별 수를 셉니다. 본인만 보며 반려 수까지 세므로 남에게는 주지 않습니다. */
 export async function countMyChartFieldProposals(): Promise<MyChartFieldProposalCounts> {

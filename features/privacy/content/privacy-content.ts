@@ -74,7 +74,7 @@ export const PRIVACY_PREVIOUS_VERSIONS = [
         copy: version20260727,
     },
 ] as const;
-export type PrivacyVersion = (typeof PRIVACY_PREVIOUS_VERSIONS)[number];
+type PrivacyVersion = (typeof PRIVACY_PREVIOUS_VERSIONS)[number];
 
 export function getPrivacyVersion(id: string) {
     return (

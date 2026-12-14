@@ -28,9 +28,9 @@ const playSelect = {
     chart: chartMusicSelect,
 } as const;
 
-export type PinnedMode = "basic" | "recital";
+type PinnedMode = "basic" | "recital";
 
-export type ProfilePinnedRecord = ProfilePlay & {
+type ProfilePinnedRecord = ProfilePlay & {
     comment: string | null;
     /** 모드별 Grd 기여(베스트 성과 줄과 같은 값)입니다. 0 이면 null 입니다. */
     grades: { basic: number | null; recital: number | null };

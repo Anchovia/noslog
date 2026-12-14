@@ -22,7 +22,7 @@ import { getLocalizedMusicTitle } from "@/lib/i18n/music-title";
 import type { Locale } from "@/lib/i18n/routing";
 
 /** 번역 제목은 보는 사람의 언어와 설정마다 달라 캐시한 목록 위에 따로 붙입니다. */
-export interface DiscoveryTitleDisplay {
+interface DiscoveryTitleDisplay {
     locale: Locale;
     showLocalizedTitle: boolean;
 }

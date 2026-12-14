@@ -25,7 +25,7 @@ const INCOMPLETE_ACCOUNT_DAYS = 7;
 // 계정 하나를 지우는 데 파일 삭제와 쿼리가 여럿 들어서, 실행 시간 안에 끝나도록 다른 정리보다 적게 잡습니다.
 const INCOMPLETE_ACCOUNT_BATCH = 100;
 
-export interface PrivacyRetentionResult {
+interface PrivacyRetentionResult {
     cutoff: string;
     feedbackDeleted: number;
     approvedExamRedacted: number;

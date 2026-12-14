@@ -128,8 +128,8 @@ const publicAnnouncementSummarySchema = announcementMetadataSchema
             .refine(completeLocales),
     })
     .refine(validSchedule);
-export type PublicAnnouncementRecord = z.infer<typeof publicAnnouncementSchema>;
-export type PublicAnnouncementSummaryRecord = z.infer<
+type PublicAnnouncementRecord = z.infer<typeof publicAnnouncementSchema>;
+type PublicAnnouncementSummaryRecord = z.infer<
     typeof publicAnnouncementSummarySchema
 >;
 export const ANNOUNCEMENTS_PAGE_SIZE = 20;

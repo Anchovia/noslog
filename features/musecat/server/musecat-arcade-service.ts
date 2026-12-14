@@ -44,7 +44,7 @@ import { stripImageMetadata } from "@/lib/uploads/strip-image-metadata";
 
 const MUSECAT_PAGE_SIZE = 15;
 
-export interface MusecatViewer {
+interface MusecatViewer {
     userId: number | null;
     connected: boolean;
     needsReconnect: boolean;
@@ -191,7 +191,7 @@ async function loadMusecatArcadeLive(
     }
 }
 
-export interface MusecatListQuery {
+interface MusecatListQuery {
     lat: number | null;
     lon: number | null;
     country: string | null;
@@ -274,7 +274,7 @@ export async function listMusecatArcades(query: MusecatListQuery) {
     };
 }
 
-export type MusecatActionResult =
+type MusecatActionResult =
     | { ok: true; xp?: number }
     | {
           ok: false;

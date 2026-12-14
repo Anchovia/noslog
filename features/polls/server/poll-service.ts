@@ -13,7 +13,7 @@ import type { Locale } from "@/lib/i18n/routing";
 import { SUPPORTED_LOCALES } from "@/lib/i18n/routing";
 
 /** 글 하나에 투표 하나가 딸립니다. 어느 글에 딸렸는지를 나타냅니다. */
-export type PollOwner = { announcementId: number } | { eventId: number };
+type PollOwner = { announcementId: number } | { eventId: number };
 
 type Prisma = typeof db;
 type Tx = Parameters<Parameters<Prisma["$transaction"]>[0]>[0];
@@ -337,7 +337,7 @@ export async function getPublicPoll(
     };
 }
 
-export type PollVoteError = "closed" | "unknown-option" | "too-many";
+type PollVoteError = "closed" | "unknown-option" | "too-many";
 
 /** 표를 냅니다. 마감 전에는 바꿀 수 있습니다(고른 것을 통째로 바꿔 넣습니다) */
 export async function castVote(

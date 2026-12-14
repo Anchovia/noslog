@@ -12,7 +12,7 @@ import { logServerError } from "@/lib/observability/server";
 import getSession from "@/lib/session";
 import { claimUploadTokenQuota } from "@/lib/upload-rate-limit";
 
-export type PreferredArcadeActionResult = ActionResult;
+type PreferredArcadeActionResult = ActionResult;
 
 // 선호 오락실이 바뀌면 오락실 목록, 내 프로필, 설정이 함께 바뀝니다. 다른 사람 프로필에는 내 오락실이 없어 모든 프로필은 비우지 않습니다.
 function invalidatePreferredArcade(userId: number, locale: Locale) {

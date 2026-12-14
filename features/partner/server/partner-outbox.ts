@@ -62,7 +62,7 @@ interface PartnerOutboxMessageView {
     payload: Prisma.JsonValue;
 }
 
-export type PartnerSender = (
+type PartnerSender = (
     message: PartnerOutboxMessageView
 ) => Promise<PartnerDeliveryResult>;
 

@@ -53,7 +53,7 @@ import {
 import MusecatDirections from "./musecat-directions";
 import MusecatGameCard from "./musecat-game-card";
 
-export interface MusecatDetailViewer {
+interface MusecatDetailViewer {
     loggedIn: boolean;
     connected: boolean;
     needsReconnect: boolean;

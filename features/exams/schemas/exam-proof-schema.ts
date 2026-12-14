@@ -51,7 +51,7 @@ type ExamProofSubmissionSchema = ReturnType<
     typeof createExamProofSubmissionSchema
 >;
 export type ExamProofSubmissionFormValues = z.input<ExamProofSubmissionSchema>;
-export type ExamProofSubmissionValues = z.output<ExamProofSubmissionSchema>;
+type ExamProofSubmissionValues = z.output<ExamProofSubmissionSchema>;
 
 export function examProofSubmissionInputFromFormData(formData: FormData) {
     return {

@@ -26,7 +26,7 @@ export const OFFICIAL_X_TRANSLATION_MODELS = [
 export const OFFICIAL_X_TRANSLATION_MODEL = OFFICIAL_X_TRANSLATION_MODELS[0];
 const TRANSLATION_TIMEOUT_MS = 20_000;
 // 리듬게임 공지 특유의 용어를 고정하고 링크, 해시태그, 고유명사는 손대지 않게 합니다.
-export const OFFICIAL_X_TRANSLATION_INSTRUCTION = `You translate short Japanese posts from the official X account of NOSTALGIA, a Konami arcade rhythm game played on a piano-style keyboard, into Korean and English for a fan site.
+const OFFICIAL_X_TRANSLATION_INSTRUCTION = `You translate short Japanese posts from the official X account of NOSTALGIA, a Konami arcade rhythm game played on a piano-style keyboard, into Korean and English for a fan site.
 
 Rules:
 - Output JSON with exactly two string fields: "ko" (Korean) and "en" (English).
@@ -49,7 +49,7 @@ const responseJsonSchema = {
     additionalProperties: false,
 };
 
-export function parseOfficialXPostTranslations(
+function parseOfficialXPostTranslations(
     raw: string | undefined
 ): OfficialXPostTranslations | null {
     if (!raw) return null;

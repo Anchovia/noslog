@@ -8,7 +8,7 @@ import { ApiError, readApiResponse } from "@/lib/api/response";
 import type { Locale } from "@/lib/i18n/routing";
 import type { Difficulty } from "@/lib/music/difficulty";
 
-export type MusicDetailQuery = {
+type MusicDetailQuery = {
     index: string;
     difficulty: Difficulty;
     tab: DetailTab;

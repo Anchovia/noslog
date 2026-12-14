@@ -45,11 +45,11 @@ const BASE_ACHIEVEMENT_METRICS = [
 export const ACHIEVEMENT_SONG_SET_KEYS = Object.keys(
     ACHIEVEMENT_SONG_SETS
 ) as AchievementSongSetKey[];
-export type AchievementSongSetMetric = `songSet:${AchievementSongSetKey}`;
+type AchievementSongSetMetric = `songSet:${AchievementSongSetKey}`;
 function songSetMetric(key: AchievementSongSetKey) {
     return `songSet:${key}` as const;
 }
-export type AchievementMetric =
+type AchievementMetric =
     (typeof BASE_ACHIEVEMENT_METRICS)[number] | AchievementSongSetMetric;
 /** 판정에 쓰는 값이며 서버가 한 번에 모아 옵니다. */
 export const ACHIEVEMENT_METRICS: readonly AchievementMetric[] = [
@@ -58,7 +58,7 @@ export const ACHIEVEMENT_METRICS: readonly AchievementMetric[] = [
 ];
 
 /** 값 하나입니다. total이 있으면 기준이 비율(0부터 1)입니다. 카테고리처럼 곡 수가 바뀌는 값에 씁니다. */
-export interface AchievementMetricValue {
+interface AchievementMetricValue {
     value: number;
     total?: number;
 }
@@ -294,7 +294,7 @@ function achievementScore(
     return metric.total ? metric.value / metric.total : 0;
 }
 
-export interface AchievementStep {
+interface AchievementStep {
     tier: AchievementTier;
     threshold: number;
 }
@@ -333,7 +333,7 @@ export function newAchievementTiers(
         .map((step) => step.tier);
 }
 
-export interface AchievementProgress {
+interface AchievementProgress {
     /** 다음 단계의 등급입니다. 가진 단계를 다 얻었으면 null입니다. */
     nextTier: AchievementTier | null;
     /** 다음 단계 기준입니다(비율 업적은 곡 수로 바꾼 값) */
@@ -445,7 +445,7 @@ export function chartAchievementMetrics(
 /** 프로필 머리 자동 진열입니다. 고른 것이 없을 때 높은 단계와 달성 인원이 적은 순으로 3개를 고릅니다. */
 export const ACHIEVEMENT_SHOWCASE_SIZE = 3;
 
-export interface EarnedAchievement {
+interface EarnedAchievement {
     key: string;
     tier: number;
     recipients?: number;
@@ -501,7 +501,7 @@ export function visibleAchievementDefinitions(scoresHidden: boolean) {
 }
 
 /** 얻은 단계 한 줄입니다. 날짜는 NosLog가 확인한 때입니다. */
-export interface AchievementRecord {
+interface AchievementRecord {
     key: string;
     tier: number;
     /** 플레이 활동 비공개를 남이 볼 때는 없습니다. */

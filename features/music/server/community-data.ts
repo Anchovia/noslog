@@ -259,7 +259,7 @@ const getCachedCommunityPublic = (chartId: number) =>
     )();
 
 /** 곡 상세 서열 탭에서 부를 때는 이미 읽은 이 사람 기록을 넘깁니다(없으면 null). 같은 PlayData를 세 번 읽지 않기 위해서입니다. */
-export interface CommunityViewerRecord {
+interface CommunityViewerRecord {
     score: number;
     fcType: number;
     rank: string;

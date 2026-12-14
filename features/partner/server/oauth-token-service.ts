@@ -25,7 +25,7 @@ const OAUTH_ACCESS_TTL_SECONDS = 60 * 60;
 /** 바뀐 refresh 토큰을 새 토큰이 아직 한 번도 안 쓰였을 때만 이 시간 안에 한 번 더 받습니다(응답을 놓친 재시도입니다). */
 const REFRESH_RETRY_GRACE_MS = 2 * 60 * 1000;
 
-export type OAuthTokenResult =
+type OAuthTokenResult =
     | {
           ok: true;
           body: {
@@ -288,7 +288,7 @@ export async function revokeOAuthToken(clientId: string, token: string) {
     });
 }
 
-export type BearerAuthResult =
+type BearerAuthResult =
     | {
           ok: true;
           grantId: number;

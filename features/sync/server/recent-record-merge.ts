@@ -11,7 +11,7 @@ export type RecordValues = Omit<
     PlayData,
     "id" | "userId" | "chartId" | "createdAt" | "updatedAt" | "gradeRecital"
 > & { gradeRecital: number | null };
-export type RecentRecordPlay = Pick<
+type RecentRecordPlay = Pick<
     ChartPlayHistory,
     | "score"
     | "rank"
