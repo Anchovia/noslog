@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
     list: vi.fn(),
     revalidate: vi.fn(),
     tag: vi.fn(),
+    claim: vi.fn(),
 }));
 vi.mock("@/lib/session", () => ({ default: async () => mocks.session }));
 vi.mock("@/lib/db", () => ({
@@ -30,6 +31,9 @@ vi.mock("next/cache", () => ({
     updateTag: mocks.tag,
 }));
 vi.mock("@/lib/observability/server", () => ({ logServerError: vi.fn() }));
+vi.mock("@/lib/upload-rate-limit", () => ({
+    claimUploadTokenQuota: mocks.claim,
+}));
 
 import {
     confirmCabinetRunning,
@@ -40,6 +44,7 @@ describe("cabinet running check", () => {
     beforeEach(() => {
         vi.resetAllMocks();
         mocks.session.id = 9;
+        mocks.claim.mockResolvedValue({ allowed: true, grantId: 1 });
         mocks.cabinet.mockResolvedValue({
             id: 4,
             arcade: { id: 2, publicDetails: { slug: "round1" } },
@@ -52,6 +57,14 @@ describe("cabinet running check", () => {
     it("requires login before touching the database", async () => {
         mocks.session.id = undefined;
         const result = await confirmCabinetRunning(4, "ko");
+        expect(result.success).toBe(false);
+        expect(mocks.cabinet).not.toHaveBeenCalled();
+        expect(mocks.create).not.toHaveBeenCalled();
+    });
+    it("stops at the per-person write limit before reading the cabinet", async () => {
+        mocks.claim.mockResolvedValue({ allowed: false, grantId: null });
+        const result = await confirmCabinetRunning(4, "ko");
+        expect(mocks.claim).toHaveBeenCalledWith(9, "settings-save");
         expect(result.success).toBe(false);
         expect(mocks.cabinet).not.toHaveBeenCalled();
         expect(mocks.create).not.toHaveBeenCalled();
@@ -97,6 +110,8 @@ describe("cabinet running check", () => {
             checkedAt: "2026-09-12T01:00:00.000Z",
         });
         expect(mocks.create).not.toHaveBeenCalled();
+        expect(mocks.tag).not.toHaveBeenCalled();
+        expect(mocks.revalidate).not.toHaveBeenCalled();
     });
 });
 

@@ -12,6 +12,7 @@ import { createTranslator, getMessages } from "@/lib/i18n/messages";
 import { localizePath, resolveLocale } from "@/lib/i18n/routing";
 import { logServerError } from "@/lib/observability/server";
 import getSession from "@/lib/session";
+import { claimUploadTokenQuota } from "@/lib/upload-rate-limit";
 
 // 같은 사람이 같은 기체를 하루에 여러 번 눌러도 기록은 하나만 남습니다.
 const CHECK_DEDUPE_MS = 24 * 60 * 60 * 1000;
@@ -37,6 +38,9 @@ export async function confirmCabinetRunning(
         };
     if (!Number.isInteger(cabinetId) || cabinetId <= 0)
         return { success: false, message: t("arcades.error.select") };
+    // 새 확인마다 오락실 공용 캐시를 비우므로 선호 오락실처럼 설정 저장과 같은 한도로 셉니다.
+    if (!(await claimUploadTokenQuota(session.id, "settings-save")).allowed)
+        return { success: false, message: t("common.tooManyRequests") };
 
     try {
         const cabinet = await db.arcadeCabinet.findFirst({
@@ -85,21 +89,21 @@ export async function confirmCabinetRunning(
                 }));
             return { recent, check };
         });
-        // 새 확인이면 기여를 적립합니다. 기체가 여럿이어도 서울 날짜로 하루 1점입니다.
+        // 새 확인일 때만 기여를 적립하고 공용 캐시를 비웁니다. 기체가 여럿이어도 기여는 서울 날짜로 하루 1점입니다.
+        // 하루 안에 다시 누른 요청은 바뀐 것이 없어, 캐시를 비우면 반복 요청만으로 오락실 화면이 계속 캐시 없이 그려집니다.
         if (!recent) {
             await awardContribution({
                 userId,
                 kind: "cabinet_check",
                 sourceKey: seoulDateKey(check.checkedAt),
             });
-        }
-
-        updateTag(CACHE_TAGS.arcades);
-        const slug =
-            cabinet.arcade.publicDetails?.slug ?? String(cabinet.arcade.id);
-        for (const path of ["/gamecenter", `/gamecenter/${slug}`]) {
-            revalidatePath(path);
-            revalidatePath(localizePath(path, locale));
+            updateTag(CACHE_TAGS.arcades);
+            const slug =
+                cabinet.arcade.publicDetails?.slug ?? String(cabinet.arcade.id);
+            for (const path of ["/gamecenter", `/gamecenter/${slug}`]) {
+                revalidatePath(path);
+                revalidatePath(localizePath(path, locale));
+            }
         }
         return {
             success: true,
