@@ -59,10 +59,8 @@ function nextWithScriptPolicy(request: NextRequest) {
 
 // public, private route 설정
 const routes: {
-    publicOnly: Routes;
     privateOnly: Routes;
 } = {
-    publicOnly: {},
     privateOnly: {
         "/onboarding": true,
         "/profile/settings": true,
@@ -253,11 +251,6 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
                     getAuthReturnPath(session.onboardingReturnTo, locale),
                     request.url
                 )
-            );
-        }
-        if (routes.publicOnly[pathname]) {
-            return NextResponse.redirect(
-                new URL(localizePath("/", locale), request.url)
             );
         }
     }
