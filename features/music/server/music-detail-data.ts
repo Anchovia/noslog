@@ -20,8 +20,27 @@ import {
     withStatsGrades,
 } from "@/lib/profile/player-stats";
 
+// 곡 index는 요청 값이라 그대로 캐시 키에 넣으면 없는 곡마다 캐시 항목이 생기고 DB를 읽습니다. 있는 곡의 index만 캐시해 두고 먼저 봅니다.
+const getCachedMusicIndexes = unstable_cache(
+    async () =>
+        (await db.music.findMany({ select: { index: true } })).map(
+            (music) => music.index
+        ),
+    ["music-indexes-v1"],
+    {
+        revalidate: 3600,
+        tags: [CACHE_TAGS.musicCatalog, CACHE_TAGS.musicDetails],
+    }
+);
+
+export async function getCachedMusicDetail(index: string, difficulty: string) {
+    if (!(await getCachedMusicIndexes()).includes(index))
+        return { music: null, chart: null };
+    return getCachedKnownMusicDetail(index, difficulty);
+}
+
 // 모든 탭에서 공통으로 사용하는 악곡과 채보 정보만 캐시합니다.
-export const getCachedMusicDetail = unstable_cache(
+const getCachedKnownMusicDetail = unstable_cache(
     async (index: string, difficulty: string) => {
         // 난이도는 enum이라 모르는 난이도면 채보가 없습니다.
         const chartDifficulty = parseChartDifficulty(difficulty);

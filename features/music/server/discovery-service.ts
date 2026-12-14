@@ -142,9 +142,12 @@ export function getDiscoveryCounts(
     input: DiscoveryQuery,
     userId: number | null = null
 ): Promise<DiscoveryCounts> {
-    return userId === null
-        ? getCachedPublicDiscoveryCounts(publicDiscoveryQuery(input, null))
-        : queryDiscoveryCounts(input, userId);
+    if (userId !== null) return queryDiscoveryCounts(input, userId);
+    const query = publicDiscoveryQuery(input, null);
+    // 검색어는 값이 끝없이 달라 캐시하지 않습니다. 캐시하면 검색어마다 캐시 항목이 생깁니다.
+    return query.q
+        ? queryDiscoveryCounts(query, null)
+        : getCachedPublicDiscoveryCounts(query);
 }
 
 export async function getDiscoveryPage(
@@ -153,12 +156,13 @@ export async function getDiscoveryPage(
     userId: number | null = null,
     display?: DiscoveryTitleDisplay
 ): Promise<DiscoveryPage> {
-    const page = await (userId === null
+    const query = publicDiscoveryQuery(input, userId);
+    const page = await (userId === null && !query.q
         ? getCachedPublicDiscoveryPage(
-              publicDiscoveryQuery(input, null),
+              query,
               Math.max(0, Math.min(100000, Math.floor(offset)))
           )
-        : queryDiscoveryPage(input, offset, userId));
+        : queryDiscoveryPage(query, offset, userId));
     return display ? withLocalizedTitles(page, display) : page;
 }
 

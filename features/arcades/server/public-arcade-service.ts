@@ -272,28 +272,17 @@ const queryPublicArcades = unstable_cache(
 
 export const getPublicArcades = cache(() => queryPublicArcades());
 
-const queryPublicArcade = unstable_cache(
-    async (slug: string) => {
-        const numericId =
-            /^[1-9]\d*$/.test(slug) && Number.isSafeInteger(Number(slug))
-                ? Number(slug)
-                : null;
-        const now = new Date();
-        const include = publicInclude(now);
-        // 공개 주소가 먼저이고 없으면 예전 번호 주소를 씁니다.
-        let record = await db.arcade.findFirst({
-            where: { isActive: true, publicDetails: { is: { slug } } },
-            include,
-        });
-        if (!record && numericId !== null)
-            record = await db.arcade.findFirst({
-                where: { isActive: true, id: numericId },
-                include,
-            });
-        return record ? toPublicArcade(record, now) : null;
-    },
-    ["public-arcade-v1"],
-    { tags: [CACHE_TAGS.arcades], revalidate: PUBLIC_DATA_REVALIDATE_SECONDS }
-);
-
-export const getPublicArcade = cache((slug: string) => queryPublicArcade(slug));
+// slug는 요청 값이라 캐시 키로 쓰지 않습니다. 없는 주소마다 캐시 항목이 생기지 않게 캐시한 전체 목록에서 찾습니다.
+export const getPublicArcade = cache(async (slug: string) => {
+    const arcades = await getPublicArcades();
+    // 공개 주소가 먼저이고 없으면 예전 번호 주소를 씁니다.
+    const bySlug = arcades.find((arcade) => arcade.slug === slug);
+    if (bySlug) return bySlug;
+    const numericId =
+        /^[1-9]\d*$/.test(slug) && Number.isSafeInteger(Number(slug))
+            ? Number(slug)
+            : null;
+    return numericId === null
+        ? null
+        : (arcades.find((arcade) => arcade.id === numericId) ?? null);
+});

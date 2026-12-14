@@ -30,6 +30,32 @@ function visiblePlayers(includeUserId: number) {
 
 export type ChartRankingMode = "basic" | "recital";
 
+// Recital은 점수가 아니라 Recital 그레이드로 순위를 매깁니다. 0 은 Recital 기록이 없다는 뜻입니다.
+function rankedPlaysWhere(
+    chartId: number,
+    includeUserId: number,
+    mode: ChartRankingMode
+): Prisma.PlayDataWhereInput {
+    return {
+        chartId: chartId,
+        ...(mode === "recital"
+            ? { gradeRecital: { gt: 0 } }
+            : { score: { gt: 0 } }),
+        user: {
+            OR: [{ hidePlayScores: false }, { id: includeUserId }],
+        },
+    };
+}
+
+const queryChartRankingTotal = (
+    chartId: number,
+    includeUserId: number,
+    mode: ChartRankingMode
+) =>
+    db.playData.count({
+        where: rankedPlaysWhere(chartId, includeUserId, mode),
+    });
+
 const queryChartRanking = (
     chartId: number,
     requestedPage: number,
@@ -38,21 +64,12 @@ const queryChartRanking = (
 ) =>
     db.$transaction(
         async (transaction) => {
-            // Recital은 점수가 아니라 Recital 그레이드로 순위를 매깁니다. 0 은 Recital 기록이 없다는 뜻입니다.
-            const recital = mode === "recital";
-            const valueColumn = recital
-                ? Prisma.sql`p.grade_recital`
-                : Prisma.sql`p.score`;
+            const valueColumn =
+                mode === "recital"
+                    ? Prisma.sql`p.grade_recital`
+                    : Prisma.sql`p.score`;
             const totalCount = await transaction.playData.count({
-                where: {
-                    chartId: chartId,
-                    ...(recital
-                        ? { gradeRecital: { gt: 0 } }
-                        : { score: { gt: 0 } }),
-                    user: {
-                        OR: [{ hidePlayScores: false }, { id: includeUserId }],
-                    },
-                },
+                where: rankedPlaysWhere(chartId, includeUserId, mode),
             });
             const page = normalizeRankingPage(requestedPage, totalCount);
             // 가져온 besttime은 달성 시각입니다. 계정 생성 시각과 동기화 시각은 관계없습니다.
@@ -84,16 +101,27 @@ const queryChartRanking = (
     );
 
 // 채보별 태그는 인자로 정해지므로 부를 때마다 감쌉니다. 동기화가 바뀐 채보만 비울 수 있게 하려는 것입니다.
-export function getChartRanking(
+// 쪽 번호는 요청 값이라 그대로 키에 넣으면 없는 쪽마다 캐시 항목이 생깁니다. 캐시한 인원 수로 먼저 있는 쪽에 맞춥니다.
+export async function getChartRanking(
     chartId: number,
     requestedPage: number,
     includeUserId = 0,
     mode: ChartRankingMode = "basic"
 ) {
-    return unstable_cache(queryChartRanking, ["music-detail-ranking-v5"], {
+    const options = {
         revalidate: PUBLIC_DATA_REVALIDATE_SECONDS,
         tags: [CACHE_TAGS.chartRankings, getChartRankingTag(chartId)],
-    })(chartId, requestedPage, includeUserId, mode);
+    };
+    const total = await unstable_cache(
+        queryChartRankingTotal,
+        ["music-detail-ranking-total-v1"],
+        options
+    )(chartId, includeUserId, mode);
+    return unstable_cache(
+        queryChartRanking,
+        ["music-detail-ranking-v5"],
+        options
+    )(chartId, normalizeRankingPage(requestedPage, total), includeUserId, mode);
 }
 
 /** 곡선 위 사진은 참가자가 이 수 이하면 모두, 넘으면 상위 몇 명(과 나)만 보여 줍니다. */
