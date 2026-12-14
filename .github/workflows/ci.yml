@@ -96,7 +96,7 @@ jobs:
         timeout-minutes: 15
         # 이미지 버전은 @playwright/test와 같아야 합니다. 브라우저가 들어 있어 설치 단계가 없습니다.
         container:
-            image: mcr.microsoft.com/playwright:v1.61.1-noble
+            image: mcr.microsoft.com/playwright:v1.66.0-noble
             options: --ipc=host --init
         steps:
             # 해시는 actions/checkout v7.0.1 로 고정했습니다.
@@ -118,7 +118,7 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 20
         container:
-            image: mcr.microsoft.com/playwright:v1.61.1-noble
+            image: mcr.microsoft.com/playwright:v1.66.0-noble
             options: --ipc=host --init
         services:
             postgres:
