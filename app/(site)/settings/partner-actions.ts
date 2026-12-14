@@ -44,6 +44,9 @@ export async function updateMusecatSharedItems(items: string[]) {
 export async function disconnectMusecatAll() {
     const session = await getSession();
     if (!session.id) return { ok: false as const };
+    // 끊을 때마다 파트너 알림 줄이 생기므로 설정 저장과 같은 한도로 셉니다.
+    if (!(await claimUploadTokenQuota(session.id, "settings-save")).allowed)
+        return { ok: false as const };
     await revokeGrantByUser(session.id, MUSECAT_OAUTH_CLIENT_ID);
     await disconnectMusecat(session.id);
     after(() => dispatchPartnerOutbox().catch(() => null));
