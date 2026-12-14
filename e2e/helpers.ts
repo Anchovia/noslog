@@ -8,36 +8,18 @@ export const reviewThemes: readonly ("dark" | "light")[] =
 
 export const localeCopy = {
     ko: {
-        lang: "ko",
-        home: "NosLog",
-        music: "악곡",
-        rankings: "랭킹",
-        tiers: "서열표",
-        login: "Discord로 계속하기",
         openMenu: "전체 메뉴 열기",
         openMore: "더 보기 메뉴 열기",
         fullMenu: "전체 메뉴",
         moreMenu: "더 보기 메뉴",
     },
     ja: {
-        lang: "ja",
-        home: "NosLog",
-        music: "楽曲",
-        rankings: "ランキング",
-        tiers: "難易度表",
-        login: "Discordで続ける",
         openMenu: "全メニューを開く",
         openMore: "その他のメニューを開く",
         fullMenu: "全メニュー",
         moreMenu: "その他のメニュー",
     },
     en: {
-        lang: "en",
-        home: "NosLog",
-        music: "Music",
-        rankings: "Rankings",
-        tiers: "Tier Lists",
-        login: "Continue with Discord",
         openMenu: "Open full menu",
         openMore: "Open more menu",
         fullMenu: "Full menu",
@@ -97,43 +79,4 @@ export async function expectPageLoaded(page: Page) {
         );
     });
     expect(untranslatedKey).toBeNull();
-}
-
-export async function expectLocalizedDocument(page: Page, locale: TestLocale) {
-    await expect(page.locator("html")).toHaveAttribute(
-        "lang",
-        localeCopy[locale].lang
-    );
-    await expect(page).toHaveURL(new RegExp(`/${locale}(?:/|\\?|$)`));
-}
-
-export async function expectAccessiblePageStructure(page: Page) {
-    await expect(page.locator("main")).toHaveCount(1);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    await expect(page.locator('a[href="#main-content"]')).toHaveCount(1);
-}
-
-export async function readPerformanceSnapshot(page: Page) {
-    return page.evaluate(() => {
-        const navigation = performance.getEntriesByType("navigation")[0] as
-            PerformanceNavigationTiming | undefined;
-        const resources = performance.getEntriesByType(
-            "resource"
-        ) as PerformanceResourceTiming[];
-        const firstContentfulPaint = (
-            performance.getEntriesByName("first-contentful-paint")[0] as
-                PerformanceEntry | undefined
-        )?.startTime;
-
-        return {
-            domContentLoadedMs: navigation?.domContentLoadedEventEnd ?? 0,
-            loadMs: navigation?.loadEventEnd ?? 0,
-            firstContentfulPaintMs: firstContentfulPaint ?? 0,
-            requestCount: resources.length,
-            transferBytes: resources.reduce(
-                (total, resource) => total + (resource.transferSize || 0),
-                0
-            ),
-        };
-    });
 }
