@@ -11,13 +11,6 @@
     }
 }
 
-/* 관리자 대시보드(C안)에서 넓은 화면은 본문 8 대 레일 4로 나누고, 좁은 화면은 처리할 일, 지표, API 순으로 쌓습니다. */
-.noslog-ui .nl-dashboard {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-24);
-    padding-block: var(--nl-spacing-24) var(--nl-spacing-48);
-}
 /* 기간과 지표를 전환하면 현재 값은 잠깐 pending 색으로 두고, 공용 지연 뒤 같은 대시보드 틀의 스켈레톤을 위에 놓습니다. */
 .noslog-ui .nl-dashboard__pending-region {
     display: grid;

@@ -19,9 +19,3 @@
     justify-self: stretch;
     text-align: center;
 }
-.noslog-ui .nl-list-row__text {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-list-row-text-gap);
-    min-width: 0;
-}

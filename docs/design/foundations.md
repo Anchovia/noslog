@@ -176,7 +176,6 @@
 | 입력 라벨 → 입력칸                           | 8                                    | `--nl-field-label-gap`                                                     |
 | 한 묶음 안 두 글줄 사이                      | 6(SEED 글 사이)                      | `--nl-spacing-6`                                                           |
 | 라벨 → 입력칸 · 칩 사이(칩 줄)               | 8(SEED field gap · 칩 사이)          | `--nl-spacing-8`                                                           |
-| 목록 줄 안 제목 → 설명                       | 2                                    | `--nl-list-row-text-gap`                                                   |
 | 목록 줄 앞 작은 그림(재킷 · 아바타) → 글     | 12                                   | `--nl-list-row-prefix-gap`                                                 |
 | 목록 줄 안 위아래 · 줄 사이 · 목록 상자 안쪽 | 0 · 12 · 20                          | `--nl-list-row-padding-block` · `--nl-space-grid-gap` · `--nl-box-padding` |
 | 설정 본문 줄 사이 틈(줄마다 면)              | 2                                    | `--nl-settings-row-gap`                                                    |
@@ -260,11 +259,11 @@
 | 올림 · 눌림 | `--nl-press-surface` · `--nl-press-row` · `--nl-press-inverse`                                                                      | `surface/control-hover` · `interaction/row` · `primary/hover`                                                                                                                                                 |
 | 고른 상태   | `--nl-selected-surface` · `--nl-selected-content` · `--nl-tab-indicator` · `--nl-nav-selected-surface` · `--nl-nav-indicator-width` | `primary/default` · `primary/on-primary` · 탭 표시선 2(색은 [탭](./components/tabs.md#모양)) · 면 #ffffff17 · 막대 폭 4 · 길이 = 줄 높이 − 위아래 모서리 반지름(48 − 2×8 = 32) `primary/default`              |
 | 꼬리표      | `--nl-tag-height` · `--nl-tag-radius` · `--nl-tag-surface` · `--nl-tag-content`                                                     | 20 · `radius/small` 4 · `surface/tag` · `content/on-tag`. 글자 12/16 · 700                                                                                                                                    |
-| 목록 줄     | `--nl-list-row-padding-block` · `--nl-list-row-prefix-gap` · `--nl-list-row-text-gap` · `--nl-settings-row-gap`                     | 0 · 12 · 2 · 2                                                                                                                                                                                                |
+| 목록 줄     | `--nl-list-row-padding-block` · `--nl-list-row-prefix-gap` · `--nl-settings-row-gap`                                                | 0 · 12 · 2                                                                                                                                                                                                    |
 | 입력 묶음   | `--nl-field-label-gap`                                                                                                              | 8                                                                                                                                                                                                             |
 
 - 쌓임은 세 값이다. 붙은 것 200 · 창 300 · 떠 있는 것 400(`--nl-layer-*` 이름 일곱 개를 이 셋으로 모았다, [이름 붙인 값](#이름-붙인-값)).
-- 공용 클래스: 버튼은 기본이 32 이고 크기 수식어는 `nl-button--xsmall`(32) · `nl-button--large`(48), `nl-segments` · `nl-surface-card` · `nl-tag`, 떠 있는 판 `nl-floating-panel`, 붙은 막대 `nl-attached-bar`, 올림 `nl-hover-layer`(면 없는 줄) · `nl-bleed-row`(넓혀 칠하는 줄), 고른 상태 `nl-selected--inverse` · `nl-selected--underline` · `nl-selected--bar`, 줄 `nl-list-row` · `nl-settings-row`, 글자 버튼 `nl-text-button`, 링크 `nl-link`.
+- 공용 클래스: 버튼은 기본이 32 이고 크기 수식어는 `nl-button--xsmall`(32) · `nl-button--large`(48), `nl-segments` · `nl-surface-card` · `nl-tag`, 떠 있는 판 `nl-floating-panel`, 붙은 막대 `nl-attached-bar`, 올림 `nl-hover-layer`(면 없는 줄) · `nl-bleed-row`(넓혀 칠하는 줄), 고른 상태 `nl-selected--inverse`, 줄 `nl-list-row` · `nl-settings-row`, 글자 버튼 `nl-text-button`, 링크 `nl-link`.
 - 겹쳐 정의된 `nl-skip-link` · `nl-full-dialog` · `nl-jacket` 은 하나만 둔다.
 - 관리자 · 공지 편집기 · 채보 에디터도 공용 부품이면 이 변수를 따른다. 공지 편집기와 채보 에디터는 화면 구조(배치 · 영역 · 편집 조작)만 지금 그대로 둔다.
 

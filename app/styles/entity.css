@@ -146,13 +146,9 @@
 /* 난이도 판은 4칸이고 순서가 고정입니다. 판은 24(목록) 또는 20(격자, 촘촘), 사이는 4 이고 면이 없습니다.
    숫자는 metric-value(14 tabular)에 난이도 글자색을 쓰고, 없는 난이도는 빈 자리로 둡니다 */
 .noslog-ui .nl-difficulty-levels {
-    --nl-level-size: var(--nl-spacing-24);
     display: inline-flex;
     flex-shrink: 0;
     gap: var(--nl-spacing-4);
-}
-.noslog-ui .nl-music-card--grid .nl-difficulty-levels {
-    --nl-level-size: calc(var(--nl-spacing-16) + var(--nl-spacing-4));
 }
 .noslog-ui .nl-level {
     display: flex;

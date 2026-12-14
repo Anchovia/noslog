@@ -360,11 +360,6 @@
     display: flex;
     gap: var(--nl-spacing-8);
 }
-.noslog-ui .nl-vote-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-12);
-}
 /* 투표 입력 한 줄에서 셀렉트, 저장, 삭제는 모두 공용 기본 L 한 단계를 씁니다(페이지에서 크기를 덮어쓰지 않습니다) */
 .noslog-ui .nl-vote-form__row > :first-child {
     flex: 1;

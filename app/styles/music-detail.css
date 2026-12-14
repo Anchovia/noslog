@@ -106,7 +106,7 @@
     height: var(--nl-type-line-height-32);
 }
 /* 그레이드는 수치 상자의 맨 위 칸(surface, 안쪽 8/12, 줄과 막대 사이 8)에 둡니다. 위 줄의 왼쪽은 그레이드 control입니다.
-   오른쪽에는 내 Grd를 정수는 page-title--fixed, 소수는 component-title로 쓰고 `/ 최대 Grd`를 body-secondary 흐림으로 붙입니다(모르면 `/: `).
+   오른쪽에는 내 Grd를 정수는 page-title, 소수는 component-title로 쓰고 `/ 최대 Grd`를 body-secondary 흐림으로 붙입니다(모르면 `/: `).
    기록이 없으면 `: `를 쓰고, 로그아웃이면 오른쪽에 로그인하고 보기 문구와 오른쪽 꺾쇠를 둡니다. */
 .noslog-ui .nl-my-best {
     display: flex;

@@ -130,7 +130,6 @@ html:has(.noslog-ui) {
     --nl-nav-indicator-width: var(--nl-spacing-4);
     --nl-list-row-padding-block: 0px;
     --nl-list-row-prefix-gap: var(--nl-spacing-12);
-    --nl-list-row-text-gap: var(--nl-spacing-2);
     --nl-settings-row-gap: var(--nl-spacing-2);
     --nl-tag-height: 20px;
     --nl-tag-surface: var(--nl-surface-tag);
