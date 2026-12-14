@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { getAuthReturnPath } from "@/lib/auth-return-path";
+import {
+    getAuthReturnPath,
+    getSafeAuthReturnPath,
+} from "@/lib/auth-return-path";
 
 describe("localized authentication return destination", () => {
     it.each([
@@ -33,5 +36,20 @@ describe("localized authentication return destination", () => {
         expect(getAuthReturnPath("/ko/gamecenter/13", "ko")).toBe(
             "/ko/gamecenter/13"
         );
+    });
+    it("rejects a destination too long for the session cookie", () => {
+        const longest = `/music?q=${"a".repeat(2048 - "/music?q=".length)}`;
+        expect(getSafeAuthReturnPath(longest)).toBe(longest);
+        expect(getSafeAuthReturnPath(`${longest}a`)).toBeNull();
+        expect(getAuthReturnPath(`${longest}a`, "ja")).toBe("/ja");
+    });
+    it("counts the encoded length that the session stores", () => {
+        const query = "가".repeat(100);
+        expect(getSafeAuthReturnPath(`/music?q=${query}`)).toBe(
+            `/music?q=${encodeURIComponent(query)}`
+        );
+        expect(
+            getSafeAuthReturnPath(`/music?q=${"가".repeat(300)}`)
+        ).toBeNull();
     });
 });

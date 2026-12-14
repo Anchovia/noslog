@@ -1,6 +1,9 @@
 import type { Locale } from "@/lib/i18n/routing";
 import { getLocalizedHref, stripLocaleFromPath } from "@/lib/i18n/routing";
 
+// 복귀 주소는 세션 쿠키에 실립니다. 더 길면 쿠키가 4096바이트를 넘어 세션 저장이 실패합니다.
+const AUTH_RETURN_PATH_MAX_LENGTH = 2048;
+
 export function getSafeAuthReturnPath(value: string | undefined) {
     if (
         !value?.startsWith("/") ||
@@ -24,7 +27,8 @@ export function getSafeAuthReturnPath(value: string | undefined) {
             )
         )
             return null;
-        return `${target.pathname}${target.search}${target.hash}`;
+        const safePath = `${target.pathname}${target.search}${target.hash}`;
+        return safePath.length > AUTH_RETURN_PATH_MAX_LENGTH ? null : safePath;
     } catch {
         return null;
     }
