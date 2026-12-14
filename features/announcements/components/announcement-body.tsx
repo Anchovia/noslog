@@ -7,7 +7,11 @@ import remarkGfm from "remark-gfm";
 import AnnouncementCodeBlock from "@/features/announcements/components/announcement-code-block";
 import { createTranslator, getMessages } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/routing";
-import { getLocalizedHref } from "@/lib/i18n/routing";
+import {
+    getLocalizedHref,
+    isNonLocalizedPath,
+    stripLocaleFromPath,
+} from "@/lib/i18n/routing";
 
 export function announcementLink(
     href: string,
@@ -19,6 +23,14 @@ export function announcementLink(
         const url = new URL(href, siteUrl);
         if (url.protocol !== "http:" && url.protocol !== "https:") return null;
         const external = url.origin !== new URL(siteUrl).origin;
+        // 같은 사이트의 API, 로그인, OAuth, 관리자 주소는 여는 것만으로 동작을 시작하므로 본문 링크로 걸지 않습니다.
+        if (
+            !external &&
+            isNonLocalizedPath(
+                stripLocaleFromPath(decodeURIComponent(url.pathname))
+            )
+        )
+            return null;
         return {
             href: external
                 ? url.href
@@ -38,13 +50,15 @@ export function announcementLink(
 // 본문 이미지는 우리 공개 이미지 저장소에 공지와 이벤트 글쓰기로 올린 것만 그립니다.
 // 다른 사이트 주소, 다른 저장소, 쿼리 붙은 주소는 그리지 않습니다(추적 픽셀과 외부 요청을 막습니다).
 // 저장소 호스트는 next.config.mjs의 env가 빌드 때 넣고, 없으면 본문 이미지를 그리지 않습니다.
+// 적힌 주소가 정규화한 주소와 다르면(대문자 호스트, :443, /./) 그리지 않습니다. 저장할 때의 파일 머리 검사는 적힌 글자 그대로 주소를 찾기 때문입니다.
 const BODY_IMAGE_PATHS = ["/announcements/", "/events/"];
 export function announcementImage(src: string) {
     const host = process.env.BLOB_PUBLIC_HOST;
     if (!host) return null;
     try {
         const url = new URL(src);
-        return url.protocol === "https:" &&
+        return url.href === src &&
+            url.protocol === "https:" &&
             url.host === host &&
             !url.search &&
             !url.hash &&
@@ -54,6 +68,22 @@ export function announcementImage(src: string) {
     } catch {
         return null;
     }
+}
+
+// 주소 끝을 가르는 글자는 lib/blob.ts의 hasInvalidBodyImage가 본문에서 주소를 자르는 글자와 같습니다.
+const BODY_IMAGE_URL_END = /[\s)>\]"']/;
+// 본문에 그 글자 그대로 적힌 주소인지 봅니다. 이스케이프나 문자 참조로 적은 주소는 파일 머리 검사가 읽지 못하므로 그리지 않습니다.
+function isWrittenInBody(content: string, src: string) {
+    if (BODY_IMAGE_URL_END.test(src)) return false;
+    for (
+        let at = content.indexOf(src);
+        at !== -1;
+        at = content.indexOf(src, at + 1)
+    ) {
+        const next = content[at + src.length];
+        if (next === undefined || BODY_IMAGE_URL_END.test(next)) return true;
+    }
+    return false;
 }
 
 // 라벨 항목은 `**채보 뷰어:** 설명`이나 `**채보 뷰어**: 설명`처럼 굵은 라벨과 `:`로 시작하는 문단이 둘 이상 이어지면
@@ -140,6 +170,37 @@ function rehypeLabelItems() {
     };
 }
 
+type MarkdownNode = {
+    type: string;
+    value?: string;
+    children?: MarkdownNode[];
+};
+
+// 인용이나 목록을 수천 겹 겹친 본문은 그리는 중에 스택이 넘쳐 화면이 열리지 않습니다. 이 깊이보다 깊은 가지는 글자만 남깁니다.
+const MAX_BODY_DEPTH = 32;
+// 가지를 재귀 없이 돕니다. 재귀로 돌면 여기서 먼저 스택이 넘칩니다.
+function remarkLimitDepth() {
+    return (tree: MarkdownNode) => {
+        const pending = [{ node: tree, depth: 0 }];
+        for (let entry = pending.pop(); entry; entry = pending.pop()) {
+            const { node, depth } = entry;
+            if (!node.children) continue;
+            if (depth < MAX_BODY_DEPTH) {
+                for (const child of node.children)
+                    pending.push({ node: child, depth: depth + 1 });
+                continue;
+            }
+            let text = "";
+            const rest = [...node.children].reverse();
+            for (let next = rest.pop(); next; next = rest.pop()) {
+                if (next.value) text += next.value;
+                if (next.children) rest.push(...[...next.children].reverse());
+            }
+            node.children = [{ type: "text", value: text }];
+        }
+    };
+}
+
 function nodeText(node: ReactNode): string {
     if (typeof node === "string" || typeof node === "number") return `${node}`;
     if (Array.isArray(node)) return node.map(nodeText).join("");
@@ -164,12 +225,16 @@ export default function AnnouncementBody({
 }) {
     let headingIndex = 0;
     const t = createTranslator(getMessages(locale));
+    const bodyImage = (src: string) => {
+        const image = announcementImage(src);
+        return image && isWrittenInBody(content, image) ? image : null;
+    };
     return (
         <div className="nl-announcement-body nl-body-reading">
             <Markdown
                 skipHtml
                 // 표와 취소선은 GFM 문법입니다.
-                remarkPlugins={[remarkGfm]}
+                remarkPlugins={[remarkGfm, remarkLimitDepth]}
                 rehypePlugins={[rehypeLabelItems]}
                 // 허용 목록 밖 요소(제목 h1 등)는 태그만 벗기고 글자는 남깁니다.
                 // 백틱으로 감싼 글자가 통째로 사라지던 문제가 있었습니다(v2.9.2 공지).
@@ -202,7 +267,7 @@ export default function AnnouncementBody({
                 ]}
                 urlTransform={(url, key) =>
                     key === "src"
-                        ? (announcementImage(url) ?? "")
+                        ? (bodyImage(url) ?? "")
                         : (announcementLink(url, locale, siteUrl)?.href ?? "")
                 }
                 components={{
@@ -306,9 +371,7 @@ export default function AnnouncementBody({
                     // 본문 폭, 모서리 6, 원래 비율로 그립니다. 설명([ ] 글)은 화면 읽기용으로만 씁니다.
                     img: ({ src, alt }) => {
                         const image =
-                            typeof src === "string"
-                                ? announcementImage(src)
-                                : null;
+                            typeof src === "string" ? bodyImage(src) : null;
                         return image ? (
                             // eslint-disable-next-line @next/next/no-img-element -- 글쓴이가 올린 크기 모르는 이미지라서 저장소 주소 그대로 씁니다
                             <img

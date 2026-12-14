@@ -151,6 +151,7 @@ const BODY_IMAGE_PREFIXES = ["announcements/", "events/"];
 
 // 본문에 새로 들어온 우리 공개 저장소 이미지가 실제 이미지인지 봅니다. 올리기 토큰은 형식 선언만 확인하므로 글을 저장할 때 파일 머리를 봅니다.
 // 고치기 전 본문에 이미 있던 주소는 다시 보지 않습니다. 화면이 그리지 않는 주소(다른 호스트, 다른 폴더)는 건너뜁니다.
+// 화면은 여기서 읽는 글자 그대로 적힌 주소만 그립니다. 주소 끝을 가르는 글자는 announcement-body.tsx의 BODY_IMAGE_URL_END와 같습니다.
 export async function hasInvalidBodyImage(content: string, previous = "") {
     const host = blobHostname("public");
     if (!host) return false;

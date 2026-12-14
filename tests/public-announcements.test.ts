@@ -283,6 +283,39 @@ describe("P11 restricted Markdown", () => {
         expect(html).not.toContain("other.public.blob");
         expect(html).not.toContain(":8443");
     });
+    it("renders a body image only when its address is written exactly as the save-time check reads it", () => {
+        vi.stubEnv("BLOB_PUBLIC_HOST", "abc.public.blob.vercel-storage.com");
+        const path = "/events/2/image-x.png";
+        for (const written of [
+            `https://ABC.public.blob.vercel-storage.com${path}`,
+            `https://abc.public.blob.vercel-storage.com:443${path}`,
+            `https://abc.public.blob.vercel-storage.com/.${path}`,
+            `https:\\/\\/abc.public.blob.vercel-storage.com${path}`,
+            `https://abc.public.blob.vercel-storage.com&#47;events/2/image-x.png`,
+            `https://abc.public.blob.vercel-storage.com/events/2/image-x&#46;png`,
+        ]) {
+            expect(render(`![지도](${written})`)).not.toContain("<img");
+            expect(render(`![지도][a]\n\n[a]: ${written}`)).not.toContain(
+                "<img"
+            );
+        }
+        const ours = `https://abc.public.blob.vercel-storage.com${path}`;
+        expect(render(`![지도][a]\n\n[a]: <${ours}> "지도"`)).toContain(
+            `src="${ours}"`
+        );
+    });
+    it("renders thousands of nested quotes or lists without overflowing the stack", () => {
+        const quotes = render(`${">".repeat(4990)} 깊은 인용`);
+        expect(quotes).toContain("깊은 인용");
+        expect(quotes.match(/<blockquote/g)!.length).toBeLessThan(40);
+        const lists = render(`${"- ".repeat(2400)}깊은 목록`);
+        expect(lists).toContain("깊은 목록");
+        expect(lists.match(/<ul/g)!.length).toBeLessThan(40);
+        // 평소 쓰는 깊이는 그대로 그립니다.
+        const nested = render("> - 하나\n>   - 둘\n>     - **셋**");
+        expect(nested.match(/<ul/g)).toHaveLength(3);
+        expect(nested).toContain("<strong>셋</strong>");
+    });
     it("renders no body images when our store host is not configured", () => {
         vi.stubEnv("BLOB_PUBLIC_HOST", "");
         const html = render(
@@ -364,4 +397,32 @@ describe("P11 restricted Markdown", () => {
     ])("rejects unsafe destination %s", (url) =>
         expect(announcementLink(url, "ko", "https://noslog.app")).toBeNull()
     );
+    it.each([
+        "/discord/start?mode=delete",
+        "/api/musecat/connect",
+        "/ko/api/musecat/connect",
+        "/oauth/authorize?client_id=musecat",
+        "/admin/users",
+        "/music/../discord/start",
+        "/%64iscord/start?mode=delete",
+        "https://noslog.app/discord/start?mode=delete",
+        "/%E0%A4%A",
+    ])(
+        "does not link to the same-site address %s that starts an action",
+        (url) =>
+            expect(announcementLink(url, "ko", "https://noslog.app")).toBeNull()
+    );
+    it("keeps page links, anchors and outside links", () => {
+        const link = (url: string) =>
+            announcementLink(url, "ja", "https://noslog.app");
+        expect(link("/music?q=a#top")).toEqual({
+            href: "/ja/music?q=a#top",
+            external: false,
+        });
+        expect(link("#section")).toEqual({ href: "#section", external: false });
+        expect(link("https://discord.com/invite/x")).toEqual({
+            href: "https://discord.com/invite/x",
+            external: true,
+        });
+    });
 });
