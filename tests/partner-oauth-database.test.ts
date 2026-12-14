@@ -500,5 +500,40 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             ).toBe(0);
             await revokeGrantByUser(userId, clientId);
         });
+
+        it("claims invalidation before revocation that has waited longer", async () => {
+            const now = Date.now();
+            const giveUpAt = new Date(now + 60 * 60 * 1000);
+            await db.partnerOutboxMessage.deleteMany({});
+            await db.partnerOutboxMessage.createMany({
+                data: [
+                    ...[3, 2].map((minutes) => ({
+                        clientId,
+                        kind: "revocation" as const,
+                        payload: {},
+                        giveUpAt,
+                        nextAttemptAt: new Date(now - minutes * 60 * 1000),
+                    })),
+                    {
+                        clientId,
+                        kind: "records_invalidation" as const,
+                        payload: {},
+                        giveUpAt,
+                        nextAttemptAt: new Date(now - 1000),
+                    },
+                ],
+            });
+            const sent: string[] = [];
+            const result = await dispatchPartnerOutbox({
+                limit: 1,
+                sender: async (message) => {
+                    sent.push(message.kind);
+                    return { kind: "delivered", status: 204 };
+                },
+            });
+            expect(result).toEqual({ claimed: 1, delivered: 1 });
+            expect(sent).toEqual(["records_invalidation"]);
+            await db.partnerOutboxMessage.deleteMany({});
+        });
     }
 );

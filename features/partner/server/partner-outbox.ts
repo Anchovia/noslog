@@ -112,8 +112,12 @@ export const sendToMusecat: PartnerSender = async (message) => {
     }
 };
 
-/** 보낼 때가 된 줄을 잠그고 가져옵니다(FOR UPDATE SKIP LOCKED로 여러 실행이 같은 줄을 집지 않게 합니다). */
+/**
+ * 보낼 때가 된 줄을 잠그고 가져옵니다(FOR UPDATE SKIP LOCKED로 여러 실행이 같은 줄을 집지 않게 합니다).
+ * 해제 알림은 받을 주소가 없어 한 시간마다 다시 대기하므로 무효화 알림 뒤에 집습니다. 쌓인 해제 알림이 무효화 알림을 밀어내지 못하게 합니다.
+ */
 async function claimDueMessages(limit: number) {
+    // TODO: 뮤즈캣 해제 주소가 정해져 sendToMusecat이 해제 알림을 보내게 되면 종류 순서를 뺍니다.
     const rows = await db.$queryRaw<{ id: string }[]>`
         UPDATE partner_outbox_messages
         SET locked_until = now() + make_interval(secs => ${LOCK_SECONDS})
@@ -122,7 +126,7 @@ async function claimDueMessages(limit: number) {
             WHERE status = 'pending'
               AND next_attempt_at <= now()
               AND (locked_until IS NULL OR locked_until < now())
-            ORDER BY next_attempt_at
+            ORDER BY (kind = 'revocation'), next_attempt_at
             LIMIT ${limit}
             FOR UPDATE SKIP LOCKED
         )
