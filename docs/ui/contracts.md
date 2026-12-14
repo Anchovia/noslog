@@ -74,7 +74,7 @@ Props의 타입과 기본값은 각 부품 소스가 원본이다. 여기에는 
   `PhotoViewer`는 사진 목록과 선택 인덱스·닫기 콜백을 표시한다. 음원이나 서버 저장을 추가하지 않는다.
 - `Avatar`·국가·검정·판정 표식은 표시용이다. 이미 주변 텍스트가 의미를 전달하면 장식으로 처리한다.
 - `LineChart`·`BarList`·`StackedBar`·`StatStrip`은 전달된 데이터 의미를 바꾸지 않는다. 빈 값·0·비공개를 호출부 계약대로 구분하고 정확한 텍스트/표를 유지한다.
-- `StatusMessage`·`ResultState`·`LoginPrompt`는 상태와 이미 번역된 안내를 받는다. `SkeletonText`·LoadingStatus는 같은 부품의 로딩 틀이다.
+- `StatusMessage`·`ResultState`는 상태와 이미 번역된 안내를 받는다. `SkeletonText`·LoadingStatus는 같은 부품의 로딩 틀이다.
   `AppToaster`가 있다고 모든 칸 오류를 토스트로 바꾸지 않는다.
 
 ## 기능 화면

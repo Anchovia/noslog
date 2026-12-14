@@ -45,15 +45,6 @@
         flex: 0 0 auto;
     }
 }
-/* 지표 전환 MetricSwitch는 2단 밑줄 탭의 촘촘한 변형입니다. 좁은 칸 여백은 12(랭킹 지표 줄이 396 이상이면 16)이고 짧은 라벨을 전환합니다. */
-.noslog-ui .nl-tabs .nl-metric-switch__item {
-    padding-inline: var(--nl-spacing-12);
-}
-@container metric-controls (min-width: 396px) {
-    .noslog-ui .nl-tabs .nl-metric-switch__item {
-        padding-inline: var(--nl-spacing-16);
-    }
-}
 @media (hover: hover) {
     .noslog-ui .nl-tabs__item:not(:disabled, [aria-disabled="true"]):hover {
         color: var(--nl-content-strong);

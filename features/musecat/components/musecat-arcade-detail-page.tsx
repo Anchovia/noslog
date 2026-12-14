@@ -87,7 +87,7 @@ const GAMES_SHOWN = 4;
  * 뮤즈캣 오락실 상세는 Google 지도, 카카오맵, 네이버 장소 화면 순서를 따릅니다.
  * 뒤로, 이름, 지역, 게임 수, 영업 상태, 사진 줄(네이버 지도 순서), 정보 줄(주소, 오늘 영업시간, 소셜, 전화), 게임(NOSTALGIA 카드, 다른 게임 줄),
  * 공지, 메모, 시설(있는 것만 태그), 위치 지도 순서로 놓고 하단 바에는 길찾기, 즐겨찾기, 고치기를 그대로 둡니다.
- * 구역 칩 줄은 두지 않고 내용이 없는 구역은 뺍니다. 값은 모두 토큰과 공용 부품(IconRow, SurfaceCard, StatusDot)으로 씁니다.
+ * 구역 칩 줄은 두지 않고 내용이 없는 구역은 뺍니다. 값은 모두 토큰과 공용 부품(IconRow, StatusDot)으로 씁니다.
  */
 export default function MusecatArcadeDetailPage({
     data,

@@ -1,21 +1,6 @@
-/* 면 카드 SurfaceCard는 안쪽 20에 안 세로 12를 둡니다. */
-.noslog-ui .nl-surface-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-space-group);
-    min-width: 0;
-    padding: calc(var(--nl-box-padding) - var(--nl-stroke-default));
-    /* 누르는 카드는 surface 면과 놓인 것 그림자와 모서리 box를 씁니다. 선 자리는 크기를 지키려고 투명으로 둡니다. */
-    border: var(--nl-stroke-default) solid transparent;
-    border-radius: var(--nl-box-radius);
-    background: var(--nl-surface-surface);
-    box-shadow: var(--nl-box-shadow);
-}
-
 .noslog-ui {
     --nl-inner-control-face: var(--nl-surface-elevated);
 }
-.noslog-ui .nl-surface-card,
 .noslog-ui .nl-dialog,
 .noslog-ui .nl-full-dialog,
 .noslog-ui .nl-detail-box,
