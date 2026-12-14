@@ -46,10 +46,10 @@ Grd·Rating 계산만 실패한 경우 다음 최근 연동은 새 플레이가 
 
 ## 검증
 
-로컬 DB 통합 테스트는 명시적으로 localhost 또는 127.0.0.1의 `noslog_recent_test` 데이터베이스만 허용한다:
+로컬 DB 통합 테스트는 `TEST_DATABASE_URL`의 호스트가 localhost 또는 127.0.0.1일 때만 실행한다:
 
 ```bash
-NOSLOG_RECENT_TEST_DATABASE_URL='postgresql://사용자@127.0.0.1:포트/noslog_recent_test' npx vitest run tests/recent-record-database.test.ts
+TEST_DATABASE_URL='postgresql://사용자@127.0.0.1:포트/noslog_recent_test' npx vitest run tests/recent-record-database.test.ts
 ```
 
 ## 최근 Grd 0 보완 (2026-09-20)
