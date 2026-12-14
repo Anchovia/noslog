@@ -8,7 +8,6 @@ export const PROFILE_PATTERN_AXES = [
     "offset",
     "chords",
 ] as const;
-export type ProfilePatternAxis = (typeof PROFILE_PATTERN_AXES)[number];
 
 const axisSchema = z.object({
     key: z.enum(PROFILE_PATTERN_AXES),

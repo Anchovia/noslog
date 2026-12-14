@@ -15,7 +15,7 @@ import { getUserProfileTag } from "@/lib/cache-tags";
 import db from "@/lib/db";
 import { logServerError } from "@/lib/observability/server";
 
-export interface ContributionAward {
+interface ContributionAward {
     userId: number;
     kind: ContributionKind;
     sourceKey: string;
@@ -61,8 +61,6 @@ export async function awardContribution(award: ContributionAward) {
         });
     }
 }
-
-export type { ContributionTotals };
 
 function emptyTotals(): ContributionTotals {
     return {

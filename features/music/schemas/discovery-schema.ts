@@ -220,5 +220,4 @@ export const discoveryPageSchema = discoveryCountsSchema.extend({
     nextOffset: z.number().int().nullable(),
 });
 export type DiscoveryCounts = z.infer<typeof discoveryCountsSchema>;
-export type DiscoveryResult = z.infer<typeof discoveryResultSchema>;
 export type DiscoveryPage = z.infer<typeof discoveryPageSchema>;

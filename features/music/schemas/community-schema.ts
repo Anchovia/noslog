@@ -250,7 +250,6 @@ export const communityDataSchema = z.object({
 
 export type PatternRatings = z.infer<typeof patternRatingsSchema>;
 export type PatternSummary = z.infer<typeof patternSummarySchema>;
-export type GoalVoteInput = z.infer<typeof goalVoteInputSchema>;
 export type CommunityMutation = z.infer<typeof communityMutationSchema>;
 export type CommunityData = z.infer<typeof communityDataSchema>;
 export type OpinionQuery = z.infer<typeof opinionQuerySchema>;
