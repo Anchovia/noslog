@@ -438,7 +438,7 @@ async function executeMutation(
     return { chartId };
 }
 
-// 한 줄을 덮어쓰거나 감사 기록을 남기는 쓰기는 스크립트 반복만 막는 한도로 셉니다(답글과 신고는 하루 한도가 따로 있습니다).
+// 한 줄을 덮어쓰거나 감사 기록을 남기는 쓰기와 신고는 스크립트 반복만 막는 한도로 셉니다(새 답글은 하루 한도가 따로 있습니다).
 const QUOTA_ACTIONS = new Set([
     "save-evaluation",
     "delete-evaluation",
@@ -447,6 +447,7 @@ const QUOTA_ACTIONS = new Set([
     "delete-vote",
     "helpful",
     "reply-like",
+    "report",
 ]);
 
 export async function mutateChartCommunity(input: unknown, userId: number) {

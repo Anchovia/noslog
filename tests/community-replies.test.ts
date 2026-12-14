@@ -374,6 +374,21 @@ describe("의견 답글", () => {
         expect(claim).not.toHaveBeenCalled();
     });
 
+    it("신고도 5분 한도에 닿으면 쓰지 않는다", async () => {
+        claim.mockResolvedValue({ allowed: false, grantId: null });
+        await expect(
+            mutateChartCommunity(
+                {
+                    action: "report",
+                    input: { evaluationId: 5, reason: "spam" },
+                },
+                ME
+            )
+        ).rejects.toMatchObject({ code: "rateLimited" });
+        expect(claim).toHaveBeenCalledWith(ME, "community-write");
+        expect(transaction).not.toHaveBeenCalled();
+    });
+
     it("운영자가 숨긴 의견은 평가를 지워도 행을 남겨 숨김을 유지한다", async () => {
         tx.communityChartEvaluation.findFirst.mockResolvedValue({ id: 5 });
         await mutateChartCommunity(
