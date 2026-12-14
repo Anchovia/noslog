@@ -80,6 +80,8 @@ function getFlag(country: string) {
 }
 // 공유 카드는 누구나 부를 수 있습니다. 사진 받기에 Discord 사진 복사와 같은 시간과 크기 상한을 둡니다.
 const AVATAR_TIMEOUT_MS = 10_000;
+// 글꼴에 없는 닉네임 글자는 그리기 엔진이 바깥 글꼴 서버에서 받아 오고 그 요청에는 시간 상한이 없습니다. 그리기 전체에 사진 받기와 같은 상한을 둡니다.
+const RENDER_TIMEOUT_MS = 10_000;
 
 // 사진은 형식과 상관없이 PNG로 바꿔서 넣습니다. 엔진이 webp를 못 읽어 카드가 통째로 실패했습니다.
 async function getAvatar(userId: number, avatar: string | null) {
@@ -177,7 +179,7 @@ async function renderProfileCard(
         getAvatar(id, profile.user.avatar),
         getFlag(getProfileCountryCode(profile.user.country)),
     ]);
-    return new ImageResponse(
+    const image = new ImageResponse(
         <ProfileCardImage
             user={profile.user}
             mode={mode}
@@ -193,4 +195,18 @@ async function renderProfileCard(
             headers,
         }
     );
+    // 응답을 흘려보내며 그리면 상한을 걸 수 없어 다 그린 뒤에 보냅니다.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const png = await Promise.race([
+        image.arrayBuffer(),
+        new Promise<null>((resolve) => {
+            timer = setTimeout(() => resolve(null), RENDER_TIMEOUT_MS);
+        }),
+    ]).finally(() => clearTimeout(timer));
+    if (!png)
+        return new Response("Gateway Timeout", {
+            status: 504,
+            headers: { "Cache-Control": "no-store" },
+        });
+    return new Response(png, { headers: image.headers });
 }
