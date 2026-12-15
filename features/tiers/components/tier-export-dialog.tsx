@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import ModalDialog from "@/components/ui/modal-dialog";
 import { LoadingStatus } from "@/components/ui/skeleton";
 import { StatusMessage } from "@/components/ui/status-message";
+import { seoulDateKey } from "@/features/contributions/contribution-level";
 import {
     tierBrowserListOptions,
     tierBrowserRecordsOptions,
@@ -54,16 +55,6 @@ function readOptions(): ExportOptions {
     } catch {
         return DEFAULT_OPTIONS;
     }
-}
-
-function seoulDate() {
-    // en-CA는 YYYY-MM-DD 꼴로 날짜를 만듭니다.
-    return new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Seoul",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-    }).format(new Date());
 }
 
 type Rendered = { jpeg: Blob; png: () => Promise<Blob | null>; url: string };
@@ -140,7 +131,7 @@ function TierExportPreview({
         ...conditions,
     ].join(" · ");
     const pickedKey = picked.join(",");
-    const date = seoulDate();
+    const date = seoulDateKey(new Date());
     const fileName = `noslog-${[
         query.mode,
         query.goal,

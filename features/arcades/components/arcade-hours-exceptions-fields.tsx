@@ -20,14 +20,8 @@ import {
     type ArcadeFormValues,
     type ArcadeValues,
 } from "@/features/arcades/schemas/arcade-schema";
+import { seoulDateKey } from "@/features/contributions/contribution-level";
 import { cn } from "@/lib/cn";
-
-// 새 예외 줄의 기본 날짜는 서버와 브라우저 시간대가 달라도 서울 기준 오늘입니다(en-CA는 YYYY-MM-DD 꼴입니다).
-function todayInSeoul() {
-    return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(
-        new Date()
-    );
-}
 
 /**
  * 날짜별 예외는 임시 휴무나 특별 영업시간처럼 그날만 요일 기본값과 다른 날입니다.
@@ -145,7 +139,7 @@ export default function ArcadeHoursExceptionsFields({
                 disabled={fields.length >= ARCADE_HOURS_EXCEPTION_MAX}
                 onClick={() =>
                     append({
-                        date: todayInSeoul(),
+                        date: seoulDateKey(new Date()),
                         closed: true,
                         open: "10:00",
                         close: "00:00",

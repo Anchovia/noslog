@@ -1,16 +1,8 @@
 import "server-only";
 
+import { seoulDateKey } from "@/features/contributions/contribution-level";
 import { writePlayerStats } from "@/features/sync/server/write-player-stats";
 import db from "@/lib/db";
-
-function getKoreanDate() {
-    return new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Seoul",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-    }).format(new Date());
-}
 
 export async function updateGrade(user_id: number) {
     const startTime = Date.now();
@@ -46,7 +38,7 @@ export async function updateGrade(user_id: number) {
 
     // 트랜잭션으로 모든 DB 작업을 원자적으로 처리합니다.
     await db.$transaction(async (tx) => {
-        const today = getKoreanDate();
+        const today = seoulDateKey(new Date());
         const day = new Date(`${today}T00:00:00Z`);
 
         // 그레이드는 player_stats에만 씁니다(User 옛 열 쓰기는 중단했습니다)
@@ -84,7 +76,7 @@ export async function updateGrade(user_id: number) {
  * 오늘 줄이 이미 있으면 그대로 둡니다(유일 키 UserBestGrade_user_id_day_key). 지금 값은 player_stats에서 읽습니다.
  */
 export async function keepTodayGrade(user_id: number) {
-    const today = getKoreanDate();
+    const today = seoulDateKey(new Date());
     await db.$executeRaw`
         INSERT INTO user_best_grades ("user_id", "day", "grade_basic", "grade_recital", "updated_at")
         SELECT "user_id", ${today}::date, COALESCE("grade_basic", 0), "grade_recital", CURRENT_TIMESTAMP

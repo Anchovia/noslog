@@ -18,6 +18,7 @@ import {
     type TierChangeImageData,
     tierChangeImageSchema,
 } from "@/features/announcements/schemas/tier-change-image-schema";
+import { seoulDateKey } from "@/features/contributions/contribution-level";
 import { searchPreviewOptions } from "@/features/music/api/search-preview";
 import type { MusicResult } from "@/features/music/schemas/music-result-schema";
 import type { SearchPreview } from "@/features/music/schemas/search-preview-schema";
@@ -53,12 +54,6 @@ function chartChoices(music: MusicResult) {
             : [];
     });
 }
-function today() {
-    return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(
-        new Date()
-    );
-}
-
 /** 공지 편집기의 생성 칸입니다. 미리보기는 로컬이며 명시적인 첨부만 onAttach를 호출합니다. */
 export default function TierChangeImageBuilder({
     locale,
@@ -83,7 +78,9 @@ export default function TierChangeImageBuilder({
     const id = useId();
     const [mode, setMode] = useState<TierMode>(initialData?.mode ?? "basic");
     const [goal, setGoal] = useState<TierGoal>(initialData?.goal ?? "pianist");
-    const [date, setDate] = useState(initialData?.date ?? today());
+    const [date, setDate] = useState(
+        initialData?.date ?? seoulDateKey(new Date())
+    );
     const [rows, setRows] = useState<DraftRow[]>(
         () =>
             initialData?.rows.map((row, index) => ({

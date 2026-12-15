@@ -16,15 +16,10 @@ import {
     ANNOUNCEMENT_LOCALE_LABELS,
     ANNOUNCEMENT_LOCALES,
 } from "@/features/announcements/schemas/announcement-schema";
+import { seoulDateKey } from "@/features/contributions/contribution-level";
 import type { Locale } from "@/lib/i18n/routing";
 
 type Preview = { locale: Locale; file: File; url: string };
-
-function today() {
-    return new Intl.DateTimeFormat("sv-SE", {
-        timeZone: "Asia/Seoul",
-    }).format(new Date());
-}
 
 export default function AnnouncementBannerBuilder({
     titles,
@@ -46,7 +41,7 @@ export default function AnnouncementBannerBuilder({
     const [headings, setHeadings] = useState<Partial<Record<Locale, string>>>(
         {}
     );
-    const [date, setDate] = useState(today);
+    const [date, setDate] = useState(() => seoulDateKey(new Date()));
     const [previews, setPreviews] = useState<Preview[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState<"generate" | "upload" | null>(null);
