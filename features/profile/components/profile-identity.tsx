@@ -3,7 +3,7 @@
 import { Check, ChevronDown, Lock, MapPin } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -37,6 +37,7 @@ import type {
     ProfileUser,
 } from "@/features/profile/types/profile";
 import { serializeGlobalRankingQuery } from "@/features/rankings/schemas/global-ranking-schema";
+import useCopied from "@/lib/hooks/use-copied";
 import { gradeBandTone, rankTone } from "@/lib/music/score-tone";
 
 /** 정보 줄 값입니다. 공개면 기본 글자색을 쓰고 본인에게만 보이는 값은 흐린 채로 두며 화면 읽기에는 `나에게만 보입니다`를 읽습니다. */
@@ -448,16 +449,11 @@ function AccountButton({
     onOpen?: () => void;
 }) {
     const t = useTranslations();
-    const [copied, setCopied] = useState(false);
-    useEffect(() => {
-        if (!copied) return;
-        const timer = window.setTimeout(() => setCopied(false), 2000);
-        return () => window.clearTimeout(timer);
-    }, [copied]);
+    const [copied, markCopied] = useCopied();
     function copy(value: string) {
         void navigator.clipboard.writeText(value).then(
             () => {
-                setCopied(true);
+                markCopied();
                 toast.success(t("profile.discordCopied"));
             },
             () => toast.error(t("common.copyFailed"))

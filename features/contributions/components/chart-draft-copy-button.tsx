@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { useTranslations } from "@/components/i18n/locale-provider";
 import Button from "@/components/ui/button";
+import useCopied from "@/lib/hooks/use-copied";
 
 /**
  * 에디터 주소를 복사합니다. 좁은 화면 안내(기여 입구 창, 에디터 자리)에서 넓은 화면으로 옮겨 열 때 씁니다.
@@ -19,12 +19,7 @@ export default function ChartDraftCopyButton({
     className?: string;
 }) {
     const t = useTranslations();
-    const [copied, setCopied] = useState(false);
-    useEffect(() => {
-        if (!copied) return;
-        const timer = window.setTimeout(() => setCopied(false), 2000);
-        return () => window.clearTimeout(timer);
-    }, [copied]);
+    const [copied, markCopied] = useCopied();
     return (
         <>
             <Button
@@ -33,10 +28,11 @@ export default function ChartDraftCopyButton({
                     const url = href
                         ? new URL(href, window.location.href).href
                         : window.location.href;
-                    void navigator.clipboard.writeText(url).then(
-                        () => setCopied(true),
-                        () => toast.error(t("tiers.linkCopyFailed"))
-                    );
+                    void navigator.clipboard
+                        .writeText(url)
+                        .then(markCopied, () =>
+                            toast.error(t("tiers.linkCopyFailed"))
+                        );
                 }}
             >
                 {copied ? t("common.copied") : t("contribution.entry.copyLink")}
