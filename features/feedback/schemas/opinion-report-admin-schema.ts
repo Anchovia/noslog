@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { positiveIntId } from "@/lib/forms/positive-int-id";
+
 // 채보 커뮤니티 의견과 답글의 신고 상태입니다. 신고가 쌓이기만 하고 보는 곳이 없어 관리자 피드백 화면에서 처리합니다.
 const OPINION_REPORT_STATUSES = ["pending", "resolved"] as const;
 
@@ -8,10 +10,7 @@ const opinionReportStatusSchema = z.enum(OPINION_REPORT_STATUSES, {
 });
 
 export const opinionReportStatusUpdateSchema = z.object({
-    reportId: z.coerce
-        .number({ error: "잘못된 신고입니다." })
-        .int("잘못된 신고입니다.")
-        .positive("잘못된 신고입니다."),
+    reportId: positiveIntId("잘못된 신고입니다."),
     status: opinionReportStatusSchema,
 });
 

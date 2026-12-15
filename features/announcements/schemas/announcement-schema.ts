@@ -5,6 +5,7 @@ import {
     type AnnouncementCategory,
 } from "@/features/announcements/schemas/public-announcement-schema";
 import { createPollFormValueSchema } from "@/features/polls/schemas/poll-schema";
+import { positiveIntId } from "@/lib/forms/positive-int-id";
 import { type Locale, SUPPORTED_LOCALES } from "@/lib/i18n/routing";
 
 export const ANNOUNCEMENT_TITLE_MAX_LENGTH = 80;
@@ -184,10 +185,7 @@ export function announcementMissingBannerLocales(
     });
 }
 
-export const announcementIdSchema = z.coerce
-    .number({ error: "잘못된 공지사항입니다." })
-    .int("잘못된 공지사항입니다.")
-    .positive("잘못된 공지사항입니다.");
+export const announcementIdSchema = positiveIntId("잘못된 공지사항입니다.");
 
 export const announcementUpdateSchema = announcementFormSchema.safeExtend({
     id: announcementIdSchema,

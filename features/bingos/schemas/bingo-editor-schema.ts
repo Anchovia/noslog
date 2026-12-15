@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { positiveIntId } from "@/lib/forms/positive-int-id";
+
 export const BINGO_CELL_COUNT = 25;
 
 const bingoStatusSchema = z.enum(["draft", "published", "archived"], {
@@ -143,10 +145,7 @@ export const bingoFormSchema = z
         }
     });
 
-const bingoIdSchema = z.coerce
-    .number({ error: "잘못된 빙고입니다." })
-    .int("잘못된 빙고입니다.")
-    .positive("잘못된 빙고입니다.");
+const bingoIdSchema = positiveIntId("잘못된 빙고입니다.");
 
 export const bingoSaveSchema = bingoFormSchema.and(
     z.object({ id: bingoIdSchema.optional() })

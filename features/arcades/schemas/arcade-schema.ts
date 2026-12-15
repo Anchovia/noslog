@@ -22,6 +22,7 @@ import {
     inferLegacyArcadeRegion,
     isArcadeRegion,
 } from "@/features/arcades/arcade-regions";
+import { positiveIntId } from "@/lib/forms/positive-int-id";
 
 export const ARCADE_NAME_MAX_LENGTH = 80;
 export const ARCADE_ADDRESS_MAX_LENGTH = 160;
@@ -476,10 +477,7 @@ function normalizeArcadeInput(data: ArcadeBaseInput) {
     };
 }
 
-const arcadeIdSchema = z.coerce
-    .number({ error: "잘못된 오락실입니다." })
-    .int("잘못된 오락실입니다.")
-    .positive("잘못된 오락실입니다.");
+const arcadeIdSchema = positiveIntId("잘못된 오락실입니다.");
 
 export const arcadeFormSchema = arcadeBaseSchema
     .superRefine(validateArcadeInput)

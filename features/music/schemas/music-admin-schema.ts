@@ -1,9 +1,8 @@
 import { z } from "zod";
 
-const positiveIdSchema = z.coerce
-    .number({ error: "잘못된 채보입니다." })
-    .int("잘못된 채보입니다.")
-    .positive("잘못된 채보입니다.");
+import { positiveIntId } from "@/lib/forms/positive-int-id";
+
+const positiveIdSchema = positiveIntId("잘못된 채보입니다.");
 
 const musicIndexSchema = z.string().trim().min(1, "잘못된 악곡입니다.");
 

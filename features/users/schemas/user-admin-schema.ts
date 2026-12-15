@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { positiveIntId } from "@/lib/forms/positive-int-id";
+
 const USER_ROLES = ["user", "admin"] as const;
 const USER_ADMIN_STATES = ["all", "attention"] as const;
 
@@ -16,10 +18,7 @@ const userAdminFilterSchema = z.object({
     state: userAdminStateSchema,
 });
 
-const userIdSchema = z.coerce
-    .number({ error: "잘못된 사용자입니다." })
-    .int("잘못된 사용자입니다.")
-    .positive("잘못된 사용자입니다.");
+const userIdSchema = positiveIntId("잘못된 사용자입니다.");
 
 export const userRoleUpdateSchema = z.object({
     userId: userIdSchema,
