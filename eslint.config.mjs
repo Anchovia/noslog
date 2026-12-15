@@ -9,7 +9,7 @@ import storybook from "eslint-plugin-storybook";
 import architecture from "./tooling/eslint/architecture.mjs";
 
 export default defineConfig([
-    globalIgnores(["storybook-static/**"]),
+    globalIgnores(["storybook-static/**", ".claude/worktrees/**"]),
     ...tanstackQuery.configs["flat/recommended"],
     {
         extends: [...nextCoreWebVitals, ...nextTypescript],
