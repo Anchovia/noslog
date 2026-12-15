@@ -7,15 +7,10 @@ import {
     useQuery,
 } from "@tanstack/react-query";
 import { Grid3x3, LayoutGrid, List, ListFilter } from "lucide-react";
-import { useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
-import {
-    useLocale,
-    useLocalizedHref,
-    useTranslations,
-} from "@/components/i18n/locale-provider";
+import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import PageContainer from "@/components/layout/page-container";
 import ActionButton from "@/components/ui/action-button";
 import AppliedTokens from "@/components/ui/applied-tokens";
@@ -37,6 +32,9 @@ import DiscoveryFilters, {
 import MusicResultCard, {
     MusicResultCardSkeleton,
 } from "@/features/music/components/music-result-card";
+import useDiscoveryUrl, {
+    useRememberDiscoverySearch,
+} from "@/features/music/hooks/use-discovery-url";
 import type {
     DiscoveryPage as DiscoveryPageData,
     DiscoveryQuery,
@@ -45,8 +43,6 @@ import {
     discoveryFilterCount,
     discoveryLevelBounds,
     discoveryQuerySchema,
-    discoverySearchParams,
-    parseDiscoverySearchParams,
 } from "@/features/music/schemas/discovery-schema";
 import type { MusicSearchFormValues } from "@/features/music/schemas/music-search-schema";
 import { musicSearchSchema } from "@/features/music/schemas/music-search-schema";
@@ -71,35 +67,23 @@ export default function DiscoveryPage({
 }) {
     const t = useTranslations();
     const locale = useLocale();
-    const href = useLocalizedHref();
-    const params = useSearchParams();
-    const serialized = params.toString();
-    const query = useMemo(() => {
-        const parsed = parseDiscoverySearchParams(
-            Object.fromEntries(new URLSearchParams(serialized))
-        );
-        return accountId
-            ? parsed
-            : {
-                  ...parsed,
-                  records: [],
-                  missMin: undefined,
-                  missMax: undefined,
-                  sort: parsed.sort === "recent" ? undefined : parsed.sort,
-              };
-    }, [serialized, accountId]);
     const wide = useWideLayout();
     // 결과 수 줄은 672 이상(중간, 넓은 폭)에 있고 좁은 폭에만 없습니다.
     const summaryShown = useMediaQuery("(min-width: 672px)");
     const [open, setOpen] = useState(false);
     if (wide && open) setOpen(false);
+    const {
+        query,
+        rangeDraft,
+        commit,
+        scheduleSearch,
+        cancelSearch,
+        changeRange,
+    } = useDiscoveryUrl({ accountId, open });
     const summaryRef = useRef<HTMLElement | null>(null);
     const focusCommittedSummary = useRef(false);
     const [draft, setDraft] = useState(query);
-    const [rangeDraft, setRangeDraft] = useState<DiscoveryQuery | null>(null);
     const [announcement, setAnnouncement] = useState("");
-    const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const rangeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const composing = useRef(false);
     const results = useRef<HTMLDivElement>(null);
     const progress = useRef<HTMLDivElement>(null);
@@ -158,15 +142,7 @@ export default function DiscoveryPage({
     useEffect(() => {
         reset({ search: query.q });
     }, [query.q, reset]);
-    // 상세 페이지의 뒤로가기가 이 조건으로 돌아오도록 남깁니다(오락실 discoveryQuery 선례)
-    useEffect(() => {
-        try {
-            sessionStorage.setItem(
-                "noslog:music-discovery",
-                window.location.search
-            );
-        } catch {}
-    }, [queryKey]);
+    useRememberDiscoverySearch(queryKey);
     useEffect(() => {
         const intent = appendedFocus.current;
         if (!intent) return;
@@ -183,45 +159,7 @@ export default function DiscoveryPage({
             appendedFocus.current = null;
         }
     }, [items.length, queryKey, collection.isFetchingNextPage]);
-    useEffect(
-        () => () => {
-            if (searchTimer.current) clearTimeout(searchTimer.current);
-            if (rangeTimer.current) clearTimeout(rangeTimer.current);
-        },
-        []
-    );
 
-    function commit(next: DiscoveryQuery, replace = false) {
-        if (!discoveryQuerySchema.safeParse(next).success) return;
-        if (searchTimer.current) clearTimeout(searchTimer.current);
-        if (rangeTimer.current) clearTimeout(rangeTimer.current);
-        const urlParams = discoverySearchParams(next);
-        const url = href(`/music${urlParams.size ? `?${urlParams}` : ""}`);
-        if (`${window.location.pathname}${window.location.search}` === url)
-            return;
-        window.history[replace || open ? "replaceState" : "pushState"](
-            {},
-            "",
-            url
-        );
-    }
-    function scheduleSearch(value: string) {
-        if (searchTimer.current) clearTimeout(searchTimer.current);
-        searchTimer.current = setTimeout(
-            () => commit({ ...query, q: value.trim() }, true),
-            300
-        );
-    }
-    function changeRange(next: DiscoveryQuery, immediate = false) {
-        setRangeDraft(next);
-        if (rangeTimer.current) clearTimeout(rangeTimer.current);
-        const apply = () => {
-            commit(next);
-            setRangeDraft(null);
-        };
-        if (immediate) apply();
-        else rangeTimer.current = setTimeout(apply, 300);
-    }
     function handleOpen(next: boolean) {
         if (next) setDraft(query);
         setOpen(next);
@@ -407,7 +345,7 @@ export default function DiscoveryPage({
                         event.preventDefault();
                         return;
                     }
-                    if (searchTimer.current) clearTimeout(searchTimer.current);
+                    cancelSearch();
                     void handleSubmit(({ search }) =>
                         commit({ ...query, q: search?.trim() ?? "" })
                     )(event);
@@ -422,8 +360,7 @@ export default function DiscoveryPage({
                     placeholder={t("discovery.musicPlaceholder")}
                     clearLabel={t("discovery.clearQuery")}
                     onClear={() => {
-                        if (searchTimer.current)
-                            clearTimeout(searchTimer.current);
+                        cancelSearch();
                         reset({ search: "" });
                         commit({ ...query, q: "" });
                     }}
@@ -434,8 +371,7 @@ export default function DiscoveryPage({
                     }}
                     onCompositionStart={() => {
                         composing.current = true;
-                        if (searchTimer.current)
-                            clearTimeout(searchTimer.current);
+                        cancelSearch();
                     }}
                     onCompositionEnd={(event) => {
                         composing.current = false;
