@@ -2,6 +2,7 @@ import "server-only";
 
 import { unstable_cache } from "next/cache";
 
+import { examAchievementGradeSelect } from "@/features/exams/exam-grades";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
 import { approvedMusicTranslationsSelect } from "@/lib/i18n/music-title";
@@ -99,7 +100,7 @@ export async function getUserExamState(
                 examAchievements: {
                     select: {
                         examId: true,
-                        exam: { select: { mode: true, grade: true } },
+                        ...examAchievementGradeSelect.select,
                     },
                 },
             },

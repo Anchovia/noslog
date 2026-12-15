@@ -3,6 +3,7 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 
 import { getExamEligibility } from "@/features/exams/exam-eligibility";
+import { examAchievementGradeSelect } from "@/features/exams/exam-grades";
 import {
     createExamProofSubmissionSchema,
     createExamProofUploadRequestSchema,
@@ -84,9 +85,7 @@ async function getAvailableExam(examId: number, userId: number) {
         select: {
             nostalgiaName: true,
             stats: { select: STATS_GRADE_SELECT },
-            examAchievements: {
-                select: { exam: { select: { mode: true, grade: true } } },
-            },
+            examAchievements: examAchievementGradeSelect,
         },
     });
     const user = userRow && withStatsGrades(userRow);
