@@ -5,8 +5,8 @@ import { Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 /**
- * 숫자 스테퍼(Apple 스테퍼, 대수처럼 작은 정수): −, 값(+ 단위), + 한 줄.
- * 높이 = 컨트롤 높이, 버튼 = 정사각, 경계 = 입력칸 선, 모서리 control. 값 바뀜은 화면 읽기에 알린다
+ * 숫자 스테퍼입니다(Apple 스테퍼이며 대수처럼 작은 정수를 다룹니다). 빼기, 값(단위 포함), 더하기를 한 줄에 놓습니다.
+ * 높이는 컨트롤 높이이고 버튼은 정사각이며 경계는 입력칸 선이고 모서리는 control입니다. 값이 바뀌면 화면 읽기에 알립니다.
  */
 export default function Stepper({
     value,
@@ -24,7 +24,7 @@ export default function Stepper({
     onValueChange: (value: number) => void;
     min?: number;
     max?: number;
-    /** 값 뒤 단위(대, 개) */
+    /** 값 뒤에 붙는 단위입니다(대, 개) */
     unit?: string;
     decrementLabel: string;
     incrementLabel: string;

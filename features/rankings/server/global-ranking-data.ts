@@ -38,7 +38,7 @@ const playerFields = {
     hidePlayScores: true,
     examAchievements: examAchievementGradeSelect,
 } as const;
-// hidden = 점수 비공개: 캐시에는 담아 두되 응답 전에 뺀다(본인이 볼 때만 남김)
+// hidden은 점수 비공개입니다. 캐시에는 담아 두되 응답 전에 뺍니다(본인이 볼 때만 남깁니다).
 type PopulationRow = Omit<GlobalRankingRow, "rank"> & {
     rawValue: number;
     hidden: boolean;
@@ -76,8 +76,8 @@ const getPublicRankingPopulation = unstable_cache(
                 })),
             };
         }
-        // 레이팅은 사람마다 저장해 둔 값을 읽는다. 표가 비었거나 기준(서열 상수, 계산식)이
-        // 바뀌었으면 여기서 한 번 모두 다시 센다. 배포 뒤 첫 방문, 서열표 저장 뒤 after() 가 끝나기 전
+        // 레이팅은 사람마다 저장해 둔 값을 읽습니다. 표가 비었거나 기준(서열 상수, 계산식)이
+        // 바뀌었으면 여기서 한 번 모두 다시 셉니다. 배포 뒤 첫 방문이나 서열표 저장 뒤 after()가 끝나기 전에 일어날 수 있습니다.
         const basis = await getRatingBasis(mode);
         if (!basis) return { status: "unavailable", rows: [] };
         const readStored = () =>
@@ -155,7 +155,7 @@ export async function getGlobalRankingPage(
         if (!index || row.value !== rows[index - 1].value) rank = index + 1;
         return { ...row, rank };
     });
-    // 순위는 전체 줄 기준 그대로 두고 맞는 줄만 거른다
+    // 순위는 전체 줄 기준 그대로 두고 맞는 줄만 거릅니다.
     const needle = (query.q ?? "").normalize("NFKC").toLocaleLowerCase();
     const shownRows = needle
         ? rankedRows.filter((row) =>
@@ -177,7 +177,7 @@ export async function getGlobalRankingPage(
         (page - 1) * GLOBAL_RANKING_PAGE_SIZE,
         page * GLOBAL_RANKING_PAGE_SIZE
     );
-    // 기여 라벨은 캐시 밖에서 보이는 줄만: 적립되면 바로 바뀐다
+    // 기여 라벨은 캐시 밖에서 보이는 줄에만 붙입니다. 적립되면 바로 바뀝니다.
     const labels = await getNameLabels([
         ...pageRows.map((row) => row.id),
         ...(myIndex < 0 ? [] : [shownRows[myIndex].id]),
@@ -192,7 +192,7 @@ export async function getGlobalRankingPage(
             ...row,
             label: labels.get(row.id) ?? null,
         })),
-        // Containing page uses stable row position: a shared rank can span multiple pages.
+        // 그 행이 든 쪽은 안정된 행 위치로 정합니다. 같은 순위가 여러 쪽에 걸칠 수 있기 때문입니다.
         currentUser:
             myIndex < 0
                 ? null
@@ -205,9 +205,9 @@ export async function getGlobalRankingPage(
 }
 
 /**
- * 프로필 머리 수치 상자 「NosLog 레이팅」: 랭킹 페이지와 같은 캐시된 레이팅 집계에서 내 값, 자리만.
- * 순위: 점수를 공개한 다른 플레이어 중 반올림 레이팅이 나보다 높은 수 + 1(공동 순위는 랭킹 표와 같다),
- * 국가는 같은 국가 코드끼리. 집계에 없으면(레이팅 0, 기준표가 없다) null
+ * 프로필 머리 수치 상자의 NosLog 레이팅입니다. 랭킹 페이지와 같은 캐시된 레이팅 집계에서 내 값과 자리만 가져옵니다.
+ * 순위는 점수를 공개한 다른 플레이어 중 반올림 레이팅이 나보다 높은 수에 1을 더한 값입니다(공동 순위는 랭킹 표와 같습니다).
+ * 국가 순위는 같은 국가 코드끼리 셉니다. 집계에 없으면(레이팅 0이거나 기준표가 없으면) null입니다.
  */
 export async function getProfileRatingStanding(
     userId: number,
@@ -225,7 +225,7 @@ export async function getProfileRatingStanding(
         rows.filter((row) => row.value > me.value).length + 1;
     return {
         value: me.value,
-        /** 프로필 머리는 Grd 처럼 소수 둘째 자리까지 보여 준다. 순위 계산은 반올림 값 그대로 */
+        /** 프로필 머리는 Grd처럼 소수 둘째 자리까지 보여 줍니다. 순위 계산은 반올림 값 그대로 합니다. */
         exactValue: me.rawValue,
         world: position(others),
         country: country

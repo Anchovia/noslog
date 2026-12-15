@@ -16,7 +16,7 @@ import { serializeTierBrowserQuery } from "@/features/tiers/schemas/tier-browser
 import { hasFullComboLamp, isPianist } from "@/lib/music/clear-mark";
 import { isTierGoalAchieved } from "@/lib/tiers/tier-scope";
 
-// 375 미만 4열 카드(66)는 「Expert 10」 판을 못 담아 약칭: 악곡 상세 난이도 선택과 같은 N, H, EX, R
+// 375 미만 4열 카드(66)는 Expert 10 판을 못 담아 약칭을 씁니다. 악곡 상세 난이도 선택과 같은 N, H, EX, R입니다.
 const shortDifficulty: Record<string, string> = {
     Normal: "N",
     Hard: "H",
@@ -25,8 +25,8 @@ const shortDifficulty: Record<string, string> = {
 };
 
 /**
- * 자켓 위 띠 값: 목록 보기 기여와 같은 형식(공식 Grd 소수 둘째 자리).
- * 고른 값이 없는 곡(미플레이, 공식 Grd 미수집, 상수가 없다)은 띠 없음: 다른 값으로 채우지 않는다
+ * 자켓 위 띠 값입니다. 목록 보기 기여와 같은 형식(공식 Grd 소수 둘째 자리)을 씁니다.
+ * 고른 값이 없는 곡(미플레이, 공식 Grd 미수집, 상수가 없는 곡)은 띠를 없애고 다른 값으로 채우지 않습니다.
  */
 export function tierStripValue(
     record: TierBrowserEntry["record"],
@@ -51,13 +51,13 @@ function useTierEntry(
     const { chart, record } = entry;
     const pianist = Boolean(record && isPianist(record.fc_type, record.score));
     const fc = Boolean(record && hasFullComboLamp(record.fc_type) && !pianist);
-    // 기록이 없으면 점수 자리는 비운다. 스크린 리더 이름에는 「미플레이」 를 그대로 둔다
+    // 기록이 없으면 점수 자리는 비웁니다. 스크린 리더 이름에는 미플레이를 그대로 둡니다.
     const score = record ? record.score.toLocaleString(locale) : "";
     const spokenScore = record ? score : t("tiers.unplayed");
-    // 이 표 기준(S, 990k, Pianist)을 달성했는가: 테두리와 점수가 그 표의 기준 색을 쓴다
+    // 이 표 기준(S, 990k, Pianist)을 달성했는지 따집니다. 테두리와 점수가 그 표의 기준 색을 씁니다.
     const goalAchieved = signedIn && isTierGoalAchieved(record, query.goal);
-    // 테두리: 달성 + FC = 초록, 기준 색 그라데이션, 달성 = 기준 색(Pianist 는 퍼펙트라 FC 여도 기준 색 하나).
-    // 달성 못 한 FC 는 테두리가 없다
+    // 테두리는 달성에 FC가 겹치면 초록, 기준 색 그라데이션이고 달성이면 기준 색입니다(Pianist는 퍼펙트라 FC여도 기준 색 하나입니다).
+    // 달성하지 못한 FC는 테두리가 없습니다.
     const achievement = goalAchieved ? (fc ? "goal-fc" : "goal") : undefined;
     const strip = signedIn ? tierStripValue(record, locale) : null;
     const stripLabel = strip ? ` · ${t("rankings.metric.grade")} ${strip}` : "";
@@ -86,8 +86,8 @@ function useTierEntry(
 }
 
 /**
- * 격자 보기 카드: 자켓 1:1, 오른쪽 아래 난이도 판, 로그인하면 아래 점수(달성하면 기준 색),
- * 자켓 위 띠(공식 Grd, 레이팅), 목표 미달성은 자켓 흑백
+ * 격자 보기 카드는 자켓 1:1에 오른쪽 아래 난이도 판을 두고, 로그인하면 아래에 점수(달성하면 기준 색)를 보여 줍니다.
+ * 자켓 위에는 띠(공식 Grd, 레이팅)를 두고 목표 미달성은 자켓을 흑백으로 바꿉니다.
  */
 export default function TierBrowserCard({
     entry,
@@ -142,8 +142,8 @@ export default function TierBrowserCard({
                     data-achievement={achievement}
                     aria-hidden
                 />
-                {/* 자켓 위에는 오른쪽 아래 난이도 판만: 같은 구간에 한 곡의 여러 난이도가 있어도 구분되게.
-                    등급 메달, FC 마크는 테두리와 점수 색이 대신한다 */}
+                {/* 자켓 위에는 오른쪽 아래 난이도 판만 둡니다. 같은 구간에 한 곡의 여러 난이도가 있어도 구분되게 하려는 것입니다.
+                    등급 메달과 FC 마크는 테두리와 점수 색이 대신합니다. */}
                 <span
                     className="nl-tier-card__difficulty nl-tag-label"
                     data-difficulty={chart.difficulty.toLowerCase()}
@@ -176,8 +176,8 @@ export default function TierBrowserCard({
 }
 
 /**
- * 목록 보기 행: 자켓 48(채보 발견 채보 묶음과 같은 크기, 모서리 4), 곡 이름, 난이도,
- * 로그인하면 오른쪽에 점수(달성하면 기준 색)와 공식 Grd(없으면 NosLog 레이팅) 기여. 행 = 48 + 위아래 8, 아래 구분선
+ * 목록 보기 행은 자켓 48(채보 발견 채보 묶음과 같은 크기, 모서리 4), 곡 이름, 난이도를 둡니다.
+ * 로그인하면 오른쪽에 점수(달성하면 기준 색)와 공식 Grd(없으면 NosLog 레이팅) 기여를 둡니다. 행은 48에 위아래 8을 더한 높이이고 아래에 구분선을 둡니다.
  */
 export function TierBrowserRow({
     entry,
@@ -245,7 +245,7 @@ export function TierBrowserRow({
             </MusicJacket>
             <span className="nl-tier-row__name">
                 <span className="nl-emphasis-label">{chart.music.title}</span>
-                {/* 난이도명, 레벨 모두 난이도 색 글자(DISC-45, 다른 결과 화면과 같은 nl-level-- 클래스) */}
+                {/* 난이도명과 레벨은 모두 난이도 색 글자입니다(DISC-45, 다른 결과 화면과 같은 nl-level-- 클래스) */}
                 <span className="nl-metadata">
                     <span
                         className={`nl-level--${chart.difficulty.toLowerCase()}`}
@@ -283,7 +283,7 @@ export function TierBrowserRow({
 }
 
 /**
- * 서열 카드 스켈레톤: 같은 카드 틀(자켓 1:1, 사이 4)에 자켓, 점수 자리
+ * 서열 카드 스켈레톤은 같은 카드 틀(자켓 1:1, 사이 4)에 자켓과 점수 자리를 둡니다.
  */
 export function TierBrowserCardSkeleton({ signedIn }: { signedIn: boolean }) {
     return (
@@ -296,7 +296,7 @@ export function TierBrowserCardSkeleton({ signedIn }: { signedIn: boolean }) {
     );
 }
 
-/** 목록 행 스켈레톤: 같은 행 틀에 자켓, 이름, 난이도, (로그인하면) 점수, 기여 자리 */
+/** 목록 행 스켈레톤은 같은 행 틀에 자켓, 이름, 난이도, (로그인하면) 점수, 기여 자리를 둡니다. */
 export function TierBrowserRowSkeleton({ signedIn }: { signedIn: boolean }) {
     return (
         <div className="nl-tier-row nl-bleed-row" aria-hidden="true">

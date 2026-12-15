@@ -11,8 +11,8 @@ import type { PublicArcade } from "@/features/arcades/schemas/public-arcade-sche
 const dayKeys = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
 /**
- * 오늘부터 7일: 요일, 날짜와 함께, 오늘 줄은 굵게. 토요일, 일요일은 줄 전체 파랑, 빨강(지도 서비스 관례). 날짜별 예외(임시 휴무 등)가 그 날짜 줄에 그대로 보인다.
- * 마감은 요약 줄과 같은 표기(자정 24:00, 넘기면 다음 날 시각)
+ * 오늘부터 7일을 요일과 날짜와 함께 보여 주고 오늘 줄은 굵게 씁니다. 토요일과 일요일은 줄 전체를 파랑과 빨강으로 칠합니다(지도 서비스 관례). 날짜별 예외(임시 휴무 등)가 그 날짜 줄에 그대로 보입니다.
+ * 마감은 요약 줄과 같은 표기(자정 24:00, 넘기면 다음 날 시각)를 씁니다.
  */
 export default function ArcadeHours({
     arcade,

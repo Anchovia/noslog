@@ -3,9 +3,9 @@ import path from "node:path";
 
 import sharp from "sharp";
 
-// 로컬 자켓 PNG, WebP(긴 변 512px, 품질 80): 162MB 가 약 14.5MB 로 준다.
-// 가장 크게 보이는 곳이 악곡 상세 머리(272px)라 고해상도 화면에서도 512px 면 충분하다.
-// 새 PNG 자켓을 public/bg 에 넣은 뒤 이 스크립트를 돌리면 WebP 로 바꾸고 원본 PNG 는 지운다
+// 로컬 자켓 PNG를 WebP(긴 변 512px, 품질 80)로 바꿉니다. 162MB가 약 14.5MB로 줄어듭니다.
+// 가장 크게 보이는 곳이 악곡 상세 머리(272px)라 고해상도 화면에서도 512px 면 충분합니다.
+// 새 PNG 자켓을 public/bg에 넣은 뒤 이 스크립트를 돌리면 WebP로 바꾸고 원본 PNG는 지웁니다.
 const MAX_SIZE = 512;
 const QUALITY = 80;
 const directory = path.join(process.cwd(), "public", "bg");
@@ -38,8 +38,8 @@ console.info(
     `Converted ${pngs.length} jackets: ${mb(before)}MB → ${mb(after)}MB`
 );
 
-// 작은 칸용 축소판: 목록, 카드(44~111px)는 512px 원본 대신 이것을 받는다(img srcset, sizes=auto).
-// public/bg/{128,256}/{index}.webp, 없는 것만 만든다
+// 작은 칸용 축소판입니다. 목록과 카드(44~111px)는 512px 원본 대신 이것을 받습니다(img srcset, sizes=auto).
+// public/bg/{128,256}/{index}.webp로 만들고, 없는 것만 만듭니다.
 const THUMB_SIZES = [128, 256];
 const webps = (await readdir(directory)).filter((name) =>
     name.toLowerCase().endsWith(".webp")

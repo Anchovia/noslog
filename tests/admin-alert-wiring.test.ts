@@ -79,8 +79,8 @@ describe("운영자 알림을 거는 자리", () => {
     });
 
     it("처리 중 실패한 동기화를 기록하면 알린다", async () => {
-        await failSyncAttempt(7, "오류");
-        expect(mocks.notify).toHaveBeenCalledWith("syncFailed");
+        await failSyncAttempt(7, 2, "오류");
+        expect(mocks.notify).toHaveBeenCalledWith("syncFailed", 2);
     });
 
     it("처리 시간이 지난 이전 시도를 실패로 닫으면 알리고, 그냥 새 시도면 알리지 않는다", async () => {
@@ -91,7 +91,7 @@ describe("운영자 알림을 거는 자리", () => {
         });
         await createSyncAttempt(1, "recent", 0);
         expect(mocks.notify).toHaveBeenCalledTimes(1);
-        expect(mocks.notify).toHaveBeenCalledWith("syncFailed");
+        expect(mocks.notify).toHaveBeenCalledWith("syncFailed", 1);
 
         mocks.notify.mockClear();
         mocks.dataSyncFindFirst.mockResolvedValueOnce(null);

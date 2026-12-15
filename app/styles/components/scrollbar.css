@@ -1,4 +1,4 @@
-/* 쪽 전체(html) 막대는 건드리지 않아 OS 기본 다크 트랙이 늘 보인다 */
+/* 쪽 전체(html) 막대는 건드리지 않아 OS 기본 다크 트랙이 늘 보입니다. */
 .noslog-ui * {
     scrollbar-color: transparent transparent;
 }

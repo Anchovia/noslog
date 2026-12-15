@@ -77,7 +77,7 @@ export interface AnnouncementEditorData {
         Locale,
         { title: string; content: string; bannerUrl: string }
     >;
-    /** 글에 딸린 투표: 없으면 null, 표가 들어왔으면 votes 로 잠근다 */
+    /** 글에 딸린 투표입니다. 없으면 null이고 표가 들어왔으면 votes로 잠급니다. */
     poll?: { input: PollInput; votes: number } | null;
 }
 
@@ -96,7 +96,7 @@ export const emptyAnnouncementEditorData: AnnouncementEditorData = {
     },
 };
 
-// 게시 창에 있는 칸: 이 칸에 오류가 나면 창을 열어 보여 준다
+// 게시 창에 있는 칸에 오류가 나면 창을 열어 보여 줍니다.
 const DIALOG_FIELDS = [
     "publicSlug",
     "placement",
@@ -133,22 +133,22 @@ const EDITOR_LABELS: MarkdownEditorLabels = {
     uploadFailed: "이미지를 올리지 못했습니다.",
 };
 
-// 본문 이미지 한 장: 한 장 전용 토큰으로 공개 저장소에 바로 올리고 주소를 돌려준다
+// 본문 이미지 한 장은 한 장 전용 토큰으로 공개 저장소에 바로 올리고 주소를 돌려줍니다.
 async function uploadAnnouncementImage(file: File) {
     const upload = await requestAnnouncementImageUpload(file.type);
     if (!upload.success) throw new Error(upload.message);
     return uploadGrantedImage(file, upload, "public");
 }
 
-// 글쓴이가 고른 사진은 다시 그려 메타데이터를 지운다. 서열 이미지는 이 화면이 그린 PNG 라 크기, 글자를 그대로 둔다
+// 글쓴이가 고른 사진은 다시 그려 메타데이터를 지웁니다. 서열 이미지는 이 화면이 그린 PNG라 크기와 글자를 그대로 둡니다.
 async function uploadPickedAnnouncementImage(file: File) {
     return uploadAnnouncementImage(await reencodeImageForUpload(file));
 }
 
 type SaveMode = "draft" | "publish";
 
-// 공지 등록, 수정. 쓰는 화면엔 언어 탭, 제목, 본문만 두고, 분류, 종류, 기간, 주소는
-// 「게시」 를 누르면 뜨는 창으로. 번역 세 벌은 탭으로 오가되 입력은 모두 마운트해 값을 유지한다
+// 공지를 등록하고 수정하는 화면입니다. 쓰는 화면에는 언어 탭과 제목과 본문만 두고 분류와 종류와 기간과 주소는
+// 게시를 누르면 뜨는 창에서 다룹니다. 번역 세 벌은 탭으로 오가되 입력은 모두 마운트해 값을 유지합니다.
 export default function AnnouncementEditor({
     announcement,
     siteUrl,
@@ -169,7 +169,7 @@ export default function AnnouncementEditor({
     const [bannerBusy, setBannerBusy] = useState(false);
     const tierImageBusy = songImageBusy || summaryImageBusy || bannerBusy;
     const [pending, setPending] = useState<SaveMode | null>(null);
-    // 저장 상태: 저장 안 한 변경, 저장 중, 저장된다, 저장 실패
+    // 저장 상태는 저장 안 한 변경, 저장 중, 저장됨, 저장 실패로 나뉩니다.
     const [saveState, setSaveState] = useState<"saved" | "failed" | null>(null);
     const {
         register,
@@ -200,7 +200,7 @@ export default function AnnouncementEditor({
     const category = (useWatch({ control, name: "category" }) ??
         "NOTICE") as AnnouncementCategory;
 
-    // 오류가 난 곳으로 데려간다. 번역이면 창을 닫고 그 언어 탭, 게시 창 칸이면 창을 연다
+    // 오류가 난 곳으로 데려갑니다. 번역이면 창을 닫고 그 언어 탭으로 가고, 게시 창 칸이면 창을 엽니다.
     function reveal(
         fieldErrors: FieldErrors<AnnouncementFormValues>,
         mode: SaveMode
@@ -227,7 +227,7 @@ export default function AnnouncementEditor({
     function save(mode: SaveMode, publish: boolean) {
         if (tierImageBusy) return;
         clearErrors();
-        // 주소를 비워 뒀으면 제목에서 만든다. 임시저장도 주소가 필요하다(저장 규칙은 그대로)
+        // 주소를 비워 뒀으면 제목에서 만듭니다. 임시저장도 주소가 필요합니다(저장 규칙은 그대로입니다).
         if (!getValues("publicSlug").trim()) {
             const suggestion = suggestSlug();
             if (suggestion) setValue("publicSlug", suggestion);
@@ -250,7 +250,7 @@ export default function AnnouncementEditor({
                         return;
                     }
                     setSaveState("saved");
-                    // 저장한 값이 곧 기준값: 「저장 안 한 변경」 표시가 풀린다
+                    // 저장한 값이 곧 기준값이라 저장 안 한 변경 표시가 풀립니다.
                     reset(getValues(), { keepDefaultValues: false });
                     setDialog(null);
                     toast.success(result.message);
@@ -287,7 +287,7 @@ export default function AnnouncementEditor({
 
     const localeHasError = (item: Locale) =>
         Boolean(errors.translations?.[item]);
-    // 「게시」 = 아직 비공개인 글을 공개, 「업데이트」 = 공개 중인 글을 고침 (WordPress 방식)
+    // 게시는 아직 비공개인 글을 공개하고 업데이트는 공개 중인 글을 고칩니다(WordPress 방식입니다).
     const publishLabel = wasPublished ? "업데이트" : "게시";
     const dialogTitle =
         dialog === "draft"
@@ -509,7 +509,7 @@ export default function AnnouncementEditor({
                     const contentError =
                         errors.translations?.[item]?.content?.message;
                     const length = translations?.[item]?.content?.length ?? 0;
-                    // 세 언어 입력은 모두 그려 두고 지금 언어만 보인다(쓰던 값, 오류 표시 유지)
+                    // 세 언어 입력은 모두 그려 두고 지금 언어만 보여 줍니다(쓰던 값과 오류 표시를 유지합니다).
                     return (
                         <div
                             key={item}
@@ -535,7 +535,7 @@ export default function AnnouncementEditor({
                                     {...register(`translations.${item}.title`)}
                                 />
                             </FormField>
-                            {/* 오류는 안내 자리를 대신하고 글자 수는 그대로: 피드백 창과 같은 도움말 줄 */}
+                            {/* 오류는 안내 자리를 대신하고 글자 수는 그대로 둡니다. 피드백 창과 같은 도움말 줄입니다. */}
                             <FormField
                                 id={contentId}
                                 label="본문"
@@ -554,7 +554,7 @@ export default function AnnouncementEditor({
                                                 버튼 · 붙여 넣기 · 끌어다 놓기
                                             </span>
                                         )}
-                                        {/* 글자 수는 한도의 75% 를 넘을 때만 보여 준다 */}
+                                        {/* 글자 수는 한도의 75%를 넘을 때만 보여 줍니다. */}
                                         {length >=
                                         ANNOUNCEMENT_CONTENT_MAX_LENGTH *
                                             0.75 ? (
@@ -598,7 +598,7 @@ export default function AnnouncementEditor({
                                                 clearErrors();
                                                 setDialog("publish");
                                             }}
-                                            // 미리보기는 공개 글과 같은 틀: 분류, 제목, 본문
+                                            // 미리보기는 공개 글과 같은 틀로 분류, 제목, 본문을 보여 줍니다.
                                             renderPreview={(value) => (
                                                 <article className="nl-announcements__detail">
                                                     <header className="nl-announcements__heading">
@@ -765,7 +765,7 @@ export default function AnnouncementEditor({
                     ) : null}
                 </div>
                 <div>
-                    {/* 저장 상태: 오른쪽 묶음 맨 앞 */}
+                    {/* 저장 상태는 오른쪽 묶음 맨 앞에 둡니다. */}
                     {pending !== null || saveState || isDirty ? (
                         <span
                             className="nl-form-bar__state nl-metadata"

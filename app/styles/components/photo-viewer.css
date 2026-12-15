@@ -1,5 +1,5 @@
-/* 사진 뷰어: 모든 폭에서 화면을 채우고 바탕은 페이지 바탕색(새 색이 없다), 사진은 contain.
-   닫기 우상, ‹ › 좌우, 아래에 카운터와 썸네일 줄(컨트롤 높이, 4 : 3). 폰의 시스템 영역은 safe-area 로 피한다 */
+/* 사진 뷰어는 모든 폭에서 화면을 채우고 바탕은 페이지 바탕색을 씁니다(새 색이 없습니다). 사진은 contain입니다.
+   닫기는 우상, 이전과 다음은 좌우, 아래에는 카운터와 썸네일 줄(컨트롤 높이, 4 대 3)을 둡니다. 폰의 시스템 영역은 safe-area로 피합니다. */
 .noslog-ui .nl-photo-viewer {
     position: fixed;
     inset: 0;
@@ -44,7 +44,7 @@
     color: var(--nl-content-on-media);
     background: var(--nl-surface-media-scrim);
 }
-/* 사진 위 닫기, 넘김 = 미디어 위 버튼: 올림, 누름, 키 포커스에 quiet 올림 면 */
+/* 사진 위 닫기와 넘김은 미디어 위 버튼입니다. 올림과 누름과 키 포커스에 quiet 올림 면을 씁니다. */
 @media (hover: hover) {
     .noslog-ui :is(.nl-photo-viewer__close, .nl-photo-viewer__nav):hover {
         background: var(--nl-press-surface);

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
+import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { getAchievementRecords } from "@/features/achievements/server/achievement-service";
@@ -9,6 +10,7 @@ import {
     examAchievementGradeSelect,
     getBestExamGrades,
 } from "@/features/exams/exam-grades";
+import { profileIdSchema } from "@/features/profile/schemas/public-profile-schema";
 import { getUserRankingPosition } from "@/features/rankings/server/ranking-position";
 import { PUBLIC_DATA_REVALIDATE_SECONDS } from "@/lib/cache-policy";
 import { CACHE_TAGS, getUserProfileTag } from "@/lib/cache-tags";
@@ -18,6 +20,7 @@ import {
     STATS_GRADE_SELECT,
     STATS_RANK_COUNT_SELECT,
 } from "@/lib/profile/player-stats";
+import getSession from "@/lib/session";
 
 async function queryProfileData(id: number) {
     const [user, recentPlays] = await Promise.all([
@@ -31,7 +34,7 @@ async function queryProfileData(id: number) {
                 discordUsername: true,
                 avatar: true,
                 country: true,
-                // 동기화 결과는 player_stats 에서: 화면에는 예전 이름으로 넘긴다
+                // 동기화 결과는 player_stats에서 읽고, 화면에는 예전 이름으로 넘깁니다.
                 stats: {
                     select: {
                         ...STATS_GRADE_SELECT,
@@ -64,7 +67,7 @@ async function queryProfileData(id: number) {
     ]);
 
     if (!user) return null;
-    // 검정 급수는 승인된 합격 기록이 유일한 출처: 공개 데이터에는 모드별 최고 급수만 싣는다
+    // 검정 급수는 승인된 합격 기록이 유일한 출처이므로 공개 데이터에는 모드별 최고 급수만 싣습니다.
     const { examAchievements, stats } = user;
     const grade_basic = stats?.gradeBasic ?? null;
     const grade_recital = stats?.gradeRecital ?? null;
@@ -99,14 +102,14 @@ async function queryProfileData(id: number) {
             mode: "recital",
             scope: { country: user.country },
         }),
-        // 기여 점수, 종류별 수(공개): 적립되면 이 사람 프로필 캐시를 비운다
+        // 기여 점수와 종류별 수(공개)는 적립되면 이 사람 프로필 캐시를 비웁니다.
         getContributionTotal(user.id),
-        // 업적: 동기화, 머리에 걸기가 이 사람 프로필 캐시를 비운다
+        // 업적은 동기화와 머리에 걸기가 이 사람 프로필 캐시를 비웁니다.
         getAchievementRecords(user.id),
     ]);
 
     return {
-        // 화면이 받는 프로필 모양은 예전 이름 그대로(Prisma 이름만 camelCase)
+        // 화면이 받는 프로필 모양은 예전 이름 그대로입니다(Prisma 이름만 camelCase).
         user: {
             id: user.id,
             username: user.username,
@@ -168,8 +171,8 @@ async function queryProfileData(id: number) {
     };
 }
 
-// 프로필 공개 데이터는 사용자 ID별로 캐시한다.
-// 한 요청 안의 메타데이터, 레이아웃, 페이지가 같은 결과를 나눠 쓴다(React cache): 캐시가 비었을 때 계산이 겹치지 않게
+// 프로필 공개 데이터는 사용자 ID별로 캐시합니다.
+// 한 요청 안의 메타데이터, 레이아웃, 페이지가 같은 결과를 나눠 씁니다(React cache). 캐시가 비었을 때 계산이 겹치지 않게 하기 위해서입니다.
 export const getCachedProfileData = cache((id: number) =>
     unstable_cache(
         () => queryProfileData(id),
@@ -180,3 +183,17 @@ export const getCachedProfileData = cache((id: number) =>
         }
     )()
 );
+
+/** 프로필 탭 page의 도입부입니다. 주소 id가 틀렸거나 프로필이 없으면 404 이고, 아니면 프로필 데이터와 본인 여부를 줍니다. */
+export async function loadProfileRoute(params: Promise<{ id: string }>) {
+    const { id: rawId } = await params;
+    const parsedId = profileIdSchema.safeParse(rawId);
+    if (!parsedId.success) notFound();
+    const id = parsedId.data;
+    const [profileData, session] = await Promise.all([
+        getCachedProfileData(id),
+        getSession(),
+    ]);
+    if (!profileData) notFound();
+    return { id, profileData, isOwner: session.id === profileData.user.id };
+}

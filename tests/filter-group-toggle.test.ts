@@ -9,7 +9,7 @@ import FilterGroup from "@/components/ui/filter-group";
 
 afterEach(cleanup);
 
-// 테스트에서는 children 을 createElement 인수로 넘긴다(react/no-children-prop)
+// 테스트에서는 children을 createElement 인수로 넘깁니다(react/no-children-prop)
 const Group = FilterGroup as FC<{
     label: string;
     collapsible?: boolean;
@@ -22,7 +22,7 @@ const group = (label: string, props: { defaultOpen?: boolean } = {}) =>
         createElement("p", null, "내용")
     );
 
-// 제목 줄 전체가 접기 단추다: 단추가 제목 줄을 덮고(::after) 화살표는 눌림을 받지 않아 아래 단추가 받는다
+// 제목 줄 전체가 접기 단추입니다. 단추가 제목 줄을 덮고(::after) 화살표는 눌림을 받지 않아 아래 단추가 받습니다.
 describe("FilterGroup 접기", () => {
     it("처음엔 닫혀 있고 제목 단추를 누르면 열리고 닫힌다", () => {
         render(group("난이도"));

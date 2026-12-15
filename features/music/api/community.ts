@@ -64,7 +64,7 @@ export function communityOpinionOptions(
     });
 }
 
-// 의견 하나의 답글: 펼칠 때 받는다
+// 의견 하나의 답글은 펼칠 때 받습니다.
 export function communityReplyOptions(
     chartId: number,
     evaluationId: number,

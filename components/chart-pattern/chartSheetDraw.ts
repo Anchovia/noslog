@@ -40,7 +40,7 @@ const PANEL_NOTE_EDGE_INSET = 4;
 export const PANEL_MEASURE_EDGE_INSET = 5;
 const PANEL_BOUNDARY_EPSILON_MS = 0.001;
 
-// 손 색: 토큰 `--nl-hand-*` 와 같은 값(범례, 전체 악보, 낙하형 한 벌)
+// 손 색은 토큰 `--nl-hand-*`와 같은 값입니다(범례, 전체 악보, 낙하형 한 벌)
 const handColors: Record<ChartHand, string> = HAND_COLORS;
 
 export function drawPanel(
@@ -57,8 +57,8 @@ export function drawPanel(
         document: ChartDocument;
         measureMarkers: MeasureMarker[];
         /**
-         * 열 맨 아래(시작) 마디선의 BPM, 박자 글자: 전체 악보 띠는 열 아래 여백을 잘라 이어 붙여 글자가 반만 보인다.
-         * 띠는 이 글자를 아래 열 이음새 라벨(시각 위)로 따로 쓰므로 그리지 않는다
+         * 열 맨 아래(시작) 마디선의 BPM과 박자 글자를 그릴지 정합니다. 전체 악보 띠는 열 아래 여백을 잘라 이어 붙여 글자가 반만 보입니다.
+         * 그래서 띠는 이 글자를 아래 열 이음새 라벨(시각 위)로 따로 쓰고 여기서는 그리지 않습니다.
          */
         startDetails?: boolean;
     }
@@ -286,7 +286,7 @@ function drawSheetNote(
     }
 
     if (note.type === "trill") {
-        // 게임처럼: 두 자리를 합친 범위 전체에 촘촘한 육각형, 칠 자리 쪽만 진하고 반대편은 옅어짐
+        // 게임처럼 두 자리를 합친 범위 전체에 촘촘한 육각형을 그립니다. 칠 자리 쪽만 진하고 반대편은 옅어집니다.
         const union = trillUnion(note);
         const x1 = chartLeft + union.lane * laneWidth + 1;
         const x2 = chartLeft + (union.lane + union.width) * laneWidth - 1;
@@ -295,10 +295,10 @@ function drawSheetNote(
             const hex = hexes[index];
             const yBottom = yForRenderedTick(hex.startTick) - 0.5;
             const yTop = yForRenderedTick(hex.endTick) + 0.5;
-            // 긴 트릴은 여러 패널에 걸쳐 그려진다. 이 패널 밖 조각은 보이지 않으니 그레이디언트를 만들지 않는다
+            // 긴 트릴은 여러 패널에 걸쳐 그려지고 이 패널 밖 조각은 보이지 않으므로 그레이디언트를 만들지 않습니다.
             if (yBottom < chartTop || yTop > chartBottom) continue;
             const middle = (yBottom + yTop) / 2;
-            // 악보는 세로가 촘촘해 육각형이 낮다. 모서리를 높이에 맞춰 화살표처럼 보이지 않게
+            // 악보는 세로가 촘촘해 육각형이 낮습니다. 모서리를 높이에 맞춰 화살표처럼 보이지 않게 합니다.
             const bevel = Math.min(
                 6,
                 (x2 - x1) * 0.12,
@@ -325,7 +325,7 @@ function drawSheetNote(
             context.fill();
             context.restore();
         }
-        // 끝 막대(어두운 막대, 게임과 같은 자리)
+        // 끝 막대(어두운 막대)는 게임과 같은 자리에 그립니다.
         const endY = yForRenderedTick(note.tick + note.durationTicks);
         context.save();
         context.fillStyle = STAGE_CANVAS;
@@ -457,7 +457,7 @@ function drawSheetCap(
     context.restore();
 }
 
-/** #rrggbb, 같은 색의 rgba: 그라데이션이 투명 쪽에서 검게 번지지 않게 */
+/** #rrggbb와 같은 색의 rgba를 만듭니다. 그라데이션이 투명 쪽에서 검게 번지지 않게 합니다. */
 function colorWithAlpha(hex: string, alpha: number) {
     const value = Number.parseInt(hex.slice(1), 16);
     return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`;

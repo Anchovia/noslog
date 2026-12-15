@@ -8,7 +8,7 @@ import type { Locale } from "@/lib/i18n/routing";
 import { MAX_IMAGE_SIZE } from "@/lib/image-upload-rules";
 import { tierGoalLabels } from "@/lib/tiers/tier-scope";
 
-/** 사용자 지정 원본(2026-09 공지, 1200×706)의 고정 이미지 규격. 브라우저 UI 토큰을 새로 정의하지 않는다. */
+/** 사용자 지정 원본(2026-09 공지, 1200x706)의 고정 이미지 규격입니다. 브라우저 UI 토큰을 새로 정의하지 않습니다. */
 const TIER_CHANGE_IMAGE_WIDTH = 1200;
 export const TIER_CHANGE_IMAGE_PALETTE = {
     background: "#111111",
@@ -22,7 +22,7 @@ export const TIER_CHANGE_IMAGE_PALETTE = {
     up: "#f2735f",
     down: "#70b8ff",
 } as const;
-// 그림 양식의 값이라 화면 토큰으로 더하지 않는다. 다크 화면 값과 같게 맞춘 고정 색
+// 그림 양식의 값이라 화면 토큰으로 더하지 않습니다. 다크 화면 값과 같게 맞춘 고정 색입니다.
 export const ANNOUNCEMENT_BANNER_PALETTE = {
     surface: "#1b1b1b",
     border: "#323232",
@@ -84,7 +84,7 @@ function wrapTitle(text: string, measure: (value: string) => number) {
     if (line) lines.push(line);
     return lines;
 }
-/** 상향, 하향 순서. 각 묶음 안의 입력 순서와 긴 곡 제목은 유지한다. */
+/** 상향과 하향 순서입니다. 각 묶음 안의 입력 순서와 긴 곡 제목은 유지합니다. */
 export function layoutTierChangeImage(
     data: TierChangeImageData,
     measure: (value: string) => number
@@ -163,7 +163,7 @@ export async function createTierChangeImage(
         data,
         (text) => context.measureText(text).width
     );
-    // Chrome/Safari의 캔버스 크기 한도를 넘기기 전에 입력을 나눠 생성하도록 안내한다.
+    // Chrome/Safari의 캔버스 크기 한도를 넘기기 전에 입력을 나눠 생성하도록 안내합니다.
     if (layout.height > 16384 || layout.width * layout.height > 16777216)
         throw new Error(
             "곡이 많아 이미지가 너무 큽니다. 곡을 나누어 만들어주세요."

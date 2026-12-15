@@ -21,7 +21,7 @@ const subscribe = () => () => {};
 const serverPath = () => null;
 const browserPath = () => window.location.pathname;
 
-// 오류가 났을 때만 그 언어 카탈로그를 받음: 평소 번들에 세 언어 카탈로그가 실리지 않게
+// 오류가 났을 때만 그 언어 카탈로그를 받습니다. 평소 번들에 세 언어 카탈로그가 실리지 않게 하려는 것입니다.
 const loadMessages: Record<Locale, () => Promise<Messages>> = {
     ko: () =>
         import("@/lib/i18n/message-catalogs/ko").then((m) => m.koMessages),
@@ -38,9 +38,9 @@ export default function GlobalError({
     error: Error & { digest?: string };
     reset: () => void;
 }) {
-    // A failed root cannot supply locale through providers. Until the browser
-    // route is known, render the language-neutral identity only, never English
-    // copy that is replaced after paint on Korean or Japanese routes.
+    // 실패한 루트는 provider로 로케일을 줄 수 없습니다. 브라우저 경로를 알기 전에는
+    // 언어 중립 신원 표시만 그리고, 한국어나 일본어 경로에서 그린 뒤 바뀌는
+    // 영어 문구는 그리지 않습니다.
     const path = useSyncExternalStore(subscribe, browserPath, serverPath);
     const locale =
         path === null
@@ -55,7 +55,7 @@ export default function GlobalError({
     useEffect(() => {
         if (path === null) return;
         let active = true;
-        // 그 언어 카탈로그를 못 받으면 기본 언어 카탈로그로라도 「다시 시도」, 홈 이동을 보인다
+        // 그 언어 카탈로그를 못 받으면 기본 언어 카탈로그로라도 다시 시도하고 홈 이동을 보입니다.
         loadMessages[locale]()
             .then((messages) => ({ messagesLocale: locale, messages }))
             .catch((loadError: unknown) => {
@@ -75,7 +75,7 @@ export default function GlobalError({
             active = false;
         };
     }, [path, locale]);
-    // 카탈로그가 오기 전에는 경로를 모를 때처럼 언어 중립 화면만 그림
+    // 카탈로그가 올 때까지는 경로를 모를 때와 같은 언어 중립 화면만 그립니다.
     const current = loaded?.locale === locale ? loaded : null;
     const messages = current?.messages ?? null;
     const t = messages ? createTranslator(messages) : null;
@@ -112,7 +112,7 @@ export default function GlobalError({
                                 <p className="nl-metadata">
                                     {t("common.retryLater")}
                                 </p>
-                                {/* Full-document navigation remains independent of a failed router. */}
+                                {/* 전체 문서 이동은 실패한 라우터와 무관하게 동작합니다. */}
                                 <a
                                     href={localizePath("/", locale)}
                                     className="nl-link nl-text-link--underlined nl-control"

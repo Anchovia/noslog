@@ -27,8 +27,8 @@ import {
 type FieldName = "value" | "evidenceUrl" | "evidenceNote";
 
 /**
- * 대기 현황: 안내 문장 뒤에 「검토 대기 N건 · 가장 오래 기다린 제안 N일」.
- * 운영자가 한 명이라 처리 시점을 개인 알림 대신 공개 숫자로 말한다(IMDb, Wikipedia AfC, Yelp)
+ * 대기 현황은 안내 문장 뒤에 검토 대기 N건과 가장 오래 기다린 제안 N일을 보여 줍니다.
+ * 운영자가 한 명이라 처리 시점을 개인 알림 대신 공개 숫자로 말합니다(IMDb, Wikipedia AfC, Yelp)
  */
 function QueueStatus({ open }: { open: boolean }) {
     const t = useTranslations();
@@ -54,16 +54,16 @@ function QueueStatus({ open }: { open: boolean }) {
     );
 }
 
-/** 입력 칸의 처음 글자: 지금 값을 고치기 쉬운 모양으로(길이는 m:ss) */
+/** 입력 칸의 처음 글자입니다. 지금 값을 고치기 쉬운 모양으로 보여 줍니다(길이는 m:ss) */
 function initialInput(field: ChartFieldProposalField, value: string | null) {
     if (value === null) return "";
     return field === "duration" ? formatProposalValue(field, value) : value;
 }
 
 /**
- * 채보 정보 제안 창(Compact): 값 + 근거(영상, 공식 사이트, 직접 확인).
- * 누구의 제안이든 운영자가 확인한 뒤 반영한다. 대기 중인 내 제안이 있으면 다시 내면 바뀐다고 알린다.
- * 지금 값 = 이름, 값 줄, 발 = 취소, 제안하기
+ * 채보 정보 제안 창(Compact)은 값과 근거(영상, 공식 사이트, 직접 확인)를 받습니다.
+ * 누구의 제안이든 운영자가 확인한 뒤 반영합니다. 대기 중인 내 제안이 있으면 다시 내면 바뀐다고 알립니다.
+ * 지금 값은 이름과 값 줄이고, 발은 취소와 제안하기입니다.
  */
 export default function ChartFieldProposalDialog({
     open,
@@ -201,7 +201,7 @@ export default function ChartFieldProposalDialog({
                 <FormField
                     id={valueId}
                     label={fieldLabel}
-                    // 수록일은 브라우저 날짜 고르기라 형식 안내를 두지 않는다
+                    // 수록일은 브라우저 날짜 고르기라 형식 안내를 두지 않습니다.
                     help={
                         field === "released_at"
                             ? undefined

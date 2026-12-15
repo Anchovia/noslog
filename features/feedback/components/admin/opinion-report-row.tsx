@@ -23,7 +23,7 @@ import {
 import type { AdminOpinionReport } from "@/features/feedback/types/opinion-report-admin";
 import useActionToast from "@/lib/hooks/use-action-toast";
 
-// 표 칸에는 첫 줄만, 전체 본문은 서랍에서 본다
+// 표 칸에는 첫 줄만 보이고 전체 본문은 서랍에서 봅니다.
 function firstLine(text: string) {
     const line = text.split("\n")[0] ?? "";
     return line.length > 60 ? `${line.slice(0, 60)}…` : line;

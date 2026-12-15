@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-// Match the developer-controlled product flag; preserve Light cases for re-enabling it.
+// 개발자가 제어하는 제품 플래그에 맞춥니다. 라이트 경우는 다시 켤 때를 위해 남겨 둡니다.
 export const reviewThemes: readonly ("dark" | "light")[] =
     process.env.NEXT_PUBLIC_ENABLE_THEME_SWITCHING === "true"
         ? ["dark", "light"]
@@ -8,36 +8,18 @@ export const reviewThemes: readonly ("dark" | "light")[] =
 
 export const localeCopy = {
     ko: {
-        lang: "ko",
-        home: "NosLog",
-        music: "악곡",
-        rankings: "랭킹",
-        tiers: "서열표",
-        login: "Discord로 계속하기",
         openMenu: "전체 메뉴 열기",
         openMore: "더 보기 메뉴 열기",
         fullMenu: "전체 메뉴",
         moreMenu: "더 보기 메뉴",
     },
     ja: {
-        lang: "ja",
-        home: "NosLog",
-        music: "楽曲",
-        rankings: "ランキング",
-        tiers: "難易度表",
-        login: "Discordで続ける",
         openMenu: "全メニューを開く",
         openMore: "その他のメニューを開く",
         fullMenu: "全メニュー",
         moreMenu: "その他のメニュー",
     },
     en: {
-        lang: "en",
-        home: "NosLog",
-        music: "Music",
-        rankings: "Rankings",
-        tiers: "Tier Lists",
-        login: "Continue with Discord",
         openMenu: "Open full menu",
         openMore: "Open more menu",
         fullMenu: "Full menu",
@@ -47,7 +29,7 @@ export const localeCopy = {
 
 export type TestLocale = keyof typeof localeCopy;
 
-// 1056 이상은 이동 메뉴가 헤더에 나와 있고 ≡ 는 「더 보기」(설정, 피드백)만 연다
+// 1056 이상은 이동 메뉴가 헤더에 나와 있고 햄버거 메뉴는 더 보기(설정, 피드백)만 엽니다.
 export function headerMenuCopy(page: Page, locale: TestLocale) {
     const wide = (page.viewportSize()?.width ?? 0) >= 1056;
     return {
@@ -58,7 +40,7 @@ export function headerMenuCopy(page: Page, locale: TestLocale) {
 }
 
 export async function expectNoHorizontalOverflow(page: Page) {
-    // ResizeObserver-driven charts settle after viewport changes and font loading.
+    // ResizeObserver로 그리는 차트는 뷰포트나 글꼴이 바뀐 뒤에 자리를 잡습니다.
     await expect
         .poll(
             () =>
@@ -97,43 +79,4 @@ export async function expectPageLoaded(page: Page) {
         );
     });
     expect(untranslatedKey).toBeNull();
-}
-
-export async function expectLocalizedDocument(page: Page, locale: TestLocale) {
-    await expect(page.locator("html")).toHaveAttribute(
-        "lang",
-        localeCopy[locale].lang
-    );
-    await expect(page).toHaveURL(new RegExp(`/${locale}(?:/|\\?|$)`));
-}
-
-export async function expectAccessiblePageStructure(page: Page) {
-    await expect(page.locator("main")).toHaveCount(1);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    await expect(page.locator('a[href="#main-content"]')).toHaveCount(1);
-}
-
-export async function readPerformanceSnapshot(page: Page) {
-    return page.evaluate(() => {
-        const navigation = performance.getEntriesByType("navigation")[0] as
-            PerformanceNavigationTiming | undefined;
-        const resources = performance.getEntriesByType(
-            "resource"
-        ) as PerformanceResourceTiming[];
-        const firstContentfulPaint = (
-            performance.getEntriesByName("first-contentful-paint")[0] as
-                PerformanceEntry | undefined
-        )?.startTime;
-
-        return {
-            domContentLoadedMs: navigation?.domContentLoadedEventEnd ?? 0,
-            loadMs: navigation?.loadEventEnd ?? 0,
-            firstContentfulPaintMs: firstContentfulPaint ?? 0,
-            requestCount: resources.length,
-            transferBytes: resources.reduce(
-                (total, resource) => total + (resource.transferSize || 0),
-                0
-            ),
-        };
-    });
 }

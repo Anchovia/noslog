@@ -4,7 +4,7 @@ import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import StatusDot, { type StatusDotTone } from "@/components/ui/status-dot";
 import { cn } from "@/lib/cn";
 
-// 관리자 목록, 상세의 카드(Medusa): 머리 줄, 도구 줄, 본문(표, 읽기 줄), 페이지 줄을 한 카드에 쌓는다
+// 관리자 목록과 상세의 카드(Medusa)입니다. 머리 줄, 도구 줄, 본문(표, 읽기 줄), 페이지 줄을 한 카드에 쌓습니다.
 export function AdminCard({
     children,
     className,
@@ -45,7 +45,7 @@ export function AdminCardEmpty({ children }: { children: ReactNode }) {
     return <p className="nl-admin-card__empty">{children}</p>;
 }
 
-// 표는 칸이 많으면 카드 안에서만 가로로 밀린다
+// 표는 칸이 많으면 카드 안에서만 가로로 밀립니다.
 export function AdminTable({ children }: { children: ReactNode }) {
     return (
         <div className="nl-admin-table-scroll">
@@ -57,8 +57,8 @@ export function AdminTable({ children }: { children: ReactNode }) {
 const ROW_INTERACTIVE =
     "a, button, input, label, select, textarea, [role='menuitem']";
 
-// 줄 어디를 눌러도 「자세히 보기」 를 연다. 줄 안 링크, 버튼, 체크박스와 글자 선택은 그대로 두고,
-// 포털로 그린 서랍, 메뉴 안의 클릭이 줄까지 올라와 다시 여는 일도 막는다
+// 줄 어디를 눌러도 자세히 보기를 엽니다. 줄 안 링크, 버튼, 체크박스와 글자 선택은 그대로 두고,
+// 포털로 그린 서랍과 메뉴 안의 클릭이 줄까지 올라와 다시 여는 일도 막습니다.
 export function adminRowOpenProps(open: () => void) {
     return {
         tabIndex: 0,
@@ -95,7 +95,7 @@ export function AdminStatus({
     );
 }
 
-// 페이지 줄: 왼쪽 1 부터 50 / N단위, 오른쪽 「1 / N쪽 · 이전 · 다음」
+// 페이지 줄은 왼쪽에 1 부터 50 / N단위, 오른쪽에 1 / N쪽, 이전, 다음을 둡니다.
 export function AdminPager({
     page,
     pageSize,
@@ -153,7 +153,7 @@ function PagerLink({
     );
 }
 
-// 상세 화면: 왼쪽 본문 + 오른쪽 열. 좁은 폭에서는 한 열로 쌓는다
+// 상세 화면은 왼쪽 본문과 오른쪽 열로 나눕니다. 좁은 폭에서는 한 열로 쌓습니다.
 export function AdminDetail({
     main,
     side,
@@ -171,7 +171,7 @@ export function AdminDetail({
     );
 }
 
-// 읽기 줄 「이름 | 값」
+// 읽기 줄은 이름과 값 한 쌍입니다.
 export function AdminReadRow({
     label,
     children,
@@ -191,7 +191,7 @@ export function AdminReadRows({ children }: { children: ReactNode }) {
     return <dl className="nl-admin-read-rows">{children}</dl>;
 }
 
-// 대기열 상태 탭(GitLab): 목록 카드 위 한 줄, 탭마다 건수
+// 대기열 상태 탭(GitLab)은 목록 카드 위 한 줄에 두고 탭마다 건수를 보입니다.
 export function AdminCountTabs({
     label,
     options,

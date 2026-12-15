@@ -31,6 +31,27 @@ describe("API 통계 수집", () => {
         vi.unstubAllEnvs();
     });
 
+    it("언어가 붙은 API · 관리자 주소는 핸들러로 잇지 않고 원래 주소로 보낸다", async () => {
+        for (const [from, to] of [
+            ["/ko/api/rankings?page=2", "/api/rankings?page=2"],
+            ["/en/admin/users", "/admin/users"],
+            ["/ja/oauth/token", "/oauth/token"],
+        ]) {
+            const response = await proxy(
+                new NextRequest(`http://localhost:3000${from}`, {
+                    method: "POST",
+                }),
+                { waitUntil: vi.fn() } as never
+            );
+            expect(response?.status).toBe(308);
+            expect(response?.headers.get("location")).toBe(
+                `http://localhost:3000${to}`
+            );
+            expect(response?.headers.has("x-middleware-rewrite")).toBe(false);
+        }
+        expect(mocks.getSession).not.toHaveBeenCalled();
+    });
+
     it("관리자의 API 호출은 기록하지 않는다", async () => {
         const session = { id: 1, locale: "ko", save: vi.fn() };
         mocks.getSession.mockResolvedValue(session);
@@ -51,7 +72,7 @@ describe("API 통계 수집", () => {
         });
         expect(mocks.recordApiCall).not.toHaveBeenCalled();
         expect(event.waitUntil).not.toHaveBeenCalled();
-        // 역할을 세션에 채워 다음 호출부터는 DB 를 읽지 않는다
+        // 역할을 세션에 채워 다음 호출부터는 DB를 읽지 않습니다.
         expect(session).toMatchObject({ role: "admin" });
         expect(session.save).toHaveBeenCalledOnce();
     });

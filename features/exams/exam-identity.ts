@@ -1,6 +1,6 @@
 import type { createTranslator } from "@/lib/i18n/messages";
 
-// Stable seeded identities use catalog copy; other published exams keep their data title.
+// 고정 시드 검정은 카탈로그 문구를 쓰고, 그 밖의 공개 검정은 데이터의 제목을 그대로 둡니다.
 export function getExamIdentity(
     exam: {
         mode: string;

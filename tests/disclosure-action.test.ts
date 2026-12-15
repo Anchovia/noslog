@@ -9,7 +9,7 @@ afterEach(cleanup);
 
 const Group = Disclosure as unknown as FC<Record<string, unknown>>;
 
-// 제목 줄 안 화살표 왼쪽 자리: 요약(summary) 밖 형제라 누르면 접히지 않는다
+// 제목 줄 안 화살표 왼쪽 자리는 요약(summary) 밖 형제라서 누르면 접히지 않습니다.
 describe("Disclosure action", () => {
     it("action 은 summary 밖 형제로 그려진다", () => {
         render(

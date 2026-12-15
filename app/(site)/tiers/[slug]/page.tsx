@@ -5,7 +5,7 @@ import { localizePath } from "@/lib/i18n/routing";
 import { getRequestLocale } from "@/lib/i18n/server";
 import { isTierGoal } from "@/lib/tiers/tier-scope";
 
-// 이전 서열표 상세 링크는 목표별 통합 서열표 화면으로 연한다
+// 이전 서열표 상세 링크는 목표별 통합 서열표 화면으로 연결합니다.
 export default async function LegacyTierDetailPage({
     params,
 }: {

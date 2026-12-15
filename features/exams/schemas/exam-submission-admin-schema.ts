@@ -14,7 +14,7 @@ const examSubmissionIdSchema = z
     .int("잘못된 인증입니다.")
     .positive("잘못된 인증입니다.");
 
-// 반려는 응시자가 다시 제출할 근거가 되므로 사유가 있어야 한다. 승인 메모는 비워도 된다
+// 반려는 응시자가 다시 제출할 근거가 되므로 사유가 있어야 합니다. 승인 메모는 비워도 됩니다.
 export const examSubmissionReviewSchema = z
     .object({
         submissionId: examSubmissionIdSchema,

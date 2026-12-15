@@ -54,19 +54,19 @@ import { useMetronomeVolume } from "./useMetronomeVolume";
 import { useStrictPerformance } from "./useStrictPerformance";
 interface FallingChartViewerProps {
     document: ChartDocument;
-    /** 밖에서 재생 위치 옮기기(채보 의견 시각, 주소 `?t=`): key 가 바뀔 때마다, 처음 그릴 때도 한 번 */
+    /** 밖에서 재생 위치를 옮기는 요청입니다(채보 의견 시각, 주소 `?t=`). key가 바뀔 때마다 옮기고 처음 그릴 때도 한 번 옮깁니다. */
     seekRequest?: { timeMs: number; key: number } | null;
-    /** 진행 막대 눈금(채보 의견 시각) */
+    /** 진행 막대 눈금입니다(채보 의견 시각) */
     markers?: readonly number[];
     onTimeChange?: (timeMs: number) => void;
-    /** 전체화면일 때만 무대 안 오른쪽 위에 겹치는 자리(보기 전환, 의견 말풍선) */
+    /** 전체화면일 때만 무대 안 오른쪽 위에 겹치는 자리입니다(보기 전환, 의견 말풍선) */
     overlay?: ReactNode;
-    /** 인라인 머리 줄 오른쪽 끝 도구(의견 말풍선, 보기 전환), 전체 악보 머리와 같은 순서 */
+    /** 인라인 머리 줄 오른쪽 끝에 놓는 도구입니다(의견 말풍선, 보기 전환). 전체 악보 머리와 순서가 같습니다. */
     headStart?: ReactNode;
     headEnd?: ReactNode;
-    /** 값이 바뀔 때마다 재생을 멈춘다(의견 쓰기 상자를 열 때) */
+    /** 값이 바뀔 때마다 재생을 멈춥니다(의견 쓰기 상자를 열 때) */
     pauseRequest?: number;
-    /** 보기 전환 때 전체화면 이어 가기 */
+    /** 보기를 전환할 때 전체화면을 이어 갑니다. */
     resumeFullscreen?: { start: boolean; onChange: (active: boolean) => void };
 }
 
@@ -76,8 +76,8 @@ interface PlaybackClockAnchor {
 }
 
 /**
- * 무대는 한 가지 그림: 16:9 논리 크기에 그리고 화면 폭에 맞춰 통째로 줄인다.
- * 그래서 어느 기기에서나 원근, 노트 간격, 두께, 내려오는 비율이 같고 크기만 다르다.
+ * 무대는 한 가지 그림입니다. 16:9 논리 크기에 그리고 화면 폭에 맞춰 통째로 줄입니다.
+ * 그래서 어느 기기에서나 원근, 노트 간격, 두께, 내려오는 비율이 같고 크기만 다릅니다.
  */
 const STAGE_WIDTH = 1280;
 const STAGE_HEIGHT = 720;
@@ -91,12 +91,12 @@ const noteSpeedBarOptions = noteSpeedOptions.map((option) => ({
     ...option,
     shortLabel: `${option.value}×`,
 }));
-/** 화살표, 폰 두 번 두드리기 = 한 마디씩(초 단위는 박 사이에 멈춘다).
- *  되감기는 그 마디 처음으로, 처음에서 이만큼 안이면 앞 마디 처음으로(이어서 누르면 계속 뒤로) */
+/** 화살표와 폰 두 번 두드리기는 한 마디씩 움직입니다(초 단위는 박 사이에 멈춥니다).
+ * 되감기는 그 마디 처음으로 가고, 처음에서 이만큼 안이면 앞 마디 처음으로 갑니다(이어서 누르면 계속 뒤로 갑니다) */
 const MEASURE_BACK_SNAP_MS = 300;
-/** 두 번으로 치는 간격 */
+/** 두 번으로 치는 간격입니다. */
 const DOUBLE_TAP_WINDOW_MS = 300;
-/** 재생 중 조작 줄을 숨기기까지 가만히 있는 시간: 동영상 플레이어와 같은 문법 */
+/** 재생 중 조작 줄을 숨기기까지 가만히 있는 시간입니다. 동영상 플레이어와 같은 문법을 따릅니다. */
 const OVERLAY_IDLE_MS = 3_000;
 
 export default function FallingChartViewer({
@@ -118,10 +118,10 @@ export default function FallingChartViewer({
     const [settingsOpen, setSettingsOpen] = useState(false);
     const [volumeOpen, setVolumeOpen] = useState(false);
     const panelOpen = settingsOpen || volumeOpen;
-    // 설정 창을 닫으려고 무대를 누른 것은 재생, 일시정지로 치지 않는다(동영상 플레이어처럼)
+    // 설정 창을 닫으려고 무대를 누른 것은 재생과 일시정지로 치지 않습니다(동영상 플레이어처럼)
     const closedSettingsRef = useRef(false);
-    // 누르기 시작(pointerdown)에 기록: iOS Safari 의 click 에는 pointerType 이 없고, 손가락으로 바깥을 누르면
-    // Radix 는 창 닫힘을 click 때로 미뤄 무대 click 이 먼저 온다. 그래서 click 대신 누르기 시작을 본다
+    // 누르기 시작(pointerdown)에 기록합니다. iOS Safari의 click에는 pointerType이 없고, 손가락으로 바깥을 누르면
+    // Radix는 창 닫힘을 click 때로 미뤄 무대 click이 먼저 옵니다. 그래서 click 대신 누르기 시작을 봅니다.
     const pressRef = useRef<{ touch: boolean; settingsOpen: boolean }>({
         touch: false,
         settingsOpen: false,
@@ -133,12 +133,12 @@ export default function FallingChartViewer({
     const currentTimeRef = useRef(0);
     const durationRef = useRef(getChartPlaybackDurationMs(document));
     const noteSpeedRef = useRef(2);
-    // 박자선 계산용: 렌더 루프(Pixi 틱)는 문서가 바뀌어도 다시 만들지 않으므로 최신 타이밍을 ref 로 본다
+    // 박자선 계산에는 최신 타이밍이 필요합니다. 렌더 루프(Pixi 틱)는 문서가 바뀌어도 다시 만들지 않으므로 최신 타이밍을 ref로 봅니다.
     const timingRef = useRef({
         points: document.timingPoints,
         ticksPerQuarter: document.ticksPerQuarter,
     });
-    // 타이밍이 바뀌면 멈춰 있어도 다시 그린다(아래 frameKey)
+    // 타이밍이 바뀌면 멈춰 있어도 다시 그립니다(아래 frameKey)
     const timingVersionRef = useRef(0);
     useEffect(() => {
         timingRef.current = {
@@ -155,7 +155,7 @@ export default function FallingChartViewer({
     const [currentTimeMs, setCurrentTimeMs] = useState(0);
     const [audioDurationMs, setAudioDurationMs] = useState(0);
     const [isPlaying, setIsPlaying] = useState(false);
-    // 화면 설정 「채보 뷰어 기본값」: 이 방문에서 바꾸기 전에는 기본값을 그대로 쓴다
+    // 화면 설정의 채보 뷰어 기본값을 따르되, 이 방문에서 바꾸기 전에는 기본값을 그대로 씁니다.
     const [viewerDefaults] = useViewerDefaults();
     const [noteSpeedChoice, setNoteSpeedChoice] = useState<number | null>(null);
     const [metronomeChoice, setMetronomeEnabled] = useState<boolean | null>(
@@ -199,7 +199,7 @@ export default function FallingChartViewer({
         durationRef.current = durationMs;
     }, [durationMs]);
 
-    // 조작 줄(인라인, 전체화면 같다): 재생 중 3초 가만히 있으면 숨기고, 움직이거나 누르면 바로 다시(움직임 없이)
+    // 조작 줄은 인라인과 전체화면이 같습니다. 재생 중 3초 가만히 있으면 숨기고, 움직이거나 누르면 바로 다시 보입니다(움직임 없이)
     const wakeOverlay = useCallback(() => {
         setOverlayIdle(false);
         if (idleTimerRef.current !== null)
@@ -216,9 +216,9 @@ export default function FallingChartViewer({
         },
         []
     );
-    // 설정 창이 열려 있는 동안은 숨기지 않는다
+    // 설정 창이 열려 있는 동안은 숨기지 않습니다.
     const overlayHidden = isPlaying && overlayIdle && !panelOpen;
-    // 마우스가 무대를 벗어나면 재생 중에는 바로 숨긴다(유튜브와 같다)
+    // 마우스가 무대를 벗어나면 재생 중에는 바로 숨깁니다(유튜브와 같습니다)
     const hideOverlay = useCallback(() => {
         if (idleTimerRef.current !== null)
             window.clearTimeout(idleTimerRef.current);
@@ -271,7 +271,7 @@ export default function FallingChartViewer({
             const nextApplication = new pixi.Application();
             await nextApplication.init({
                 resizeTo: host,
-                // 폰처럼 작게 줄여 그려도 선이 뭉개지지 않게 기기 픽셀 밀도로 그린다
+                // 폰처럼 작게 줄여 그려도 선이 뭉개지지 않게 기기 픽셀 밀도로 그립니다.
                 resolution: window.devicePixelRatio || 1,
                 autoDensity: true,
                 antialias: true,
@@ -287,11 +287,11 @@ export default function FallingChartViewer({
             scene = new pixi.Graphics();
             nextApplication.stage.addChild(scene);
             host.replaceChildren(nextApplication.canvas);
-            // resizeTo 는 창 크기 변화만 본다. 창은 그대로인데 무대 상자만 바뀌는 전체화면 진입, 나감도 따라간다
+            // resizeTo는 창 크기 변화만 봅니다. 창은 그대로인데 무대 상자만 바뀌는 전체화면 진입과 나감도 따라갑니다.
             resizeObserver = new ResizeObserver(() => nextApplication.resize());
             resizeObserver.observe(host);
 
-            // 그릴 내용을 정하는 값이 지난 프레임과 같으면 다시 그리지 않는다. 멈춰 있을 때 매 프레임 모든 노트를 돌지 않게
+            // 그릴 내용을 정하는 값이 지난 프레임과 같으면 다시 그리지 않습니다. 멈춰 있을 때 매 프레임 모든 노트를 돌지 않게 하려는 것입니다.
             let lastFrameKey = "";
             nextApplication.ticker.add(() => {
                 if (!scene || !application) return;
@@ -316,7 +316,7 @@ export default function FallingChartViewer({
                         setCurrentTimeMs(currentTimeRef.current);
                     }
                 }
-                // 16:9 논리 무대를 화면에 맞게 줄여 가운데에(무대 상자가 16:9 라 보통 여백이 없다)
+                // 16:9 논리 무대를 화면에 맞게 줄여 가운데에 놓습니다(무대 상자가 16:9 라 보통 여백이 없습니다)
                 const scale = Math.min(
                     application.screen.width / STAGE_WIDTH,
                     application.screen.height / STAGE_HEIGHT
@@ -420,9 +420,9 @@ export default function FallingChartViewer({
         else void startPlayback();
     }
 
-    // 키보드(유튜브와 같게): 스페이스 재생, 일시정지, ←, 한 마디,
-    // Shift + >, < 노트 속도 ±0.1(유튜브의 속도 단축키 자리).
-    // 글 입력, 버튼, 막대, 셀렉트에 포커스가 있으면 그 부품의 원래 동작을 둔다(두 번 눌리지 않게)
+    // 키보드는 유튜브와 같습니다. 스페이스는 재생과 일시정지, 왼쪽과 오른쪽 화살표는 한 마디 이동입니다.
+    // `Shift + >`와 `<`는 노트 속도를 0.1 씩 바꿉니다(유튜브의 속도 단축키 자리).
+    // 글 입력, 버튼, 막대, 셀렉트에 포커스가 있으면 그 부품의 원래 동작을 둡니다(두 번 눌리지 않게)
     const handleKey = useEffectEvent((event: KeyboardEvent) => {
         if (
             event.defaultPrevented ||
@@ -456,8 +456,8 @@ export default function FallingChartViewer({
         return () => window.removeEventListener("keydown", listener);
     }, []);
 
-    // 무대 누르기: 마우스는 누를 때마다 재생, 일시정지. 손가락은 두 번 두드리면 그쪽 절반으로 한 마디,
-    // 한 번이면 두 번째를 기다렸다가(300ms) 재생, 일시정지
+    // 무대를 누르면 마우스는 누를 때마다 재생과 일시정지를 오갑니다. 손가락은 두 번 두드리면 그쪽 절반으로 한 마디 움직이고,
+    // 한 번이면 두 번째를 기다렸다가(300ms) 재생과 일시정지를 오갑니다.
     const tapRef = useRef<{ time: number; timer: number | null }>({
         time: 0,
         timer: null,
@@ -468,7 +468,7 @@ export default function FallingChartViewer({
         if (tap.timer !== null && now - tap.time < DOUBLE_TAP_WINDOW_MS) {
             window.clearTimeout(tap.timer);
             tap.timer = null;
-            // 이어서 두드리면 계속 이동한다
+            // 이어서 두드리면 계속 이동합니다.
             tap.time = now;
             seekMeasure(side);
             tap.timer = window.setTimeout(() => {
@@ -537,7 +537,7 @@ export default function FallingChartViewer({
         wakeOverlay();
     }
 
-    // 한 마디 이동: 앞으로는 다음 마디 처음, 뒤로는 그 마디 처음(처음 가까이면 앞 마디 처음). 마디가 없으면 끝이나 처음으로 간다
+    // 한 마디 이동은 앞으로는 다음 마디 처음, 뒤로는 그 마디 처음으로 갑니다(처음 가까이면 앞 마디 처음). 마디가 없으면 끝이나 처음으로 갑니다.
     function seekMeasure(direction: -1 | 1) {
         const now = currentTimeRef.current;
         if (direction > 0) {
@@ -597,7 +597,7 @@ export default function FallingChartViewer({
         }
     }
 
-    // 메트로놈 음량: 672 이상은 조작 줄(노트 속도 왼쪽)에 그대로, 672 미만은 스피커 단추를 누르면 뜨는 창 안. CSS 가 한쪽 단추만 보이게 한다
+    // 메트로놈 음량은 672 이상이면 조작 줄(노트 속도 왼쪽)에 그대로 두고, 672 미만이면 스피커 단추를 눌러 뜨는 창 안에 둡니다. CSS가 한쪽 단추만 보이게 합니다.
     const volumeControl = (
         <label className="nl-chart-stage__option nl-chart-stage__volume">
             <Volume2 className="nl-icon nl-muted" aria-hidden />
@@ -619,7 +619,7 @@ export default function FallingChartViewer({
         </label>
     );
 
-    // 재생 막대: 조작 줄 맨 위 한 줄(유튜브처럼 폭 가득)
+    // 재생 막대는 조작 줄 맨 위 한 줄에 폭 가득 놓습니다(유튜브처럼)
     const seekTrack = (
         <div className="nl-chart-stage__seek-track">
             <input
@@ -644,7 +644,7 @@ export default function FallingChartViewer({
                     } as CSSProperties
                 }
             />
-            {/* 의견 시각 눈금: 누르는 건 의견 목록의 시각 */}
+            {/* 의견 시각 눈금을 누르면 의견 목록의 그 시각으로 갑니다. */}
             {markers?.map((timeMs, index) => (
                 <span
                     key={`${timeMs}-${index}`}
@@ -662,7 +662,7 @@ export default function FallingChartViewer({
             ))}
         </div>
     );
-    // 떠 있는 창, 셀렉트 목록은 전체화면이면 전체화면 요소 안에(밖에 뜨면 안 보인다), 인라인이면 문서에(무대에 잘리지 않게)
+    // 떠 있는 창과 셀렉트 목록은 전체화면이면 전체화면 요소 안에 띄우고(밖에 뜨면 안 보입니다), 인라인이면 문서에 띄웁니다(무대에 잘리지 않게)
     const layerContainer = fullscreen.active ? screenRef.current : undefined;
 
     return (
@@ -694,7 +694,7 @@ export default function FallingChartViewer({
                             hideOverlay();
                     }}
                 >
-                    {/* 무대를 누르면 재생, 일시정지(동영상 플레이어처럼): 키보드는 재생 버튼으로 */}
+                    {/* 무대를 누르면 재생과 일시정지를 오갑니다(동영상 플레이어처럼). 키보드는 재생 버튼으로 조작합니다. */}
                     <div
                         className="nl-chart-stage__canvas"
                         onPointerDownCapture={(event) => {
@@ -742,8 +742,8 @@ export default function FallingChartViewer({
                     {overlay && fullscreen.active ? (
                         <div className="nl-chart-stage__corner">{overlay}</div>
                     ) : null}
-                    {/* 조작 줄(유튜브 시청 페이지와 같게): 무대 아래쪽에 겹친다. 인라인, 전체화면 같은 줄.
-                    재생 막대 한 줄, 재생, 처음으로, 시각 / 길이 … 노트 속도, 설정, 전체화면 */}
+                    {/* 조작 줄은 유튜브 시청 페이지와 같게 무대 아래쪽에 겹칩니다. 인라인과 전체화면이 같은 줄을 씁니다.
+                    구성은 재생 막대 한 줄, 재생, 처음으로, 시각과 길이, 노트 속도, 설정, 전체화면입니다. */}
                     <div
                         className="nl-chart-stage__overlay"
                         hidden={overlayHidden}
@@ -838,7 +838,7 @@ export default function FallingChartViewer({
                                     </div>
                                 </Popover.Portal>
                             </Popover.Root>
-                            {/* 노트 속도: 누르면 목록이 바로 뜨는 공용 셀렉트(672 미만은 숨고 설정 창 줄이 대신한다) */}
+                            {/* 노트 속도는 누르면 목록이 바로 뜨는 공용 셀렉트입니다(672 미만은 숨고 설정 창 줄이 대신합니다) */}
                             <div className="nl-chart-stage__speed">
                                 <CompactSelect
                                     label={`${t("chart.noteSpeed")} ${noteSpeed.toFixed(1)}`}
@@ -852,7 +852,7 @@ export default function FallingChartViewer({
                                     options={noteSpeedBarOptions}
                                 />
                             </div>
-                            {/* 설정: 톱니, 조작 줄 위 떠 있는 창 */}
+                            {/* 설정은 톱니 버튼이고 조작 줄 위에 떠 있는 창을 엽니다. */}
                             <Popover.Root
                                 open={settingsOpen}
                                 onOpenChange={setSettingsOpen}
@@ -867,7 +867,7 @@ export default function FallingChartViewer({
                                     </button>
                                 </Popover.Trigger>
                                 <Popover.Portal container={layerContainer}>
-                                    {/* 문서에 띄울 때도 공용 스타일 범위(.noslog-ui) 안에: ⋯ 메뉴와 같은 방식 */}
+                                    {/* 문서에 띄울 때도 공용 스타일 범위(.noslog-ui) 안에 둡니다. 더보기 메뉴와 같은 방식입니다. */}
                                     <div className="noslog-ui">
                                         <Popover.Content
                                             side="top"
@@ -927,7 +927,7 @@ export default function FallingChartViewer({
                                                     )
                                                 }
                                             />
-                                            {/* 로컬 음원: 브라우저 안에서만 재생(올리지 않는다) */}
+                                            {/* 로컬 음원은 브라우저 안에서만 재생합니다(올리지 않습니다) */}
                                             <div className="nl-chart-stage__audio">
                                                 <label className="nl-button nl-button--secondary">
                                                     <Upload

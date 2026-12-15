@@ -43,10 +43,10 @@ export interface ProfileUser {
     created_at: string;
     last_played_at: string | null;
     preferredArcade: { name: string; slug: string | null } | null;
-    /** 운영자면 「운영자」 라벨 */
+    /** 운영자면 운영자 라벨을 보입니다. */
     role?: string;
-    /** 기여 점수, 종류별 반영 수(공개) */
+    /** 기여 점수와 종류별 반영 수입니다(공개) */
     contribution?: ContributionTotals;
-    /** 업적 원자료: 점수 비공개를 남이 보면 실력, 수집을 뺀 것 */
+    /** 업적 원자료입니다. 점수 비공개를 남이 보면 실력과 수집을 뺀 것입니다. */
     achievements?: AchievementRecords;
 }

@@ -123,7 +123,7 @@ export default function TimingRuler({
         const endMs = currentTimeMs + judgmentY / pixelsPerMs;
 
         context.clearRect(0, 0, viewWidth, viewHeight);
-        // 바탕은 노트 캔버스와 같은 무대 색
+        // 바탕은 노트 캔버스와 같은 무대 색을 씁니다.
         context.fillStyle = STAGE_CANVAS;
         context.fillRect(0, 0, viewWidth, viewHeight);
 

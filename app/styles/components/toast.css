@@ -1,6 +1,6 @@
-/* 알림 토스트 = 떠 있는 창: 면 surface/elevated, 둘레 border/elevated, 모서리 large, elevated 그림자, 안쪽 12 16, 글자 emphasis-label.
-   폭 = 글 길이(fit-content), 최대는 토스트 줄 폭(sonner 356, 좁은 화면은 화면 폭 − 양쪽 16)이고 긴 글은 그 안에서 줄바꿈, 가운데 정렬.
-   상태 메시지와 같이 색 아이콘 없이 글자만. 둘레는 고대비 모드에서도 남게 outline 으로(상자 안쪽에 그려 크기 그대로) */
+/* 알림 토스트는 떠 있는 창이며 면 surface/elevated, 둘레 border/elevated, 모서리 large, elevated 그림자, 안쪽 12 16, 글자 emphasis-label을 씁니다.
+   폭은 글 길이(fit-content)이고 최대는 토스트 줄 폭(sonner 356, 좁은 화면은 화면 폭 - 양쪽 16)이며 긴 글은 그 안에서 줄바꿈하고 가운데 정렬합니다.
+   상태 메시지와 같이 색 아이콘 없이 글자만 씁니다. 둘레는 고대비 모드에서도 남게 outline으로 그립니다(상자 안쪽에 그려 크기 그대로입니다). */
 .noslog-ui .nl-toast {
     display: flex;
     left: 0;
@@ -22,8 +22,8 @@
 .noslog-ui .nl-toast__content {
     min-width: 0;
 }
-/* ⑤ 토스트(sonner): 나타날 때 .8 에서 커지며 페이드, 사라질 때 .8 로 줄며 페이드. 여러 장이 쌓이거나 펼쳐질 때 자리 옮김.
-   라이브러리 기본(400, 전체 높이만큼 이동)을 토큰으로 덮는다. 크기는 scale 속성으로(쌓임 transform 과 따로) */
+/* 움직임 표 5번 토스트(sonner)는 나타날 때 .8에서 커지며 페이드하고, 사라질 때 .8로 줄며 페이드합니다. 여러 장이 쌓이거나 펼쳐질 때는 자리를 옮깁니다.
+   라이브러리 기본(400, 전체 높이만큼 이동)을 토큰으로 덮습니다. 크기는 scale 속성으로 줍니다(쌓임 transform과 따로입니다). */
 html:has(.noslog-ui) [data-sonner-toaster] {
     z-index: var(--nl-floating-layer);
 }
@@ -39,9 +39,9 @@ html:has(.noslog-ui)
     [data-sonner-toast][data-mounted="false"] {
     --y: translateY(0);
 }
-/* 나타날 때 .8, 1 은 transition 이 아니라 keyframes 로 한다. sonner 는 마운트 직후 getBoundingClientRect 로 높이를 재서
-   호버 펼침 높이(--initial-height)로 쓰는데, transition 은 시작값 .8 로 재져 높이가 0.8 배로 박힌다.
-   keyframes 는 0% 가 1 이라 그 순간엔 원래 크기로 재지고, 바로 .8 로 내려가(투명도 0 이라 안 보인다) 커진다 */
+/* 나타날 때 .8에서 1로 가는 것은 transition이 아니라 keyframes로 합니다. sonner는 마운트 직후 getBoundingClientRect로 높이를 재서
+   호버 펼침 높이(--initial-height)로 쓰는데, transition은 시작값 .8로 재져 높이가 0.8배로 박힙니다.
+   keyframes는 0%가 1이라 그 순간엔 원래 크기로 재지고, 바로 .8로 내려가(투명도 0이라 안 보입니다) 커집니다. */
 html:has(.noslog-ui)
     [data-sonner-toaster]
     [data-sonner-toast][data-mounted="true"]:not([data-removed="true"]):not(

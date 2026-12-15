@@ -1,7 +1,6 @@
 export const STALE_SYNC_THRESHOLD_MS = 10 * 60 * 1000;
 
-export type SyncHealthTone =
-    "healthy" | "processing" | "warning" | "danger" | "muted";
+type SyncHealthTone = "healthy" | "processing" | "warning" | "danger" | "muted";
 
 export interface SyncHealth {
     label: string;
@@ -114,7 +113,7 @@ export function getUserSyncHealth(
     return { label: "정상", tone: "healthy", needsAttention: false };
 }
 
-// 공용 상태 태그(nl-tag--status)의 data-tone: 처리 중, 대기는 색 없는 태그
+// 공용 상태 태그(nl-tag--status)의 data-tone입니다. 처리 중과 대기는 색 없는 태그입니다.
 export function getSyncHealthTagTone(tone: SyncHealthTone) {
     if (tone === "healthy") return "success";
     if (tone === "danger") return "danger";

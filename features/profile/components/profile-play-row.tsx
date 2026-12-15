@@ -20,11 +20,11 @@ import {
 } from "@/lib/profile/profile-play-time";
 
 /**
- * 기록 줄: 좁은 칸(폰)은 두 줄(자켓 44, 곡 / 난이도, 점수, 등급, 오른쪽 값), 넓은 칸은 열 고정 표 행
- * (베스트: 자켓 36, 곡 + 아랫줄 난이도, 점수, 등급, 곡 순위, 날짜, Grd, 최근: 자켓, 곡 + 난이도, 점수, 등급, 새 기록, 플레이 시각).
- * 표에서도 난이도는 곡 이름 아랫줄(osu!, Spotify: 곡 정보는 곡 이름에 붙이고 결과는 오른쪽에 모은다).
- * 값(Grd, pt)은 늘 소수 둘째 자리: 같은 정수로 보이던 곡을 비교할 수 있게(피드백).
- * 같은 마크업에 칸 폭(container query)만 다르다. profile.css `nl-profile-play-row`
+ * 기록 줄은 좁은 칸(폰)에서 두 줄(자켓 44, 곡과 난이도, 점수, 등급, 오른쪽 값)이고, 넓은 칸에서는 열이 고정된 표 행입니다
+ * (베스트는 자켓 36, 곡과 아랫줄 난이도, 점수, 등급, 곡 순위, 날짜, Grd 이고, 최근은 자켓, 곡과 난이도, 점수, 등급, 새 기록, 플레이 시각입니다).
+ * 표에서도 난이도는 곡 이름 아랫줄에 둡니다(osu!, Spotify처럼 곡 정보는 곡 이름에 붙이고 결과는 오른쪽에 모읍니다).
+ * 값(Grd, pt)은 늘 소수 둘째 자리까지 씁니다. 같은 정수로 보이던 곡을 비교할 수 있게 하려는 것입니다(피드백).
+ * 같은 마크업에 칸 폭(container query)만 다릅니다. profile.css `nl-profile-play-row`
  */
 export default function ProfilePlayRow({
     play,
@@ -36,7 +36,7 @@ export default function ProfilePlayRow({
     const locale = useLocale();
     const href = useLocalizedHref();
     const t = useTranslations();
-    // 베스트, 기록 탭 = 달성 날짜만, 최근 플레이 = 플레이 시각
+    // 베스트와 기록 탭은 달성 날짜만, 최근 플레이는 플레이 시각을 보여 줍니다.
     const playedAt =
         play.chartRank !== null || play.position !== null
             ? formatProfileRecordDate(play.playedAt, locale)
@@ -84,7 +84,7 @@ export default function ProfilePlayRow({
                     </span>
                 </span>
                 {play.chartRank !== null ? (
-                    // 악곡 순위 1, 2, 3 = 순위표 시상 색, 4위부터는 흐린 글자 그대로
+                    // 악곡 순위 1, 2, 3 은 순위표 시상 색을 쓰고, 4위부터는 흐린 글자 그대로입니다.
                     <span
                         className="nl-profile-play-row__chart nl-metric-value nl-muted nl-toned"
                         data-tone={rankTone(play.chartRank)}
@@ -122,7 +122,7 @@ export default function ProfilePlayRow({
     );
 }
 
-/** 곡별 Grd, pt: 늘 소수 둘째 자리(118.30, 150.00), 세로로 자리가 맞게 */
+/** 곡별 Grd와 pt는 늘 소수 둘째 자리까지(118.30, 150.00) 쓰고, 세로로 자리가 맞게 합니다. */
 export function formatProfileContribution(value: number, locale: string) {
     return value.toLocaleString(locale, {
         minimumFractionDigits: 2,
@@ -130,12 +130,12 @@ export function formatProfileContribution(value: number, locale: string) {
     });
 }
 
-/** 표 머리(넓은 칸에서만 보인다). 줄마다 글자가 스스로 설명해 화면 읽기에는 숨긴다. 난이도는 곡 칸 아랫줄이라 머리 글자가 없다 */
+/** 표 머리는 넓은 칸에서만 보입니다. 줄마다 글자가 스스로 설명해 화면 읽기에는 숨깁니다. 난이도는 곡 칸 아랫줄이라 머리 글자가 없습니다. */
 export function ProfilePlayListHead({
     kind,
     metric,
 }: {
-    /** all = 곡 순위, 날짜, 값(기록 탭, 개요 베스트), recent = 플레이 시각까지 */
+    /** all은 곡 순위, 날짜, 값(기록 탭, 개요 베스트)까지이고 recent는 플레이 시각까지입니다. */
     kind: "all" | "recent";
     metric: ProfileMetric;
 }) {
@@ -152,7 +152,7 @@ export function ProfilePlayListHead({
             <span className="nl-profile-play-row__score">
                 {t("profile.column.score")}
             </span>
-            {/* 등급 칸은 머리 글자를 비운다. 「점수 랭크」 가 한 낱말처럼 붙어 보였다 */}
+            {/* 등급 칸은 머리 글자를 비웁니다. 점수 랭크가 한 낱말처럼 붙어 보였기 때문입니다. */}
             {record ? (
                 <span className="nl-profile-play-row__chart">
                     {t("profile.column.chartRank")}
@@ -173,7 +173,7 @@ export function ProfilePlayListHead({
 }
 
 /**
- * 기록 줄 스켈레톤: 같은 줄 틀에 자켓, 이름, 점수 자리. 값(Grd, pt), 날짜 칸은 모르면 두지 않는다
+ * 기록 줄 스켈레톤은 같은 줄 틀에 자켓, 이름, 점수 자리를 둡니다. 값(Grd, pt)과 날짜 칸은 모르면 두지 않습니다.
  */
 function ProfilePlayRowSkeleton({ kind }: { kind?: "all" }) {
     return (
@@ -224,7 +224,7 @@ function ProfilePlayRowSkeleton({ kind }: { kind?: "all" }) {
     );
 }
 
-/** 기록 목록 스켈레톤: 실제 목록(`nl-profile-play-list`, 구분선 줄)과 같은 틀 */
+/** 기록 목록 스켈레톤은 실제 목록(`nl-profile-play-list`, 구분선 줄)과 같은 틀입니다. */
 export function ProfilePlayListSkeleton({
     count = 5,
     kind,

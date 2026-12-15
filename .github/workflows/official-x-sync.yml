@@ -2,7 +2,7 @@ name: Sync official X news
 
 on:
     schedule:
-        # UTC 02:17 / 14:17 = KST 11:17 / 23:17. Official posts mostly land in the 10 o'clock KST hour. Avoid the busy top of the hour.
+        # UTC 02:17 과 14:17 은 KST 11:17 과 23:17 입니다. 공식 게시는 KST 10시대에 많이 올라오고, 정시 직후의 혼잡은 피합니다.
         - cron: "17 2,14 * * *"
     workflow_dispatch:
 
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
     sync:
-        # Register the URL only after the production migration and deployment are ready.
+        # 운영 마이그레이션과 배포가 끝난 뒤에만 URL을 등록합니다.
         if: ${{ vars.OFFICIAL_X_SYNC_URL != '' }}
         runs-on: ubuntu-latest
         timeout-minutes: 4
@@ -30,16 +30,16 @@ jobs:
                       https://*) ;;
                       *) echo "OFFICIAL_X_SYNC_URL must use HTTPS" >&2; exit 1 ;;
                   esac
-                  # No redirects or automatic retries: keep credentials and paid calls bounded.
+                  # 리다이렉트와 자동 재시도는 하지 않습니다. 인증 정보와 유료 호출 횟수를 제한하기 위해서입니다.
                   response_file=$(mktemp)
                   trap 'rm -f "$response_file"' EXIT
                   status=$(curl --silent --show-error --proto '=https' \
                       --connect-timeout 10 --max-time 135 \
                       --header "Authorization: Bearer $SYNC_SECRET" \
                       --output "$response_file" --write-out '%{http_code}' "$SYNC_URL")
-                  # 실패하면 왜 실패했는지 남긴다 — 응답의 code · message 만(비밀값은 본문에 없다).
-                  # 2026-09-23 두 번 실패했을 때 로그에 이유가 없어 원인을 좁히지 못했다
-                  # 번역 대기는 원문을 보관하고 다음 주기에 다시 하는 정상 상황이라 경고로만 남긴다(2026-10-15 D9).
+                  # 실패하면 왜 실패했는지 남깁니다. 응답의 code와 message만 남기고 비밀값은 본문에 없습니다.
+                  # 두 번 실패했을 때 로그에 이유가 없어 원인을 좁히지 못했습니다
+                  # 번역 대기는 원문을 보관하고 다음 주기에 다시 하는 정상 상황이라 경고로만 남깁니다.
                   if [ "$status" = "503" ] && [ "$(jq -r '.code // ""' "$response_file")" = "TRANSLATION_PENDING" ]; then
                       echo "::warning::$(jq -r '.message // "translation pending"' "$response_file")"
                       exit 0

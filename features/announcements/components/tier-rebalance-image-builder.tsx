@@ -17,6 +17,7 @@ import {
     type TierRebalanceImageData,
     tierRebalanceImageSchema,
 } from "@/features/announcements/schemas/tier-rebalance-image-schema";
+import { seoulDateKey } from "@/features/contributions/contribution-level";
 import type { Locale } from "@/lib/i18n/routing";
 
 const fields = ["changed", "added", "beforeMax", "afterMax"] as const;
@@ -28,11 +29,7 @@ const labels = {
 };
 function draft(data?: TierRebalanceImageData) {
     return {
-        date:
-            data?.date ??
-            new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(
-                new Date()
-            ),
+        date: data?.date ?? seoulDateKey(new Date()),
         chartsPerTier: data ? String(data.chartsPerTier) : "",
         rows: TIER_REBALANCE_LABELS.map(
             (_, index) =>
@@ -260,7 +257,7 @@ export default function TierRebalanceImageBuilder({
                 </ActionButton>
                 {preview ? (
                     <div className="nl-stack">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {/* eslint-disable-next-line @next/next/no-img-element -- 미리보기는 만든 파일의 객체 URL 이라 next/image 로 최적화할 수 없다 */}
                         <img
                             src={preview.url}
                             alt={tierRebalanceImageAlt(preview.data, locale)}

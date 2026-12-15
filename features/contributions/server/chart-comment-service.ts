@@ -38,8 +38,8 @@ export interface ChartCommentItem {
 }
 
 /**
- * 시각 댓글 목록: draftId 가 있으면 그 초안의 작성자와 운영자만, 없으면 공개 채보 댓글(누구나).
- * 운영자가 가린 댓글은 빠진다. 시각 순.
+ * 시각 댓글 목록입니다. draftId가 있으면 그 초안의 작성자와 운영자만, 없으면 공개 채보 댓글(누구나)을 봅니다.
+ * 운영자가 가린 댓글은 빠지고 시각 순으로 정렬합니다.
  */
 export async function listChartComments(
     input: unknown
@@ -88,7 +88,7 @@ export async function listChartComments(
     }));
 }
 
-/** 시각 댓글 쓰기: 초안 댓글은 작성자, 운영자만, 공개 채보 댓글은 로그인한 누구나(하루 한도) */
+/** 시각 댓글 쓰기입니다. 초안 댓글은 작성자와 운영자만, 공개 채보 댓글은 로그인한 누구나(하루 한도) 쓸 수 있습니다. */
 export async function addChartComment(
     input: unknown,
     requestedLocale: string
@@ -143,11 +143,11 @@ export async function addChartComment(
             body,
         };
         if (draftId && !ownDraft) {
-            // 운영자의 검토 댓글은 세지 않는다
+            // 운영자의 검토 댓글은 세지 않습니다.
             await db.chartComment.create({ data });
         } else {
-            // 하루 한도는 공개 채보 의견과 자기 초안 댓글을 따로 센다.
-            // 세기와 넣기 사이를 사람마다 잠가 동시에 보낸 요청이 한도를 넘지 않게 한다
+            // 하루 한도는 공개 채보 의견과 자기 초안 댓글을 따로 셉니다.
+            // 세기와 넣기 사이를 사람마다 잠가 동시에 보낸 요청이 한도를 넘지 않게 합니다.
             const added = await db.$transaction(async (tx) => {
                 const within = await isWithinDailyLimit(tx, {
                     lockKey: `chart-comment-daily:${draftId ? "draft" : "public"}:${data.userId}`,
@@ -182,7 +182,7 @@ export async function addChartComment(
     }
 }
 
-/** 내 댓글 지우기 */
+/** 내 댓글을 지웁니다. */
 export async function deleteMyChartComment(
     commentId: number,
     requestedLocale: string
@@ -201,7 +201,7 @@ export async function deleteMyChartComment(
         : { success: false, message: t("contribution.submitError") };
 }
 
-/** 댓글 가리기: 운영자만(장난, 신고 대응). 목록에서 빠진다 */
+/** 댓글을 가립니다. 운영자만 하며(장난, 신고 대응) 목록에서 빠집니다. */
 export async function hideChartComment(
     commentId: number
 ): Promise<ActionResult> {

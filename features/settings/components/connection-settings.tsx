@@ -19,13 +19,13 @@ import type { MusecatSettings } from "@/features/partner/server/partner-settings
 const DISCORD_DETAIL_QUERY = "?category=connections&partner=discord";
 const DISCORD_SCOPES = ["id", "name", "avatar"] as const;
 
-/** 설정 › 연결 목록: 줄마다 누르면 상세로 간다. Discord 와 뮤즈캣이 같은 모양 */
+/** 설정의 연결 목록입니다. 줄마다 누르면 상세로 갑니다. Discord와 뮤즈캣이 같은 모양입니다. */
 export default function ConnectionSettings({
     displayName,
     musecat,
 }: {
     displayName: string;
-    /** 뮤즈캣 연동: visible 일 때만 줄을 보인다 */
+    /** 뮤즈캣 연동은 visible 일 때만 줄을 보입니다. */
     musecat?: MusecatSettings;
 }) {
     const t = useTranslations();
@@ -61,7 +61,7 @@ export default function ConnectionSettings({
     );
 }
 
-/** Discord 연결 상세: 뮤즈캣 상세와 같은 순서. 로그인 계정이라 「연결 끊기」 대신 새로고침, 계정 변경을 둔다 */
+/** Discord 연결 상세는 뮤즈캣 상세와 같은 순서입니다. 로그인 계정이라 `연결 끊기` 대신 새로고침과 계정 변경을 둡니다. */
 export function DiscordConnectionDetail({
     displayName,
     error,
@@ -95,7 +95,7 @@ export function DiscordConnectionDetail({
             mode,
             returnTo: `${href("/settings")}${DISCORD_DETAIL_QUERY}`,
         });
-        // OAuth requires a top-level document navigation to the provider.
+        // OAuth는 제공자로 가는 최상위 문서 이동이 필요합니다.
         window.location.assign(
             new URL(`/discord/start?${params}`, window.location.origin).href
         );
@@ -172,7 +172,7 @@ export function DiscordConnectionDetail({
                 </ul>
             </section>
             <div className="nl-settings__zone nl-settings__zone--compact">
-                {/* Discord 로 가는 버튼은 Discord 색: 로그인 화면, 다시 인증과 같은 부품 */}
+                {/* Discord로 가는 버튼은 Discord 색을 씁니다. 로그인 화면, 다시 인증과 같은 부품입니다. */}
                 <div className="nl-button-row">
                     <ActionButton
                         variant="secondary"

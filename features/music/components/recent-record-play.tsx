@@ -26,7 +26,7 @@ const COLUMNS = [
 type Column = (typeof COLUMNS)[number];
 const STORAGE_KEY = "noslog.recentPlayColumns";
 
-/** 고른 열은 이 브라우저에만 기억한다. 서버, 읽지 못할 때(차단, 옛 값)는 모두 보인다 */
+/** 고른 열은 이 브라우저에만 기억합니다. 서버에서 읽지 못할 때(차단, 옛 값)는 모두 보입니다. */
 const CHANGE_EVENT = "noslog:recent-columns";
 function subscribe(callback: () => void) {
     window.addEventListener("storage", callback);
@@ -49,7 +49,7 @@ function parseColumns(stored: string): Column[] {
         if (Array.isArray(parsed))
             return COLUMNS.filter((column) => parsed.includes(column));
     } catch {
-        // 옛 값은 무시하고 모두 보인다
+        // 옛 값은 무시하고 모두 보입니다.
     }
     return [...COLUMNS];
 }
@@ -70,7 +70,7 @@ export default function RecentRecordPlays({
         try {
             window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
         } catch {
-            // 저장하지 못하면 이번에는 바뀌지 않는다
+            // 저장하지 못하면 이번에는 바뀌지 않습니다.
         }
         window.dispatchEvent(new Event(CHANGE_EVENT));
     };

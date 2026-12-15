@@ -1,6 +1,6 @@
 # 면 카드 · 아이콘 정보 줄
 
-`SurfaceCard` · `IconRow` · `IconRows` · 끝 페이드 `nl-fade-end`
+`IconRow` · `IconRows` · 끝 페이드 `nl-fade-end`
 
 ## 면 카드
 
@@ -8,11 +8,10 @@
 
 | 종류           | 면                | 쓰는 곳                                                                                       |
 | -------------- | ----------------- | --------------------------------------------------------------------------------------------- |
-| primary 카드   | `surface/surface` | `SurfaceCard`, 한 덩어리로 누르는 카드(홈 이벤트 · 오락실 결과 카드)                          |
+| primary 카드   | `surface/surface` | 한 덩어리로 누르는 카드(홈 이벤트 · 오락실 결과 카드)                                         |
 | secondary 카드 | `surface/surface` | 누르지 않는 묶음 상자(과제곡 · 합격까지 · 빙고 미션 · 상세 판 · 동기화 안내 단계 · 정보 상자) |
 
 - 예외로 과제곡 곡 카드는 secondary 면이지만 누를 수 있는 카드는 올림 · 누름 · 키 포커스에 `interaction/row` 를 겹친다([검정](../pages/exams.md)).
-- `SurfaceCard` 는 안쪽 20 · 안 사이 12 이고, 안의 항목 이름(`nl-entity-title`)은 16/22 · 700(`content/strong`), 본문은 14/20 · 400 이다.
 - 그림을 품은 누르는 카드(홈 이벤트 · 오락실 결과)는 올림 · 키 포커스에 면 위 `interaction/row` 를 겹치고 안쪽 그림만 1.05 로 커진다([움직임](../foundations.md#움직임) ⑰). 선 · 그림자는 바뀌지 않는다. 고른 카드는 반전 면 `primary/default` · 글자 `primary/on-primary` 이고 선이 없다.
 - 악곡 카드 · 홈 이동 칸 · 홈 공식 소식 카드는 위 두 종류가 아니라 한 단계 면이다. 면 `surface/surface` · 둘레 없음 · 그림자 `--nl-card-shadow` · 모서리 `radius/control` 이고, 올림이 있는 것(홈 이동 칸 · 악곡 카드 · 채보 줄)은 올림 · 누름 · 키 포커스에 `surface/control-hover` 다.
 - 따로 누르거나 한 덩어리로 읽어야 하는 것에만 쓴다. 순위 · 기록 목록 줄은 카드로 만들지 않고 구분선 줄로 둔다. 카드 안에 카드를 넣지 않는다.
@@ -32,6 +31,7 @@
 
 ## 바뀐 기록
 
+- [2026-12-15 안 쓰는 공용 부품 셋을 목록에서 빼고 지움](../../decisions/2026-12-15-remove-unused-ui-parts.md)
 - [2026-11-26 공용 부품 4단계 — 크기 단계 · 역할 변수 · 모서리](../../decisions/2026-11-26-components-stage4.md)
 - [2026-10-29 필터 목록 · 고르기 창 · 고대비 · 악곡 카드 · 관리자 올림](../../decisions/2026-10-29-hover-remaining.md)
 - [2026-10-29 오락실 결과 카드의 올림 · 고름](../../decisions/2026-10-29-arcade-card-hover.md)

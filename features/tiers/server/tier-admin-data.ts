@@ -5,7 +5,7 @@ import type { Prisma } from "@prisma/client";
 import { requireAdmin } from "@/lib/admin";
 import db from "@/lib/db";
 
-/** 관리자 서열표 목록: 구간, 채보 수(화면에서 옮김) */
+/** 관리자 서열표 목록입니다. 구간과 채보 수를 담습니다(화면에서 옮겼습니다) */
 export async function listAdminTierLists() {
     await requireAdmin();
     return db.tierList.findMany({
@@ -16,7 +16,7 @@ export async function listAdminTierLists() {
     });
 }
 
-/** 편집할 서열표: 구간과 구간별 채보 수 */
+/** 편집할 서열표입니다. 구간과 구간별 채보 수를 담습니다. */
 export async function getAdminTierList(tierListId: number) {
     await requireAdmin();
     return db.tierList.findUnique({
@@ -30,7 +30,7 @@ export async function getAdminTierList(tierListId: number) {
     });
 }
 
-/** 서열표 편집 화면의 채보 한 쪽(곡 이름, 난이도 순) */
+/** 서열표 편집 화면의 채보 한 쪽입니다(곡 이름, 난이도 순) */
 export async function listAdminTierEntries(
     tierListId: number,
     chartWhere: Prisma.MusicChartWhereInput,
@@ -67,7 +67,7 @@ export async function listAdminTierEntries(
     });
 }
 
-/** 서열표 편집 화면 필터에 맞는 채보 수 */
+/** 서열표 편집 화면 필터에 맞는 채보 수입니다. */
 export async function countAdminTierEntries(
     tierListId: number,
     chartWhere: Prisma.MusicChartWhereInput
@@ -78,7 +78,7 @@ export async function countAdminTierEntries(
     });
 }
 
-/** 보관 서열표(목표 없는 옛 표): 구간, 채보 전부 */
+/** 보관 서열표(목표 없는 옛 표)입니다. 구간과 채보 전부를 담습니다. */
 export async function getLegacyTierListWithEntries(tierListId: number) {
     await requireAdmin();
     return db.tierList.findUnique({

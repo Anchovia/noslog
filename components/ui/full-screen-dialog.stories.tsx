@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useState } from "react";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
+
+import { useStoryState } from "@/.storybook/use-story-state";
 
 import Button from "./button";
 import FullScreenDialog from "./full-screen-dialog";
@@ -23,15 +24,12 @@ const meta = {
         },
     },
     render: function Render(args) {
-        const [open, setOpen] = useState(args.open);
+        const [open, setOpen, sync] = useStoryState(args.open);
         return (
             <FullScreenDialog
                 {...args}
                 open={open}
-                onOpenChange={(next) => {
-                    setOpen(next);
-                    args.onOpenChange(next);
-                }}
+                onOpenChange={sync(args.onOpenChange)}
                 trigger={<Button>조건 열기</Button>}
                 footer={<Button onClick={() => setOpen(false)}>적용</Button>}
             />

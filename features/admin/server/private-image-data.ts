@@ -2,7 +2,7 @@ import "server-only";
 
 import db from "@/lib/db";
 
-/** 관리자만 보는 비공개 이미지(제보 첨부, 검정 인증)의 저장 주소(라우트에서 옮김) */
+/** 관리자만 보는 비공개 이미지(제보 첨부, 검정 인증)의 저장 주소입니다(라우트에서 옮겼습니다). */
 export async function getPrivateImageUrl(
     kind: "feedback" | "exam",
     id: number

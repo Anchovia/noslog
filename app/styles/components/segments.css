@@ -1,5 +1,5 @@
-/* 고르는 칸: 그릇 50, 안쪽 6, 칸 사이 2, 칸 38, 안쪽 8 12, 글자 16/22.
-   판 surface 면, 선이 없다, 고른 칸 = 반전 면 + 반전 면 위 글자, 700, 안 고른 칸 400 */
+/* 고르는 칸은 그릇 50, 안쪽 6, 칸 사이 2, 칸 38, 안쪽 8 12, 글자 16/22입니다.
+   판은 surface 면이고 선이 없으며, 고른 칸은 반전 면과 반전 면 위 글자에 700을 쓰고 안 고른 칸은 400을 씁니다. */
 .noslog-ui .nl-segments {
     display: flex;
     gap: var(--nl-segments-gap);
@@ -25,8 +25,8 @@
     line-height: var(--nl-type-line-height-22);
     font-weight: var(--nl-type-weight-regular);
 }
-/* 고른 칸이 bold 로 바뀌어도 칸 폭이 변하지 않게 bold 글자 폭을 숨은 복사본으로 같은 자리에 겹쳐 미리 잡는다
-   (글자 문구는 data-label 의 ::after, 마디 내용은 숨은 복사본). 칸 안 배치는 칸 그대로 이어받는다 */
+/* 고른 칸이 bold로 바뀌어도 칸 폭이 변하지 않도록 bold 글자 폭을 숨은 복사본으로 같은 자리에 겹쳐 미리 잡습니다
+   (글자 문구는 data-label의 ::after이고 마디 내용은 숨은 복사본입니다). 칸 안 배치는 칸 그대로 이어받습니다. */
 .noslog-ui .nl-segments__stack {
     display: grid;
     align-items: center;
@@ -51,7 +51,7 @@
     content: attr(data-label);
     grid-area: 1 / 1;
 }
-/* 올림, 누름, 키 포커스 = 글자 한 단계 밝게(안 고른 칸 default, strong, 고른 칸은 면만) */
+/* 올림, 누름, 키 포커스에서는 글자를 한 단계 밝게 합니다(안 고른 칸은 default와 strong이고 고른 칸은 면만 바꿉니다). */
 @media (hover: hover) {
     .noslog-ui .nl-segments__item:not([aria-checked="true"], :disabled):hover {
         color: var(--nl-content-strong);
@@ -76,7 +76,7 @@
     background: var(--nl-press-inverse);
     color: var(--nl-primary-on-primary);
 }
-/* 고른 칸: 반전 면(primary), 반전 면 위 글자, bold, 선이 없다, 칸과 같은 자리, 크기 */
+/* 고른 칸은 반전 면(primary)과 반전 면 위 글자를 쓰고 bold이며 선이 없고 칸과 같은 자리와 크기입니다. */
 .noslog-ui .nl-segments__item[aria-checked="true"] {
     background: var(--nl-primary-default);
     color: var(--nl-primary-on-primary);
@@ -97,7 +97,7 @@
     > .nl-segments__item[aria-checked="true"]:not(:disabled) {
     background: transparent;
 }
-/* 고른 칸 면은 칸 뒤 알약 하나가 그려, 고른 칸이 바뀌면 미끄러진다 */
+/* 고른 칸 면은 칸 뒤 알약 하나가 그리며, 고른 칸이 바뀌면 미끄러집니다. */
 .noslog-ui :is(.nl-segments, .nl-chips--wrapped)[data-pill]::before {
     content: "";
     position: absolute;
@@ -130,18 +130,18 @@
     )::before {
     background: var(--nl-press-inverse);
 }
-/* 고른 칸 안의 색 글자(난이도 레벨 숫자)는 기본 글자색으로: 고른 칩과 같은 규칙. 고른 면 위에서는 색 글자 대비가 모자란다 */
+/* 고른 칸 안의 색 글자(난이도 레벨 숫자)는 기본 글자색으로 바꿉니다. 고른 칩과 같은 규칙이며, 고른 면 위에서는 색 글자 대비가 모자랍니다. */
 .noslog-ui .nl-segments__item[aria-checked="true"] [class*="nl-level--"] {
     color: inherit;
 }
 .noslog-ui .nl-segments__item:disabled {
     color: var(--nl-content-disabled);
 }
-/* 촘촘한 세그먼트: 좁은 자리(검정 레일, 악곡 상세 판정 추이)에서 칸 이름이 줄바꿈되지 않게 */
+/* 촘촘한 세그먼트는 좁은 자리(검정 레일, 악곡 상세 판정 추이)에서 칸 이름이 줄바꿈되지 않게 합니다. */
 .noslog-ui .nl-segments--dense .nl-segments__item {
     white-space: nowrap;
 }
-/* 아이콘 전용 세그먼트: 칸 = 컨트롤 높이 정사각, 아이콘 20, 폭은 내용만큼 */
+/* 아이콘 전용 세그먼트는 칸이 컨트롤 높이 정사각이고 아이콘은 20이며 폭은 내용만큼입니다. */
 .noslog-ui .nl-segments--icons {
     width: fit-content;
 }
@@ -154,7 +154,7 @@
     width: var(--nl-icon-medium);
     height: var(--nl-icon-medium);
 }
-/* 작은 세그먼트(size=sm): 결과 줄 같은 인라인 자리. 높이는 기본과 같은 32, 칸 사이 4, 글자 14/20 */
+/* 작은 세그먼트(size=sm)는 결과 줄 같은 인라인 자리에 씁니다. 높이는 기본과 같은 32, 칸 사이 4, 글자 14/20입니다. */
 .noslog-ui .nl-segments--compact {
     --nl-segments-gap: var(--nl-spacing-4);
 }
@@ -180,7 +180,7 @@
         forced-color-adjust: none;
         background: Highlight;
     }
-    /* 고른 칸 면이 Highlight 라 그 안쪽 포커스 선은 글자와 같은 HighlightText 로 그어야 보인다 */
+    /* 고른 칸 면이 Highlight라 그 안쪽 포커스 선은 글자와 같은 HighlightText로 그어야 보입니다. */
     .noslog-ui .nl-segments__item[aria-checked="true"]:focus-visible {
         outline-color: HighlightText;
     }

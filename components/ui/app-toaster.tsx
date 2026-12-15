@@ -7,8 +7,8 @@ import { useTranslations } from "@/components/i18n/locale-provider";
 export default function AppToaster() {
     const t = useTranslations();
 
-    // 알림 = 떠 있는 창 규격, 글자만(상태 메시지와 같이 색 아이콘이 없다): app/styles/components/toast.css `nl-toast`.
-    // 토큰이 걸리게 noslog-ui 안에 둔다(포털과 같은 방식). 가장자리 거리도 그래서 토큰 이름으로 준다
+    // 알림은 떠 있는 창 규격이고 글자만 둡니다(상태 메시지와 같이 색 아이콘이 없습니다). app/styles/components/toast.css의 `nl-toast`를 씁니다.
+    // 토큰이 걸리게 noslog-ui 안에 둡니다(포털과 같은 방식). 가장자리 거리도 그래서 토큰 이름으로 줍니다.
     return (
         <div className="noslog-ui">
             <Toaster

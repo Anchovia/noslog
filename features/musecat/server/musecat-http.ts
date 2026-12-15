@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 
 import { serverEnv } from "@/lib/env/server";
 
-export type MusecatCallResult<T> =
+type MusecatCallResult<T> =
     | { ok: true; data: T }
     | {
           ok: false;

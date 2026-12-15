@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** 프로필 고정 기록: 3칸까지, 한 줄 소감 80자까지 */
+/** 프로필 고정 기록은 3칸까지 두고 한 줄 소감은 80자까지 받습니다. */
 export const PINNED_RECORD_LIMIT = 3;
 export const PINNED_COMMENT_MAX = 80;
 
@@ -15,7 +15,7 @@ const pinnedRecordSchema = z.object({
 });
 export type PinnedRecordInput = z.output<typeof pinnedRecordSchema>;
 
-/** 설정 폼 값: 고른 순서대로 JSON 배열(빈 문자열 = 고르지 않는다, 자동). 같은 채보는 한 번만 */
+/** 설정 폼 값입니다. 고른 순서대로 JSON 배열을 담고(빈 문자열은 고르지 않았다는 뜻이며 자동입니다) 같은 채보는 한 번만 받습니다. */
 export const pinnedRecordsValueSchema = z
     .string()
     .transform((value, context) => {
@@ -38,7 +38,7 @@ export const pinnedRecordsValueSchema = z
             )
     );
 
-/** 설정 창에서 고를 수 있는 기록: 점수가 있는 채보 */
+/** 설정 창에서 고를 수 있는 기록은 점수가 있는 채보입니다. */
 export const pinnableRecordSchema = z.object({
     chartId: z.number().int(),
     musicIndex: z.string(),

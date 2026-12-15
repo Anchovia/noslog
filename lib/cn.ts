@@ -1,7 +1,7 @@
 import { type ClassValue, clsx } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
-// tailwind-theme.css 의 선 두께 별칭은 tailwind-merge 기본 설정이 색으로 읽어 색 class 와 함께 쓰면 지운다
+// tailwind-theme.css의 선 두께 별칭은 tailwind-merge 기본 설정이 색으로 읽어 색 class와 함께 쓰면 지웁니다.
 const strokeWidths = ["nl-stroke", "nl-stroke-strong"];
 
 const twMerge = extendTailwindMerge({
@@ -24,7 +24,7 @@ const twMerge = extendTailwindMerge({
     },
 });
 
-// Tailwind className을 조건부로 합치고 충돌을 정한다
+// Tailwind className을 조건부로 합치고 충돌을 정리합니다.
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
 }

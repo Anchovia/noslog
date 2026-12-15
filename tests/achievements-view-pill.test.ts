@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-// 업적 보기 전환은 공용 세그먼트 알약 그대로다(docs/design/components/segmented-control.md): 안쪽, 모서리를 이 자리에서 바꾸지 않고 칸 사이만 4
+// 업적 보기 전환은 공용 세그먼트 알약 그대로입니다(docs/design/components/segmented-control.md). 안쪽과 모서리를 이 자리에서 바꾸지 않고 칸 사이만 4입니다.
 const css = readFileSync(
     join(process.cwd(), "app/styles/achievements.css"),
     "utf8"

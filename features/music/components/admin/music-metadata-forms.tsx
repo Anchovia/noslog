@@ -38,13 +38,7 @@ import {
 } from "@/features/music/schemas/music-admin-schema";
 import type { AdminMusicChart } from "@/features/music/types/music-admin";
 import { applyFormActionFailure, applyFormRootError } from "@/lib/forms/errors";
-
-const difficultyColor: Record<string, string> = {
-    normal: "text-nl-difficulty-normal",
-    hard: "text-nl-difficulty-hard",
-    expert: "text-nl-difficulty-expert",
-    real: "text-nl-difficulty-real",
-};
+import { DIFFICULTY_TEXT_COLORS } from "@/lib/music/difficulty";
 
 function FieldError({ message }: { message?: string }) {
     return (
@@ -55,12 +49,12 @@ function FieldError({ message }: { message?: string }) {
     );
 }
 
-// 읽기 줄, 표의 빈 값
+// 읽기 줄과 표의 빈 값입니다.
 function readValue(value: string | null | undefined) {
     return value ? value : "-";
 }
 
-// 서랍 바닥: 「취소 · 저장」 오른쪽. 저장은 서랍 본문의 폼을 form 속성으로 제출한다
+// 서랍 바닥에는 취소와 저장을 오른쪽에 둡니다. 저장은 서랍 본문의 폼을 form 속성으로 제출합니다.
 export function DrawerFooter({
     formId,
     isSubmitting,
@@ -128,7 +122,7 @@ export function MusicMetadataForm({
         shouldFocusError: false,
     });
 
-    // 서랍을 열 때마다 저장된 값에서 시작한다. 취소한 입력이 다음에 남지 않게
+    // 서랍을 열 때마다 저장된 값에서 시작해 취소한 입력이 다음에 남지 않게 합니다.
     function openEditor() {
         reset(defaultValues);
         setOpen(true);
@@ -349,7 +343,7 @@ function ChartMetadataRow({ chart, musicIndex }: ChartMetadataFormProps) {
         shouldFocusError: false,
     });
 
-    // 서랍을 열 때마다 저장된 값에서 시작한다. 취소한 입력이 다음에 남지 않게
+    // 서랍을 열 때마다 저장된 값에서 시작해 취소한 입력이 다음에 남지 않게 합니다.
     function openEditor() {
         reset(chartMetadataDefaultValues(chart, musicIndex));
         setOpen(true);
@@ -390,7 +384,8 @@ function ChartMetadataRow({ chart, musicIndex }: ChartMetadataFormProps) {
             <td>
                 <span
                     className={
-                        "capitalize " + (difficultyColor[difficulty] ?? "")
+                        "capitalize " +
+                        (DIFFICULTY_TEXT_COLORS[difficulty] ?? "")
                     }
                 >
                     {chart.difficulty}

@@ -9,7 +9,7 @@
     gap: var(--nl-spacing-8);
     min-width: 0;
 }
-/* 세로 값 축 높이: 그래프 틀 높이(LineChart 가 인라인으로 준다). 축 숫자가 격자 틀과 같은 높이에 나뉜다 */
+/* 세로 값 축 높이는 그래프 틀 높이(LineChart가 인라인으로 줍니다)와 같습니다. 축 숫자가 격자 틀과 같은 높이에 나뉩니다. */
 .noslog-ui .nl-line-chart__y {
     display: flex;
     flex-direction: column;
@@ -33,7 +33,7 @@
     display: block;
     overflow: visible;
 }
-/* 기하 유지 상태: 플롯 틀은 그대로, 문구는 플롯 안 가운데 */
+/* 기하 유지 상태에서는 플롯 틀은 그대로 두고 문구를 플롯 안 가운데에 둡니다. */
 .noslog-ui .nl-line-chart__series--placeholder {
     position: relative;
 }
@@ -48,7 +48,7 @@
 .noslog-ui .nl-line-chart__state[data-placement="center"] {
     transform: translateY(-50%);
 }
-/* 선 색: 선이 하나인 그래프(성장 추이, 레이팅 곡선, 점수 향상)는 series-single. 판정 추이는 지표마다 --nl-line-color 로 덮는다 */
+/* 선 색은 선이 하나인 그래프(성장 추이, 레이팅 곡선, 점수 향상)가 series-single을 씁니다. 판정 추이는 지표마다 --nl-line-color로 덮습니다. */
 .noslog-ui .nl-line-chart__grid {
     stroke: var(--nl-border-default);
     stroke-width: var(--nl-stroke-default);
@@ -64,7 +64,7 @@
     stroke: var(--nl-line-color, var(--nl-series-single));
     stroke-width: var(--nl-stroke-strong);
 }
-/* 가리킨 점(점을 끈 그래프) = 선 색으로 채운 반지름 4 */
+/* 가리킨 점(점을 끈 그래프)은 선 색으로 채운 반지름 4입니다. */
 .noslog-ui .nl-line-chart__point[data-active] {
     fill: var(--nl-line-color, var(--nl-series-single));
     stroke-width: 0;
@@ -116,7 +116,7 @@
     white-space: nowrap;
     width: max-content;
 }
-/* 눈금 자리를 정한 축: 라벨 한 줄 높이 틀 안에 라벨마다 절대 위치(가로 위치만 그래프가 정한다) */
+/* 눈금 자리를 정한 축입니다. 라벨 한 줄 높이 틀 안에 라벨마다 절대 위치를 두고 가로 위치만 그래프가 정합니다. */
 .noslog-ui .nl-line-chart__x[data-ticks] {
     position: relative;
     height: var(--nl-type-line-height-16);
@@ -124,12 +124,12 @@
 .noslog-ui .nl-line-chart__x[data-ticks] > span {
     position: absolute;
 }
-/* 점 하나: 라벨 가운데 */
+/* 점 하나는 라벨 가운데에 둡니다. */
 .noslog-ui .nl-line-chart__x[data-single] {
     justify-content: center;
 }
-/* 점마다 놓인 보이지 않는 버튼: 키보드, 화면 읽기로 점을 옮기는 용도. 마우스는 올리기만 해도 툴팁이 뜨고
-   누를 동작이 없으므로 손가락 커서를 쓰지 않는다(전역 button 규칙을 끈다) */
+/* 점마다 보이지 않는 버튼을 놓아 키보드와 화면 읽기로 점을 옮깁니다. 마우스는 올리기만 해도 툴팁이 뜨고
+   누를 동작이 없으므로 손가락 커서를 쓰지 않습니다(전역 button 규칙을 끕니다). */
 .noslog-ui .nl-line-chart__target {
     position: absolute;
     width: var(--nl-spacing-24);
@@ -138,8 +138,8 @@
     border-radius: var(--nl-radius-small);
     cursor: default;
 }
-/* 툴팁 속 선 이름: 기본 글자색 + 앞에 그 선의 색 점 8(선 색 글자는 툴팁 면 위 대비 4.5 미달,
-   점은 글자 아닌 단서라 3 : 1). 선과 같은 변수라 판정 추이의 지표별 색도 따라간다 */
+/* 툴팁 속 선 이름은 기본 글자색을 쓰고 앞에 그 선의 색 점 8을 붙입니다(선 색 글자는 툴팁 면 위 대비가 4.5에 못 미치고,
+   점은 글자가 아닌 단서라 3 대 1이면 됩니다). 선과 같은 변수라 판정 추이의 지표별 색도 따라갑니다. */
 .noslog-ui .nl-line-chart__series-name {
     display: inline-flex;
     align-items: center;
@@ -172,7 +172,7 @@
     z-index: calc(var(--nl-layer-above) + 1);
     transform-origin: center bottom;
 }
-/* ⑧ 툴팁: 나타날 때 .9 에서 커지며 페이드, 사라질 때 페이드만(당근 help-bubble). 점 아래에 뜨면 원점이 위 */
+/* 움직임 표 8번 툴팁은 나타날 때 .9에서 커지며 페이드하고 사라질 때는 페이드만 합니다(당근 help-bubble). 점 아래에 뜨면 원점이 위입니다. */
 .noslog-ui .nl-line-chart__tooltip[data-side="bottom"] {
     transform-origin: center top;
 }

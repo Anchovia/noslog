@@ -58,10 +58,10 @@ export async function runSync({
 }: SyncRunInput) {
     let outOfRange = history.length - historyInRange.length;
     const syncId = syncAttempt.syncId;
-    // 바뀐 기록이 없고 직전 동기화가 끝까지 됐으면 Grd, 랭킹 레이팅을 다시 세지 않는다.
-    // 직전 시도가 실패로 끝났으면 기록만 커밋되고 파생 계산 전에 멈췄을 수 있어 예전처럼 다시 센다.
-    // 랭킹 레이팅은 서열표를 저장할 때 전원 다시 세므로(rebuildStalePlayerRatings) 기록이 그대로면 값도 그대로다.
-    // 프로필 레이팅 이력은 그래프 점이라 예전처럼 동기화마다 남기고, Grd 「하루 한 줄」 은 지금 값으로 남긴다
+    // 바뀐 기록이 없고 직전 동기화가 끝까지 됐으면 Grd와 랭킹 레이팅을 다시 세지 않습니다.
+    // 직전 시도가 실패로 끝났으면 기록만 커밋되고 파생 계산 전에 멈췄을 수 있어서 예전처럼 다시 셉니다.
+    // 랭킹 레이팅은 서열표를 저장할 때 전원 다시 세므로(rebuildStalePlayerRatings) 기록이 그대로면 값도 그대로입니다.
+    // 프로필 레이팅 이력은 그래프 점이라 예전처럼 동기화마다 남기고, Grd 하루 한 줄은 지금 값으로 남깁니다.
     const refreshDerived = async (changed: number[]) => {
         if (changed.length === 0 && syncAttempt.previousCompleted) {
             await keepTodayGrade(userId);
@@ -70,7 +70,7 @@ export async function runSync({
         }
         const result = await updateGrade(userId);
         await recordProfileRatings(userId, syncId);
-        // 랭킹용 저장 레이팅: 이 사람만 다시 센다
+        // 랭킹용 저장 레이팅은 이 사람만 다시 셉니다.
         await refreshUserPlayerRatings(userId);
         return result;
     };
@@ -94,7 +94,7 @@ export async function runSync({
                 syncId,
                 candidates: overLimit,
             });
-        // 곡 목록 반영 뒤 채보 지도를 한 번 읽어 확인, 저장이 같이 쓴다(예전에는 두 번 더 읽었다)
+        // 곡 목록 반영 뒤 채보 지도를 한 번 읽어서 확인과 저장이 같이 씁니다(예전에는 두 번 더 읽었습니다).
         const chartIds = await loadChartIds();
         const { knownMusic: registeredMusic, skippedCharts } = filterKnownMusic(
             music,
@@ -132,7 +132,7 @@ export async function runSync({
         grades = await refreshDerived(changedChartIds);
     }
 
-    // 업적 판정: 실패해도 동기화 결과는 그대로. 새 단계는 동기화 결과 화면이 달성 시각으로 모아 보인다
+    // 업적 판정은 실패해도 동기화 결과는 그대로입니다. 새 단계는 동기화 결과 화면이 달성 시각으로 모아 보여 줍니다.
     const newAchievements = await evaluateUserAchievements(userId).catch(
         (error) => {
             console.error("Achievement evaluation failed", error);

@@ -47,7 +47,7 @@ export async function generateMetadata({
     }
 
     const artist = music.artist ? ` · ${music.artist}` : "";
-    // 공유 이미지: 자켓(정사각이라 작은 카드), 없으면 사이트 기본 이미지
+    // 공유 이미지는 자켓(정사각이라 작은 카드)을 쓰고, 없으면 사이트 기본 이미지를 씁니다.
     const jacket = getJacketCandidates(index, music.background ?? null)[0];
     return createPageMetadata({
         title: `${music.title} ${selectedDifficulty}`,

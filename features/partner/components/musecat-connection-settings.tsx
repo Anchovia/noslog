@@ -23,12 +23,12 @@ import ResponsiveDialog from "@/components/ui/responsive-dialog";
 import type { MusecatSettings } from "@/features/partner/server/partner-settings-data";
 
 const ITEMS = ["summary", "ranks", "song_records", "recent_plays"] as const;
-/** 상세 줄 목록에 보이는 항목(곡별 기록은 형식 합의 전이라 창에서만 잠금으로) */
+/** 상세 줄 목록에 보이는 항목입니다(곡별 기록은 형식 합의 전이라 창에서만 잠금으로 둡니다) */
 const LISTED = ["summary", "ranks", "recent_plays"] as const;
 const UNAVAILABLE: readonly string[] = ["song_records"];
 const DETAIL_QUERY = "?category=connections&partner=musecat";
 
-/** 「3일 전」 같은 상대 시각: 분, 시간, 일 */
+/** 3일 전 같은 상대 시각을 분, 시간, 일 단위로 만듭니다. */
 function useAgo() {
     const locale = useLocale();
     const [now] = useState(() => Date.now());
@@ -46,7 +46,7 @@ function useAgo() {
     };
 }
 
-/** 메타 줄: 「연결됨(양방향) · 뮤즈캣 계정 이름 · 마지막 사용 …」 */
+/** 메타 줄입니다. 연결됨(양방향), 뮤즈캣 계정 이름, 마지막 사용 같은 항목을 가운뎃점으로 이은 한 줄입니다. */
 function useMetaLine(settings: MusecatSettings) {
     const t = useTranslations();
     const ago = useAgo();
@@ -71,7 +71,7 @@ function useMetaLine(settings: MusecatSettings) {
         .join(" · ");
 }
 
-/** 뮤즈캣 로고 원: 설정 연결 로고 원 40 에 글자 「M」 */
+/** 뮤즈캣 로고 원입니다. 설정 연결 로고 원 40에 글자 M을 넣습니다. */
 function MusecatMark() {
     return (
         <span
@@ -83,7 +83,7 @@ function MusecatMark() {
     );
 }
 
-/** 설정 › 연결 목록의 뮤즈캣 줄: 줄 전체가 상세로 가는 링크, 로고 「M」, 이름, 상태, 꺾쇠 */
+/** 설정의 연결 목록에 있는 뮤즈캣 줄입니다. 줄 전체가 상세로 가는 링크이고 로고 M, 이름, 상태, 꺾쇠를 담습니다. */
 export function MusecatConnectionRow({
     settings,
 }: {
@@ -111,7 +111,7 @@ export function MusecatConnectionRow({
     );
 }
 
-/** 상태 줄: 정상(연결된다)이면 그리지 않고 메타 줄이 말한다. 다시 연결 필요, 해제 중, 반영 중만 상태 태그(글자만) + 한 줄 설명 */
+/** 상태 줄입니다. 정상(연결됨)이면 그리지 않고 메타 줄이 말합니다. 다시 연결 필요, 해제 중, 반영 중일 때만 상태 태그(글자만)와 한 줄 설명을 그립니다. */
 function StatusLine({ settings }: { settings: MusecatSettings }) {
     const t = useTranslations();
     const pending = settings.records?.pending ?? [];
@@ -152,9 +152,9 @@ function StatusLine({ settings }: { settings: MusecatSettings }) {
 }
 
 /**
- * 뮤즈캣 연결 상세: 로고 「M」, 이름, 「날짜 연결 · 뮤즈캣 계정 이름」, 상태 줄,
- * 「뮤즈캣에 보내는 기록」(설정 줄 목록, 공개 범위, 「보낼 항목 바꾸기」) ─ 「NosLog 가 뮤즈캣에서 쓰는 것」 ─ 보조 「연결 끊기」(확인 창의 확정만 채운 빨강).
- * 뒤로 「‹ 연결」 은 설정 틀이 그린다. 값은 모두 토큰, 공용 부품
+ * 뮤즈캣 연결 상세는 로고 M, 이름, 날짜와 뮤즈캣 계정 이름(가운뎃점으로 잇습니다), 상태 줄,
+ * 뮤즈캣에 보내는 기록(설정 줄 목록, 공개 범위, 보낼 항목 바꾸기), NosLog가 뮤즈캣에서 쓰는 것, 보조 연결 끊기(확인 창의 확정만 채운 빨강) 순서입니다.
+ * 뒤로 가는 연결 링크는 설정 틀이 그립니다. 값은 모두 토큰과 공용 부품을 씁니다.
  */
 export function MusecatConnectionDetail({
     settings,
@@ -244,7 +244,7 @@ export function MusecatConnectionDetail({
                                 {LISTED.map((item) => {
                                     const sent =
                                         records.sharedItems.includes(item);
-                                    // 설정 줄 목록: 항목 이름, 오른쪽 「보냄」(기본 글자) / 「안 보냄」(흐림)
+                                    // 설정 줄 목록은 항목 이름과 오른쪽 보냄(기본 글자) 또는 안 보냄(흐림)을 보여 줍니다.
                                     return (
                                         <li
                                             key={item}
@@ -305,7 +305,7 @@ export function MusecatConnectionDetail({
                             </div>
                         ) : (
                             <>
-                                {/* 쓰는 것 줄: 무엇을, 어떻게(보기 / 내 이름으로 올림) */}
+                                {/* 쓰는 것 줄은 무엇을 어떻게(보기 / 내 이름으로 올림) 쓰는지 보여 줍니다. */}
                                 <ul className="nl-settings__rows">
                                     {(
                                         [

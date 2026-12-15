@@ -20,7 +20,7 @@ function postDateTime(value: string, locale: Locale) {
     }
     return new Intl.DateTimeFormat(locale, {
         year: "numeric",
-        month: locale === "en" ? "short" : locale === "ja" ? "long" : "numeric",
+        month: locale === "en" ? "short" : "long",
         day: "numeric",
         hour: "2-digit",
         minute: "2-digit",
@@ -53,7 +53,7 @@ export default async function OfficialXPost({
                 <OfficialXPostArticle
                     post={post.post}
                     locale={locale}
-                    // 일본어 방문자는 원문만 본다
+                    // 일본어 방문자는 원문만 봅니다.
                     translated={
                         locale === "ja"
                             ? null

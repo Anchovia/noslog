@@ -85,7 +85,7 @@ describe("2.0 chart community contract", () => {
                 "pianist"
             )
         ).toBe(true);
-        // Recital 은 서열표가 하나라 S, 990k 투표는 받지 않는다
+        // Recital은 서열표가 하나라 S와 990k 투표는 받지 않습니다.
         expect(
             canContributeGoalVote(
                 { ...record, gradeRecital: 123 },

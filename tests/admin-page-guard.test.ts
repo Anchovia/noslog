@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/admin", () => ({ requireAdmin: mocks.requireAdmin }));
-// 어떤 표, 메서드를 불러도 같은 가짜를 돌려준다. 권한 확인 전에 DB 에 닿는지만 본다
+// 어떤 표와 메서드를 불러도 같은 가짜를 돌려줍니다. 권한 확인 전에 DB에 닿는지만 봅니다.
 vi.mock("@/lib/db", () => ({
     default: new Proxy(
         {},
@@ -49,7 +49,7 @@ function adminPages(dir: string): string[] {
     });
 }
 
-// 레이아웃의 requireAdmin 은 307 을 내도 페이지 RSC 데이터가 같은 응답에 실린다. 페이지마다 먼저 확인한다
+// 레이아웃의 requireAdmin은 307을 내도 페이지 RSC 데이터가 같은 응답에 실립니다. 그래서 페이지마다 먼저 확인합니다.
 describe("관리자 페이지 권한 확인", () => {
     it("app/admin 의 모든 page 가 맨 처음 requireAdmin 을 기다린다", () => {
         const pages = adminPages("app/admin");

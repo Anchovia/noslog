@@ -43,7 +43,7 @@ const sourceUser = {
     discordName: "private-discord-name",
     discordUsername: "private-discord-username",
     preferredArcade: { name: "private-arcade" },
-    // 동기화 결과는 player_stats 에서
+    // 동기화 결과는 player_stats에서 가져옵니다.
     stats: { playCount: 1234567, gradeBasic: 500000, gradeRecital: 100000 },
     createdAt: new Date("2026-01-01T00:00:00Z"),
     hideNostalgiaName: false,
@@ -56,7 +56,7 @@ const sourceUser = {
         { exam: { mode: "basic", grade: 2 } },
     ],
 };
-// 최근 플레이 시각은 played_at: 응답에는 공식 표기 글자로 나간다
+// 최근 플레이 시각은 played_at입니다. 응답에는 공식 표기 글자로 나갑니다.
 const sourcePlayTime = "2026/09/06 23:59";
 const sourcePlay = {
     id: 5,
@@ -105,7 +105,7 @@ describe("public profile visibility boundary", () => {
         expect(profile).not.toHaveProperty("recentPlays");
         expect(profile?.user.last_played_at).toBeNull();
         expect(profile?.user.username).toBe("Public player");
-        // 검정 급수는 합격 기록에서 유도한 모드별 최고 급수만 싣고, 원본 기록 배열은 싣지 않는다
+        // 검정 급수는 합격 기록에서 구한 모드별 최고 급수만 싣고 원본 기록 배열은 싣지 않습니다.
         expect(profile?.user.exam_basic).toBe(2);
         expect(profile?.user.exam_recital).toBeNull();
         expect(payload).not.toContain("examAchievements");
@@ -122,7 +122,7 @@ describe("public profile visibility boundary", () => {
         expect(mocks.recent).toHaveBeenCalledWith({
             where: { userId: 7 },
             select: { playedAt: true },
-            // 최신순은 played_at
+            // 최신순은 played_at 기준입니다.
             orderBy: [{ playedAt: "desc" }, { id: "desc" }],
             take: 1,
         });

@@ -91,7 +91,7 @@ export default async function SettingsPage({
         <SettingsLayout
             category={category}
             authenticated={Boolean(user)}
-            // 뮤즈캣 상세는 모드가 꺼져도 연결 기록이 있으면 보이고(없으면 아래에서 연결로 돌려보낸다), 제목, 뒤로는 상세가 그린다
+            // 뮤즈캣 상세는 모드가 꺼져도 연결 기록이 있으면 보이고(없으면 아래에서 연결로 돌려보냅니다), 제목과 뒤로 가기는 상세가 그립니다.
             subpage={
                 category === "connections" &&
                 (params.partner === "musecat" || params.partner === "discord")

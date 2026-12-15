@@ -202,7 +202,7 @@ describe("관리자 오락실 사진", () => {
             arcadeId: 10,
             url: PHOTO_URL,
         });
-        // 0번(대표)을 지운 뒤 남은 1, 2번
+        // 0번(대표)을 지운 뒤 남은 것은 1번과 2번입니다.
         mocks.photoFindMany.mockResolvedValue([
             { id: 12, slot: 1 },
             { id: 13, slot: 2 },

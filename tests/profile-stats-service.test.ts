@@ -51,7 +51,7 @@ describe("profile activity", () => {
                 playedAt: new Date(`${time.replaceAll("/", "-")}:00+09:00`),
             }))
         );
-        // 2026-09-26 (토) 12:00 KST
+        // 토요일 12시(KST)
         const activity = await getProfileActivity(
             7,
             new Date("2026-09-26T03:00:00Z")

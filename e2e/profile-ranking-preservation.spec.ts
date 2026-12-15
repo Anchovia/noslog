@@ -45,7 +45,7 @@ for (const locale of ["ko", "ja", "en"] as const) {
                     exact: true,
                 })
                 .click();
-            // 머리 핵심 수치: 세계, 국가 순위는 작은 줄, 공식 Grd 는 소수 둘째 자리까지(순위표는 정수)
+            // 머리 핵심 수치에서 세계와 국가 순위는 작은 줄이고 공식 Grd는 소수 둘째 자리까지 보입니다(순위표는 정수입니다).
             await expect(rankSummary.locator('[data-rank="world"]')).toHaveText(
                 `#${ranks[0].rank.toLocaleString("ko-KR")}`
             );

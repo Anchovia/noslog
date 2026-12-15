@@ -24,7 +24,7 @@ import {
 import { cn } from "@/lib/cn";
 import { applyFormActionFailure, applyFormRootError } from "@/lib/forms/errors";
 
-export interface TierListFormData {
+interface TierListFormData {
     id?: number;
     slug: string;
     title: string;

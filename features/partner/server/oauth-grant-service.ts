@@ -17,9 +17,9 @@ import {
 } from "@/features/partner/server/partner-outbox";
 import db from "@/lib/db";
 
-/** code 는 한 번, 짧게(RFC 6749 §4.1.2 는 10분 이하) */
+/** code는 한 번만 쓰고 짧게 둡니다(RFC 6749 4.1.2절은 10분 이하) */
 const OAUTH_CODE_TTL_MS = 2 * 60 * 1000;
-/** refresh 묶음 절대 수명: 뮤즈캣 spec 30일 이상. 지나면 사용자가 다시 연결 */
+/** refresh 묶음 절대 수명입니다. 뮤즈캣 spec은 30일 이상이며 지나면 사용자가 다시 연결합니다. */
 const OAUTH_FAMILY_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 
 const DB_SCOPE = {
@@ -55,7 +55,7 @@ function activeGrantWhere(now: Date) {
     return { revokedAt: null, familyExpiresAt: { gt: now } };
 }
 
-/** 이 사용자가 이미 같은 범위를 허락했는지: 처음 동의는 자동으로 넘기지 않는다(RFC 6749 §10.2) */
+/** 이 사용자가 이미 같은 범위를 허락했는지 확인합니다. 처음 동의는 자동으로 넘기지 않습니다(RFC 6749 10.2절) */
 export async function findActiveGrant(userId: number, clientId: string) {
     const grant = await db.oAuthGrant.findFirst({
         where: { userId, clientId, ...activeGrantWhere(new Date()) },
@@ -79,14 +79,14 @@ export async function findActiveGrant(userId: number, clientId: string) {
 }
 
 /**
- * 동의, 연결(grant)을 만들거나 고치고 한 번 쓰는 code 를 낸다.
- * 항목을 줄였으면 뮤즈캣 캐시 무효화를 같은 트랜잭션에서 outbox 에 넣는다(뮤즈캣 spec).
+ * 동의와 연결(grant)을 만들거나 고치고 한 번 쓰는 code를 냅니다.
+ * 항목을 줄였으면 뮤즈캣 캐시 무효화를 같은 트랜잭션에서 outbox에 넣습니다(뮤즈캣 spec)
  */
 export async function approveAuthorization(input: {
     userId: number;
     clientId: string;
     scopes: OAuthScope[];
-    /** 자동 승인은 요청 scope 가 더 좁아도 연결이 이미 허락한 범위를 그대로 둔다 */
+    /** 자동 승인은 요청 scope가 더 좁아도 연결이 이미 허락한 범위를 그대로 둡니다. */
     grantScopes?: OAuthScope[];
     sharedItems: PartnerShareItemName[];
     redirectUri: string;
@@ -115,7 +115,7 @@ export async function approveAuthorization(input: {
                 orderBy: { id: "desc" },
             });
             if (!active) {
-                // 만료만 된 줄도 활성 유일 인덱스에 걸리므로 새 연결 전에 닫는다. 닫는 이유 값이 따로 없어 비워 둔다
+                // 만료만 된 줄도 활성 유일 인덱스에 걸리므로 새 연결 전에 닫습니다. 닫는 이유 값이 따로 없어 비워 둡니다.
                 await tx.oAuthGrant.updateMany({
                     where: {
                         userId: input.userId,
@@ -175,7 +175,7 @@ export async function approveAuthorization(input: {
                 },
             });
         });
-    // 같은 연결을 동시에 처음 만들면 한쪽이 유일 인덱스에 걸린다. 다시 돌면 먼저 만든 연결을 고친다
+    // 같은 연결을 동시에 처음 만들면 한쪽이 유일 인덱스에 걸립니다. 다시 돌면 먼저 만든 연결을 고칩니다.
     await save().catch((error: unknown) => {
         if ((error as { code?: unknown }).code !== "P2002") throw error;
         return save();
@@ -203,7 +203,7 @@ export async function revokeGrant(
     });
 }
 
-/** 사용자가 설정에서 연결을 끊음: NosLog 쪽은 바로 막고, 파트너 알림은 outbox 가 재시도한다 */
+/** 사용자가 설정에서 연결을 끊습니다. NosLog 쪽은 바로 막고 파트너 알림은 outbox가 재시도합니다. */
 export async function revokeGrantByUser(userId: number, clientId: string) {
     const now = new Date();
     await db.$transaction(async (tx) => {
@@ -233,7 +233,7 @@ export async function revokeGrantByUser(userId: number, clientId: string) {
     });
 }
 
-/** 설정 › 연결에서 보낼 항목을 바꿈. 줄었으면 뮤즈캣 캐시 무효화를 outbox 에 넣는다 */
+/** 설정의 연결에서 보낼 항목을 바꿉니다. 줄었으면 뮤즈캣 캐시 무효화를 outbox에 넣습니다. */
 export async function updateSharedItems(
     userId: number,
     clientId: string,
@@ -260,8 +260,8 @@ export async function updateSharedItems(
 }
 
 /**
- * 공개 설정에서 점수, 활동을 비공개로 바꿈: 기록을 읽는 연결마다 뮤즈캣 캐시 무효화를 outbox 에 넣는다.
- * 공개 설정 저장과 같은 트랜잭션에서 부른다
+ * 공개 설정에서 점수와 활동을 비공개로 바꿨을 때 기록을 읽는 연결마다 뮤즈캣 캐시 무효화를 outbox에 넣습니다.
+ * 공개 설정 저장과 같은 트랜잭션에서 부릅니다.
  */
 export async function enqueueRecordsInvalidationForUser(
     tx: Tx,

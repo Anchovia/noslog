@@ -1,4 +1,4 @@
-/** Basic Grd ×100. Only coefficients verified against stored official plays are enabled. */
+/** Basic Grd x100입니다. 저장된 공식 플레이로 검증한 계수만 켭니다. */
 export interface BasicGradeAttempt {
     rank: string;
     maxCombo: number;
@@ -58,7 +58,7 @@ export function calculateBasicGrade(
         return null;
     const [sjust, just, good, near, miss] = judges as number[];
     if (sjust + just + good + near + miss !== notes) return null;
-    // Integer arithmetic preserves truncation at 0.01 Grd without floating point drift.
+    // 정수 연산이라 부동소수점 오차 없이 0.01 Grd 단위로 잘라 냅니다.
     const achievement =
         BigInt(sjust) * BigInt(20) +
         BigInt(just) * BigInt(6) +

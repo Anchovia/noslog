@@ -35,7 +35,7 @@ import {
 const CHROME =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36";
 
-// 태그 템플릿 호출, 어느 표에 무엇을 넣었는지
+// 태그 템플릿 호출로 어느 표에 무엇을 넣었는지 확인합니다.
 function inserts() {
     return mocks.executeRaw.mock.calls.map((call) => ({
         sql: (call[0] as string[]).join("?"),
@@ -55,7 +55,7 @@ describe("통계 경로 묶음", () => {
         expect(pageRouteFromPath("/ko/music/123/hard/pattern")).toBe(
             "/music/[index]/[difficulty]/pattern"
         );
-        // 고정 칸이 이긴다
+        // 고정 칸이 이깁니다.
         expect(pageRouteFromPath("/ko/profile/settings")).toBe(
             "/profile/settings"
         );
@@ -177,7 +177,7 @@ describe("방문·API 기록", () => {
     });
 
     it("수집 시작일은 그것을 알린 방침 버전의 시행일이다", () => {
-        // 2026-09-13 시행 버전이 방문 통계를 알렸다. 뒤에 방침을 고쳐도 시작일은 그 버전에 남는다
+        // 시행된 버전이 방문 통계를 알렸습니다. 뒤에 방침을 고쳐도 시작일은 그 버전에 남습니다.
         const announced = PRIVACY_PREVIOUS_VERSIONS.find(
             (version) => version.effective === ANALYTICS_START_DATE
         );
@@ -191,7 +191,7 @@ describe("방문·API 기록", () => {
                 .toISOString()
                 .slice(0, 10);
         };
-        // 새것부터: 각 버전의 until 은 바로 앞 시행일(맨 앞은 지금 방침 시행일)의 전날
+        // 새것부터 봅니다. 각 버전의 until은 바로 앞 시행일(맨 앞은 지금 방침 시행일)의 전날입니다.
         const current = getPrivacyCopy("ko").dates.match(
             /시행 (\d+)년 (\d+)월 (\d+)일/
         );
@@ -204,7 +204,7 @@ describe("방문·API 기록", () => {
         }
     });
 
-    // 방문자 기록과 합계를 한 문장으로
+    // 방문자 기록과 합계를 한 문장으로 처리합니다.
     function pageViewStatement() {
         return inserts().find((row) =>
             row.sql.includes('"analytics_daily_counts"')
@@ -223,7 +223,7 @@ describe("방문·API 기록", () => {
         ).resolves.toBe(true);
 
         const rows = inserts();
-        // 그날의 무작위 값(인스턴스 처음 한 번) 뒤에는 문장 하나
+        // 그날의 무작위 값(인스턴스 처음 한 번) 뒤에는 문장 하나가 옵니다.
         expect(
             rows.filter((row) => row.sql.includes('"analytics_daily_counts"'))
         ).toHaveLength(1);
@@ -231,13 +231,13 @@ describe("방문·API 기록", () => {
         expect(statement.sql).toContain('"analytics_visitors"');
         const hash = statement.values[1] as string;
         expect(hash).toMatch(/^[0-9a-f]{64}$/);
-        // IP, 브라우저 정보 자체는 어디에도 넘기지 않는다
+        // IP와 브라우저 정보 자체는 어디에도 넘기지 않습니다.
         for (const row of rows)
             for (const value of row.values) {
                 expect(String(value)).not.toContain("203.0.113.7");
                 expect(String(value)).not.toContain("Chrome");
             }
-        // 합계 넷 + 그날 처음이면 둘: 시각(서울 12시)과 로그인 여부만, 누가 왔는지는 남기지 않는다
+        // 합계 넷에 그날 처음이면 둘을 더합니다. 시각(서울 12시)과 로그인 여부만 넘기고 누가 왔는지는 남기지 않습니다.
         for (const kind of ["pageviews", "page", "hour", "audience"])
             expect(statement.sql).toContain(`'${kind}'`);
         expect(statement.values).toEqual(
@@ -254,11 +254,11 @@ describe("방문·API 기록", () => {
             now: new Date("2026-09-13T20:30:00Z"),
         });
 
-        // 서울 기준 다음 날 05시
+        // 서울 기준 다음 날 05시입니다.
         expect(pageViewStatement().values).toEqual(
             expect.arrayContaining(["member", "05"])
         );
-        // 계정 번호 같은 것은 어디에도 넣지 않는다
+        // 계정 번호 같은 것은 어디에도 넣지 않습니다.
         for (const row of inserts())
             expect(row.values.some((value) => value === true)).toBe(false);
     });
@@ -271,14 +271,14 @@ describe("방문·API 기록", () => {
             now: new Date("2026-09-13T03:10:00Z"),
         });
 
-        // INSERT … DO NOTHING … RETURNING 이 새로 들어간 때만 한 줄, 그때만 방문자 줄이 생긴다
+        // INSERT ... DO NOTHING ... RETURNING이 새로 들어간 때만 한 줄이 나오고 그때만 방문자 줄이 생깁니다.
         const sql = pageViewStatement().sql;
         expect(sql).toMatch(/ON CONFLICT DO NOTHING\s+RETURNING 1/);
         expect(sql).toMatch(/SELECT 'visitors', '' FROM visitor/);
         expect(sql).toMatch(
             /SELECT 'audienceVisitor', \? ?(::text)? ?FROM visitor/
         );
-        // 행을 늘 같은 순서로 잠근다
+        // 행을 늘 같은 순서로 잠급니다.
         expect(sql).toContain('ORDER BY "kind", "key"');
     });
 

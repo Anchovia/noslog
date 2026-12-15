@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element */
+/* eslint-disable @next/next/no-img-element -- 프로필 카드는 ImageResponse로 그리는 이미지라 next/image를 쓸 수 없습니다 */
 import {
     type ExamGradeMode,
     type ExamTier,
@@ -37,8 +37,8 @@ import {
     STAT_TONE_DARK_HEX,
 } from "@/lib/music/score-tone";
 
-// The profile card is a fixed-size generated image, not ordinary UI. ImageResponse requires
-// inline styles and cannot use global CSS: 색은 토큰 다크 값(PROFILE_CARD_DARK_HEX, 테스트 대조)
+// 프로필 카드는 고정 크기로 생성하는 이미지라 일반 UI가 아닙니다. ImageResponse는
+// 인라인 스타일만 쓰고 전역 CSS를 쓸 수 없으므로 색은 토큰 다크 값(PROFILE_CARD_DARK_HEX, 테스트로 대조합니다)을 씁니다.
 const {
     ink,
     gold,
@@ -50,7 +50,7 @@ const {
     s: goalS,
 } = PROFILE_CARD_DARK_HEX;
 const { spacing: space, typeSize, weight, stroke } = TOKEN_VALUES;
-// 값 색(Grd 구간, 순위): 화면과 같은 규칙, 카드는 이미지라 다크 값으로
+// 값 색(Grd 구간, 순위)은 화면과 같은 규칙을 따르되 카드는 이미지라 다크 값을 씁니다.
 const toneHex = (tone: StatTone | undefined) =>
     (tone && STAT_TONE_DARK_HEX[tone]) ?? ink;
 function CountryFlag({
@@ -93,9 +93,9 @@ function Divider() {
     );
 }
 
-// 검정 명판: UI ExamBadge 의 카드 배율(×2) 원시값 판. 카드 면이 그라디언트라
-// Recital 의 파인 모서리는 원판으로 덮지 않고 면을 조각으로 나눠 모서리를 비워 둔다.
-// 금속, 속 색 = 토큰 다크 값(EXAM_TIER_DARK_HEX, 테스트가 tokens/colors.css 와 대조)
+// 검정 명판은 UI ExamBadge의 카드 배율(2배) 원시값 판입니다. 카드 면이 그라디언트라
+// Recital의 파인 모서리는 원판으로 덮지 않고 면을 조각으로 나눠 모서리를 비워 둡니다.
+// 금속과 속 색은 토큰 다크 값(EXAM_TIER_DARK_HEX)을 쓰고 테스트가 tokens/colors.css와 대조합니다.
 const examPlates: Record<ExamTier, { metal: string; fill: string | null }> = {
     low: { metal: EXAM_TIER_DARK_HEX.low, fill: null },
     mid: { metal: EXAM_TIER_DARK_HEX.mid, fill: null },
@@ -111,7 +111,7 @@ const plateInset = 4;
 const plateArc = 8;
 type Corner = "tl" | "tr" | "bl" | "br";
 const corners: Corner[] = ["tl", "tr", "bl", "br"];
-// 왼쪽 위 기준 좌표를 모서리마다 뒤집는다. 한 축만 뒤집으면 호의 방향도 바뀐다.
+// 왼쪽 위 기준 좌표를 모서리마다 뒤집습니다. 한 축만 뒤집으면 호의 방향도 바뀝니다.
 function cornerSvg(
     key: string,
     corner: Corner,
@@ -166,8 +166,8 @@ function CardExamPlate({
     const innerArc = plateArc + plateInset - plateLine / 2;
     const innerEnd = Math.sqrt(innerArc ** 2 - (plateInset + 1) ** 2);
     const innerStart = plateArc + plateInset - plateLine;
-    // 조각은 key 가 붙은 배열로 넘긴다. ImageResponse 는 Fragment 를 크기 없는
-    // 상자로 감싸서, 그 안의 절대 배치 조각이 명판이 아니라 그 상자를 기준으로 놓였다
+    // 조각은 key가 붙은 배열로 넘깁니다. ImageResponse는 Fragment를 크기 없는
+    // 상자로 감싸므로 그 안의 절대 배치 조각이 명판이 아니라 그 상자를 기준으로 놓였습니다.
     const layers: ReturnType<typeof cornerSvg>[] = [];
     const bar = (key: string, style: Record<string, number | string>) =>
         layers.push(
@@ -300,7 +300,7 @@ function CardExamPlate({
                 height: 44,
                 padding: `0 ${space[16]}px`,
                 fontSize: typeSize[24],
-                // ImageResponse 는 undefined 스타일 값을 문자열로 바꾸다 던진다
+                // ImageResponse는 undefined 스타일 값을 문자열로 바꾸다 던집니다.
                 ...(!concave && fill ? { background: fill } : {}),
                 ...(concave ? {} : { border: `${plateLine}px solid ${metal}` }),
             }}
@@ -535,7 +535,7 @@ export default function ProfileCardImage({
                         flexShrink: 0,
                     }}
                 >
-                    {/* 앱 아이콘과 같은 고양이 원(원 = identity-mark, 이미지 기본값) + 글자 「NosLog」 */}
+                    {/* 앱 아이콘과 같은 고양이 원(원은 identity-mark이고 이미지 기본값입니다)과 글자 NosLog를 둡니다. */}
                     <BrandMarkImage size={54} />
                     <span
                         style={{

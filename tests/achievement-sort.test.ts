@@ -60,10 +60,14 @@ describe("업적 정렬(2026-09-25)", () => {
 
     it("다음 단계에 가까운 순 — 진행 비율 높은 순, 값이 없으면(남) 분류 순", () => {
         const metrics = {
-            sRankCharts: { value: 450 }, // III, IV 500: 0.9
-            score990kCharts: { value: 100 }, // II, III 200: 0.5
-            pianistCharts: { value: 9 }, // 0, I 10: 0.9
-            opinions: { value: 2 }, // I, II 10: 0.2
+            // 다음 기준 500과 견주면 진행 비율은 0.9입니다.
+            sRankCharts: { value: 450 },
+            // 다음 기준 200과 견주면 진행 비율은 0.5입니다.
+            score990kCharts: { value: 100 },
+            // 다음 기준 10과 견주면 진행 비율은 0.9입니다.
+            pianistCharts: { value: 9 },
+            // 다음 기준 10과 견주면 진행 비율은 0.2입니다.
+            opinions: { value: 2 },
         } as AchievementMetrics;
         expect(keys("closest", metrics)).toEqual([
             "s-rank",

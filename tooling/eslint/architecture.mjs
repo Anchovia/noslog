@@ -115,7 +115,7 @@ const boundaries = {
                 return;
             }
 
-            // DB 접근은 도메인 server 모듈(과 lib 기반 코드)에만 — 화면 · 라우트 · 부품은 그 함수를 부른다
+            // DB 접근은 도메인 server 모듈(과 lib 기반 코드)에만 둡니다. 화면, 라우트, 부품은 그 함수를 부릅니다.
             if (
                 !typeOnly &&
                 /^lib\/db(\.[cm]?[jt]sx?)?$/.test(target) &&
@@ -170,7 +170,7 @@ const filenames = {
             .relative(context.cwd, context.filename)
             .split(path.sep)
             .join("/");
-        // Public App Router segments and the preserved editor/viewer keep their names.
+        // 공개 App Router 구간과 보존된 editor, viewer는 이름을 그대로 둡니다.
         if (owner.startsWith("../") || owner.includes("/chart-pattern/"))
             return {};
         const parts = owner.split("/");

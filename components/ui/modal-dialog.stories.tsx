@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useState } from "react";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 
 import { contractStory } from "@/.storybook/responsive-contract";
+import { useStoryState } from "@/.storybook/use-story-state";
 
 import Button from "./button";
 import { FormField, Input } from "./form-field";
@@ -18,15 +18,12 @@ const meta = {
         description: "테스트용 입력입니다. 서버에 저장하지 않습니다.",
     },
     render: function Render(args) {
-        const [open, setOpen] = useState(args.open);
+        const [open, setOpen, sync] = useStoryState(args.open);
         return (
             <ModalDialog
                 {...args}
                 open={open}
-                onOpenChange={(next) => {
-                    setOpen(next);
-                    args.onOpenChange(next);
-                }}
+                onOpenChange={sync(args.onOpenChange)}
                 trigger={<Button>대화상자 열기</Button>}
                 footer={<Button onClick={() => setOpen(false)}>완료</Button>}
             >
@@ -56,15 +53,12 @@ export const Confirm: Story = {
         description: "입력한 내용을 버리고 닫습니다.",
     },
     render: function Render(args) {
-        const [open, setOpen] = useState(args.open);
+        const [open, setOpen, sync] = useStoryState(args.open);
         return (
             <ModalDialog
                 {...args}
                 open={open}
-                onOpenChange={(next) => {
-                    setOpen(next);
-                    args.onOpenChange(next);
-                }}
+                onOpenChange={sync(args.onOpenChange)}
                 trigger={<Button variant="secondary">취소 확인</Button>}
                 footer={<Button onClick={() => setOpen(false)}>확인</Button>}
             />
@@ -118,7 +112,7 @@ export const CloseButton: Story = {
     },
 };
 
-// 떠 있는 창(672 이상) 닫기 = 32 정사각, 모서리 radius/control. xsmall 아이콘 버튼 크기에 지지 않아야 한다
+// 떠 있는 창(672 이상) 닫기는 32 정사각이고 모서리는 radius/control입니다. xsmall 아이콘 버튼 크기에 지지 않아야 합니다.
 function closeIsControlSquare(size: string): Story["play"] {
     return async ({ canvasElement }) => {
         await userEvent.click(
@@ -146,7 +140,7 @@ export const CloseButtonFloatingWide: Story = {
     play: closeIsControlSquare("32px"),
 };
 
-// 떠 있는 창(672 이상)에 발이 없으면 본문 아래 안쪽도 위, 좌우와 같은 32, 발이 있으면 발이 아래 32 를 맡는다
+// 떠 있는 창(672 이상)에 발이 없으면 본문 아래 안쪽도 위, 좌우와 같은 32이고, 발이 있으면 발이 아래 32를 맡습니다.
 export const NoFooterBottomInset: Story = {
     ...contractStory(672),
     args: { open: true, title: "서열표 안내", description: undefined },

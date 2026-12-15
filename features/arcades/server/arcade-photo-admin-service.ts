@@ -25,7 +25,7 @@ const PHOTO_LIMIT_MESSAGE = `사진은 ${ARCADE_PHOTO_MAX}장까지 올릴 수 �
 
 const idSchema = z.coerce.number().int().positive();
 
-// 공개 Blob 저장소의 오락실별 경로: 저장할 때 이 경로로 올린 파일인지 다시 확인한다
+// 공개 Blob 저장소의 오락실별 경로입니다. 저장할 때 이 경로로 올린 파일인지 다시 확인합니다.
 function photoPath(arcadeId: number) {
     return `arcades/${arcadeId}/photo`;
 }
@@ -50,7 +50,7 @@ const savePhotoSchema = z.object({
             ARCADE_PHOTO_ALT_MAX_LENGTH,
             `사진 설명은 ${ARCADE_PHOTO_ALT_MAX_LENGTH}자 이하로 입력해주세요.`
         ),
-    // 촬영 날짜(선택): 서울 기준 그날 0시로 적는다
+    // 촬영 날짜(선택)는 서울 기준 그날 0시로 적습니다.
     capturedAt: z
         .string()
         .trim()
@@ -61,7 +61,7 @@ const savePhotoSchema = z.object({
         .transform((value) =>
             value ? new Date(`${value}T00:00:00+09:00`) : null
         ),
-    // 공개 사진은 촬영자의 게시 권리와 공개 동의가 있어야 한다(rightsConfirmedAt, publicConsentAt 은 필수 칸)
+    // 공개 사진은 촬영자의 게시 권리와 공개 동의가 있어야 합니다(rightsConfirmedAt, publicConsentAt은 필수 칸입니다)
     consent: z.literal(true, {
         error: "촬영자의 게시 권리와 공개 동의를 확인해주세요.",
     }),
@@ -83,7 +83,7 @@ function logPhotoError(error: unknown, event: string) {
     });
 }
 
-// 사진 한 장 전용 공개 업로드 토큰: 오락실마다 3장까지, 관리자도 시간당 업로드 제한을 따른다
+// 사진 한 장 전용 공개 업로드 토큰입니다. 오락실마다 3장까지이고 관리자도 시간당 업로드 제한을 따릅니다.
 export async function requestArcadePhotoUpload(
     arcadeIdInput: unknown,
     contentType: string
@@ -117,7 +117,7 @@ export async function requestArcadePhotoUpload(
     });
 }
 
-// 올린 파일을 확인하고 맨 뒤 자리에 붙인다. 저장하지 못하면 올린 파일도 지운다
+// 올린 파일을 확인하고 맨 뒤 자리에 붙입니다. 저장하지 못하면 올린 파일도 지웁니다.
 export async function saveArcadePhoto(
     formData: FormData
 ): Promise<ActionResult> {
@@ -137,7 +137,7 @@ export async function saveArcadePhoto(
         });
     const { arcadeId, url, alt, capturedAt } = parsed.data;
 
-    // 이 오락실 경로로 올린 공개 이미지인지 저장소에서 다시 확인한다. 아니면 아무것도 지우지 않는다
+    // 이 오락실 경로로 올린 공개 이미지인지 저장소에서 다시 확인합니다. 아니면 아무것도 지우지 않습니다.
     if (!(await isValidImageBlob(url, photoPath(arcadeId))))
         return {
             success: false,
@@ -152,7 +152,7 @@ export async function saveArcadePhoto(
                 where: { arcadeId },
             });
             if (count >= ARCADE_PHOTO_MAX) return false;
-            // 지울 때 자리를 당겨 두므로 0…count-1 이 차 있고 다음 자리는 count 다
+            // 지울 때 자리를 당겨 두므로 0부터 count-1까지 차 있고 다음 자리는 count입니다.
             await tx.arcadePublicPhoto.create({
                 data: {
                     arcadeId,
@@ -181,7 +181,7 @@ export async function saveArcadePhoto(
     return { success: true, message: "사진을 올렸습니다." };
 }
 
-// 사진을 지우고 뒤 사진들을 한 칸씩 당긴다(대표 사진을 지우면 다음 사진이 대표)
+// 사진을 지우고 뒤 사진들을 한 칸씩 당깁니다(대표 사진을 지우면 다음 사진이 대표입니다)
 export async function deleteArcadePhoto(
     formData: FormData
 ): Promise<ActionResult> {
@@ -206,7 +206,7 @@ export async function deleteArcadePhoto(
                 orderBy: { slot: "asc" },
                 select: { id: true, slot: true },
             });
-            // 앞에서부터 옮기면 옮겨 갈 자리가 늘 비어 있다(자리 유일성)
+            // 앞에서부터 옮기면 옮겨 갈 자리가 늘 비어 있습니다(자리 유일성)
             for (const [index, item] of rest.entries()) {
                 if (item.slot !== index)
                     await tx.arcadePublicPhoto.update({
@@ -225,7 +225,7 @@ export async function deleteArcadePhoto(
     return { success: true, message: "사진을 지웠습니다." };
 }
 
-// 고른 사진을 맨 앞(대표)으로: 나머지 사진의 순서는 그대로 한 칸씩 뒤로
+// 고른 사진을 맨 앞(대표)으로 옮기고 나머지 사진은 순서를 그대로 둔 채 한 칸씩 뒤로 보냅니다.
 export async function setArcadeMainPhoto(
     formData: FormData
 ): Promise<ActionResult> {
@@ -246,7 +246,7 @@ export async function setArcadeMainPhoto(
         if (photo.slot === 0)
             return { success: true, message: "이미 대표 사진입니다." };
         await db.$transaction(async (tx) => {
-            // 자리 유일성 때문에 고른 사진을 잠시 비워 두고, 앞 사진들을 뒤에서부터 한 칸씩 민다
+            // 자리 유일성 때문에 고른 사진을 잠시 비워 두고 앞 사진들을 뒤에서부터 한 칸씩 밉니다.
             await tx.arcadePublicPhoto.update({
                 where: { id: photoId.data },
                 data: { slot: -1 },

@@ -21,20 +21,20 @@ function formatDate(value: string, locale: string) {
     }).format(new Date(value));
 }
 
-// 피드백 창 「내 제보」: 상태 태그, 날짜, 종류, 간격 4, 내용, 간격 8, 답변 상자
+// 피드백 창 내 제보는 상태 태그, 날짜, 종류, 간격 4, 내용, 간격 8, 답변 상자 순서입니다.
 export default function MyFeedbackList({
     onLoaded,
 }: {
-    /** 불러오면서 새 답변을 읽음으로 바꿨을 때: 헤더 점을 끈다 */
+    /** 불러오면서 새 답변을 읽음으로 바꿨을 때 호출합니다. 헤더 점을 끕니다. */
     onLoaded?: () => void;
 }) {
     const t = useTranslations();
     const locale = useLocale();
     const [items, setItems] = useState<MyFeedbackItem[] | null>(null);
     const [failed, setFailed] = useState(false);
-    // 부모가 렌더마다 새 콜백을 넘겨도 다시 불러오지 않게 효과 밖 이벤트로 둔다
+    // 부모가 렌더마다 새 콜백을 넘겨도 다시 불러오지 않게 효과 밖 이벤트로 둡니다.
     const loaded = useEffectEvent(() => onLoaded?.());
-    // 탭을 열 때 한 번만 불러온다
+    // 탭을 열 때 한 번만 불러옵니다.
     useEffect(() => {
         let active = true;
         listMyFeedback()
@@ -58,7 +58,7 @@ export default function MyFeedbackList({
             />
         );
     if (!items)
-        // 불러오는 동안: 같은 목록 줄 틀(상태, 날짜 줄, 간격 4, 내용)의 스켈레톤, 안내는 화면 읽기에만
+        // 불러오는 동안에는 같은 목록 줄 틀(상태, 날짜 줄, 간격 4, 내용)의 스켈레톤을 보이고 안내는 화면 읽기에만 둡니다.
         return (
             <div aria-busy="true">
                 <LoadingStatus label={t("feedback.mine.loading")} />

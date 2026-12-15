@@ -4,7 +4,7 @@ import { TOKEN_VALUES } from "@/lib/design-token-values";
 
 import { darkToken, tokenBlock } from "./helpers/design-tokens";
 
-// 그림(공유 이미지, 캔버스)용 상수가 토큰 다크 값과 어긋나지 않게 막는다
+// 그림(공유 이미지, 캔버스)용 상수가 토큰 다크 값과 어긋나지 않게 막습니다.
 const token = (name: string) => {
     const match = darkToken(name.slice(3))?.match(/^([0-9.]+)px$/);
     return match ? Number(match[1]) : undefined;
@@ -38,7 +38,7 @@ describe("design token values for drawings", () => {
     });
 });
 
-// 글자 역할 블록(라틴, CJK)의 크기, 줄 높이: CJK 블록에 없는 값은 라틴 블록 값을 물려받는다
+// 글자 역할 블록(라틴, CJK)의 크기와 줄 높이를 보며, CJK 블록에 없는 값은 라틴 블록 값을 물려받습니다.
 const latinRole = tokenBlock(".noslog-ui");
 const cjkRole = tokenBlock(".noslog-ui:is(:lang(ko), :lang(ja))");
 const roleScale = (block: string, name: string) => {
@@ -70,7 +70,7 @@ describe("type role values for drawings", () => {
             TOKEN_VALUES.typeRole.cjk[field as keyof typeof roleTokens]
         );
     });
-    // 메타 자간은 모든 언어 0: 토큰을 못 읽는 그림(북마클릿)도 같은 값을 쓴다
+    // 메타 자간은 모든 언어에서 0입니다. 토큰을 못 읽는 그림(북마클릿)도 같은 값을 씁니다.
     it("detail tracking", () => {
         const tracking = latinRole.match(
             /--nl-type-tracking-detail:\s*([0-9.]+)(?:em)?;/

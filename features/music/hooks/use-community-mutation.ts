@@ -50,7 +50,7 @@ export default function useCommunityMutation(chartId: number) {
                 );
                 return;
             }
-            // 답글 좋아요: 그 답글 목록만 고친다
+            // 답글 좋아요는 그 답글 목록만 고칩니다.
             if (input.action === "reply-like") {
                 client.setQueriesData<OpinionReplyList>(
                     {

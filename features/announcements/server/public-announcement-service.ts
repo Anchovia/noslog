@@ -19,7 +19,7 @@ import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
 import type { Locale } from "@/lib/i18n/routing";
 
-// String.trim()과 같은 공백 집합. 본문을 전송하지 않고 기존 빈 본문 판정을 유지한다.
+// String.trim() 과 같은 공백 집합입니다. 본문을 전송하지 않고 기존 빈 본문 판정을 유지합니다.
 const CONTENT_WHITESPACE =
     "\u0009\u000a\u000b\u000c\u000d\u0020\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff";
 const cacheOptions = {
@@ -77,7 +77,7 @@ const queryDetail = unstable_cache(
 );
 
 export async function getPublicAnnouncements() {
-    // Scheduling is evaluated on each read, not frozen inside the cached query.
+    // 예약 공개는 읽을 때마다 판정하고, 캐시된 쿼리 안에 고정하지 않습니다.
     return eligibleAnnouncementSummaries(await queryCandidates(), new Date());
 }
 export async function getAnnouncementArchive(

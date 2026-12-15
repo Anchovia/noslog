@@ -43,12 +43,12 @@ import ArcadeResultCard from "./arcade-result-card";
 const SORTS = ["distance", "name", "preferred"] as const;
 
 /**
- * 오락실 찾기: 지도와 목록이 한 집합이다.
- * 1056 미만: 페이지는 화면 높이에 고정되고(스크롤이 없다) 지도가 남은 높이를 채운다.
- * 목록은 시트: 내림(손잡이, 요약 줄, 첫 카드) / 올림(지도 위쪽 끝까지), 시트 안에서만 스크롤한다.
- * 끄는 동안 시트가 손가락을 따라오고, 놓거나 탭하면 그 단계로 움직여 멈춘다.
- * 지도가 못 뜨면 보통 흐름으로 돌아간다.
- * 1056+: 목록 | 지도 1:1, 카드에 올리면 핀이 커지고 지도를 움직이면 「이 지역에서 검색」.
+ * 오락실 찾기는 지도와 목록이 한 집합입니다.
+ * 1056 미만에서는 페이지가 화면 높이에 고정되고(스크롤이 없습니다) 지도가 남은 높이를 채웁니다.
+ * 목록은 시트입니다. 내림(손잡이, 요약 줄, 첫 카드)과 올림(지도 위쪽 끝까지) 두 단계가 있고 시트 안에서만 스크롤합니다.
+ * 끄는 동안 시트가 손가락을 따라오고, 놓거나 탭하면 그 단계로 움직여 멈춥니다.
+ * 지도가 못 뜨면 보통 흐름으로 돌아갑니다.
+ * 1056 이상에서는 목록과 지도를 1:1 로 나누고, 카드에 올리면 핀이 커지며 지도를 움직이면 이 지역에서 검색합니다.
  */
 export default function ArcadeDiscoveryPage({
     arcades,
@@ -84,16 +84,16 @@ export default function ArcadeDiscoveryPage({
         select,
         expand,
     } = useArcadeSession();
-    // 지도를 그 핀으로 옮기라는 요청: seq 로 같은 카드를 다시 눌러도 다시 옮긴다
+    // 지도를 그 핀으로 옮기라는 요청입니다. seq가 있어서 같은 카드를 다시 눌러도 다시 옮깁니다.
     const [focusRequest, setFocusRequest] = useState<{
         id: number;
         seq: number;
     } | null>(null);
     const [filterOpen, setFilterOpen] = useState(false);
-    // 카드에 올리거나 키 포커스한 동안만 강조하는 핀(고름과 따로)
+    // 카드에 올리거나 키 포커스한 동안만 핀을 강조합니다(고름과 따로입니다)
     const [highlightedId, setHighlightedId] = useState<number | null>(null);
     const popover = useMediaQuery("(min-width: 672px)");
-    // 1056+ 는 지도가 목록 옆에 늘 보인다. 그 아래 폭은 시트가 지도를 덮을 수 있어 「지도에서 보기」 를 준다
+    // 1056 이상은 지도가 목록 옆에 늘 보입니다. 그 아래 폭은 시트가 지도를 덮을 수 있어 지도에서 보기를 줍니다.
     const sideBySide = useMediaQuery("(min-width: 1056px)");
     const [mapState, setMapState] = useState<"loading" | "ready" | "error">(
         "loading"
@@ -162,8 +162,8 @@ export default function ArcadeDiscoveryPage({
         if (next.available) query.set("available", "1");
         if (next.sort !== "name") query.set("sort", next.sort);
         if (next.near) query.set("near", "1");
-        // Next's History integration adds its own route state. Copying that
-        // internal state here bypasses its search-param update notification.
+        // Next의 History 연동이 자체 라우트 상태를 더합니다. 그 내부 상태를 여기서
+        // 복사하면 검색 파라미터 갱신 알림이 우회됩니다.
         window.history.replaceState(
             {},
             "",
@@ -178,8 +178,8 @@ export default function ArcadeDiscoveryPage({
         if (open) form.reset(values);
         setFilterOpen(open);
     }
-    // 내 주변만 보기, 가까운 순: 위치 권한을 받아 origin 을 잡고, 성공했을 때만 켠다
-    // URL 로 들고 들어왔는데 위치가 없으면 한 번 요청한다 (실패하면 켜진 상태만 남고 거리 정렬은 빠진다)
+    // 내 주변만 보기와 가까운 순은 위치 권한을 받아 origin을 잡고, 성공했을 때만 켭니다
+    // URL로 들고 들어왔는데 위치가 없으면 한 번 요청합니다(실패하면 켜진 상태만 남고 거리 정렬은 빠집니다)
     const requestedFromUrl = useRef(false);
     const requestNearbyFromUrl = useEffectEvent(() => nearby(() => undefined));
     useEffect(() => {
@@ -215,7 +215,7 @@ export default function ArcadeDiscoveryPage({
             { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 }
         );
     }
-    // 지도 핀에서 고르면 시트를 올리고 목록의 그 카드를 펼쳐 보이게
+    // 지도 핀에서 고르면 시트를 올리고 목록의 그 카드를 펼쳐 보이게 합니다.
     function changeSort(sort: ArcadeDiscoveryValues["sort"]) {
         const apply = () => commit({ ...values, sort });
         if (sort === "distance" && !origin) nearby(apply);
@@ -240,7 +240,7 @@ export default function ArcadeDiscoveryPage({
                 ?.scrollIntoView({ block: "nearest" })
         );
     }
-    // 카드를 누르면 펼치고 지도를 그 핀으로(내린 시트면 올려서 펼친 칸이 보이게). 펼친 카드를 다시 누르면 접기만 한다
+    // 카드를 누르면 펼치고 지도를 그 핀으로 옮깁니다(내린 시트면 올려서 펼친 칸이 보이게 합니다). 펼친 카드를 다시 누르면 접기만 합니다.
     function toggleCard(id: number) {
         if (expandedId === id) {
             expand(null);
@@ -251,7 +251,7 @@ export default function ArcadeDiscoveryPage({
         if (sheetLayout) setSheet("expanded");
         setFocusRequest((current) => ({ id, seq: (current?.seq ?? 0) + 1 }));
     }
-    // 1056 미만: 시트를 내려 지도를 보이고 그 핀으로 옮긴다. 내린 시트에는 그 카드가 보이게 목록을 그 카드부터
+    // 1056 미만에서는 시트를 내려 지도를 보이고 그 핀으로 옮깁니다. 내린 시트에는 그 카드가 보이게 목록을 그 카드부터 보여 줍니다.
     function showOnMap(id: number) {
         select(id);
         setSheet("collapsed");
@@ -319,7 +319,7 @@ export default function ArcadeDiscoveryPage({
             data-sheet-layout={mapState !== "error" || undefined}
             data-sheet={sheet}
         >
-            {/* 검색줄 옆 필터 자리는 CSS 미디어 쿼리가 아니라 같은 판정(popover)으로: 둘이 엇갈리면 세 개가 한 줄에 낀다 */}
+            {/* 검색줄 옆 필터 자리는 CSS 미디어 쿼리가 아니라 같은 판정(popover)으로 정합니다. 둘이 엇갈리면 세 개가 한 줄에 끼기 때문입니다. */}
             <div
                 className="nl-arcades__head"
                 data-compact={popover ? undefined : ""}
@@ -333,8 +333,8 @@ export default function ArcadeDiscoveryPage({
                     clearLabel={t("discovery.clearQuery")}
                     onClear={search.clear}
                 />
-                {/* 672 미만: 필터는 검색줄 오른쪽 아이콘 버튼, 정렬은 시트 요약 줄: 지도가 한 줄 더 보인다.
-                    672 이상은 다른 목록과 같은 정렬, 필터 툴바 */}
+                {/* 672 미만에서는 필터를 검색줄 오른쪽 아이콘 버튼으로 두고 정렬은 시트 요약 줄에 둡니다. 그러면 지도가 한 줄 더 보입니다.
+                    672 이상은 다른 목록과 같은 정렬과 필터 툴바를 씁니다. */}
                 <div className="nl-arcades__controls">
                     <div className="nl-filter-toolbar">
                         {popover ? (
@@ -557,7 +557,7 @@ export default function ArcadeDiscoveryPage({
                             selectedId,
                             highlightedId,
                             focusRequest,
-                            // 지도 전용 영역: 휠, 두 손가락으로 확대, 축소(버튼이 없다). 상세 위치 지도는 페이지 스크롤이 걸려 휠을 끔
+                            // 지도 전용 영역에서는 휠과 두 손가락으로 확대하고 축소합니다(버튼이 없습니다). 상세 위치 지도는 페이지 스크롤이 걸려 휠을 끕니다.
                             wheelZoom: true,
                             labels: true,
                             onSelect: selectFromMap,
@@ -626,7 +626,7 @@ export default function ArcadeDiscoveryPage({
                         {t("arcades.noResults")}
                     </p>
                 )}
-                {/* 시트 배치에서는 페이지가 스크롤되지 않아 셸 푸터 대신 목록 끝에 같은 푸터를 둔다 */}
+                {/* 시트 배치에서는 페이지가 스크롤되지 않아 셸 푸터 대신 목록 끝에 같은 푸터를 둡니다. */}
                 <div className="nl-arcades__footer">
                     <FooterLinks
                         termsHref={href("/terms")}

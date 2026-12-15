@@ -72,7 +72,7 @@ import {
 
 import { cn } from "@/lib/cn";
 
-/** 업적 그림: 사이트가 쓰는 Lucide 아이콘에서 고른다. 새 그림을 그리지 않는다 */
+/** 업적 그림은 사이트가 쓰는 Lucide 아이콘에서 고릅니다. 새 그림을 그리지 않습니다. */
 const ACHIEVEMENT_ICONS: Record<string, LucideIcon> = {
     "s-rank": Star,
     "score-990k": Gem,
@@ -144,14 +144,14 @@ const ACHIEVEMENT_ICONS: Record<string, LucideIcon> = {
     "minute-waltz": Dog,
 };
 
-/** 단계 숫자 알약: 로마 숫자 I 부터 V */
+/** 단계 숫자 알약입니다. 로마 숫자 I부터 V까지 씁니다. */
 const TIER_NUMERALS = ["", "I", "II", "III", "IV", "V"];
 
 /**
- * 업적 육각: 테두리 = 동, 은, 금, 플래티넘, 다이아, 못 얻은 단계는 금속 색에 투명도 0.5.
- * `size="row"` 목록 48 + 단계 숫자 알약(색 + 숫자 두 단서), `size="inline"` 머리, 한 줄 24(색만, 이름은 aria, title),
- * `size="large"` 배지 정보 창 64(단계는 제목의 로마 숫자가 말한다).
- * 글자, 이름은 부르는 쪽이 붙인다. 여기는 그림만.
+ * 업적 육각의 테두리는 동, 은, 금, 플래티넘, 다이아 순이고 못 얻은 단계는 금속 색에 투명도 0.5를 줍니다.
+ * `size="row"`는 목록 48에 단계 숫자 알약(색과 숫자 두 단서)을, `size="inline"`은 머리 한 줄 24(색만 쓰고 이름은 aria와 title)를,
+ * `size="large"`는 배지 정보 창 64(단계는 제목의 로마 숫자가 말합니다)를 씁니다.
+ * 글자와 이름은 부르는 쪽이 붙이고 여기는 그림만 그립니다.
  */
 export default function AchievementHex({
     achievementKey,
@@ -162,12 +162,12 @@ export default function AchievementHex({
     className,
 }: {
     achievementKey: string;
-    /** 0 = 아직 없다 */
+    /** 0은 아직 없다는 뜻입니다. */
     tier: number;
     size?: "row" | "inline" | "large";
-    /** 접근 이름: 주면 그림으로 읽고(title 도), 없으면 옆 글자가 설명하는 장식 */
+    /** 접근 이름입니다. 주면 그림으로 읽고(title도 붙입니다) 없으면 옆 글자가 설명하는 장식으로 봅니다. */
     label?: string;
-    /** 못 얻은 단계: 단계 금속 색을 투명도 0.5 로 */
+    /** 못 얻은 단계는 단계 금속 색을 투명도 0.5로 칠합니다. */
     locked?: boolean;
     className?: string;
 }) {

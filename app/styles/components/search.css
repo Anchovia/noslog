@@ -2,10 +2,10 @@
     outline: var(--nl-stroke-strong) solid var(--nl-focus-ring);
     outline-offset: 0;
 }
-/* 검색칸: 선이 없다, 면 surface-search, 그림자 card-shadow, 끝이 원. 포커스는 포커스 링으로만 보인다.
-   4px 안쪽 층(앞 범위 셀렉트, 지우기)은 면만 M 정사각으로 그리고 잉크는 같은 선에 둔다.
-   높이 40, 안쪽 앞 20, 뒤 14, 돋보기 사이 6, 글자 세로 가운데. 혼자 놓여도 같은 줄에 놓여도 같다(`--inline` 도 40).
-   포커스 링은 둘레에 붙인다(바깥 간격 0): 화면마다 덮어쓰지 않는다 */
+/* 검색칸은 선이 없고 면은 surface-search, 그림자는 card-shadow 이며 끝이 둥급니다. 포커스는 포커스 링으로만 보입니다.
+   4px 안쪽 층(앞 범위 셀렉트, 지우기)은 면만 M 정사각으로 그리고 잉크는 같은 선에 둡니다.
+   높이는 40, 안쪽은 앞 20 과 뒤 14, 돋보기 사이는 6 이고 글자는 세로 가운데입니다. 혼자 놓여도 같은 줄에 놓여도 같습니다(`--inline`도 40).
+   포커스 링은 둘레에 붙입니다(바깥 간격 0). 화면마다 덮어쓰지 않습니다 */
 .noslog-ui .nl-search {
     display: flex;
     align-items: center;
@@ -17,11 +17,11 @@
     background: var(--nl-surface-search);
     box-shadow: var(--nl-card-shadow);
 }
-/* 같은 줄에 놓여도 혼자 놓인 검색칸과 같은 40 */
+/* 같은 줄에 놓여도 혼자 놓인 검색칸과 같은 40 입니다 */
 .noslog-ui .nl-search--inline {
     --nl-search-height: var(--nl-control-height-medium);
 }
-/* 입력 아이콘(돋보기, 지우기 ×)은 자리표시자와 같은 흐린 색 */
+/* 입력 아이콘(돋보기, 지우기)은 자리표시자와 같은 흐린 색을 씁니다 */
 .noslog-ui .nl-search__clear {
     color: var(--nl-content-tertiary);
 }
@@ -29,13 +29,13 @@
 .noslog-ui .nl-search__submit {
     color: var(--nl-content-strong);
 }
-/* 떠 있는 검색(지도 위)도 SearchField 라 원 끝, 그림자(card-shadow)는 검색칸 그대로 */
+/* 떠 있는 검색(지도 위)도 SearchField 라서 끝이 둥글고 그림자(card-shadow)는 검색칸 그대로입니다 */
 .noslog-ui .nl-search--floating {
     box-shadow: var(--nl-card-shadow);
 }
 .noslog-ui .nl-search__divider {
     width: var(--nl-stroke-default);
-    /* 필드 안 잉크 아이콘(20)과 같은 높이 */
+    /* 필드 안 잉크 아이콘(20)과 같은 높이입니다 */
     height: var(--nl-icon-medium);
     flex-shrink: 0;
     background: var(--nl-border-divider);
@@ -57,7 +57,7 @@
 .noslog-ui .nl-search__input::-webkit-search-cancel-button {
     display: none;
 }
-/* 앞 범위 셀렉트: 바깥 4 + 버튼 안쪽 8 = 라벨 12. 면은 4 에서 시작 */
+/* 앞 범위 셀렉트는 바깥 4 에 버튼 안쪽 8 을 더해 라벨 12 가 됩니다. 면은 4 에서 시작합니다 */
 .noslog-ui .nl-search:has(> .nl-compact-select:first-child) {
     padding-left: calc(var(--nl-spacing-4) + var(--nl-stroke-default));
 }
@@ -87,8 +87,8 @@
     justify-content: center;
     align-items: center;
 }
-/* 앞 범위 셀렉트: 알라딘, 교보문고, Alamy 알약 검색칸처럼 올리거나 눌러도 면, 글자색이 바뀌지 않는다.
-   상자 없는 셀렉트의 공용 올림 면을 여기서만 끈다. 키 포커스는 공용 안쪽 선 그대로 */
+/* 앞 범위 셀렉트는 알라딘, 교보문고, Alamy 알약 검색칸처럼 올리거나 눌러도 면과 글자색이 바뀌지 않습니다.
+   상자 없는 셀렉트의 공용 올림 면을 여기서만 끕니다. 키 포커스는 공용 안쪽 선 그대로입니다 */
 .noslog-ui
     .nl-search
     > .nl-compact-select:not(:disabled):is(:focus-visible, :active) {
@@ -101,7 +101,7 @@
         color: inherit;
     }
 }
-/* 지우기: 누르는 영역은 검색창 높이 그대로, 올림 면은 위아래 4 를 비우고 그린다. 면을 그대로 칠하면 검색창 경계를 덮는다. 모서리 = small */
+/* 지우기의 누르는 영역은 검색창 높이 그대로이고, 올림 면은 위아래 4 를 비우고 그립니다. 면을 그대로 칠하면 검색창 경계를 덮기 때문입니다. 모서리는 small 입니다 */
 .noslog-ui .nl-search__clear,
 .noslog-ui .nl-search__submit {
     position: relative;
@@ -115,7 +115,7 @@
     z-index: calc(var(--nl-layer-above) * -1);
     border-radius: var(--nl-radius-small);
 }
-/* 필드 안 버튼 = 면 없는 누르는 것: 올림, 키 포커스, 누름 = interaction/row 면(안쪽 층), 잉크 content/strong */
+/* 필드 안 버튼은 면 없는 누르는 것입니다. 올림, 키 포커스, 누름에서 interaction/row 면(안쪽 층)이 깔리고 잉크는 content/strong 입니다 */
 .noslog-ui .nl-search__clear:is(:focus-visible, :active)::before,
 .noslog-ui .nl-search__submit:is(:focus-visible, :active)::before {
     background: var(--nl-press-row);

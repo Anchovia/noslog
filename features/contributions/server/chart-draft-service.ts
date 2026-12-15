@@ -90,7 +90,7 @@ export const draftSelect = {
     updatedAt: true,
 } as const;
 
-/** 이 채보에서 내 초안: 없으면 null(곡 상세, 뷰어의 「고치기」, 「내 초안」 상태에 쓴다) */
+/** 이 채보에서 내 초안을 찾습니다. 없으면 null입니다(곡 상세, 뷰어의 고치기, 내 초안 상태에 씁니다). */
 export async function getMyChartDraftStatus(
     chartId: number
 ): Promise<{ id: number; status: ChartDraftStatus } | null> {
@@ -101,12 +101,10 @@ export async function getMyChartDraftStatus(
         where: { userId_chartId: { userId: session.id, chartId } },
         select: { id: true, status: true },
     });
-    return draft
-        ? { id: draft.id, status: draft.status as ChartDraftStatus }
-        : null;
+    return draft ? { id: draft.id, status: draft.status } : null;
 }
 
-/** 지금 고칠 수 있는 내 초안: 쓰지 않으므로 GET 화면이 부른다. 없거나 공개까지 끝났으면 null(openMyChartDraft 로 연다) */
+/** 지금 고칠 수 있는 내 초안입니다. 쓰지 않으므로 GET 화면이 부릅니다. 없거나 공개까지 끝났으면 null입니다(openMyChartDraft로 엽니다). */
 export async function findMyOpenChartDraft(
     chartId: number
 ): Promise<MyChartDraft | null> {
@@ -121,8 +119,8 @@ export async function findMyOpenChartDraft(
 }
 
 /**
- * 내 초안을 열거나 새로 만든다. 공개 채보가 있으면 그것을 복사해 시작하고, 없으면 빈 채보.
- * 공개까지 끝난 초안을 다시 열면 지금 공개본으로 새로 시작한다.
+ * 내 초안을 열거나 새로 만듭니다. 공개 채보가 있으면 그것을 복사해 시작하고 없으면 빈 채보로 시작합니다.
+ * 공개까지 끝난 초안을 다시 열면 지금 공개본으로 새로 시작합니다.
  */
 export async function openMyChartDraft(
     chartId: number
@@ -162,10 +160,10 @@ export async function openMyChartDraft(
     });
     if (existing && existing.status !== "approved") return toMyDraft(existing);
     const userId = session.id;
-    // 세기와 쓰기 사이를 사람마다 잠가 동시에 연 요청이 한도를 넘지 않게 한다
+    // 세기와 쓰기 사이를 사람마다 잠가서 동시에 연 요청이 한도를 넘지 않게 합니다.
     const row = await db.$transaction(async (tx) => {
         await lockInTransaction(tx, `chart-draft-open:${userId}`);
-        // 잠금을 기다리는 동안 같은 채보를 연 다른 요청이 만들었을 수 있다
+        // 잠금을 기다리는 동안 같은 채보를 연 다른 요청이 만들었을 수 있습니다.
         const current = await tx.chartDraft.findUnique({
             where: { userId_chartId: { userId, chartId } },
             select: draftSelect,
@@ -203,15 +201,15 @@ export async function openMyChartDraft(
     return toMyDraft(row);
 }
 
-/** 자동 저장 결과: 관리자 에디터 결과처럼 충돌(conflict)을 따로 알린다 */
-export interface SaveMyDraftResult {
+/** 자동 저장 결과입니다. 관리자 에디터 결과처럼 충돌(conflict)을 따로 알립니다. */
+interface SaveMyDraftResult {
     success: boolean;
     message: string;
     version?: number;
     conflict?: boolean;
 }
 
-/** 자동 저장: 고칠 수 있는 상태에서만, 버전이 맞을 때만(다른 탭에서 고쳤으면 충돌) */
+/** 자동 저장은 고칠 수 있는 상태에서만, 버전이 맞을 때만 합니다(다른 탭에서 고쳤으면 충돌입니다). */
 export async function saveMyChartDraft(
     input: unknown,
     requestedLocale: string
@@ -234,14 +232,14 @@ export async function saveMyChartDraft(
         const quota = await claimUploadTokenQuota(session.id, "draft-save");
         if (!quota.allowed)
             return { success: false, message: t("common.tooManyRequests") };
-        // 초당 1번으로 막되 거절하지 않고 기다린다. 검토 요청 직전 저장은 자동 저장 바로 뒤에 올 수 있다. 수를 세지 않으니 행도 늘지 않고, 동시 요청은 아래 버전 조건이 막는다
+        // 초당 1번으로 막되 거절하지 않고 기다립니다. 검토 요청 직전 저장은 자동 저장 바로 뒤에 올 수 있습니다. 수를 세지 않으니 행도 늘지 않고 동시 요청은 아래 버전 조건이 막습니다.
         const wait = Math.min(
             draft.updatedAt.getTime() + DRAFT_SAVE_MIN_INTERVAL_MS - Date.now(),
             DRAFT_SAVE_MIN_INTERVAL_MS
         );
         if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
         const updated = await db.chartDraft.updateMany({
-            // 기다리는 동안 검토 요청, 삭제가 끝났을 수 있어 상태도 다시 본다
+            // 기다리는 동안 검토 요청이나 삭제가 끝났을 수 있어서 상태도 다시 봅니다.
             where: {
                 id: draft.id,
                 version: baseVersion,
@@ -270,7 +268,7 @@ export async function saveMyChartDraft(
     }
 }
 
-/** 검토 요청: 겹치는 노트가 없어야 한다. 요청 뒤에는 잠긴다 */
+/** 검토를 요청하려면 겹치는 노트가 없어야 합니다. 요청 뒤에는 잠깁니다. */
 export async function submitMyChartDraft(
     chartId: number,
     requestedLocale: string
@@ -325,7 +323,8 @@ export async function submitMyChartDraft(
         });
         if (!submitted.count)
             return { success: false, message: t("contribution.draft.locked") };
-        notifyAdminTodo("chartDraft");
+        // 검토 요청과 취소를 번갈아 부르면 요청마다 알림이 가므로 사람마다 셉니다.
+        notifyAdminTodo("chartDraft", session.id);
         revalidatePath("/admin");
         revalidatePath("/admin/contributions");
         return { success: true, message: t("contribution.draft.submitted") };
@@ -339,7 +338,7 @@ export async function submitMyChartDraft(
     }
 }
 
-/** 검토 요청 취소: 다시 고칠 수 있게 */
+/** 검토 요청을 취소해서 다시 고칠 수 있게 합니다. */
 export async function withdrawMyChartDraft(
     chartId: number,
     requestedLocale: string
@@ -360,7 +359,7 @@ export async function withdrawMyChartDraft(
     return { success: true, message: t("contribution.draft.withdrawn") };
 }
 
-/** 초안 삭제: 고칠 수 있는 내 초안만. 검토 댓글은 함께 지워진다 */
+/** 초안을 삭제합니다. 고칠 수 있는 내 초안만 지우며 검토 댓글은 함께 지워집니다. */
 export async function deleteMyChartDraft(
     draftId: number,
     requestedLocale: string
@@ -398,7 +397,12 @@ export interface MyChartDraftItem {
     };
 }
 
-/** 내 채보 초안 목록(최근 순): 본인만. 프로필 「내 제안」 에 곡 정보 제안과 함께 보인다 */
+/** 목록 조회 개수를 1 이상 100 이하 정수로 맞춥니다. */
+export function clampListLimit(limit: number) {
+    return Math.min(Math.max(1, Math.floor(limit)), 100);
+}
+
+/** 내 채보 초안 목록입니다(최근 순). 본인만 보며 프로필 내 제안에 곡 정보 제안과 함께 보입니다. */
 export async function listMyChartDrafts(
     limit: number
 ): Promise<MyChartDraftItem[]> {
@@ -407,7 +411,7 @@ export async function listMyChartDrafts(
     const rows = await db.chartDraft.findMany({
         where: { userId: session.id },
         orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-        take: Math.min(Math.max(1, Math.floor(limit)), 100),
+        take: clampListLimit(limit),
         select: {
             id: true,
             status: true,
@@ -430,7 +434,7 @@ export async function listMyChartDrafts(
     });
     return rows.map((row) => ({
         id: row.id,
-        status: row.status as ChartDraftStatus,
+        status: row.status,
         updatedAt: row.updatedAt.toISOString(),
         publishedAt: row.publishedAt?.toISOString() ?? null,
         commentCount: row._count.comments,

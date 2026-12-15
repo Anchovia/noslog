@@ -9,7 +9,7 @@ import { getLocalJacketUrl, isManualJacketUrl } from "@/lib/music/jackets";
 
 function bemaniMetadata(data: BemaniMusicCatalogInput) {
     return {
-        // 공식 응답(snake), Prisma 이름
+        // 공식 응답(snake)과 Prisma 이름을 맞춥니다.
         title: data.title,
         titleKana: data.title_kana,
         artist: data.artist,
@@ -22,7 +22,7 @@ function bemaniMetadata(data: BemaniMusicCatalogInput) {
 }
 
 export async function updateMusic(music: BemaniMusicCatalogInput[]) {
-    const startTime = Date.now(); // 시작 시간
+    const startTime = Date.now();
 
     const existingMusic = await db.music.findMany({
         where: {
@@ -54,7 +54,7 @@ export async function updateMusic(music: BemaniMusicCatalogInput[]) {
         const existing = existingByIndex.get(index);
         const metadata = {
             ...bemaniMetadata(data),
-            // 관리자가 직접 올린 자켓은 동기화가 로컬 주소로 덮어쓰지 않는다
+            // 관리자가 직접 올린 자켓은 동기화가 로컬 주소로 덮어쓰지 않습니다.
             background:
                 existing && isManualJacketUrl(existing.background)
                     ? existing.background
@@ -89,7 +89,7 @@ export async function updateMusic(music: BemaniMusicCatalogInput[]) {
         ...musicUpdatePromises,
     ]);
 
-    // 악곡의 난이도별 채보를 정규화 테이블과 동기화
+    // 악곡의 난이도별 채보를 정규화 테이블과 동기화합니다.
     const chartUpserts = music.flatMap((data) =>
         data.sheet.map((sheet) =>
             db.musicChart.upsert({
@@ -103,7 +103,7 @@ export async function updateMusic(music: BemaniMusicCatalogInput[]) {
                     musicIdx: data["@index"],
                     difficulty: sheet.difficulty,
                     level: sheet.level,
-                    // Real 상수는 ◆ 레벨로 알 수 없어 비워 두고 나중에 채움
+                    // Real 상수는 마름모 레벨로 알 수 없어 비워 두고 나중에 채웁니다.
                     levelConstant:
                         sheet.difficulty === "Real" ? null : sheet.level,
                 },
@@ -117,7 +117,7 @@ export async function updateMusic(music: BemaniMusicCatalogInput[]) {
     await db.$transaction(chartUpserts);
     console.info(`(5)악곡 채보 데이터 동기화 완료 (${chartUpserts.length}개)`);
 
-    const duration = Date.now() - startTime; // 종료 시간
+    const duration = Date.now() - startTime;
 
     console.info(`===[악곡 및 채보 데이터 동기화 성공(${duration}ms)]===`);
 }

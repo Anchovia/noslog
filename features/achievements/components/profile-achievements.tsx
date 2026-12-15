@@ -17,24 +17,15 @@ import {
     recipientKey,
 } from "@/features/achievements/achievement-definitions";
 import AchievementInfoBadge from "@/features/achievements/components/achievement-info-badge";
-import { formatProfileDate } from "@/features/profile/profile-utils";
 import { readTokenPixels } from "@/lib/design-tokens";
-
-export function formatAchievementDate(value: string, locale: string) {
-    if (locale === "ko")
-        return formatProfileDate(value, "ko", "", "Asia/Seoul");
-    return new Date(value).toLocaleDateString(locale, {
-        timeZone: "Asia/Seoul",
-    });
-}
 
 const DEFAULT_SLOTS = 7;
 const fitCount = (size: number, cell: number, gap: number) =>
     Math.max(1, Math.floor((size + gap) / (cell + gap)));
 
 /**
- * 프로필 「업적」 구역: 넓은 화면은 옆 열(기록 개요 아래, 기여 위), 폰은 기여 위.
- * 금, 은, 동 개수는 두지 않는다. 남의 프로필에서 얻은 업적이 없으면 구역을 두지 않는다.
+ * 프로필 업적 구역은 넓은 화면에서 옆 열(기록 개요 아래, 기여 위)에 놓고, 폰에서는 기여 위에 놓습니다.
+ * 금, 은, 동 개수는 두지 않습니다. 남의 프로필에서 얻은 업적이 없으면 구역을 두지 않습니다.
  */
 export default function ProfileAchievements({
     userId,
@@ -48,7 +39,7 @@ export default function ProfileAchievements({
     const t = useTranslations();
     const locale = useLocale();
     const href = useLocalizedHref();
-    // 서버와 첫 그리기가 같은 시각을 쓰게 한 번만 잡는다
+    // 서버와 첫 그리기가 같은 시각을 쓰게 한 번만 잡습니다.
     const [now] = useState(() => new Date());
     const stripRef = useRef<HTMLUListElement>(null);
     const [slots, setSlots] = useState(DEFAULT_SLOTS);
@@ -66,7 +57,7 @@ export default function ProfileAchievements({
             const hexHeight =
                 element.firstElementChild?.getBoundingClientRect().height ||
                 hexWidth;
-            // 마지막 줄이 아래 구역 간격까지 쓸 수 있게 한다
+            // 마지막 줄이 아래 구역 간격까지 쓸 수 있게 합니다.
             const below =
                 Number.parseFloat(
                     getComputedStyle(element.parentElement as HTMLElement)

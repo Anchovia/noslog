@@ -5,7 +5,6 @@ import {
     type ExamMode,
 } from "@/features/exams/schemas/exam-editor-schema";
 
-export type { ExamEditorFormValues, ExamMode };
 export { EMPTY_EXAM };
 
 export type SearchPurpose = "stage" | "reward";

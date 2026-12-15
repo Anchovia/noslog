@@ -9,7 +9,7 @@ export const IMAGE_CONTENT_TYPES = [
 export const IMAGE_ACCEPT = IMAGE_CONTENT_TYPES.join(",");
 
 export type ImageContentType = (typeof IMAGE_CONTENT_TYPES)[number];
-export type ImageFileValidationError = "type" | "size";
+type ImageFileValidationError = "type" | "size";
 
 export function isImageContentType(value: string): value is ImageContentType {
     return IMAGE_CONTENT_TYPES.some((contentType) => contentType === value);
@@ -24,7 +24,7 @@ export function imageFileValidationError(file: {
     return null;
 }
 
-/** 파일 머리 바이트로 본 형식: 올릴 때 선언한 Content-Type 은 보내는 쪽이 정하므로 믿지 않는다 */
+/** 파일 머리 바이트로 본 형식입니다. 올릴 때 선언한 Content-Type은 보내는 쪽이 정하므로 믿지 않습니다. */
 export function detectImageContentType(
     bytes: Uint8Array
 ): ImageContentType | null {

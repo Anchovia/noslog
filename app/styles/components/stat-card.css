@@ -1,4 +1,4 @@
-/* 칸 선은 상자 바탕 + gap 1 로 보이므로 칸 면은 모두 surface/surface. 선 색은 칸 면과 구분되는 border/input(border/default 는 검정 위에서 칸 면과 같아 보인다) */
+/* 칸 선은 상자 바탕과 gap 1로 보이므로 칸 면은 모두 surface/surface입니다. 선 색은 칸 면과 구분되는 border/input을 씁니다(border/default는 검정 위에서 칸 면과 같아 보입니다) */
 .noslog-ui .nl-stat-card {
     display: flex;
     flex-direction: column;
@@ -6,14 +6,14 @@
     overflow: hidden;
     border-radius: var(--nl-radius-control);
     background: var(--nl-border-input);
-    /* 바깥 둘레 1px 은 칸 위에 안쪽으로 그려 상자 크기를 바꾸지 않는다 */
+    /* 바깥 둘레 1px은 칸 위에 안쪽으로 그려 상자 크기를 바꾸지 않습니다 */
     outline: var(--nl-stroke-default) solid var(--nl-border-input);
     outline-offset: calc(var(--nl-stroke-default) * -1);
 }
 .noslog-ui .nl-stat-card {
     container-type: inline-size;
 }
-/* 다섯 칸이 한 줄(칸 최소 64, 사이 1 = 324)에 못 들어가면 위 줄은 첫 칸 전폭, 아래 줄은 나머지 네 칸 같은 폭 */
+/* 다섯 칸이 한 줄(칸 최소 64, 사이 1 = 324)에 못 들어가면 위 줄은 첫 칸 전폭, 아래 줄은 나머지 네 칸 같은 폭으로 놓습니다 */
 @container (max-width: 323.98px) {
     .noslog-ui .nl-stat-strip__cell:first-child:nth-last-child(5) {
         flex-basis: 100%;

@@ -4,20 +4,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
     getSession: vi.fn(),
     getCachedProfileData: vi.fn(),
+    imageBody: vi.fn((): BodyInit => "png"),
 }));
 
 vi.mock("@/lib/session", () => ({ default: mocks.getSession }));
 vi.mock("@/features/profile/server/public-profile-data", () => ({
     getCachedProfileData: mocks.getCachedProfileData,
 }));
-// 그림은 그리지 않고 응답 머리만 본다
+// 그림은 그리지 않고 응답 머리만 봅니다.
 vi.mock("next/og", () => ({
     ImageResponse: class {
         constructor(
             _element: unknown,
             init: { headers: Record<string, string> }
         ) {
-            return new Response("png", { headers: init.headers });
+            return new Response(mocks.imageBody(), { headers: init.headers });
         }
     },
 }));
@@ -98,6 +99,32 @@ describe("프로필 공유 이미지", () => {
         expect(response.headers.get("Cache-Control")).toBe(
             "public, max-age=0, s-maxage=600"
         );
+    });
+
+    it("그리기가 10초 안에 끝나지 않으면 504 로 답하고 CDN 에 두지 않는다", async () => {
+        const realSetTimeout = globalThis.setTimeout;
+        const delays: (number | undefined)[] = [];
+        const timer = vi.spyOn(globalThis, "setTimeout").mockImplementation(((
+            handler: () => void,
+            ms?: number
+        ) => {
+            delays.push(ms);
+            return realSetTimeout(handler, ms === 10_000 ? 0 : ms);
+        }) as typeof setTimeout);
+        // 끝나지 않는 그리기입니다.
+        mocks.imageBody.mockReturnValueOnce(new ReadableStream());
+
+        const response = await getShareImage(
+            new NextRequest("http://localhost:3000/profile/1/share-image", {
+                headers: { [LOCALE_REQUEST_HEADER]: "ko" },
+            }),
+            { params: Promise.resolve({ id: "1" }) }
+        );
+        timer.mockRestore();
+
+        expect(delays).toContain(10_000);
+        expect(response.status).toBe(504);
+        expect(response.headers.get("Cache-Control")).toBe("no-store");
     });
 
     it("쿼리가 붙으면 그리지 않고 쿼리 없는 같은 언어 주소로 308", async () => {

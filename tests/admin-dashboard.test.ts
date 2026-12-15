@@ -60,7 +60,8 @@ import { currentAdminSection } from "@/components/admin/admin-nav";
 import { getAdminDashboard } from "@/features/admin/server/admin-dashboard-service";
 import { parseDashboardParams } from "@/features/admin/dashboard-params";
 
-const NOW = new Date("2026-10-13T03:00:00Z"); // 서울 10/13 12:00
+// 서울 10/13 12:00입니다.
+const NOW = new Date("2026-10-13T03:00:00Z");
 
 describe("관리자 대시보드", () => {
     beforeEach(() => {
@@ -73,7 +74,7 @@ describe("관리자 대시보드", () => {
             { date: "2026-10-13", kind: "pageviews", key: "", count: 12 },
             { date: "2026-10-13", kind: "page", key: "/music", count: 7 },
             { date: "2026-10-12", kind: "page", key: "/", count: 9 },
-            // 앞 기간: 자주 보는 페이지에는 들어가지 않는다
+            // 앞 기간은 자주 보는 페이지에 들어가지 않습니다.
             { date: "2026-10-05", kind: "page", key: "/tiers", count: 100 },
             {
                 date: "2026-10-13",
@@ -87,7 +88,7 @@ describe("관리자 대시보드", () => {
             .mockResolvedValueOnce([
                 { createdAt: new Date("2026-10-12T01:00:00Z") },
             ])
-            // 전환 흐름: 기간에 가입한 사람의 연동, 기록 유무
+            // 전환 흐름은 기간에 가입한 사람의 연동과 기록 유무를 봅니다.
             .mockResolvedValueOnce([
                 {
                     id: 1,
@@ -124,20 +125,20 @@ describe("관리자 대시보드", () => {
             mocks.feedbackGroupBy,
         ])
             groupBy.mockResolvedValue([]);
-        // 실패(24시간), 지연 순서로 불린다
+        // 실패(24시간)와 지연 순서로 불립니다.
         mocks.syncCount.mockResolvedValueOnce(0).mockResolvedValueOnce(2);
         mocks.submissionCount.mockResolvedValue(0);
-        // 일반 피드백, 오락실 제보 순서
+        // 일반 피드백, 오락실 제보 순서로 불립니다.
         mocks.feedbackCount
             .mockResolvedValueOnce(0)
             .mockResolvedValueOnce(1)
-            // 기여 활동의 오락실 제보 수
+            // 기여 활동에서 오락실 제보 수를 셉니다.
             .mockResolvedValueOnce(3);
         mocks.catalogCount.mockResolvedValue(0);
         mocks.opinionCount.mockResolvedValue(0);
         mocks.proposalCount.mockResolvedValue(3);
         mocks.draftCount.mockResolvedValue(1);
-        // 패턴 평가, 의견 순서로 불린다
+        // 패턴 평가, 의견 순서로 불립니다.
         mocks.communityEvaluationCount
             .mockResolvedValueOnce(6)
             .mockResolvedValueOnce(2);
@@ -170,7 +171,7 @@ describe("관리자 대시보드", () => {
             NOW
         );
 
-        // 앞 기간(9/30 부터 10/6)부터 읽는다
+        // 앞 기간(9/30부터 10/6)부터 읽습니다.
         expect(mocks.queryRaw.mock.calls[0].slice(1)).toEqual(["2026-09-30"]);
         expect(data.from).toBe("2026-10-07");
         expect(data.to).toBe("2026-10-13");
@@ -199,7 +200,7 @@ describe("관리자 대시보드", () => {
                 attempts: null,
                 failed: null,
             },
-            // 동기화를 끝낸 사람 1명: 실패한 시도는 사람 수에 들지 않고 시도, 실패로만 센다
+            // 동기화를 끝낸 사람은 1명입니다. 실패한 시도는 사람 수에 들지 않고 시도와 실패로만 셉니다.
             {
                 metric: "syncs",
                 label: "동기화한 사람",
@@ -272,7 +273,7 @@ describe("관리자 대시보드", () => {
         expect(mocks.syncFindMany.mock.calls[0][0].where).toMatchObject({
             user: { role: { not: "admin" } },
         });
-        // 기여는 새로 쓴 것만: 고치기, 번역 저장으로 바뀌는 updated_at 은 보지 않는다
+        // 기여는 새로 쓴 것만 셉니다. 고치기와 번역 저장으로 바뀌는 updated_at은 보지 않습니다.
         const periodStart = new Date("2026-10-07T00:00:00+09:00");
         expect(
             mocks.communityEvaluationCount.mock.calls[0][0].where
@@ -303,7 +304,7 @@ describe("관리자 대시보드", () => {
             { range: "7d", metric: "syncs" },
             NOW
         );
-        // 그날 동기화를 끝낸 사람 수: 10/10 실패 시도는 그래프에 들지 않는다
+        // 그날 동기화를 끝낸 사람 수를 셉니다. 10/10 실패 시도는 그래프에 들지 않습니다.
         expect(data.series.map((point) => point.values.syncs)).toEqual([
             0, 0, 0, 0, 0, 0, 1,
         ]);
@@ -325,7 +326,7 @@ describe("관리자 대시보드", () => {
         mocks.userFindMany.mockReset();
         mocks.userFindMany
             .mockResolvedValueOnce([
-                // 서울 10/13 10:30, 어제 10:00 은 시각별에서 빠진다
+                // 서울 10/13 10:30과 어제 10:00은 시각별에서 빠집니다.
                 { createdAt: new Date("2026-10-13T01:30:00Z") },
                 { createdAt: new Date("2026-10-12T01:00:00Z") },
             ])
@@ -342,7 +343,7 @@ describe("관리자 대시보드", () => {
             syncs: 0,
         });
         expect(hour("10")?.values.signups).toBe(1);
-        // 서울 10/13 11:00 동기화: 10/10 것은 빠진다
+        // 서울 10/13 11:00 동기화를 셉니다. 10/10 것은 빠집니다.
         expect(hour("11")?.values.syncs).toBe(1);
         expect(
             data.hourly?.reduce((total, point) => total + point.values.syncs, 0)
@@ -356,7 +357,7 @@ describe("관리자 대시보드", () => {
             { date: "2026-10-13", kind: "visitors", key: "", count: 8 },
             { date: "2026-10-12", kind: "pageviews", key: "", count: 400 },
             { date: "2026-10-12", kind: "visitors", key: "", count: 90 },
-            // 지금 12시: 어제 12시대까지만 비교에 든다
+            // 지금 12시이면 어제 12시대까지만 비교에 듭니다.
             { date: "2026-10-12", kind: "hour", key: "09", count: 50 },
             { date: "2026-10-12", kind: "hour", key: "12", count: 5 },
             { date: "2026-10-12", kind: "hour", key: "13", count: 70 },
@@ -365,7 +366,7 @@ describe("관리자 대시보드", () => {
         mocks.userFindMany
             .mockResolvedValueOnce([
                 { createdAt: new Date("2026-10-13T01:30:00Z") },
-                // 어제 서울 10:00 은 들고 14:00 은 빠진다
+                // 어제 서울 10:00은 들고 14:00은 빠집니다.
                 { createdAt: new Date("2026-10-12T01:00:00Z") },
                 { createdAt: new Date("2026-10-12T05:00:00Z") },
             ])
@@ -410,7 +411,7 @@ describe("관리자 대시보드", () => {
             data.kpis.find((item) => item.metric === metric);
         expect(kpi("visitors")?.previous).toBeNull();
         expect(kpi("pageviews")?.previous).toBeNull();
-        // 가입, 동기화는 표에서 직접 세므로 비교한다
+        // 가입과 동기화는 표에서 직접 세므로 비교합니다.
         expect(kpi("signups")?.previous).toBe(0);
         expect(data.series[0]).toMatchObject({
             date: "2026-07-16",
@@ -451,7 +452,7 @@ describe("관리자 대시보드", () => {
                 },
             },
         ]);
-        // 3번은 투표를 더 일찍 했다. 처음 기여는 9/1 이라 새 기여자가 아니다
+        // 3번은 투표를 더 일찍 했습니다. 처음 기여는 9/1이라 새 기여자가 아닙니다.
         mocks.goalVoteGroupBy.mockResolvedValue([
             {
                 userId: 3,
@@ -475,7 +476,7 @@ describe("관리자 대시보드", () => {
             { range: "7d", metric: "visitors" },
             NOW
         );
-        // 7일(10/7~) = 1, 2, 3, 4, 28일(9/16~) = 여기에 5
+        // 7일(10/7부터)은 1, 2, 3, 4이고 28일(9/16부터)은 여기에 5를 더합니다.
         expect(data.active).toEqual({ week: 4, month: 5, ratio: 80 });
         expect(data.newContributors).toBe(1);
         expect(mocks.syncGroupBy.mock.calls[0][0].where).toMatchObject({

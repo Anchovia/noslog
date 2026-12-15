@@ -5,7 +5,7 @@ import {
 } from "@/features/polls/schemas/poll-schema";
 import type { createTranslator } from "@/lib/i18n/messages";
 
-/** 관리자 공지 작성은 한국어 화면이라 라벨을 여기 둔다(편집기 라벨과 같은 방식) */
+/** 관리자 공지 작성은 한국어 화면이라 라벨을 여기 둡니다(편집기 라벨과 같은 방식). */
 export const ANNOUNCEMENT_POLL_LABELS: PollSectionLabels = {
     section: "투표",
     optional: "선택",
@@ -56,7 +56,7 @@ export const ANNOUNCEMENT_POLL_LABELS: PollSectionLabels = {
     votes: (count) => `${count.toLocaleString("ko-KR")}표`,
 };
 
-/** 이벤트 글쓰기는 보는 언어로: 화면 말 사전에서 라벨을 만든다 */
+/** 이벤트 글쓰기는 보는 언어로 쓰므로 화면 말 사전에서 라벨을 만듭니다. */
 export function pollLabelsFrom(
     t: ReturnType<typeof createTranslator>
 ): PollSectionLabels {

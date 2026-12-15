@@ -1,7 +1,7 @@
-/* 고르기 창(당근 지역 변경, Booking 통화, Google 항공편)
-   고른 것 = 순번 알약 한 줄(× 로 빼기, 빈 칸은 border/input 점선),
-   목록 = 줄마다 이름(emphasis-label) + 보조 글자(metadata), 오른쪽 체크, 줄 사이 선이 없다.
-   채운 알약 = surface/canvas 면 + border/input 선, 누른 알약 = 반전 면(primary), 선이 없다 */
+/* 고르기 창(당근 지역 변경, Booking 통화, Google 항공편)입니다.
+   고른 것은 순번 알약 한 줄(x로 빼기, 빈 칸은 border/input 점선)이고,
+   목록은 줄마다 이름(emphasis-label)과 보조 글자(metadata), 오른쪽 체크를 두며 줄 사이 선이 없습니다.
+   채운 알약은 surface/canvas 면과 border/input 선을, 누른 알약은 반전 면(primary)을 쓰고 선이 없습니다. */
 .noslog-ui .nl-pick-slots {
     display: flex;
     flex-wrap: wrap;
@@ -35,7 +35,7 @@
     color: var(--nl-selected-content);
     box-shadow: none;
 }
-/* 누른 알약 안의 색 글자(난이도)는 기본 글자색으로: 고른 칩, 고른 세그먼트 칸과 같은 규칙 */
+/* 누른 알약 안의 색 글자(난이도)는 기본 글자색으로 바꿉니다. 고른 칩과 고른 세그먼트 칸과 같은 규칙입니다. */
 .noslog-ui .nl-pick-slot[data-active] [class*="nl-level--"] {
     color: inherit;
 }
@@ -70,7 +70,7 @@
     color: var(--nl-content-subdued);
     cursor: pointer;
 }
-/* × = 면 없는 누르는 것: 올림, 누름, 키 포커스에 interaction/row 면, 글자 content/strong */
+/* x 단추는 면 없는 누르는 것이며 올림, 누름, 키 포커스에 interaction/row 면과 글자 content/strong을 씁니다. */
 @media (hover: hover) {
     .noslog-ui .nl-pick-slot__remove:hover {
         background-color: var(--nl-press-row);
@@ -116,7 +116,7 @@
 .noslog-ui .nl-pick-row[data-active] {
     background-color: var(--nl-surface-control);
 }
-/* 키보드 위치 표시는 키보드로 움직일 때만(lib/input-modality): 마우스로 연 창은 올리기 전 첫 줄을 칠하지 않는다 */
+/* 키보드 위치 표시는 키보드로 움직일 때만 나옵니다(lib/input-modality). 마우스로 연 창은 올리기 전 첫 줄을 칠하지 않습니다. */
 :root[data-input="pointer"] .noslog-ui .nl-pick-row[data-active]:not(:hover) {
     background-color: transparent;
 }

@@ -19,7 +19,7 @@ import useCommunityMutation from "@/features/music/hooks/use-community-mutation"
 import { opinionReportSchema } from "@/features/music/schemas/community-schema";
 
 type ReportFormValues = z.infer<typeof opinionReportSchema>;
-/** 의견, 답글 신고: 사유 4개는 라디오로 모두 보이게(Carbon, Material 3), 「기타」 일 때만 설명 칸 */
+/** 의견과 답글 신고입니다. 사유 4개는 라디오로 모두 보이게 하고(Carbon, Material 3), 기타일 때만 설명 칸을 보입니다. */
 export default function ReportOpinionDialog({
     chartId,
     evaluationId,
@@ -30,7 +30,7 @@ export default function ReportOpinionDialog({
     onReported,
 }: {
     chartId: number;
-    /** 의견 신고면 의견 번호, 답글 신고면 replyId: 둘 중 하나 */
+    /** 의견 신고면 의견 번호이고 답글 신고면 replyId입니다. 둘 중 하나만 옵니다. */
     evaluationId?: number;
     replyId?: number;
     accountId?: number;
@@ -68,7 +68,7 @@ export default function ReportOpinionDialog({
                 if (!next && !mutation.isPending) onClose();
             }}
             title={t("community.report")}
-            // 로그아웃이면 로그인 안내 한 덩이: small
+            // 로그아웃이면 로그인 안내 한 덩이를 small로 보입니다.
             size={accountId ? undefined : "small"}
             footer={
                 accountId ? (
@@ -91,7 +91,7 @@ export default function ReportOpinionDialog({
                         </ActionButton>
                     </>
                 ) : (
-                    // 로그아웃: 본문은 로그인 안내, 발은 취소, 로그인
+                    // 로그아웃이면 본문은 로그인 안내이고 발은 취소와 로그인입니다.
                     <>
                         <ActionButton variant="secondary" onClick={onClose}>
                             {t("community.cancel")}
@@ -123,7 +123,7 @@ export default function ReportOpinionDialog({
                                 label={t("community.reportReason")}
                                 labelStyle="field"
                                 value={field.value}
-                                // 신고 중에는 비활성 면으로 바꾸지 않고 고르기만 막는다(바쁨은 비활성이 아니다)
+                                // 신고 중에는 비활성 면으로 바꾸지 않고 고르기만 막습니다(바쁨은 비활성이 아닙니다)
                                 onValueChange={(next) => {
                                     if (!mutation.isPending)
                                         field.onChange(next);

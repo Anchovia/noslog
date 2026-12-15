@@ -5,7 +5,7 @@ import { z } from "zod";
 const instantSchema = z.string().datetime({ offset: true });
 const intervalSchema = z.coerce.number().int().min(1).max(86400);
 
-// This configuration contains public operator-maintained timing only.
+// 이 설정에는 운영자가 관리하는 공개 시간 정보만 들어 있습니다.
 export function getMaintenanceConfig(
     env: Record<string, string | undefined> = process.env,
     now = new Date()

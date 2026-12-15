@@ -6,7 +6,7 @@ const ruleId = "@typescript-eslint/consistent-type-imports";
 
 describe("feature code-style enforcement", () => {
     beforeAll(async () => {
-        // Load the real config and plugins outside the individual rule checks.
+        // 규칙별 검사 밖에서 실제 설정과 플러그인을 먼저 불러옵니다.
         await eslint.calculateConfigForFile(
             "features/profile/types/style-check.ts"
         );

@@ -3,7 +3,7 @@
 import { useTranslations } from "@/components/i18n/locale-provider";
 import type { BingoMission } from "@/features/bingos/schemas/public-bingo-schema";
 
-/** 칸 위치 글: 보이는 좌표 없이 화면 읽기에만 「5행 1열」 */
+/** 칸 위치 글은 보이는 좌표 없이 화면 읽기에만 5행 1열 꼴로 읽힙니다. */
 export function useBingoPosition() {
     const t = useTranslations();
     return (position: number) =>
@@ -25,7 +25,7 @@ export default function BingoCoordinateBoard({
     cells: BingoMission[];
     completed: ReadonlySet<number>;
     chance: ReadonlySet<number>;
-    /** 완성된 줄에 속한 칸 */
+    /** 완성된 줄에 속한 칸입니다. */
     lines: ReadonlySet<number>;
     selected: number | null;
     isAuthenticated: boolean;
@@ -33,7 +33,7 @@ export default function BingoCoordinateBoard({
 }) {
     const t = useTranslations();
     const positionText = useBingoPosition();
-    // Native buttons deliberately retain ordinary Tab order; selection never changes a manual check.
+    // 기본 버튼이라 Tab 순서는 보통과 같고, 선택은 손으로 한 체크를 바꾸지 않습니다.
     return (
         <div
             className="nl-bingo-board"

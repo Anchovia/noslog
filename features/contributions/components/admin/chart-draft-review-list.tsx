@@ -5,8 +5,8 @@ import AdminLinkRow from "@/components/admin/admin-link-row";
 import type { AdminChartDraft } from "@/features/contributions/server/chart-draft-review-service";
 
 /**
- * 채보 초안 검토 표: 채보 이름을 누르면 에디터 검토 모드로.
- * 공개본이 있으면 「공개본 대비 바뀐 노트 수」 로 검토 분량을 가늠한다
+ * 채보 초안 검토 표입니다. 채보 이름을 누르면 에디터 검토 모드로 갑니다.
+ * 공개본이 있으면 공개본과 비교해 바뀐 노트 수로 검토 분량을 가늠합니다.
  */
 export default function ChartDraftReviewList({
     drafts,

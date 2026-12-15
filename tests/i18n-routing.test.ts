@@ -127,7 +127,7 @@ describe("언어 경로 프록시", () => {
         const response = await proxy(
             new NextRequest("http://localhost:3000/admin")
         );
-        // 언어 주소로 넘기거나 바꾸지 않고, 스크립트 정책만 붙여 그대로 통과시킨다
+        // 언어 주소로 넘기거나 바꾸지 않고 스크립트 정책만 붙여 그대로 통과시킵니다.
         expect(response?.headers.get("location")).toBeNull();
         expect(response?.headers.get("x-middleware-rewrite")).toBeNull();
         expect(response?.headers.get("content-security-policy")).toContain(

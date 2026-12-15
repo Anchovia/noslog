@@ -25,7 +25,7 @@ import {
     parseAdminPage,
 } from "@/lib/admin/page";
 
-// 피드백 두 탭 + 채보 커뮤니티 의견, 답글 신고 두 탭
+// 피드백 두 탭과 채보 커뮤니티 의견, 답글 신고 두 탭을 한 화면에서 보여 줍니다.
 export default async function AdminFeedbackPage({
     searchParams,
 }: {

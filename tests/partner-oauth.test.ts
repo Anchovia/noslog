@@ -162,6 +162,27 @@ describe("partner OAuth authorize request", () => {
         });
     });
 
+    it("rejects a state that would not fit the session cookie", () => {
+        expect(
+            validateAuthorizeRequest(
+                authorizeParams({ state: "s".repeat(512) }),
+                client
+            )
+        ).toMatchObject({ kind: "ok", state: "s".repeat(512) });
+        expect(
+            validateAuthorizeRequest(
+                authorizeParams({ state: "s".repeat(513) }),
+                client
+            )
+        ).toEqual({
+            kind: "redirect-error",
+            redirectUri: client.redirectUris[0],
+            state: null,
+            error: "invalid_request",
+            description: "state is too long",
+        });
+    });
+
     it("rejects scopes the client was not registered for", () => {
         expect(
             validateAuthorizeRequest(authorizeParams(), {

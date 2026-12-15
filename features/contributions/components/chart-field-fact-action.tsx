@@ -11,8 +11,8 @@ import type { ChartFieldProposalField } from "@/features/contributions/schemas/c
 import ChartFieldProposalDialog from "./chart-field-proposal-dialog";
 
 /**
- * 채보 정보 한 줄 끝의 기여 자리: 빈 칸은 「추가」, 값이 있으면 ⋯, 「수정 제안」.
- * 내 제안이 대기 중이면 「검토 중」 태그. 로그아웃이면 「추가」 가 로그인으로 보내고 ⋯ 는 두지 않는다.
+ * 채보 정보 한 줄 끝의 기여 자리는 빈 칸이면 추가, 값이 있으면 점 세 개와 수정 제안을 둡니다.
+ * 내 제안이 대기 중이면 검토 중 태그를 보여 줍니다. 로그아웃이면 추가가 로그인으로 보내고 점 세 개 버튼은 두지 않습니다.
  */
 export default function ChartFieldFactAction({
     chartId,
@@ -37,7 +37,7 @@ export default function ChartFieldFactAction({
 }) {
     const t = useTranslations();
     const [open, setOpen] = useState(false);
-    // 열 때마다 새 입력: 지난번에 쓰다 만 값을 남기지 않는다
+    // 열 때마다 새 입력으로 시작하며 지난번에 쓰다 만 값을 남기지 않습니다.
     const [session, setSession] = useState(0);
     const show = () => {
         setSession((value) => value + 1);

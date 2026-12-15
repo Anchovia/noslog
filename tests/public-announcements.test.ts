@@ -283,6 +283,39 @@ describe("P11 restricted Markdown", () => {
         expect(html).not.toContain("other.public.blob");
         expect(html).not.toContain(":8443");
     });
+    it("renders a body image only when its address is written exactly as the save-time check reads it", () => {
+        vi.stubEnv("BLOB_PUBLIC_HOST", "abc.public.blob.vercel-storage.com");
+        const path = "/events/2/image-x.png";
+        for (const written of [
+            `https://ABC.public.blob.vercel-storage.com${path}`,
+            `https://abc.public.blob.vercel-storage.com:443${path}`,
+            `https://abc.public.blob.vercel-storage.com/.${path}`,
+            `https:\\/\\/abc.public.blob.vercel-storage.com${path}`,
+            `https://abc.public.blob.vercel-storage.com&#47;events/2/image-x.png`,
+            `https://abc.public.blob.vercel-storage.com/events/2/image-x&#46;png`,
+        ]) {
+            expect(render(`![지도](${written})`)).not.toContain("<img");
+            expect(render(`![지도][a]\n\n[a]: ${written}`)).not.toContain(
+                "<img"
+            );
+        }
+        const ours = `https://abc.public.blob.vercel-storage.com${path}`;
+        expect(render(`![지도][a]\n\n[a]: <${ours}> "지도"`)).toContain(
+            `src="${ours}"`
+        );
+    });
+    it("renders thousands of nested quotes or lists without overflowing the stack", () => {
+        const quotes = render(`${">".repeat(4990)} 깊은 인용`);
+        expect(quotes).toContain("깊은 인용");
+        expect(quotes.match(/<blockquote/g)!.length).toBeLessThan(40);
+        const lists = render(`${"- ".repeat(2400)}깊은 목록`);
+        expect(lists).toContain("깊은 목록");
+        expect(lists.match(/<ul/g)!.length).toBeLessThan(40);
+        // 평소 쓰는 깊이는 그대로 그립니다.
+        const nested = render("> - 하나\n>   - 둘\n>     - **셋**");
+        expect(nested.match(/<ul/g)).toHaveLength(3);
+        expect(nested).toContain("<strong>셋</strong>");
+    });
     it("renders no body images when our store host is not configured", () => {
         vi.stubEnv("BLOB_PUBLIC_HOST", "");
         const html = render(
@@ -304,7 +337,7 @@ describe("P11 restricted Markdown", () => {
         ])
             expect(html).not.toContain(unsafe);
     });
-    // 인용, 코드, 표, 취소선, 구분선까지 그린다
+    // 인용, 코드, 표, 취소선, 구분선까지 그립니다.
     it("renders quotes, code, tables, strikethrough and rules", () => {
         const html = render(
             "> 인용\n\n줄이 `내 Grd` 로 바뀌고 *기울임* · ~~취소선~~ 도 남는다\n\n```\nnpm run build\n```\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n---"
@@ -323,7 +356,7 @@ describe("P11 restricted Markdown", () => {
             expect(html).toContain(element);
         expect(html).toContain('class="nl-announcement-body__table"');
     });
-    // 라벨 항목: 「**라벨:** 설명」 문단이 둘 이상 이어지면 라벨(dt) + 설명(dd) 목록
+    // 라벨 항목은 `**라벨:** 설명` 문단이 둘 이상 이어지면 라벨(dt)과 설명(dd) 목록이 됩니다.
     it("renders consecutive bold-label paragraphs as a label list", () => {
         const html = render(
             "## 새 기능\n\n**채보 뷰어:** 16:9로 고정했습니다.\n\n**전체화면 · 조작:** 스페이스로 [재생](/ko/music)합니다.\n\n고친 것: 번역 문제를 고쳤습니다."
@@ -364,4 +397,32 @@ describe("P11 restricted Markdown", () => {
     ])("rejects unsafe destination %s", (url) =>
         expect(announcementLink(url, "ko", "https://noslog.app")).toBeNull()
     );
+    it.each([
+        "/discord/start?mode=delete",
+        "/api/musecat/connect",
+        "/ko/api/musecat/connect",
+        "/oauth/authorize?client_id=musecat",
+        "/admin/users",
+        "/music/../discord/start",
+        "/%64iscord/start?mode=delete",
+        "https://noslog.app/discord/start?mode=delete",
+        "/%E0%A4%A",
+    ])(
+        "does not link to the same-site address %s that starts an action",
+        (url) =>
+            expect(announcementLink(url, "ko", "https://noslog.app")).toBeNull()
+    );
+    it("keeps page links, anchors and outside links", () => {
+        const link = (url: string) =>
+            announcementLink(url, "ja", "https://noslog.app");
+        expect(link("/music?q=a#top")).toEqual({
+            href: "/ja/music?q=a#top",
+            external: false,
+        });
+        expect(link("#section")).toEqual({ href: "#section", external: false });
+        expect(link("https://discord.com/invite/x")).toEqual({
+            href: "https://discord.com/invite/x",
+            external: true,
+        });
+    });
 });

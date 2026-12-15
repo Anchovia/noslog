@@ -11,7 +11,7 @@ const manifestPath = path.join(
 );
 
 const jacketIndexes = (await readdir(jacketDirectory))
-    // 자켓은 WebP 로 둔다. PNG 를 넣었다면 먼저 convert-music-jackets 를 돌린다
+    // 자켓은 WebP로 둡니다. PNG를 넣었다면 먼저 convert-music-jackets를 돌립니다.
     .filter((fileName) => fileName.toLowerCase().endsWith(".webp"))
     .map((fileName) => path.parse(fileName).name)
     .sort();

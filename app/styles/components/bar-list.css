@@ -1,9 +1,9 @@
-/* 가로 막대 목록 BarList: 줄 = 라벨 control, 트랙 8(모서리 4), 값 metric-value 오른쪽 정렬, 줄 사이 8, 열 사이 12.
-   트랙 클래스는 진행 막대(업적, 그레이드, 기여)도 같이 쓴다. 진행 막대 트랙은 구분선 색, 카드 위 막대 목록 트랙은 control 면.
-   채움은 차트 단일 색(선 차트와 같은 색). 칸 막대(--steps)는 트랙을 칸 사이 2 로 나누고 바깥 모서리만 둥글다 */
+/* 가로 막대 목록 BarList의 줄은 라벨 control, 트랙 8(모서리 4), 값 metric-value 오른쪽 정렬로 이루어지고 줄 사이는 8, 열 사이는 12입니다.
+   트랙 클래스는 진행 막대(업적, 그레이드, 기여)도 같이 씁니다. 진행 막대 트랙은 구분선 색이고 카드 위 막대 목록 트랙은 control 면입니다.
+   채움은 차트 단일 색(선 차트와 같은 색)입니다. 칸 막대(--steps)는 트랙을 칸 사이 2로 나누고 바깥 모서리만 둥글게 합니다. */
 .noslog-ui .nl-bar-list {
     display: grid;
-    /* 라벨 최소 40: 누적 막대 라벨과 같은 값. 열을 줄이 함께 써서 가장 긴 라벨에 맞춘 한 폭이 된다 */
+    /* 라벨 최소 폭은 40이며 누적 막대 라벨과 같은 값입니다. 열을 줄이 함께 써서 가장 긴 라벨에 맞춘 한 폭이 됩니다. */
     grid-template-columns:
         minmax(calc(var(--nl-spacing-32) + var(--nl-spacing-8)), max-content)
         minmax(0, 1fr)
@@ -45,7 +45,7 @@
     > span:not(.nl-bar-list__steps-fill, .nl-bar-list__fill) {
     background: var(--nl-track);
 }
-/* 채운 칸은 같은 칸 격자를 한 장으로 덮어 드러남을 한 번만 건다. 칸마다 따로 돌지 않고 트랙을 왼쪽부터 한 번에 훑는다 */
+/* 채운 칸은 같은 칸 격자를 한 장으로 덮어 드러남을 한 번만 겁니다. 칸마다 따로 돌지 않고 트랙을 왼쪽부터 한 번에 훑습니다. */
 .noslog-ui .nl-bar-list__steps-fill {
     position: absolute;
     inset: 0;

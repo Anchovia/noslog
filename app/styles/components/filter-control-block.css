@@ -1,4 +1,4 @@
-/* 컨트롤 묶음(툴바 + 결과 수 행) 안쪽 12, 목록까지는 컨테이너 24 */
+/* 컨트롤 묶음(툴바와 결과 수 행)은 안쪽이 12 이고 목록까지는 컨테이너 24 입니다 */
 .noslog-ui .nl-filter-control-block {
     display: flex;
     flex-direction: column;

@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// 답글: 트랜잭션 안에서 쓰는 표만 흉내 낸다
+// 답글 테스트는 트랜잭션 안에서 쓰는 표만 흉내 냅니다.
 const tx = vi.hoisted(() => ({
     $executeRaw: vi.fn(),
     communityChartEvaluation: {
@@ -372,6 +372,21 @@ describe("의견 답글", () => {
             ME
         ).catch(() => null);
         expect(claim).not.toHaveBeenCalled();
+    });
+
+    it("신고도 5분 한도에 닿으면 쓰지 않는다", async () => {
+        claim.mockResolvedValue({ allowed: false, grantId: null });
+        await expect(
+            mutateChartCommunity(
+                {
+                    action: "report",
+                    input: { evaluationId: 5, reason: "spam" },
+                },
+                ME
+            )
+        ).rejects.toMatchObject({ code: "rateLimited" });
+        expect(claim).toHaveBeenCalledWith(ME, "community-write");
+        expect(transaction).not.toHaveBeenCalled();
     });
 
     it("운영자가 숨긴 의견은 평가를 지워도 행을 남겨 숨김을 유지한다", async () => {

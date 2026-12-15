@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
     releaseUploadTokenQuota: vi.fn(),
     feedbackCreate: vi.fn(),
     feedbackCount: vi.fn(),
+    feedbackFindFirst: vi.fn(),
     lock: vi.fn(),
     revalidatePath: vi.fn(),
     logServerError: vi.fn(),
@@ -41,6 +42,7 @@ vi.mock("@/lib/db", () => {
     return {
         default: {
             $transaction: (run: (client: typeof tx) => unknown) => run(tx),
+            feedbackReport: { findFirst: mocks.feedbackFindFirst },
         },
     };
 });
@@ -77,6 +79,7 @@ describe("피드백 제보 액션", () => {
         vi.clearAllMocks();
         mocks.session.id = 2;
         mocks.getSession.mockResolvedValue(mocks.session);
+        mocks.feedbackFindFirst.mockResolvedValue(null);
         mocks.createPrivateImageUploadToken.mockResolvedValue({
             pathname: "feedback/2/report.png",
             token: "upload-token",
@@ -325,5 +328,21 @@ describe("피드백 제보 액션", () => {
             "feedback/2/report"
         );
         expect(mocks.deleteBlobIfOwned).toHaveBeenCalledWith(feedbackImage);
+    });
+
+    it("이미 보낸 의견에 붙은 첨부는 폐기 요청이나 다시 보낸 제출로 지우지 않는다", async () => {
+        mocks.feedbackFindFirst.mockResolvedValue({ id: 5 });
+
+        await discardFeedbackImage(feedbackImage);
+        expect(mocks.feedbackFindFirst).toHaveBeenCalledWith({
+            where: { userId: 2, imageUrl: feedbackImage },
+            select: { id: true },
+        });
+
+        mocks.feedbackCount.mockResolvedValue(10);
+        await submitFeedbackReport(feedbackForm(undefined, feedbackImage));
+        await submitFeedbackReport(feedbackForm("짧음", feedbackImage));
+
+        expect(mocks.deleteBlobIfOwned).not.toHaveBeenCalled();
     });
 });

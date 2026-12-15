@@ -34,7 +34,7 @@ export async function generateMetadata({
         )}`,
     });
 }
-// 상세([slug])가 이 목록 틀 뒤에 가려지지 않게 loading.tsx 대신 이 페이지 안에서만 Suspense 로 감싼다
+// 상세([slug])가 이 목록 틀 뒤에 가려지지 않게 loading.tsx 대신 이 페이지 안에서만 Suspense로 감쌉니다.
 export default function AnnouncementsPage({
     searchParams,
 }: {

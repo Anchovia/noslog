@@ -21,9 +21,16 @@ import { PUBLIC_DATA_REVALIDATE_SECONDS } from "@/lib/cache-policy";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
 
-// 이용자 확인은 30일, 미처리 신고는 60일 창으로 본다
+// 이용자 확인은 30일, 미처리 신고는 60일 창으로 봅니다.
 const CABINET_CHECK_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 const CABINET_REPORT_WINDOW_MS = 60 * 24 * 60 * 60 * 1000;
+
+function latestDate(dates: readonly Date[]) {
+    return dates.reduce<Date | null>(
+        (latest, at) => (!latest || at > latest ? at : latest),
+        null
+    );
+}
 
 function publicInclude(now: Date) {
     return {
@@ -89,7 +96,7 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
         slug: details?.slug ?? String(record.id),
         name: record.name,
         nativeLanguage: details?.nativeLanguage ?? null,
-        // 지역, 주소는 공개 정보가 정본(옛 칸은 백필 뒤 쓰지 않는다)
+        // 지역과 주소는 공개 정보가 정본입니다(옛 칸은 백필 뒤 쓰지 않습니다).
         region: details?.administrativeArea ?? null,
         locality: details?.locality ?? null,
         countryCode: details?.countryCode ?? "KR",
@@ -121,14 +128,10 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
             const adminVerified = Boolean(
                 cabinet.verifiedAt && cabinet.verifiedAt <= now
             );
-            const lastCheck = cabinet.checks.reduce<Date | null>(
-                (latest, check) =>
-                    !latest || check.checkedAt > latest
-                        ? check.checkedAt
-                        : latest,
-                null
+            const lastCheck = latestDate(
+                cabinet.checks.map((check) => check.checkedAt)
             );
-            // 이용자 확인이 관리자 검증보다 새로우면 「가동」 으로 본다. 상태(양호, 주의)는 관리자 검증만 말한다
+            // 이용자 확인이 관리자 검증보다 새로우면 가동으로 봅니다. 상태(양호, 주의)는 관리자 검증만 말합니다.
             const userConfirmed =
                 lastCheck !== null &&
                 (!adminVerified || lastCheck > cabinet.verifiedAt!);
@@ -167,7 +170,7 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
                 featureNote: cabinet.featureNote,
                 cameraNote: cabinet.cameraNote,
                 verifiedAt: userConfirmed
-                    ? lastCheck!.toISOString()
+                    ? lastCheck.toISOString()
                     : adminVerified
                       ? cabinet.verifiedAt!.toISOString()
                       : null,
@@ -175,20 +178,14 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
                 lastCheckedAt: lastCheck?.toISOString() ?? null,
                 checkCount: new Set(cabinet.checks.map((check) => check.userId))
                     .size,
-                // 같은 사람이 여러 번 보낸 신고는 한 건으로: 한 사람이 수를 부풀리지 못하게
+                // 같은 사람이 여러 번 보낸 신고는 한 건으로 셉니다. 한 사람이 수를 부풀리지 못하게 하려는 것입니다.
                 openReports: new Set(
                     cabinet.reports.map((report) => report.userId)
                 ).size,
                 latestReportAt:
-                    cabinet.reports
-                        .reduce<Date | null>(
-                            (latest, report) =>
-                                !latest || report.createdAt > latest
-                                    ? report.createdAt
-                                    : latest,
-                            null
-                        )
-                        ?.toISOString() ?? null,
+                    latestDate(
+                        cabinet.reports.map((report) => report.createdAt)
+                    )?.toISOString() ?? null,
             };
             const parsed = arcadeCabinetSchema.safeParse(normalized);
             return parsed.success
@@ -204,19 +201,17 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
                 ? details.cabinetVerifiedAt.toISOString()
                 : null,
         lastCheckedAt:
-            record.cabinets
-                .flatMap((cabinet) => cabinet.checks.map((c) => c.checkedAt))
-                .reduce<Date | null>(
-                    (latest, at) => (!latest || at > latest ? at : latest),
-                    null
+            latestDate(
+                record.cabinets.flatMap((cabinet) =>
+                    cabinet.checks.map((c) => c.checkedAt)
                 )
-                ?.toISOString() ?? null,
+            )?.toISOString() ?? null,
         checkCount: new Set(
             record.cabinets.flatMap((cabinet) =>
                 cabinet.checks.map((c) => c.userId)
             )
         ).size,
-        // 공개 영업시간이 없으면 옛 영업시간을 옮겨 쓴다. 영업 중, 종료와 7일 표가 같은 값을 본다
+        // 공개 영업시간이 없으면 옛 영업시간을 옮겨 씁니다. 영업 중, 종료와 7일 표가 같은 값을 봅니다.
         hours: hours.success
             ? hours.data
             : legacyToPublicArcadeHours(record.businessHours),
@@ -253,9 +248,9 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
 }
 
 /*
- * 공개 오락실은 모두에게 같다. arcades 태그로 캐시하고 확인, 신고, 선호, 관리자 저장 때 비운다.
- * 30일 확인, 60일 신고 창과 예약 공개(사진, 다른 이름), 유효 기간은 캐시를 만든 시각 기준이라 최대 한 시간 늦게 바뀔 수 있다.
- * 내 확인 기체는 사람마다 달라 캐시 밖에서 따로 읽는다
+ * 공개 오락실은 모두에게 같습니다. arcades 태그로 캐시하고 확인, 신고, 선호, 관리자 저장 때 비웁니다.
+ * 30일 확인, 60일 신고 창과 예약 공개(사진, 다른 이름), 유효 기간은 캐시를 만든 시각 기준이라 최대 한 시간 늦게 바뀔 수 있습니다.
+ * 내 확인 기체는 사람마다 달라서 캐시 밖에서 따로 읽습니다.
  */
 const queryPublicArcades = unstable_cache(
     async () => {
@@ -272,28 +267,17 @@ const queryPublicArcades = unstable_cache(
 
 export const getPublicArcades = cache(() => queryPublicArcades());
 
-const queryPublicArcade = unstable_cache(
-    async (slug: string) => {
-        const numericId =
-            /^[1-9]\d*$/.test(slug) && Number.isSafeInteger(Number(slug))
-                ? Number(slug)
-                : null;
-        const now = new Date();
-        const include = publicInclude(now);
-        // 공개 주소가 먼저, 없으면 예전 번호 주소
-        let record = await db.arcade.findFirst({
-            where: { isActive: true, publicDetails: { is: { slug } } },
-            include,
-        });
-        if (!record && numericId !== null)
-            record = await db.arcade.findFirst({
-                where: { isActive: true, id: numericId },
-                include,
-            });
-        return record ? toPublicArcade(record, now) : null;
-    },
-    ["public-arcade-v1"],
-    { tags: [CACHE_TAGS.arcades], revalidate: PUBLIC_DATA_REVALIDATE_SECONDS }
-);
-
-export const getPublicArcade = cache((slug: string) => queryPublicArcade(slug));
+// slug는 요청 값이라 캐시 키로 쓰지 않습니다. 없는 주소마다 캐시 항목이 생기지 않게 캐시한 전체 목록에서 찾습니다.
+export const getPublicArcade = cache(async (slug: string) => {
+    const arcades = await getPublicArcades();
+    // 공개 주소가 먼저이고 없으면 예전 번호 주소를 씁니다.
+    const bySlug = arcades.find((arcade) => arcade.slug === slug);
+    if (bySlug) return bySlug;
+    const numericId =
+        /^[1-9]\d*$/.test(slug) && Number.isSafeInteger(Number(slug))
+            ? Number(slug)
+            : null;
+    return numericId === null
+        ? null
+        : (arcades.find((arcade) => arcade.id === numericId) ?? null);
+});

@@ -4,7 +4,7 @@ import { SkeletonText } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import type { StatTone } from "@/lib/music/score-tone";
 
-export interface StatStripItem {
+interface StatStripItem {
     key: string;
     label: ReactNode;
     value: ReactNode;

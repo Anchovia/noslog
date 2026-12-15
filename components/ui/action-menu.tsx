@@ -16,9 +16,9 @@ export default function ActionMenu({
 }: {
     label: string;
     items: { label: string; onSelect: () => void; destructive?: boolean }[];
-    /** 항목이 창을 열 때, 창을 닫으면 포커스를 ⋯ 로 돌려주기 위한 ref */
+    /** 항목이 창을 열 때 창을 닫으면 포커스를 점 세 개 버튼으로 돌려주기 위한 ref 입니다. */
     triggerRef?: Ref<HTMLButtonElement>;
-    /** ⋯ 대신 쓸 아이콘: 같은 계열 변종을 묶는 메뉴(마크다운 소제목 단계 등) */
+    /** 점 세 개 대신 쓸 아이콘입니다. 같은 계열 변종을 묶는 메뉴(마크다운 소제목 단계 등)에 씁니다. */
     icon?: ReactNode;
     disabled?: boolean;
 }) {

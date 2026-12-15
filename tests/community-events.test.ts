@@ -205,7 +205,7 @@ describe("공개 이벤트", () => {
             older: events[0],
             newer: events[1],
         });
-        // 이전 = 더 먼저 게시된 글, 다음 = 더 나중에 게시된 글
+        // 이전은 더 먼저 게시된 글이고 다음은 더 나중에 게시된 글입니다.
         const { older, newer } = adjacentEvents(events, 3);
         expect(older!.publishedAt < events[2].publishedAt).toBe(true);
         expect(newer!.publishedAt > events[2].publishedAt).toBe(true);

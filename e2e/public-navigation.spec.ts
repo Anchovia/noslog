@@ -9,7 +9,7 @@ import {
 const publicRoutes = [
     { label: "악곡", path: "/ko/music", heading: "악곡" },
     { label: "랭킹", path: "/ko/rankings", heading: "랭킹" },
-    // 서열표 제목은 스위처: h1 은 화면 읽기용 「{목표} 서열표」(기본 S)
+    // 서열표 제목은 스위처이고 h1은 화면 읽기용 {목표} 서열표(기본 S)입니다.
     { label: "서열", path: "/ko/tiers", heading: "S 서열표" },
     {
         label: "빙고",
@@ -26,7 +26,7 @@ test("헤더에서 주요 공개 페이지로 이동한다", async ({ page }) =>
     await expect(banner.getByRole("link", { name: "로그인" })).toBeVisible();
     const copy = headerMenuCopy(page, "ko");
     for (const route of publicRoutes) {
-        // 넓은 화면은 헤더에 나란한 「주요 메뉴」, 그 아래 폭은 ≡ 안
+        // 넓은 화면은 헤더에 주요 메뉴가 나란히 놓이고 그보다 좁은 폭은 햄버거 메뉴 안에 들어갑니다.
         if (!copy.wide)
             await banner.getByRole("button", { name: copy.open }).click();
         const navigation = banner.getByRole("navigation", {

@@ -29,7 +29,7 @@ const STEPS: ChartDraftStatus[] = [
     "approved",
 ];
 
-/** 초안 시각 댓글: 레일 탭 이름(개수)과 캔버스, 파형 표시가 함께 쓴다 */
+/** 초안 시각 댓글입니다. 레일 탭 이름(개수)과 캔버스, 파형 표시가 함께 씁니다. */
 export function useDraftComments(chartId: number, draftId: number | null) {
     const setCommentTimes = useChartEditorStore(
         (state) => state.setCommentTimes
@@ -52,8 +52,8 @@ export function useDraftComments(chartId: number, draftId: number | null) {
 }
 
 /**
- * 레일 「검토」 탭: 단계 줄, 지금 시각에 댓글 쓰기, 시각 댓글 목록.
- * 기여자와 운영자가 같은 탭을 쓴다. 지우기는 내 댓글만.
+ * 레일 검토 탭입니다. 단계 줄, 지금 시각에 댓글 쓰기, 시각 댓글 목록으로 이룹니다.
+ * 기여자와 운영자가 같은 탭을 쓰고 지우기는 내 댓글만 할 수 있습니다.
  */
 export default function ChartReviewPanel({
     chartId,
@@ -73,7 +73,7 @@ export default function ChartReviewPanel({
     const queryClient = useQueryClient();
     const currentTimeMs = useChartEditorStore((state) => state.currentTimeMs);
     const [body, setBody] = useState("");
-    // 지운 댓글은 되돌릴 수 없어 확인 창을 거친다
+    // 지운 댓글은 되돌릴 수 없어 확인 창을 거칩니다.
     const [deleting, setDeleting] = useState<number | null>(null);
     const refresh = () =>
         queryClient.invalidateQueries({
@@ -141,7 +141,7 @@ export default function ChartReviewPanel({
                                     : "bg-nl-divider"
                             }`}
                         />
-                        {/* 191 레일에서 칸마다 라벨을 두면 낱말이 끊겨, 라벨은 화면 읽기에만 두고 지금 단계를 아래 한 줄로 보인다 */}
+                        {/* 191 레일에서 칸마다 라벨을 두면 낱말이 끊겨서 라벨은 화면 읽기에만 두고 지금 단계를 아래 한 줄로 보입니다. */}
                         <span className="sr-only">
                             {t(`contribution.draftStatus.${step}`)}
                         </span>

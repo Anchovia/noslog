@@ -25,7 +25,7 @@ const statusLabel: Record<string, string> = {
     archived: "보관",
 };
 
-// 서열표 화면과 같은 순서: Basic S, 990k, Pianist, Recital
+// 서열표 화면과 같은 순서로 Basic S, 990k, Pianist, Recital을 둡니다.
 function scopeOrder(mode: TierMode, goal: TierGoal) {
     return TIER_MODES.indexOf(mode) * 10 + TIER_MODE_GOALS[mode].indexOf(goal);
 }
@@ -33,7 +33,7 @@ function scopeOrder(mode: TierMode, goal: TierGoal) {
 export default async function AdminTiersPage() {
     await requireAdmin();
     const tierLists = await listAdminTierLists();
-    // 지금 쓰는 서열표만 위에, 목표가 없거나 모드별 목록에서 빠진 표(Recital S, FC 등)는 보관으로
+    // 지금 쓰는 서열표만 위에 두고, 목표가 없거나 모드별 목록에서 빠진 표(Recital S, FC 등)는 보관으로 보냅니다.
     const activeTierLists = tierLists
         .filter((tierList) => isCurrentTierScope(tierList.mode, tierList.goal))
         .map((tierList) => ({

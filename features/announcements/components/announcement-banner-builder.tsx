@@ -16,15 +16,10 @@ import {
     ANNOUNCEMENT_LOCALE_LABELS,
     ANNOUNCEMENT_LOCALES,
 } from "@/features/announcements/schemas/announcement-schema";
+import { seoulDateKey } from "@/features/contributions/contribution-level";
 import type { Locale } from "@/lib/i18n/routing";
 
 type Preview = { locale: Locale; file: File; url: string };
-
-function today() {
-    return new Intl.DateTimeFormat("sv-SE", {
-        timeZone: "Asia/Seoul",
-    }).format(new Date());
-}
 
 export default function AnnouncementBannerBuilder({
     titles,
@@ -42,11 +37,11 @@ export default function AnnouncementBannerBuilder({
     disabled?: boolean;
 }) {
     const id = useId();
-    // 고치지 않은 언어는 제목을 따라간다
+    // 고치지 않은 언어는 제목을 따라갑니다.
     const [headings, setHeadings] = useState<Partial<Record<Locale, string>>>(
         {}
     );
-    const [date, setDate] = useState(today);
+    const [date, setDate] = useState(() => seoulDateKey(new Date()));
     const [previews, setPreviews] = useState<Preview[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState<"generate" | "upload" | null>(null);
@@ -114,7 +109,7 @@ export default function AnnouncementBannerBuilder({
                 previewUrls.current = next.map((item) => item.url);
                 setPreviews(next);
             } else {
-                // 세 장이 모두 올라간 뒤에만 글에 넣어 언어마다 판이 달라지지 않게 한다
+                // 세 장이 모두 올라간 뒤에만 글에 넣어 언어마다 판이 달라지지 않게 합니다.
                 const urls = await Promise.all(
                     previews.map((item) => upload(item.file))
                 );
@@ -224,7 +219,7 @@ export default function AnnouncementBannerBuilder({
                 {previews.length > 0 ? (
                     <div className="nl-stack">
                         {previews.map((item) => (
-                            // eslint-disable-next-line @next/next/no-img-element -- 아직 올리지 않은 브라우저 안 미리보기
+                            // eslint-disable-next-line @next/next/no-img-element -- 아직 올리지 않은 브라우저 안 미리보기라서 씁니다
                             <img
                                 key={item.locale}
                                 src={item.url}

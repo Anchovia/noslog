@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { nameLabelSchema } from "@/features/contributions/schemas/contribution-label-schema";
 
-// 한 쪽 20명: 곡 순위표와 같은 순위표 부품, 사이트 목록과 같은 단위
+// 한 쪽에 20명을 보여 줍니다. 곡 순위표와 같은 순위표 부품을 쓰고 사이트 목록과 같은 단위입니다.
 export const GLOBAL_RANKING_PAGE_SIZE = 20;
 const globalRankingQuerySchema = z.object({
     mode: z.enum(["basic", "recital"]).catch("basic"),
@@ -50,7 +50,7 @@ const globalRankingRowSchema = z.object({
     value: z.number().int().nonnegative(),
     rating: z.number().int().nonnegative().optional(),
     filledSlots: z.number().int().nonnegative().optional(),
-    // 이름 옆 기여 라벨(운영자, 기여 Lv.3 이상): 페이지에 보이는 줄만 채운다
+    // 이름 옆 기여 라벨(운영자, 기여 Lv.3 이상)은 페이지에 보이는 줄만 채웁니다.
     label: nameLabelSchema.nullable().optional(),
 });
 export type GlobalRankingRow = z.infer<typeof globalRankingRowSchema>;

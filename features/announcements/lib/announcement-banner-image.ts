@@ -21,19 +21,19 @@ const MARK_CENTER_X = 950;
 const HEADING_MAX_WIDTH =
     MARK_CENTER_X - MARK_DIAMETER / 2 - LEFT - HEADING_SIZE / 2;
 
-/** 큰 글자가 칸을 넘으면 넘지 않을 만큼 줄인다. 글자를 자르지 않는다 */
+/** 큰 글자가 칸을 넘으면 넘지 않을 만큼 줄입니다. 글자를 자르지 않습니다. */
 export function fitBannerHeadingSize(width: number) {
     return width <= HEADING_MAX_WIDTH
         ? HEADING_SIZE
         : Math.floor((HEADING_SIZE * HEADING_MAX_WIDTH) / width);
 }
 
-/** 공지 목록과 같은 날짜 형식. 「YYYY-MM-DD」 는 한국 시간 그날로 읽는다 */
+/** 공지 목록과 같은 날짜 형식입니다. YYYY-MM-DD는 한국 시간 그날로 읽습니다. */
 export function announcementBannerDate(date: string, locale: Locale) {
     return announcementDate(`${date}T00:00:00+09:00`, locale);
 }
 
-/** 제목 앞의 서비스 이름은 배너 윗줄에 이미 있어 큰 글자 기본값에서 뺀다 */
+/** 제목 앞의 서비스 이름은 배너 윗줄에 이미 있어 큰 글자 기본값에서 뺍니다. */
 export function bannerHeadingFromTitle(title: string) {
     return title.trim().replace(/^NosLog\s+/i, "");
 }

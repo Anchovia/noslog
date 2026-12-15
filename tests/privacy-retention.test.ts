@@ -37,7 +37,7 @@ vi.mock("@/lib/db", () => ({
             deleteMany: mocks.submissionDeleteMany,
         },
         user: {
-            // 업로드 참조 조회와 가입을 끝내지 않은 계정 조회가 같은 표를 읽는다
+            // 업로드 참조 조회와 가입을 끝내지 않은 계정 조회가 같은 표를 읽습니다.
             findMany: (args: { where: Record<string, unknown> }) =>
                 "profileCompletedAt" in args.where
                     ? mocks.incompleteUserFindMany(args)
@@ -126,14 +126,14 @@ describe("개인정보 6개월 보관 정리", () => {
             failed: 0,
         });
         const cutoff = new Date("2026-01-26T18:00:00.000Z");
-        // 신고는 처리한 시각부터 센다. 글쓴이가 글을 지워 updated_at 이 바뀌어도 늦어지지 않는다
+        // 신고는 처리한 시각부터 셉니다. 글쓴이가 글을 지워 updated_at이 바뀌어도 늦어지지 않습니다.
         expect(mocks.reportDeleteMany).toHaveBeenCalledWith({
             where: { status: "resolved", resolvedAt: { lte: cutoff } },
         });
         expect(mocks.musecatActionDeleteMany).toHaveBeenCalledWith({
             where: { createdAt: { lte: cutoff } },
         });
-        // 보내지 못해 pending 으로 남은 알림도 함께 지운다
+        // 보내지 못해 pending으로 남은 알림도 함께 지웁니다.
         expect(mocks.outboxDeleteMany).toHaveBeenCalledWith({
             where: { createdAt: { lte: cutoff } },
         });
@@ -258,7 +258,7 @@ describe("개인정보 6개월 보관 정리", () => {
             analyticsSaltsDeleted: 1,
             analyticsCountsDeleted: 40,
         });
-        // 태그 템플릿 호출의 값 부분: [SQL 조각, 날짜]
+        // 태그 템플릿 호출의 값 부분은 [SQL 조각, 날짜] 입니다.
         const dates = mocks.executeRaw.mock.calls.map((call) => call.slice(1));
         expect(dates).toEqual([["2026-07-27"], ["2026-07-27"], ["2026-04-28"]]);
         const statements = mocks.executeRaw.mock.calls.map((call) =>

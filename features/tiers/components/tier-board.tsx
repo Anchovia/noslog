@@ -27,7 +27,6 @@ import { foundationButtonClass } from "@/components/ui/button";
 import {
     type TierBandData,
     type TierChartSearchResult,
-    type TierDropData,
 } from "@/features/tiers/components/tier-board/tier-board-types";
 import {
     getTierBoardChangeCount,
@@ -42,9 +41,7 @@ import useActionToast from "@/lib/hooks/use-action-toast";
 import TierBandCard from "./tier-board/tier-band-card";
 import TierDragOverlay from "./tier-board/tier-drag-overlay";
 
-export type { TierBandData } from "./tier-board/tier-board-types";
-
-// 서열표 검색, 선택과 드래그 변경 액션을 하위 구간 카드에 연한다
+// 서열표 검색, 선택과 드래그 변경 액션을 하위 구간 카드에 연결합니다.
 export default function TierBoard({
     tierListId,
     bands,
@@ -155,7 +152,7 @@ export default function TierBoard({
         const entryId = Number(event.active.data.current?.entryId);
         const target = resolveTierDropTarget(
             draftBands,
-            event.over.data.current as TierDropData | undefined
+            event.over.data.current
         );
         if (!entryId || !target) return;
 

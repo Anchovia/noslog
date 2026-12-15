@@ -19,7 +19,7 @@ vi.mock("@/lib/admin", () => ({
     requireAdmin: mocks.requireAdmin,
 }));
 
-// 공지와 투표를 한 트랜잭션에서 저장하므로($transaction) 같은 mock 을 그대로 넘긴다
+// 공지와 투표를 한 트랜잭션에서 저장하므로($transaction) 같은 mock을 그대로 넘깁니다.
 vi.mock("@/lib/db", () => {
     const client = {
         announcement: {
@@ -171,7 +171,7 @@ describe("관리자 공지사항 액션", () => {
         });
 
         expect(mocks.announcementCreate).toHaveBeenCalledWith({
-            // 본문은 번역 표에만(공지 표의 ko 사본은 쓰지 않는다)
+            // 본문은 번역 표에만 둡니다(공지 표의 ko 사본은 쓰지 않습니다)
             data: {
                 publicSlug: "service-notice",
                 placement: "ROUTINE",
@@ -186,7 +186,7 @@ describe("관리자 공지사항 액션", () => {
             select: { id: true },
         });
         expectAnnouncementCacheRefresh();
-        // 같은 트랜잭션에서 자동 게시 줄을 넣고, 저장이 끝난 뒤 바로 한 번 보내 본다
+        // 같은 트랜잭션에서 자동 게시 줄을 넣고, 저장이 끝난 뒤 바로 한 번 보내 봅니다.
         expect(mocks.queueAnnouncementSocial).toHaveBeenCalledWith(
             expect.anything(),
             10

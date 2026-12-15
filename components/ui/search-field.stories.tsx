@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
+
+import { useStoryState } from "@/.storybook/use-story-state";
 
 import SearchField from "./search-field";
 const meta = {
@@ -22,7 +23,7 @@ const meta = {
         },
     },
     render: function Render(args) {
-        const [value, setValue] = useState(args.value);
+        const [value, setValue] = useStoryState(args.value);
         return (
             <SearchField
                 {...args}
@@ -58,5 +59,5 @@ export const Busy: Story = {
     args: { value: "NOSTALGIA", busy: true, busyLabel: "검색 중" },
 };
 export const Disabled: Story = { args: { disabled: true } };
-/** 지도 위에 떠 있는 검색: 떠 있는 창 경계, 그림자 */
+/** 지도 위에 떠 있는 검색은 떠 있는 창 경계와 그림자를 씁니다. */
 export const Floating: Story = { args: { floating: true } };

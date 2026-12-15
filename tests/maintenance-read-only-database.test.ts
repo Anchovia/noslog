@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { prismaPgSessionOptions } from "@/lib/prisma-pg";
 
-// 점검 중에는 앱 연결 자체를 읽기 전용으로 연다. 점검 화면을 비켜 온 쓰기도 Postgres 가 거절하는지 실제 DB 로 본다
+// 점검 중에는 앱 연결 자체를 읽기 전용으로 엽니다. 점검 화면을 비켜 온 쓰기도 Postgres가 거절하는지 실제 DB로 봅니다.
 describe.skipIf(!process.env.TEST_DATABASE_URL)(
     "maintenance read-only connection on isolated PostgreSQL",
     () => {

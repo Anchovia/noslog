@@ -3,9 +3,9 @@ import { loadEnvFile } from "node:process";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 
-// 가져오기 스크립트 공용 env 읽기 + 대상 DB 확인.
-// 로컬 DB 가 아니면 DATABASE_EXPECTED_HOST 가 DATABASE_URL 의 호스트와 같아야 돈다. 앱(lib/env/server.ts)과 같은 규칙.
-// 엉뚱한 .env 로 운영 DB 에 쓰는 사고를 막는다. 호스트 이름은 출력하지 않는다
+// 가져오기 스크립트 공용 env를 읽고 대상 DB를 확인합니다.
+// 로컬 DB가 아니면 DATABASE_EXPECTED_HOST가 DATABASE_URL의 호스트와 같아야 돕니다. 앱(lib/env/server.ts)과 같은 규칙입니다.
+// 엉뚱한 .env로 운영 DB에 쓰는 사고를 막습니다. 호스트 이름은 출력하지 않습니다.
 const LOCAL_HOSTS = new Set([
     "localhost",
     "127.0.0.1",
@@ -50,10 +50,10 @@ export function loadScriptDatabaseEnv(argv = process.argv) {
     }
 }
 
-/** 스크립트용 Prisma 클라이언트: Prisma 7 은 pg 어댑터로 연결한다. loadScriptDatabaseEnv 뒤에 부른다 */
+/** 스크립트용 Prisma 클라이언트입니다. Prisma 7은 pg 어댑터로 연결하므로 loadScriptDatabaseEnv 뒤에 부릅니다. */
 export function createScriptPrismaClient() {
     return new PrismaClient({
-        // 세션 시간대 UTC 고정: lib/db.ts 와 같은 까닭(adapter-pg 가 timestamptz 시차를 +00:00 으로 읽음)
+        // 세션 시간대를 UTC로 고정합니다. lib/db.ts와 같은 까닭입니다(adapter-pg가 timestamptz 시차를 +00:00으로 읽습니다).
         adapter: new PrismaPg({
             connectionString: process.env.DATABASE_URL,
             options: "-c TimeZone=UTC",

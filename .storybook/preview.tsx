@@ -30,7 +30,7 @@ const preview: Preview = {
         viewport: { options: contractViewports },
         a11y: {
             test: "error",
-            // 색 대비 기준 3 : 1: axe 기본 검사의 비율만 바꾸고 나머지 값은 기본 그대로
+            // 색 대비 기준은 3 대 1입니다. axe 기본 검사의 비율만 바꾸고 나머지 값은 기본 그대로 둡니다.
             config: {
                 checks: [
                     {
@@ -65,7 +65,7 @@ const preview: Preview = {
     decorators: [
         (Story, context) => {
             const locale = resolveLocale(context.globals.locale);
-            // Portals inherit document language; styles still use their existing noslog-ui wrapper.
+            // 포털은 문서 언어를 물려받고, 스타일은 기존 noslog-ui 래퍼를 그대로 씁니다.
             document.documentElement.lang = locale;
             return (
                 <LocaleProvider locale={locale} messages={getMessages(locale)}>

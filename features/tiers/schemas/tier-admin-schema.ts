@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { positiveIntId } from "@/lib/forms/positive-int-id";
 import {
     MAX_TIER_VALUE,
     MIN_TIER_VALUE,
@@ -34,10 +35,7 @@ export function normalizeTierStatus(value: string) {
     return result.success ? result.data : "draft";
 }
 
-const positiveIdSchema = z.coerce
-    .number({ error: "잘못된 요청입니다." })
-    .int("잘못된 요청입니다.")
-    .positive("잘못된 요청입니다.");
+const positiveIdSchema = positiveIntId("잘못된 요청입니다.");
 
 const tierValueSchema = z.coerce
     .number({ error: "서열 상수를 입력해주세요." })

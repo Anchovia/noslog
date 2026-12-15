@@ -37,9 +37,9 @@ const scopes = [
 ] as const;
 
 /**
- * 악곡 상세 탭 불러오기: 탭마다 실제 패널과 같은 구역, 클래스, 순서.
- * 고정 부분(구역 제목, 항목 이름, 척도, 세그먼트, 순위표 머리)은 실제 글자와 부품, 값, 막대, 그래프, 줄만 스켈레톤.
- * 곡마다 있거나 없는 구역(서열 변경 이력, 해금 조건, 의견 작성 칸)은 그리지 않는다. 안내 문장은 탭의 상태 문장이 맡는다
+ * 악곡 상세 탭 불러오기는 탭마다 실제 패널과 같은 구역, 클래스, 순서를 씁니다.
+ * 고정 부분(구역 제목, 항목 이름, 척도, 세그먼트, 순위표 머리)은 실제 글자와 부품을 쓰고 값, 막대, 그래프, 줄만 스켈레톤으로 그립니다.
+ * 곡마다 있거나 없는 구역(서열 변경 이력, 해금 조건, 의견 작성 칸)은 그리지 않습니다. 안내 문장은 탭의 상태 문장이 맡습니다.
  */
 export default function MusicDetailLoading({
     tab,
@@ -322,7 +322,7 @@ function RecordLoading() {
                                                 ]}
                                             />
                                         </div>
-                                        {/* 선 그래프 틀: 플롯, 날짜 줄 */}
+                                        {/* 선 그래프 틀로 플롯과 날짜 줄을 둡니다. */}
                                         <figure className="nl-line-chart">
                                             <div className="nl-line-chart__plot">
                                                 <div className="nl-line-chart__area">
@@ -382,7 +382,7 @@ function RankingLoading({ signedIn }: { signedIn: boolean }) {
                     </span>
                 )}
             </div>
-            {/* 점수 자(높이 72 = 핀 줄 48 + 8 + 라벨 16) 자리: 참가자, 범위가 곡마다 달라 통째로 */}
+            {/* 점수 자(높이 72 = 핀 줄 48 + 8 + 라벨 16) 자리는 참가자와 범위가 곡마다 달라 통째로 그립니다. */}
             <div className="nl-score-scatter">
                 <div className="nl-score-scatter__plot">
                     <div className="nl-detail-loading__ruler nl-skeleton" />

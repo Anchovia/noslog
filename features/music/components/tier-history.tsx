@@ -8,8 +8,8 @@ import Disclosure from "@/components/ui/disclosure";
 import type { ChartDetail } from "@/features/music/types/music-detail";
 import { formatProfileDate } from "@/features/profile/profile-utils";
 
-/** 서열 변경 이력: 개요 탭 맨 아래 구역 펼침(요약 줄 48, 구역 제목).
- * 날짜 묶음 하나 = 카드 하나(기본 접힘): 구역, 날짜, 항목 세 단계를 상자로 가른다 (개요로 이동) */
+/** 서열 변경 이력은 개요 탭 맨 아래 구역 펼침(요약 줄 48, 구역 제목)에 놓입니다.
+ * 날짜 묶음 하나가 카드 하나(기본 접힘)이며 구역, 날짜, 항목 세 단계를 상자로 가릅니다(개요로 이동합니다). */
 export default function TierHistory({
     history,
 }: {
@@ -31,7 +31,7 @@ export default function TierHistory({
             meta={`${t("community.latestChange")} ${date(history[0].effectiveAt)}`}
         >
             <div className="nl-tier-history">
-                {/* 날짜 묶음 = 보조 펼침, 기본 접힘: 이력이 길어져도 펼친 높이가 늘지 않게 */}
+                {/* 날짜 묶음은 보조 펼침이고 기본 접힘입니다. 이력이 길어져도 펼친 높이가 늘지 않게 합니다. */}
                 <div className="nl-stack nl-stack--8">
                     {dates.map((day) => (
                         <Disclosure

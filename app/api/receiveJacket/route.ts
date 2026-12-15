@@ -14,7 +14,7 @@ import {
 import { getUserSyncAuth } from "@/features/users/server/user-data";
 import { isSyncTokenExpired, verifySyncToken } from "@/lib/bookmarklet";
 
-// 관리자 동기화 중 북마클릿이 공식 사이트(로그인 필요)에서 받은 자켓 한 장을 저장한다
+// 관리자 동기화 중 북마클릿이 공식 사이트(로그인 필요)에서 받은 자켓 한 장을 저장합니다.
 const MAX_BASE64_LENGTH = Math.ceil(MAX_COLLECTED_JACKET_BYTES / 3) * 4;
 const MAX_BODY_BYTES = MAX_BASE64_LENGTH + 4 * 1024;
 
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
         return json(read.status, { saved: false });
     }
 
-    // 서명이 맞는 토큰일 때만 자켓 본문을 검사한다
+    // 서명이 맞는 토큰일 때만 자켓 본문을 검사합니다.
     const token = jacketTokenSchema.safeParse(read.body);
     if (!token.success) return json(400, { saved: false });
     const verifiedToken = verifySyncToken(token.data.token);

@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 import type { TierEntryData } from "./tier-board-types";
 import { getTierDifficultyBorder } from "./tier-board-utils";
 
-// 드래그 중인 채보의 미리보기를 표한다
+// 드래그 중인 채보의 미리보기를 표시합니다.
 export default function TierDragOverlay({
     entry,
 }: {

@@ -28,7 +28,8 @@ import {
     getChartFieldQueueStatus,
 } from "@/features/contributions/server/chart-field-proposal-service";
 
-const NOW = new Date("2026-10-01T03:00:00Z"); // 서울 10/1 12:00
+// 서울 10/1 12:00입니다.
+const NOW = new Date("2026-10-01T03:00:00Z");
 
 describe("기여 대기 현황 · 내 제안 수", () => {
     beforeEach(() => {
@@ -68,7 +69,7 @@ describe("기여 대기 현황 · 내 제안 수", () => {
         mocks.groupBy.mockResolvedValue([
             { status: "pending", _count: { _all: 2 } },
             { status: "approved", _count: { _all: 7 } },
-            // 모르는 상태는 버린다
+            // 모르는 상태는 버립니다.
             { status: "withdrawn", _count: { _all: 3 } },
         ]);
         expect(await countMyChartFieldProposals()).toEqual({

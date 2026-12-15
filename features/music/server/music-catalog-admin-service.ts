@@ -46,7 +46,7 @@ function refreshMusicCatalog(updatePublicData: boolean) {
     revalidatePath("/admin/catalog");
 }
 
-// range 는 관리자 목록의 쪽(adminPageArgs)
+// range는 관리자 목록의 쪽(adminPageArgs)입니다.
 export async function listMusicCatalogCandidates(
     status: MusicCatalogStatus,
     range: { skip: number; take: number }
@@ -93,7 +93,7 @@ export async function listMusicCatalogCandidates(
     }
 }
 
-// 상태 탭의 건수: 상태마다 전체 기준
+// 상태 탭의 건수는 상태마다 전체 기준으로 셉니다.
 export async function countMusicCatalogCandidatesByStatus(): Promise<
     Record<MusicCatalogStatus, number>
 > {

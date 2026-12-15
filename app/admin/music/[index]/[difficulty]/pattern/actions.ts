@@ -1,6 +1,6 @@
 "use server";
 
-// 채보 에디터(운영자) 저장, 버전, 공개, 복원: 본문은 features/music/server/chart-pattern-admin-service.ts
+// 채보 에디터(운영자)의 저장, 버전, 공개, 복원을 맡습니다. 본문은 features/music/server/chart-pattern-admin-service.ts에 있습니다.
 import {
     createChartPatternRevision as createRevision,
     createChartPatternVid2bmapRevision as createVid2bmapRevision,

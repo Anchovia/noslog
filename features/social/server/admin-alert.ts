@@ -8,8 +8,9 @@ import {
 } from "@/features/social/server/discord-webhook";
 import { SITE_URL } from "@/lib/metadata/site";
 import { logServerError } from "@/lib/observability/server";
+import { claimUploadTokenQuota } from "@/lib/upload-rate-limit";
 
-/** 관리자 대시보드 「처리할 일」 표와 같은 이름과 링크. 새 건이 생기는 자리마다 종류 하나를 건다 */
+/** 관리자 대시보드 처리할 일 표와 같은 이름과 링크입니다. 새 건이 생기는 자리마다 종류 하나를 겁니다. */
 export const ADMIN_ALERTS = {
     examSubmission: {
         label: "인증 심사 대기",
@@ -44,8 +45,8 @@ function wait(ms: number) {
 }
 
 /**
- * 운영자 채널에 알림 한 줄을 보낸다. 429, 5xx, 네트워크 오류는 몇 번 다시 보내고, 끝내 안 되면 로그만 남긴다
- * (보낼 일 대기열 표를 쓰지 않아 크론 재시도는 없다)
+ * 운영자 채널에 알림 한 줄을 보냅니다. 429, 5xx, 네트워크 오류는 몇 번 다시 보내고, 끝내 안 되면 로그만 남깁니다
+ * (보낼 일 대기열 표를 쓰지 않아 크론 재시도는 없습니다)
  */
 export async function sendAdminAlert(
     kind: AdminAlertKind,
@@ -70,12 +71,24 @@ export async function sendAdminAlert(
     }
 }
 
-/** 새 건을 저장한 뒤 응답 뒤에 알린다. 알림이 실패해도 요청은 실패하지 않는다 */
-export function notifyAdminTodo(kind: AdminAlertKind) {
+/**
+ * 새 건을 저장한 뒤 응답 뒤에 알립니다. 알림이 실패해도 요청은 실패하지 않습니다.
+ * 한 사람이 거듭 만들 수 있는 건은 `fromUserId`를 넘깁니다. 그 사람의 알림이 한 시간 한도를 넘으면 건은 그대로 두고 알림만 건너뜁니다.
+ * 한 계정이 웹훅 한도를 채우면 다른 알림이 버려지기 때문입니다.
+ */
+export function notifyAdminTodo(kind: AdminAlertKind, fromUserId?: number) {
     if (!isDiscordAdminConfigured()) return;
-    after(() =>
-        sendAdminAlert(kind).catch((error: unknown) => {
+    after(async () => {
+        try {
+            if (
+                fromUserId !== undefined &&
+                !(await claimUploadTokenQuota(fromUserId, "admin-alert"))
+                    .allowed
+            )
+                return;
+            await sendAdminAlert(kind);
+        } catch (error) {
             logServerError(error, { event: "admin_alert_failed" });
-        })
-    );
+        }
+    });
 }

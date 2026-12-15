@@ -222,7 +222,7 @@ describe("최초 프로필 설정", () => {
         expect(mocks.logServerError).not.toHaveBeenCalled();
     });
 
-    // 닉네임 미리 확인(온보딩): 저장 때 고유 제약과 같은 기준, 내 계정은 빼고 찾는다
+    // 닉네임 미리 확인(온보딩)은 저장 때 고유 제약과 같은 기준으로 하고, 내 계정은 빼고 찾습니다.
     it("쓸 수 있는 닉네임이면 알려 준다", async () => {
         mocks.userFindFirst.mockResolvedValueOnce(null);
 

@@ -9,10 +9,10 @@ import type { PublicArcade } from "@/features/arcades/schemas/public-arcade-sche
 import useMediaQuery from "@/lib/hooks/use-media-query";
 
 /**
- * 오락실 사진.
- * - 1056 이상, 사진 2장 이상 = 모자이크(큰 사진 1 + 작은 사진 최대 2): 한눈에 보는 자리라 위에 ‹ › 가 없다.
- * - 그 아래 = 한 장 + 밀어 넘김, ‹ ›(폰 포함: WCAG 2.5.7), 카운터.
- * - 어느 사진을 눌러도 그 사진이 전체 화면 뷰어에서 바로 열린다(격자 단계가 없다).
+ * 오락실 사진입니다.
+ * - 1056 이상에서 사진이 2장 이상이면 모자이크(큰 사진 1장과 작은 사진 최대 2장)이고, 한눈에 보는 자리라 위에 이전과 다음 화살표가 없습니다.
+ * - 그 아래에서는 한 장에 밀어 넘김, 이전과 다음 화살표(폰도 포함하며 WCAG 2.5.7 을 따릅니다), 카운터를 둡니다.
+ * - 어느 사진을 눌러도 그 사진이 전체 화면 뷰어에서 바로 열립니다(격자 단계가 없습니다)
  */
 export default function ArcadePhotos({
     photos,
@@ -23,11 +23,11 @@ export default function ArcadePhotos({
     panel?: boolean;
     photos: PublicArcade["photos"];
     /**
-     * 제목 아래 사진 줄(네이버 지도 장소 화면 그대로): 둥근 정사각 사진을 가로로 늘어놓고 옆으로 밀어 본다.
-     * 누르면 그 사진이 전체 화면 뷰어에서 열린다. 사진이 없으면 같은 높이의 자리표시자 한 칸
+     * 제목 아래 사진 줄은 네이버 지도 장소 화면 그대로, 둥근 정사각 사진을 가로로 늘어놓고 옆으로 밀어 봅니다.
+     * 누르면 그 사진이 전체 화면 뷰어에서 열립니다. 사진이 없으면 같은 높이의 자리표시자 한 칸을 보여 줍니다.
      */
     strip?: boolean;
-    /** 사진 출처 칩(「작성자 · 날짜」): 사진 id 별 글, 한 장 보기의 지금 사진에만 */
+    /** 사진 출처 칩(작성자와 날짜)은 사진 id 별 글이고, 한 장 보기의 지금 사진에만 붙습니다. */
     credits?: Record<number, string>;
 }) {
     const t = useTranslations();
@@ -41,7 +41,7 @@ export default function ArcadePhotos({
     const visible = photos.filter((photo) => !failed.includes(photo.id));
     const active = Math.max(0, Math.min(index, visible.length - 1));
     const markFailed = (id: number) => setFailed((current) => [...current, id]);
-    // 사진이 없거나 전부 못 불러오면 같은 자리에 자리표시자: 모든 오락실이 같은 틀
+    // 사진이 없거나 모두 불러오지 못하면 같은 자리에 자리표시자를 둡니다. 어느 오락실이든 틀은 같습니다.
     if (!visible.length)
         return (
             <div
@@ -114,7 +114,7 @@ export default function ArcadePhotos({
             </>
         );
     const mosaic = wide && !panel && visible.length > 1;
-    // 모자이크는 순서 고정(첫 장이 큰 사진): 넘기지 않으니 같은 사진이 두 번 보이지 않는다
+    // 모자이크는 순서가 고정입니다(첫 장이 큰 사진). 넘기지 않으니 같은 사진이 두 번 보이지 않습니다.
     const lead = mosaic ? visible[0] : visible[active];
     const advance = (direction: number) =>
         setIndex((active + direction + visible.length) % visible.length);
@@ -128,7 +128,7 @@ export default function ArcadePhotos({
             <div
                 className="nl-arcade-photos"
                 data-mosaic={mosaic || undefined}
-                // 한 장 보기는 밀어 넘김에 더해 키보드 ←, 로도 넘긴다(모자이크는 넘기지 않는다)
+                // 한 장 보기는 밀어 넘김에 더해 키보드 왼쪽과 오른쪽 화살표로도 넘깁니다(모자이크는 넘기지 않습니다)
                 onKeyDown={(event) => {
                     if (mosaic || visible.length < 2) return;
                     if (event.key === "ArrowRight") {
@@ -179,13 +179,13 @@ export default function ArcadePhotos({
                             );
                         }}
                     >
-                        {/* 대표 사진은 들어오자마자 보이는 가장 큰 그림(LCP): 나중에 받기(lazy) 대신 바로 받는다 */}
+                        {/* 대표 사진은 들어오자마자 보이는 가장 큰 그림(LCP)이라 나중에 받기(lazy) 대신 바로 받습니다. */}
                         <Image
                             src={lead.url}
                             alt={lead.alt}
                             fill
                             loading="eager"
-                            // 페이지 모드 경계(672, 1056)와 실제 칸 폭: 1056+ 주 열 = (1136 − 24) × 2/3, 모자이크 큰 칸 = (주 열 − 8) / 2
+                            // 페이지 모드 경계(672, 1056)와 실제 칸 폭은 이렇습니다. 1056 이상 주 열은 (1136 - 24) * 2/3 이고, 모자이크 큰 칸은 (주 열 - 8) / 2 입니다.
                             sizes={
                                 mosaic
                                     ? "(max-width: 671px) 100vw, (max-width: 1055px) calc(100vw - 48px), 367px"

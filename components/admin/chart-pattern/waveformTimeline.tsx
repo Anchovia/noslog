@@ -107,7 +107,7 @@ export default function WaveformTimeline({
                 context.stroke();
             }
 
-            // 시각 댓글 눈금: 경고 표시색, 위아래 끝에서 짧게
+            // 시각 댓글 눈금은 경고 표시색으로 위아래 끝에서 짧게 그립니다.
             context.fillStyle = EDITOR_COLORS.warning;
             for (const timeMs of commentTimes) {
                 if (timeMs < 0 || timeMs > durationMs) continue;

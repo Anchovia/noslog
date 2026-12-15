@@ -24,7 +24,7 @@ interface PlayRow {
     grade: number;
 }
 
-/** 점수 비공개 사람은 비교 대상에서 뺀다 */
+/** 점수 비공개 사람은 비교 대상에서 뺍니다. */
 async function loadPopulation(): Promise<
     { userId: number; grade: number; axes: (number | null)[] }[]
 > {
@@ -121,10 +121,7 @@ export async function getProfilePatternSkill(userId: number) {
             notes:
                 play.chart.noteCount ??
                 (judges.every((value) => value !== null)
-                    ? (judges as number[]).reduce(
-                          (sum, value) => sum + value,
-                          0
-                      )
+                    ? judges.reduce((sum, value) => sum + value, 0)
                     : null),
             levelConstant: play.chart.levelConstant,
             difficulty: play.chart.difficulty,

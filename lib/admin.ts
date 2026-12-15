@@ -2,8 +2,8 @@ import { notFound, redirect } from "next/navigation";
 
 import { getSessionUser } from "@/lib/user";
 
-// 관리자 페이지와 Server Action에서 동일한 권한 검사를 사용한다.
-// 사용자 조회는 같은 요청의 헤더 등과 함께 한 번만 한다(React cache)
+// 관리자 페이지와 Server Action에서 동일한 권한 검사를 사용합니다.
+// 사용자 조회는 같은 요청의 헤더 등과 함께 한 번만 합니다(React cache).
 export async function requireAdmin() {
     const { session, user } = await getSessionUser();
 

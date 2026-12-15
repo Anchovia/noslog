@@ -42,8 +42,8 @@ for (const locale of ["ko", "ja", "en"] as const) {
                 .getByRole("banner")
                 .getByRole("link", { name: "NosLog", exact: true })
                 .boundingBox();
-            // 첫 사용, 로그아웃 화면은 처리방침과 같은 왼쪽 메뉴 틀이다. 1056 미만은 한 열이라
-            // 제목이 공용 여백에 붙거나 768 가운데 틀의 왼쪽 끝에 서고, 1056 이상은 사이드바 272 + 본문 768 이 가운데에 놓인다
+            // 첫 사용과 로그아웃 화면은 처리방침과 같은 왼쪽 메뉴 틀입니다. 1056 미만은 한 열이라
+            // 제목이 공용 여백에 붙거나 768 가운데 틀의 왼쪽 끝에 서고, 1056 이상은 사이드바 272와 본문 768이 가운데에 놓입니다.
             const container = (await main
                 .locator(".nl-privacy--menu")
                 .boundingBox())!;

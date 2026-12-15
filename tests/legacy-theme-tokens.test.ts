@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { darkToken } from "./helpers/design-tokens";
 
-// 옛 Tailwind 이름(bg-bg, text-text-primary, text-title …)은 nl 별칭으로 옮기고 지웠다
+// 옛 Tailwind 이름(bg-bg, text-text-primary, text-title 등)은 nl 별칭으로 옮기고 지웠습니다.
 const globals = readFileSync("app/globals.css", "utf8");
 
 const legacyColors =
@@ -38,7 +38,7 @@ describe("옛 Tailwind 이름은 없다", () => {
                 readFileSync(file, "utf8")
                     .split("\n")
                     .flatMap((line, index) =>
-                        // 줄 끝 주석(토큰 이름을 적어 둔 곳)은 클래스가 아니다
+                        // 줄 끝 주석(토큰 이름을 적어 둔 곳)은 클래스가 아닙니다.
                         [
                             ...line
                                 .replace(/\/\/.*$/, "")

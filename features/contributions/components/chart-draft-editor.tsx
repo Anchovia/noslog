@@ -21,7 +21,7 @@ type OpenState =
     | { kind: "limit" }
     | { kind: "failed"; error: unknown };
 
-/** 고칠 초안이 없으면 서버 액션으로 열고(같은 출처 요청만 쓴다) 에디터를 보여 준다 */
+/** 고칠 초안이 없으면 서버 액션으로 열고(같은 출처 요청만 씁니다) 에디터를 보여 줍니다. */
 export default function ChartDraftEditor({
     metadata,
     initialDraft,
@@ -31,7 +31,7 @@ export default function ChartDraftEditor({
     metadata: ChartEditorMetadata;
     initialDraft: MyChartDraft | null;
     backHref: string;
-    /** 한도에 닿았을 때 초안을 지우러 가는 내 프로필 「기여」 구역 */
+    /** 한도에 닿았을 때 초안을 지우러 가는 내 프로필의 기여 구역입니다. */
     profileHref: string;
 }) {
     const t = useTranslations();
@@ -40,7 +40,7 @@ export default function ChartDraftEditor({
             ? { kind: "open", draft: initialDraft }
             : { kind: "opening" }
     );
-    // 개발 모드의 effect 두 번 실행이 초안을 두 번 만들지 않게 한다
+    // 개발 모드의 effect 두 번 실행이 초안을 두 번 만들지 않게 합니다.
     const opened = useRef(initialDraft !== null);
 
     useEffect(() => {

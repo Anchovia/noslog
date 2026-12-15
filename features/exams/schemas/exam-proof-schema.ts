@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { positiveIntId } from "@/lib/forms/positive-int-id";
 import type { createTranslator } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/routing";
 import { IMAGE_CONTENT_TYPES, MAX_IMAGE_SIZE } from "@/lib/image-upload-rules";
@@ -10,10 +11,7 @@ export const EXAM_PROOF_CONTENT_TYPES = IMAGE_CONTENT_TYPES;
 export const MAX_EXAM_PROOF_IMAGE_SIZE = MAX_IMAGE_SIZE;
 
 function examIdSchema(t: Translator) {
-    return z.coerce
-        .number({ error: t("exams.error.invalid") })
-        .int(t("exams.error.invalid"))
-        .positive(t("exams.error.invalid"));
+    return positiveIntId(t("exams.error.invalid"));
 }
 
 export function createExamProofFileSchema(t: Translator) {
@@ -51,7 +49,7 @@ type ExamProofSubmissionSchema = ReturnType<
     typeof createExamProofSubmissionSchema
 >;
 export type ExamProofSubmissionFormValues = z.input<ExamProofSubmissionSchema>;
-export type ExamProofSubmissionValues = z.output<ExamProofSubmissionSchema>;
+type ExamProofSubmissionValues = z.output<ExamProofSubmissionSchema>;
 
 export function examProofSubmissionInputFromFormData(formData: FormData) {
     return {

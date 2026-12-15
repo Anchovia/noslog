@@ -35,7 +35,7 @@ export interface PreparedPlaybackNote {
     endTimeMs: number;
     pathPoints: PlaybackPathPoint[];
     trillSegments: PlaybackTrillSegment[];
-    /** 트릴 표시(B′): 두 자리를 합친 범위와 촘촘한 육각형: 그리기 전용, 판정, 건반 표시는 trillSegments 그대로 */
+    /** 트릴 표시(B 프라임)는 두 자리를 합친 범위와 촘촘한 육각형입니다. 그리기 전용이고 판정과 건반 표시는 trillSegments 그대로입니다. */
     trillShape?: {
         union: { lane: number; width: number };
         hexes: {
@@ -47,7 +47,7 @@ export interface PreparedPlaybackNote {
     };
 }
 
-export interface PlaybackProjection {
+interface PlaybackProjection {
     left: number;
     right: number;
     center: number;
@@ -55,13 +55,13 @@ export interface PlaybackProjection {
     depth: number;
 }
 
-export interface PlaybackTrajectoryPoint {
+interface PlaybackTrajectoryPoint {
     x: number;
     y: number;
     depth: number;
 }
 
-export interface PlaybackPianoRange {
+interface PlaybackPianoRange {
     lane: number;
     width: number;
     hand: ChartHand;

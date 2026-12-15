@@ -12,7 +12,7 @@ function target(requestFullscreen?: () => Promise<void>) {
     return { current: element };
 }
 
-// 보기 전환은 뷰어를 새로 마운트해 전체화면 요소가 사라진다. 새 뷰어가 마운트 때 이어 들어가는지 본다
+// 보기 전환은 뷰어를 새로 마운트해서 전체화면 요소가 사라집니다. 새 뷰어가 마운트 때 이어 들어가는지 봅니다.
 describe("채보 뷰어 전체화면 이어 가기", () => {
     it("start 이면 마운트 때 전체화면에 들어가고 켜진 뒤에 알린다", async () => {
         const request = vi.fn().mockResolvedValue(undefined);

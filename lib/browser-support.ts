@@ -1,4 +1,4 @@
-export type ChartBrowserSupport = "checking" | "supported" | "safari";
+type ChartBrowserSupport = "checking" | "supported" | "safari";
 
 export function isSafariUserAgent(userAgent: string) {
     return (

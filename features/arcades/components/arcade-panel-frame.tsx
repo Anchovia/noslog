@@ -10,7 +10,7 @@ import useMediaQuery from "@/lib/hooks/use-media-query";
 
 import { ArcadeMapSlot } from "./arcade-map-host";
 
-/** 주소로 바로 연 화면에는 목록을 거치지 않았으니 고른 핀만 둔다 */
+/** 주소로 바로 연 화면에는 목록을 거치지 않았으니 고른 핀만 둡니다. */
 export default function ArcadePanelFrame({
     appKey,
     arcade,
@@ -26,7 +26,7 @@ export default function ArcadePanelFrame({
     const router = useRouter();
     const href = useLocalizedHref();
     const fromList = useArcadeSession((state) => state.selectedId) !== null;
-    // 화면이 바뀔 때만 카메라를 옮기도록 요청 객체를 오락실마다 하나로 둔다
+    // 화면이 바뀔 때만 카메라를 옮기도록 요청 객체를 오락실마다 하나로 둡니다.
     const focusRequest = useMemo(
         () => ({ id: arcade.id, seq: 1 }),
         [arcade.id]

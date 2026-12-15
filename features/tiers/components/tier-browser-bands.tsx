@@ -44,9 +44,9 @@ export function tierBrowserSkeletonCount(total: number, visible: boolean) {
 }
 
 /**
- * 구간 안 곡 순서. 구간은 곡 전체를 한 번에 받으므로 20개씩 자르기 전에 정렬한다.
- * 레벨 순 = 높은 레벨 먼저, Real 은 레벨 숫자 단위가 달라(1 부터 3) 맨 끝 한 묶음, 읽기 순 = 일본어 읽기 가나다,
- * 점수 낮은 순: 기록 없는 곡 먼저, 그다음 낮은 점수. 같은 값끼리는 서열표 순
+ * 구간 안 곡 순서를 정합니다. 구간은 곡 전체를 한 번에 받으므로 20개씩 자르기 전에 정렬합니다.
+ * 레벨 순은 높은 레벨이 먼저이고 Real은 레벨 숫자 단위가 달라(1 부터 3) 맨 끝에 한 묶음으로 둡니다. 읽기 순은 일본어 읽기 가나다 순입니다.
+ * 점수 낮은 순은 기록 없는 곡이 먼저이고 그다음 낮은 점수 순입니다. 같은 값끼리는 서열표 순입니다.
  */
 export function sortTierBrowserEntries(
     entries: readonly TierBrowserEntry[],
@@ -77,7 +77,7 @@ export function nextTierBrowserVisibleCount(current: number, total: number) {
     return Math.min(total, current + TIER_BROWSER_BATCH_SIZE);
 }
 
-// 한 번 화면에 들어온 구간: 상세에 갔다 돌아오면 바로 그려 스크롤 자리가 그대로 맞는다
+// 한 번 화면에 들어온 구간은 상세에 갔다 돌아오면 바로 그려 스크롤 자리가 그대로 맞습니다.
 const seenBands = new Set<string>();
 
 function TierBrowserBandSection({
@@ -105,7 +105,7 @@ function TierBrowserBandSection({
     const [visible, setVisible] = useState(() => seenBands.has(seenKey));
     const [visibleCount, setVisibleCount] = useState(TIER_BROWSER_BATCH_SIZE);
     const [announcement, setAnnouncement] = useState("");
-    // 받아 둔 구간도 화면 가까이 왔을 때 그린다. 첫 화면(SSR)이 준 첫 구간만 바로 그린다
+    // 받아 둔 구간도 화면 가까이 왔을 때 그립니다. 첫 화면(SSR)이 준 첫 구간만 바로 그립니다.
     const data = visible || eager ? band : undefined;
     useEffect(() => {
         if (!ref.current || visible) return;
@@ -124,7 +124,7 @@ function TierBrowserBandSection({
     }, [visible, seenKey]);
     const list = query.view === "list";
     const signedIn = overview.viewerId !== null;
-    // 점수 순은 로그인했을 때만: 주소에 남아 있어도 로그아웃이면 서열표 순
+    // 점수 순은 로그인했을 때만 씁니다. 주소에 남아 있어도 로그아웃이면 서열표 순으로 보여 줍니다.
     const sort = query.sort === "score" && !signedIn ? "position" : query.sort;
     const entries = useMemo(
         () => sortTierBrowserEntries(data?.entries ?? [], sort),

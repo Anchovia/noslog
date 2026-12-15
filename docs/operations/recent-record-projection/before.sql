@@ -1,4 +1,4 @@
--- Read-only: inspect existing tables and record counts before deployment.
+-- 읽기 전용입니다. 배포 전에 기존 표와 기록 수를 확인합니다.
 SELECT table_name, column_name, is_nullable
 FROM information_schema.columns
 WHERE table_schema = 'public'

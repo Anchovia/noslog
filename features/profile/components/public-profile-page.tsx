@@ -42,18 +42,18 @@ export default function PublicProfilePage({
 }: {
     user: ProfileUser;
     isOwner: boolean;
-    /** 점수 비공개 플레이어를 남이 볼 때: 점수, 기록 없이 잠금 한 줄 */
+    /** 점수 비공개 플레이어를 남이 볼 때입니다. 점수와 기록 없이 잠금 한 줄만 보입니다. */
     scoresHidden?: boolean;
     overview: ProfileOverviewContext | null;
     initialBest: ProfileListPayload | null;
     initialRecent: ProfileListPayload | null;
     initialProgress: ProfileProgressPayload | null;
-    /** 레벨별 달성 요약(옆 열) */
+    /** 레벨별 달성 요약입니다(옆 열) */
     levels?: readonly ProfileLevelRow[];
     pinned?: ProfilePinnedRecords | null;
-    /** 숨긴 최근 플레이를 본인이 볼 때 */
+    /** 숨긴 최근 플레이를 본인이 볼 때입니다. */
     recentOnlyMe?: boolean;
-    /** 폰 개요 탭의 수치 띠 면에 쓰는 모드별 레이팅 순위. 개요 탭만 넘긴다 */
+    /** 폰 개요 탭의 수치 띠 면에 쓰는 모드별 레이팅 순위입니다. 개요 탭만 넘깁니다. */
     standings?: ProfileHeaderContext["ratingStandings"];
 }) {
     const t = useTranslations();
@@ -70,7 +70,7 @@ export default function PublicProfilePage({
                     isOwner={isOwner}
                 />
             ) : null}
-            {/* 기여는 점수 비공개와 별개로 보인다 */}
+            {/* 기여는 점수 비공개와 별개로 보입니다. */}
             <ProfileContribution totals={user.contribution} isOwner={isOwner} />
         </>
     );

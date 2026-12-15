@@ -1,9 +1,9 @@
 import type { PublicArcade } from "@/features/arcades/schemas/public-arcade-schema";
 
 /**
- * NosLog 가 그리는 뮤즈캣 오락실(뮤즈캣 구역, 순서 + NosLog 부품).
- * `arcade` 는 지도, 사진, 길찾기, 영업시간 부품이 그대로 쓰는 NosLog 모양이고, 나머지는 뮤즈캣에만 있는 구역이다.
- * 실제 뮤즈캣 응답, mock 은 모두 이 모양으로 바꿔서 화면에 넘긴다(받는 쪽 번역 층).
+ * NosLog가 그리는 뮤즈캣 오락실입니다(뮤즈캣 구역, 순서, NosLog 부품).
+ * `arcade`는 지도, 사진, 길찾기, 영업시간 부품이 그대로 쓰는 NosLog 모양이고, 나머지는 뮤즈캣에만 있는 구역입니다.
+ * 실제 뮤즈캣 응답과 mock은 모두 이 모양으로 바꿔서 화면에 넘깁니다(받는 쪽 번역 층)
  */
 export type MusecatDisruption = "unplayable" | "major" | "bearable" | "minor";
 
@@ -16,7 +16,7 @@ export const MUSECAT_DISRUPTIONS: readonly MusecatDisruption[] = [
 
 export interface MusecatFlag {
     id: string;
-    /** 로그아웃, 연결 안 함이면 뮤즈캣이 내용을 비워 준다 */
+    /** 로그아웃했거나 연결하지 않았으면 뮤즈캣이 내용을 비워 줍니다. */
     disruption: MusecatDisruption | null;
     message: string | null;
     photoCount: number;
@@ -47,9 +47,9 @@ export interface MusecatGame {
     location: string | null;
     prices: MusecatPrice[];
     flags: MusecatFlag[];
-    /** 버전 업데이트 캠페인 대상이면 그 캠페인 */
+    /** 버전 업데이트 캠페인 대상이면 그 캠페인을 담습니다. */
     campaign: { id: string; targetVersion: string } | null;
-    /** 뮤즈캣 편집 충돌 방지용(PUT arcade/game base_state_id) */
+    /** 뮤즈캣 편집 충돌 방지용입니다(PUT arcade/game base_state_id) */
     stateId: string | null;
 }
 
@@ -91,11 +91,11 @@ export interface MusecatArcade {
     social: MusecatSocial[];
     facilities: { interior: MusecatFacility[]; equipment: MusecatFacility[] };
     photoCredits: { author: string; takenAt: string | null }[];
-    /** 「뮤즈캣에서 보기」, 기여, 역사, 패스포트 */
+    /** 뮤즈캣에서 보기, 기여, 역사, 패스포트로 가는 링크입니다. */
     musecatUrl: string;
 }
 
-/** 뮤즈캣 영업시간(요일별 HHMM, 499 휴무, null 모름), NosLog 분 단위(월요일 0). 자정 넘김은 close 가 1440 을 넘는다 */
+/** 뮤즈캣 영업시간(요일별 HHMM, 499 휴무, null 모름)과 NosLog 분 단위(월요일 0)가 다릅니다. 자정 넘김은 close가 1440 을 넘습니다. */
 export function fromMusecatHours(
     hour: Partial<
         Record<

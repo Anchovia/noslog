@@ -43,5 +43,5 @@ export interface TierDropTarget {
     index: number;
 }
 
-// 일괄 적용 시 채보의 최종 구간과 순서를 서버에 전한다
+// 일괄 적용 시 채보의 최종 구간과 순서를 서버에 전합니다.
 export type { TierEntryPlacement } from "@/features/tiers/schemas/tier-admin-schema";

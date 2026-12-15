@@ -12,7 +12,7 @@ export const bingoCatalogItemSchema = z.object({
     completedLines: z.number(),
     chanceLines: z.number(),
     lastModifiedAt: z.string().nullable(),
-    // 검색에만 쓰는 다른 이름: 과제곡 원제, 가나, 아티스트, 승인된 번역 제목(한국어로 「월광」 을 쳐도 찾히게)
+    // 검색에만 쓰는 다른 이름은 과제곡 원제, 가나, 아티스트, 승인된 번역 제목입니다(한국어로 월광을 쳐도 찾히게 합니다).
     searchNames: z.array(z.string()).optional(),
 });
 export type BingoCatalogItem = z.infer<typeof bingoCatalogItemSchema>;

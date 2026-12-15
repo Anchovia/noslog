@@ -23,7 +23,7 @@ import SyncInvalidation from "./sync-invalidation";
 import SyncSetup from "./sync-setup";
 import SyncStatusHeader from "./sync-status-header";
 
-// 첫 사용, 로그아웃 화면: 왼쪽 메뉴(레일 272) + 본문 768. 처리방침, 개발자 문서와 같은 틀
+// 첫 사용과 로그아웃 화면은 왼쪽 메뉴(레일 272)와 본문 768로 이룹니다. 처리방침 및 개발자 문서와 같은 틀입니다.
 function SyncMenuLayout({
     sections,
     children,
@@ -66,7 +66,7 @@ export default function SyncPage({
     const watchUntil = useRef(0);
     const watchedAttempt = useRef<number | null>(null);
     const setupRef = useRef<HTMLDivElement>(null);
-    // 브라우저 시계가 늦어도 새것으로 보는 시간이 길어지지 않게 지금 시각으로 자른다(마운트 때 한 번)
+    // 브라우저 시계가 늦어도 새것으로 보는 시간이 길어지지 않게 지금 시각으로 자릅니다(마운트 때 한 번)
     const [initialDataUpdatedAt] = useState(() =>
         initialData
             ? Math.min(Date.parse(initialData.observedAt), Date.now())
@@ -75,8 +75,8 @@ export default function SyncPage({
     const result = useQuery({
         ...syncStatusOptions(userId),
         initialData: initialData ?? undefined,
-        // 서버가 방금 본 상태를 마운트하자마자 다시 받지 않는다. 관측 시각 기준 몇 초는 새것.
-        // 폴링, 공식 사이트에서 돌아올 때(창 포커스)의 재요청은 그대로
+        // 서버가 방금 본 상태를 마운트하자마자 다시 받지 않습니다. 관측 시각 기준 몇 초는 새것으로 봅니다.
+        // 폴링과 공식 사이트에서 돌아올 때(창 포커스)의 재요청은 그대로 합니다.
         initialDataUpdatedAt,
         staleTime: 5_000,
         enabled: Boolean(bookmarklet),
@@ -91,12 +91,12 @@ export default function SyncPage({
             );
             if (latest && latest.id !== watchedAttempt.current && !active)
                 watchUntil.current = 0;
-            // 처리 중이거나 공식 사이트를 연 뒤 2분만 서버에 묻는다. 쿨다운 초읽기는 아래 화면 타이머로
+            // 처리 중이거나 공식 사이트를 연 뒤 2분만 서버에 묻습니다. 쿨다운 초읽기는 아래 화면 타이머가 맡습니다.
             return active || Date.now() < watchUntil.current ? 5000 : false;
         },
     });
     const data = result.data;
-    // 쿨다운(다시 누를 수 있을 때까지 남은 초)은 받은 시각부터 화면에서 센다. 예전에는 1초마다 서버에 다시 물었다
+    // 쿨다운(다시 누를 수 있을 때까지 남은 초)은 받은 시각부터 화면에서 셉니다. 예전에는 1초마다 서버에 다시 물었습니다.
     const cooldownEnd = data?.retryAfter
         ? result.dataUpdatedAt + data.retryAfter * 1000
         : 0;
@@ -120,8 +120,8 @@ export default function SyncPage({
     const firstUse = !attempt;
     const completed =
         attempt?.status === "completed" || attempt?.status === "partial";
-    // 이 화면에서 새로 끝난 동기화를 본 순간 한 번: 앞서 둘러본 화면(프로필, 랭킹 등)의 클라이언트 캐시를 비운다.
-    // staleTimes.dynamic(1시간)은 그대로 두고, 기록이 바뀐 때만 새로 받게 한다
+    // 이 화면에서 새로 끝난 동기화를 본 순간 한 번 앞서 둘러본 화면(프로필, 랭킹 등)의 클라이언트 캐시를 비웁니다.
+    // staleTimes.dynamic(1시간)은 그대로 두고 기록이 바뀐 때만 새로 받게 합니다.
     const mountedAttempt = initialData?.attempts[0];
     const refreshedAttempt = useRef(
         mountedAttempt?.status === "completed" ||

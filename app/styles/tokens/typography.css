@@ -1,4 +1,4 @@
-/* 글자 토큰: 크기, 줄 높이, 굵기, 글꼴, 글자 역할. 글자 클래스는 ../typography.css */
+/* 글자 토큰은 크기, 줄 높이, 굵기, 글꼴, 글자 역할을 담습니다. 글자 클래스는 ../typography.css에 있습니다. */
 .noslog-ui {
     --nl-type-size-12: 12px;
     --nl-type-size-13: 13px;
@@ -21,9 +21,9 @@
     --nl-type-weight-medium: 500;
     --nl-type-weight-semibold: 600;
     --nl-type-weight-bold: 700;
-    /* 밑줄 링크의 글자 ~ 밑줄 간격 */
+    /* 밑줄 링크의 글자와 밑줄 사이 간격입니다. */
     --nl-underline-offset: 3px;
-    /* 큰 제목, 큰 숫자 자간: Spectrum 2 letter-spacing 0 */
+    /* 큰 제목과 큰 숫자의 자간은 Spectrum 2 letter-spacing 0을 따릅니다. */
     --nl-type-tracking-title: 0;
     --nl-font-family:
         "Pretendard JP Variable", "Pretendard JP", Pretendard, -apple-system,
@@ -31,13 +31,13 @@
         "Hiragino Sans", "Apple SD Gothic Neo", Meiryo, "Noto Sans JP",
         "Noto Sans KR", "Malgun Gothic", Osaka, "Apple Color Emoji",
         "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
-    /* 고정폭: 기기에 있는 글자만 쓰고 글꼴 파일을 더 싣지 않는다. 한글은 위 본문 글꼴로 떨어진다 */
+    /* 고정폭은 기기에 있는 글자만 쓰고 글꼴 파일을 더 싣지 않습니다. 한글은 위 본문 글꼴로 떨어집니다. */
     --nl-font-family-mono:
         ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
         "Liberation Mono", "Roboto Mono", monospace;
 }
-/* 글자 단계: 크기 7단계 12, 13, 14, 16, 18, 20, 24, 크기마다 줄 높이 하나(12/16, 13/18, 14/20, 16/22, 18/24, 20/28, 24/32),
-   굵기 400, 500, 700. 모든 언어, 모든 폭이 같은 값이다 */
+/* 글자 단계는 크기 7단계(12, 13, 14, 16, 18, 20, 24)이고 크기마다 줄 높이가 하나입니다(12/16, 13/18, 14/20, 16/22, 18/24, 20/28, 24/32).
+   굵기는 400, 500, 700입니다. 모든 언어와 모든 폭이 같은 값입니다. */
 .noslog-ui {
     --nl-type-page-title-size: var(--nl-type-size-24);
     --nl-type-page-title-line-height: var(--nl-type-line-height-32);
@@ -46,7 +46,7 @@
     --nl-type-line-height-ui: var(--nl-type-line-height-20);
     --nl-type-line-height-body: var(--nl-type-line-height-22);
     --nl-type-dialog-title-line-height: var(--nl-type-line-height-28);
-    /* 입력칸, 검색칸, 글 쓰는 칸 글자. iOS Safari 는 16 보다 작으면 포커스 때 화면을 확대한다 */
+    /* 입력칸, 검색칸, 글 쓰는 칸 글자입니다. iOS Safari는 16보다 작으면 포커스 때 화면을 확대합니다. */
     --nl-type-input-size: var(--nl-type-size-16);
     --nl-type-tracking-detail: 0;
     --nl-type-weight-strong: var(--nl-type-weight-bold);

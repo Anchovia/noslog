@@ -11,8 +11,8 @@ import SearchField from "@/components/ui/search-field";
 import type { SettingsPageData } from "@/features/settings/server/settings-page-service";
 
 /**
- * 선호 오락실 고르기: 검색 칸(돋보기), 「지금 선택」(검색어가 없을 때), 결과 목록.
- * 줄: 이름, 지역, 고른 줄은 체크. 누르면 고르고 닫는다
+ * 선호 오락실 고르기는 검색 칸(돋보기), 지금 선택(검색어가 없을 때), 결과 목록으로 이루어집니다.
+ * 줄에는 이름과 지역이 있고 고른 줄은 체크가 붙습니다. 누르면 고르고 닫습니다.
  */
 export default function ArcadePicker({
     open,

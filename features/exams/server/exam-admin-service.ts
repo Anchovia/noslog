@@ -175,19 +175,18 @@ export async function getExamEditorData(
         return {
             id: exam.id,
             slug: exam.slug,
-            mode: exam.mode as ExamEditorFormValues["mode"],
-            scoringType:
-                exam.scoringType as ExamEditorFormValues["scoringType"],
+            mode: exam.mode,
+            scoringType: exam.scoringType,
             grade: exam.grade,
             shortLabel: exam.shortLabel,
             title: exam.title,
             description: exam.description ?? "",
             feeNos: exam.feeNos,
             requiredGrade: exam.requiredGrade,
-            status: exam.status as ExamEditorFormValues["status"],
+            status: exam.status,
             rewards: exam.rewards.map((reward) => ({
                 id: reward.id,
-                type: reward.type as ExamEditorFormValues["rewards"][number]["type"],
+                type: reward.type,
                 label: reward.label ?? reward.music?.title ?? "",
                 musicIndex: reward.musicIndex,
             })),
@@ -205,8 +204,7 @@ export async function getExamEditorData(
                     (item) => item.chartId
                 ),
                 label: stage.label ?? "",
-                requirementType:
-                    stage.requirementType as ExamEditorFormValues["stages"][number]["requirementType"],
+                requirementType: stage.requirementType,
                 requiredValue: stage.requiredValue,
             })),
         };

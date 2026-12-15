@@ -1,4 +1,4 @@
--- Read-only: verify schema and preserved full-import baselines.
+-- 읽기 전용입니다. 스키마와 보존된 전체 가져오기 기준선을 확인합니다.
 SELECT table_name, column_name, is_nullable
 FROM information_schema.columns
 WHERE table_schema = 'public'

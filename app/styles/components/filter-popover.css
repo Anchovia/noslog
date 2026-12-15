@@ -1,4 +1,4 @@
-/* 팝오버 그릇(672+): 떠 있는 창 규격: elevated 면 + 다크 둘레(border/elevated) + 모서리 large + 그림자 */
+/* 팝오버 그릇(672+)은 떠 있는 창 규격을 따릅니다. elevated 면과 다크 둘레(border/elevated), 모서리 large, 그림자를 씁니다. */
 .noslog-ui .nl-filter-popover {
     display: flex;
     flex-direction: column;
@@ -14,7 +14,7 @@
     box-shadow: var(--nl-floating-shadow);
     z-index: var(--nl-floating-layer);
 }
-/* 머리 줄: 왼쪽 제목, 오른쪽 초기화(전체 레이어 머리 줄과 같은 구성) */
+/* 머리 줄은 왼쪽에 제목, 오른쪽에 초기화를 둡니다(전체 레이어 머리 줄과 같은 구성입니다). */
 .noslog-ui .nl-filter-popover__head {
     display: flex;
     align-items: center;

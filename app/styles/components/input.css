@@ -1,15 +1,15 @@
-/* 입력 계열 포커스: 둘레에 붙은 2px 포커스 링(바깥 간격이 없다). 테두리 색은 바뀌지 않아 오류 칸은 포커스 중에도 빨간 경계를 지킨다.
-   안의 입력이 포커스를 받는 상자(단위 입력, 검색칸)도 같은 링을 상자에 그린다 */
+/* 입력 계열 포커스는 둘레에 붙은 2px 포커스 링을 씁니다(바깥 간격이 없습니다). 테두리 색은 바뀌지 않아 오류 칸은 포커스 중에도 빨간 경계를 지킵니다.
+   안의 입력이 포커스를 받는 상자(단위 입력, 검색칸)도 같은 링을 상자에 그립니다. */
 .noslog-ui .nl-input:not(.nl-select):focus-visible {
     outline: var(--nl-stroke-strong) solid var(--nl-focus-ring);
     outline-offset: 0;
 }
-/* 입력칸: 면 없음(바탕 그대로), 1px 경계 border-input, 올려도 바뀌지 않는다 */
+/* 입력칸은 면이 없고(바탕 그대로) 1px 경계 border-input을 쓰며 올려도 바뀌지 않습니다. */
 .noslog-ui .nl-input {
     width: 100%;
     min-width: 0;
     min-height: var(--nl-input-height);
-    /* 글줄이 입력칸 높이 가운데: 위아래 여백 = (높이 − 글줄) / 2 − 선, 왼쪽 안쪽 14 */
+    /* 글줄이 입력칸 높이 가운데에 오도록 위아래 여백은 (높이 - 글줄) / 2 - 선이고 왼쪽 안쪽은 14입니다. */
     padding: calc(
             (var(--nl-input-height) - var(--nl-type-line-height-22)) / 2 -
                 var(--nl-stroke-default)
@@ -23,7 +23,7 @@
     line-height: var(--nl-type-line-height-22);
     font-weight: var(--nl-type-weight-regular);
 }
-/* 오류 칸 경계. 단위 입력은 aria-invalid 가 안 입력에 붙으므로 겉 상자가 그것을 보고 같은 빨간 경계를 그린다 */
+/* 오류 칸 경계입니다. 단위 입력은 aria-invalid가 안 입력에 붙으므로 겉 상자가 그것을 보고 같은 빨간 경계를 그립니다. */
 .noslog-ui .nl-input[aria-invalid="true"] {
     border-color: var(--nl-feedback-destructive);
 }
@@ -39,7 +39,7 @@
         calc(var(--nl-input-padding-inline) - var(--nl-stroke-default));
     resize: vertical;
 }
-/* 셀렉트 트리거 = Spectrum 2 picker: 면 gray-100, 경계가 없다, 올림 gray-200 + 오른쪽 꺾쇠, 목록은 .nl-select-menu */
+/* 셀렉트 트리거는 Spectrum 2 picker이며 면은 gray-100, 경계가 없고, 올림은 gray-200과 오른쪽 꺾쇠입니다. 목록은 .nl-select-menu입니다. */
 .noslog-ui .nl-input.nl-select {
     border-color: transparent;
     background: var(--nl-inner-control-face);
@@ -51,7 +51,7 @@
         color: var(--nl-content-strong);
     }
 }
-/* 열림, 누름, 키 포커스도 올림과 같은 면, 글자(Spectrum 2 picker) */
+/* 열림, 누름, 키 포커스도 올림과 같은 면과 글자를 씁니다(Spectrum 2 picker). */
 .noslog-ui
     .nl-input.nl-select:not(:disabled):is(
         :active,

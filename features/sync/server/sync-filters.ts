@@ -84,7 +84,7 @@ export function dropOutOfRangeSheets(
     return { kept, rejectedChartIds };
 }
 
-// 공식 응답에는 같은 채보가 두 번 오지 않는다. 받으면 클리어 랭크 수가 부푼다
+// 공식 응답에는 같은 채보가 두 번 오지 않습니다. 두 번 받으면 클리어 랭크 수가 부풀기 때문입니다.
 export function hasDuplicateCharts(music: SyncMusicInput[]) {
     const seen = new Set<string>();
     for (const item of music) {

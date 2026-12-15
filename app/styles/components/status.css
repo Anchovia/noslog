@@ -1,6 +1,6 @@
-/* 상태 메시지(Carbon 「헷갈리면 약한 대비」, GOV.UK 오류 글, Primer 「동작 가까이」).
-   아이콘, 색 면 없이 글자만. inline(기본) = 본문 보조 글자, 오류는 오류 글자색.
-   quiet = 흐린 한 줄 + 오른쪽 동작(구역 불러오기 실패). boxed = 면 없이 제목(component-title) + 설명 */
+/* 상태 메시지는 Carbon의 헷갈리면 약한 대비, GOV.UK의 오류 글, Primer의 동작 가까이를 따릅니다.
+   아이콘과 색 면 없이 글자만 씁니다. inline(기본)은 본문 보조 글자이고 오류는 오류 글자색입니다.
+   quiet는 흐린 한 줄에 오른쪽 동작을 붙이며(구역 불러오기 실패) boxed는 면 없이 제목(component-title)과 설명을 둡니다. */
 .noslog-ui .nl-status {
     display: flex;
     color: var(--nl-content-default);

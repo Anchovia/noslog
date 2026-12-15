@@ -6,8 +6,8 @@ import type { RecordValues } from "./recent-record-merge";
 import { planRecentRecordMerge } from "./recent-record-merge";
 import { writePlayerStats } from "./write-player-stats";
 
-// History ingestion is separate. The projection and its receipt commit together,
-// so a failure/retry cannot increment a play twice or lose a stored attempt.
+// 기록 이력 수집은 따로 합니다. 투영과 그 영수증은 함께 커밋하므로
+// 실패 후 재시도해도 플레이가 두 번 늘거나 저장된 시도가 사라지지 않습니다.
 export async function updateRecentBestRecords(userId: number, syncId: number) {
     return db.$transaction(
         async (tx) => {
@@ -16,7 +16,7 @@ export async function updateRecentBestRecords(userId: number, syncId: number) {
                 where: { id: syncId, userId: userId, status: "processing" },
                 select: { id: true },
             });
-            // 마지막 전체 기록 시각은 player_stats 에서
+            // 마지막 전체 기록 시각은 player_stats에서 읽습니다.
             const stats = await tx.playerStats.findUnique({
                 where: { userId },
                 select: { lastFullRecordAt: true },
@@ -107,7 +107,7 @@ export async function updateRecentBestRecords(userId: number, syncId: number) {
                 data: { recordApplied: true },
             });
             if (changed.size) {
-                // 랭크별 수는 DB 에서 센다. 예전에는 기록 전부를 받아 JS 로 셌다
+                // 랭크별 수는 DB에서 셉니다. 예전에는 기록 전부를 받아 JS로 셌습니다.
                 const [counts] = await tx.$queryRaw<
                     {
                         p: number;

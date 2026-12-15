@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useState } from "react";
 import Markdown from "react-markdown";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
+
+import { useStoryState } from "@/.storybook/use-story-state";
 
 import MarkdownEditor from "./markdown-editor";
 
@@ -45,7 +46,7 @@ const meta = {
         },
     },
     render: function Render(args) {
-        const [value, setValue] = useState(args.value);
+        const [value, , sync] = useStoryState(args.value);
         return (
             <>
                 <label htmlFor={args.id} className="nl-field__label">
@@ -54,10 +55,7 @@ const meta = {
                 <MarkdownEditor
                     {...args}
                     value={value}
-                    onChange={(next) => {
-                        setValue(next);
-                        args.onChange(next);
-                    }}
+                    onChange={sync(args.onChange)}
                 />
             </>
         );
@@ -98,7 +96,7 @@ export const Invalid: Story = {
         )!;
         input.focus();
         await expect(input).toHaveFocus();
-        // 빨간 경계는 그대로 두고 포커스는 둘레에 붙은 흰 링으로 보인다
+        // 빨간 경계는 그대로 두고 포커스는 둘레에 붙은 흰 링으로 보입니다.
         await expect(getComputedStyle(editor).outlineStyle).toBe("solid");
         await expect(getComputedStyle(editor).outlineOffset).toBe("0px");
     },

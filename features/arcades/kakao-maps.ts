@@ -43,7 +43,7 @@ interface KakaoGeocoder {
         address: string,
         callback: (result: GeocoderResult[], status: string) => void
     ): void;
-    /** 좌표, 주소(경도, 위도 순): 뮤즈캣 목록의 기준 위치 이름 */
+    /** 좌표와 주소(경도, 위도 순)로 뮤즈캣 목록의 기준 위치 이름을 구합니다. */
     coord2Address(
         longitude: number,
         latitude: number,
@@ -101,7 +101,7 @@ export interface KakaoMapsApi {
         }) => KakaoCustomOverlay;
         services: {
             Geocoder: new () => KakaoGeocoder;
-            /** 장소 이름 검색(역, 가게): 뮤즈캣 목록 검색칸이 주소로 못 찾을 때 */
+            /** 장소 이름(역, 가게)으로 검색합니다. 뮤즈캣 목록 검색칸이 주소로 못 찾을 때 씁니다. */
             Places: new () => {
                 keywordSearch(
                     keyword: string,

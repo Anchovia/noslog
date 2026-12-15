@@ -1,4 +1,4 @@
-/* 숫자 스테퍼 Stepper: 입력칸과 같은 면, 1px 경계, 모서리, 높이, 버튼 = 선 안쪽 높이 정사각, 값 칸 최소 64 */
+/* 숫자 스테퍼 Stepper는 입력칸과 같은 면과 1px 경계와 모서리와 높이를 씁니다. 버튼은 선 안쪽 높이의 정사각이고 값 칸은 최소 64입니다. */
 .noslog-ui .nl-stepper {
     display: inline-flex;
     align-items: center;
@@ -8,7 +8,7 @@
     border-radius: var(--nl-radius-control);
     background: transparent;
 }
-/* 버튼 = Spectrum 2 ActionButton quiet: 올림, 누름, 키 포커스에 면 gray-200, 글자 gray-900 */
+/* 버튼은 Spectrum 2 ActionButton quiet입니다. 올림과 누름과 키 포커스에 면 gray-200과 글자 gray-900을 씁니다. */
 .noslog-ui .nl-stepper__button {
     display: grid;
     place-items: center;
@@ -27,7 +27,7 @@
     background: var(--nl-press-row);
     color: var(--nl-content-strong);
 }
-/* 비활성: 글자, 아이콘 gray-400(투명도 대신 색). 끝 값에 닿은 버튼도 같다 */
+/* 비활성은 글자와 아이콘을 gray-400으로 칠합니다(투명도 대신 색입니다). 끝 값에 닿은 버튼도 같습니다. */
 .noslog-ui .nl-stepper[data-disabled],
 .noslog-ui .nl-stepper__button:disabled {
     color: var(--nl-content-disabled);

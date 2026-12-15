@@ -45,7 +45,7 @@ function PostText({
     );
 }
 
-// 카드 본문. 번역이 있으면 번역을 기본으로 두고 작성자 행 오른쪽 토글로 원문과 제자리에서 바꾼다
+// 카드 본문입니다. 번역이 있으면 번역을 기본으로 두고 작성자 행 오른쪽 토글로 원문과 제자리에서 바꿉니다.
 export default function OfficialXPostArticle({
     post,
     locale,
@@ -55,7 +55,7 @@ export default function OfficialXPostArticle({
 }: {
     post: OfficialXPostContent;
     locale: Locale;
-    /** Translation for `locale`; null shows the original only. */
+    /** `locale`로 번역한 글입니다. null 이면 원문만 보입니다. */
     translated: string | null;
     dateText: string;
     labels: { original: string; translation: string; postLink: string };

@@ -1,11 +1,11 @@
-/* 제목, 메타 글줄 8(가이드 역할값: 규칙 맞춤) */
+/* 제목과 메타 글줄 사이는 8입니다(가이드 역할값에 맞춘 규칙입니다). */
 .noslog-ui .nl-chart-viewer__titles {
     display: flex;
     flex-direction: column;
     gap: var(--nl-spacing-8);
     min-width: 0;
 }
-/* 채보 줄: 왼쪽 「채보 · 이름 [라벨]」, 오른쪽 끝 동작 버튼(보조 M, 사이 8). 좁아 넘치면 다음 줄 */
+/* 채보 줄은 왼쪽에 채보 이름 [라벨]을, 오른쪽 끝에 동작 버튼(보조 M)을 두고 사이는 8입니다. 좁아서 넘치면 다음 줄로 내려갑니다. */
 .noslog-ui .nl-chart-viewer__byline-row {
     display: flex;
     flex-wrap: wrap;
@@ -21,7 +21,7 @@
     gap: var(--nl-spacing-8);
     margin-inline-start: auto;
 }
-/* 작성자: 동그란 프로필 이미지 32, 이름, 기여 라벨 */
+/* 작성자 줄에는 동그란 프로필 이미지 32와 이름과 기여 라벨이 놓입니다. */
 .noslog-ui .nl-chart-viewer__byline > .nl-avatar {
     flex-shrink: 0;
 }
@@ -124,7 +124,7 @@
         display: none;
     }
 }
-/* 폰 머리: 자켓 80(악곡 상세 폰 머리와 같은 크기, 모서리), 간격 16, 글 묶음. 글 묶음이 자켓보다 길면 자켓은 위에 둔다 */
+/* 폰 머리는 자켓 80(악곡 상세 폰 머리와 같은 크기와 모서리)과 글 묶음을 간격 16으로 둡니다. 글 묶음이 자켓보다 길면 자켓은 위에 둡니다. */
 .noslog-ui .nl-chart-viewer__compact-main {
     display: flex;
     align-items: flex-start;
@@ -140,7 +140,7 @@
     height: calc(var(--nl-spacing-64) + var(--nl-spacing-16));
     border-radius: var(--nl-radius-control);
 }
-/* 제목 행: 제목(왼쪽, 넘치면 줄어듦) + 아이콘 동작(오른쪽 끝, 늘 보인다) */
+/* 제목 행은 제목(왼쪽, 넘치면 줄어듭니다)과 아이콘 동작(오른쪽 끝, 늘 보입니다)으로 이뤄집니다. */
 .noslog-ui .nl-chart-viewer__compact-title-row {
     display: flex;
     align-items: center;
@@ -151,7 +151,7 @@
 .noslog-ui .nl-chart-viewer__compact-title-row .nl-chart-viewer__actions {
     flex: none;
 }
-/* 제목 한 줄: 넘치면 줄임표(전체는 「더보기」 창) */
+/* 제목은 한 줄로 보이고 넘치면 줄임표로 줄입니다(전체는 더보기 창에서 봅니다). */
 .noslog-ui .nl-chart-viewer__compact-title {
     margin: 0;
     min-width: 0;
@@ -159,14 +159,14 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-/* 난이도 줄: 난이도, Lv, 미리보기 표시가 있으면 사이 12(넓은 머리 제목 행과 같다) */
+/* 난이도 줄은 난이도, Lv, 미리보기 표시가 있으면 이들 사이를 12로 띄웁니다(넓은 머리 제목 행과 같습니다). */
 .noslog-ui .nl-chart-viewer__compact-level {
     display: flex;
     align-items: baseline;
     gap: var(--nl-spacing-12);
     margin: 0;
 }
-/* 작성자 줄: 컨트롤 높이 한 줄(접히지 않는다) */
+/* 작성자 줄은 컨트롤 높이의 한 줄이며 접히지 않습니다. */
 .noslog-ui .nl-chart-viewer__byline-row--compact {
     flex-wrap: nowrap;
     min-height: var(--nl-icon-button-size);
@@ -179,8 +179,8 @@
     flex-wrap: nowrap;
     gap: 0;
 }
-/* 출처 표기: 아티스트 아래 「채보 · 이름 [운영자]」, 메타 아래 「노트 배치 · 영상에서 추출 … 출처 보기 ›」.
-   태그(20)는 글자 줄(20)과 높이가 같다 */
+/* 출처 표기는 아티스트 아래에 채보 이름 [운영자]를, 메타 아래에 노트 배치와 영상에서 추출한 표시와 출처 보기를 놓습니다.
+   태그(20)는 글자 줄(20)과 높이가 같습니다. */
 .noslog-ui .nl-chart-viewer__byline {
     display: flex;
     flex-wrap: wrap;
@@ -191,7 +191,7 @@
 .noslog-ui .nl-chart-viewer__stage {
     min-width: 0;
 }
-/* 낙하형도 머리 줄(시각 칩, 도구), 무대 순서이고 사이 12: 전체 악보 띠(.nl-chart-strip)와 같다 */
+/* 낙하형도 머리 줄은 시각 칩과 도구를 무대 순서로 놓고 사이를 12로 띄웁니다. 전체 악보 띠(.nl-chart-strip)와 같습니다. */
 .noslog-ui .nl-chart-viewer__stage[data-view="falling"] {
     display: flex;
     flex-direction: column;
@@ -226,15 +226,15 @@
     border-radius: var(--nl-radius-control);
     background: var(--nl-surface-surface);
 }
-/* 무대 = 폭 가득, 16:9 고정: 그림은 16:9 논리 크기를 폭에 맞춰 줄여 어느 기기에서나 같다 */
+/* 무대는 폭을 가득 채우고 16:9로 고정합니다. 그림은 16:9 논리 크기를 폭에 맞춰 줄이므로 어느 기기에서나 같습니다. */
 .noslog-ui .nl-chart-stage__canvas {
     position: relative;
     aspect-ratio: 16 / 9;
     overflow: hidden;
     background: var(--nl-stage-canvas);
 }
-/* 전체화면: 무대만 화면에, 16:9 를 지켜 가운데(남는 곳은 무대 바탕색).
-   조작 줄은 아래에 겹쳐 뜨고, 재생 중 가만히 있으면 즉시 숨는다(움직임이 없다) */
+/* 전체화면에서는 무대만 화면에 나오고 16:9를 지켜 가운데에 놓입니다(남는 곳은 무대 바탕색입니다).
+   조작 줄은 아래에 겹쳐 뜨고, 재생 중 가만히 있으면 즉시 숨습니다(움직임은 없습니다). */
 .noslog-ui .nl-chart-stage__screen {
     position: relative;
 }
@@ -255,7 +255,7 @@
 .noslog-ui .nl-chart-stage__screen[data-fullscreen] .nl-chart-stage__canvas {
     width: min(100%, calc(100dvh * 16 / 9));
 }
-/* 무대를 누르면 재생, 일시정지, 폰은 두 번 두드려 한 마디 앞뒤: 두 번 두드리기 확대를 끈다 */
+/* 무대를 누르면 재생하거나 일시정지하고, 폰에서는 두 번 두드려 한 마디 앞뒤로 갑니다. 그래서 두 번 두드리기 확대를 끕니다. */
 .noslog-ui .nl-chart-stage__canvas {
     cursor: pointer;
     touch-action: manipulation;
@@ -264,8 +264,8 @@
 .noslog-ui .nl-chart-stage__screen[data-idle] .nl-chart-stage__canvas {
     cursor: none;
 }
-/* 설정 창: 떠 있는 창 규격(⋯ 메뉴와 같은 면, 경계, 모서리, 그림자), 안쪽 12, 줄 사이 12.
-   층은 팝오버, 전체화면일 때만 전체화면 층(창이 전체화면 무대 안에 뜬다) */
+/* 설정 창은 떠 있는 창 규격(점 세 개 메뉴와 같은 면, 경계, 모서리, 그림자)을 따르고 안쪽은 12, 줄 사이는 12입니다.
+   층은 팝오버이고 전체화면일 때만 전체화면 층입니다(창이 전체화면 무대 안에 뜹니다). */
 .noslog-ui .nl-chart-stage__settings {
     display: flex;
     flex-direction: column;
@@ -278,14 +278,14 @@
 .noslog-ui .nl-chart-stage__screen[data-fullscreen] .nl-chart-stage__settings {
     z-index: var(--nl-window-layer);
 }
-/* 설정 창 안 셀렉트 목록은 설정 창보다 위: 전체화면이면 창이 전체화면 층이라 목록 층(select)으로는 창 아래에 깔린다 */
+/* 설정 창 안 셀렉트 목록은 설정 창보다 위에 둡니다. 전체화면이면 창이 전체화면 층이라 목록 층(select)으로는 창 아래에 깔리기 때문입니다. */
 .noslog-ui .nl-chart-stage__screen[data-fullscreen] .nl-select-menu,
 .noslog-ui .nl-chart-strip[data-fullscreen] .nl-select-menu {
     z-index: calc(var(--nl-window-layer) + var(--nl-layer-above));
 }
-/* 조작 줄: 인라인, 전체화면 모두 무대 아래쪽에 겹친다.
-   판 = 아래에서 위로 옅어지는 미디어 판(`surface/media-scrim`, 투명), 재생 막대 한 줄, 버튼 줄(사이 4).
-   빈 곳(줄 사이, 버튼 사이, 시각 글자)을 누르면 무대로 지나가 재생, 일시정지하고, 버튼, 막대만 누름을 받는다 */
+/* 조작 줄은 인라인일 때와 전체화면일 때 모두 무대 아래쪽에 겹칩니다.
+   판은 아래에서 위로 옅어지는 미디어 판(`surface/media-scrim`, 투명)이고 재생 막대 한 줄과 버튼 줄(사이 4)을 둡니다.
+   빈 곳(줄 사이, 버튼 사이, 시각 글자)을 누르면 무대로 지나가 재생하거나 일시정지하고, 버튼과 막대만 누름을 받습니다. */
 .noslog-ui .nl-chart-stage__overlay {
     position: absolute;
     inset-inline: 0;
@@ -314,7 +314,7 @@
     gap: var(--nl-spacing-4);
     min-width: 0;
 }
-/* 시각 / 길이: 뒤 버튼들을 오른쪽 끝으로 민다. 아주 좁으면 길이부터 잘린다 */
+/* 시각과 길이가 뒤 버튼들을 오른쪽 끝으로 밉니다. 아주 좁으면 길이부터 잘립니다. */
 .noslog-ui .nl-chart-stage__time {
     flex: 0 1 auto;
     min-width: 0;
@@ -323,7 +323,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-/* 노트 속도: 조작 줄 안 공용 셀렉트. 높이 32, 글자는 미디어 위 색, 판은 두지 않는다 */
+/* 노트 속도는 조작 줄 안의 공용 셀렉트입니다. 높이는 32이고 글자는 미디어 위 색이며 판은 두지 않습니다. */
 .noslog-ui .nl-chart-stage__speed {
     display: flex;
     flex-shrink: 0;
@@ -331,7 +331,7 @@
 .noslog-ui .nl-chart-stage__speed-select {
     color: var(--nl-content-on-media);
 }
-/* 미디어 위 버튼: 아이콘 버튼 크기. 조작 줄 판이 어두우므로 버튼 판은 두지 않는다 */
+/* 미디어 위 버튼은 아이콘 버튼 크기를 따릅니다. 조작 줄 판이 어두우므로 버튼 판은 두지 않습니다. */
 .noslog-ui .nl-chart-stage__media-button {
     display: inline-flex;
     flex-shrink: 0;
@@ -345,7 +345,7 @@
     background: transparent;
     cursor: pointer;
 }
-/* 영상 위 버튼: 올림, 키 포커스, 누름 = 겹침(interaction/row) */
+/* 영상 위 버튼은 올림과 키 포커스와 누름에서 겹침(interaction/row)을 씁니다. */
 .noslog-ui .nl-chart-stage__media-button:is(:focus-visible, :active) {
     background: var(--nl-press-row);
 }
@@ -367,14 +367,14 @@
     min-width: 0;
     margin-inline: var(--nl-spacing-8);
 }
-/* 손잡이 지름 20, 트랙 4: 손잡이, 트랙, 지나간 구간, 눈금 자리가 같은 값을 쓴다 */
+/* 손잡이 지름은 20이고 트랙은 4입니다. 손잡이, 트랙, 지나간 구간, 눈금 자리가 같은 값을 씁니다. */
 .noslog-ui .nl-chart-stage__seek-track,
 .noslog-ui .nl-chart-stage__seek {
     --nl-chart-seek-thumb: calc(var(--nl-spacing-16) + var(--nl-spacing-4));
     --nl-chart-seek-track: var(--nl-spacing-4);
 }
-/* 지나간 구간 = 공용 슬라이더의 고른 구간처럼 `primary/default`. 트랙 시작에서 손잡이 중심까지(--nl-seek-at = 시각 / 길이).
-   막대 위에 겹치지만 누름은 아래 막대로 지나간다 */
+/* 지나간 구간은 공용 슬라이더의 고른 구간처럼 `primary/default`를 씁니다. 트랙 시작에서 손잡이 중심까지입니다(--nl-seek-at = 시각 / 길이).
+   막대 위에 겹치지만 누름은 아래 막대로 지나갑니다. */
 .noslog-ui .nl-chart-stage__progress {
     --nl-seek-at: 0;
     position: absolute;
@@ -390,9 +390,9 @@
     transform: translateY(-50%);
     pointer-events: none;
 }
-/* 눈금 = 반전 면 색 2 × 12(범례 점과 같은 높이), 누르지 않음: 누르는 곳은 아래 의견 목록의 시각 */
+/* 눈금은 반전 면 색 2 x 12(범례 점과 같은 높이)이며 누르지 않습니다. 누르는 곳은 아래 의견 목록의 시각입니다. */
 .noslog-ui .nl-chart-stage__marker {
-    /* 시각 / 길이: 눈금마다 인라인으로 준다 */
+    /* 시각 / 길이를 눈금마다 인라인으로 줍니다. */
     --nl-marker-at: 0;
     position: absolute;
     top: 50%;
@@ -402,7 +402,7 @@
     background: var(--nl-primary-default);
     transform: translate(-50%, -50%);
     pointer-events: none;
-    /* 손잡이 중심이 움직이는 폭(양끝 반지름 안쪽)에 맞춘다. --nl-marker-at = 시각 / 길이 */
+    /* 손잡이 중심이 움직이는 폭(양끝 반지름 안쪽)에 맞춥니다. --nl-marker-at은 시각 / 길이입니다. */
     left: calc(
         var(--nl-chart-seek-thumb) / 2 + (100% - var(--nl-chart-seek-thumb)) *
             var(--nl-marker-at)
@@ -427,8 +427,8 @@
     border-radius: var(--nl-radius-full);
     background: var(--nl-track);
 }
-/* 필터 슬라이더와 같은 채운 점 20: 네이티브 range 는 손잡이 가장자리를 트랙 끝에 맞추므로
-   상자 = 보이는 크기여야 끝에서 점과 트랙이 붙는다 (바 어디를 눌러도 이동하므로 조작 영역은 바 전체) */
+/* 필터 슬라이더와 같은 채운 점 20을 씁니다. 네이티브 range는 손잡이 가장자리를 트랙 끝에 맞추므로
+   상자가 보이는 크기여야 끝에서 점과 트랙이 붙습니다(바 어디를 눌러도 이동하므로 조작 영역은 바 전체입니다). */
 .noslog-ui .nl-chart-stage__seek::-webkit-slider-thumb {
     appearance: none;
     width: var(--nl-chart-seek-thumb);
@@ -451,15 +451,16 @@
     gap: var(--nl-spacing-8);
     min-height: var(--nl-control-height-medium);
 }
-/* 설정 창 줄은 모두 컨트롤 높이 32: 40 인 줄이 섞이면 줄 사이가 고르지 않아 보인다 */
+/* 설정 창 줄은 모두 컨트롤 높이 32입니다. 40인 줄이 섞이면 줄 사이가 고르지 않아 보이기 때문입니다. */
 .noslog-ui .nl-chart-stage__settings .nl-chart-stage__option {
     min-height: var(--nl-control-height-small);
 }
 .noslog-ui .nl-chart-stage__volume .nl-chart-stage__seek {
     width: calc(var(--nl-spacing-64) + var(--nl-spacing-32));
     flex: none;
-} /* 조작 줄 음량: 672 이상은 막대째 노트 속도 왼쪽에(줄의 다른 컨트롤과 같은 높이 32, 미디어 위 색),
-   672 미만은 막대 자리가 없어 스피커 단추(다른 미디어 위 버튼과 같은 크기)만 두고 누르면 뜨는 창 안에 막대를 둔다 */
+}
+/* 조작 줄 음량은 672 이상이면 막대째 노트 속도 왼쪽에 둡니다(줄의 다른 컨트롤과 같은 높이 32, 미디어 위 색).
+   672 미만은 막대 자리가 없어 스피커 단추(다른 미디어 위 버튼과 같은 크기)만 두고, 누르면 뜨는 창 안에 막대를 둡니다. */
 .noslog-ui .nl-chart-stage__volume-wide .nl-chart-stage__option {
     min-height: var(--nl-control-height-small);
 }
@@ -478,7 +479,7 @@
     min-width: calc(var(--nl-spacing-32) + var(--nl-spacing-8));
     text-align: right;
 }
-/* 설정 창 안 로컬 음원: 버튼, 간격 4, 파일 이름(없으면 안내). 창 폭을 늘리지 않게 280 안에서 줄바꿈 */
+/* 설정 창 안 로컬 음원은 버튼과 파일 이름(없으면 안내)을 간격 4로 놓습니다. 창 폭을 늘리지 않도록 280 안에서 줄바꿈합니다. */
 .noslog-ui .nl-chart-stage__audio {
     display: flex;
     flex-direction: column;
@@ -496,9 +497,9 @@
     overflow-wrap: anywhere;
 }
 
-/* 전체 악보: 세로 띠 본문 + 미니맵 (가로 스크롤이 없다) */
+/* 전체 악보는 세로 띠 본문과 미니맵으로 이뤄지고 가로 스크롤이 없습니다. */
 .noslog-ui .nl-chart-strip {
-    /* 미니맵 폭: JS 가 이 값으로 축소 배율을 정한다 */
+    /* JS가 이 값으로 미니맵 폭의 축소 배율을 정합니다. */
     --nl-chart-mini-width: var(--nl-spacing-64);
     display: flex;
     flex-direction: column;
@@ -506,10 +507,10 @@
     min-width: 0;
 }
 .noslog-ui .nl-chart-strip[data-layout="wide"] {
-    /* JS 가 숫자로 읽는다. 등록하지 않은 사용자 속성의 calc 는 계산되지 않고 글자로 와서 토큰 식으로 못 쓴다 */
+    /* JS가 숫자로 읽습니다. 등록하지 않은 사용자 속성의 calc는 계산되지 않고 글자로 와서 토큰 식으로 쓸 수 없습니다. */
     --nl-chart-mini-width: 96px;
 }
-/* 읽기 한 줄: 현재 시각(보이는 영역 아래 끝) / 전체 길이 */
+/* 읽기 한 줄은 현재 시각(보이는 영역 아래 끝)과 전체 길이를 나란히 보여 줍니다. */
 .noslog-ui .nl-chart-strip__position {
     margin: 0;
     padding-inline: var(--nl-spacing-12);
@@ -523,8 +524,8 @@
     align-items: center;
     gap: var(--nl-spacing-8);
 }
-/* 양옆 아이콘 단추는 가운데 보기 전환 그릇(칸 + 안쪽 6 × 2)과 같은 지름, 아이콘은 공용 20.
-   단추 크기 수식어(xsmall)가 변수를 단추 자신에게 두므로 단추에서 덮는다 */
+/* 양옆 아이콘 단추는 가운데 보기 전환 그릇(칸 + 안쪽 6 x 2)과 같은 지름이고 아이콘은 공용 20입니다.
+   단추 크기 수식어(xsmall)가 변수를 단추 자신에게 두므로 단추에서 덮어씁니다. */
 .noslog-ui .nl-chart-strip__tools .nl-button--icon,
 .noslog-ui .nl-chart-strip__head > .nl-button--icon,
 .noslog-ui .nl-chart-stage__corner .nl-button--icon {
@@ -541,11 +542,11 @@
     justify-content: space-between;
     gap: var(--nl-spacing-8) var(--nl-spacing-12);
 }
-/* 칩 + 도구가 한 줄에 안 들어가는 좁은 폭에서는 칩을 줄이지 않고 도구를 아랫줄 오른쪽 끝으로 내린다 */
+/* 칩과 도구가 한 줄에 안 들어가는 좁은 폭에서는 칩을 줄이지 않고 도구를 아랫줄 오른쪽 끝으로 내립니다. */
 .noslog-ui .nl-chart-strip__head > .nl-chart-strip__tools {
     margin-inline-start: auto;
 }
-/* 전체화면: 띠가 화면을 채운다(안쪽 16, 틀은 남는 높이 전체). 열 폭, 배율 상한 2.0 은 그대로라 한 번에 보이는 마디가 는다 */
+/* 전체화면에서는 띠가 화면을 채웁니다(안쪽 16, 틀은 남는 높이 전체). 열 폭과 배율 상한 2.0은 그대로라 한 번에 보이는 마디가 늘어납니다. */
 .noslog-ui .nl-chart-strip[data-fullscreen] {
     height: 100dvh;
     padding: var(--nl-spacing-16);
@@ -563,7 +564,7 @@
     min-height: 0;
     height: auto;
 }
-/* 프레임 높이: Compact 560, 672+ 는 뷰포트에서 유도(헤더 높이 + 위아래 여백 48) */
+/* 프레임 높이는 Compact에서 560이고, 672 이상에서는 뷰포트에서 유도합니다(헤더 높이 + 위아래 여백 48). */
 .noslog-ui .nl-chart-strip__frame {
     position: relative;
     display: flex;
@@ -586,14 +587,14 @@
 .noslog-ui .nl-chart-strip__columns {
     position: relative;
     margin-inline: auto;
-    /* 첫 마디선 아래 시작 BPM, 박자 라벨 자리(16 + 여백 8): 면은 본문과 같은 색이라 띠로 보이지 않는다 */
+    /* 첫 마디선 아래에 시작 BPM과 박자 라벨 자리(16 + 여백 8)를 둡니다. 면이 본문과 같은 색이라 띠로 보이지 않습니다. */
     padding-bottom: var(--nl-spacing-24);
 }
 .noslog-ui .nl-chart-strip__column {
     position: relative;
     overflow: hidden;
 }
-/* 이음새 경계 시각: `content/subdued`(캔버스 면은 테마와 무관하게 어둡다) */
+/* 이음새 경계 시각은 `content/subdued`를 씁니다(캔버스 면은 테마와 무관하게 어둡습니다). */
 .noslog-ui .nl-chart-strip__seam {
     position: absolute;
     top: var(--nl-spacing-4);
@@ -603,7 +604,7 @@
     color: var(--nl-content-subdued);
     pointer-events: none;
 }
-/* 시작 BPM, 박자 라벨: 열 상자는 overflow hidden 이라 컨테이너 하단 여백 24 안에 둔다 */
+/* 시작 BPM과 박자 라벨은 열 상자가 overflow hidden이라 컨테이너 하단 여백 24 안에 둡니다. */
 .noslog-ui .nl-chart-strip__seam--start {
     top: auto;
     bottom: var(--nl-spacing-4);
@@ -611,8 +612,8 @@
 .noslog-ui .nl-chart-strip__canvas {
     display: block;
 }
-/* 미니맵: 상자(면, 경계, 그림자) 없이 축소본만(VS Code, Sublime 관례). Compact 는 오버레이(평상시 높이 40%,
-   썸네일 0.25, 탭해 열거나 hover 면 전체 높이, 1, 움직임 없이 바로), 672+ 는 옆 레일. 뷰포트 사각형은 위치 단서라 항상 1 */
+/* 미니맵은 상자(면, 경계, 그림자) 없이 축소본만 둡니다(VS Code, Sublime 관례). Compact는 오버레이(평상시 높이 40%,
+   썸네일 0.25, 탭해 열거나 hover면 전체 높이 1, 움직임 없이 바로)이고 672 이상은 옆 레일입니다. 뷰포트 사각형은 위치 단서라 항상 1입니다. */
 .noslog-ui .nl-chart-strip__mini {
     position: absolute;
     width: var(--nl-chart-mini-width);
@@ -637,7 +638,7 @@
 .noslog-ui .nl-chart-strip__mini--active .nl-chart-strip__mini-column {
     opacity: 1;
 }
-/* 터치 기기는 탭 뒤 hover 가 남는다. 포인터 hover 가 되는 기기만 */
+/* 터치 기기는 탭 뒤에 hover가 남으므로 포인터 hover가 되는 기기에만 적용합니다. */
 @media (hover: hover) {
     .noslog-ui .nl-chart-strip__mini:hover {
         height: calc(100% - var(--nl-spacing-32));
@@ -681,14 +682,14 @@
     opacity: 1;
 }
 
-/* 좁은 화면: 낙하형 무대는 화면 끝까지(유튜브 앱처럼 모서리가 없다), 조작 줄은 처음으로, 속도 값을 빼고
-   재생, 시각, 전체 악보, 설정, 전체화면만(처음으로는 막대, ← 로, 속도는 설정 창에서) */
+/* 좁은 화면에서 낙하형 무대는 화면 끝까지 차지합니다(유튜브 앱처럼 모서리가 없습니다). 조작 줄은 처음으로 버튼과 속도 값을 빼고
+   재생, 시각, 전체 악보, 설정, 전체화면만 남깁니다(처음으로는 막대, 뒤로 가기는 왼쪽 화살표로 대신하고 속도는 설정 창에서 바꿉니다). */
 @media (max-width: 671px) {
     .noslog-ui .nl-chart-stage__volume-wide {
         display: none;
     }
     .noslog-ui .nl-chart-viewer__stage[data-view="falling"] .nl-chart-stage {
-        /* width 100% 면 왼쪽 음수 여백만 적용돼 오른쪽이 page-margin 만큼 모자란다. 자동 폭이 양쪽으로 늘어난다 */
+        /* width 100%이면 왼쪽 음수 여백만 적용돼 오른쪽이 page-margin만큼 모자랍니다. 자동 폭은 양쪽으로 늘어납니다. */
         width: auto;
         margin-inline: calc(-1 * var(--nl-page-margin));
         border-radius: 0;
@@ -698,7 +699,7 @@
         display: none;
     }
 }
-/* 672 이상은 조작 줄 셀렉트가 속도를 바꾸므로 설정 창에서는 뺀다(같은 기준 672: 위 규칙과 한 쌍) */
+/* 672 이상은 조작 줄 셀렉트가 속도를 바꾸므로 설정 창에서는 뺍니다(같은 기준 672라서 위 규칙과 한 쌍입니다). */
 @media (min-width: 672px) {
     .noslog-ui .nl-chart-stage__option--speed {
         display: none;
@@ -714,7 +715,7 @@
     align-items: center;
     gap: var(--nl-spacing-8);
 }
-/* 폰 폭은 말풍선이 줄 왼쪽 끝, 보기 전환이 오른쪽 끝 */
+/* 폰 폭에서 말풍선은 줄 왼쪽 끝에, 보기 전환은 오른쪽 끝에 둡니다. */
 @media (max-width: 671px) {
     .noslog-ui .nl-chart-stage__corner {
         left: var(--nl-spacing-16);
@@ -744,7 +745,7 @@
     flex-direction: column;
     gap: var(--nl-spacing-8);
 }
-/* 전체화면이면 창이 전체화면 요소 안에 그려진다. 무대, 도구 줄 위 층으로 */
+/* 전체화면이면 창이 전체화면 요소 안에 그려지므로 무대와 도구 줄보다 위 층에 둡니다. */
 .noslog-ui .nl-chart-stage__screen[data-fullscreen] .nl-comment-box,
 .noslog-ui .nl-chart-strip[data-fullscreen] .nl-comment-box {
     z-index: var(--nl-window-layer);
@@ -769,7 +770,7 @@
 .noslog-ui .nl-chart-comments__input {
     flex: 1;
     min-width: 0;
-    /* 열리며 포커스가 올 때 고정 헤더 아래로 들어가지 않게 */
+    /* 열리면서 포커스가 올 때 고정 헤더 아래로 들어가지 않게 합니다. */
     scroll-margin-top: calc(var(--nl-header-height) + var(--nl-spacing-16));
 }
 .noslog-ui .nl-chart-comments__time {
@@ -812,7 +813,7 @@
     line-height: var(--nl-spacing-20);
     cursor: pointer;
 }
-/* 이름 줄의 태그, 용어는 줄이 좁아도 줄지 않는다 */
+/* 이름 줄의 태그와 용어는 줄이 좁아도 줄지 않습니다. */
 .noslog-ui .nl-chart-comments .nl-opinion-row__header > .nl-tag,
 .noslog-ui .nl-chart-comments .nl-opinion-row__header > .nl-term {
     flex-shrink: 0;

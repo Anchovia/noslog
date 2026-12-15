@@ -72,7 +72,7 @@ import {
 
 const HOUR = 60 * 60 * 1000;
 
-/** updateMany 의 where 를 실제 행에 대어 보고, 맞을 때만 행을 고친다 */
+/** updateMany의 where를 실제 행에 대어 보고 맞을 때만 행을 고칩니다. */
 function applyToRow() {
     mocks.updateMany.mockImplementation(
         async ({
@@ -83,7 +83,7 @@ function applyToRow() {
             data: Record<string, unknown>;
         }) => {
             const row = mocks.row;
-            // 연결을 끊으면 줄이 없다
+            // 연결을 끊으면 줄이 없습니다.
             if (!row) return { count: 0 };
             const matches = Object.entries(where).every(([key, value]) =>
                 key === "OR" ? true : row[key] === value
@@ -176,7 +176,7 @@ describe("토큰 갱신 중 연결 끊기", () => {
         vi.stubGlobal(
             "fetch",
             vi.fn(async () => {
-                // 응답을 기다리는 사이에 끊겼다
+                // 응답을 기다리는 사이에 끊겼습니다.
                 Object.assign(mocks.row!, {
                     status: "revoked",
                     accessTokenEnc: null,

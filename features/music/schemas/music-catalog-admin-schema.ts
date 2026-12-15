@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { positiveIntId } from "@/lib/forms/positive-int-id";
+
 export const MUSIC_CATALOG_STATUSES = [
     "pending",
     "applied",
@@ -11,10 +13,7 @@ const musicCatalogStatusSchema = z.enum(MUSIC_CATALOG_STATUSES, {
 });
 
 export const musicCatalogReviewSchema = z.object({
-    candidateId: z.coerce
-        .number({ error: "잘못된 악곡 업데이트입니다." })
-        .int("잘못된 악곡 업데이트입니다.")
-        .positive("잘못된 악곡 업데이트입니다."),
+    candidateId: positiveIntId("잘못된 악곡 업데이트입니다."),
     decision: z.enum(["approve", "reject"], {
         error: "검토 결과를 확인해주세요.",
     }),

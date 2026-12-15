@@ -66,8 +66,8 @@ export async function geocodeArcadeAddress(appKey: string, address: string) {
 }
 
 /**
- * 검색칸 글, 좌표(뮤즈캣 목록 「주소 · 역 · 오락실 이름」): 주소로 먼저 찾고, 없으면 장소 이름(역, 가게)으로.
- * 둘 다 없으면 null
+ * 검색칸 글을 좌표로 바꿉니다(뮤즈캣 목록의 주소, 역, 오락실 이름 검색). 주소로 먼저 찾고, 없으면 장소 이름(역, 가게)으로 찾습니다.
+ * 둘 다 없으면 null 입니다.
  */
 export async function findPlace(appKey: string, text: string) {
     const kakao = await loadKakaoMaps(appKey);
@@ -93,7 +93,7 @@ export async function findPlace(appKey: string, text: string) {
     );
 }
 
-/** 좌표, 동네 이름 「시 · 구 · 동」(카카오맵 목록 「위치」 줄과 같은 단계): 뮤즈캣 목록 기준 위치. 못 찾으면 null */
+/** 좌표와 동네 이름(시, 구, 동 단위, 카카오맵 목록의 위치 줄과 같은 단계)을 구합니다. 뮤즈캣 목록 기준 위치이고 못 찾으면 null 입니다. */
 export async function reverseGeocode(
     appKey: string,
     latitude: number,

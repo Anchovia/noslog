@@ -81,9 +81,9 @@ export default function EventEditor({
         id?: number;
         values: EventFormValues;
         submittedBefore: boolean;
-        /** 저장된 글이면 아래 줄 왼쪽에 「삭제」 */
+        /** 저장된 글이면 아래 줄 왼쪽에 삭제 버튼을 둡니다. */
         isPublic?: boolean;
-        /** 글에 딸린 투표 */
+        /** 글에 딸린 투표입니다. */
         poll?: { input: PollInput; votes: number } | null;
     };
     siteUrl: string;

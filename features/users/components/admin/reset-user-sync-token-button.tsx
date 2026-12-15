@@ -20,7 +20,7 @@ export default function ResetUserSyncTokenButton({
     const { isPending, run } = useActionToast();
 
     function handleReset() {
-        // 액션의 revalidatePath 가 같은 응답에 목록을 다시 그려 보낸다. router.refresh 를 또 부르면 목록 조회가 두 번
+        // 액션의 revalidatePath가 같은 응답에 목록을 다시 그려 보냅니다. 여기서 router.refresh를 또 부르면 목록 조회가 두 번 일어납니다.
         run(
             () => resetUserSyncToken(createUserSyncTokenResetFormData(userId)),
             {

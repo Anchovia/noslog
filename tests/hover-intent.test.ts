@@ -27,7 +27,8 @@ describe("마우스 의도 판정(링크 미리 불러오기)", () => {
         hover.leave();
         hover.enter("mouse");
         vi.advanceTimersByTime(60);
-        hover.cancel(); // 휠 스크롤로 줄이 지나감
+        // 휠 스크롤로 줄이 지나간 경우입니다.
+        hover.cancel();
         vi.advanceTimersByTime(500);
         expect(onIntent).not.toHaveBeenCalled();
     });

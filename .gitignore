@@ -1,4 +1,4 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# 무시 파일 문법은 https://help.github.com/articles/ignoring-files/ 에서 봅니다.
 
 # dependencies
 /node_modules
@@ -60,7 +60,7 @@ pnpm-debug.log*
 !.claude/templates/
 !.claude/settings.json
 
-# Local analysis outputs (keep generated datasets out of Git)
+# 로컬 분석 결과물로 생성한 데이터셋은 Git에 올리지 않습니다.
 /.local/analysis/
 /docs/analysis/**/proposals.json
 /docs/analysis/**/review.html

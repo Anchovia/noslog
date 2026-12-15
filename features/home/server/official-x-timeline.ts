@@ -59,8 +59,8 @@ export interface OfficialXNewPost {
 }
 
 /**
- * @param onNewPosts 이번 요청이 받은 새 글을 모두(오래된 순) 알린다. 홈에는 최신 하나만 보관하지만
- *   디스코드, X 자동 게시는 주기 사이에 올라온 글을 빠뜨리지 않는다
+ * @param onNewPosts 이번 요청이 받은 새 글을 모두(오래된 순) 알립니다. 홈에는 최신 하나만 보관하지만
+ *   디스코드와 X 자동 게시는 주기 사이에 올라온 글을 빠뜨리지 않습니다.
  */
 export async function fetchOfficialXLatestPost(
     sinceId?: string,
@@ -71,7 +71,7 @@ export async function fetchOfficialXLatestPost(
     const url = new URL(
         `https://api.x.com/2/users/${OFFICIAL_X_USER_ID}/tweets`
     );
-    // API minimum is 5. Only the newest eligible post is displayed; no history pagination.
+    // API 최소값은 5 입니다. 가장 새 대상 글 하나만 보이고 지난 글 쪽매김은 없습니다.
     url.searchParams.set("max_results", "5");
     if (sinceId) url.searchParams.set("since_id", sinceId);
     url.searchParams.set("exclude", "retweets,replies");
@@ -82,7 +82,7 @@ export async function fetchOfficialXLatestPost(
         "type,url,preview_image_url,width,height,alt_text"
     );
     url.searchParams.set("user.fields", "name,username,profile_image_url");
-    // 외부 API 통계: 실제로 부른 횟수만 센다(캐시에서 꺼낼 때는 이 함수가 돌지 않는다)
+    // 외부 API 통계는 실제로 부른 횟수만 셉니다(캐시에서 꺼낼 때는 이 함수가 돌지 않습니다)
     void recordExternalCall("x-api").catch(() => null);
     const response = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },
@@ -130,7 +130,7 @@ export async function fetchOfficialXLatestPost(
     const media = mediaKey
         ? body.includes?.media?.find((item) => item.media_key === mediaKey)
         : undefined;
-    // Photos expose `url`; videos and GIFs only expose a preview frame.
+    // 사진은 `url`을 주고, 영상과 GIF는 미리보기 프레임만 줍니다.
     const imageUrl = media?.url ?? media?.preview_image_url;
     const image =
         media && isHttpsUrl(imageUrl) && media.width && media.height

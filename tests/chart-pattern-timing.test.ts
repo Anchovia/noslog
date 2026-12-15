@@ -238,80 +238,66 @@ describe("채보 타이밍 계산", () => {
         expect(accentTicks.has(3_840)).toBe(false);
     });
 
-    it("실제 박자표를 기준으로 한 열을 4마디씩 나눈다", () => {
-        const panels = getMeasurePanels([timingPoints[0]], 480, 20_000);
-
-        expect(panels).toEqual([
-            { index: 0, startMs: 0, endMs: 8_000 },
-            { index: 1, startMs: 8_000, endMs: 16_000 },
-            { index: 2, startMs: 16_000, endMs: 20_000 },
-        ]);
-    });
-
-    it("BPM과 박자표가 바뀌어도 실제 4마디 단위로 나눈다", () => {
-        const panels = getMeasurePanels(timingPoints, 480, 16_000);
-
-        expect(panels).toEqual([
-            { index: 0, startMs: 0, endMs: 11_000 },
-            { index: 1, startMs: 11_000, endMs: 16_000 },
-        ]);
-    });
-
-    it("양수 오프셋 앞의 여백을 유지하고 4마디 뒤에서 열을 나눈다", () => {
-        const panels = getMeasurePanels(
-            [{ ...timingPoints[0], timeMs: 500 }],
-            480,
-            10_000
-        );
-
-        expect(panels).toEqual([
-            { index: 0, startMs: 0, endMs: 8_500 },
-            { index: 1, startMs: 8_500, endMs: 10_000 },
-        ]);
-    });
-
-    it("음수 오프셋에서 시작한 첫 마디를 포함해 4마디씩 나눈다", () => {
-        const panels = getMeasurePanels(
-            [{ ...timingPoints[0], timeMs: -100 }],
-            480,
-            10_000
-        );
-
-        expect(panels).toEqual([
-            { index: 0, startMs: 0, endMs: 7_900 },
-            { index: 1, startMs: 7_900, endMs: 10_000 },
-        ]);
-    });
-
-    it("마지막 내용이 속한 4마디 열의 끝까지 완성한다", () => {
-        expect(
-            getMeasurePanels([timingPoints[0]], 480, 9_000, 4, {
-                completeLastPanel: true,
-            })
-        ).toEqual([
-            { index: 0, startMs: 0, endMs: 8_000 },
-            { index: 1, startMs: 8_000, endMs: 16_000 },
-        ]);
-    });
-
-    it("내용이 없어도 첫 4마디 열을 제공한다", () => {
-        expect(
-            getMeasurePanels([timingPoints[0]], 480, 0, 4, {
-                completeLastPanel: true,
-            })
-        ).toEqual([{ index: 0, startMs: 0, endMs: 8_000 }]);
-    });
-
-    it("양수 오프셋을 포함해 마지막 4마디 열을 완성한다", () => {
-        expect(
-            getMeasurePanels(
-                [{ ...timingPoints[0], timeMs: 500 }],
-                480,
-                1_000,
-                4,
-                { completeLastPanel: true }
-            )
-        ).toEqual([{ index: 0, startMs: 0, endMs: 8_500 }]);
+    const done = { completeLastPanel: true };
+    const panelCases: [
+        string,
+        Parameters<typeof getMeasurePanels>,
+        ReturnType<typeof getMeasurePanels>,
+    ][] = [
+        [
+            "실제 박자표를 기준으로 한 열을 4마디씩 나눈다",
+            [[timingPoints[0]], 480, 20_000],
+            [
+                { index: 0, startMs: 0, endMs: 8_000 },
+                { index: 1, startMs: 8_000, endMs: 16_000 },
+                { index: 2, startMs: 16_000, endMs: 20_000 },
+            ],
+        ],
+        [
+            "BPM과 박자표가 바뀌어도 실제 4마디 단위로 나눈다",
+            [timingPoints, 480, 16_000],
+            [
+                { index: 0, startMs: 0, endMs: 11_000 },
+                { index: 1, startMs: 11_000, endMs: 16_000 },
+            ],
+        ],
+        [
+            "양수 오프셋 앞의 여백을 유지하고 4마디 뒤에서 열을 나눈다",
+            [[{ ...timingPoints[0], timeMs: 500 }], 480, 10_000],
+            [
+                { index: 0, startMs: 0, endMs: 8_500 },
+                { index: 1, startMs: 8_500, endMs: 10_000 },
+            ],
+        ],
+        [
+            "음수 오프셋에서 시작한 첫 마디를 포함해 4마디씩 나눈다",
+            [[{ ...timingPoints[0], timeMs: -100 }], 480, 10_000],
+            [
+                { index: 0, startMs: 0, endMs: 7_900 },
+                { index: 1, startMs: 7_900, endMs: 10_000 },
+            ],
+        ],
+        [
+            "마지막 내용이 속한 4마디 열의 끝까지 완성한다",
+            [[timingPoints[0]], 480, 9_000, 4, done],
+            [
+                { index: 0, startMs: 0, endMs: 8_000 },
+                { index: 1, startMs: 8_000, endMs: 16_000 },
+            ],
+        ],
+        [
+            "내용이 없어도 첫 4마디 열을 제공한다",
+            [[timingPoints[0]], 480, 0, 4, done],
+            [{ index: 0, startMs: 0, endMs: 8_000 }],
+        ],
+        [
+            "양수 오프셋을 포함해 마지막 4마디 열을 완성한다",
+            [[{ ...timingPoints[0], timeMs: 500 }], 480, 1_000, 4, done],
+            [{ index: 0, startMs: 0, endMs: 8_500 }],
+        ],
+    ];
+    it.each(panelCases)("%s", (_name, args, expected) => {
+        expect(getMeasurePanels(...args)).toEqual(expected);
     });
 
     it("저장 이력 시간을 서버 환경과 무관한 KST 24시간제로 표시한다", () => {
@@ -348,10 +334,10 @@ describe("시간 변환 기준 포인트", () => {
             point("b1", 960, 500, 240),
             point("b2", 960, 400, 90),
         ];
-        // 틱이 같으면 시각이 큰 쪽, 틱, 시각이 모두 같으면 뒤에 온 쪽
+        // 틱이 같으면 시각이 큰 쪽을, 틱과 시각이 모두 같으면 뒤에 온 쪽을 고릅니다.
         expect(tickToMilliseconds(1_440, points, 480)).toBe(750);
         expect(millisecondsToTick(600, points, 480)).toBe(1_152);
-        // 조건을 만족하는 포인트가 없으면 맨 앞 포인트
+        // 조건을 만족하는 포인트가 없으면 맨 앞 포인트를 고릅니다.
         expect(tickToMilliseconds(-480, points, 480)).toBe(-500);
         expect(millisecondsToTick(-500, points, 480)).toBe(-480);
     });

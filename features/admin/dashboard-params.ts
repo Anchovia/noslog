@@ -1,4 +1,4 @@
-// 기간: 기본 7일. 통계 날짜는 서울 기준.
+// 기간은 기본 7일이고 통계 날짜는 서울 기준입니다.
 export const DASHBOARD_RANGES = {
     today: { days: 1, label: "오늘" },
     "7d": { days: 7, label: "7일" },
@@ -36,7 +36,7 @@ export function dashboardHref(range: DashboardRange, metric: DashboardMetric) {
     return `/admin?range=${range}&metric=${metric}`;
 }
 
-// 기존 데이터 색 토큰: 지표 수치 칸과 그래프에서 함께 사용한다.
+// 기존 데이터 색 토큰을 지표 수치 칸과 그래프에서 함께 사용합니다.
 export const DASHBOARD_METRIC_COLORS: Record<DashboardMetric, string> = {
     visitors: "var(--nl-local-data-categorical-1)",
     pageviews: "var(--nl-local-data-categorical-2)",

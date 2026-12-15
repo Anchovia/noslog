@@ -49,7 +49,7 @@ async function failure(response: Response): Promise<SocialDeliveryResult> {
     );
 }
 
-/** 웹훅으로 새 메시지를 올린다. wait=true 라야 메시지 id 를 받고, 그 id 로 나중에 고치거나 지운다 */
+/** 웹훅으로 새 메시지를 올립니다. wait=true라야 메시지 id를 받고 그 id로 나중에 고치거나 지웁니다. */
 export async function sendDiscordMessage(
     body: DiscordMessageBody
 ): Promise<SocialDeliveryResult> {
@@ -93,7 +93,7 @@ export async function deleteDiscordMessage(
 ): Promise<SocialDeliveryResult> {
     try {
         const response = await call("DELETE", `/messages/${messageId}`);
-        // 이미 지워진 메시지는 지운 것과 같다
+        // 이미 지워진 메시지는 지운 것과 같습니다.
         if (response.status === 404) {
             return { kind: "delivered", status: 404, externalId: null };
         }
@@ -108,7 +108,7 @@ export function isDiscordAdminConfigured() {
     return Boolean(serverEnv.DISCORD_ADMIN_WEBHOOK_URL);
 }
 
-/** 운영자 전용 채널 웹훅으로 일반 메시지 한 줄을 보낸다. 메시지 id 를 쓰지 않아 wait 없이 보낸다 */
+/** 운영자 전용 채널 웹훅으로 일반 메시지 한 줄을 보냅니다. 메시지 id를 쓰지 않아 wait 없이 보냅니다. */
 export async function sendDiscordAdminMessage(
     body: DiscordMessageBody
 ): Promise<SocialDeliveryResult> {

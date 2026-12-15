@@ -1,3 +1,5 @@
+import { DIFFICULTY_TEXT_COLORS } from "@/lib/music/difficulty";
+
 import type {
     TierBandData,
     TierDropData,
@@ -5,20 +7,13 @@ import type {
     TierEntryPlacement,
 } from "./tier-board-types";
 
-const DIFFICULTY_COLORS: Record<string, string> = {
-    normal: "text-nl-difficulty-normal",
-    hard: "text-nl-difficulty-hard",
-    expert: "text-nl-difficulty-expert",
-    real: "text-nl-difficulty-real",
-};
-
 const DIFFICULTY_BORDERS: Record<string, string> = {
     expert: "border-nl-difficulty-expert",
     real: "border-nl-difficulty-real",
 };
 
 export function getTierDifficultyColor(difficulty: string) {
-    return DIFFICULTY_COLORS[difficulty.toLowerCase()];
+    return DIFFICULTY_TEXT_COLORS[difficulty.toLowerCase()];
 }
 
 export function getTierDifficultyBorder(difficulty: string) {
@@ -54,7 +49,7 @@ export function resolveTierDropTarget(
     return { bandId, index };
 }
 
-// 드롭 결과를 로컬 보드에만 반영해 일괄 적용 전까지 DB 요청을 막는다
+// 드롭 결과를 로컬 보드에만 반영해 일괄 적용 전까지 DB 요청을 막습니다.
 export function moveTierEntryInBoard(
     bands: TierBandData[],
     entryId: number,
@@ -92,7 +87,7 @@ export function moveTierEntryInBoard(
     }));
 }
 
-// 원본과 비교해 저장이 필요한 채보 수를 계한다
+// 원본과 비교해 저장이 필요한 채보 수를 계산합니다.
 export function getTierBoardChangeCount(
     initialBands: TierBandData[],
     currentBands: TierBandData[]
@@ -127,7 +122,7 @@ export function getTierBoardChangeCount(
     }).length;
 }
 
-// 보드의 현재 배치를 서버 액션에 전달할 형태로 변한다
+// 보드의 현재 배치를 서버 액션에 전달할 형태로 변환합니다.
 export function getTierEntryPlacements(
     bands: TierBandData[]
 ): TierEntryPlacement[] {

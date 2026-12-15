@@ -30,7 +30,7 @@ export async function getClientName(clientId: string) {
     return client?.name ?? null;
 }
 
-/** client_secret_basic: 교체 기간에는 옛 비밀도 받는다. 실패하면 null(, 401) */
+/** client_secret_basic은 교체 기간에는 옛 비밀도 받습니다. 실패하면 null 이고 401 로 답합니다. */
 export async function authenticateOAuthClient(authorization: string | null) {
     const credentials = parseBasicClientCredentials(authorization);
     if (!credentials) return null;

@@ -10,18 +10,11 @@ import MusicJacket from "@/components/music/music-jacket";
 import { foundationButtonClass } from "@/components/ui/button";
 import { createTierEntryMoveFormData } from "@/features/tiers/schemas/tier-admin-schema";
 import { cn } from "@/lib/cn";
+import { DIFFICULTY_TEXT_COLORS } from "@/lib/music/difficulty";
 import {
     formatOfficialChartLevel,
     formatTierValue,
 } from "@/lib/tiers/tier-scope";
-
-// 관리자 악곡 관리(musicMetadataForms)와 같은 난이도 색
-const difficultyColor: Record<string, string> = {
-    normal: "text-nl-difficulty-normal",
-    hard: "text-nl-difficulty-hard",
-    expert: "text-nl-difficulty-expert",
-    real: "text-nl-difficulty-real",
-};
 
 interface TierPlacementEditorProps {
     tierListId: number;
@@ -103,7 +96,7 @@ export default function TierPlacementEditor({
                             <span className="nl-metadata block truncate text-nl-subdued">
                                 <span
                                     className={
-                                        difficultyColor[
+                                        DIFFICULTY_TEXT_COLORS[
                                             entry.chart.difficulty.toLowerCase()
                                         ]
                                     }

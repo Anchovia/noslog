@@ -110,7 +110,7 @@ describe("music detail query orchestration", () => {
             result?.chartDetail.scoreDistribution.map((item) => item.count)
         ).toEqual([0, 1, 0, 0, 0, 1]);
         expect(result?.chartDetail).not.toHaveProperty("evaluationCount");
-        // 개요 맨 아래 순위 상위 줄 때문에 랭킹 탭과 같은 1쪽 읽기를 한 번 부른다
+        // 개요 맨 아래 순위 상위 줄 때문에 랭킹 탭과 같은 1쪽 읽기를 한 번 부릅니다.
         expect(mocks.ranking).toHaveBeenCalledOnce();
     });
 
@@ -159,7 +159,7 @@ describe("music detail query orchestration", () => {
         await loadMusicDetail("song", "Real", "record", 1, 7, "ja", true);
         expect(mocks.peers).toHaveBeenCalledWith(7, 12, undefined);
         expect(mocks.score).toHaveBeenCalledWith(7, 12, null);
-        // 내 기록 탭은 최고 기록 상자의 「내 순위 / 참가자」 때문에 개요, 랭킹과 같은 순위 읽기를 부른다
+        // 내 기록 탭은 최고 기록 상자의 내 순위와 참가자 때문에 개요, 랭킹과 같은 순위 읽기를 부릅니다.
         expect(mocks.stats).toHaveBeenCalled();
         for (const mock of [
             mocks.ranking,

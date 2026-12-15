@@ -53,7 +53,7 @@ import ArcadePhotoManager, {
 
 const textareaClass = "nl-input min-w-0 resize-y";
 
-// 관리자 화면은 서버, 브라우저 시간대가 달라도 같은 날짜가 나오도록 서울 기준으로 적는다
+// 관리자 화면은 서버와 브라우저 시간대가 달라도 같은 날짜가 나오도록 서울 기준으로 적습니다.
 const verifiedDateFormat = new Intl.DateTimeFormat("ko-KR", {
     timeZone: "Asia/Seoul",
     year: "numeric",
@@ -181,7 +181,7 @@ export default function ArcadeForm(props: ArcadeFormProps) {
     });
     const cabinetValues = useWatch({ control, name: "cabinets" });
 
-    // 저장 뒤 새로고침으로 받은 기체 ID, 확인 날짜로 폼을 다시 맞춘다. 방금 추가한 기체가 다음 저장에서 또 생기지 않게
+    // 저장 뒤 새로고침으로 받은 기체 ID와 확인 날짜로 폼을 다시 맞춥니다. 방금 추가한 기체가 다음 저장에서 또 생기지 않게 하려는 것입니다.
     useEffect(() => {
         reset(defaultValues);
     }, [defaultValues, reset]);
@@ -385,7 +385,7 @@ export default function ArcadeForm(props: ArcadeFormProps) {
                         <FieldError message={errors.coinCount?.message} />
                     </label>
                 </div>
-                {/* 공개 요금 줄 「₩500 / 1크레딧」 의 단위 자리: 비우면 코인 수로 적는다 */}
+                {/* 공개 요금 줄 500 / 1크레딧의 단위 자리입니다. 비우면 코인 수로 적습니다. */}
                 <label className="nl-metadata flex min-w-0 flex-col gap-nl-4 text-nl-subdued">
                     요금 단위 표기 (선택)
                     <input
@@ -425,7 +425,7 @@ export default function ArcadeForm(props: ArcadeFormProps) {
                         <FieldError message={errors.website?.message} />
                     </label>
                 </div>
-                {/* 시설: 공개 상세 「시설」 구역(아이콘 + 글자)에 보인다 */}
+                {/* 시설은 공개 상세 시설 구역(아이콘과 글자)에 보입니다. */}
                 <fieldset className="grid min-w-0 grid-cols-1 gap-nl-8 rounded-nl-control border-nl-stroke border-nl-divider p-nl-12">
                     <legend className="nl-emphasis-label px-nl-4 text-nl-content">
                         시설 (선택)
@@ -562,7 +562,7 @@ export default function ArcadeForm(props: ArcadeFormProps) {
                                         </select>
                                     ) : null}
                                 </div>
-                                {/* 위치 메모는 공개 기체 이름 옆, 상태 이유는 상태 라벨 팝오버에 보인다 */}
+                                {/* 위치 메모는 공개 기체 이름 옆에, 상태 이유는 상태 라벨 팝오버에 보입니다. */}
                                 <input
                                     maxLength={ARCADE_CABINET_NOTE_MAX_LENGTH}
                                     placeholder="위치 메모 · 예: 안쪽 벽"
@@ -587,7 +587,7 @@ export default function ArcadeForm(props: ArcadeFormProps) {
                                         )}
                                     />
                                 ) : null}
-                                {/* 태그, 특징은 공개 기체 카드에 보인다. 바꿔도 확인 날짜는 그대로 */}
+                                {/* 태그와 특징은 공개 기체 카드에 보입니다. 바꿔도 확인 날짜는 그대로입니다. */}
                                 <div className="grid grid-cols-2 gap-nl-8">
                                     {ARCADE_CABINET_TAGS.map((option) => (
                                         <label
@@ -721,7 +721,7 @@ export default function ArcadeForm(props: ArcadeFormProps) {
                         }
                     />
                 </fieldset>
-                {/* 사진은 오락실 id 가 있어야 올릴 수 있어 수정 폼에만: 추가, 삭제는 저장 버튼과 따로 바로 반영 */}
+                {/* 사진은 오락실 id가 있어야 올릴 수 있어서 수정 폼에만 둡니다. 추가와 삭제는 저장 버튼과 따로 바로 반영합니다. */}
                 {props.mode === "update" ? (
                     <ArcadePhotoManager
                         arcadeId={props.arcade.id}

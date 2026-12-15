@@ -17,7 +17,7 @@ import { ADMIN_PAGE_SIZE, adminPageHref } from "@/lib/admin/page";
 
 import ArcadeForm, { type ArcadeFormRecord } from "./arcade-form";
 
-// 고칠 오락실 하나만 서랍에 폼을 그린다. 열 때마다 key 를 바꿔 지난번 입력을 남기지 않는다
+// 고칠 오락실 하나만 서랍에 폼을 그립니다. 열 때마다 key를 바꿔서 지난번 입력을 남기지 않습니다.
 type Editing = { arcade: ArcadeFormRecord | null; key: number };
 
 export default function ArcadeAdminList({

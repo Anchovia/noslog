@@ -8,7 +8,7 @@
 .noslog-ui .nl-radio-group legend {
     margin-bottom: var(--nl-spacing-12);
 }
-/* 창 안 폼의 라디오 묶음: 제목이 칸 라벨 모양, 라벨, 선택지 8(FormField 와 같다) */
+/* 창 안 폼의 라디오 묶음은 제목이 칸 라벨 모양이고 라벨과 선택지 사이는 8입니다(FormField와 같습니다). */
 .noslog-ui .nl-radio-group--field legend {
     margin-bottom: var(--nl-field-label-gap);
 }
@@ -19,7 +19,7 @@
     min-height: var(--nl-check-row-height);
     cursor: pointer;
 }
-/* 원 20(체크박스 상자와 같다), 1px 경계 gray-800, 줄 32. 올림, 누름, 키 포커스에도 몸통은 그대로 */
+/* 원은 20(체크박스 상자와 같습니다), 1px 경계 gray-800, 줄 32입니다. 올림, 누름, 키 포커스에도 몸통은 그대로입니다. */
 .noslog-ui .nl-radio-group__option input {
     appearance: none;
     width: var(--nl-check-box-size);
@@ -29,7 +29,7 @@
     border-radius: var(--nl-radius-full);
     background: transparent;
 }
-/* 고르면 경계가 6 으로 굵어져 가운데 8 만 남는다 */
+/* 고르면 경계가 6으로 굵어져 가운데 8만 남습니다. */
 .noslog-ui .nl-radio-group__option input:checked {
     border-width: var(--nl-spacing-6);
     border-color: var(--nl-primary-default);

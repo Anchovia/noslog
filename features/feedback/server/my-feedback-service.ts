@@ -12,11 +12,11 @@ export interface MyFeedbackItem {
     status: "open" | "resolved";
     reply: string | null;
     repliedAt: string | null;
-    /** 아직 읽지 않은 답변 */
+    /** 아직 읽지 않은 답변입니다. */
     unread: boolean;
 }
 
-// 내 제보: 최근 50건. 불러오면서 새 답변을 읽음으로 바꾼다(헤더 메뉴, 탭의 점이 사라짐)
+// 내 제보는 최근 50건입니다. 불러오면서 새 답변을 읽음으로 바꿉니다(헤더 메뉴와 탭의 점이 사라집니다).
 export async function listMyFeedback(): Promise<MyFeedbackItem[] | null> {
     const session = await getSession();
     if (!session.id) return null;
@@ -57,7 +57,7 @@ export async function listMyFeedback(): Promise<MyFeedbackItem[] | null> {
     }));
 }
 
-// 헤더 메뉴의 새 답변 점: 읽지 않은 답변 수
+// 헤더 메뉴의 새 답변 점은 읽지 않은 답변 수로 정합니다.
 export async function countUnreadFeedbackReplies(userId: number) {
     return db.feedbackReport.count({
         where: { userId, reply: { not: null }, authorSeenAt: null },

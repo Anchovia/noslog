@@ -5,13 +5,13 @@ import { type Locale, localizePath } from "@/lib/i18n/routing";
 
 import { announcementDate } from "./announcement-row";
 
-export type PostPagerItem = {
+type PostPagerItem = {
     path: string;
     title: string;
     publishedAt: string;
 };
 
-// 공지, 이벤트 상세 끝의 이전(더 오래된), 다음(더 새) 글 줄 둘. 없는 줄은 빼고 둘 다 없으면 줄째 없앤다
+// 공지와 이벤트 상세 끝의 다음(더 새) 글 줄과 이전(더 오래된) 글 줄 둘이고, 다음 글이 위입니다. 없는 줄은 빼고 둘 다 없으면 줄째 없앱니다.
 export default function PostPager({
     older,
     newer,
@@ -29,8 +29,8 @@ export default function PostPager({
 }) {
     if (!older && !newer) return null;
     const sides = [
-        { item: older, Icon: ChevronUp, name: olderLabel },
-        { item: newer, Icon: ChevronDown, name: newerLabel },
+        { item: newer, Icon: ChevronUp, name: newerLabel },
+        { item: older, Icon: ChevronDown, name: olderLabel },
     ];
     return (
         <nav className="nl-announcements__pager" aria-label={label}>

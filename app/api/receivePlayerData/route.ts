@@ -19,6 +19,7 @@ import { runSync } from "@/features/sync/server/run-sync";
 import {
     createSyncAttempt,
     failSyncAttempt,
+    getSyncBlock,
     getSyncUser,
 } from "@/features/sync/server/sync-attempt-data";
 import { hasDuplicateCharts } from "@/features/sync/server/sync-filters";
@@ -91,6 +92,19 @@ function json(
     );
 }
 
+function syncBlockedResponse(
+    copy: ReturnType<typeof getResponseCopy>,
+    blocked: { reason: "processing" | "cooldown"; retryAfter: number }
+) {
+    const processing = blocked.reason === "processing";
+    return json(
+        processing ? copy.processing : copy.cooldown,
+        processing ? 409 : 429,
+        { retryAfter: blocked.retryAfter },
+        { "Retry-After": String(blocked.retryAfter) }
+    );
+}
+
 export async function POST(request: NextRequest) {
     const copy = getResponseCopy(request);
 
@@ -99,7 +113,7 @@ export async function POST(request: NextRequest) {
         return json(copy[read.reason], read.status);
     }
 
-    // 서명이 맞는 토큰일 때만 큰 본문을 검사한다. 로그인 없이 보낸 본문에 스키마 검사 비용을 쓰지 않는다
+    // 서명이 맞는 토큰일 때만 큰 본문을 검사합니다. 로그인 없이 보낸 본문에 스키마 검사 비용을 쓰지 않습니다.
     const token = syncTokenSchema.safeParse(read.body);
     if (!token.success) {
         return json(copy.invalidPayload, 400);
@@ -134,7 +148,11 @@ export async function POST(request: NextRequest) {
         return json(copy.expiredToken, 401);
     }
 
-    // 관리자 권한은 2단계를 켠 세션에서 발급한 토큰에만 준다. 자기 기록 동기화는 어느 토큰이든 된다
+    // 처리 중이거나 방금 동기화한 사람의 요청은 전체 채보를 읽기 전에 돌려보냅니다.
+    const blocked = await getSyncBlock(user.id);
+    if (blocked) return syncBlockedResponse(copy, blocked);
+
+    // 관리자 권한은 2단계를 켠 세션에서 발급한 토큰에만 줍니다. 자기 기록 동기화는 어느 토큰이든 됩니다.
     const adminSync = user.role === "admin" && tokenPayload.adminMfa === true;
 
     const { playerData, recentData, totalData } = parsed.data;
@@ -180,16 +198,7 @@ export async function POST(request: NextRequest) {
         music ? "full" : "recent",
         history.length
     );
-    if (!syncAttempt.allowed) {
-        return json(
-            syncAttempt.reason === "processing"
-                ? copy.processing
-                : copy.cooldown,
-            syncAttempt.reason === "processing" ? 409 : 429,
-            { retryAfter: syncAttempt.retryAfter },
-            { "Retry-After": String(syncAttempt.retryAfter) }
-        );
-    }
+    if (!syncAttempt.allowed) return syncBlockedResponse(copy, syncAttempt);
 
     const syncId = syncAttempt.syncId;
 
@@ -213,7 +222,7 @@ export async function POST(request: NextRequest) {
 
         revalidateSyncCaches(user, result);
 
-        // 관리자 동기화만 자켓 없는 곡 목록을 받아 북마클릿이 공식 사이트에서 채운다. 목록 실패가 동기화 결과를 뒤집지 않게
+        // 관리자 동기화만 자켓 없는 곡 목록을 받아 북마클릿이 공식 사이트에서 채웁니다. 목록 실패가 동기화 결과를 뒤집지 않게 하기 위해서입니다.
         const missingJackets = adminSync
             ? await getMissingJacketIndexes().catch((error) => {
                   console.error("Missing jacket lookup failed", error);
@@ -235,6 +244,7 @@ export async function POST(request: NextRequest) {
 
         await failSyncAttempt(
             syncId,
+            user.id,
             error instanceof Error ? error.message : "Unknown error"
         );
 

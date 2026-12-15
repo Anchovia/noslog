@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
     candidateCreateMany: vi.fn(),
     candidateUpdateMany: vi.fn(),
     candidateCount: vi.fn(),
+    dataSyncFindFirst: vi.fn(),
     transaction: vi.fn(),
     updateMusic: vi.fn(),
 }));
@@ -26,6 +27,7 @@ vi.mock("@/lib/db", () => ({
             updateMany: mocks.candidateUpdateMany,
             count: mocks.candidateCount,
         },
+        dataSync: { findFirst: mocks.dataSyncFindFirst },
     },
 }));
 
@@ -120,6 +122,7 @@ describe("BEMANI 악곡 카탈로그 자동 감지", () => {
         mocks.candidateCreateMany.mockResolvedValue({ count: 1 });
         mocks.candidateUpdateMany.mockResolvedValue({ count: 1 });
         mocks.candidateCount.mockResolvedValue(0);
+        mocks.dataSyncFindFirst.mockResolvedValue(null);
         mocks.transaction.mockImplementation((run) =>
             run({
                 $executeRaw: async () => 1,
@@ -150,7 +153,7 @@ describe("BEMANI 악곡 카탈로그 자동 감지", () => {
             overLimit: 0,
         });
         expect(mocks.updateMusic).not.toHaveBeenCalled();
-        // 한 번 읽고 묶어서 쓴다
+        // 한 번 읽고 묶어서 씁니다.
         expect(mocks.candidateFindMany).toHaveBeenCalledOnce();
         expect(mocks.candidateCreateMany).toHaveBeenCalledWith({
             data: [
@@ -187,6 +190,71 @@ describe("BEMANI 악곡 카탈로그 자동 감지", () => {
             where: { id: { in: [5] } },
             data: { seenCount: { increment: 1 }, lastSeenAt: expect.any(Date) },
         });
+    });
+
+    it("내가 만든 후보와 이미 본 후보는 다시 보내도 횟수를 올리지 않는다", async () => {
+        const seen = (overrides: object) =>
+            mocks.candidateFindMany.mockImplementation(
+                async ({
+                    where,
+                }: {
+                    where: { OR: { fingerprint: string }[] };
+                }) => [
+                    {
+                        id: 5,
+                        musicIndex: "sasoribi",
+                        fingerprint: where.OR[0].fingerprint,
+                        status: "pending",
+                        createdAt: new Date("2026-12-01T00:00:00Z"),
+                        submittedById: 3,
+                        ...overrides,
+                    },
+                ]
+            );
+        const lastSeenOnly = {
+            where: { id: { in: [5] } },
+            data: { lastSeenAt: expect.any(Date) },
+        };
+
+        seen({ submittedById: 7 });
+        await processBemaniCatalogUpdates([bemaniMusic()], false, 7);
+        expect(mocks.candidateUpdateMany.mock.calls).toEqual([[lastSeenOnly]]);
+
+        // 후보가 생긴 뒤에 내가 전체 동기화를 보낸 적이 있으면 이미 본 후보입니다.
+        mocks.candidateUpdateMany.mockClear();
+        seen({});
+        mocks.dataSyncFindFirst.mockResolvedValue({
+            startedAt: new Date("2026-12-02T00:00:00Z"),
+        });
+        await processBemaniCatalogUpdates([bemaniMusic()], false, 7);
+        expect(mocks.dataSyncFindFirst).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                where: {
+                    userId: 7,
+                    syncScope: "full",
+                    status: { not: "processing" },
+                },
+            })
+        );
+        expect(mocks.candidateUpdateMany.mock.calls).toEqual([[lastSeenOnly]]);
+
+        // 내 지난 동기화보다 뒤에 생긴 남의 후보는 처음 본 것이라 한 번 셉니다.
+        mocks.candidateUpdateMany.mockClear();
+        mocks.dataSyncFindFirst.mockResolvedValue({
+            startedAt: new Date("2026-11-30T00:00:00Z"),
+        });
+        await processBemaniCatalogUpdates([bemaniMusic()], false, 7);
+        expect(mocks.candidateUpdateMany.mock.calls).toEqual([
+            [
+                {
+                    where: { id: { in: [5] }, status: "pending" },
+                    data: {
+                        seenCount: { increment: 1 },
+                        lastSeenAt: expect.any(Date),
+                    },
+                },
+            ],
+        ]);
     });
 
     it("관리자 연동에서 발견한 신규 채보는 즉시 반영하고 이력으로 남긴다", async () => {

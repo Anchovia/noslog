@@ -45,11 +45,11 @@
 .noslog-ui .nl-settings__category > span > span {
     display: block;
 }
-/* 넓은 화면 분류 이름은 메뉴 줄 글자(control, 현재 = emphasis-label): 글자 역할은 클래스로 바꾼다 */
+/* 넓은 화면의 분류 이름은 메뉴 줄 글자(control, 현재는 emphasis-label)를 씁니다. 글자 역할은 클래스로 바꿉니다 */
 .noslog-ui .nl-settings__category .nl-settings__name--wide {
     display: none;
 }
-/* 불러오기 틀: 상세와 같은 줄 목록. 버튼 자리는 실제 버튼 크기에 글자만 숨기고, 사진 64 원, 스위치 트랙(실제 스위치와 같은 26 × 16) */
+/* 불러오기 틀은 상세와 같은 줄 목록입니다. 버튼 자리는 실제 버튼 크기에 글자만 숨기고, 사진은 64 원, 스위치 트랙은 실제 스위치와 같은 26 x 16으로 잡습니다 */
 .noslog-ui .nl-settings__skeleton-button {
     color: transparent;
 }
@@ -89,7 +89,7 @@
 .noslog-ui .nl-settings__control-help {
     margin-top: var(--nl-spacing-8);
 }
-/* 고르기 창 묶음(「지금 선택」, 결과): 라벨, 간격 8, 목록(가이드 「소제목, 내용 8」) */
+/* 고르기 창 묶음(지금 선택 영역, 결과)은 라벨, 간격 8, 목록 순으로 놓습니다(가이드의 소제목, 내용 8) */
 .noslog-ui .nl-settings__pick-group {
     display: flex;
     flex-direction: column;
@@ -122,14 +122,14 @@
     flex-direction: column;
     gap: var(--nl-spacing-16);
 }
-/* 회원 탈퇴 창(폼 창): 지워지는 것 = 면 상자(안쪽 20, 소제목 metadata, 간격 8, 이름, 값 줄 사이 8),
-   1단계 = 다시 인증 버튼 + 한 줄 안내 */
+/* 회원 탈퇴 창(폼 창)에서 지워지는 것은 면 상자입니다(안쪽 20, 소제목 metadata, 간격 8, 이름, 값 줄 사이 8).
+   1단계는 다시 인증 버튼과 한 줄 안내입니다 */
 .noslog-ui .nl-account-consequences {
     display: flex;
     flex-direction: column;
     gap: var(--nl-spacing-8);
     padding: var(--nl-box-padding);
-    /* 창 면(surface/elevated) 위에 놓인 판이라 한 단계 밝은 면 */
+    /* 창 면(surface/elevated) 위에 놓인 판이라 한 단계 밝은 면을 씁니다 */
     background: var(--nl-surface-control);
     border-radius: var(--nl-radius-control);
 }
@@ -161,7 +161,7 @@
     gap: var(--nl-spacing-24);
     min-width: 0;
 }
-/* 페이지 제목, 첫 내용(설정 목록, 분류 상세) 16: 개요 제목은 컨테이너 간격(구역 사이), 상세 제목은 상세 간격 24 에서 당긴다 */
+/* 페이지 제목과 첫 내용(설정 목록, 분류 상세)은 16입니다. 개요 제목은 컨테이너 간격(구역 사이)을 쓰고, 상세 제목은 상세 간격 24에서 당깁니다 */
 .noslog-ui .nl-settings__overview-heading {
     margin-bottom: calc(var(--nl-spacing-16) - var(--nl-space-section));
 }
@@ -170,7 +170,7 @@
     padding-bottom: var(--nl-spacing-8);
     border-bottom: var(--nl-stroke-default) solid var(--nl-border-divider);
 }
-/* 1056 미만: 개요는 목록만, 상세는 상세만 */
+/* 1056 미만에서는 개요는 목록만, 상세는 상세만 보입니다 */
 .noslog-ui .nl-settings--overview .nl-settings__detail,
 .noslog-ui .nl-settings--detail .nl-settings__overview-heading,
 .noslog-ui .nl-settings--detail .nl-settings__navigation {
@@ -221,7 +221,7 @@
     .noslog-ui .nl-settings__category .nl-settings__name--wide {
         display: block;
     }
-    /* 지금 분류 = 면 + 왼쪽 막대 4×24(막대는 줄 바깥 왼쪽 8), 글자 700: 반전 면은 사이드 메뉴에 쓰지 않는다 */
+    /* 지금 분류는 면과 왼쪽 막대 4x24(막대는 줄 바깥 왼쪽 8)와 글자 700으로 나타냅니다. 반전 면은 사이드 메뉴에 쓰지 않습니다 */
     .noslog-ui .nl-settings__category--current {
         position: relative;
         background: var(--nl-nav-selected-surface);
@@ -241,8 +241,8 @@
     }
 }
 
-/* 설정 「고정 기록」 창: 고른 3칸(칸 = 곡, 빼기, 간격 8, 한 줄 소감, 「프로필 업적」 창의 칸 경계), 간격 16, 기록 찾기 목록(선호 오락실 창과 같은 목록).
-   묶음 사이 16 = 세로 폼 칸 사이 */
+/* 설정의 고정 기록 창은 고른 3칸(칸은 곡, 빼기, 간격 8, 한 줄 소감이고 프로필 업적 창의 칸 경계를 따릅니다), 간격 16, 기록 찾기 목록(선호 오락실 창과 같은 목록)으로 이룹니다.
+   묶음 사이 16은 세로 폼 칸 사이와 같습니다 */
 .noslog-ui .nl-pinned-picker {
     display: flex;
     flex: 1;
@@ -250,12 +250,12 @@
     gap: var(--nl-spacing-16);
     min-height: 0;
 }
-/* 창 본문의 「칸은 줄지 않는다」(foundation) 예외: 이 묶음은 남는 높이를 받아 목록만 줄인다 */
+/* 창 본문의 칸은 줄지 않는다는 규칙(foundation)에 예외를 둡니다. 이 묶음은 남는 높이를 받아 목록만 줄입니다 */
 .noslog-ui .nl-dialog__body > .nl-pinned-picker {
     flex-shrink: 1;
 }
-/* 목록을 안은 묶음이 남는 높이를 받아 목록에 넘긴다. 줄어드는 것은 목록뿐:
-   고른 칸, 검색 칸은 제 높이 그대로(창이 낮으면 검색 칸이 글줄 높이로 눌리던 것) */
+/* 목록을 안은 묶음이 남는 높이를 받아 목록에 넘깁니다. 줄어드는 것은 목록뿐이고
+   고른 칸과 검색 칸은 제 높이 그대로 둡니다(창이 낮으면 검색 칸이 글줄 높이로 눌리던 문제가 있었습니다) */
 .noslog-ui .nl-pinned-picker > :not(:last-child) {
     flex-shrink: 0;
 }
@@ -264,8 +264,8 @@
     min-height: 0;
 }
 
-/* 설정 줄 목록: 줄마다 면 + 줄 사이 틈 2. 줄 = 라벨(+설명) 왼쪽, 조작부 오른쪽.
-   라벨은 control, 설명은 metadata subdued 한 가지로. 바깥 모서리는 상자 16 으로 잘라 첫, 끝 줄만 둥글다 */
+/* 설정 줄 목록은 줄마다 면과 줄 사이 틈 2를 둡니다. 줄은 왼쪽에 라벨(과 설명), 오른쪽에 조작부를 놓습니다.
+   라벨은 control, 설명은 metadata subdued 한 가지로 씁니다. 바깥 모서리는 상자 16으로 잘라 첫 줄과 끝 줄만 둥글게 합니다 */
 .noslog-ui .nl-settings__rows {
     display: flex;
     flex-direction: column;
@@ -310,7 +310,7 @@
     min-width: 0;
     overflow-wrap: anywhere;
 }
-/* 제목, 안내 4: 닉네임, 값 + 버튼 줄(row-gap 4)과 같은 간격 */
+/* 제목과 안내는 4입니다. 닉네임과 값 + 버튼 줄(row-gap 4)과 같은 간격입니다 */
 .noslog-ui .nl-settings__row-copy > .nl-field {
     gap: var(--nl-spacing-4);
 }
@@ -320,7 +320,7 @@
     gap: var(--nl-spacing-12);
     min-width: 0;
 }
-/* 줄 전체가 누르는 것(회원 탈퇴, 확인 창): 글자 왼쪽, 꺾쇠 오른쪽 */
+/* 줄 전체가 누르는 곳(회원 탈퇴, 확인 창)입니다. 글자는 왼쪽, 꺾쇠는 오른쪽에 놓습니다 */
 .noslog-ui button.nl-settings__row {
     width: 100%;
     text-align: start;
@@ -338,7 +338,7 @@
 .noslog-ui :is(a, button).nl-settings__row:is(:active, :focus-visible) {
     background-color: var(--nl-surface-elevated);
 }
-/* 연결 계정 로고: 원 40(아이콘 M 두 배, 홈 로고 원과 같은 값), 가운데 Discord 로고 20 */
+/* 연결 계정 로고는 원 40(아이콘 M 두 배, 홈 로고 원과 같은 값)이고 가운데 Discord 로고는 20입니다 */
 .noslog-ui .nl-settings__logo {
     display: flex;
     width: calc(var(--nl-icon-medium) * 2);
@@ -353,7 +353,7 @@
     width: var(--nl-icon-medium);
     height: auto;
 }
-/* 값 + 버튼 칸(선호 오락실, 프로필 업적, 고정 기록): 라벨, 값, 도움말은 왼쪽 열, 버튼은 오른쪽 열 */
+/* 값과 버튼 칸(선호 오락실, 프로필 업적, 고정 기록)은 라벨, 값, 도움말을 왼쪽 열에, 버튼을 오른쪽 열에 놓습니다 */
 .noslog-ui .nl-settings__rows > .nl-settings__zone {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -458,7 +458,7 @@
         width: 200px;
     }
 }
-/* 닉네임 = 입력 칸 + 바꿨을 때만 옆에 「저장」(Primer, Atlassian 인라인 편집: 저장은 입력칸 바로 옆) */
+/* 닉네임은 입력 칸과 바꿨을 때만 옆에 나타나는 저장 단추로 이룹니다(Primer와 Atlassian 인라인 편집은 저장이 입력칸 바로 옆입니다) */
 .noslog-ui .nl-settings__inline-save {
     display: flex;
     align-items: center;
@@ -477,7 +477,7 @@
     justify-content: space-between;
     gap: var(--nl-spacing-16);
 }
-/* 폰: 프로필 이미지 줄은 버튼을 아래 줄로(사이 12). 값 + 버튼 칸(선호 오락실, 프로필 업적, 고정 기록)은 한 줄 그대로 글 묶음 | 버튼, 버튼은 묶음 높이의 세로 가운데 */
+/* 폰에서는 프로필 이미지 줄의 버튼을 아래 줄로 내립니다(사이 12). 값과 버튼 칸(선호 오락실, 프로필 업적, 고정 기록)은 한 줄 그대로 두고 글 묶음은 왼쪽, 버튼은 묶음 높이의 세로 가운데에 놓습니다 */
 @media (max-width: 671px) {
     .noslog-ui .nl-settings__row--stack {
         grid-template-columns: minmax(0, 1fr);
@@ -488,7 +488,7 @@
         .nl-settings__actions {
         grid-row: 1 / span 3;
     }
-    /* 단추 줄이 아래로 내려오면 줄 안쪽 위아래 12 를 줄이 직접 갖는다(복사 줄의 12 는 빼서 닉네임 줄과 같은 안쪽 여백) */
+    /* 단추 줄이 아래로 내려오면 줄 안쪽 위아래 12를 줄이 직접 갖습니다(복사 줄의 12는 빼서 닉네임 줄과 같은 안쪽 여백이 됩니다) */
     .noslog-ui .nl-settings__rows > .nl-settings__row--stack {
         padding-block: var(--nl-spacing-12);
     }
@@ -499,7 +499,7 @@
         padding-block: 0;
     }
 }
-/* 뮤즈캣 로고 원: 같은 원 40 에 밝은 면(primary), 그 위 글자 「M」 */
+/* 뮤즈캣 로고 원은 같은 원 40에 밝은 면(primary)을 깔고 그 위에 글자 M을 얹습니다 */
 .noslog-ui .nl-settings__logo--mark {
     background: var(--nl-primary-default);
     color: var(--nl-primary-on-primary);
@@ -521,7 +521,7 @@
     line-height: var(--nl-type-line-height-20);
     color: var(--nl-content-strong);
 }
-/* 촘촘한 설정 구역(뮤즈캣 상세): 제목, 내용 사이 8 */
+/* 촘촘한 설정 구역(뮤즈캣 상세)은 제목과 내용 사이를 8로 잡습니다 */
 .noslog-ui .nl-settings__zone--compact {
     gap: var(--nl-spacing-8);
 }

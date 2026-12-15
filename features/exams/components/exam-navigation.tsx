@@ -22,7 +22,7 @@ export default function ExamNavigation({
     selected: ExamDashboardItem | null;
     onSelect: (exam: ExamDashboardItem) => void;
     getLabel: (exam: ExamDashboardItem) => string;
-    /** 급 상태: 셀렉트 목록, 레일이 같은 모양 */
+    /** 급 상태는 셀렉트 목록과 레일이 같은 모양입니다. */
     getState: (exam: ExamDashboardItem) => ReactNode;
 }) {
     const t = useTranslations();
@@ -51,7 +51,7 @@ export default function ExamNavigation({
                                 className="nl-input nl-select nl-exam-select__trigger"
                                 id="exam-select"
                             >
-                                {/* 고른 급의 상태는 급 머리 태그에 있어 트리거에는 두지 않는다 */}
+                                {/* 고른 급의 상태는 급 머리 태그에 있어 트리거에는 두지 않습니다. */}
                                 <Select.Value />
                                 <Select.Icon>
                                     <ChevronDown

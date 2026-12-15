@@ -1,5 +1,5 @@
-/* 동작 묶음: 수치 상자 아래 칸의 이동 링크 줄. 같은 폭 칸, 칸 사이 1px 세로선, 칸 = 컨트롤 L 높이, surface 면,
-   글자(따로 선 링크 14/20, 500, content/default) + 끝 › 16(subdued, 사이 4): 누를 곳 표시. 없는 동작도 칸은 두고 글자, › 를 비활성 색으로 */
+/* 동작 묶음은 수치 상자 아래 칸의 이동 링크 줄입니다. 같은 폭 칸에 칸 사이 1px 세로선이 있고, 칸은 컨트롤 L 높이에 surface 면입니다.
+   칸의 글자(따로 선 링크 14/20, 500, content/default) 끝에 꺾쇠 16(subdued, 사이 4)을 붙여 누를 곳을 표시합니다. 없는 동작도 칸은 두고 글자와 꺾쇠를 비활성 색으로 칠합니다 */
 .noslog-ui .nl-action-group {
     display: flex;
     gap: var(--nl-stroke-default);

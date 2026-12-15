@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { positiveIntId } from "@/lib/forms/positive-int-id";
+
 const FEEDBACK_STATUSES = ["open", "resolved"] as const;
 
 const feedbackStatusSchema = z.enum(FEEDBACK_STATUSES, {
@@ -7,12 +9,9 @@ const feedbackStatusSchema = z.enum(FEEDBACK_STATUSES, {
 });
 
 export const feedbackStatusUpdateSchema = z.object({
-    feedbackId: z.coerce
-        .number({ error: "잘못된 피드백입니다." })
-        .int("잘못된 피드백입니다.")
-        .positive("잘못된 피드백입니다."),
+    feedbackId: positiveIntId("잘못된 피드백입니다."),
     status: feedbackStatusSchema,
-    // 처리 완료 때 쓰는 답변(선택): 제보한 사람의 「내 제보」 에 보인다
+    // 처리 완료 때 쓰는 답변입니다(선택). 제보한 사람의 내 제보 화면에 보입니다.
     reply: z
         .string()
         .trim()

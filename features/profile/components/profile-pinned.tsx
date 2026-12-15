@@ -126,7 +126,7 @@ export default function ProfilePinned({
                                         <span className="nl-profile-pinned__grd">
                                             <span className="nl-metric-display">
                                                 {formatProfileContribution(
-                                                    play.grades[mode]!,
+                                                    play.grades[mode],
                                                     locale
                                                 )}
                                             </span>

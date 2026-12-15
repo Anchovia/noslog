@@ -13,7 +13,7 @@ interface RankingPositionOptions {
     scope?: Prisma.UserWhereInput;
 }
 
-// Published integer Grd defines competition rank, including the profile summaries.
+// 공개된 정수 Grd가 프로필 요약을 포함한 경쟁 순위를 정합니다.
 export async function getUserRankingPosition({
     grade,
     mode,
@@ -26,7 +26,7 @@ export async function getUserRankingPosition({
         where: {
             AND: [
                 scope,
-                // 점수 비공개 플레이어는 순위에서 빠진다. 남은 사람 가운데 몇 등인지
+                // 점수 비공개 플레이어는 순위에서 빠지므로 남은 사람 가운데 몇 등인지 셉니다.
                 { hidePlayScores: false },
                 {
                     stats: {

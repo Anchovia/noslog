@@ -74,7 +74,7 @@ export default function CommunityTierVotes({
                 <div className="nl-vote-list">
                     {data.scopes.map((scope) => {
                         const key = `${scope.mode}-${scope.goal}`;
-                        // 펼칠 것: 분포(3명 이상) 또는 내가 할 수 있는 투표, 내 투표. 없으면 누르지 않는 줄(⌄ 없음)
+                        // 펼칠 것은 분포(3명 이상)나 내가 할 수 있는 투표, 내 투표입니다. 없으면 누르지 않는 줄이라 펼침 화살표를 두지 않습니다.
                         const canVote = Boolean(
                             accountId && data.canEvaluate && scope.eligible
                         );
@@ -186,7 +186,7 @@ export default function CommunityTierVotes({
     );
 }
 
-/** 고른 범위의 분포, 투표 판: 닫는 움직임을 마친 뒤 지운다 */
+/** 고른 범위의 분포와 투표 판은 닫는 움직임을 마친 뒤 지웁니다. */
 function VotePanel({
     id,
     open,

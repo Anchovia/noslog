@@ -1,8 +1,8 @@
-/* 펼침 두 갈래. 구역 제목(기본) = 화살표 줄 끝 ∨, 열리면 ∧(180°), 20, 들여쓰기 0, 면이 없다.
-   구역 = 요약 줄 40, 내용까지 16 / 보조(--compact) = 32, control, 내용까지 8.
-   혼자 떠 있는 상자(--card)는 layer-1 면, 모서리 box, emphasized 그림자.
-   줄(--row, `nl-disclosure-row`) = 왼쪽 ▶, 1px 테두리 상자, 아래 「줄 갈래」.
-   올림 = 줄 전체에 interaction/row: 면 없는 줄은 좌우 12 를 넓혀 칠하고 글자 선은 그대로 둔다. */
+/* 펼침은 두 갈래입니다. 구역 제목(기본)은 줄 끝에 아래 꺾쇠 화살표가 있고 열리면 위 꺾쇠(180도)가 되며 크기는 20, 들여쓰기 0, 면이 없습니다.
+   구역은 요약 줄 40 에 내용까지 16 이고, 보조(--compact)는 32, control에 내용까지 8 입니다.
+   혼자 떠 있는 상자(--card)는 layer-1 면, 모서리 box, emphasized 그림자를 씁니다.
+   줄(--row, `nl-disclosure-row`)은 왼쪽 삼각형, 1px 테두리 상자, 아래 줄 갈래로 이루어집니다.
+   올림은 줄 전체에 interaction/row를 칠하고, 면 없는 줄은 좌우 12 를 넓혀 칠하며 글자 선은 그대로 둡니다 */
 .noslog-ui .nl-disclosure {
     min-width: 0;
 }
@@ -24,7 +24,7 @@
     flex: 1;
     min-width: 0;
 }
-/* 요약 meta 가 길면 meta 가 말줄임으로 줄고 제목은 줄지 않는다(제목이 한 글자씩 꺾이던 문제) */
+/* 요약 meta가 길면 meta가 말줄임으로 줄고 제목은 줄지 않습니다(제목이 한 글자씩 꺾이던 문제를 막습니다) */
 .noslog-ui .nl-disclosure > summary:has(> .nl-metadata) > span:first-child {
     flex: 1 0 auto;
 }
@@ -42,7 +42,7 @@
 .noslog-ui .nl-disclosure:has(> .nl-disclosure__action) {
     position: relative;
 }
-/* 제목 줄 안 화살표 왼쪽 자리: 요약 밖 형제를 요약 줄 높이에 겹쳐 놓아 눌러도 접히지 않는다 */
+/* 제목 줄 안 화살표 왼쪽 자리입니다. 요약 밖 형제를 요약 줄 높이에 겹쳐 놓아 눌러도 접히지 않습니다 */
 .noslog-ui .nl-disclosure > .nl-disclosure__action {
     position: absolute;
     top: 0;
@@ -85,8 +85,8 @@
     padding-inline: var(--nl-box-padding);
     padding-bottom: var(--nl-box-padding);
 }
-/* 줄 갈래: 왼쪽 ▶, 1px 테두리 상자(border/divider, radius/control), 높이 40(compact 32), 안쪽 좌우 16, 화살표와 글자 사이 8.
-   `Disclosure row` 의 요약과 목록 한 줄을 여는 줄(`nl-disclosure-row`)이 같은 모양이다 */
+/* 줄 갈래는 왼쪽 삼각형과 1px 테두리 상자(border/divider, radius/control)로 이루어지고 높이는 40(compact 32), 안쪽 좌우는 16, 화살표와 글자 사이는 8 입니다.
+   `Disclosure row`의 요약과 목록 한 줄을 여는 줄(`nl-disclosure-row`)이 같은 모양입니다 */
 .noslog-ui .nl-disclosure--row > summary,
 .noslog-ui .nl-disclosure-row {
     display: flex;
@@ -126,8 +126,8 @@
         background-color: var(--nl-press-row);
     }
 }
-/* ⑦ 구역 펼침: 내용 높이, 불투명도가 함께 바뀐다(당근 SEED 아코디언). 높이를 auto 까지 옮기는 기능이 없는 브라우저는 곧바로 펼친다.
-   펼침 부품 밖에서 화살표로 여닫는 줄도 같다: raw details 는 내용 칸, hidden 으로 여닫는 판은 nl-disclosure-panel */
+/* 구역 펼침은 내용 높이와 불투명도가 함께 바뀝니다(당근 SEED 아코디언). 높이를 auto까지 옮기는 기능이 없는 브라우저는 곧바로 펼칩니다.
+   펼침 부품 밖에서 화살표로 여닫는 줄도 같습니다. raw details는 내용 칸을, hidden으로 여닫는 판은 nl-disclosure-panel을 씁니다 */
 .noslog-ui :is(.nl-disclosure, details:has(> summary .nl-disclosure__chevron)),
 .noslog-ui .nl-disclosure-panel {
     interpolate-size: allow-keywords;
@@ -153,8 +153,8 @@
     height: auto;
     opacity: 1;
 }
-/* 판의 위아래 여백, 경계도 0 에서 펼쳐 닫힌 판이 자리를 남기지 않게 한다.
-   세로 flex 줄 안의 판은 최소 높이가 내용 높이(min-height: auto)라 높이가 줄지 못하므로 0 으로 푼다 */
+/* 판의 위아래 여백과 경계도 0 에서 펼쳐서 닫힌 판이 자리를 남기지 않게 합니다.
+   세로 flex 줄 안의 판은 최소 높이가 내용 높이(min-height 값이 auto)라 높이가 줄지 못하므로 0 으로 풉니다 */
 .noslog-ui .nl-disclosure-panel {
     min-height: 0;
     overflow: clip;
@@ -183,7 +183,7 @@
         opacity: 0;
     }
 }
-/* 화살표 회전: 펼침 부품과 목록 줄(raw details, aria-expanded 버튼) 공통 */
+/* 화살표 회전은 펼침 부품과 목록 줄(raw details, aria-expanded 버튼)이 공통으로 씁니다 */
 .noslog-ui .nl-disclosure__chevron {
     transition: transform var(--nl-motion-duration-d6) var(--nl-ease-easing);
 }
@@ -191,7 +191,7 @@
 .noslog-ui [aria-expanded="true"] .nl-disclosure__chevron {
     transform: rotate(180deg);
 }
-/* 줄 갈래의 ▶: 줄 맨 앞(order), 채움, 열리면 90° 돌아 ▼ */
+/* 줄 갈래의 삼각형은 줄 맨 앞(order)에 놓이고 채워져 있으며, 열리면 90도 돌아 삼각형이 됩니다 */
 .noslog-ui .nl-disclosure--row > summary .nl-disclosure__chevron,
 .noslog-ui .nl-disclosure-row .nl-disclosure__chevron,
 .noslog-ui .nl-arcade-result__summary .nl-disclosure__chevron {

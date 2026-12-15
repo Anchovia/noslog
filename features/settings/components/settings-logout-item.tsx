@@ -12,11 +12,7 @@ import {
 } from "@/components/i18n/locale-provider";
 import { announceSessionEnded } from "@/lib/session-broadcast";
 
-export default function SettingsLogoutItem({
-    logoutAction = logoutAccount,
-}: {
-    logoutAction?: typeof logoutAccount;
-}) {
+export default function SettingsLogoutItem() {
     const t = useTranslations();
     const href = useLocalizedHref();
     const cache = useQueryClient();
@@ -28,7 +24,7 @@ export default function SettingsLogoutItem({
         busyRef.current = true;
         setBusy(true);
         try {
-            await logoutAction();
+            await logoutAccount();
             cache.clear();
             announceSessionEnded();
             window.location.assign(

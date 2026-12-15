@@ -20,6 +20,7 @@ import {
 import { foundationButtonClass } from "@/components/ui/button";
 import IntentLink from "@/components/ui/intent-link";
 import { cn } from "@/lib/cn";
+import useBodyScrollLock from "@/lib/hooks/use-body-scroll-lock";
 import { stripLocaleFromPath } from "@/lib/i18n/routing";
 
 const primaryItems: {
@@ -105,11 +106,10 @@ export default function HeaderMenu({ isAdmin = false }: { isAdmin?: boolean }) {
     const isOpen = openPathname === pathname;
     const menuItems = isAdmin ? [...secondaryItems, adminItem] : secondaryItems;
 
+    useBodyScrollLock(isOpen);
+
     useEffect(() => {
         if (!isOpen) return;
-
-        const originalOverflow = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
 
         function handleKeyDown(event: KeyboardEvent) {
             if (event.key !== "Escape") return;
@@ -119,7 +119,6 @@ export default function HeaderMenu({ isAdmin = false }: { isAdmin?: boolean }) {
 
         window.addEventListener("keydown", handleKeyDown);
         return () => {
-            document.body.style.overflow = originalOverflow;
             window.removeEventListener("keydown", handleKeyDown);
         };
     }, [isOpen]);

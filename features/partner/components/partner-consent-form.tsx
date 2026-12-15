@@ -9,10 +9,10 @@ import Button from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { MessageKey } from "@/lib/i18n/messages";
 
-/** 동의 화면 항목 순서: 서버의 PARTNER_SHARE_ITEMS 와 같다 */
+/** 동의 화면 항목 순서이며 서버의 PARTNER_SHARE_ITEMS와 같습니다. */
 const ITEMS = ["summary", "ranks", "song_records", "recent_plays"] as const;
 type Item = (typeof ITEMS)[number];
-/** 뮤즈캣과 형식을 맞추기 전이라 고를 수 없는 항목 */
+/** 뮤즈캣과 형식을 맞추기 전이라 고를 수 없는 항목입니다. */
 const UNAVAILABLE: readonly Item[] = ["song_records"];
 
 function SubmitButtons({
@@ -47,8 +47,8 @@ function SubmitButtons({
 }
 
 /**
- * 파트너 동의 폼: 항목은 하나씩 고르고 기본은 모두 해제, 기본 프로필은 필수라 잠긴 체크(동의 화면).
- * 고른 항목은 Server Action 이 다시 걸러 저장한다.
+ * 파트너 동의 폼에서는 항목을 하나씩 고르고 기본은 모두 해제입니다. 기본 프로필은 필수라 잠긴 체크로 둡니다(동의 화면).
+ * 고른 항목은 Server Action이 다시 걸러 저장합니다.
  */
 export default function PartnerConsentForm({
     requestId,
@@ -106,8 +106,8 @@ export default function PartnerConsentForm({
         ],
     ];
 
-    // 항목 두 묶음: 필수 프로필 글, 모두 선택(아래 구분선) + 체크. 묶음 제목은 두지 않는다.
-    // 못 보내는 항목은 목록에서 빼고 맨 아래 한 줄. 공개 범위 경고는 도움말 아래 따로
+    // 항목은 두 묶음입니다. 필수 프로필 글과, 모두 선택(아래 구분선)에 체크를 둡니다. 묶음 제목은 두지 않습니다.
+    // 못 보내는 항목은 목록에서 빼고 맨 아래에 한 줄로 알립니다. 공개 범위 경고는 도움말 아래에 따로 둡니다.
     return (
         <form action={approve} className="nl-auth-form">
             <input type="hidden" name="requestId" value={requestId} />
@@ -207,7 +207,7 @@ export default function PartnerConsentForm({
                 </dl>
             </section>
             <SubmitButtons deny={deny} />
-            {/* 믿을 곳 정보: 버튼 아래 두 줄 */}
+            {/* 믿을 곳 정보는 버튼 아래 두 줄로 둡니다. */}
             <div className="nl-consent-trust">
                 <p className="nl-metadata nl-muted">
                     {t("partner.consent.returnTo", { host })}

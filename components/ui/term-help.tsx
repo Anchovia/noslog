@@ -7,18 +7,18 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { overlayPosition } from "@/components/ui/overlay-position";
 import { cn } from "@/lib/cn";
 
-/** 닫은 직후 같은 손짓이 다시 여는 것을 무시하는 시간: 셀렉트(useSelectOpen)와 같은 규칙 */
+/** 닫은 직후 같은 손짓이 다시 여는 것을 무시하는 시간입니다. 셀렉트(useSelectOpen)와 같은 규칙입니다. */
 const REOPEN_GUARD_MS = 200;
-/** 지금 열린 도움말의 닫기 함수: 한 번에 하나만 연다 */
+/** 지금 열린 도움말의 닫기 함수입니다. 한 번에 하나만 엽니다. */
 let closeOpenTerm: (() => void) | null = null;
 
 /**
- * 용어 뜻 도움말: 점선 밑줄 글자 + ? 16, 마우스 올림, 포커스, 탭으로 위쪽 작은 창(부품).
- * 빙고 용어(테누토 등), 오락실 기체 상태 이유에 쓴다.
- * 행 끝에 붙어 줄끼리 끝이 맞아야 하는 자리(기체 상태)는 물음표 아이콘을 끈다.
- * plain = 점선 밑줄, 물음표 없이 내용(태그 등)을 그대로 누르는 자리로: 기여 라벨
- * help = 용어, 상태 이유 도움말 표시. 창 면은 help 와 상관없이 떠 있는 창 면
- * content = 제목, 설명 두 줄 대신 창 안을 통째로(업적 배지 정보 카드). popoverClassName 으로 창 폭, 안쪽 여백만 바꾼다
+ * 용어 뜻 도움말 부품입니다. 점선 밑줄 글자와 ? 16 으로 이루어지고, 마우스 올림, 포커스, 탭으로 위쪽에 작은 창을 띄웁니다.
+ * 빙고 용어(테누토 등)와 오락실 기체 상태 이유에 씁니다.
+ * 행 끝에 붙어 줄끼리 끝이 맞아야 하는 자리(기체 상태)는 물음표 아이콘을 끕니다.
+ * plain은 점선 밑줄만 두고 물음표 없이 내용(태그 등)을 그대로 누르는 자리에 씁니다(기여 라벨).
+ * help는 용어와 상태 이유 도움말 표시입니다. 창 면은 help와 상관없이 떠 있는 창 면입니다.
+ * content는 제목과 설명 두 줄 대신 창 안을 통째로 채웁니다(업적 배지 정보 카드). popoverClassName으로 창 폭과 안쪽 여백만 바꿉니다.
  */
 export default function TermHelp({
     children,
@@ -43,16 +43,16 @@ export default function TermHelp({
     help?: boolean;
     content?: ReactNode;
     popoverClassName?: string;
-    /** 주면 누름이 창 고정 대신 이 동작을 한다. 올림, 포커스로 창이 뜨는 것은 그대로(프로필 개요 업적 배지, 업적 탭) */
+    /** 주면 누름이 창 고정 대신 이 동작을 합니다. 올림과 포커스로 창이 뜨는 것은 그대로입니다(프로필 개요 업적 배지, 업적 탭) */
     onActivate?: () => void;
 }) {
     const [open, setOpen] = useState(false);
     const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const trigger = useRef<HTMLButtonElement>(null);
-    /** 눌러서 연 창인지: 올림으로 열린 창은 누름이 「고정」 이고, 고정된 창을 다시 누르면 닫는다 */
+    /** 눌러서 연 창인지 나타냅니다. 올림으로 열린 창은 누름이 고정이고, 고정된 창을 다시 누르면 닫습니다. */
     const pinned = useRef(false);
     const closedAt = useRef(0);
-    /** 이 도움말을 곧바로 닫는다. 다른 도움말이 열릴 때도 이것을 부른다 */
+    /** 이 도움말을 곧바로 닫습니다. 다른 도움말이 열릴 때도 이것을 부릅니다. */
     const closeNow = useRef(() => {
         if (closeTimer.current) clearTimeout(closeTimer.current);
         pinned.current = false;
@@ -72,7 +72,7 @@ export default function TermHelp({
         if (closeTimer.current) clearTimeout(closeTimer.current);
     }
 
-    /** 열기: 먼저 열린 다른 도움말은 바로 닫는다(늦게 닫혀 겹치면 번쩍인다). 누름으로 닫은 직후 200ms 는 다시 열지 않는다(Escape 닫힘은 closedAt 을 0 으로 둔다) */
+    /** 열 때 먼저 열린 다른 도움말은 바로 닫습니다(늦게 닫혀 겹치면 번쩍입니다). 누름으로 닫은 직후 200ms는 다시 열지 않습니다(Escape 닫힘은 closedAt을 0 으로 둡니다) */
     function openNow() {
         cancelClose();
         if (Date.now() - closedAt.current < REOPEN_GUARD_MS) return false;
@@ -120,7 +120,7 @@ export default function TermHelp({
                         }
                         onFocus={openNow}
                         onClick={(event) => {
-                            // 올림, 포커스로 이미 열려 있을 수 있다. 첫 누름은 그 자리에 고정, 고정된 창을 누르면 닫는다
+                            // 올림과 포커스로 이미 열려 있을 수 있습니다. 첫 누름은 그 자리에 고정하고, 고정된 창을 누르면 닫습니다.
                             event.preventDefault();
                             cancelClose();
                             if (onActivate) {
@@ -147,12 +147,12 @@ export default function TermHelp({
                     sideOffset={overlayPosition.sideOffset}
                     collisionPadding={overlayPosition.collisionPadding}
                     onPointerDownOutside={(event) => {
-                        // 제 트리거를 누른 것은 바깥 누름이 아니다. 여기서 닫으면 눌러 여는 것과 부딪혀 깜빡인다
+                        // 제 트리거를 누른 것은 바깥 누름이 아닙니다. 여기서 닫으면 눌러 여는 것과 부딪혀 깜빡입니다.
                         if (trigger.current?.contains(event.target as Node))
                             event.preventDefault();
                     }}
                     onEscapeKeyDown={(event) => {
-                        // Escape 는 누름이 아니라 같은 손짓으로 다시 열리는 깜빡임이 없다. 막음 없이 닫는다
+                        // Escape는 누름이 아니라서 같은 손짓으로 다시 열리는 깜빡임이 없습니다. 막음 없이 닫습니다.
                         event.preventDefault();
                         closeNow.current();
                         closedAt.current = 0;

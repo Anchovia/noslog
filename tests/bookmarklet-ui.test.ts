@@ -37,7 +37,7 @@ describe("bookmarklet sync overlay", () => {
         );
         expect(script).toContain('"https://noslog.example/api/receiveJacket"');
         expect(script).toContain("body:JSON.stringify({token,index,data:");
-        // 동기화 결과만 보여 주고 자켓 수집은 알리지 않는다
+        // 동기화 결과만 보여 주고 자켓 수집은 알리지 않습니다.
         expect(script).not.toContain("자켓");
         expect(() => new Function(script)).not.toThrow();
     });

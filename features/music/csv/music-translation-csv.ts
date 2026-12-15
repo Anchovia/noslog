@@ -6,7 +6,7 @@ import {
     type MusicTranslationStatus,
 } from "@/features/music/schemas/music-translation-admin-schema";
 
-export interface MusicTranslationCsvRow {
+interface MusicTranslationCsvRow {
     index: string;
     line: number;
     locale: MusicTranslationLocale;

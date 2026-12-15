@@ -18,8 +18,8 @@ const VOTE_MESSAGE_KEYS = {
 } as const;
 
 /**
- * 표 내기: 로그인한 사람만, 마감 전에는 고른 것을 통째로 바꿔 넣는다.
- * 비로그인은 결과만 보이고 여기서 막는다(디시, 아카, GitHub 과 같은 규칙).
+ * 표를 냅니다. 로그인한 사람만 낼 수 있고 마감 전에는 고른 것을 통째로 바꿔 넣습니다.
+ * 비로그인은 결과만 보이고 여기서 막습니다(디시, 아카, GitHub과 같은 규칙입니다).
  */
 export async function votePoll(
     pollId: number,
@@ -41,7 +41,7 @@ export async function votePoll(
         );
         if (failed)
             return { success: false, message: t(VOTE_MESSAGE_KEYS[failed]) };
-        // 표를 내기 전에는 표 수를 받지 못했으니, 이 표로 열린 결과를 함께 돌려준다
+        // 표를 내기 전에는 표 수를 받지 못했으니 이 표로 열린 결과를 함께 돌려줍니다.
         const poll = await getPublicPoll(
             { id: input.data.pollId },
             locale,
@@ -54,7 +54,7 @@ export async function votePoll(
             event: "poll.vote.failed",
             routeType: "action",
         });
-        // 서버, 연결 문제만 같은 표를 다시 보내 볼 수 있다(마감, 개수 초과는 다시 보내도 같다)
+        // 서버나 연결 문제만 같은 표를 다시 보내 볼 수 있습니다(마감이나 개수 초과는 다시 보내도 같습니다).
         return {
             success: false,
             message: t("poll.voteFailed"),

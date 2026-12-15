@@ -106,8 +106,8 @@ export async function completeOnboarding(
 }
 
 /**
- * 닉네임을 쓸 수 있는지 미리 확인(Discord 식, 칸을 떠날 때).
- * 저장 때의 고유 제약과 같은 기준(검증 뒤 값이 똑같은 다른 계정이 있는지)이고, 최종 판단은 저장 때 다시 한다
+ * 닉네임을 쓸 수 있는지 미리 확인합니다(Discord 식이며 칸을 떠날 때 부릅니다).
+ * 저장 때의 고유 제약과 같은 기준(검증 뒤 값이 똑같은 다른 계정이 있는지)이고, 최종 판단은 저장 때 다시 합니다.
  */
 export async function checkOnboardingNickname(
     username: string,

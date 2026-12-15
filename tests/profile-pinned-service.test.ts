@@ -101,6 +101,8 @@ describe("profile pinned records", () => {
         const other = await getProfilePinnedRecords(7, "basic");
         expect(other.items[0].playedAt).toBeNull();
         expect(other.items[0].score).toBe(950000);
+        // 줄을 가르는 값으로 기록 행 번호(10)가 아니라 채보 번호를 줍니다.
+        expect(other.items[0].id).toBe(1);
         mocks.user.mockClear();
         const owner = await getProfilePinnedRecords(7, "basic", {
             owner: true,

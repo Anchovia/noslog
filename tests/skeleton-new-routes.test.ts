@@ -62,7 +62,7 @@ describe("스켈레톤 없던 라우트", () => {
     });
 });
 
-// 격자 열 수: 실제 CSS 의 폭별 열 수를 읽어, 스켈레톤이 같은 격자 클래스를 쓰고 마지막 줄이 비지 않는지 본다
+// 격자 열 수는 실제 CSS의 폭별 열 수를 읽어, 스켈레톤이 같은 격자 클래스를 쓰고 마지막 줄이 비지 않는지 봅니다.
 function columnsAt(css: string, selector: string, width: number) {
     let columns = 1;
     const rule = new RegExp(
@@ -117,7 +117,7 @@ describe("스켈레톤 격자 열 수", () => {
                 0
             );
         };
-        // 폰 5 + 5 + 4, 태블릿 4 + 4 + 3, 데스크톱 2 + 2 + 2
+        // 폰은 5 + 5 + 4, 태블릿은 4 + 4 + 3, 데스크톱은 2 + 2 + 2입니다.
         expect([rows(375), rows(672), rows(1056)]).toEqual([14, 11, 6]);
     });
 
@@ -135,7 +135,7 @@ describe("스켈레톤 격자 열 수", () => {
     });
 });
 
-// 면: 실제 화면이 면(배경 면 토큰)을 입힌 상자 클래스를 스켈레톤도 같은 클래스로 쓰는지 본다
+// 면은 실제 화면이 면(배경 면 토큰)을 입힌 상자 클래스를 스켈레톤도 같은 클래스로 쓰는지 봅니다.
 describe("스켈레톤 면", () => {
     const read = (path: string) =>
         readFileSync(join(process.cwd(), path), "utf8");
@@ -224,7 +224,7 @@ describe("스켈레톤 면", () => {
     });
 });
 
-// 구역, 격자, 줄 수: 실제 구역 목록과 스켈레톤 구역 목록이 같은지, 격자는 실제 규칙(7행)과 맞는지 본다
+// 구역과 격자와 줄 수는 실제 구역 목록과 스켈레톤 구역 목록이 같은지, 격자가 실제 규칙(7행)과 맞는지 봅니다.
 describe("스켈레톤 구역 목록과 격자 모양", () => {
     const read = (path: string) =>
         readFileSync(join(process.cwd(), path), "utf8");
@@ -271,7 +271,10 @@ describe("스켈레톤 구역 목록과 격자 모양", () => {
             "ProfileLevels",
         ];
         for (const name of order) expect(real).toContain(name);
-        const stats = body("export function ProfileStatsTabSkeleton");
+        const stats = body(
+            "export function ProfileStatsTabSkeleton",
+            read("features/profile/components/profile-stats-tab-skeleton.tsx")
+        );
         const found = [
             "<ProfilePatternSkillSkeleton />",
             "nl-profile-judgement",
@@ -289,8 +292,16 @@ describe("스켈레톤 구역 목록과 격자 모양", () => {
         expect(css).toMatch(
             /\.nl-profile-calendar__grid \{[^}]*grid-template-rows: repeat\(7,/
         );
-        const activity = body("export function ProfileActivityTabSkeleton");
-        const weeks = Number(/CALENDAR_WEEKS = (\d+)/.exec(profile)?.[1]);
+        const activitySource = read(
+            "features/profile/components/profile-activity-tab-skeleton.tsx"
+        );
+        const activity = body(
+            "export function ProfileActivityTabSkeleton",
+            activitySource
+        );
+        const weeks = Number(
+            /CALENDAR_WEEKS = (\d+)/.exec(activitySource)?.[1]
+        );
         expect(weeks).toBeGreaterThanOrEqual(53);
         expect(activity).toContain("nl-profile-calendar__grid");
         expect(activity).toContain("CALENDAR_WEEKS * 7");
@@ -298,7 +309,12 @@ describe("스켈레톤 구역 목록과 격자 모양", () => {
     });
 
     it("업적은 실제 기본 보기(작은 격자)로 정의 수만큼 그린다", () => {
-        const tab = body("export function ProfileAchievementsTabSkeleton");
+        const tab = body(
+            "export function ProfileAchievementsTabSkeleton",
+            read(
+                "features/profile/components/profile-achievements-tab-skeleton.tsx"
+            )
+        );
         expect(tab).toContain("length: ACHIEVEMENT_DEFINITIONS.length");
         expect(tab).toContain('value="small"');
         expect(tab).toContain("nl-achievement-grid");

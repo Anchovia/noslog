@@ -12,10 +12,14 @@ const mocks = vi.hoisted(() => ({
     approve: vi.fn(),
     after: vi.fn(),
     redirect: vi.fn(),
+    claim: vi.fn(),
 }));
 
 vi.mock("@/lib/session", () => ({ default: async () => mocks.session }));
 vi.mock("@/lib/db", () => ({ default: {} }));
+vi.mock("@/lib/upload-rate-limit", () => ({
+    claimUploadTokenQuota: mocks.claim,
+}));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
 vi.mock("next/server", () => ({ after: mocks.after }));
 vi.mock("@/lib/i18n/server", () => ({
@@ -74,6 +78,7 @@ describe("파트너 동의 action 은 화면에 보인 요청에만 답한다", 
             throw new RedirectSignal(url);
         });
         mocks.approve.mockResolvedValue("nlc_code");
+        mocks.claim.mockResolvedValue({ allowed: true, grantId: 1 });
         mocks.session = {
             id: 9,
             profileCompleted: true,
@@ -123,6 +128,20 @@ describe("파트너 동의 action 은 화면에 보인 요청에만 답한다", 
                 sharedItems: ["summary"],
             })
         );
+        expect(mocks.session.oauthAuthorize).toBeUndefined();
+    });
+
+    it("동의가 설정 저장 한도를 넘으면 code 없이 temporarily_unavailable 로", async () => {
+        mocks.claim.mockResolvedValue({ allowed: false, grantId: null });
+        const url = await redirectOf(() =>
+            approvePartnerConsent(consentForm(pending.requestId))
+        );
+        expect(mocks.claim).toHaveBeenCalledWith(9, "settings-save");
+        expect(url.origin + url.pathname).toBe(pending.redirectUri);
+        expect(url.searchParams.get("error")).toBe("temporarily_unavailable");
+        expect(url.searchParams.get("state")).toBe(pending.state);
+        expect(url.searchParams.has("code")).toBe(false);
+        expect(mocks.approve).not.toHaveBeenCalled();
         expect(mocks.session.oauthAuthorize).toBeUndefined();
     });
 

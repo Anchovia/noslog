@@ -2,7 +2,7 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 
-/** OAuth 응답은 캐시하지 않는다(RFC 6749 §5.1): 토큰, 오류 모두 */
+/** OAuth 응답은 캐시하지 않습니다(RFC 6749 5.1절). 토큰과 오류 모두 해당합니다. */
 export function oauthJson(
     body: unknown,
     status = 200,
@@ -26,14 +26,14 @@ export function oauthError(
     return oauthJson({ error }, status, headers);
 }
 
-/** 클라이언트 인증 실패: 401 + Basic 안내(RFC 6749 §5.2) */
+/** 클라이언트 인증 실패는 401과 Basic 안내로 응답합니다(RFC 6749 5.2절). */
 export function invalidClient() {
     return oauthError("invalid_client", 401, {
         "WWW-Authenticate": 'Basic realm="noslog"',
     });
 }
 
-/** Bearer 실패: RFC 6750 §3 */
+/** Bearer 실패는 RFC 6750 3절을 따릅니다. */
 export function bearerError(error: "invalid_token" | "insufficient_scope") {
     return oauthError(error, error === "invalid_token" ? 401 : 403, {
         "WWW-Authenticate": `Bearer realm="noslog", error="${error}"`,
@@ -42,7 +42,7 @@ export function bearerError(error: "invalid_token" | "insufficient_scope") {
 
 const MAX_OAUTH_FORM_BYTES = 8 * 1024;
 
-/** token, revoke 는 application/x-www-form-urlencoded 본문만 받는다 */
+/** token과 revoke는 application/x-www-form-urlencoded 본문만 받습니다. */
 export async function readOAuthForm(request: Request) {
     const type = request.headers.get("content-type") ?? "";
     if (!type.toLowerCase().startsWith("application/x-www-form-urlencoded")) {
@@ -55,7 +55,7 @@ export async function readOAuthForm(request: Request) {
     const text = await request.text();
     if (Buffer.byteLength(text) > MAX_OAUTH_FORM_BYTES) return null;
     const form = new URLSearchParams(text);
-    // RFC 6749 §3.2: 같은 파라미터를 두 번 보내면 거절
+    // RFC 6749 3.2절에 따라 같은 파라미터를 두 번 보내면 거절합니다.
     const names = [...form.keys()];
     return new Set(names).size === names.length ? form : null;
 }

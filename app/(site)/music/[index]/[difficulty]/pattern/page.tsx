@@ -26,12 +26,12 @@ import getSession from "@/lib/session";
 import { getUser } from "@/lib/user";
 
 /*
- * 공개 채보, 곡 정보는 모두에게 같다. 채보 공개(musicDetails), 곡 정보 변경(musicCatalog) 때 비운다.
- * 작성자 이름, 아바타는 최대 한 시간 늦게 바뀔 수 있다
+ * 공개 채보와 곡 정보는 모두에게 같습니다. 채보 공개(musicDetails)와 곡 정보 변경(musicCatalog) 때 비웁니다.
+ * 작성자 이름과 아바타는 최대 한 시간 늦게 바뀔 수 있습니다.
  */
 const getPublishedChartPattern = unstable_cache(
     async (musicIndex: string, difficulty: string) => {
-        // 난이도는 enum: 주소의 소문자 난이도를 값으로 바꿔 찾는다
+        // 난이도는 enum 이므로 주소의 소문자 난이도를 값으로 바꿔 찾습니다.
         const chartDifficulty = parseChartDifficulty(difficulty);
         if (!chartDifficulty) return null;
         const chart = await getPublicChartPattern(musicIndex, chartDifficulty);
@@ -99,7 +99,7 @@ export default async function PublicChartPatternPage({
         await Promise.all([
             getMusicTitleDisplayPreference(session.id),
             author ? getNameLabels([author.id]) : null,
-            // 레이아웃이 이미 읽은 로그인 사용자 행(React cache)
+            // 레이아웃이 이미 읽은 로그인 사용자 행입니다(React cache)
             getUser(),
             listChartComments({ chartId: chart.id }),
             unlockSources.length && locale !== "ja"
@@ -152,7 +152,7 @@ export default async function PublicChartPatternPage({
                             label: null,
                         }
                       : null,
-                // 유저 기여 채보만: 출처 창에 「공개 · 운영자 이름」 을 따로 적는다
+                // 유저 기여 채보만 출처 창에 공개하고 운영자 이름을 따로 적습니다.
                 publisher:
                     author && pattern.publishedBy?.username
                         ? { name: pattern.publishedBy.username }

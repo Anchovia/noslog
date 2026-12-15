@@ -17,7 +17,7 @@ describe("profile play time", () => {
         expect(formatProfilePlayTime("2026-08-11T12:04:00Z", "en")).toEqual(
             formatProfilePlayTime(source, "en")
         );
-        // 북마클릿 최근 플레이 형식(빗금 날짜, 초가 없다)
+        // 북마클릿 최근 플레이 형식은 빗금 날짜이고 초가 없습니다.
         expect(formatProfilePlayTime("2026/08/11 21:04", "ko")).toEqual(
             formatProfilePlayTime(source, "ko")
         );

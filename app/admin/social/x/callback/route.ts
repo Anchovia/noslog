@@ -24,7 +24,7 @@ function pendingConnect(raw: string | undefined) {
     }
 }
 
-/** X 동의 뒤 돌아오는 곳(콜백 주소): state 확인, code 를 토큰으로 교환, 암호화해 저장 */
+/** X 동의 뒤 돌아오는 곳(콜백 주소)입니다. state를 확인하고 code를 토큰으로 교환해 암호화해 저장합니다. */
 export async function GET(request: Request) {
     await requireAdmin();
     const params = new URL(request.url).searchParams;

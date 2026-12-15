@@ -107,7 +107,7 @@ describe("official X post translation", () => {
         }
     );
 
-    // 첫 모델이 그 키에서 404 로 막히자 나머지를 시도조차 안 해 번역이 멈췄다
+    // 첫 모델이 그 키에서 404로 막히자 나머지를 시도조차 안 해 번역이 멈췄습니다.
     it("falls through to the next model when a model is unavailable for the key", async () => {
         const { ApiError } = await import("@google/genai");
         generateContent
@@ -131,7 +131,7 @@ describe("official X post translation", () => {
         );
     });
 
-    // 시간 초과, 네트워크 오류는 ApiError 가 아니다. 그래도 다음 모델로 넘어가야 한다
+    // 시간 초과와 네트워크 오류는 ApiError가 아닙니다. 그래도 다음 모델로 넘어가야 합니다.
     it("falls through to the next model on a timeout", async () => {
         generateContent
             .mockRejectedValueOnce(

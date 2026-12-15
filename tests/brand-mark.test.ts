@@ -27,7 +27,7 @@ describe("NosLog brand mark", () => {
     });
 
     it("앱 아이콘(지름 68% 상자)에서 maskable 안전 영역(지름 80%) 안에 든다", () => {
-        // 앱 아이콘은 512 상자를 아이콘 폭의 68% 로 줄여 가운데 둔다(brand-image.tsx)
+        // 앱 아이콘은 512 상자를 아이콘 폭의 68%로 줄여 가운데 둡니다(brand-image.tsx).
         const scale = 0.68;
         const iconRadius = farthest * scale;
         expect(iconRadius).toBeLessThan(BRAND_MARK_SIZE * 0.4);

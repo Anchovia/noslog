@@ -23,6 +23,7 @@ import { profileRecordsQuerySchema } from "@/features/profile/schemas/public-pro
 function play(id: number) {
     return {
         id,
+        chartId: id + 1000,
         level: 3,
         score: 970000,
         rank: "S",
@@ -79,6 +80,8 @@ describe("profile records tab", () => {
         expect(second.orderBy[0]).toEqual({ score: "desc" });
         expect(second.take).toBe(20);
         expect(result?.items.map((item) => item.position)).toEqual([3, 1]);
+        // 줄을 가르는 값으로 기록 행 번호가 아니라 채보 번호를 줍니다.
+        expect(result?.items.map((item) => item.id)).toEqual([1013, 1011]);
         expect(result?.items[0].chartRank).toBe(4);
         expect(result?.items[0].contribution).toBe(120);
         expect(result?.total).toBe(3);
@@ -97,7 +100,7 @@ describe("profile records tab", () => {
             userId: 7,
             score: { gt: 0 },
         });
-        // 최근순은 기록 시각 best_at, 시각 모름은 맨 뒤
+        // 최근순은 기록 시각 best_at으로 정하고, 시각 모름은 맨 뒤에 둡니다.
         expect(mocks.findMany.mock.calls[0][0].orderBy[0]).toEqual({
             bestAt: { sort: "desc", nulls: "last" },
         });
@@ -153,7 +156,7 @@ describe("profile records tab", () => {
     });
 
     it("shows the KST minute and treats an unknown record time as no date", () => {
-        // 옛 「1970-01-01 09:00」 자리표시는 best_at 이 NULL
+        // 옛 `1970-01-01 09:00` 자리표시는 best_at이 NULL 입니다.
         expect(recordPlayedAt(null)).toBeNull();
         expect(recordPlayedAt(new Date("2025-03-13T11:34:00Z"))).toBe(
             "2025-03-13 20:34"

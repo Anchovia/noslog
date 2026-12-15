@@ -6,7 +6,7 @@ import { ANNOUNCEMENT_CONTENT_MAX_LENGTH } from "@/features/announcements/schema
 import type { TierChangeImageData } from "@/features/announcements/schemas/tier-change-image-schema";
 import type { Locale } from "@/lib/i18n/routing";
 
-/** 호출 시 선택한 언어의 getter/setter를 받는다. 업로드를 기다린 뒤 최신 본문에만 덧붙인다. */
+/** 호출할 때 선택한 언어의 getter와 setter를 받습니다. 업로드를 기다린 뒤 최신 본문에만 덧붙입니다. */
 export async function attachTierChangeImage({
     file,
     data,
@@ -31,7 +31,7 @@ export async function attachTierChangeImage({
     });
 }
 
-/** 이미지 양식과 관계없이 첨부를 시작한 언어의 최신 본문을 보존한다. */
+/** 이미지 양식과 관계없이 첨부를 시작한 언어의 최신 본문을 보존합니다. */
 export async function attachAnnouncementImage({
     file,
     alt,

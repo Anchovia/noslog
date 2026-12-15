@@ -1,9 +1,6 @@
 import PageContainer, { PageHeading } from "@/components/layout/page-container";
 import { StatusMessage } from "@/components/ui/status-message";
-import {
-    eventDateInput,
-    type EventStatus,
-} from "@/features/events/schemas/event-schema";
+import { eventDateInput } from "@/features/events/schemas/event-schema";
 import type { getOwnEvent } from "@/features/events/server/event-service";
 import { getPollInput } from "@/features/polls/server/poll-service";
 import { getServerI18n } from "@/lib/i18n/server";
@@ -15,7 +12,7 @@ import EventEditor from "./event-editor";
 type OwnEvent = NonNullable<Awaited<ReturnType<typeof getOwnEvent>>>;
 const WEEK_MS = 6 * 24 * 60 * 60 * 1000;
 
-// 글쓰기, 고치기 페이지: 수정 요청, 반려 사유는 편집 화면 맨 위
+// 글쓰기와 고치기 페이지입니다. 수정 요청과 반려 사유는 편집 화면 맨 위에 둡니다.
 export default async function EventEditorPage({
     event,
     eligible,
@@ -26,7 +23,7 @@ export default async function EventEditorPage({
     const { t } = await getServerI18n();
     const saved = event ? await getPollInput({ eventId: event.id }) : null;
     const poll = saved ? { input: saved.input, votes: saved.votes } : null;
-    const status = event?.status as EventStatus | undefined;
+    const status = event?.status;
     const today = new Date();
     const values = event
         ? {
@@ -88,7 +85,7 @@ export default async function EventEditorPage({
                     <p className="nl-body nl-muted">
                         {t("events.rejected.body")}
                     </p>
-                    {/* 반려된 글은 고칠 수 없으니 남는 동작은 삭제 하나 */}
+                    {/* 반려된 글은 고칠 수 없으니 남는 동작은 삭제 하나입니다. */}
                     <EventDeleteButton
                         id={event.id}
                         title={event.title}

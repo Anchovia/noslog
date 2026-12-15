@@ -1,10 +1,10 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
-import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import ActionButton from "@/components/ui/action-button";
+import useCopied from "@/lib/hooks/use-copied";
 
 export default function AnnouncementCodeBlock({
     language,
@@ -13,15 +13,10 @@ export default function AnnouncementCodeBlock({
 }: {
     language: string | null;
     code: string;
-    // LocaleProvider 없이 렌더되는 곳(테스트)에서도 그려지게 서버가 문구를 넘긴다
+    // LocaleProvider 없이 렌더되는 곳(테스트)에서도 그려지게 서버가 문구를 넘깁니다.
     labels: { copy: string; copied: string; failed: string };
 }) {
-    const [copied, setCopied] = useState(false);
-    useEffect(() => {
-        if (!copied) return;
-        const timer = window.setTimeout(() => setCopied(false), 2000);
-        return () => window.clearTimeout(timer);
-    }, [copied]);
+    const [copied, markCopied] = useCopied();
     return (
         <div className="nl-code-block">
             <div className="nl-code-block__head">
@@ -33,10 +28,9 @@ export default function AnnouncementCodeBlock({
                     size="icon-sm"
                     aria-label={copied ? labels.copied : labels.copy}
                     onClick={() => {
-                        void navigator.clipboard.writeText(code).then(
-                            () => setCopied(true),
-                            () => toast.error(labels.failed)
-                        );
+                        void navigator.clipboard
+                            .writeText(code)
+                            .then(markCopied, () => toast.error(labels.failed));
                     }}
                 >
                     {copied ? (

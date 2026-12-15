@@ -31,7 +31,7 @@ import useMediaQuery from "@/lib/hooks/use-media-query";
 type ListResult = NonNullable<
     Awaited<ReturnType<typeof listMusecatArcadesAction>>
 >;
-/** 기준 위치: 어디서 왔는지에 따라 캡션이 바뀐다(내 위치 = 가까운 순, 나머지 = 「○○ 기준」) */
+/** 기준 위치입니다. 어디서 왔는지에 따라 캡션이 바뀝니다(내 위치는 가까운 순이고 나머지는 지역 이름 기준입니다). */
 interface Origin {
     lat: number;
     lon: number;
@@ -40,7 +40,7 @@ interface Origin {
 }
 type Point = { latitude: number; longitude: number };
 
-/** 마지막 기준 위치는 이 기기에만: 주소, 서버에 남기지 않는다 */
+/** 마지막 기준 위치는 이 기기에만 남기고 주소와 서버에는 남기지 않습니다. */
 const LOCATION_KEY = "noslog.musecat.origin";
 
 function readOrigin(): Origin | null {
@@ -60,17 +60,17 @@ function writeOrigin(origin: Origin) {
     try {
         window.localStorage.setItem(LOCATION_KEY, JSON.stringify(origin));
     } catch {
-        // 저장이 막힌 브라우저: 이번 방문에만 쓴다
+        // 저장이 막힌 브라우저에서는 이번 방문에만 씁니다.
     }
 }
 
 /**
- * 뮤즈캣 오락실 목록(위치 정하기: 구글 지도, 카카오맵, 스타벅스 코리아 실측, Google Store Locator 모범 사례).
- * 목록은 바로 보인다: 처음 기준 = 이 기기의 마지막 위치, 없으면 접속 지역(IP), 서울.
- * 내 위치 = 지도 오른쪽 아래 조준선 하나(누를 때 권한, 바로 적용, 확인 버튼이 없다), 직접 고르기 = 검색칸, 지도를 옮긴 뒤 「이 지역에서 검색」.
- * 거부되면 조준선에 사선 + 검색칸 아래 한 줄(색 상자가 없다).
- * 배치(검색칸 자리 안 2: 구글 지도 홈, Bing, 다방, 올리브영 / 스타벅스 코리아, 이디야): 1056 미만은 지도가 화면을 채우고 검색이 지도 위에 떠 있으며
- * 목록은 오락실 찾기와 같은 아래 시트(공용 ArcadeMapSheet), 1056 이상은 화면 폭 지도 위에 왼쪽 패널(제목, 검색, 칩, 목록). 값은 모두 토큰, 공용 부품
+ * 뮤즈캣 오락실 목록입니다(위치 정하기는 구글 지도, 카카오맵, 스타벅스 코리아 실측과 Google Store Locator 모범 사례를 따릅니다).
+ * 목록은 바로 보입니다. 처음 기준은 이 기기의 마지막 위치이고, 없으면 접속 지역(IP), 그것도 없으면 서울입니다.
+ * 내 위치는 지도 오른쪽 아래의 조준선 하나로 정하며 누를 때 권한을 묻고 바로 적용하므로 확인 버튼이 없습니다. 직접 고르기는 검색칸과 지도를 옮긴 뒤 이 지역에서 검색으로 합니다.
+ * 거부되면 조준선에 사선을 긋고 검색칸 아래에 한 줄을 보여 줍니다(색 상자는 없습니다).
+ * 배치는 검색칸 자리 안 2를 따릅니다(구글 지도 홈, Bing, 다방, 올리브영, 스타벅스 코리아, 이디야). 1056 미만에서는 지도가 화면을 채우고 검색이 지도 위에 떠 있으며
+ * 목록은 오락실 찾기와 같은 아래 시트(공용 ArcadeMapSheet)입니다. 1056 이상에서는 화면 폭 지도 위에 왼쪽 패널(제목, 검색, 칩, 목록)을 둡니다. 값은 모두 토큰과 공용 부품을 씁니다.
  */
 export default function MusecatArcadeListPage({
     appKey,
@@ -104,13 +104,13 @@ export default function MusecatArcadeListPage({
     const [result, setResult] = useState<ListResult | null>(null);
     const [failed, setFailed] = useState(false);
     const [busy, startTransition] = useTransition();
-    // 핀을 누르면 고르기: 폰은 시트에 그 줄 하나, 넓은 화면은 패널에서 그 줄로. 줄을 누르면 상세
+    // 핀을 누르면 그 줄을 고릅니다. 폰은 시트에 그 줄 하나를 보여 주고 넓은 화면은 패널에서 그 줄을 고릅니다. 줄을 누르면 상세로 갑니다.
     const [selectedId, setSelectedId] = useState<number | null>(null);
-    // 영업 상태 기준 시각: 목록을 받은 뒤에만 그리므로 첫 그림과 어긋나지 않는다
+    // 영업 상태 기준 시각은 목록을 받은 뒤에만 그리므로 첫 그림과 어긋나지 않습니다.
     const [now] = useState(() => new Date());
     const seq = useRef(0);
     const bodyRef = useRef<HTMLDivElement>(null);
-    // 안 2: 1056 미만은 지도 가득 + 위에 떠 있는 검색 + 아래 시트 목록, 1056 이상은 지도 위 왼쪽 패널
+    // 안 2에서 1056 미만은 지도를 가득 채우고 그 위에 검색이 떠 있으며 아래 시트에 목록을 둡니다. 1056 이상은 지도 위 왼쪽 패널에 둡니다.
     const wide = useMediaQuery("(min-width: 1056px)");
     const [mapState, setMapState] = useState<"loading" | "ready" | "error">(
         "loading"
@@ -120,10 +120,10 @@ export default function MusecatArcadeListPage({
     const regionNames = new Intl.DisplayNames([locale], { type: "region" });
 
     useEffect(() => {
-        // 이 기기에 저장된 마지막 기준 위치가 있으면 그것부터(브라우저에만 있어 그린 뒤에 읽는다)
+        // 이 기기에 저장된 마지막 기준 위치가 있으면 그것부터 씁니다(브라우저에만 있어서 그린 뒤에 읽습니다).
         const saved = readOrigin();
         if (saved) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
+            // eslint-disable-next-line react-hooks/set-state-in-effect -- 저장된 기준 위치는 브라우저에만 있어서 그린 뒤 효과에서 읽어 상태에 넣습니다
             setOrigin(saved);
             seq.current += 1;
             setCenterRequest({
@@ -162,7 +162,7 @@ export default function MusecatArcadeListPage({
             seq: seq.current,
         });
     }
-    // 조준선: 누르는 순간 권한을 묻고, 받으면 바로 내 위치, 가까운 순(Apple HIG, web.dev: 쓰려는 순간에 묻기)
+    // 조준선을 누르는 순간 권한을 묻고, 받으면 바로 내 위치와 가까운 순으로 바꿉니다(Apple HIG와 web.dev가 말하는 쓰려는 순간에 묻기입니다).
     function locateMe() {
         if (locate === "busy") return;
         if (!navigator.geolocation || !window.isSecureContext) {
@@ -195,7 +195,7 @@ export default function MusecatArcadeListPage({
             { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 }
         );
     }
-    // 검색: 고르면 바로 그 위치(확인 버튼이 없다)
+    // 검색에서 고르면 바로 그 위치로 바꿉니다(확인 버튼이 없습니다).
     async function search() {
         const text = query.trim();
         if (!text) return;
@@ -215,7 +215,7 @@ export default function MusecatArcadeListPage({
             source: "search",
         });
     }
-    // 지도를 옮긴 뒤 「이 지역에서 검색」: 보이는 범위의 가운데를 기준으로
+    // 지도를 옮긴 뒤 이 지역에서 검색하면 보이는 범위의 가운데를 기준으로 삼습니다.
     async function searchArea(bounds: ArcadeBounds) {
         const lat = (bounds.north + bounds.south) / 2;
         const lon = (bounds.east + bounds.west) / 2;
@@ -229,7 +229,7 @@ export default function MusecatArcadeListPage({
             : km < 1
               ? `${Math.round(km * 1000)}m`
               : `${km.toLocaleString(locale, { maximumFractionDigits: 1 })}km`;
-    // 목록 위 「◎ 위치 ○○」 줄(카카오맵 목록 그대로: 위치 라벨 + 지금 기준 위치, 개수 문장이 없다)
+    // 목록 위 위치 줄은 카카오맵 목록을 그대로 따릅니다. 위치 라벨과 지금 기준 위치를 보여 주고 개수 문장은 없습니다.
     const place =
         origin.source === "device"
             ? t("musecat.list.whereDevice")
@@ -296,7 +296,7 @@ export default function MusecatArcadeListPage({
                 sheet={sheet}
                 onSheetChange={setSheet}
                 toggleLabel={t("musecat.list.sheet")}
-                // 내린 시트는 줄 두 개까지(하나뿐이면 그 줄)
+                // 내린 시트에는 줄을 두 개까지 보여 줍니다(하나뿐이면 그 줄만 보여 줍니다).
                 peekSelector=".nl-musecat-lines > li:nth-child(2), .nl-musecat-lines > li:only-child, [data-sheet-peek]"
                 measureKey={`${items.length}-${regionEntries.length}-${countryEntries.length}-${locateError ?? ""}`}
                 bodyRef={bodyRef}
@@ -342,7 +342,7 @@ export default function MusecatArcadeListPage({
                     </>
                 }
             >
-                {/* 나라가 하나면 칩 줄을 두지 않는다, 칩에 개수를 넣지 않는다(요약 줄 하나로) */}
+                {/* 나라가 하나면 칩 줄을 두지 않고 칩에 개수를 넣지 않습니다(요약 줄 하나로 보여 줍니다). */}
                 {countryEntries.length > 1 ? (
                     <FilterChips
                         label={t("musecat.list.countries")}
@@ -434,7 +434,7 @@ export default function MusecatArcadeListPage({
                                 totalPages={result.lastPage}
                                 onPageChange={(value) => {
                                     setPage(value);
-                                    // 쪽을 넘기면 목록 맨 위부터
+                                    // 쪽을 넘기면 목록 맨 위로 되돌립니다.
                                     bodyRef.current?.scrollTo({ top: 0 });
                                 }}
                                 busy={busy}

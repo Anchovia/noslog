@@ -10,7 +10,7 @@ import useMediaQuery from "@/lib/hooks/use-media-query";
 
 import type { FullscreenMode } from "./useFullscreen";
 
-/** 채보 뷰어 머리 줄: 왼쪽 「시각 / 길이」 칩(폰 폭 672 미만은 인라인, 전체화면 모두 칩을 그리지 않는다), 오른쪽 끝 도구(의견 말풍선, 보기 전환), 전체화면. 폰 폭은 말풍선이 줄 왼쪽 끝, 보기 전환, 전체화면이 오른쪽 끝. 낙하형, 전체 악보가 같이 쓴다 */
+/** 채보 뷰어 머리 줄입니다. 왼쪽에는 시각과 길이 칩을 두고(폰 폭 672 미만은 인라인으로 두며 전체화면에서는 모두 칩을 그리지 않습니다) 오른쪽 끝에는 도구(의견 말풍선, 보기 전환)와 전체화면을 둡니다. 폰 폭에서는 말풍선이 줄 왼쪽 끝에 가고 보기 전환과 전체화면이 오른쪽 끝에 갑니다. 낙하형과 전체 악보가 같이 씁니다. */
 export default function ChartViewerHead({
     currentMs,
     durationMs,
@@ -26,10 +26,10 @@ export default function ChartViewerHead({
         active: boolean;
         toggle: () => Promise<void>;
     };
-    /** 의견 말풍선: 672 이상은 도구 묶음 맨 앞, 폰 폭은 줄 왼쪽 끝 */
+    /** 의견 말풍선은 672 이상에서 도구 묶음 맨 앞에 오고 폰 폭에서는 줄 왼쪽 끝에 옵니다. */
     toolsStart?: ReactNode;
     toolsEnd?: ReactNode;
-    /** 낙하형 전체화면: 하단 막대가 시각, 전체화면을 가지므로 머리에서는 뺀다 */
+    /** 낙하형 전체화면은 하단 막대가 시각과 전체화면을 가지므로 머리에서는 뺍니다. */
     hideTimeAndFullscreen?: boolean;
 }) {
     const t = useTranslations();

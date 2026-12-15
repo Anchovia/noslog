@@ -21,7 +21,7 @@ import { getServerI18n } from "@/lib/i18n/server";
 
 import { EventBanner, eventPeriod } from "./event-parts";
 
-// 이벤트 목록: 「소식」 입구 탭 아래 상태 칩(진행 중, 예정, 종료) + 배너 카드. 칩이 상태를 말하므로 카드엔 상태 태그가 없다
+// 이벤트 목록은 소식 입구 탭 아래 상태 칩(진행 중, 예정, 종료)과 배너 카드로 이룹니다. 칩이 상태를 말하므로 카드에는 상태 태그가 없습니다.
 export default async function EventBoard({
     phase,
     board,
@@ -44,7 +44,7 @@ export default async function EventBoard({
     const newPath = localizePath("/events/new", locale);
     return (
         <PageContainer className="nl-events">
-            {/* 로그아웃이면 제목 줄 끝 「로그인하고 글쓰기 ›」, 쓸 자격이 없으면 「글쓰기」 를 두지 않고 설명 문장도 두지 않는다 */}
+            {/* 로그아웃이면 제목 줄 끝에 로그인하고 글쓰기 링크를 두고, 쓸 자격이 없으면 글쓰기 링크도 설명 문장도 두지 않습니다. */}
             <PageHeading
                 title={t("news.title")}
                 action={

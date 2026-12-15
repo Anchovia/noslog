@@ -15,7 +15,7 @@ import {
     settingsPrivacySchema,
 } from "@/features/settings/schemas/settings-schema";
 
-// 번역 허용을 켤 때 창에 알리는 국외 이전 항목(「개인정보 보호법」 제17조, 제28조의8). emphasis = 시행령 제17조 제3항의 중요한 내용
+// 번역 허용을 켤 때 창에 알리는 국외 이전 항목입니다(개인정보 보호법 제17조와 제28조의8). emphasis는 시행령 제17조 제3항의 중요한 내용입니다.
 const TRANSLATION_CONSENT_ROWS = [
     { row: "recipient", emphasis: true },
     { row: "contact", emphasis: false },
@@ -27,8 +27,8 @@ const TRANSLATION_CONSENT_ROWS = [
 ] as const;
 
 /**
- * 공개 설정: 치지직, Discord, YouTube 식 스위치 줄, 누르면 바로 저장. 저장 버튼은 없다.
- * 한 번에 하나씩 저장하고, 실패하면 스위치를 되돌리고 알린다
+ * 공개 설정은 치지직, Discord, YouTube 식 스위치 줄이며 누르면 바로 저장합니다. 저장 버튼은 없습니다.
+ * 한 번에 하나씩 저장하고 실패하면 스위치를 되돌리고 알립니다.
  */
 export default function PrivacySettings({
     initialValues,
@@ -42,7 +42,7 @@ export default function PrivacySettings({
     const [saving, setSaving] = useState(false);
     const [saved, setSaved] = useState("");
     const [error, setError] = useState("");
-    // 실패한 한 번을 「다시 시도」 로 그대로 다시 보낸다
+    // 실패한 한 번을 다시 시도로 그대로 다시 보냅니다.
     const [failed, setFailed] = useState<{
         key: keyof SettingsPrivacyValues;
         next: boolean;
@@ -50,7 +50,7 @@ export default function PrivacySettings({
     const busy = useRef(false);
     const [consentOpen, setConsentOpen] = useState(false);
     const translationSwitch = useRef<HTMLButtonElement>(null);
-    // 번역 허용은 켤 때만 동의 창을 거친다. 끌 때와 다른 공개 설정은 바로 저장한다
+    // 번역 허용은 켤 때만 동의 창을 거칩니다. 끌 때와 다른 공개 설정은 바로 저장합니다.
     function request(key: keyof SettingsPrivacyValues, next: boolean) {
         if (key === "allowTranslation" && next) {
             if (!busy.current) setConsentOpen(true);
@@ -141,7 +141,7 @@ export default function PrivacySettings({
                     </div>
                 ))}
             </div>
-            {/* 저장 상태는 이 한 곳: 저장 중, 저장된다, 실패 + 다시 시도 */}
+            {/* 저장 상태는 이 한 곳에서 저장 중, 저장됨, 실패와 다시 시도로 보여 줍니다. */}
             {error ? (
                 <StatusMessage
                     tone="quiet"

@@ -9,9 +9,9 @@ import {
 } from "@/features/achievements/achievement-definitions";
 
 /**
- * 업적 페이지 정렬(악곡, 서열표와 같은 결과 줄의 SortMenu): 분류 순(기본), 높은 등급 순,
- * 최근 달성 순, 희귀한 순(얻은 등급의 달성 인원 적은 순), 다음 단계에 가까운 순(본인만, 진행 비율 높은 순).
- * 못 얻은 업적은 분류, 등급, 최근, 희귀 정렬에서 뒤로, 같은 값끼리는 분류 순.
+ * 업적 페이지 정렬(악곡, 서열표와 같은 결과 줄의 SortMenu)은 분류 순(기본), 높은 등급 순,
+ * 최근 달성 순, 희귀한 순(얻은 등급의 달성 인원 적은 순), 다음 단계에 가까운 순(본인만, 진행 비율 높은 순)이 있습니다.
+ * 못 얻은 업적은 분류, 등급, 최근, 희귀 정렬에서 뒤로 보내고 같은 값끼리는 분류 순으로 둡니다.
  */
 export const ACHIEVEMENT_SORTS = [
     "category",
@@ -35,7 +35,7 @@ export function sortAchievementDefinitions(
         ])
     );
     const highest = highestAchievementTiers(records.earned);
-    // 분류 순: 얻은 업적 먼저, 그 안에서 정의 순서
+    // 분류 순은 얻은 업적이 먼저이고 그 안에서 정의 순서를 따릅니다.
     const byCategory = (a: AchievementDefinition, b: AchievementDefinition) =>
         Number(!highest.has(a.key)) - Number(!highest.has(b.key)) ||
         (order.get(a.key) ?? 0) - (order.get(b.key) ?? 0);
@@ -55,13 +55,13 @@ export function sortAchievementDefinitions(
         }
         if (sort === "rare") {
             if (!tier) return null;
-            // 적을수록 앞: 음수로 뒤집어 「큰 값이 앞」 에 맞춘다
+            // 적을수록 앞이라서 음수로 뒤집어 큰 값이 앞인 정렬에 맞춥니다.
             return -(
                 records.recipients[recipientKey(definition.key, tier)] ??
                 Number.MAX_SAFE_INTEGER
             );
         }
-        // closest: 다음 단계가 남아 있는 것만, 진행 비율 높은 순(본인에게만 값이 있다)
+        // closest는 다음 단계가 남아 있는 것만 진행 비율 높은 순으로 놓습니다(본인에게만 값이 있습니다)
         if (!metrics) return null;
         const progress = achievementProgress(
             definition,

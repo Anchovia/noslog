@@ -22,8 +22,8 @@ export default function OrdinaryError({
     useEffect(() => {
         if (!preserved) recordClientError(error, "ordinary-error-boundary");
     }, [error, preserved]);
-    // The locked experiences must reach the original parent boundary, including
-    // its original shell replacement, rather than this new nested boundary.
+    // 잠긴 화면의 오류는 이 중첩 경계가 아니라 원래 부모 경계(원래 셸 교체 포함)까지
+    // 올라가야 합니다.
     if (preserved) throw error;
     return (
         <RecoveryContent

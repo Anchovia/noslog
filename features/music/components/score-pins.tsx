@@ -5,7 +5,7 @@ import { useLocale } from "@/components/i18n/locale-provider";
 import Avatar from "@/components/ui/avatar";
 import type { ChartScorePlayer } from "@/features/music/schemas/chart-ranking-schema";
 
-/** 이 거리(px)보다 가까운 핀은 대표 한 명 + 「+N」 으로 묶는다. 핀 폭 28 + 사진 사이 간격 */
+/** 이 거리(px)보다 가까운 핀은 대표 한 명과 `+N`으로 묶습니다. 핀 폭 28에 사진 사이 간격을 더한 값입니다. */
 const CLUSTER_DISTANCE = 52;
 
 interface PinGroup {
@@ -17,8 +17,8 @@ interface PinGroup {
 }
 
 /**
- * 점수가 높은 순으로 훑으며 가까운 핀을 묶는다. 사진끼리 겹치지 않게 나도 같은 거리 규칙을 따른다.
- * 내가 이웃과 묶이면 그 핀의 대표가 나가 되고 나머지는 「+N」 으로 접힌다(내 자리는 늘 보인다)
+ * 점수가 높은 순으로 훑으며 가까운 핀을 묶습니다. 사진끼리 겹치지 않게 나도 같은 거리 규칙을 따릅니다.
+ * 내가 이웃과 묶이면 그 핀의 대표가 나가 되고 나머지는 `+N`으로 접힙니다(내 자리는 늘 보입니다).
  */
 export function groupPins(
     players: ChartScorePlayer[],
@@ -42,7 +42,7 @@ export function groupPins(
             continue;
         }
         if (me) {
-            // 내가 낀 핀은 내 사진, 내 자리로: 같이 묶인 사람은 「+N」 안에 남는다
+            // 내가 낀 핀은 내 사진을 내 자리에 두고, 같이 묶인 사람은 `+N` 안에 남깁니다.
             group.key = String(player.user_id);
             group.x = at;
             group.me = true;
@@ -53,9 +53,9 @@ export function groupPins(
 }
 
 /**
- * 점수 자 위 사진 핀: 핀 끝이 자 위 점수 자리를 가리킨다. 핀 줄은 한 줄 고정(높이에 뜻이 없다).
- * 가까운 사람은 가장 높은 점수의 대표 + 「+N」, 내가 끼면 대표가 나(크게, 노랑). 누르면 창을 열지 않고 바로 그 사람 순위 줄로
- * (사람이 많아지면 창이 오히려 불편하다)
+ * 점수 자 위 사진 핀입니다. 핀 끝이 자 위 점수 자리를 가리키고, 핀 줄은 한 줄 고정입니다(높이에 뜻이 없습니다).
+ * 가까운 사람은 가장 높은 점수의 대표와 `+N`으로 묶고, 내가 끼면 대표가 나(크게, 노랑)입니다. 누르면 창을 열지 않고 바로 그 사람 순위 줄로 갑니다
+ * (사람이 많아지면 창이 오히려 불편하기 때문입니다).
  */
 export default function ScorePins({
     players,
@@ -69,17 +69,17 @@ export default function ScorePins({
     players: ChartScorePlayer[];
     meId: number | null;
     x: (score: number) => number;
-    /** 핀 줄은 점수 자 한 줄에 고정: 높이에는 뜻이 없다 */
+    /** 핀 줄은 점수 자 한 줄에 고정하며 높이에는 뜻이 없습니다. */
     y: number;
     /** 점수 자 폭 */
     width: number;
-    /** 끝 핀을 자 안쪽으로 당기는 거리: 사진이 자 밖으로 넘치지 않게. 점은 제자리에 둔다 */
+    /** 끝 핀을 자 안쪽으로 당기는 거리이며 사진이 자 밖으로 넘치지 않게 합니다. 점은 제자리에 둡니다. */
     inset: number;
     onShowPlayer: (player: ChartScorePlayer) => void;
 }) {
     const t = useTranslations();
     const locale = useLocale();
-    // 묶음은 점수 자리로 정하고, 그린 자리만 양 끝에서 안쪽으로 당긴다
+    // 묶음은 점수 자리로 정하고, 그린 자리만 양 끝에서 안쪽으로 당깁니다.
     const groups = groupPins(players, meId, x).map((group) => ({
         ...group,
         x: Math.min(Math.max(group.x, inset), Math.max(inset, width - inset)),
@@ -87,7 +87,7 @@ export default function ScorePins({
     }));
     return (
         <div className="nl-score-pins">
-            {/* 나를 맨 앞에: DOM 순서 = 겹칠 때 위 */}
+            {/* 나를 맨 앞에 둡니다. DOM 순서가 겹칠 때 위가 되기 때문입니다. */}
             {[...groups]
                 .sort((a, b) => Number(a.me) - Number(b.me))
                 .map((group) => {

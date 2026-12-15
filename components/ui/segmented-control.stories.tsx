@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
+
+import { useStoryState } from "@/.storybook/use-story-state";
 
 import { SegmentedControl } from "./segmented-control";
 
@@ -18,15 +19,12 @@ const meta = {
         ],
     },
     render: function Render(args) {
-        const [value, setValue] = useState(args.value);
+        const [value, , sync] = useStoryState(args.value);
         return (
             <SegmentedControl
                 {...args}
                 value={value}
-                onValueChange={(next) => {
-                    setValue(next);
-                    args.onValueChange(next);
-                }}
+                onValueChange={sync(args.onValueChange)}
             />
         );
     },
@@ -57,7 +55,7 @@ export const KeyboardNavigation: Story = {
         await expect(all).toHaveFocus();
         await userEvent.keyboard("{End}{ArrowRight}");
         await expect(all).toHaveFocus();
-        // 키 포커스 선은 링 2 + 바깥 간격 2(세그먼트 칸도 공용 포커스)
+        // 키 포커스 선은 링 2와 바깥 간격 2입니다(세그먼트 칸도 공용 포커스).
         await expect(getComputedStyle(all).outlineStyle).toBe("solid");
         await expect(getComputedStyle(all).outlineOffset).toBe("2px");
     },

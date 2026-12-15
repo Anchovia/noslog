@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 
-import IntentLink from "@/components/ui/intent-link";
-import {
-    privacyHistoryCopy,
-    privacyVersionPeriod,
-} from "@/features/privacy/content/privacy-content";
+import PolicyHistoryList from "@/features/privacy/components/policy-history-list";
+import { privacyHistoryCopy } from "@/features/privacy/content/privacy-content";
 import { TERMS_PREVIOUS_VERSIONS } from "@/features/terms/content/terms-content";
 import { localizePath } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
@@ -17,31 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
         path: localizePath("/terms/history", locale),
     });
 }
-export default async function TermsHistoryPage() {
-    const { locale } = await getServerI18n();
-    const copy = privacyHistoryCopy[locale];
+
+export default function TermsHistoryPage() {
     return (
-        <div className="nl-privacy-history">
-            <h1 className="nl-page-title">{copy.title}</h1>
-            {TERMS_PREVIOUS_VERSIONS.length > 0 ? (
-                <ul className="nl-privacy-history__list nl-body">
-                    {TERMS_PREVIOUS_VERSIONS.map((version) => (
-                        <li key={version.id}>
-                            <IntentLink
-                                className="nl-link nl-text-link--underlined"
-                                href={localizePath(
-                                    `/terms/history/${version.id}`,
-                                    locale
-                                )}
-                            >
-                                {privacyVersionPeriod(version, locale)}
-                            </IntentLink>
-                        </li>
-                    ))}
-                </ul>
-            ) : (
-                <p className="nl-body nl-muted">{copy.empty}</p>
-            )}
-        </div>
+        <PolicyHistoryList
+            versions={TERMS_PREVIOUS_VERSIONS}
+            basePath="/terms/history"
+        />
     );
 }

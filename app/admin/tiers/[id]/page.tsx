@@ -53,7 +53,7 @@ export default async function EditTierListPage({
 
     const tierList = await getAdminTierList(tierListId);
     if (!tierList) notFound();
-    // 지금 쓰는 서열표만 편집. 모드별 목록에서 빠진 목표 표(Recital S, FC 등)는 보관 서열표로 다룬다
+    // 지금 쓰는 서열표만 편집합니다. 모드별 목록에서 빠진 목표 표(Recital S, FC 등)는 보관 서열표로 다룹니다.
     const current = isCurrentTierScope(tierList.mode, tierList.goal);
 
     const keyword = (query.q ?? "").trim().slice(0, 100);
@@ -61,7 +61,7 @@ export default async function EditTierListPage({
         ? (query.difficulty as TierDifficulty)
         : "";
     const level = isTierLevelFilter(query.level ?? "") ? query.level! : "";
-    // 공개 악곡 필터와 같은 6개 카테고리(pops, anime, BM, Org, Var, Cl/Jz). DB 값과 표기가 같다
+    // 공개 악곡 필터와 같은 6개 카테고리(pops, anime, BM, Org, Var, Cl/Jz)입니다. DB 값과 표기가 같습니다.
     const category = normalizeMusicCategory(query.category ?? "") ?? "";
     const requestedPage = Number(query.page);
     const page =
@@ -140,7 +140,7 @@ export default async function EditTierListPage({
         <div className="flex flex-col gap-nl-24 py-nl-24">
             <AdminCrumb>{tierList.title}</AdminCrumb>
             <section className="flex items-start gap-nl-12">
-                {/* 관리자 악곡 상세와 같은 뒤로가기 */}
+                {/* 관리자 악곡 상세와 같은 뒤로가기입니다. */}
                 <Link
                     href="/admin/tiers"
                     aria-label="서열표 목록으로 이동"
