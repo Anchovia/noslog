@@ -38,13 +38,7 @@ import {
 } from "@/features/music/schemas/music-admin-schema";
 import type { AdminMusicChart } from "@/features/music/types/music-admin";
 import { applyFormActionFailure, applyFormRootError } from "@/lib/forms/errors";
-
-const difficultyColor: Record<string, string> = {
-    normal: "text-nl-difficulty-normal",
-    hard: "text-nl-difficulty-hard",
-    expert: "text-nl-difficulty-expert",
-    real: "text-nl-difficulty-real",
-};
+import { DIFFICULTY_TEXT_COLORS } from "@/lib/music/difficulty";
 
 function FieldError({ message }: { message?: string }) {
     return (
@@ -390,7 +384,8 @@ function ChartMetadataRow({ chart, musicIndex }: ChartMetadataFormProps) {
             <td>
                 <span
                     className={
-                        "capitalize " + (difficultyColor[difficulty] ?? "")
+                        "capitalize " +
+                        (DIFFICULTY_TEXT_COLORS[difficulty] ?? "")
                     }
                 >
                     {chart.difficulty}

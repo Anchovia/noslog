@@ -1,3 +1,5 @@
+import { DIFFICULTY_TEXT_COLORS } from "@/lib/music/difficulty";
+
 import type {
     TierBandData,
     TierDropData,
@@ -5,20 +7,13 @@ import type {
     TierEntryPlacement,
 } from "./tier-board-types";
 
-const DIFFICULTY_COLORS: Record<string, string> = {
-    normal: "text-nl-difficulty-normal",
-    hard: "text-nl-difficulty-hard",
-    expert: "text-nl-difficulty-expert",
-    real: "text-nl-difficulty-real",
-};
-
 const DIFFICULTY_BORDERS: Record<string, string> = {
     expert: "border-nl-difficulty-expert",
     real: "border-nl-difficulty-real",
 };
 
 export function getTierDifficultyColor(difficulty: string) {
-    return DIFFICULTY_COLORS[difficulty.toLowerCase()];
+    return DIFFICULTY_TEXT_COLORS[difficulty.toLowerCase()];
 }
 
 export function getTierDifficultyBorder(difficulty: string) {

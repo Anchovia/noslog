@@ -11,6 +11,14 @@ export const DIFFICULTY_ORDER: Record<Difficulty, number> = {
     Real: 3,
 };
 
+/** 난이도 이름(소문자)별 글자색 클래스입니다. 클래스 이름은 Tailwind가 소스 글자로 읽으니 글자 그대로 둡니다. */
+export const DIFFICULTY_TEXT_COLORS: Record<string, string> = {
+    normal: "text-nl-difficulty-normal",
+    hard: "text-nl-difficulty-hard",
+    expert: "text-nl-difficulty-expert",
+    real: "text-nl-difficulty-real",
+};
+
 export function difficultyKey(difficulty: Difficulty): DifficultyKey {
     return difficulty.toLowerCase() as DifficultyKey;
 }
