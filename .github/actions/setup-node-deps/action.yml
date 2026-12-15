@@ -1,0 +1,13 @@
+name: Setup Node and install dependencies
+description: .node-version 의 Node 를 설치하고 npm 캐시를 쓰며 npm ci 로 의존성을 설치합니다. 호출하기 전에 checkout 이 먼저 필요합니다.
+
+runs:
+    using: composite
+    steps:
+        # 해시는 actions/setup-node v7.0.0 로 고정했습니다.
+        - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+          with:
+              node-version-file: .node-version
+              cache: npm
+        - run: npm ci
+          shell: bash

@@ -30,12 +30,7 @@ jobs:
         steps:
             # 해시는 actions/checkout v7.0.1 로 고정했습니다.
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-            # 해시는 actions/setup-node v7.0.0 로 고정했습니다.
-            - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
-              with:
-                  node-version-file: .node-version
-                  cache: npm
-            - run: npm ci
+            - uses: ./.github/actions/setup-node-deps
             - name: ESLint
               run: npm run lint
             - name: Typecheck
@@ -76,12 +71,7 @@ jobs:
         steps:
             # 해시는 actions/checkout v7.0.1 로 고정했습니다.
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-            # 해시는 actions/setup-node v7.0.0 로 고정했습니다.
-            - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
-              with:
-                  node-version-file: .node-version
-                  cache: npm
-            - run: npm ci
+            - uses: ./.github/actions/setup-node-deps
             - name: Migrate test database
               run: npx prisma migrate deploy
               env:
@@ -103,12 +93,7 @@ jobs:
         steps:
             # 해시는 actions/checkout v7.0.1 로 고정했습니다.
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-            # 해시는 actions/setup-node v7.0.0 로 고정했습니다.
-            - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
-              with:
-                  node-version-file: .node-version
-                  cache: npm
-            - run: npm ci
+            - uses: ./.github/actions/setup-node-deps
             - name: Component interactions and accessibility
               run: npm run test:storybook
             - name: Build Storybook
@@ -142,12 +127,7 @@ jobs:
         steps:
             # 해시는 actions/checkout v7.0.1 로 고정했습니다.
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-            # 해시는 actions/setup-node v7.0.0 로 고정했습니다.
-            - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
-              with:
-                  node-version-file: .node-version
-                  cache: npm
-            - run: npm ci
+            - uses: ./.github/actions/setup-node-deps
             - name: Prepare e2e database
               run: |
                   npm run db:migrate:deploy
