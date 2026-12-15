@@ -23,6 +23,11 @@ import { sendAnalytics } from "@/lib/analytics-client";
 import { readTokenPixels } from "@/lib/design-tokens";
 
 type KakaoApi = Awaited<ReturnType<typeof loadKakaoMaps>>;
+type MappedArcade = PublicArcade & { latitude: number; longitude: number };
+
+function hasCoordinates(item: PublicArcade): item is MappedArcade {
+    return item.latitude !== null && item.longitude !== null;
+}
 
 // 목록 카드를 눌렀을 때 옮겨 갈 확대 단계입니다. 동네 골목이 보이고 이웃 핀이 따로 갈라지는 단계입니다.
 const FOCUS_CARD_LEVEL = 4;
@@ -161,14 +166,12 @@ export default function ArcadeDiscoveryMap({
                     scrollwheel: wheelZoom,
                 });
                 mapRef.current = map;
-                const mapped = currentArcades().filter(
-                    (item) => item.latitude !== null && item.longitude !== null
-                );
+                const mapped = currentArcades().filter(hasCoordinates);
                 if (mapped.length) {
                     const bounds = new api.maps.LatLngBounds();
                     mapped.forEach((item) =>
                         bounds.extend(
-                            new api.maps.LatLng(item.latitude!, item.longitude!)
+                            new api.maps.LatLng(item.latitude, item.longitude)
                         )
                     );
                     map.setBounds(bounds);
@@ -186,16 +189,12 @@ export default function ArcadeDiscoveryMap({
                     previousSelected = currentSelected();
                     const projection = map.getProjection();
                     const points = currentArcades()
-                        .filter(
-                            (item) =>
-                                item.latitude !== null &&
-                                item.longitude !== null
-                        )
+                        .filter(hasCoordinates)
                         .map((arcade) => ({
                             ...projection.containerPointFromCoords(
                                 new api.maps.LatLng(
-                                    arcade.latitude!,
-                                    arcade.longitude!
+                                    arcade.latitude,
+                                    arcade.longitude
                                 )
                             ),
                             arcade,
@@ -300,8 +299,8 @@ export default function ArcadeDiscoveryMap({
                                 group.points.forEach((point) =>
                                     bounds.extend(
                                         new api.maps.LatLng(
-                                            point.arcade.latitude!,
-                                            point.arcade.longitude!
+                                            point.arcade.latitude,
+                                            point.arcade.longitude
                                         )
                                     )
                                 );
@@ -310,12 +309,12 @@ export default function ArcadeDiscoveryMap({
                         });
                         const latitude =
                             group.points.reduce(
-                                (sum, point) => sum + point.arcade.latitude!,
+                                (sum, point) => sum + point.arcade.latitude,
                                 0
                             ) / group.points.length;
                         const longitude =
                             group.points.reduce(
-                                (sum, point) => sum + point.arcade.longitude!,
+                                (sum, point) => sum + point.arcade.longitude,
                                 0
                             ) / group.points.length;
                         const overlay = new api.maps.CustomOverlay({
