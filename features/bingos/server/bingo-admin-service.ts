@@ -76,7 +76,7 @@ export async function saveBingo(
         });
     const input = result.data;
 
-    let bingoId = input.id;
+    let bingoId: number;
     try {
         const coverExists = await db.music.count({
             where: { index: input.coverMusicIndex },
@@ -91,17 +91,19 @@ export async function saveBingo(
             };
         }
 
-        await db.$transaction(async (transaction) => {
+        bingoId = await db.$transaction(async (transaction) => {
+            let savedId: number;
             if (input.id !== undefined) {
                 await transaction.bingo.update({
                     where: { id: input.id },
                     data: bingoData(input),
                 });
+                savedId = input.id;
             } else {
                 const created = await transaction.bingo.create({
                     data: bingoData(input),
                 });
-                bingoId = created.id;
+                savedId = created.id;
             }
 
             for (const cell of input.cells) {
@@ -120,14 +122,15 @@ export async function saveBingo(
                 await transaction.bingoCell.upsert({
                     where: {
                         bingoId_position: {
-                            bingoId: bingoId!,
+                            bingoId: savedId,
                             position: cell.position,
                         },
                     },
-                    create: { ...data, bingoId: bingoId! },
+                    create: { ...data, bingoId: savedId },
                     update: data,
                 });
             }
+            return savedId;
         });
     } catch (error) {
         logServerError(error, {
@@ -148,7 +151,7 @@ export async function saveBingo(
             input.id === undefined
                 ? "빙고를 추가했습니다."
                 : "빙고를 저장했습니다.",
-        id: bingoId!,
+        id: bingoId,
     };
 }
 
