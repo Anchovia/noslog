@@ -63,8 +63,8 @@ function privateBlobToken() {
     return token;
 }
 
-// 로그인 확인을 마친 서버 액션에서 이미지 한 장 전용 토큰을 발급합니다.
-export async function createImageUploadToken(
+async function issueImageUploadToken(
+    access: "public" | "private",
     pathnameWithoutExtension: string,
     contentType: string
 ) {
@@ -72,6 +72,7 @@ export async function createImageUploadToken(
 
     const pathname = singleUsePathname(pathnameWithoutExtension, contentType);
     const token = await generateClientTokenFromReadWriteToken({
+        ...(access === "private" ? { token: privateBlobToken() } : {}),
         pathname,
         allowedContentTypes: [contentType],
         maximumSizeInBytes: MAX_IMAGE_SIZE,
@@ -81,23 +82,28 @@ export async function createImageUploadToken(
     return { pathname, token };
 }
 
+// 로그인 확인을 마친 서버 액션에서 이미지 한 장 전용 토큰을 발급합니다.
+export async function createImageUploadToken(
+    pathnameWithoutExtension: string,
+    contentType: string
+) {
+    return issueImageUploadToken(
+        "public",
+        pathnameWithoutExtension,
+        contentType
+    );
+}
+
 // 검정 증빙과 피드백은 공개 URL로 노출되지 않는 별도 Blob Store를 사용합니다.
 export async function createPrivateImageUploadToken(
     pathnameWithoutExtension: string,
     contentType: string
 ) {
-    if (!isImageContentType(contentType)) return null;
-
-    const pathname = singleUsePathname(pathnameWithoutExtension, contentType);
-    const token = await generateClientTokenFromReadWriteToken({
-        token: privateBlobToken(),
-        pathname,
-        allowedContentTypes: [contentType],
-        maximumSizeInBytes: MAX_IMAGE_SIZE,
-        addRandomSuffix: false,
-    });
-
-    return { pathname, token };
+    return issueImageUploadToken(
+        "private",
+        pathnameWithoutExtension,
+        contentType
+    );
 }
 
 const IMAGE_SIGNATURE_BYTES = 12;
@@ -129,21 +135,32 @@ async function hasDeclaredImageBytes(
 }
 
 // 저장 전에 현재 Blob Store의 파일과 경로, 형식, 크기, 파일 머리를 다시 검증합니다.
-export async function isValidImageBlob(url: string, pathnamePrefix: string) {
-    if (!hasBlobHostname(url, "public")) return false;
+async function isValidBlobImage(
+    url: string,
+    pathnamePrefix: string,
+    access: "public" | "private"
+) {
+    if (!hasBlobHostname(url, access)) return false;
 
     try {
-        const blob = await head(url);
+        const blob =
+            access === "private"
+                ? await head(url, { token: privateBlobToken() })
+                : await head(url);
 
         return (
             blob.pathname.startsWith(pathnamePrefix) &&
             isImageContentType(blob.contentType) &&
             blob.size <= MAX_IMAGE_SIZE &&
-            (await hasDeclaredImageBytes(url, "public", blob.contentType))
+            (await hasDeclaredImageBytes(url, access, blob.contentType))
         );
     } catch {
         return false;
     }
+}
+
+export async function isValidImageBlob(url: string, pathnamePrefix: string) {
+    return isValidBlobImage(url, pathnamePrefix, "public");
 }
 
 // 본문 화면이 그리는 폴더는 features/announcements/components/announcement-body.tsx의 BODY_IMAGE_PATHS와 같습니다.
@@ -176,20 +193,7 @@ export async function isValidPrivateImageBlob(
     url: string,
     pathnamePrefix: string
 ) {
-    if (!hasBlobHostname(url, "private")) return false;
-
-    try {
-        const blob = await head(url, { token: privateBlobToken() });
-
-        return (
-            blob.pathname.startsWith(pathnamePrefix) &&
-            isImageContentType(blob.contentType) &&
-            blob.size <= MAX_IMAGE_SIZE &&
-            (await hasDeclaredImageBytes(url, "private", blob.contentType))
-        );
-    } catch {
-        return false;
-    }
+    return isValidBlobImage(url, pathnamePrefix, "private");
 }
 
 export async function getPrivateImageBlob(url: string) {
