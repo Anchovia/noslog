@@ -42,7 +42,7 @@ jobs:
               run: npm run typecheck
             - name: Prettier
               run: npm run format:check
-            # 스키마 문법과 정렬을 검사합니다. format --check는 도움말에 없지만 Prisma 6.19 에서 동작합니다.
+            # 스키마 문법과 정렬을 검사합니다. format --check는 도움말에 없지만 Prisma 7.10 에서 동작합니다.
             - name: Prisma schema
               run: |
                   npx prisma validate
