@@ -2,9 +2,10 @@ import "server-only";
 
 import type { Metadata } from "next";
 
-import type { getCachedProfileData } from "@/features/profile/server/public-profile-data";
+import { profileIdSchema } from "@/features/profile/schemas/public-profile-schema";
+import { getCachedProfileData } from "@/features/profile/server/public-profile-data";
 import { type Locale, localizePath } from "@/lib/i18n/routing";
-import type { getServerI18n } from "@/lib/i18n/server";
+import { getServerI18n } from "@/lib/i18n/server";
 import { createPageMetadata } from "@/lib/metadata/site";
 
 type ProfileTab =
@@ -66,4 +67,27 @@ export function createProfileMetadata({
               }
             : undefined,
     });
+}
+
+/** 탭 page가 `export const generateMetadata`로 그대로 내보내는 탭별 메타데이터 함수입니다. */
+export function profileTabMetadata(tab: ProfileTab) {
+    return async ({
+        params,
+    }: {
+        params: Promise<{ id: string }>;
+    }): Promise<Metadata> => {
+        const [{ id: rawId }, { locale, t }] = await Promise.all([
+            params,
+            getServerI18n(),
+        ]);
+        const id = profileIdSchema.safeParse(rawId);
+        const profile = id.success ? await getCachedProfileData(id.data) : null;
+        return createProfileMetadata({
+            id: id.success ? id.data : null,
+            profile,
+            tab,
+            locale,
+            t,
+        });
+    };
 }

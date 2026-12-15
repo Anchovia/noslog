@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-
+import ProfileScoresLocked from "@/features/profile/components/profile-scores-locked";
 import PublicProfilePage from "@/features/profile/components/public-profile-page";
-import { profileIdSchema } from "@/features/profile/schemas/public-profile-schema";
-import { createProfileMetadata } from "@/features/profile/server/profile-metadata";
+import { profileTabMetadata } from "@/features/profile/server/profile-metadata";
 import {
     getProfileHeaderContext,
     getProfileOverviewContext,
@@ -12,33 +9,10 @@ import { getProfilePinnedRecords } from "@/features/profile/server/profile-pinne
 import { getPublicProfilePlays } from "@/features/profile/server/profile-plays-service";
 import { getPublicProfileProgress } from "@/features/profile/server/profile-progress-service";
 import { getProfileStats } from "@/features/profile/server/profile-stats-service";
-import { getCachedProfileData } from "@/features/profile/server/public-profile-data";
-import {
-    hideProfileActivity,
-    hideProfileScores,
-} from "@/features/profile/server/score-visibility";
-import { getServerI18n } from "@/lib/i18n/server";
-import getSession from "@/lib/session";
+import { loadProfileRoute } from "@/features/profile/server/public-profile-data";
+import { hideProfileActivity } from "@/features/profile/server/score-visibility";
 
-export async function generateMetadata({
-    params,
-}: {
-    params: Promise<{ id: string }>;
-}): Promise<Metadata> {
-    const [{ id: rawId }, { locale, t }] = await Promise.all([
-        params,
-        getServerI18n(),
-    ]);
-    const id = profileIdSchema.safeParse(rawId);
-    const profile = id.success ? await getCachedProfileData(id.data) : null;
-    return createProfileMetadata({
-        id: id.success ? id.data : null,
-        profile,
-        tab: "overview",
-        locale,
-        t,
-    });
-}
+export const generateMetadata = profileTabMetadata("overview");
 
 export default async function ProfilePage({
     params,
@@ -47,34 +21,12 @@ export default async function ProfilePage({
     params: Promise<{ id: string }>;
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-    const { id: rawId } = await params;
-    const parsedId = profileIdSchema.safeParse(rawId);
-    if (!parsedId.success) notFound();
-    const id = parsedId.data;
-
-    const [profileData, session, query] = await Promise.all([
-        getCachedProfileData(id),
-        getSession(),
-        searchParams,
-    ]);
-
-    if (!profileData) notFound();
-
-    const isOwner = session.id === profileData.user.id;
+    const { id, profileData, isOwner } = await loadProfileRoute(params);
+    const query = await searchParams;
     const mode = query.mode === "recital" ? "recital" : "basic";
     // 점수가 비공개이면 본인이 아닌 사람에게는 점수와 기록을 아예 불러오지 않고 넘기는 값에서도 지웁니다.
     if (!isOwner && profileData.user.hide_play_scores)
-        return (
-            <PublicProfilePage
-                user={hideProfileScores(profileData.user)}
-                isOwner={false}
-                scoresHidden
-                overview={null}
-                initialBest={null}
-                initialRecent={null}
-                initialProgress={null}
-            />
-        );
+        return <ProfileScoresLocked user={profileData.user} />;
     const [
         overview,
         initialBest,

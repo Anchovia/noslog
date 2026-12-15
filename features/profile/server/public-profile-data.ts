@@ -1,6 +1,7 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
+import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { getAchievementRecords } from "@/features/achievements/server/achievement-service";
@@ -9,6 +10,7 @@ import {
     examAchievementGradeSelect,
     getBestExamGrades,
 } from "@/features/exams/exam-grades";
+import { profileIdSchema } from "@/features/profile/schemas/public-profile-schema";
 import { getUserRankingPosition } from "@/features/rankings/server/ranking-position";
 import { PUBLIC_DATA_REVALIDATE_SECONDS } from "@/lib/cache-policy";
 import { CACHE_TAGS, getUserProfileTag } from "@/lib/cache-tags";
@@ -18,6 +20,7 @@ import {
     STATS_GRADE_SELECT,
     STATS_RANK_COUNT_SELECT,
 } from "@/lib/profile/player-stats";
+import getSession from "@/lib/session";
 
 async function queryProfileData(id: number) {
     const [user, recentPlays] = await Promise.all([
@@ -180,3 +183,17 @@ export const getCachedProfileData = cache((id: number) =>
         }
     )()
 );
+
+/** 프로필 탭 page의 도입부입니다. 주소 id가 틀렸거나 프로필이 없으면 404 이고, 아니면 프로필 데이터와 본인 여부를 줍니다. */
+export async function loadProfileRoute(params: Promise<{ id: string }>) {
+    const { id: rawId } = await params;
+    const parsedId = profileIdSchema.safeParse(rawId);
+    if (!parsedId.success) notFound();
+    const id = parsedId.data;
+    const [profileData, session] = await Promise.all([
+        getCachedProfileData(id),
+        getSession(),
+    ]);
+    if (!profileData) notFound();
+    return { id, profileData, isOwner: session.id === profileData.user.id };
+}
