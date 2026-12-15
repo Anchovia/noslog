@@ -7,6 +7,7 @@ import type { ActionResult } from "@/lib/actions/result";
 import db from "@/lib/db";
 import { LOCALE_COOKIE_NAME, SUPPORTED_LOCALES } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
+import { logServerError } from "@/lib/observability/server";
 import getSession from "@/lib/session";
 
 export async function saveLocalePreference(
@@ -34,7 +35,12 @@ export async function saveLocalePreference(
             maxAge: 365 * 24 * 60 * 60,
         });
         return { success: true, message: "" };
-    } catch {
+    } catch (error) {
+        logServerError(error, {
+            event: "settings.locale.save.failed",
+            routePath: "/settings",
+            routeType: "action",
+        });
         return { success: false, message: t("settings.preferenceFailed") };
     }
 }
