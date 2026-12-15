@@ -239,7 +239,11 @@ describe("채보 타이밍 계산", () => {
     });
 
     const done = { completeLastPanel: true };
-    it.each([
+    const panelCases: [
+        string,
+        Parameters<typeof getMeasurePanels>,
+        ReturnType<typeof getMeasurePanels>,
+    ][] = [
         [
             "실제 박자표를 기준으로 한 열을 4마디씩 나눈다",
             [[timingPoints[0]], 480, 20_000],
@@ -291,12 +295,9 @@ describe("채보 타이밍 계산", () => {
             [[{ ...timingPoints[0], timeMs: 500 }], 480, 1_000, 4, done],
             [{ index: 0, startMs: 0, endMs: 8_500 }],
         ],
-    ] as const)("%s", (_name, args, expected) => {
-        expect(
-            getMeasurePanels(
-                ...(args as unknown as Parameters<typeof getMeasurePanels>)
-            )
-        ).toEqual(expected);
+    ];
+    it.each(panelCases)("%s", (_name, args, expected) => {
+        expect(getMeasurePanels(...args)).toEqual(expected);
     });
 
     it("저장 이력 시간을 서버 환경과 무관한 KST 24시간제로 표시한다", () => {
