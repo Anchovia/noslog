@@ -25,6 +25,13 @@ import db from "@/lib/db";
 const CABINET_CHECK_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 const CABINET_REPORT_WINDOW_MS = 60 * 24 * 60 * 60 * 1000;
 
+function latestDate(dates: readonly Date[]) {
+    return dates.reduce<Date | null>(
+        (latest, at) => (!latest || at > latest ? at : latest),
+        null
+    );
+}
+
 function publicInclude(now: Date) {
     return {
         publicDetails: true,
@@ -121,12 +128,8 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
             const adminVerified = Boolean(
                 cabinet.verifiedAt && cabinet.verifiedAt <= now
             );
-            const lastCheck = cabinet.checks.reduce<Date | null>(
-                (latest, check) =>
-                    !latest || check.checkedAt > latest
-                        ? check.checkedAt
-                        : latest,
-                null
+            const lastCheck = latestDate(
+                cabinet.checks.map((check) => check.checkedAt)
             );
             // 이용자 확인이 관리자 검증보다 새로우면 가동으로 봅니다. 상태(양호, 주의)는 관리자 검증만 말합니다.
             const userConfirmed =
@@ -167,7 +170,7 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
                 featureNote: cabinet.featureNote,
                 cameraNote: cabinet.cameraNote,
                 verifiedAt: userConfirmed
-                    ? lastCheck!.toISOString()
+                    ? lastCheck.toISOString()
                     : adminVerified
                       ? cabinet.verifiedAt!.toISOString()
                       : null,
@@ -180,15 +183,9 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
                     cabinet.reports.map((report) => report.userId)
                 ).size,
                 latestReportAt:
-                    cabinet.reports
-                        .reduce<Date | null>(
-                            (latest, report) =>
-                                !latest || report.createdAt > latest
-                                    ? report.createdAt
-                                    : latest,
-                            null
-                        )
-                        ?.toISOString() ?? null,
+                    latestDate(
+                        cabinet.reports.map((report) => report.createdAt)
+                    )?.toISOString() ?? null,
             };
             const parsed = arcadeCabinetSchema.safeParse(normalized);
             return parsed.success
@@ -204,13 +201,11 @@ function toPublicArcade(record: ArcadeRecord, now: Date) {
                 ? details.cabinetVerifiedAt.toISOString()
                 : null,
         lastCheckedAt:
-            record.cabinets
-                .flatMap((cabinet) => cabinet.checks.map((c) => c.checkedAt))
-                .reduce<Date | null>(
-                    (latest, at) => (!latest || at > latest ? at : latest),
-                    null
+            latestDate(
+                record.cabinets.flatMap((cabinet) =>
+                    cabinet.checks.map((c) => c.checkedAt)
                 )
-                ?.toISOString() ?? null,
+            )?.toISOString() ?? null,
         checkCount: new Set(
             record.cabinets.flatMap((cabinet) =>
                 cabinet.checks.map((c) => c.userId)
