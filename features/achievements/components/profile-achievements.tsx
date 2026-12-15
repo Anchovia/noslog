@@ -17,16 +17,7 @@ import {
     recipientKey,
 } from "@/features/achievements/achievement-definitions";
 import AchievementInfoBadge from "@/features/achievements/components/achievement-info-badge";
-import { formatProfileDate } from "@/features/profile/profile-utils";
 import { readTokenPixels } from "@/lib/design-tokens";
-
-export function formatAchievementDate(value: string, locale: string) {
-    if (locale === "ko")
-        return formatProfileDate(value, "ko", "", "Asia/Seoul");
-    return new Date(value).toLocaleDateString(locale, {
-        timeZone: "Asia/Seoul",
-    });
-}
 
 const DEFAULT_SLOTS = 7;
 const fitCount = (size: number, cell: number, gap: number) =>

@@ -27,8 +27,9 @@ import {
     sortAchievementDefinitions,
 } from "@/features/achievements/achievement-sort";
 import AchievementHex from "@/features/achievements/components/achievement-hex";
-import AchievementInfoBadge from "@/features/achievements/components/achievement-info-badge";
-import { formatAchievementDate } from "@/features/achievements/components/profile-achievements";
+import AchievementInfoBadge, {
+    formatAchievementDate,
+} from "@/features/achievements/components/achievement-info-badge";
 import { useAchievementText } from "@/features/achievements/components/use-achievement-text";
 import { readTokenPixels } from "@/lib/design-tokens";
 import useMediaQuery from "@/lib/hooks/use-media-query";

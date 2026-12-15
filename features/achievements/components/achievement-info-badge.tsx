@@ -10,9 +10,17 @@ import {
     getAchievementDefinition,
 } from "@/features/achievements/achievement-definitions";
 import AchievementHex from "@/features/achievements/components/achievement-hex";
-import { formatAchievementDate } from "@/features/achievements/components/profile-achievements";
 import { useAchievementText } from "@/features/achievements/components/use-achievement-text";
+import { formatProfileDate } from "@/features/profile/profile-utils";
 import type { MessageKey } from "@/lib/i18n/message-types";
+
+export function formatAchievementDate(value: string, locale: string) {
+    if (locale === "ko")
+        return formatProfileDate(value, "ko", "", "Asia/Seoul");
+    return new Date(value).toLocaleDateString(locale, {
+        timeZone: "Asia/Seoul",
+    });
+}
 
 /**
  * 누르거나 올리면 정보 카드가 뜨는 업적 배지입니다. 프로필 머리 진열과 업적 페이지 촘촘한 격자가 같이 씁니다.
