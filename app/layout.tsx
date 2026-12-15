@@ -34,7 +34,9 @@ const themeScript =
 const motionScript = `
     try {
         if (localStorage.getItem("noslog-motion") === "reduce") document.documentElement.dataset.motion = "reduce";
-    } catch (_) {}
+    } catch (_) {
+        // 저장소 접근이 막히면 기본 움직임으로 둡니다.
+    }
 `;
 
 export const metadata: Metadata = {
