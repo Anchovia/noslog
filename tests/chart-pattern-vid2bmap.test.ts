@@ -49,6 +49,23 @@ import {
 } from "@/lib/chart-pattern/vid2bmapFile";
 import type { Vid2bmapResult } from "@/lib/chart-pattern/vid2bmapFile";
 
+const note = (
+    id: string,
+    tick: number,
+    lane: number,
+    extra: Partial<ChartNote> = {}
+): ChartNote => ({
+    id,
+    type: "standard",
+    hand: "left",
+    tick,
+    durationTicks: 0,
+    lane,
+    width: 3,
+    points: [],
+    ...extra,
+});
+
 const point = (
     tick: number,
     timeMs: number,
@@ -391,23 +408,6 @@ describe("vid2bmap warnings", () => {
 });
 
 describe("chart note diff", () => {
-    const note = (
-        id: string,
-        tick: number,
-        lane: number,
-        extra: Partial<ChartNote> = {}
-    ): ChartNote => ({
-        id,
-        type: "standard",
-        hand: "left",
-        tick,
-        durationTicks: 0,
-        lane,
-        width: 3,
-        points: [],
-        ...extra,
-    });
-
     it("splits notes into same, changed, only current and only incoming", () => {
         const current = [
             note("a", 0, 3),
@@ -640,23 +640,6 @@ describe("chart judgment count", () => {
 });
 
 describe("chart note diff for notes moved to a nearby beat", () => {
-    const note = (
-        id: string,
-        tick: number,
-        lane: number,
-        extra: Partial<ChartNote> = {}
-    ): ChartNote => ({
-        id,
-        type: "standard",
-        hand: "left",
-        tick,
-        durationTicks: 0,
-        lane,
-        width: 3,
-        points: [],
-        ...extra,
-    });
-
     it("pairs the same lane moved within 1/8 of a quarter as a tick change, not remove + add", () => {
         // 예전 1/6박 초안의 1/3박(160)과 5/6박(400), 박마다 격자의 1/4박(120)과 3/4박(360)입니다.
         const current = [
@@ -776,22 +759,6 @@ describe("chart position label", () => {
 });
 
 describe("vid2bmap merge plan", () => {
-    const note = (
-        id: string,
-        tick: number,
-        lane: number,
-        extra: Partial<ChartNote> = {}
-    ): ChartNote => ({
-        id,
-        type: "standard",
-        hand: "left",
-        tick,
-        durationTicks: 0,
-        lane,
-        width: 3,
-        points: [],
-        ...extra,
-    });
     const current = [
         note("a", 0, 3),
         note("b", 480, 10),
