@@ -86,23 +86,30 @@ export function normalizeMusicDetailTab(value?: string): DetailTab {
         : "detail";
 }
 
-export async function loadMusicDetail(
-    index: string,
-    difficulty: Difficulty,
-    activeTab: DetailTab,
-    rankingPage: number,
-    userId: number | undefined,
-    locale: Locale,
-    showLocalizedTitle: boolean,
-    gradeMode: ChartRankingMode = "basic"
-): Promise<MusicDetailProps | null> {
-    const { music, chart } = await getCachedMusicDetail(index, difficulty);
-    if (!music || !chart) return null;
+type MusicDetailSource = Awaited<ReturnType<typeof getCachedMusicDetail>>;
+type DetailMusic = NonNullable<MusicDetailSource["music"]>;
+type UserChartRecord = Awaited<ReturnType<typeof getUserChartRecord>>;
+type ChartDetailScores = Awaited<
+    ReturnType<typeof getCachedChartDetailStats>
+>["scores"];
 
+interface PersonalQuery {
+    chartId: number;
+    activeTab: DetailTab;
+    rankingPage: number;
+    userId: number | undefined;
+    gradeMode: ChartRankingMode;
+}
+
+function buildMusicWithLevels(
+    music: DetailMusic,
+    locale: Locale,
+    showLocalizedTitle: boolean
+) {
     const chartLevels = new Map(
         music.charts.map((item) => [item.difficulty, item.level])
     );
-    const musicWithLevels = {
+    return {
         index: music.index,
         background: music.background,
         title: music.title,
@@ -124,6 +131,248 @@ export async function loadMusicDetail(
             ])
         ),
     };
+}
+
+function buildUnlockSteps(
+    unlockSources: ReturnType<typeof unlockStepsFor>,
+    unlockNames: Record<string, string>,
+    unlockBingo: { id: number } | null,
+    unlockExam: { slug: string } | null
+) {
+    return unlockSources.map((step) => ({
+        ...step,
+        name: unlockNames[step.name] ?? step.name,
+        link:
+            step.name.trim().toUpperCase() === "MISSION BINGO" && unlockBingo
+                ? ({ kind: "bingo", id: unlockBingo.id } as const)
+                : step.name.includes("検定") && unlockExam
+                  ? ({ kind: "exam", slug: unlockExam.slug } as const)
+                  : null,
+    }));
+}
+
+// 같은 모드와 목표의 공개 표가 여럿이면 최신 하나를 씁니다(communityData와 같은 규칙). 순서는 Basic S, 990k, Pianist, Recital입니다.
+function buildTierValues(
+    tierLists: Awaited<ReturnType<typeof getCachedChartTierLists>>
+) {
+    return TIER_MODES.flatMap((mode) =>
+        TIER_MODE_GOALS[mode].map((goal) => ({
+            mode,
+            goal,
+            value:
+                tierLists.find(
+                    (list) => list.mode === mode && list.goal === goal
+                )?.entries[0]?.tierBand.value ?? null,
+        }))
+    );
+}
+
+function buildScoreDistribution(scores: ChartDetailScores) {
+    const scoreDistribution = emptyDistribution.map((item) => ({ ...item }));
+    for (const record of scores) {
+        let bucket: number | null = null;
+        if (isPianist(record.fcType, record.score)) bucket = 5;
+        else if (record.score >= 990000) bucket = 4;
+        else if (record.score >= 980000) bucket = 3;
+        else if (record.score >= 970000) bucket = 2;
+        else if (record.score >= 960000) bucket = 1;
+        else if (record.score >= 950000) bucket = 0;
+        if (bucket !== null) scoreDistribution[bucket].count++;
+    }
+    return scoreDistribution;
+}
+
+function loadUnlockBingo(musicIndex: string) {
+    return db.bingo.findFirst({
+        where: { coverMusicIndex: musicIndex, status: "published" },
+        orderBy: { id: "desc" },
+        select: { id: true },
+    });
+}
+
+function loadUnlockExam(musicIndex: string) {
+    return db.exam.findFirst({
+        where: {
+            status: "published",
+            rewards: {
+                some: {
+                    musicIndex,
+                    type: "music_unlock",
+                },
+            },
+        },
+        orderBy: { id: "asc" },
+        select: { slug: true },
+    });
+}
+
+function loadTierHistoryOrEmpty(chartId: number) {
+    return getCachedTierHistory(chartId).catch((error) => {
+        logServerError(error, {
+            event: "music-detail.tier-history.failed",
+        });
+        return [];
+    });
+}
+
+function loadInitialCommunity(
+    chartId: number,
+    userId: number | undefined,
+    userRecord: Promise<UserChartRecord | null>
+) {
+    return userRecord
+        .then((record) =>
+            getCommunityData(
+                chartId,
+                userId,
+                // 위에서 읽은 기록을 그대로 씁니다. 점수가 있는 기록만 오므로 없으면 null입니다.
+                userId
+                    ? record && {
+                          score: record.score,
+                          fcType: record.fc_type,
+                          rank: record.rank,
+                          gradeRecital: record.grade_recital,
+                      }
+                    : undefined
+            )
+        )
+        .catch((error) => {
+            logServerError(error, {
+                event: "music-community.initial.failed",
+            });
+            return undefined;
+        });
+}
+
+async function loadPersonalDetail(
+    userPlayData: UserChartRecord | null,
+    { chartId, activeTab, rankingPage, userId, gradeMode }: PersonalQuery
+) {
+    // 비공개인 본인이 볼 때만 자기 점수를 포함합니다.
+    const includeSelf =
+        userId && userPlayData?.user.hide_play_scores ? userId : 0;
+    const [
+        recentChartPlays,
+        scoreTrend,
+        performanceTrend,
+        peerScoreComparison,
+        stats,
+        ranking,
+        higherCount,
+        recitalTotal,
+    ] = await Promise.all([
+        userId && activeTab === "record"
+            ? getRecentUserChartPlays(userId, chartId)
+            : [],
+        userId && activeTab === "record"
+            ? gradeMode === "recital"
+                ? getUserChartGradeTrend(userId, chartId)
+                : getUserChartScoreTrend(userId, chartId, userPlayData)
+            : [],
+        userId && activeTab === "record"
+            ? getUserChartPerformanceTrend(userId, chartId)
+            : [],
+        userId && activeTab === "record"
+            ? getUserChartPeerScoreComparison(
+                  userId,
+                  chartId,
+                  userPlayData ? userPlayData.user.grade_basic : undefined
+              )
+            : null,
+        activeTab === "detail" ||
+        activeTab === "ranking" ||
+        activeTab === "record"
+            ? getCachedChartDetailStats(chartId, includeSelf)
+            : { scores: [] },
+        activeTab === "ranking" || activeTab === "detail"
+            ? loadRanking(
+                  chartId,
+                  rankingPage,
+                  includeSelf,
+                  userPlayData ? userId : undefined,
+                  gradeMode
+              )
+            : {
+                  rows: [],
+                  page: rankingPage,
+                  pageSize: MUSIC_RANKING_PAGE_SIZE,
+                  totalCount: 0,
+                  userRank: null,
+                  players: [],
+              },
+        // Recital 순위는 Recital 그레이드 기준입니다. 그레이드가 없으면 순위도 없습니다.
+        userPlayData &&
+        (activeTab === "ranking" ||
+            activeTab === "detail" ||
+            activeTab === "record")
+            ? gradeMode === "recital"
+                ? userPlayData.grade_recital
+                    ? db.playData.count({
+                          where: {
+                              chartId,
+                              gradeRecital: {
+                                  gt: userPlayData.grade_recital,
+                              },
+                              user: { hidePlayScores: false },
+                          },
+                      })
+                    : null
+                : db.playData.count({
+                      where: {
+                          chartId,
+                          score: { gt: userPlayData.score },
+                          user: { hidePlayScores: false },
+                      },
+                  })
+            : null,
+        gradeMode === "recital" &&
+        (activeTab === "detail" || activeTab === "record")
+            ? db.playData.count({
+                  where: {
+                      chartId,
+                      gradeRecital: { gt: 0 },
+                      user: {
+                          OR: [{ hidePlayScores: false }, { id: includeSelf }],
+                      },
+                  },
+              })
+            : null,
+    ]);
+    if (higherCount !== null) {
+        ranking.userRank = higherCount + 1;
+        if (activeTab === "detail" || activeTab === "record")
+            ranking.totalCount = stats.scores.length;
+    }
+    if (recitalTotal !== null) ranking.totalCount = recitalTotal;
+    return {
+        userPlayData,
+        recentChartPlays,
+        scoreTrend,
+        performanceTrend,
+        peerScoreComparison,
+        stats,
+        ranking,
+    };
+}
+
+export async function loadMusicDetail(
+    index: string,
+    difficulty: Difficulty,
+    activeTab: DetailTab,
+    rankingPage: number,
+    userId: number | undefined,
+    locale: Locale,
+    showLocalizedTitle: boolean,
+    gradeMode: ChartRankingMode = "basic"
+): Promise<MusicDetailProps | null> {
+    const { music, chart } = await getCachedMusicDetail(index, difficulty);
+    if (!music || !chart) return null;
+
+    const musicWithLevels = buildMusicWithLevels(
+        music,
+        locale,
+        showLocalizedTitle
+    );
 
     // 해금 조건은 이 난이도 몫만 가져오고, 이름은 사전으로 번역합니다(일본어는 원문이고 사전에 없으면 원문입니다).
     const unlockSources = unlockStepsFor(chart.unlock_condition, difficulty);
@@ -148,60 +397,12 @@ export async function loadMusicDetail(
         unlockSources.length && locale !== "ja"
             ? getCachedUnlockTranslations(locale)
             : EMPTY_UNLOCK_NAMES,
-        needsBingo
-            ? db.bingo.findFirst({
-                  where: { coverMusicIndex: music.index, status: "published" },
-                  orderBy: { id: "desc" },
-                  select: { id: true },
-              })
-            : null,
-        needsExam
-            ? db.exam.findFirst({
-                  where: {
-                      status: "published",
-                      rewards: {
-                          some: {
-                              musicIndex: music.index,
-                              type: "music_unlock",
-                          },
-                      },
-                  },
-                  orderBy: { id: "asc" },
-                  select: { slug: true },
-              })
-            : null,
+        needsBingo ? loadUnlockBingo(music.index) : null,
+        needsExam ? loadUnlockExam(music.index) : null,
         getCachedChartTierLists(chart.id),
-        activeTab === "detail"
-            ? getCachedTierHistory(chart.id).catch((error) => {
-                  logServerError(error, {
-                      event: "music-detail.tier-history.failed",
-                  });
-                  return [];
-              })
-            : [],
+        activeTab === "detail" ? loadTierHistoryOrEmpty(chart.id) : [],
         activeTab === "tier"
-            ? userRecord
-                  .then((record) =>
-                      getCommunityData(
-                          chart.id,
-                          userId,
-                          // 위에서 읽은 기록을 그대로 씁니다. 점수가 있는 기록만 오므로 없으면 null입니다.
-                          userId
-                              ? record && {
-                                    score: record.score,
-                                    fcType: record.fc_type,
-                                    rank: record.rank,
-                                    gradeRecital: record.grade_recital,
-                                }
-                              : undefined
-                      )
-                  )
-                  .catch((error) => {
-                      logServerError(error, {
-                          event: "music-community.initial.failed",
-                      });
-                      return undefined;
-                  })
+            ? loadInitialCommunity(chart.id, userId, userRecord)
             : undefined,
         // 개요의 패턴 경향은 채보마다 고정된 계산값이라 탭을 옮겨도 다시 받지 않게 늘 함께 읽습니다.
         getPatternTendency(chart.id).catch((error) => {
@@ -210,118 +411,15 @@ export async function loadMusicDetail(
             });
             return undefined;
         }),
-        userRecord.then(async (userPlayData) => {
-            // 비공개인 본인이 볼 때만 자기 점수를 포함합니다.
-            const includeSelf =
-                userId && userPlayData?.user.hide_play_scores ? userId : 0;
-            const [
-                recentChartPlays,
-                scoreTrend,
-                performanceTrend,
-                peerScoreComparison,
-                stats,
-                ranking,
-                higherCount,
-                recitalTotal,
-            ] = await Promise.all([
-                userId && activeTab === "record"
-                    ? getRecentUserChartPlays(userId, chart.id)
-                    : [],
-                userId && activeTab === "record"
-                    ? gradeMode === "recital"
-                        ? getUserChartGradeTrend(userId, chart.id)
-                        : getUserChartScoreTrend(userId, chart.id, userPlayData)
-                    : [],
-                userId && activeTab === "record"
-                    ? getUserChartPerformanceTrend(userId, chart.id)
-                    : [],
-                userId && activeTab === "record"
-                    ? getUserChartPeerScoreComparison(
-                          userId,
-                          chart.id,
-                          userPlayData
-                              ? userPlayData.user.grade_basic
-                              : undefined
-                      )
-                    : null,
-                activeTab === "detail" ||
-                activeTab === "ranking" ||
-                activeTab === "record"
-                    ? getCachedChartDetailStats(chart.id, includeSelf)
-                    : { scores: [] },
-                activeTab === "ranking" || activeTab === "detail"
-                    ? loadRanking(
-                          chart.id,
-                          rankingPage,
-                          includeSelf,
-                          userPlayData ? userId : undefined,
-                          gradeMode
-                      )
-                    : {
-                          rows: [],
-                          page: rankingPage,
-                          pageSize: MUSIC_RANKING_PAGE_SIZE,
-                          totalCount: 0,
-                          userRank: null,
-                          players: [],
-                      },
-                // Recital 순위는 Recital 그레이드 기준입니다. 그레이드가 없으면 순위도 없습니다.
-                userPlayData &&
-                (activeTab === "ranking" ||
-                    activeTab === "detail" ||
-                    activeTab === "record")
-                    ? gradeMode === "recital"
-                        ? userPlayData.grade_recital
-                            ? db.playData.count({
-                                  where: {
-                                      chartId: chart.id,
-                                      gradeRecital: {
-                                          gt: userPlayData.grade_recital,
-                                      },
-                                      user: { hidePlayScores: false },
-                                  },
-                              })
-                            : null
-                        : db.playData.count({
-                              where: {
-                                  chartId: chart.id,
-                                  score: { gt: userPlayData.score },
-                                  user: { hidePlayScores: false },
-                              },
-                          })
-                    : null,
-                gradeMode === "recital" &&
-                (activeTab === "detail" || activeTab === "record")
-                    ? db.playData.count({
-                          where: {
-                              chartId: chart.id,
-                              gradeRecital: { gt: 0 },
-                              user: {
-                                  OR: [
-                                      { hidePlayScores: false },
-                                      { id: includeSelf },
-                                  ],
-                              },
-                          },
-                      })
-                    : null,
-            ]);
-            if (higherCount !== null) {
-                ranking.userRank = higherCount + 1;
-                if (activeTab === "detail" || activeTab === "record")
-                    ranking.totalCount = stats.scores.length;
-            }
-            if (recitalTotal !== null) ranking.totalCount = recitalTotal;
-            return {
-                userPlayData,
-                recentChartPlays,
-                scoreTrend,
-                performanceTrend,
-                peerScoreComparison,
-                stats,
-                ranking,
-            };
-        }),
+        userRecord.then((userPlayData) =>
+            loadPersonalDetail(userPlayData, {
+                chartId: chart.id,
+                activeTab,
+                rankingPage,
+                userId,
+                gradeMode,
+            })
+        ),
     ]);
     const {
         userPlayData,
@@ -332,44 +430,19 @@ export async function loadMusicDetail(
         stats,
         ranking,
     } = personal;
-    const unlockSteps = unlockSources.map((step) => ({
-        ...step,
-        name: unlockNames[step.name] ?? step.name,
-        link:
-            step.name.trim().toUpperCase() === "MISSION BINGO" && unlockBingo
-                ? ({ kind: "bingo", id: unlockBingo.id } as const)
-                : step.name.includes("検定") && unlockExam
-                  ? ({ kind: "exam", slug: unlockExam.slug } as const)
-                  : null,
-    }));
-    const scoreDistribution = emptyDistribution.map((item) => ({ ...item }));
+    const unlockSteps = buildUnlockSteps(
+        unlockSources,
+        unlockNames,
+        unlockBingo,
+        unlockExam
+    );
+    const scoreDistribution = buildScoreDistribution(stats.scores);
     const playerCount = stats.scores.length;
     const scoreSeries =
         activeTab === "ranking"
             ? stats.scores.map((record) => record.score).sort((a, b) => b - a)
             : [];
-    // 같은 모드와 목표의 공개 표가 여럿이면 최신 하나를 씁니다(communityData와 같은 규칙). 순서는 Basic S, 990k, Pianist, Recital입니다.
-    const tierValues = TIER_MODES.flatMap((mode) =>
-        TIER_MODE_GOALS[mode].map((goal) => ({
-            mode,
-            goal,
-            value:
-                tierLists.find(
-                    (list) => list.mode === mode && list.goal === goal
-                )?.entries[0]?.tierBand.value ?? null,
-        }))
-    );
-
-    for (const record of stats.scores) {
-        let bucket: number | null = null;
-        if (isPianist(record.fcType, record.score)) bucket = 5;
-        else if (record.score >= 990000) bucket = 4;
-        else if (record.score >= 980000) bucket = 3;
-        else if (record.score >= 970000) bucket = 2;
-        else if (record.score >= 960000) bucket = 1;
-        else if (record.score >= 950000) bucket = 0;
-        if (bucket !== null) scoreDistribution[bucket].count++;
-    }
+    const tierValues = buildTierValues(tierLists);
 
     const tier: MusicDetailProps["tier"] = {
         currentConstant: null,
