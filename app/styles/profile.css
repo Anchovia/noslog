@@ -259,11 +259,14 @@
     padding-inline-start: var(--nl-spacing-16);
     border-inline-start: var(--nl-stroke-default) solid var(--nl-border-divider);
 }
-/* 폰(672 미만)에서는 세 수치 묶음을 상자 안 좌우 가운데에 둡니다(칸 폭과 칸 사이 32는 그대로입니다). */
-@media (max-width: 671px) {
-    .noslog-ui .nl-profile-headline__cells {
-        justify-content: center;
-    }
+/* 폰(672 미만) 개요 면에서는 세 칸이 상자 폭을 똑같이 나누고, 칸마다 라벨과 값이 그 칸 안 좌우 가운데에 놓입니다. 세로선은 칸 경계에 있습니다. */
+.noslog-ui .nl-profile-headline-face .nl-profile-headline__cells {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+}
+.noslog-ui .nl-profile-headline-face .nl-profile-headline__rank {
+    padding-inline: 0;
 }
 .noslog-ui .nl-profile-headline__cells > div {
     display: flex;
@@ -275,10 +278,10 @@
 .noslog-ui .nl-profile-headline dt {
     white-space: nowrap;
 }
-/* 폰 개요 면에서 세 칸이 한 줄에 들어가지 않는 칸 폭(상자 안쪽 302 이하이고 en이 가장 넓은 302)이면 그레이드를 1행에, 순위 둘을 2행에 둡니다. */
+/* 폰 개요 면에서 세 칸이 한 줄에 들어가지 않는 칸 폭(상자 안쪽 302 이하이고 en이 가장 넓은 302)이면 그레이드를 1행에, 순위 둘을 2행에 반반으로 둡니다. */
 @container profile-section (max-width: 302px) {
     .noslog-ui .nl-profile-headline-face .nl-profile-headline__cells {
-        flex-wrap: wrap;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         row-gap: var(--nl-spacing-16);
     }
     .noslog-ui
@@ -289,8 +292,7 @@
         border-inline-start: 0;
     }
     .noslog-ui .nl-profile-headline-face .nl-profile-headline__grade {
-        flex: 0 0 100%;
-        align-items: center;
+        grid-column: 1 / -1;
     }
 }
 .noslog-ui .nl-profile-headline dd {
