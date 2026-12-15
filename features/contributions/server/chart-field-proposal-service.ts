@@ -16,6 +16,7 @@ import {
     normalizeProposalValue,
     toChartFieldValues,
 } from "@/features/contributions/schemas/chart-field-proposal-schema";
+import { clampListLimit } from "@/features/contributions/server/chart-draft-service";
 import {
     contributionAwardQuery,
     refreshContributionViews,
@@ -531,7 +532,7 @@ export async function listMyChartFieldProposals(
     const rows = await db.chartFieldProposal.findMany({
         where: { userId: session.id },
         orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-        take: Math.min(Math.max(1, Math.floor(limit)), 100),
+        take: clampListLimit(limit),
         select: {
             id: true,
             field: true,

@@ -397,6 +397,11 @@ export interface MyChartDraftItem {
     };
 }
 
+/** 목록 조회 개수를 1 이상 100 이하 정수로 맞춥니다. */
+export function clampListLimit(limit: number) {
+    return Math.min(Math.max(1, Math.floor(limit)), 100);
+}
+
 /** 내 채보 초안 목록입니다(최근 순). 본인만 보며 프로필 내 제안에 곡 정보 제안과 함께 보입니다. */
 export async function listMyChartDrafts(
     limit: number
@@ -406,7 +411,7 @@ export async function listMyChartDrafts(
     const rows = await db.chartDraft.findMany({
         where: { userId: session.id },
         orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-        take: Math.min(Math.max(1, Math.floor(limit)), 100),
+        take: clampListLimit(limit),
         select: {
             id: true,
             status: true,
