@@ -6,22 +6,41 @@ import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
 import { approvedMusicTranslationsSelect } from "@/lib/i18n/music-title";
 
+const publishedBingoBaseSelect = {
+    id: true,
+    title: true,
+    coverMusicIndex: true,
+    requiredLines: true,
+    sourceVersion: true,
+    lineRewardNos: true,
+    completionRewardNos: true,
+    rewardNos: true,
+    startsAt: true,
+    endsAt: true,
+} as const;
+
+function serializeBingoPeriod<
+    T extends { startsAt: Date | null; endsAt: Date | null },
+>(
+    bingo: T
+): Omit<T, "startsAt" | "endsAt"> & {
+    startsAt: string | null;
+    endsAt: string | null;
+} {
+    return {
+        ...bingo,
+        startsAt: bingo.startsAt?.toISOString() ?? null,
+        endsAt: bingo.endsAt?.toISOString() ?? null,
+    };
+}
+
 // 공개 빙고 목록과 셀 위치는 모든 사용자에게 동일하므로 캐시합니다.
 export const getCachedPublishedBingos = unstable_cache(
     async () => {
         const bingos = await db.bingo.findMany({
             where: { status: "published" },
             select: {
-                id: true,
-                title: true,
-                coverMusicIndex: true,
-                rewardNos: true,
-                requiredLines: true,
-                sourceVersion: true,
-                lineRewardNos: true,
-                completionRewardNos: true,
-                startsAt: true,
-                endsAt: true,
+                ...publishedBingoBaseSelect,
                 coverMusic: {
                     select: {
                         title: true,
@@ -39,11 +58,7 @@ export const getCachedPublishedBingos = unstable_cache(
             orderBy: { id: "asc" },
         });
 
-        return bingos.map((bingo) => ({
-            ...bingo,
-            startsAt: bingo.startsAt?.toISOString() ?? null,
-            endsAt: bingo.endsAt?.toISOString() ?? null,
-        }));
+        return bingos.map(serializeBingoPeriod);
     },
     // 검색에 쓰는 과제곡 아티스트를 더하며 v3으로 올려서 캐시된 옛 모양을 읽지 않게 합니다.
     ["published-bingos", "public-v3"],
@@ -59,17 +74,8 @@ export const getCachedBingoDetail = unstable_cache(
         const bingo = await db.bingo.findFirst({
             where: { id: bingoId, status: "published" },
             select: {
-                id: true,
-                title: true,
+                ...publishedBingoBaseSelect,
                 description: true,
-                coverMusicIndex: true,
-                requiredLines: true,
-                sourceVersion: true,
-                lineRewardNos: true,
-                completionRewardNos: true,
-                rewardNos: true,
-                startsAt: true,
-                endsAt: true,
                 coverMusic: {
                     select: {
                         title: true,
@@ -102,13 +108,7 @@ export const getCachedBingoDetail = unstable_cache(
             },
         });
 
-        return bingo
-            ? {
-                  ...bingo,
-                  startsAt: bingo.startsAt?.toISOString() ?? null,
-                  endsAt: bingo.endsAt?.toISOString() ?? null,
-              }
-            : null;
+        return bingo ? serializeBingoPeriod(bingo) : null;
     },
     ["bingo-detail", "public-v4"],
     {
