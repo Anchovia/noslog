@@ -151,7 +151,8 @@ const HASH_NAMES = new Set([
     ".gitattributes",
 ]);
 
-function langOf(path) {
+/** @param {string} path */
+export function langOf(path) {
     const base = path.split("/").pop() ?? "";
     const ext = extname(base);
     if (HASH_NAMES.has(base) || base.startsWith("Dockerfile")) return "hash";

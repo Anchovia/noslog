@@ -1,28 +1,17 @@
 // PostToolUse 훅(Edit, Write, MultiEdit)입니다. 이번 편집에서 더해진 주석 줄만 검사하고 위반이면 stderr로 알립니다(exit 2)
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { basename, extname, isAbsolute, relative, resolve } from "node:path";
+import { readFileSync, realpathSync } from "node:fs";
+import { isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { failOpen, readStdinJson } from "./rules.mjs";
 
-const CHECKED_EXTENSIONS = new Set([
-    ".ts",
-    ".tsx",
-    ".js",
-    ".jsx",
-    ".mjs",
-    ".cjs",
-    ".css",
-    ".scss",
-    ".sql",
-    ".sh",
-    ".yml",
-    ".yaml",
-    ".prisma",
-]);
-const CHECKED_NAMES = new Set(["Dockerfile", ".env.example"]);
 const MAX_REPORTED = 20;
+
+// 검사기가 없거나 읽히지 않으면 null이 되어 편집을 막지 않고 지나갑니다.
+const checker = await import(
+    new URL("../../tooling/comments/check-comments.mjs", import.meta.url).href
+).catch(() => null);
 
 function lineKey(line) {
     return line.trim();
@@ -37,14 +26,9 @@ function toMultiset(lines) {
     return counts;
 }
 
-/** 바꾼 파일이 검사 대상 종류인지 확장자와 이름으로 봅니다. 예외 경로는 검사기가 따로 거릅니다. */
+/** 바꾼 파일이 검사 대상 종류인지 검사기와 같은 기준(루트 기준 경로)으로 봅니다. 예외 경로는 검사기가 따로 거릅니다. */
 export function isCheckedFile(path) {
-    const name = basename(path);
-    return (
-        CHECKED_NAMES.has(name) ||
-        name.startsWith(".env.example") ||
-        CHECKED_EXTENSIONS.has(extname(name))
-    );
+    return checker?.langOf(path) != null;
 }
 
 /** 편집 뒤 글에서 text가 놓인 시작 줄(1부터) 목록입니다. all이 거짓이면 첫 위치만 봅니다. */
@@ -174,9 +158,9 @@ export function judgeEdit(input, root, checkComments) {
     const toolName = input.tool_name;
     if (!["Edit", "Write", "MultiEdit"].includes(toolName)) return null;
     const filePath = input.tool_input?.file_path;
-    if (typeof filePath !== "string" || !isCheckedFile(filePath)) return null;
+    if (typeof filePath !== "string") return null;
     const located = relativeInsideRoot(root, filePath);
-    if (!located) return null;
+    if (!located || !isCheckedFile(located.rel)) return null;
     let content;
     try {
         content = readFileSync(located.absolute, "utf8");
@@ -199,13 +183,8 @@ export function judgeEdit(input, root, checkComments) {
 async function main() {
     const input = await readStdinJson();
     const root = process.env.CLAUDE_PROJECT_DIR ?? input.cwd ?? process.cwd();
-    const checkerUrl = new URL(
-        "../../tooling/comments/check-comments.mjs",
-        import.meta.url
-    );
-    if (!existsSync(fileURLToPath(checkerUrl))) return;
-    const { checkComments } = await import(checkerUrl.href);
-    const report = judgeEdit(input, root, checkComments);
+    if (!checker) return;
+    const report = judgeEdit(input, root, checker.checkComments);
     if (report) {
         process.stderr.write(`${report}\n`);
         process.exit(2);
