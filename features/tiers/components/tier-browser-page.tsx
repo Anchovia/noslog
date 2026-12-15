@@ -1,16 +1,10 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ImageDown, LayoutGrid, Link2, List, ListFilter } from "lucide-react";
-import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
-import {
-    useLocale,
-    useLocalizedHref,
-    useTranslations,
-} from "@/components/i18n/locale-provider";
+import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import PageContainer from "@/components/layout/page-container";
 import ActionButton from "@/components/ui/action-button";
 import ActionMenu from "@/components/ui/action-menu";
@@ -23,25 +17,14 @@ import SearchField from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SkeletonText } from "@/components/ui/skeleton";
 import SortMenu from "@/components/ui/sort-menu";
-import {
-    tierBrowserListOptions,
-    tierBrowserOverviewOptions,
-    tierBrowserRecordsOptions,
-} from "@/features/tiers/api/tier-browser";
-import {
-    selectTierBrowserBands,
-    summarizeTierBrowserBands,
-} from "@/features/tiers/lib/tier-browser-list";
+import useTierBrowserData from "@/features/tiers/hooks/use-tier-browser-data";
+import useTierBrowserUrl from "@/features/tiers/hooks/use-tier-browser-url";
 import type {
     TierBrowserBand,
     TierBrowserOverview,
     TierBrowserQuery,
 } from "@/features/tiers/schemas/tier-browser-schema";
-import {
-    parseTierBrowserQuery,
-    serializeTierBrowserQuery,
-    TIER_BROWSER_SORTS,
-} from "@/features/tiers/schemas/tier-browser-schema";
+import { TIER_BROWSER_SORTS } from "@/features/tiers/schemas/tier-browser-schema";
 import useWideLayout from "@/lib/hooks/use-wide-layout";
 import { difficultyKey } from "@/lib/music/difficulty";
 import { formatTierValue, tierListLabel } from "@/lib/tiers/tier-scope";
@@ -69,99 +52,45 @@ export default function TierBrowserPage({
 }) {
     const t = useTranslations();
     const locale = useLocale();
-    const href = useLocalizedHref();
     const wide = useWideLayout();
-    const searchParams = useSearchParams();
-    const query = parseTierBrowserQuery(new URLSearchParams(searchParams));
     const [draft, setDraft] = useState(initialQuery);
     const [open, setOpen] = useState(false);
+    const {
+        query,
+        commit,
+        search,
+        changeSearch,
+        submitSearch,
+        clearSearch,
+        startComposition,
+        endComposition,
+    } = useTierBrowserUrl({ open, setOpen });
     // 제목 줄 더보기 메뉴에는 이미지 내보내기, 링크 복사, 서열표 안내가 있습니다. 메뉴가 연 창을 닫으면 포커스는 더보기 단추로 돌아갑니다.
     const [exportOpen, setExportOpen] = useState(false);
     const [guideOpen, setGuideOpen] = useState(false);
     const [showNames, setShowNames] = useState(false);
     const moreRef = useRef<HTMLButtonElement>(null);
     const guideFromMenu = useRef(false);
-    // 검색어는 받아 둔 목록에서 거릅니다. 개요, 목록, 내 기록은 검색어 없이 한 번만 받습니다.
-    const options = tierBrowserOverviewOptions({ ...query, q: "" }, viewerId);
-    const sameFilters =
-        JSON.stringify(options.queryKey) ===
-        JSON.stringify(
-            tierBrowserOverviewOptions({ ...initialQuery, q: "" }, viewerId)
-                .queryKey
-        );
-    // 첫 화면(SSR)의 개요와 첫 구간은 그때 검색어로 좁혀 옵니다. 조건과 검색어가 같을 때만 씁니다.
-    const initial = sameFilters && query.q === initialQuery.q;
-    const result = useQuery({
-        ...options,
-        initialData:
-            sameFilters && !initialQuery.q
-                ? (initialOverview ?? undefined)
-                : undefined,
-        placeholderData: keepPreviousData,
-    });
-    // 필터 창의 결과 수 미리보기는 고르는 중인 조건이라 받아 둔 목록이 없습니다. 검색어까지 서버가 셉니다.
-    const preview = useQuery({
-        ...tierBrowserOverviewOptions(draft, viewerId),
-        enabled: open,
-    });
-    const titlePreference = (result.data ?? initialOverview)
-        ?.showLocalizedTitle;
-    const list = useQuery({
-        ...tierBrowserListOptions(query, locale, titlePreference !== false),
-        enabled: titlePreference !== undefined,
-    });
-    // 내 기록을 받을지는 개요가 알려 준 로그인 상태를 따릅니다(개요를 받기 전에는 첫 화면의 세션을 봅니다)
-    const recordsViewerId = result.data ? result.data.viewerId : viewerId;
-    const records = useQuery(tierBrowserRecordsOptions(query, recordsViewerId));
-    const listed = Boolean(
-        list.data && (recordsViewerId === null || records.data)
-    );
-    const content = useMemo(() => {
-        if (list.data && (recordsViewerId === null || records.data))
-            return selectTierBrowserBands(
-                list.data.bands,
-                records.data?.records ?? null,
-                query.q
-            );
-        // 목록을 받기 전에는 첫 화면이 준 첫 구간만 있습니다.
-        return initial && initialBand
-            ? new Map([[initialBand.id, initialBand]])
-            : null;
-    }, [
-        list.data,
-        records.data,
-        recordsViewerId,
-        query.q,
+    const {
+        result,
+        preview,
+        list,
+        records,
+        content,
+        contentError,
         initial,
+        data,
+        pending,
+    } = useTierBrowserData({
+        query,
+        initialQuery,
+        initialOverview,
         initialBand,
-    ]);
-    const contentError = list.isError || records.isError;
-    const base = result.data;
-    const settled = listed && !result.isPlaceholderData;
-    // 검색 중의 구간별 곡 수와 달성 수는 받아 둔 목록에서 셉니다. 목록을 받기 전에는 첫 화면이 준 개요를 씁니다.
-    const searched = useMemo(
-        () =>
-            query.q && settled && base?.list && content
-                ? {
-                      ...base,
-                      list: {
-                          ...base.list,
-                          bands: summarizeTierBrowserBands(
-                              base.list.bands,
-                              content,
-                              query.goal,
-                              base.viewerId !== null
-                          ),
-                      },
-                  }
-                : null,
-        [query.q, query.goal, settled, base, content]
-    );
-    const initialSearched = query.q && initial ? initialOverview : null;
-    const data = query.q ? (searched ?? initialSearched ?? base) : base;
-    const pending = query.q
-        ? !(searched ?? initialSearched)
-        : result.isPlaceholderData || result.isPending;
+        viewerId,
+        locale,
+        draft,
+        open,
+    });
     const filterCount =
         Number(query.difficulties.length > 0) +
         Number(query.levels.length > 0) +
@@ -180,41 +109,6 @@ export default function TierBrowserPage({
             )
             .reduce((sum, band) => sum + band.totalCount, 0) ?? 0;
     if (wide && open) setOpen(false);
-    function commit(next: TierBrowserQuery, replace = false) {
-        window.history[open || replace ? "replaceState" : "pushState"](
-            {},
-            "",
-            href(`/tiers?${serializeTierBrowserQuery(next)}`)
-        );
-        setOpen(false);
-    }
-    // 곡 검색은 악곡 목록 검색과 같은 방식입니다. 300ms 쉬면 주소 q= 에 반영하고(기록은 덮어씁니다), 한글 조합 중에는 기다립니다.
-    const [search, setSearch] = useState(query.q);
-    const committedSearch = useRef(query.q);
-    const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const composing = useRef(false);
-    useEffect(() => {
-        // 뒤로 가기 등 바깥에서 검색어가 바뀐 경우만 입력칸을 맞춥니다.
-        if (query.q === committedSearch.current) return;
-        committedSearch.current = query.q;
-        setSearch(query.q);
-    }, [query.q]);
-    useEffect(
-        () => () => {
-            if (searchTimer.current) clearTimeout(searchTimer.current);
-        },
-        []
-    );
-    function commitSearch(value: string) {
-        if (searchTimer.current) clearTimeout(searchTimer.current);
-        const q = value.trim();
-        committedSearch.current = q;
-        if (q !== query.q) commit({ ...query, q }, true);
-    }
-    function scheduleSearch(value: string) {
-        if (searchTimer.current) clearTimeout(searchTimer.current);
-        searchTimer.current = setTimeout(() => commitSearch(value), 300);
-    }
     const searchField = (
         <form
             role="search"
@@ -222,7 +116,7 @@ export default function TierBrowserPage({
             noValidate
             onSubmit={(event) => {
                 event.preventDefault();
-                if (!composing.current) commitSearch(search);
+                submitSearch();
             }}
         >
             <SearchField
@@ -231,22 +125,12 @@ export default function TierBrowserPage({
                 aria-label={t("discovery.musicPlaceholder")}
                 placeholder={t("discovery.musicPlaceholder")}
                 clearLabel={t("discovery.clearQuery")}
-                onClear={() => {
-                    setSearch("");
-                    commitSearch("");
-                }}
-                onChange={(event) => {
-                    setSearch(event.target.value);
-                    if (!composing.current) scheduleSearch(event.target.value);
-                }}
-                onCompositionStart={() => {
-                    composing.current = true;
-                    if (searchTimer.current) clearTimeout(searchTimer.current);
-                }}
-                onCompositionEnd={(event) => {
-                    composing.current = false;
-                    scheduleSearch(event.currentTarget.value);
-                }}
+                onClear={clearSearch}
+                onChange={(event) => changeSearch(event.target.value)}
+                onCompositionStart={startComposition}
+                onCompositionEnd={(event) =>
+                    endComposition(event.currentTarget.value)
+                }
             />
         </form>
     );
@@ -748,10 +632,7 @@ export default function TierBrowserPage({
                                     action={
                                         <Button
                                             variant="secondary"
-                                            onClick={() => {
-                                                setSearch("");
-                                                commitSearch("");
-                                            }}
+                                            onClick={clearSearch}
                                         >
                                             {t("discovery.clearQuery")}
                                         </Button>
