@@ -20,7 +20,7 @@ function postDateTime(value: string, locale: Locale) {
     }
     return new Intl.DateTimeFormat(locale, {
         year: "numeric",
-        month: locale === "en" ? "short" : locale === "ja" ? "long" : "numeric",
+        month: locale === "en" ? "short" : "long",
         day: "numeric",
         hour: "2-digit",
         minute: "2-digit",

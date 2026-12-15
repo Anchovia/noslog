@@ -13,7 +13,7 @@ export function announcementDate(date: string, locale: Locale) {
     if (locale === "ko") return formatProfileDate(date, "ko", "", "Asia/Seoul");
     return new Intl.DateTimeFormat(locale, {
         year: "numeric",
-        month: locale === "en" ? "short" : locale === "ja" ? "long" : "numeric",
+        month: locale === "en" ? "short" : "long",
         day: "numeric",
         timeZone: "Asia/Seoul",
     }).format(new Date(date));
