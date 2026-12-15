@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { getPrivateImageUrl } from "@/features/admin/server/private-image-data";
 import { getPrivateImageBlob } from "@/lib/blob";
+import { logServerError } from "@/lib/observability/server";
 import { getSessionUser } from "@/lib/user";
 
 export const dynamic = "force-dynamic";
@@ -67,7 +68,13 @@ export async function GET(
                 "X-Content-Type-Options": "nosniff",
             },
         });
-    } catch {
+    } catch (error) {
+        logServerError(error, {
+            event: "admin.private-image.read.failed",
+            method: "GET",
+            routePath: "/api/admin/private-images/[kind]/[id]",
+            routeType: "route",
+        });
         return NextResponse.json(
             { message: "이미지를 불러오지 못했습니다." },
             { status: 502 }
