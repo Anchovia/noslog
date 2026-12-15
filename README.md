@@ -179,7 +179,7 @@ GitHub Actions `CI`는 `dev`·`main` 푸시마다 다음 잡을 나란히 실행
 
 | 잡          | 내용                                                                                       |
 | ----------- | ------------------------------------------------------------------------------------------ |
-| `lint`      | ESLint · Prettier · 의존성 선언 · Prisma 스키마 · prisma-lint · Squawk                     |
+| `lint`      | ESLint · 타입 검사 · Prettier · Prisma 스키마 · prisma-lint · Squawk                       |
 | `unit`      | 마이그레이션 적용 뒤 스키마와 차이 없는지 확인, Vitest 단위 + PostgreSQL 16 DB 통합 테스트 |
 | `storybook` | 공용 UI 동작·접근성·폭 계약 검사와 Storybook 빌드                                          |
 | `e2e`       | 프로덕션 빌드(전체 타입 검사) 뒤 Playwright 핵심 흐름 스모크(PostgreSQL 16, 모바일 한 폭)  |
