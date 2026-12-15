@@ -93,7 +93,7 @@ export default function useCommunityTranslation({
                 <Languages className="nl-icon-small" aria-hidden />
                 <span>
                     {t("community.translatedFrom", {
-                        language: t(`community.language.${language!}`),
+                        language: t(`community.language.${language}`),
                     })}
                 </span>
                 <button

@@ -27,7 +27,6 @@ import { foundationButtonClass } from "@/components/ui/button";
 import {
     type TierBandData,
     type TierChartSearchResult,
-    type TierDropData,
 } from "@/features/tiers/components/tier-board/tier-board-types";
 import {
     getTierBoardChangeCount,
@@ -153,7 +152,7 @@ export default function TierBoard({
         const entryId = Number(event.active.data.current?.entryId);
         const target = resolveTierDropTarget(
             draftBands,
-            event.over.data.current as TierDropData | undefined
+            event.over.data.current
         );
         if (!entryId || !target) return;
 

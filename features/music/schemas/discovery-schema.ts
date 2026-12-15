@@ -97,7 +97,7 @@ export function parseDiscoverySearchParams(
     params: Record<string, string | string[] | undefined>
 ): DiscoveryQuery {
     const value = (key: string) =>
-        typeof params[key] === "string" ? (params[key] as string) : undefined;
+        typeof params[key] === "string" ? params[key] : undefined;
     const number = (key: string) => {
         const text = value(key);
         return text && /^\d+$/.test(text)

@@ -224,9 +224,7 @@ export function fromMusecatArcade(
         cabinetVerifiedAt: null,
         lastCheckedAt: null,
         checkCount: 0,
-        hours: fromMusecatHours(
-            record(detail.hour) as Parameters<typeof fromMusecatHours>[0]
-        ),
+        hours: fromMusecatHours(record(detail.hour)),
         hoursVerifiedAt: null,
         hoursValidUntil: null,
         legacyHours: null,

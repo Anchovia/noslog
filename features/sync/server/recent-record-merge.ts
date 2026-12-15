@@ -74,7 +74,7 @@ export function mergeRecentRecord(
     return {
         level: previous?.level ?? play.level ?? chart.level,
         score: Math.max(previous?.score ?? 0, play.score),
-        rank: improved ? play.rank : previous!.rank,
+        rank: improved ? play.rank : previous.rank,
         fcType: Math.max(
             previous?.fcType ?? 0,
             pianist ? 3 : fullCombo ? 2 : nearFullCombo ? 1 : 0
@@ -92,17 +92,17 @@ export function mergeRecentRecord(
                 : (calculateBasicGrade(play, chart) ?? 0)
         ),
         gradeRecital: previous?.gradeRecital ?? null,
-        judgeSjust: improved ? play.judgeSjust : previous!.judgeSjust,
-        judgeJust: improved ? play.judgeJust : previous!.judgeJust,
-        judgeGood: improved ? play.judgeGood : previous!.judgeGood,
-        judgeMiss: improved ? play.judgeMiss : previous!.judgeMiss,
-        judgeNear: improved ? play.judgeNear : previous!.judgeNear,
+        judgeSjust: improved ? play.judgeSjust : previous.judgeSjust,
+        judgeJust: improved ? play.judgeJust : previous.judgeJust,
+        judgeGood: improved ? play.judgeGood : previous.judgeGood,
+        judgeMiss: improved ? play.judgeMiss : previous.judgeMiss,
+        judgeNear: improved ? play.judgeNear : previous.judgeNear,
         noteRateStandard: previous?.noteRateStandard ?? null,
         noteRateTenuto: previous?.noteRateTenuto ?? null,
         noteRateGlissando: previous?.noteRateGlissando ?? null,
         noteRateTrill: previous?.noteRateTrill ?? null,
         // 기록 시각은 timestamptz 하나로 씁니다(문자열 besttime은 쓰지 않습니다)
-        bestAt: improved ? play.playedAt : previous!.bestAt,
+        bestAt: improved ? play.playedAt : previous.bestAt,
     };
 }
 

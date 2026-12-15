@@ -1,9 +1,6 @@
 import PageContainer, { PageHeading } from "@/components/layout/page-container";
 import { StatusMessage } from "@/components/ui/status-message";
-import {
-    eventDateInput,
-    type EventStatus,
-} from "@/features/events/schemas/event-schema";
+import { eventDateInput } from "@/features/events/schemas/event-schema";
 import type { getOwnEvent } from "@/features/events/server/event-service";
 import { getPollInput } from "@/features/polls/server/poll-service";
 import { getServerI18n } from "@/lib/i18n/server";
@@ -26,7 +23,7 @@ export default async function EventEditorPage({
     const { t } = await getServerI18n();
     const saved = event ? await getPollInput({ eventId: event.id }) : null;
     const poll = saved ? { input: saved.input, votes: saved.votes } : null;
-    const status = event?.status as EventStatus | undefined;
+    const status = event?.status;
     const today = new Date();
     const values = event
         ? {

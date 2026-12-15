@@ -112,8 +112,7 @@ export default function FeedbackDialogView({
         },
     });
     const content = useWatch({ control, name: "content" });
-    const category =
-        (useWatch({ control, name: "category" }) as FeedbackCategory) ?? "bug";
+    const category = useWatch({ control, name: "category" }) ?? "bug";
     // 내용 오류는 칸 아래에 보이고, 그 밖의 오류(첨부, 서버)는 폼 끝 상태 메시지로 보입니다.
     const serverError =
         errors.imageUrl?.message ??

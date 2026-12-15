@@ -111,7 +111,7 @@ export default function OpinionComposer({
             className="nl-opinion-composer"
             data-inline={inline || undefined}
             onBlur={(event) => {
-                if (!container.current?.contains(event.relatedTarget as Node))
+                if (!container.current?.contains(event.relatedTarget))
                     setFocused(false);
             }}
         >

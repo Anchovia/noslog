@@ -123,7 +123,7 @@ export async function listChartDraftsForReview(
         return [
             {
                 id: row.id,
-                status: row.status as ChartDraftStatus,
+                status: row.status,
                 submittedAt: row.submittedAt,
                 reviewedAt: row.reviewedAt,
                 noteCount: document.data.notes.length,

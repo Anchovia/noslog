@@ -121,10 +121,7 @@ export async function getProfilePatternSkill(userId: number) {
             notes:
                 play.chart.noteCount ??
                 (judges.every((value) => value !== null)
-                    ? (judges as number[]).reduce(
-                          (sum, value) => sum + value,
-                          0
-                      )
+                    ? judges.reduce((sum, value) => sum + value, 0)
                     : null),
             levelConstant: play.chart.levelConstant,
             difficulty: play.chart.difficulty,

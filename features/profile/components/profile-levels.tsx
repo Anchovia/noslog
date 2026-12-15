@@ -56,7 +56,7 @@ export function profileLevelDifficultyOptions(t: Translate) {
     return [
         { value: "all" as Difficulty, label: t("profile.all") },
         ...DIFFICULTIES.map(([value, short]) => ({
-            value: value as Difficulty,
+            value,
             label: (
                 <span className={`nl-level--${value}`}>
                     <span className="nl-profile-levels__full">

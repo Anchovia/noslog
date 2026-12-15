@@ -101,9 +101,7 @@ export async function getMyChartDraftStatus(
         where: { userId_chartId: { userId: session.id, chartId } },
         select: { id: true, status: true },
     });
-    return draft
-        ? { id: draft.id, status: draft.status as ChartDraftStatus }
-        : null;
+    return draft ? { id: draft.id, status: draft.status } : null;
 }
 
 /** 지금 고칠 수 있는 내 초안입니다. 쓰지 않으므로 GET 화면이 부릅니다. 없거나 공개까지 끝났으면 null입니다(openMyChartDraft로 엽니다). */
@@ -431,7 +429,7 @@ export async function listMyChartDrafts(
     });
     return rows.map((row) => ({
         id: row.id,
-        status: row.status as ChartDraftStatus,
+        status: row.status,
         updatedAt: row.updatedAt.toISOString(),
         publishedAt: row.publishedAt?.toISOString() ?? null,
         commentCount: row._count.comments,

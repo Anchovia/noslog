@@ -249,7 +249,7 @@ export async function saveEvent(
     const existing = id ? await getOwnEvent(writer.userId, id) : null;
     if (id && !existing)
         return { success: false, message: t("events.notFound") };
-    if (existing && !canAuthorEdit(existing.status as EventStatus))
+    if (existing && !canAuthorEdit(existing.status))
         return { success: false, message: t("events.rejected.body") };
     if (!existing) {
         const open = await db.communityEvent.count({

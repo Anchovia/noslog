@@ -50,7 +50,7 @@ async function loadSocialImageFonts() {
                 data: buffer.buffer.slice(
                     buffer.byteOffset,
                     buffer.byteOffset + buffer.byteLength
-                ) as ArrayBuffer,
+                ),
                 weight,
                 style: "normal" as const,
             };

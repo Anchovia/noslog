@@ -64,7 +64,7 @@ export async function listExamSubmissions(
 
         return submissions.map((submission) => ({
             id: submission.id,
-            status: submission.status as ExamSubmissionStatus,
+            status: submission.status,
             reviewerNote: submission.reviewNote,
             submittedAt: submission.submittedAt.toISOString(),
             hasProofImage: Boolean(submission.proofImageUrl),

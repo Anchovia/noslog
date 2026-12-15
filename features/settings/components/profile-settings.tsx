@@ -185,7 +185,7 @@ export default function ProfileSettings({
                 settingsFormData({
                     ...base,
                     ...change,
-                } as SettingsProfileValues)
+                })
             );
             if (!result.success) {
                 applyFormFieldErrors(setError, result.fieldErrors);

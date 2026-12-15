@@ -261,9 +261,7 @@ export function MusecatFaultDialog({
                             value,
                             label: t(`musecat.disruption.${value}`),
                         }))}
-                        onValueChange={(value) =>
-                            setDisruption(value as MusecatDisruption)
-                        }
+                        onValueChange={(value) => setDisruption(value)}
                     />
                     <FormField
                         id={messageId}
@@ -361,7 +359,6 @@ interface PriceRow {
  * 영업시간, 시설, 사진은 뮤즈캣 편집기로 보냅니다. 남이 먼저 고쳤으면(409) 다시 불러옵니다.
  */
 type CabinetFeatures = PublicArcade["cabinets"][number]["features"];
-type FeatureKey = keyof CabinetFeatures;
 
 export function MusecatGameEditDialog({
     slug,
@@ -719,7 +716,7 @@ export function MusecatGameEditDialog({
                                             current
                                                 ? {
                                                       ...current,
-                                                      [feature.key as FeatureKey]:
+                                                      [feature.key]:
                                                           value || null,
                                                   }
                                                 : current
@@ -733,7 +730,7 @@ export function MusecatGameEditDialog({
                                             ),
                                         },
                                         ...feature.options.map((option) => ({
-                                            value: option.value as string,
+                                            value: option.value,
                                             label: t(
                                                 (
                                                     FEATURE_VALUE_KEYS[

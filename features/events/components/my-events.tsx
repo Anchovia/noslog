@@ -75,7 +75,7 @@ export default async function MyEvents({
             {shown.length ? (
                 <ul>
                     {shown.map((event) => {
-                        const status = event.status as EventStatus;
+                        const status = event.status;
                         return (
                             <li key={event.id} className="nl-my-events__row">
                                 <p className="nl-entity-title">

@@ -358,7 +358,7 @@ export async function authenticateBearer(
         clientId: token.grant.clientId,
         subject: subject.subject,
         scopes,
-        sharedItems: token.grant.sharedItems as PartnerShareItemName[],
+        sharedItems: token.grant.sharedItems,
     };
 }
 

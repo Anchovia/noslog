@@ -95,8 +95,8 @@ async function getContributionTotals(
             row.kind === "cabinet_check"
                 ? Math.min(points, CABINET_CHECK_MAX_POINTS)
                 : points;
-        if (CONTRIBUTION_KINDS.includes(row.kind as ContributionKind)) {
-            current[row.kind as ContributionKind] += row._count._all;
+        if (CONTRIBUTION_KINDS.includes(row.kind)) {
+            current[row.kind] += row._count._all;
         }
         totals.set(row.userId, current);
     }

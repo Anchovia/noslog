@@ -355,11 +355,10 @@ async function recordPendingCatalogCandidates(
                 data: created.map((update) => ({
                     musicIndex: update.payload.musicIndex,
                     fingerprint: update.fingerprint,
-                    payload: update.payload as Prisma.InputJsonValue,
+                    payload: update.payload,
                     ...(update.beforeSnapshot
                         ? {
-                              beforeSnapshot:
-                                  update.beforeSnapshot as Prisma.InputJsonValue,
+                              beforeSnapshot: update.beforeSnapshot,
                           }
                         : {}),
                     status: "pending" as const,
