@@ -95,8 +95,10 @@ function ProfileRows({ t }: { t: Translate }) {
                     <div className="nl-settings__arcade-row">
                         <p className="nl-achievement-settings__value">
                             <span
-                                className="nl-achievement-hex nl-skeleton"
+                                className="nl-achievement-hex"
                                 data-size="inline"
+                                data-locked=""
+                                aria-hidden
                             />
                         </p>
                         <div className="nl-settings__actions">
