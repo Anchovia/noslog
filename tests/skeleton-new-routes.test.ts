@@ -271,7 +271,10 @@ describe("스켈레톤 구역 목록과 격자 모양", () => {
             "ProfileLevels",
         ];
         for (const name of order) expect(real).toContain(name);
-        const stats = body("export function ProfileStatsTabSkeleton");
+        const stats = body(
+            "export function ProfileStatsTabSkeleton",
+            read("features/profile/components/profile-stats-tab-skeleton.tsx")
+        );
         const found = [
             "<ProfilePatternSkillSkeleton />",
             "nl-profile-judgement",
@@ -289,8 +292,16 @@ describe("스켈레톤 구역 목록과 격자 모양", () => {
         expect(css).toMatch(
             /\.nl-profile-calendar__grid \{[^}]*grid-template-rows: repeat\(7,/
         );
-        const activity = body("export function ProfileActivityTabSkeleton");
-        const weeks = Number(/CALENDAR_WEEKS = (\d+)/.exec(profile)?.[1]);
+        const activitySource = read(
+            "features/profile/components/profile-activity-tab-skeleton.tsx"
+        );
+        const activity = body(
+            "export function ProfileActivityTabSkeleton",
+            activitySource
+        );
+        const weeks = Number(
+            /CALENDAR_WEEKS = (\d+)/.exec(activitySource)?.[1]
+        );
         expect(weeks).toBeGreaterThanOrEqual(53);
         expect(activity).toContain("nl-profile-calendar__grid");
         expect(activity).toContain("CALENDAR_WEEKS * 7");
@@ -298,7 +309,12 @@ describe("스켈레톤 구역 목록과 격자 모양", () => {
     });
 
     it("업적은 실제 기본 보기(작은 격자)로 정의 수만큼 그린다", () => {
-        const tab = body("export function ProfileAchievementsTabSkeleton");
+        const tab = body(
+            "export function ProfileAchievementsTabSkeleton",
+            read(
+                "features/profile/components/profile-achievements-tab-skeleton.tsx"
+            )
+        );
         expect(tab).toContain("length: ACHIEVEMENT_DEFINITIONS.length");
         expect(tab).toContain('value="small"');
         expect(tab).toContain("nl-achievement-grid");
