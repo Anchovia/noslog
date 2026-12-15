@@ -2,7 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 
-import { del, get, head, put } from "@vercel/blob";
+import { BlobNotFoundError, del, get, head, put } from "@vercel/blob";
 import { generateClientTokenFromReadWriteToken } from "@vercel/blob/client";
 
 import { serverEnv } from "@/lib/env/server";
@@ -12,6 +12,7 @@ import {
     isImageContentType,
     MAX_IMAGE_SIZE,
 } from "@/lib/image-upload-rules";
+import { logServerError } from "@/lib/observability/server";
 import { stripImageMetadata } from "@/lib/uploads/strip-image-metadata";
 
 export { isImageContentType } from "@/lib/image-upload-rules";
@@ -154,7 +155,13 @@ async function isValidBlobImage(
             blob.size <= MAX_IMAGE_SIZE &&
             (await hasDeclaredImageBytes(url, access, blob.contentType))
         );
-    } catch {
+    } catch (error) {
+        if (!(error instanceof BlobNotFoundError)) {
+            logServerError(error, {
+                event: "blob.image.verify.failed",
+                routeType: "blob",
+            });
+        }
         return false;
     }
 }
