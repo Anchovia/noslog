@@ -21,6 +21,7 @@ import LazyFeedbackDialog, {
     preloadFeedbackDialog,
 } from "@/features/feedback/components/lazy-feedback-dialog";
 import { cn } from "@/lib/cn";
+import useBodyScrollLock from "@/lib/hooks/use-body-scroll-lock";
 import useMediaQuery from "@/lib/hooks/use-media-query";
 import { stripLocaleFromPath } from "@/lib/i18n/routing";
 
@@ -63,9 +64,10 @@ export default function AppHeader({
     const triggerRef = useRef<HTMLButtonElement>(null);
     const panelRef = useRef<HTMLElement>(null);
 
+    useBodyScrollLock(open && !wide);
+
     useEffect(() => {
         if (!open) return;
-        const previousOverflow = document.body.style.overflow;
         const background = Array.from(
             document.querySelectorAll<HTMLElement>(
                 ".nl-app > main, .nl-app > footer"
@@ -73,7 +75,6 @@ export default function AppHeader({
         );
         const previousInert = background.map((element) => element.inert);
         if (!wide) {
-            document.body.style.overflow = "hidden";
             background.forEach((element) => {
                 element.inert = true;
             });
@@ -98,7 +99,6 @@ export default function AppHeader({
         document.addEventListener("pointerdown", closeOutside);
         document.addEventListener("keydown", closeOnEscape);
         return () => {
-            document.body.style.overflow = previousOverflow;
             background.forEach((element, index) => {
                 element.inert = previousInert[index];
             });

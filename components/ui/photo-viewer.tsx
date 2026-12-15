@@ -3,9 +3,10 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { useTranslations } from "@/components/i18n/locale-provider";
+import useBodyScrollLock from "@/lib/hooks/use-body-scroll-lock";
 import useOverlayHistory from "@/lib/hooks/use-overlay-history";
 
 interface ViewerPhoto {
@@ -49,14 +50,7 @@ export default function PhotoViewer({
     const swiped = useRef(false);
     useOverlayHistory(open, () => onOpenChange(false));
     // 열려 있는 동안 뒤 페이지는 스크롤하지 않습니다(APG는 배경을 실제로 잠갔을 때만 모달이라 할 수 있다고 봅니다).
-    useEffect(() => {
-        if (!open) return;
-        const previous = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
-        return () => {
-            document.body.style.overflow = previous;
-        };
-    }, [open]);
+    useBodyScrollLock(open);
     const total = photos.length;
     const active = Math.max(0, Math.min(index, total - 1));
     const photo = photos[active];
