@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useState } from "react";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
+
+import { useStoryState } from "@/.storybook/use-story-state";
 
 import Button from "./button";
 import PhotoViewer from "./photo-viewer";
@@ -29,8 +30,8 @@ const meta = {
         },
     },
     render: function Render(args) {
-        const [open, setOpen] = useState(args.open);
-        const [index, setIndex] = useState(args.index);
+        const [open, setOpen, syncOpen] = useStoryState(args.open);
+        const [index, , syncIndex] = useStoryState(args.index);
         return (
             <>
                 <Button onClick={() => setOpen(true)}>사진 열기</Button>
@@ -38,14 +39,8 @@ const meta = {
                     {...args}
                     open={open}
                     index={index}
-                    onIndexChange={(next) => {
-                        setIndex(next);
-                        args.onIndexChange(next);
-                    }}
-                    onOpenChange={(next) => {
-                        setOpen(next);
-                        args.onOpenChange(next);
-                    }}
+                    onIndexChange={syncIndex(args.onIndexChange)}
+                    onOpenChange={syncOpen(args.onOpenChange)}
                 />
             </>
         );

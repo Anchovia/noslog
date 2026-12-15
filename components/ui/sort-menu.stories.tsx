@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useState } from "react";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 
 import { contractStory } from "@/.storybook/responsive-contract";
+import { useStoryState } from "@/.storybook/use-story-state";
 
 import SortMenu from "./sort-menu";
 import { SortMenuSection } from "./sort-menu";
@@ -28,16 +28,13 @@ const meta = {
         },
     },
     render: function Render(args) {
-        const [value, setValue] = useState(args.value);
+        const [value, , sync] = useStoryState(args.value);
         return (
             <>
                 <SortMenu
                     {...args}
                     value={value}
-                    onValueChange={(next) => {
-                        setValue(next);
-                        args.onValueChange(next);
-                    }}
+                    onValueChange={sync(args.onValueChange)}
                 />
             </>
         );

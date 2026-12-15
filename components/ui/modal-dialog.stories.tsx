@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useState } from "react";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 
 import { contractStory } from "@/.storybook/responsive-contract";
+import { useStoryState } from "@/.storybook/use-story-state";
 
 import Button from "./button";
 import { FormField, Input } from "./form-field";
@@ -18,15 +18,12 @@ const meta = {
         description: "테스트용 입력입니다. 서버에 저장하지 않습니다.",
     },
     render: function Render(args) {
-        const [open, setOpen] = useState(args.open);
+        const [open, setOpen, sync] = useStoryState(args.open);
         return (
             <ModalDialog
                 {...args}
                 open={open}
-                onOpenChange={(next) => {
-                    setOpen(next);
-                    args.onOpenChange(next);
-                }}
+                onOpenChange={sync(args.onOpenChange)}
                 trigger={<Button>대화상자 열기</Button>}
                 footer={<Button onClick={() => setOpen(false)}>완료</Button>}
             >
@@ -56,15 +53,12 @@ export const Confirm: Story = {
         description: "입력한 내용을 버리고 닫습니다.",
     },
     render: function Render(args) {
-        const [open, setOpen] = useState(args.open);
+        const [open, setOpen, sync] = useStoryState(args.open);
         return (
             <ModalDialog
                 {...args}
                 open={open}
-                onOpenChange={(next) => {
-                    setOpen(next);
-                    args.onOpenChange(next);
-                }}
+                onOpenChange={sync(args.onOpenChange)}
                 trigger={<Button variant="secondary">취소 확인</Button>}
                 footer={<Button onClick={() => setOpen(false)}>확인</Button>}
             />

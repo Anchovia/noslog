@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
+
+import { useStoryState } from "@/.storybook/use-story-state";
 
 import Pagination from "./pagination";
 const meta = {
@@ -24,16 +25,13 @@ const meta = {
         },
     },
     render: function Render(args) {
-        const [value, setValue] = useState(args.page);
+        const [value, , sync] = useStoryState(args.page);
         return (
             <>
                 <Pagination
                     {...args}
                     page={value}
-                    onPageChange={(next) => {
-                        setValue(next);
-                        args.onPageChange(next);
-                    }}
+                    onPageChange={sync(args.onPageChange)}
                 />
             </>
         );

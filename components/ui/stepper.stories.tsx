@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
+
+import { useStoryState } from "@/.storybook/use-story-state";
 
 import Stepper from "./stepper";
 
@@ -25,15 +26,12 @@ const meta = {
         },
     },
     render: function Render(args) {
-        const [value, setValue] = useState(args.value);
+        const [value, , sync] = useStoryState(args.value);
         return (
             <Stepper
                 {...args}
                 value={value}
-                onValueChange={(next) => {
-                    setValue(next);
-                    args.onValueChange(next);
-                }}
+                onValueChange={sync(args.onValueChange)}
             />
         );
     },
