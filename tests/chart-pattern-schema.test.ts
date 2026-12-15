@@ -76,43 +76,65 @@ describe("채보 문서 스키마", () => {
         ).toBe(false);
     });
 
-    it("노트 폭이 28칸을 벗어나면 거부한다", () => {
+    it.each([
+        [
+            "노트 폭이 28칸을 벗어나면 거부한다",
+            {
+                id: "note-1",
+                type: "standard",
+                hand: "right",
+                tick: 480,
+                durationTicks: 0,
+                lane: 27,
+                width: 2,
+                points: [],
+            },
+        ],
+        [
+            "일반 노트에 지속 시간이 있으면 거부한다",
+            {
+                id: "note-1",
+                type: "standard",
+                hand: "left",
+                tick: 480,
+                durationTicks: 240,
+                lane: 4,
+                width: 2,
+                points: [],
+            },
+        ],
+        [
+            "두 번째 위치가 없는 트릴을 거부한다",
+            {
+                id: "trill-1",
+                type: "trill",
+                hand: "right",
+                tick: 480,
+                durationTicks: 960,
+                lane: 8,
+                width: 2,
+                points: [],
+            },
+        ],
+        [
+            "글리산도가 아닌 노트의 연결 간격을 거부한다",
+            {
+                id: "tenuto-1",
+                type: "tenuto",
+                hand: "right",
+                tick: 480,
+                durationTicks: 960,
+                lane: 8,
+                width: 2,
+                glissandoSnapDivisor: 4,
+                points: [],
+            },
+        ],
+    ])("%s", (_name, note) => {
         const document = createDefaultChartDocument();
         const parsed = chartDocumentSchema.safeParse({
             ...document,
-            notes: [
-                {
-                    id: "note-1",
-                    type: "standard",
-                    hand: "right",
-                    tick: 480,
-                    durationTicks: 0,
-                    lane: 27,
-                    width: 2,
-                    points: [],
-                },
-            ],
-        });
-
-        expect(parsed.success).toBe(false);
-    });
-
-    it("일반 노트에 지속 시간이 있으면 거부한다", () => {
-        const document = createDefaultChartDocument();
-        const parsed = chartDocumentSchema.safeParse({
-            ...document,
-            notes: [
-                {
-                    id: "note-1",
-                    type: "standard",
-                    hand: "left",
-                    tick: 480,
-                    durationTicks: 240,
-                    lane: 4,
-                    width: 2,
-                    points: [],
-                },
-            ],
+            notes: [note],
         });
 
         expect(parsed.success).toBe(false);
@@ -145,27 +167,6 @@ describe("채보 문서 스키마", () => {
         }
     });
 
-    it("두 번째 위치가 없는 트릴을 거부한다", () => {
-        const document = createDefaultChartDocument();
-        const parsed = chartDocumentSchema.safeParse({
-            ...document,
-            notes: [
-                {
-                    id: "trill-1",
-                    type: "trill",
-                    hand: "right",
-                    tick: 480,
-                    durationTicks: 960,
-                    lane: 8,
-                    width: 2,
-                    points: [],
-                },
-            ],
-        });
-
-        expect(parsed.success).toBe(false);
-    });
-
     it("글리산도는 연결 노트 간격을 저장한다", () => {
         const document = createDefaultChartDocument();
         const parsed = chartDocumentSchema.safeParse({
@@ -189,28 +190,6 @@ describe("채보 문서 스키마", () => {
         if (parsed.success) {
             expect(parsed.data.notes[0].glissandoSnapDivisor).toBe(4);
         }
-    });
-
-    it("글리산도가 아닌 노트의 연결 간격을 거부한다", () => {
-        const document = createDefaultChartDocument();
-        const parsed = chartDocumentSchema.safeParse({
-            ...document,
-            notes: [
-                {
-                    id: "tenuto-1",
-                    type: "tenuto",
-                    hand: "right",
-                    tick: 480,
-                    durationTicks: 960,
-                    lane: 8,
-                    width: 2,
-                    glissandoSnapDivisor: 4,
-                    points: [],
-                },
-            ],
-        });
-
-        expect(parsed.success).toBe(false);
     });
 
     it("중복된 노트 ID를 거부한다", () => {
