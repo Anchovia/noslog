@@ -81,12 +81,14 @@ export function nameLabelFor(
         : null;
 }
 
-/** 기체 확인 적립 키입니다. 서울 날짜 하루에 1점입니다. */
+const seoulDateKeyFormatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+});
+
+/** 서울 기준 YYYY-MM-DD 날짜 키입니다. */
 export function seoulDateKey(date: Date) {
-    return new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Seoul",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-    }).format(date);
+    return seoulDateKeyFormatter.format(date);
 }
