@@ -242,5 +242,10 @@ export async function deleteBlobStrict(url: string | null) {
 }
 
 export async function deleteBlobIfOwned(url: string | null) {
-    await deleteBlobStrict(url).catch(() => null);
+    await deleteBlobStrict(url).catch((error) => {
+        logServerError(error, {
+            event: "blob.delete.failed",
+            routeType: "blob",
+        });
+    });
 }
