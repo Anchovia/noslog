@@ -1,6 +1,8 @@
 name: 배포·운영 자동화
 description: CI·배포·운영 자동화와 실패 복구 작업을 정리합니다.
 title: "[DevOps] "
+labels:
+    - chore
 body:
     - type: textarea
       id: problem

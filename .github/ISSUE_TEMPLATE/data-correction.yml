@@ -1,6 +1,8 @@
 name: 데이터 정정
 description: 악곡, 검정, 빙고, 서열표 등의 잘못된 데이터를 제보합니다.
 title: "[Data] "
+labels:
+    - fix
 body:
     - type: dropdown
       id: category

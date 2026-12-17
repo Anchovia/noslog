@@ -1,6 +1,8 @@
 name: 리팩터링
 description: 기존 동작을 유지하는 코드 구조·참조 경계 개선입니다.
 title: "[Refactor] "
+labels:
+    - refactor
 body:
     - type: markdown
       attributes:
