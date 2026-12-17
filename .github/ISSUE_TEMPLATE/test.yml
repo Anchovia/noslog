@@ -1,6 +1,8 @@
 name: 테스트 보강
 description: 동작·접근성·회귀 검증의 누락을 보강합니다.
 title: "[Test] "
+labels:
+    - test
 body:
     - type: markdown
       attributes:

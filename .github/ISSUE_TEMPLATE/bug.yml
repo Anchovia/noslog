@@ -2,7 +2,7 @@ name: 버그 제보
 description: 화면 오류나 정상적으로 동작하지 않는 기능을 제보합니다.
 title: "[Bug] "
 labels:
-    - bug
+    - fix
 body:
     - type: markdown
       attributes:

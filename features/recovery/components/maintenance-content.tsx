@@ -1,9 +1,9 @@
-import { getMaintenanceConfig } from "@/features/recovery/server/maintenance-config";
+import { getMaintenanceState } from "@/features/recovery/server/maintenance-state";
 import { getServerI18n } from "@/lib/i18n/server";
 
 export default async function MaintenanceContent() {
     const { locale, t } = await getServerI18n();
-    const { expectedEnd, updatedAt } = getMaintenanceConfig();
+    const { expectedEnd, updatedAt } = await getMaintenanceState();
     const formatTime = (date: string) =>
         `${new Intl.DateTimeFormat(locale, {
             timeZone: "Asia/Seoul",

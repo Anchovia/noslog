@@ -14,7 +14,7 @@ import {
 import db from "./lib/db";
 import { getUncheckedSession } from "./lib/session";
 import { recordApiCall } from "./lib/analytics";
-import { getMaintenanceConfig } from "./features/recovery/server/maintenance-config";
+import { getMaintenanceState } from "./features/recovery/server/maintenance-state";
 import { createTranslator, getMessages } from "./lib/i18n/messages";
 import {
     getAuthReturnPath,
@@ -124,10 +124,8 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
         return;
     }
 
-    if (
-        process.env.MAINTENANCE_MODE?.toLowerCase() === "true" &&
-        !(await isMaintenanceAdminPreview(request))
-    ) {
+    const maintenance = await getMaintenanceState();
+    if (maintenance.active && !(await isMaintenanceAdminPreview(request))) {
         const maintenanceCookie =
             request.cookies.get(LOCALE_COOKIE_NAME)?.value;
         const maintenanceLocale =
@@ -156,7 +154,7 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
                 : undefined;
         }
 
-        const { retryAfter } = getMaintenanceConfig();
+        const { retryAfter } = maintenance;
         const responseHeaders: Record<string, string> = {
             "Cache-Control": "no-store",
         };

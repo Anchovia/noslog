@@ -1,6 +1,8 @@
 name: UI·접근성 개선
 description: 화면·공용 부품·반응형·접근성의 문제와 개선 범위를 정리합니다.
 title: "[Design] "
+labels:
+    - style
 body:
     - type: markdown
       attributes:
