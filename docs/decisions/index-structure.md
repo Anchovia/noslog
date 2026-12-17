@@ -53,6 +53,10 @@
 | 2026-12-12 | [완료를 보고하기 전 증거 표를 AGENTS.md 에 둔다](./2026-12-12-completion-evidence-table.md)                                                                 | 구조        |
 | 2026-12-12 | [결정 색인을 분야별 파일로 나눈다](./2026-12-12-decision-index-split.md)                                                                                    | 구조        |
 | 2026-12-15 | [master 세션은 허용 목록 밖 도구를 훅으로 막는다](./2026-12-15-master-tool-allowlist.md)                                                                    | 구조        |
+| 2026-12-17 | [외부 기여를 받는 안내 문서 — CONTRIBUTING · CODE_OF_CONDUCT 와 세 언어](./2026-12-17-github-contribution-docs.md)                                          | 구조        |
+| 2026-12-17 | [이슈 기준 브랜치 · 유형 라벨 한 벌 · 릴리스 마일스톤](./2026-12-17-github-issue-branch-flow.md)                                                            | 구조        |
+| 2026-12-17 | [릴리스 노트에 외부 기여자를 멘션한다](./2026-12-17-github-release-author-mention.md)                                                                       | 구조        |
+| 2026-12-17 | [AI 코드 리뷰 도구 Sourcery 를 도입하지 않는다](./2026-12-17-github-no-sourcery.md)                                                                         | 구조        |
 
 ## 대체됨
 
