@@ -1,6 +1,6 @@
 # 깃허브 셋팅 조사: 외부 기여 안내 · 이슈와 라벨 · 브랜치와 긴급 수정 · 외부 PR 검사 · AI 리뷰 · 점검 전환
 
-2026-12-16부터 17일까지 읽기 전용으로 조사했다. 깃허브에 쓴 것도 리포 파일을 바꾼 것도 없다. 이 조사로 정한 것은 [기여 안내 문서](../decisions/2026-12-17-github-contribution-docs.md) · [이슈 · 브랜치 · 마일스톤](../decisions/2026-12-17-github-issue-branch-flow.md) · [릴리스 작성자 멘션](../decisions/2026-12-17-github-release-author-mention.md) · [AI 리뷰 도구 보류](../decisions/2026-12-17-github-no-sourcery.md) 결정에 있다.
+2026-12-16부터 17일까지 읽기 전용으로 조사했다. 깃허브에 쓴 것도 리포 파일을 바꾼 것도 없다. 이 조사로 정한 것은 [기여 안내 문서](../decisions/2026-12-17-github-contribution-docs.md) · [이슈 · 브랜치 · 마일스톤](../decisions/2026-12-17-github-issue-branch-flow.md) · [릴리스 작성자 멘션](../decisions/2026-12-17-github-release-author-mention.md) · [AI 리뷰 도구 도입](../decisions/2026-12-21-github-sourcery-adopt.md) 결정에 있다.
 캡처는 두지 않았고 값은 모두 `gh api` GET · 공개 페이지 · 공식 문서에서 읽은 것이다. 숫자는 조사 세션이 낸 보고서를 취합 세션이 다시 열어 대조한 값이며, 대조하지 못한 칸은 아래에 「대조 안 함」 으로 적었다.
 
 ## 1. 조직 두 곳과 NosLog 의 지금 셋팅 (저장소 9곳)
@@ -95,6 +95,7 @@ tomo-project 는 Sourcery 를 쓴다. 저장소 5곳 모두 설정 파일이 없
 공식 확인: 공개 저장소는 무료이고 월 10,000줄 한도다. 한도를 넘으면 리뷰를 건너뛰며 병합을 막지 않는다. 개인 계정에 설치할 수 있다. diff 와 코드 문맥을 OpenAI 와 Anthropic 에 보내고 리뷰 뒤 코드를 보관하지 않는다. 개인정보 방침은 공급자를 Azure OpenAI 까지 적어 문서와 다르다. 약관에 서비스를 예고 없이 바꾸거나 중단할 수 있다는 조항이 있다. 기본 언어는 영어다.
 표본 52곳 중 새로 연 15곳에서 Sourcery 봇은 0곳, CodeRabbit 은 3곳, Copilot 리뷰 봇은 2곳이고 PR 최근 20건에 AI 리뷰 봇 댓글이 없는 곳이 9곳이다. 근거 약함.
 NosLog 문구 규칙과 부딪칠 수 있는 점은 봇 댓글의 이모지 접두어와 영어 상투 표현, 요청 밖 개선 제안, GitHub App 의 쓰기 권한과 제안 적용 기능이다. Sourcery 가 `AGENTS.md` 의 임포트를 따라가는지와 한국어 지원 목록(로그인 필요)은 미확인이다. CodeRabbit 과 Copilot 의 가격 · 약관은 열지 않았다. 장부 22줄 중 14줄을 직접 대조했다.
+2026-12-21 사용자가 도입으로 최종 결정했다. 결정은 [Sourcery 를 도입한다](../decisions/2026-12-21-github-sourcery-adopt.md).
 
 ## 6. 점검 안내를 재배포 없이 바꾸는 방법
 
