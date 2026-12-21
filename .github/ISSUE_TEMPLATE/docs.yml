@@ -1,6 +1,8 @@
 name: 문서 개선
 description: 현재 코드·제품 규칙에 맞게 문서를 개선합니다.
 title: "[Docs] "
+labels:
+    - docs
 body:
     - type: markdown
       attributes:

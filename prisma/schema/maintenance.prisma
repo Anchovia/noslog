@@ -1,0 +1,13 @@
+// 점검 안내 상태
+
+// 점검 상태입니다. 행은 id 1 하나만 두고, 행이 없으면 점검이 아닙니다. 앱은 id 1 행만 읽습니다. 켜고 끄는 SQL은 docs/operations/incident-response.md에 있습니다.
+// 열은 환경변수 MAINTENANCE_EXPECTED_END_AT, MAINTENANCE_UPDATED_AT, MAINTENANCE_RETRY_AFTER_SECONDS와 같은 뜻입니다.
+model MaintenanceState {
+  id                Int       @id @default(1)
+  enabled           Boolean   @default(false)
+  expectedEndAt     DateTime? @map("expected_end_at")
+  updatedAt         DateTime? @map("updated_at")
+  retryAfterSeconds Int?      @map("retry_after_seconds")
+
+  @@map("maintenance_state")
+}

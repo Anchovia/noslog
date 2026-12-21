@@ -1,6 +1,8 @@
 name: 개발 환경·CI
 description: 설정·패키지·편집기·CI 개선을 정리합니다.
 title: "[Chore] "
+labels:
+    - chore
 body:
     - type: markdown
       attributes:

@@ -6,7 +6,34 @@
 
 ## 1. 점검 켜기
 
-Vercel 운영 환경 변수에서 `MAINTENANCE_MODE=true` 로 바꾸고 다시 배포한다. 공개 화면과 API 가 503 이 되고 앱의 DB 연결은 읽기 전용이 된다. `/login` · `/admin` · `/discord/` 와 cron 은 점검 중에도 열려 있다. 관리자로 로그인해 있으면 DB 로 역할을 다시 확인한 뒤 일반 화면(GET)도 볼 수 있다. API 와 쓰기는 관리자도 막힌다. cron 은 읽기 전용 연결로 돈다.
+점검은 운영 DB 의 `maintenance_state` 행(id 1)으로 켜고 끈다. 재배포가 필요 없고, 앱은 프로세스마다 5초 안에 값을 다시 읽는다(운영 DB 에서 사용자가 SQL 을 실행한다). 켜지면 공개 화면과 API 가 503 이 되고 앱의 DB 연결은 읽기 전용이 된다. `/login` · `/admin` · `/discord/` 와 cron 은 점검 중에도 열려 있다. 관리자로 로그인해 있으면 DB 로 역할을 다시 확인한 뒤 일반 화면(GET)도 볼 수 있다. API 와 쓰기는 관리자도 막힌다. cron 은 읽기 전용 연결로 돈다.
+
+켜기. 끝 시각 · 갱신 시각 · 재시도 초는 선택이고 모르면 `NULL` 로 둔다. 끝 시각이 있으면 `Retry-After` 가 그 시각이 된다. 시각은 UTC 로 적는다(KST 21:00 은 `12:00+00`).
+
+```sql
+INSERT INTO maintenance_state (id, enabled, expected_end_at, updated_at, retry_after_seconds)
+VALUES (1, true, '2026-12-18 12:00:00+00', now() AT TIME ZONE 'UTC', NULL)
+ON CONFLICT (id) DO UPDATE SET
+  enabled = EXCLUDED.enabled,
+  expected_end_at = EXCLUDED.expected_end_at,
+  updated_at = EXCLUDED.updated_at,
+  retry_after_seconds = EXCLUDED.retry_after_seconds;
+```
+
+예상 종료 시각만 바꾸기.
+
+```sql
+UPDATE maintenance_state SET expected_end_at = '2026-12-18 13:00:00+00', updated_at = now() AT TIME ZONE 'UTC' WHERE id = 1;
+```
+
+끄기와 확인.
+
+```sql
+UPDATE maintenance_state SET enabled = false, expected_end_at = NULL, updated_at = NULL, retry_after_seconds = NULL WHERE id = 1;
+SELECT id, enabled, expected_end_at, updated_at, retry_after_seconds FROM maintenance_state;
+```
+
+DB 를 읽지 못할 때는 앱이 마지막으로 읽은 값을 유지하고, 읽은 값이 아직 없으면 환경 변수만 본다. DB 가 죽어 SQL 도 못 쓰는 비상에만 Vercel 운영 환경 변수에서 `MAINTENANCE_MODE=true`(필요하면 `MAINTENANCE_EXPECTED_END_AT` · `MAINTENANCE_UPDATED_AT` · `MAINTENANCE_RETRY_AFTER_SECONDS`)로 바꾸고 다시 배포한다. DB 행과 환경 변수 중 하나라도 켜져 있으면 점검이다. 환경 변수를 켰다면 끝낼 때 `false` 로 되돌리고 다시 배포한다.
 
 ## 2. 로그 내보내기
 
@@ -54,9 +81,9 @@ SELECT id, session_version FROM users WHERE id = 대상_id;
 
 ## 5. 복원
 
-데이터가 바뀌거나 지워졌을 때만 한다. PlanetScale 백업에서 복원한다(복원 화면과 순서는 미확인, 대시보드에서 확인한다). 복원본의 내용을 확인한 뒤 옮긴다. 침입 경로를 막기 전에 복원하지 않는다. 복원 뒤 `MAINTENANCE_MODE` 를 끄고 다시 배포한다.
+데이터가 바뀌거나 지워졌을 때만 한다. PlanetScale 백업에서 복원한다(복원 화면과 순서는 미확인, 대시보드에서 확인한다). 복원본의 내용을 확인한 뒤 옮긴다. 침입 경로를 막기 전에 복원하지 않는다. 복원 전에 환경 변수 `MAINTENANCE_MODE=true` 로 점검을 켜고 다시 배포해 둔다. 점검 행이 DB 안에 있어 복원본이 복원 시점의 값으로 돌아가면 점검이 꺼진 채 열릴 수 있다. 복원 뒤에는 DB 행을 확인하고 위 「점검 켜기」 의 끄기 SQL 로 끈 다음, 환경 변수를 `false` 로 되돌리고 다시 배포한다.
 
-이전 전 운영 DB였던 Neon 프로젝트(steep-hill-21603078)의 production 브랜치를 되돌리기용으로 남겨 두었다. 2026-10-29 이전 시점의 데이터라 최신 기록이 없으므로, 지우기 전에 PlanetScale 에만 쓰인 기록이 있는지 먼저 본다. Neon 으로 돌릴 때는 점검을 켠 채 `DATABASE_URL` · `DATABASE_EXPECTED_HOST` 를 Neon 값으로 바꾸고, 그 뒤에 쌓인 마이그레이션이 Neon 에 없으므로 `DATABASE_MIGRATION_URL` 로 `prisma migrate deploy` 를 한 번 돌려 맞춘다. 주소 · 비밀번호는 비밀번호 관리자에 있고 이 문서에 적지 않는다.
+이전 전 운영 DB였던 Neon 프로젝트(steep-hill-21603078)의 production 브랜치를 되돌리기용으로 남겨 두었다. 2026-10-29 이전 시점의 데이터라 최신 기록이 없으므로, 지우기 전에 PlanetScale 에만 쓰인 기록이 있는지 먼저 본다. Neon 으로 돌릴 때는 Neon 에 점검 표가 없거나 값이 다를 수 있으므로 먼저 `MAINTENANCE_MODE=true` 로 점검을 켜고 다시 배포한 뒤 `DATABASE_URL` · `DATABASE_EXPECTED_HOST` 를 Neon 값으로 바꾸고, 그 뒤에 쌓인 마이그레이션이 Neon 에 없으므로 `DATABASE_MIGRATION_URL` 로 `prisma migrate deploy` 를 한 번 돌려 맞춘다. 주소 · 비밀번호는 비밀번호 관리자에 있고 이 문서에 적지 않는다.
 
 ## 6. 공지 · 통지 · 신고
 

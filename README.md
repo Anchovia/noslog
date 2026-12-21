@@ -218,9 +218,7 @@ NosLog는 Vercel(함수 지역 icn1)에서 운영하며 데이터베이스는 Pl
 
 ## 기여하기
 
-버그, 데이터 오류, 기능 제안은 [Issues](https://github.com/Anchovia/noslog/issues)에 남겨 주세요. 코드 변경은 작은 단위로 작성하고, 관련 테스트와 화면 확인 결과를 Pull Request에 함께 적습니다.
-
-새로운 동작이나 화면 규칙을 추가할 때는 먼저 [디자인 가이드](docs/design/README.md)와 [기능 규칙](docs/design/product-rules.md)을 확인합니다. 가이드에 없는 토큰·색·움직임을 추가하거나 기존 기록의 의미를 바꾸는 변경은 사전 논의가 필요합니다.
+기여 방법은 [CONTRIBUTING.md](CONTRIBUTING.md)에, 커뮤니티 규칙은 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)에 있습니다. 버그, 데이터 오류, 기능 제안은 [Issues](https://github.com/Anchovia/noslog/issues)에 남겨 주세요.
 
 ## 버전
 
