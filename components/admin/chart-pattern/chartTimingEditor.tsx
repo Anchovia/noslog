@@ -656,6 +656,16 @@ function ChartTimingEditorWorkspace({
                 target instanceof HTMLInputElement ||
                 target instanceof HTMLTextAreaElement ||
                 target instanceof HTMLSelectElement;
+            // 되돌리기는 글 입력칸과, 아직 채보에 반영하지 않은 글자가 있는 숫자칸에서만 브라우저에 맡깁니다.
+            // 치는 대로 반영하는 칸은 저장된 값을 data-committed에 둡니다.
+            const typingText =
+                target instanceof HTMLTextAreaElement ||
+                (target instanceof HTMLInputElement &&
+                    (target.type === "text" ||
+                        (target.type === "number" &&
+                            target.value !==
+                                (target.dataset.committed ??
+                                    target.defaultValue))));
 
             if (
                 (event.ctrlKey || event.metaKey) &&
@@ -668,6 +678,7 @@ function ChartTimingEditorWorkspace({
                 return;
             }
             if (
+                !typingText &&
                 (event.ctrlKey || event.metaKey) &&
                 event.key.toLowerCase() === "z"
             ) {
@@ -677,6 +688,7 @@ function ChartTimingEditorWorkspace({
                 return;
             }
             if (
+                !typingText &&
                 (event.ctrlKey || event.metaKey) &&
                 event.key.toLowerCase() === "y"
             ) {
