@@ -32,7 +32,12 @@ export async function GET(
 
     const { kind, id: idValue } = await params;
     const id = Number(idValue);
-    if (!Number.isInteger(id) || !["feedback", "exam"].includes(kind)) {
+    // id 열은 32비트 정수라 넘는 값은 조회 전에 없는 것으로 답합니다.
+    if (
+        !Number.isInteger(id) ||
+        Math.abs(id) > 2_147_483_647 ||
+        !["feedback", "exam"].includes(kind)
+    ) {
         return NextResponse.json(
             { message: "이미지를 찾을 수 없습니다." },
             { status: 404 }
