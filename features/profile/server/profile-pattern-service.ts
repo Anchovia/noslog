@@ -72,7 +72,8 @@ const getCachedPopulation = unstable_cache(
     loadPopulation,
     ["profile-pattern-population-v2"],
     {
-        tags: [CACHE_TAGS.patternMetrics],
+        // 점수 비공개 전환과 계정 삭제는 비교 대상만 바꿔 patternPopulation만 비웁니다.
+        tags: [CACHE_TAGS.patternMetrics, CACHE_TAGS.patternPopulation],
         revalidate: PUBLIC_DATA_REVALIDATE_SECONDS,
     }
 );

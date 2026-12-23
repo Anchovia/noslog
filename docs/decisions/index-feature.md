@@ -70,3 +70,4 @@
 | 2026-12-15 | [로그인 복귀 주소 길이 상한](./2026-12-15-auth-return-path-length.md)                                                                                                          | 기능                   |
 | 2026-12-16 | [업데이트 공지에는 사용자가 알아챌 변화만 쓴다](./2026-12-16-announcement-user-visible-only.md)                                                                                | 기능                   |
 | 2026-12-18 | [점검 상태를 DB 설정 행으로 읽는다](./2026-12-18-maintenance-state-db.md)                                                                                                      | 기능                   |
+| 2026-12-22 | [점수 비공개 전환과 탈퇴는 패턴 비교 집단 캐시를 바로 비운다](./2026-12-22-pattern-population-invalidate.md)                                                                   | 기능                   |

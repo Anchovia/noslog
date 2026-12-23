@@ -276,5 +276,6 @@ export async function saveSettingsPrivacy(
         positions: scoresVisibilityChanged,
         arcade: false,
     });
+    if (scoresVisibilityChanged) updateTag(CACHE_TAGS.patternPopulation);
     return { success: true, message: t("settings.saved"), values };
 }

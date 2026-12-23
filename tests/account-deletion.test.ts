@@ -130,9 +130,10 @@ describe("회원 탈퇴", () => {
         expect(mocks.revalidateTag).toHaveBeenCalledWith("user-profile-7", {
             expire: 0,
         });
-        expect(mocks.revalidateTag).toHaveBeenCalledWith("user-rankings", {
-            expire: 0,
-        });
+        for (const tag of ["user-rankings", "pattern-population", "arcades"])
+            expect(mocks.revalidateTag).toHaveBeenCalledWith(tag, {
+                expire: 0,
+            });
         expect(mocks.deleteBlobStrict.mock.invocationCallOrder[2]).toBeLessThan(
             mocks.userDelete.mock.invocationCallOrder[0]
         );

@@ -291,6 +291,7 @@ describe("P10 settings save boundaries", () => {
                 ["user-rankings"],
                 ["chart-rankings"],
                 ["user-profiles"],
+                ["pattern-population"],
             ]);
         });
     });
