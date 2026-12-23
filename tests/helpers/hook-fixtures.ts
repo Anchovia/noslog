@@ -13,7 +13,7 @@ export function assistant(
         isSidechain: false,
         message: {
             id,
-            model: "claude-opus-5-5",
+            model: "claude-opus-5-6",
             content,
             usage: {
                 input_tokens: 2,

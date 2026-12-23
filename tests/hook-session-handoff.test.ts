@@ -43,7 +43,7 @@ describe("세션 넘기기 판정", () => {
                 timestamp: answeredAt,
                 message: {
                     id: "a",
-                    model: "claude-opus-5-5",
+                    model: "claude-opus-5-6",
                     content: [],
                     usage: { input_tokens: HANDOFF_MIN_TOKENS - 1 },
                 },
