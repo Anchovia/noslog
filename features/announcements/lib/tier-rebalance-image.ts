@@ -96,7 +96,7 @@ export async function createTierRebalanceImage(
         // 고정 칸 폭을 넘는 숫자는 축소하거나 잘라내지 않고 입력 오류로 알립니다.
         if (context.measureText(value).width > maxWidth)
             throw new Error(
-                "数字が画像の欄に収まりません。集計範囲を分けてください。"
+                "숫자가 이미지 칸을 넘습니다. 집계 범위를 나눠 주세요."
             );
         context.fillStyle = color;
         context.textAlign = align;

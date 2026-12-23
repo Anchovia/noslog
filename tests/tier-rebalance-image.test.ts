@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
+    createTierRebalanceImage,
     TIER_REBALANCE_2026_10_08,
     tierRebalanceImageAlt,
     tierRebalanceTotals,
@@ -101,5 +102,37 @@ describe("전체 재배치 요약 이미지", () => {
                 expect(alt).toContain(value);
             expect(alt).not.toContain("announcements.");
         }
+    });
+});
+
+describe("재배치 이미지의 칸 넘침", () => {
+    it("오류문을 한국어로 알린다", async () => {
+        const context = new Proxy(
+            { measureText: () => ({ width: 10_000 }) },
+            {
+                get: (target, key) =>
+                    key in target
+                        ? target[key as keyof typeof target]
+                        : () => undefined,
+                set: () => true,
+            }
+        );
+        vi.stubGlobal("document", {
+            createElement: () => ({ getContext: () => context }),
+            fonts: { load: async () => [{}], add: () => undefined },
+        });
+        vi.stubGlobal(
+            "FontFace",
+            class {
+                load = async () => this;
+            }
+        );
+
+        await expect(
+            createTierRebalanceImage(TIER_REBALANCE_2026_10_08)
+        ).rejects.toThrow(
+            "숫자가 이미지 칸을 넘습니다. 집계 범위를 나눠 주세요."
+        );
+        vi.unstubAllGlobals();
     });
 });
