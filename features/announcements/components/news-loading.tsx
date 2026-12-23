@@ -50,7 +50,9 @@ export async function AnnouncementArchiveLoading() {
                             label: value
                                 ? t(`announcements.category.${value}`)
                                 : t("announcements.all"),
-                            href: value ? `${base}?category=${value}` : base,
+                            href: value
+                                ? `${base}?category=${value.toLowerCase()}`
+                                : base,
                             selected: value === null,
                         })
                     )}
