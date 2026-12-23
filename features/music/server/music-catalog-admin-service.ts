@@ -41,6 +41,9 @@ function refreshMusicCatalog(updatePublicData: boolean) {
         updateTag(CACHE_TAGS.musicDetails);
         updateTag(CACHE_TAGS.chartRankings);
         updateTag(CACHE_TAGS.userRankings);
+        updateTag(CACHE_TAGS.tierLists);
+        updateTag(CACHE_TAGS.exams);
+        updateTag(CACHE_TAGS.bingos);
     }
     revalidatePath("/admin");
     revalidatePath("/admin/catalog");

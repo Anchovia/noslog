@@ -113,6 +113,9 @@ describe("관리자 악곡 업데이트 검토", () => {
             "music-details",
             "chart-rankings",
             "user-rankings",
+            "tier-lists",
+            "exams",
+            "bingos",
         ]) {
             expect(mocks.updateTag).toHaveBeenCalledWith(tag);
         }

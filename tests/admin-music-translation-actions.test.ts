@@ -90,6 +90,8 @@ describe("관리자 악곡 번역 액션", () => {
         });
         expect(mocks.updateTag).toHaveBeenCalledWith("music-catalog");
         expect(mocks.updateTag).toHaveBeenCalledWith("music-details");
+        for (const tag of ["tier-lists", "exams", "bingos"])
+            expect(mocks.updateTag).toHaveBeenCalledWith(tag);
     });
 
     it("빈 번역 제목은 해당 언어 번역을 삭제한다", async () => {

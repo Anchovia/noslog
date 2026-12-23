@@ -20,8 +20,10 @@ export function logMusicTranslationError(
 export function refreshMusicTranslations(musicIndex?: string) {
     updateTag(CACHE_TAGS.musicCatalog);
     updateTag(CACHE_TAGS.musicDetails);
-    // 서열표 구간도 번역 제목을 싣습니다.
+    // 서열표 구간, 검정, 빙고도 번역 제목을 싣습니다.
     updateTag(CACHE_TAGS.tierLists);
+    updateTag(CACHE_TAGS.exams);
+    updateTag(CACHE_TAGS.bingos);
     revalidatePath("/admin/music");
     if (musicIndex) {
         revalidatePath("/admin/music/" + encodeURIComponent(musicIndex));

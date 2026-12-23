@@ -163,7 +163,8 @@ describe("POST /api/receivePlayerData", () => {
             "music-details",
             "max"
         );
-        expect(mocks.revalidateTag).toHaveBeenCalledWith("bingos", "max");
+        for (const tag of ["bingos", "tier-lists", "exams"])
+            expect(mocks.revalidateTag).toHaveBeenCalledWith(tag, "max");
         expect(data.missingJackets).toEqual(["missing-a"]);
     });
 
