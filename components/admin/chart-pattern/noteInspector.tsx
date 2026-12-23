@@ -1,7 +1,7 @@
 "use client";
 
 import { GitBranch, Plus, Trash2 } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -45,6 +45,11 @@ export default function NoteInspector() {
         (state) => state.selectedNoteIds
     );
     const replaceNotes = useChartEditorStore((state) => state.replaceNotes);
+    const changeSerial = useChartEditorStore((state) => state.changeSerial);
+    // 비워 둔 레인 칸이나 너비 칸입니다. 노트를 바꿔 고르거나 채보가 바뀌면 저장된 값을 다시 보입니다.
+    const [blank, setBlank] = useState<string | null>(null);
+    const blankKey = (field: "lane" | "width") =>
+        `${field}:${selectedNoteIds.join()}:${changeSerial}`;
 
     const notes = document.notes;
     const selectedNotes = useMemo(() => {
@@ -334,8 +339,19 @@ export default function NoteInspector() {
                                     min="1"
                                     max={CHART_LANE_COUNT}
                                     step="1"
-                                    value={selected.lane + 1}
+                                    value={
+                                        blank === blankKey("lane")
+                                            ? ""
+                                            : selected.lane + 1
+                                    }
+                                    data-committed={selected.lane + 1}
                                     onChange={(event) => {
+                                        // 빈 칸은 채보에 넣지 않고 다시 칠 때까지 비워 둡니다.
+                                        if (!event.target.value) {
+                                            setBlank(blankKey("lane"));
+                                            return;
+                                        }
+                                        setBlank(null);
                                         const value = Number(
                                             event.target.value
                                         );
@@ -343,6 +359,7 @@ export default function NoteInspector() {
                                             changeLane(value);
                                         }
                                     }}
+                                    onBlur={() => setBlank(null)}
                                     className={inputClass}
                                 />
                             </label>
@@ -354,8 +371,19 @@ export default function NoteInspector() {
                                     min="1"
                                     max={CHART_LANE_COUNT}
                                     step="1"
-                                    value={selected.width}
+                                    value={
+                                        blank === blankKey("width")
+                                            ? ""
+                                            : selected.width
+                                    }
+                                    data-committed={selected.width}
                                     onChange={(event) => {
+                                        // 빈 칸은 채보에 넣지 않고 다시 칠 때까지 비워 둡니다.
+                                        if (!event.target.value) {
+                                            setBlank(blankKey("width"));
+                                            return;
+                                        }
+                                        setBlank(null);
                                         const value = Number(
                                             event.target.value
                                         );
@@ -363,6 +391,7 @@ export default function NoteInspector() {
                                             changeWidth(value);
                                         }
                                     }}
+                                    onBlur={() => setBlank(null)}
                                     className={inputClass}
                                 />
                             </label>
@@ -375,6 +404,12 @@ export default function NoteInspector() {
                                     step="1"
                                     defaultValue={selected.tick}
                                     onBlur={(event) => {
+                                        // 비운 칸은 0으로 읽지 않고 저장된 값을 다시 보입니다.
+                                        if (!event.target.value) {
+                                            event.target.value =
+                                                event.target.defaultValue;
+                                            return;
+                                        }
                                         const value = Number(
                                             event.target.value
                                         );
@@ -396,6 +431,12 @@ export default function NoteInspector() {
                                     disabled={selected.type === "standard"}
                                     defaultValue={selected.durationTicks}
                                     onBlur={(event) => {
+                                        // 비운 칸은 0으로 읽지 않고 저장된 값을 다시 보입니다.
+                                        if (!event.target.value) {
+                                            event.target.value =
+                                                event.target.defaultValue;
+                                            return;
+                                        }
                                         const value = Number(
                                             event.target.value
                                         );
@@ -429,6 +470,12 @@ export default function NoteInspector() {
                                                 (selected.pairLane ?? 0) + 1
                                             }
                                             onBlur={(event) => {
+                                                // 비운 칸은 0으로 읽지 않고 저장된 값을 다시 보입니다.
+                                                if (!event.target.value) {
+                                                    event.target.value =
+                                                        event.target.defaultValue;
+                                                    return;
+                                                }
                                                 const width =
                                                     selected.pairWidth ??
                                                     selected.width;
@@ -457,6 +504,12 @@ export default function NoteInspector() {
                                                 selected.width
                                             }
                                             onBlur={(event) => {
+                                                // 비운 칸은 0으로 읽지 않고 저장된 값을 다시 보입니다.
+                                                if (!event.target.value) {
+                                                    event.target.value =
+                                                        event.target.defaultValue;
+                                                    return;
+                                                }
                                                 const lane =
                                                     selected.pairLane ??
                                                     selected.lane;
