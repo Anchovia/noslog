@@ -19,6 +19,7 @@ import {
     moveChartNotes,
     moveChartNotesToSnap,
     resizeChartNoteHorizontally,
+    chartNoteRangeAtTick,
 } from "@/lib/chart-pattern/editor";
 import type { ChartNote } from "@/lib/chart-pattern/schema";
 
@@ -73,6 +74,19 @@ const trill: ChartNote = {
 };
 
 describe("채보 편집 연산", () => {
+    it("노트 끝을 조금 넘은 틱은 마지막 점의 자리를 돌려준다", () => {
+        expect(chartNoteRangeAtTick(glissando, 1921)).toEqual({
+            lane: 18,
+            width: 2,
+            hand: "left",
+        });
+        expect(chartNoteRangeAtTick(glissando, 900)).toEqual({
+            lane: 5,
+            width: 3,
+            hand: "right",
+        });
+    });
+
     it("테누토 최소 길이는 현재 스냅 한 칸을 유지한다", () => {
         expect(getMinimumChartNoteDurationTicks("standard", 8, 480)).toBe(0);
         expect(getMinimumChartNoteDurationTicks("tenuto", 8, 480)).toBe(240);

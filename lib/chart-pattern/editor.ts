@@ -385,8 +385,8 @@ export function chartNoteRangeAtTick(note: ChartNote, tick: number) {
 
     const points = getChartNoteRenderPoints(note);
     const nextIndex = points.findIndex((point) => point.tick >= tick);
-    if (nextIndex <= 0) {
-        const point = points[Math.max(0, nextIndex)];
+    if (nextIndex === 0) {
+        const point = points[0];
         return {
             lane: point.lane,
             width: point.width,
