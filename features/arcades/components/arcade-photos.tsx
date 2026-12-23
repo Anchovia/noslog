@@ -74,6 +74,11 @@ export default function ArcadePhotos({
             nextLabel={t("arcades.photoNext")}
         />
     );
+    const openViewer = (target: HTMLButtonElement, nextIndex: number) => {
+        opener.current = target;
+        setIndex(nextIndex);
+        setOpen(true);
+    };
     if (strip)
         return (
             <>
@@ -118,11 +123,6 @@ export default function ArcadePhotos({
     const lead = mosaic ? visible[0] : visible[active];
     const advance = (direction: number) =>
         setIndex((active + direction + visible.length) % visible.length);
-    const openViewer = (target: HTMLButtonElement, nextIndex: number) => {
-        opener.current = target;
-        setIndex(nextIndex);
-        setOpen(true);
-    };
     return (
         <>
             <div
