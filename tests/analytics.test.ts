@@ -96,6 +96,9 @@ describe("통계 경로 묶음", () => {
         expect(apiRouteFromPath("/api/profiles/7/plays")).toBe(
             "/api/profiles/[id]/plays"
         );
+        expect(apiRouteFromPath("/api/profiles/7/records")).toBe(
+            "/api/profiles/[id]/records"
+        );
         expect(apiRouteFromPath("/api/tiers/basic-s/bands/12")).toBe(
             "/api/tiers/[slug]/bands/[bandId]"
         );

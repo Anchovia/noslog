@@ -63,6 +63,7 @@ export const API_ROUTES: readonly AnalyticsRoute[] = [
     { pattern: "/api/tiers/[slug]/bands/[bandId]", label: "서열표 구간" },
     { pattern: "/api/profiles/[id]/plays", label: "프로필 플레이 기록" },
     { pattern: "/api/profiles/[id]/progress", label: "프로필 성장 추이" },
+    { pattern: "/api/profiles/[id]/records", label: "프로필 기록" },
     { pattern: "/api/bookmarklet", label: "북마클릿 불러오기" },
     { pattern: "/api/receivePlayerData", label: "동기화 수신" },
     { pattern: "/api/receiveJacket", label: "자켓 수집" },
