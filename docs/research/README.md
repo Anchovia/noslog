@@ -138,3 +138,4 @@
 | 2026-12-12 | [하네스 점검 출처 표 — 유휴 압축 79곳](../research/2026-12-12-harness-review-sources-idle-compact.md)                                                                                                                                      |
 | 2026-12-12 | [하네스 점검 출처 표 — 문서 정리 110곳](../research/2026-12-12-harness-review-sources-doc-organization.md)                                                                                                                                 |
 | 2026-12-17 | [깃허브 셋팅 — 조직 · 저장소 9곳 · 소규모 기여 저장소 52곳 · 긴급 수정 85곳 · 외부 PR 검사 · AI 리뷰 · 기여 조건 문구 92곳 · 점검 전환](../research/2026-12-17-github-setup.md)                                                            |
+| 2026-12-22 | [Discord 피드백과 GitHub 이슈 연결 — 저장소 45곳 · 도구 후보 19곳](../research/2026-12-17-github-setup.md)                                                                                                                                 |
