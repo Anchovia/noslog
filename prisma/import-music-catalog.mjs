@@ -115,7 +115,7 @@ async function assertMusicIndexCascade() {
             ON rc.unique_constraint_name = ccu.constraint_name
             AND rc.unique_constraint_schema = ccu.constraint_schema
         WHERE tc.constraint_type = 'FOREIGN KEY'
-            AND ccu.table_name = 'Music'
+            AND ccu.table_name = 'music'
             AND ccu.column_name = 'index'
     `;
     const unsafeConstraints = constraints.filter(
