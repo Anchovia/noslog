@@ -79,14 +79,17 @@ export default function ProfileAchievements({
             .filter((item) => isRecentAchievement(item.achievedAt, now))
             .map((item) => item.key)
     );
-    const latest = new Map(
-        summary.earnedRecords.map((item) => [item.key, item.achievedAt])
+    const reachedAt = new Map(
+        summary.earnedRecords.map((item) => [
+            `${item.key}:${item.tier}`,
+            item.achievedAt,
+        ])
     );
     const strip = [...highestAchievementTiers(summary.earnedRecords)].sort(
         ([keyA, tierA], [keyB, tierB]) =>
             tierB - tierA ||
-            String(latest.get(keyB) ?? "").localeCompare(
-                String(latest.get(keyA) ?? "")
+            String(reachedAt.get(`${keyB}:${tierB}`) ?? "").localeCompare(
+                String(reachedAt.get(`${keyA}:${tierA}`) ?? "")
             )
     );
     const earnedKeys = new Set(strip.map(([key]) => key));
