@@ -151,9 +151,9 @@ function MusicTranslationEditor({
         shouldFocusError: false,
     });
 
-    // 서랍을 열 때마다 저장된 값에서 시작합니다. 취소한 입력이 다음에 남지 않게 합니다.
+    // 서랍을 닫을 때 저장된 값으로 되돌립니다. 취소한 입력이 다음에 남지 않게 합니다.
     function changeOpen(next: boolean) {
-        if (next) reset(savedValues);
+        if (!next) reset(savedValues);
         onOpenChange(next);
     }
 
@@ -191,7 +191,7 @@ function MusicTranslationEditor({
                     formId={formId}
                     isSubmitting={isSubmitting}
                     submitLabel={label + " 번역 저장"}
-                    onCancel={() => onOpenChange(false)}
+                    onCancel={() => changeOpen(false)}
                 />
             }
         >
