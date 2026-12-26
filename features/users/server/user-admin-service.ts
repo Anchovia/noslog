@@ -177,11 +177,6 @@ export async function listAdminUsers(
                           },
                           syncTokenVersion: true,
                           createdAt: true,
-                          dataSyncs: {
-                              select: { status: true, startedAt: true },
-                              orderBy: { startedAt: "desc" },
-                              take: 1,
-                          },
                           _count: {
                               select: {
                                   dataSyncs: true,
@@ -199,6 +194,10 @@ export async function listAdminUsers(
                 (pageOrder.get(left.id) ?? 0) - (pageOrder.get(right.id) ?? 0)
         );
         const userIds = users.map((user) => user.id);
+        // 가장 최근 동기화는 위에서 후보를 읽을 때 함께 받았습니다.
+        const latestSyncById = new Map(
+            candidates.map((user) => [user.id, user.dataSyncs[0] ?? null])
+        );
         const [
             judgementGroups,
             noteRateGroups,
@@ -264,7 +263,7 @@ export async function listAdminUsers(
             )
         );
         const userRows: AdminUserRow[] = users.map((user) => {
-            const latestSync = user.dataSyncs[0] ?? null;
+            const latestSync = latestSyncById.get(user.id) ?? null;
             const judgementRecords = judgementByUser.get(user.id) ?? 0;
             const noteRateRecords = noteRateByUser.get(user.id) ?? 0;
 
