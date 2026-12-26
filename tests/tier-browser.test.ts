@@ -270,6 +270,13 @@ describe("Tier browser request and data contract", () => {
         await getTierBrowserOverview(query(), null);
         expect(mocks.music).not.toHaveBeenCalled();
     });
+    it("searches songs once when a signed-in overview also reads records", async () => {
+        // React cache가 듣지 않는 Route Handler와 같은 조건입니다.
+        mocks.music.mockResolvedValue([{ index: "stulti" }]);
+        await getTierBrowserOverview({ ...query(), q: "stul" }, 9);
+        expect(mocks.records).toHaveBeenCalledTimes(1);
+        expect(mocks.music).toHaveBeenCalledTimes(1);
+    });
     it("formats the jacket strip like the list contribution and leaves missing values empty", () => {
         const record = {
             score: 990_000,
@@ -335,9 +342,15 @@ describe("Tier browser request and data contract", () => {
                 where: { mode: "basic", goal: "pianist", status: "published" },
             })
         );
+        // 첫 화면의 수치와 구간 카드가 같은 조회(조건에 맞는 채보 전체)를 씁니다.
         expect(mocks.records).toHaveBeenCalledWith(
             expect.objectContaining({
-                where: { userId: 9, chartId: { in: [1, 80] } },
+                where: {
+                    userId: 9,
+                    chartId: {
+                        in: Array.from({ length: 70 }, (_, index) => index + 1),
+                    },
+                },
             })
         );
     });
@@ -349,6 +362,40 @@ describe("Tier browser request and data contract", () => {
         );
         expect(mocks.records).not.toHaveBeenCalled();
         expect(mocks.preference).not.toHaveBeenCalled();
+    });
+    it("filters the cached band by difficulty and regular or Real level", async () => {
+        const entry = (chartId: number, difficulty: string, level: number) => ({
+            id: chartId,
+            chartId,
+            position: chartId,
+            chart: { ...chart, difficulty, level },
+        });
+        mocks.band.mockResolvedValue({
+            id: 11,
+            value: 1,
+            position: 0,
+            entries: [
+                entry(1, "Expert", 12),
+                entry(2, "Real", 2),
+                // 일반 레벨 2와 Real 레벨 12는 서로 걸리지 않습니다.
+                entry(3, "Expert", 2),
+                entry(4, "Real", 12),
+                entry(5, "Hard", 12),
+            ],
+        });
+        const filtered = {
+            ...query(),
+            difficulties: ["Expert" as const, "Real" as const],
+            levels: ["12", "real-2"],
+        };
+        const ids = async () =>
+            (
+                await getPublicTierBrowserBand(filtered, 11, "ko", true)
+            )?.entries.map((item) => item.chartId);
+        expect(await ids()).toEqual([1, 2]);
+        const [band] = await getPublicTierBrowserList(filtered, "ko", true);
+        expect(band.entries.map((item) => item.chartId)).toEqual([1, 2]);
+        expect(mocks.band).toHaveBeenCalledWith("basic-s", 11);
     });
     it("returns the viewer's records keyed by chart, matching the combined band", async () => {
         const records = await getTierBrowserBandRecords(query(), 11, 9);

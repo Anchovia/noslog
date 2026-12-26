@@ -1,54 +1,16 @@
 import "server-only";
 
-import type { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
 import { approvedMusicTranslationsSelect } from "@/lib/i18n/music-title";
-import type { TierDifficulty } from "@/lib/tiers/tier-scope";
 
-function getTierChartWhere(
-    difficulties: TierDifficulty[],
-    levels: string[]
-): Prisma.MusicChartWhereInput {
-    const regularLevels = levels
-        .filter((level) => /^\d+$/.test(level))
-        .map(Number);
-    const realLevels = levels
-        .filter((level) => /^real-[1-3]$/.test(level))
-        .map((level) => Number(level.slice(5)));
-    const levelFilters: Prisma.MusicChartWhereInput[] = [];
-
-    if (regularLevels.length > 0) {
-        levelFilters.push({
-            difficulty: { not: "Real" },
-            level: { in: regularLevels },
-        });
-    }
-    if (realLevels.length > 0) {
-        levelFilters.push({ difficulty: "Real", level: { in: realLevels } });
-    }
-
-    return {
-        ...(difficulties.length > 0
-            ? { difficulty: { in: difficulties } }
-            : {}),
-        ...(levels.length > 0 ? { OR: levelFilters } : {}),
-    };
-}
-
-// 구간별 정적 채보 데이터는 필터 조합별로 공유 캐시합니다.
+// 구간의 정적 채보 데이터는 구간마다 한 벌만 공유 캐시합니다. 난이도와 레벨 거르기는 읽은 값에서 합니다.
+// 거르기 조합마다 항목을 만들지 않습니다. 한 구간이 전 곡을 담아도 약 1MB 라 캐시 한도(2MB) 안입니다.
 export const getCachedTierBand = unstable_cache(
-    async (
-        slug: string,
-        bandId: number,
-        difficulties: TierDifficulty[] = [],
-        levels: string[] = []
-    ) => {
-        const chartWhere = getTierChartWhere(difficulties, levels);
-
-        return db.tierBand.findFirst({
+    async (slug: string, bandId: number) =>
+        db.tierBand.findFirst({
             where: {
                 id: bandId,
                 tierList: { slug, status: "published", goal: { not: null } },
@@ -58,7 +20,6 @@ export const getCachedTierBand = unstable_cache(
                 value: true,
                 position: true,
                 entries: {
-                    where: { chart: chartWhere },
                     orderBy: { position: "asc" },
                     select: {
                         id: true,
@@ -84,9 +45,8 @@ export const getCachedTierBand = unstable_cache(
                     },
                 },
             },
-        });
-    },
-    ["public-tier-band", "goal-v4"],
+        }),
+    ["public-tier-band", "goal-v5"],
     {
         revalidate: 3600,
         tags: [CACHE_TAGS.tierLists],

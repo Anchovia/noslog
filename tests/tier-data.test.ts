@@ -21,7 +21,7 @@ describe("공개 서열표 데이터 최적화", () => {
         vi.clearAllMocks();
     });
 
-    it("난이도와 일반·Real 공식 레벨 필터를 구간 조회에 전달한다", async () => {
+    it("구간 조회는 거르기 조건 없이 구간 전체를 읽는다", async () => {
         mocks.tierBandFindFirst.mockResolvedValue({
             id: 11,
             value: 12.5,
@@ -29,35 +29,10 @@ describe("공개 서열표 데이터 최적화", () => {
             entries: [],
         });
 
-        await getCachedTierBand(
-            "basic-s",
-            11,
-            ["Expert", "Real"],
-            ["12", "real-2"]
-        );
+        await getCachedTierBand("basic-s", 11);
 
-        expect(mocks.tierBandFindFirst).toHaveBeenCalledWith(
-            expect.objectContaining({
-                select: expect.objectContaining({
-                    entries: expect.objectContaining({
-                        where: {
-                            chart: {
-                                difficulty: { in: ["Expert", "Real"] },
-                                OR: [
-                                    {
-                                        difficulty: { not: "Real" },
-                                        level: { in: [12] },
-                                    },
-                                    {
-                                        difficulty: "Real",
-                                        level: { in: [2] },
-                                    },
-                                ],
-                            },
-                        },
-                    }),
-                }),
-            })
-        );
+        expect(
+            mocks.tierBandFindFirst.mock.calls[0][0].select.entries.where
+        ).toBeUndefined();
     });
 });
