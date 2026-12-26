@@ -79,12 +79,15 @@ function adminMusicSelect(filters: ReturnType<typeof adminMusicFilters>) {
         artist: true,
         categoryShort: true,
         charts: { select: { levelConstant: true } },
-        translations: {
-            where: filters.activeLocale
-                ? { locale: filters.activeLocale }
-                : { locale: { in: [...MUSIC_TRANSLATION_LOCALES] } },
-            select: { locale: true, title: true, status: true },
-        },
+        // 번역 칸은 언어를 골랐을 때만 보입니다.
+        ...(filters.activeLocale
+            ? {
+                  translations: {
+                      where: { locale: filters.activeLocale },
+                      select: { locale: true, title: true, status: true },
+                  },
+              }
+            : {}),
     } as const;
 }
 
@@ -98,11 +101,11 @@ function toAdminMusicItem(
         artist: string | null;
         categoryShort: string;
         charts: { levelConstant: unknown }[];
-        translations: { locale: string; title: string; status: string }[];
+        translations?: { locale: string; title: string; status: string }[];
     }
 ) {
     const translation = filters.activeLocale
-        ? music.translations.find(
+        ? music.translations?.find(
               (item) => item.locale === filters.activeLocale
           )
         : null;
