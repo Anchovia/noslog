@@ -115,9 +115,11 @@ export async function getMusecatArcadePage(slug: string) {
         };
     }
     if (mode !== "live" || !viewer.userId || !viewer.connected) return null;
-    const token = await getMusecatAccessToken(viewer.userId);
+    const [token, musecatId] = await Promise.all([
+        getMusecatAccessToken(viewer.userId),
+        resolveMusecatId(slug),
+    ]);
     if (!token.ok) return null;
-    const musecatId = await resolveMusecatId(slug);
     const loaded = await loadMusecatArcadeLive(
         musecatId,
         slug,
