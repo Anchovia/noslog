@@ -176,10 +176,12 @@ async function loadSource(kind: "opinion" | "reply", id: number) {
 export async function fillCommunityTranslations(
     kind: "opinion" | "reply",
     id: number,
-    userId: number
+    userId: number,
+    /** 부른 쪽이 방금 읽은 원문입니다. 넘기면 다시 읽지 않습니다. */
+    loaded?: Awaited<ReturnType<typeof loadSource>>
 ): Promise<StoredTranslations | null> {
     if (!isCommunityTranslationEnabled()) return null;
-    const source = await loadSource(kind, id);
+    const source = loaded ?? (await loadSource(kind, id));
     if (!source) return null;
     const language = detectTextLanguage(source.text);
     if (!language) return source.stored;
@@ -235,7 +237,8 @@ export async function getCommunityTranslation(input: {
     const filled = await fillCommunityTranslations(
         input.kind,
         input.id,
-        input.userId
+        input.userId,
+        source
     );
     const text = filled?.[input.locale];
     if (!text) throw new ApiError("translation_failed", "failed");
