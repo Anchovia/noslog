@@ -25,6 +25,13 @@ async function main() {
             chart: { select: { musicIdx: true } },
         },
     });
+    // 배포마다 도므로 값이 같은 줄은 다시 쓰지 않습니다. 곡별 변박 기록도 값을 바꾸므로 모든 값을 비교합니다.
+    const stored = new Map(
+        (await db.chartPatternMetric.findMany()).map((row) => [
+            row.chartId,
+            row,
+        ])
+    );
     let written = 0;
     const invalid: number[] = [];
     for (const pattern of patterns) {
@@ -43,6 +50,14 @@ async function main() {
                 songMeter: songMeterLevel(pattern.chart.musicIdx),
             }),
         };
+        const before: Record<string, unknown> | undefined = stored.get(
+            pattern.chartId
+        );
+        if (
+            before &&
+            Object.entries(data).every(([key, value]) => before[key] === value)
+        )
+            continue;
         await db.chartPatternMetric.upsert({
             where: { chartId: pattern.chartId },
             create: { chartId: pattern.chartId, ...data },
@@ -51,7 +66,7 @@ async function main() {
         written++;
     }
     console.log(
-        `공개 채보 ${patterns.length}개 중 ${written}개 원점수를 썼습니다(계산식 v${PATTERN_METRICS_VERSION}).`
+        `공개 채보 ${patterns.length}개 중 값이 바뀐 ${written}개의 원점수를 썼습니다(계산식 v${PATTERN_METRICS_VERSION}).`
     );
     // 배포 빌드에서 돌므로 채보 하나 때문에 배포를 막지 않고 빌드 로그에 남깁니다.
     if (invalid.length) {
