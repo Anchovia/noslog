@@ -38,10 +38,12 @@ export default async function AdminEventPage({
     await requireAdmin();
     const id = Number((await params).id);
     if (!Number.isSafeInteger(id) || id < 1) notFound();
-    const event = await getAdminEvent(id);
-    if (!event) notFound();
     // 투표는 글의 작성판과 공개판과 따로 한 벌만 저장됩니다. 검토할 때 지금 저장된 투표를 함께 봅니다.
-    const poll = await getPollInput({ eventId: event.id });
+    const [event, poll] = await Promise.all([
+        getAdminEvent(id),
+        getPollInput({ eventId: id }),
+    ]);
+    if (!event) notFound();
     const editingPublished =
         event.publishedAt !== null && event.status !== "approved";
     return (

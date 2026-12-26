@@ -31,7 +31,10 @@ export default async function EditAnnouncementPage({
     await requireAdmin();
     const parsed = announcementIdSchema.safeParse((await params).id);
     if (!parsed.success) notFound();
-    const announcement = await getAdminAnnouncement(parsed.data);
+    const [announcement, poll] = await Promise.all([
+        getAdminAnnouncement(parsed.data),
+        getPollInput({ announcementId: parsed.data }),
+    ]);
     if (!announcement) notFound();
 
     // 다국어 모델 이전에 만든 공지는 legacy 제목과 본문을 한국어 초안으로 끌어옵니다.
@@ -53,7 +56,6 @@ export default async function EditAnnouncementPage({
         })
     ) as AnnouncementEditorData["translations"];
 
-    const poll = await getPollInput({ announcementId: announcement.id });
     const data: AnnouncementEditorData = {
         id: announcement.id,
         publicSlug: announcement.publicSlug ?? "",
