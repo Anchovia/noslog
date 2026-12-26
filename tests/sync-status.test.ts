@@ -3,8 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
     attempts: vi.fn(),
     previous: vi.fn(),
-    count: vi.fn(),
-    timing: vi.fn(),
     records: vi.fn(),
     recordCounts: vi.fn(),
     recent: vi.fn(),
@@ -14,8 +12,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/lib/db", () => ({
     default: {
         dataSync: { findMany: mocks.attempts, findFirst: mocks.previous },
-        musicChart: { count: mocks.count },
-        chartPlayHistory: { groupBy: mocks.timing, findMany: mocks.recent },
+        chartPlayHistory: { findMany: mocks.recent },
         chartRecordSnapshot: {
             findMany: mocks.records,
             groupBy: mocks.recordCounts,
@@ -50,8 +47,6 @@ beforeEach(() => {
     mocks.achievements.mockResolvedValue([]);
     mocks.attempts.mockResolvedValue([attempt]);
     mocks.previous.mockResolvedValue({ id: 39 });
-    mocks.count.mockResolvedValue(12);
-    mocks.timing.mockResolvedValue([{ chartId: 1 }]);
     mocks.records.mockResolvedValue([]);
     mocks.recordCounts.mockResolvedValue([{ syncId: 40, _count: { _all: 1 } }]);
     mocks.recent.mockResolvedValue([]);
@@ -79,43 +74,6 @@ describe("P8 safe own-account sync status", () => {
             })
         );
     });
-    it("includes recent-only charts and their complete judgement details in owner coverage", async () => {
-        mocks.count.mockResolvedValueOnce(27).mockResolvedValueOnce(27);
-        const result = await getSyncStatus(7, now);
-        expect(result.coverage).toMatchObject({ played: 27, judgement: 27 });
-        expect(mocks.count).toHaveBeenNthCalledWith(1, {
-            where: {
-                OR: [
-                    {
-                        playData: {
-                            some: { userId: 7, playCount: { gt: 0 } },
-                        },
-                    },
-                    { playHistory: { some: { userId: 7 } } },
-                ],
-            },
-        });
-        const complete = {
-            userId: 7,
-            judgeSjust: { not: null },
-            judgeJust: { not: null },
-            judgeGood: { not: null },
-            judgeMiss: { not: null },
-            judgeNear: { not: null },
-        };
-        expect(mocks.count).toHaveBeenNthCalledWith(2, {
-            where: {
-                OR: [
-                    {
-                        playData: {
-                            some: { ...complete, playCount: { gt: 0 } },
-                        },
-                    },
-                    { playHistory: { some: complete } },
-                ],
-            },
-        });
-    });
     it.each([
         [599999, "processing"],
         [600000, "delayed"],
@@ -133,15 +91,10 @@ describe("P8 safe own-account sync status", () => {
             )
         ).toBe(status);
     });
-    it("keeps persistent coverage when no attempt exists", async () => {
+    it("시도가 없으면 기록을 찾지 않는다", async () => {
         mocks.attempts.mockResolvedValue([]);
         const result = await getSyncStatus(7, now);
         expect(result.attempts).toEqual([]);
-        expect(result.coverage).toEqual({
-            played: 12,
-            judgement: 12,
-            timing: 1,
-        });
         expect(mocks.records).not.toHaveBeenCalled();
     });
     it("가장 최근 완료 시도에 그 시도 동안 얻은 업적 단계를 싣는다(E1)", async () => {
@@ -216,7 +169,7 @@ describe("P8 safe own-account sync status", () => {
         expect(JSON.stringify(result)).not.toContain("SECRET");
         expect(mocks.records).not.toHaveBeenCalled();
     });
-    it("uses newly stored recent plays for recent-only previews and preserves coverage", async () => {
+    it("uses newly stored recent plays for recent-only previews", async () => {
         mocks.attempts.mockResolvedValue([{ ...attempt, syncScope: "recent" }]);
         mocks.recent.mockResolvedValue([
             {
@@ -241,7 +194,6 @@ describe("P8 safe own-account sync status", () => {
                 take: 3,
             })
         );
-        expect(result.coverage.played).toBe(12);
         expect(mocks.records).not.toHaveBeenCalled();
     });
     it("summarizes a first full import beyond the three-preview capacity", async () => {
@@ -279,7 +231,7 @@ describe("P8 safe own-account sync status", () => {
         );
         expect(await response.json()).toMatchObject({
             isSuccess: true,
-            result: { coverage: { played: 12 } },
+            result: { attempts: [{ id: 40 }] },
         });
     });
 });
