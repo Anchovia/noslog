@@ -406,6 +406,8 @@ export async function getAdminDashboard(
         pendingProposals,
         pendingDrafts,
         cohort,
+        syncedSignups,
+        playedSignups,
         patternVotes,
         opinions,
         goalVotes,
@@ -461,15 +463,21 @@ export async function getAdminDashboard(
         // 전환 흐름은 기간에 가입한 사람이 온보딩, 연동(성공한 동기화), 기록까지 갔는지 봅니다.
         db.user.findMany({
             where: { ...NOT_ADMIN, createdAt: { gte: currentStart } },
-            select: {
-                id: true,
-                profileCompletedAt: true,
-                dataSyncs: {
-                    where: { status: "completed" },
-                    select: { id: true },
-                    take: 1,
-                },
-                playData: { select: { id: true }, take: 1 },
+            select: { id: true, profileCompletedAt: true },
+        }),
+        // 관계를 줄마다 받지 않고 연동한 사람과 기록이 있는 사람의 수만 셉니다.
+        db.user.count({
+            where: {
+                ...NOT_ADMIN,
+                createdAt: { gte: currentStart },
+                dataSyncs: { some: { status: "completed" } },
+            },
+        }),
+        db.user.count({
+            where: {
+                ...NOT_ADMIN,
+                createdAt: { gte: currentStart },
+                playData: { some: {} },
             },
         }),
         // 기여 활동은 기간에 새로 쓴 것만 셉니다. 고치기, 번역 저장, 숨김은 updated_at만 바꿔 세지 않습니다.
@@ -623,11 +631,11 @@ export async function getAdminDashboard(
             },
             {
                 label: "기록 연동",
-                count: cohort.filter((user) => user.dataSyncs.length).length,
+                count: syncedSignups,
             },
             {
                 label: "기록 등록",
-                count: cohort.filter((user) => user.playData.length).length,
+                count: playedSignups,
             },
         ],
         contributions: [
