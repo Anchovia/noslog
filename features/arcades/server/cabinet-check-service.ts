@@ -9,7 +9,7 @@ import { CACHE_TAGS } from "@/lib/cache-tags";
 import { lockInTransaction } from "@/lib/daily-limit";
 import db from "@/lib/db";
 import { createTranslator, getMessages } from "@/lib/i18n/messages";
-import { localizePath, resolveLocale } from "@/lib/i18n/routing";
+import { resolveLocale } from "@/lib/i18n/routing";
 import { logServerError } from "@/lib/observability/server";
 import getSession from "@/lib/session";
 import { claimUploadTokenQuota } from "@/lib/upload-rate-limit";
@@ -102,7 +102,6 @@ export async function confirmCabinetRunning(
                 cabinet.arcade.publicDetails?.slug ?? String(cabinet.arcade.id);
             for (const path of ["/gamecenter", `/gamecenter/${slug}`]) {
                 revalidatePath(path);
-                revalidatePath(localizePath(path, locale));
             }
         }
         return {

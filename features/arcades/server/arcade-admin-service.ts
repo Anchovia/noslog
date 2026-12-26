@@ -25,7 +25,6 @@ import { actionValidationFailure } from "@/lib/actions/validation";
 import { requireAdmin } from "@/lib/admin";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
-import { localizePath, SUPPORTED_LOCALES } from "@/lib/i18n/routing";
 import { logServerError } from "@/lib/observability/server";
 
 type ArcadeFieldName = Extract<keyof ArcadeFormValues, string> | "id";
@@ -298,11 +297,8 @@ export function refreshArcades(includeProfiles: boolean, slug: string) {
     updateTag(CACHE_TAGS.arcades);
     if (includeProfiles) updateTag(CACHE_TAGS.userProfiles);
     revalidatePath("/admin/arcades");
-    for (const path of ["/gamecenter", `/gamecenter/${slug}`]) {
+    for (const path of ["/gamecenter", `/gamecenter/${slug}`])
         revalidatePath(path);
-        for (const locale of SUPPORTED_LOCALES)
-            revalidatePath(localizePath(path, locale));
-    }
 }
 
 export async function createArcade(

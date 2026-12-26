@@ -92,13 +92,8 @@ describe("cabinet running check", () => {
         );
         expect(mocks.tag).toHaveBeenCalledWith("arcades");
         const paths = mocks.revalidate.mock.calls.map((call) => call[0]);
-        expect(paths).toEqual(
-            expect.arrayContaining([
-                "/gamecenter",
-                "/gamecenter/round1",
-                "/en/gamecenter/round1",
-            ])
-        );
+        // 언어 경로는 언어 없는 경로로 넘겨지므로 그 경로만 비웁니다.
+        expect(paths).toEqual(["/gamecenter", "/gamecenter/round1"]);
     });
     it("does not write a second check within a day for the same person", async () => {
         mocks.recent.mockResolvedValue({
