@@ -5,7 +5,10 @@ import { MusecatConnectionDetail } from "@/features/partner/components/musecat-c
 import { getMusecatSettings } from "@/features/partner/server/partner-settings-data";
 import { settingsCategorySchema } from "@/features/settings/schemas/settings-schema";
 import { getAccountSettingsData } from "@/features/settings/server/account-settings-service";
-import { getSettingsPageData } from "@/features/settings/server/settings-page-service";
+import {
+    getSettingsPageData,
+    getSettingsUserData,
+} from "@/features/settings/server/settings-page-service";
 import { localizePath } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
 import { getUser } from "@/lib/user";
@@ -40,10 +43,13 @@ async function AccountSettingsContent({
         if (!account) redirect(loginHref);
         return <AccountSettings {...account} error={error} result={result} />;
     }
-    const { user, arcades } = await getSettingsPageData();
-    if (!user) redirect(loginHref);
-    if (category === "profile")
+    if (category === "profile") {
+        const { user, arcades } = await getSettingsPageData();
+        if (!user) redirect(loginHref);
         return <ProfileSettings user={user} arcades={arcades} />;
+    }
+    const user = await getSettingsUserData();
+    if (!user) redirect(loginHref);
     if (category === "privacy")
         return <PrivacySettings initialValues={user.privacy} />;
     if (partner === "discord")

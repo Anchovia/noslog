@@ -7,40 +7,72 @@ import { getPinnableRecords } from "@/features/profile/server/profile-pinned-ser
 import db from "@/lib/db";
 import getSession from "@/lib/session";
 
+function findSettingsUser(userId: number) {
+    return db.user.findUnique({
+        where: { id: userId },
+        select: {
+            id: true,
+            username: true,
+            avatar: true,
+            country: true,
+            nostalgiaName: true,
+            discordName: true,
+            discordUsername: true,
+            preferredArcadeId: true,
+            preferredArcade: {
+                select: {
+                    id: true,
+                    name: true,
+                    isActive: true,
+                    publicDetails: {
+                        select: { administrativeArea: true },
+                    },
+                },
+            },
+            hideNostalgiaName: true,
+            hideDiscordName: true,
+            hidePreferredArcade: true,
+            hidePlayCount: true,
+            hidePlayActivity: true,
+            hidePlayScores: true,
+            translationConsentAt: true,
+        },
+    });
+}
+
+type SettingsUserRow = NonNullable<
+    Awaited<ReturnType<typeof findSettingsUser>>
+>;
+
+// 개인 정보와 연결 칸이 함께 쓰는 값입니다.
+function toAccountFields(user: SettingsUserRow) {
+    return {
+        discordName: user.discordName ?? user.discordUsername ?? "Discord",
+        privacy: {
+            showNostalgiaName: !user.hideNostalgiaName,
+            showDiscordIdentity: !user.hideDiscordName,
+            showPreferredArcade: !user.hidePreferredArcade,
+            showPlayCount: !user.hidePlayCount,
+            showPlayActivity: !user.hidePlayActivity,
+            showPlayScores: !user.hidePlayScores,
+            allowTranslation: user.translationConsentAt !== null,
+        },
+    };
+}
+
+/** 개인 정보와 연결 칸은 업적, 고정 기록, 오락실 목록이 필요 없어 사용자 행만 읽습니다. */
+export async function getSettingsUserData() {
+    const session = await getSession();
+    if (!session.id) return null;
+    const user = await findSettingsUser(session.id);
+    return user && { id: user.id, ...toAccountFields(user) };
+}
+
 export async function getSettingsPageData() {
     const session = await getSession();
     if (!session.id) return { user: null, arcades: [] };
     const [user, arcades, achievements, pinned] = await Promise.all([
-        db.user.findUnique({
-            where: { id: session.id },
-            select: {
-                id: true,
-                username: true,
-                avatar: true,
-                country: true,
-                nostalgiaName: true,
-                discordName: true,
-                discordUsername: true,
-                preferredArcadeId: true,
-                preferredArcade: {
-                    select: {
-                        id: true,
-                        name: true,
-                        isActive: true,
-                        publicDetails: {
-                            select: { administrativeArea: true },
-                        },
-                    },
-                },
-                hideNostalgiaName: true,
-                hideDiscordName: true,
-                hidePreferredArcade: true,
-                hidePlayCount: true,
-                hidePlayActivity: true,
-                hidePlayScores: true,
-                translationConsentAt: true,
-            },
-        }),
+        findSettingsUser(session.id),
         getActiveArcades(),
         // 프로필 업적 칸에 쓸 얻은 단계, 건 업적, 자동 진열 순서용 달성 인원을 읽습니다.
         getAchievementRecords(session.id),
@@ -77,16 +109,7 @@ export async function getSettingsPageData() {
                     user.preferredArcade.publicDetails?.administrativeArea ??
                     null,
             },
-            discordName: user.discordName ?? user.discordUsername ?? "Discord",
-            privacy: {
-                showNostalgiaName: !user.hideNostalgiaName,
-                showDiscordIdentity: !user.hideDiscordName,
-                showPreferredArcade: !user.hidePreferredArcade,
-                showPlayCount: !user.hidePlayCount,
-                showPlayActivity: !user.hidePlayActivity,
-                showPlayScores: !user.hidePlayScores,
-                allowTranslation: user.translationConsentAt !== null,
-            },
+            ...toAccountFields(user),
         },
         arcades,
     };
