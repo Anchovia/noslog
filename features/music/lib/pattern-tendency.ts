@@ -29,28 +29,57 @@ export interface PatternMetricRow extends PatternMetrics {
     difficulty: string;
 }
 
-/** 그 채보의 원점수를 같은 난이도와 전곡 두 기준으로 바꿉니다. 원점수가 없으면(공개 채보가 없으면) null입니다. */
-export function buildPatternTendency(
-    rows: PatternMetricRow[],
-    chartId: number
-): PatternTendency | null {
-    const row = rows.find((candidate) => candidate.chartId === chartId);
-    if (!row) return null;
-    const strengths = (peers: PatternMetricRow[]) =>
+type AxisReferences = Record<PatternStrengthAxis, number | null>;
+
+/** 100%로 보는 값입니다. 난이도별과 전곡 두 벌입니다. 캐시에 담으므로 JSON 모양입니다. */
+export interface PatternReferences {
+    difficulty: Record<string, AxisReferences>;
+    all: AxisReferences;
+}
+
+export function buildPatternReferences(
+    rows: PatternMetricRow[]
+): PatternReferences {
+    const references = (peers: PatternMetricRow[]) =>
         Object.fromEntries(
             PATTERN_STRENGTH_AXES.map((axis) => [
                 axis,
-                patternStrength(
-                    row[axis],
-                    patternReference(peers.map((peer) => peer[axis]))
-                ),
+                patternReference(peers.map((peer) => peer[axis])),
+            ])
+        ) as AxisReferences;
+    return {
+        difficulty: Object.fromEntries(
+            [...new Set(rows.map((row) => row.difficulty))].map(
+                (difficulty) => [
+                    difficulty,
+                    references(
+                        rows.filter((row) => row.difficulty === difficulty)
+                    ),
+                ]
+            )
+        ),
+        all: references(rows),
+    };
+}
+
+/** 그 채보의 원점수를 같은 난이도와 전곡 두 기준으로 바꿉니다. 원점수가 없으면(공개 채보가 없으면) null입니다. */
+export function buildPatternTendency(
+    rows: PatternMetricRow[],
+    chartId: number,
+    references: PatternReferences = buildPatternReferences(rows)
+): PatternTendency | null {
+    const row = rows.find((candidate) => candidate.chartId === chartId);
+    if (!row) return null;
+    const strengths = (peers: AxisReferences) =>
+        Object.fromEntries(
+            PATTERN_STRENGTH_AXES.map((axis) => [
+                axis,
+                patternStrength(row[axis], peers[axis]),
             ])
         ) as PatternStrengths;
     return {
-        difficulty: strengths(
-            rows.filter((peer) => peer.difficulty === row.difficulty)
-        ),
-        all: strengths(rows),
+        difficulty: strengths(references.difficulty[row.difficulty]),
+        all: strengths(references.all),
         meter: row.chords,
         tempoChanges: row.tempoChanges,
         tenutoCount: row.tenutoCount,
