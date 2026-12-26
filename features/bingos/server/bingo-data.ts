@@ -83,7 +83,6 @@ export const getCachedBingoDetail = unstable_cache(
                         artist: true,
                         background: true,
                         description: true,
-                        translations: approvedMusicTranslationsSelect,
                     },
                 },
                 cells: {
@@ -99,7 +98,6 @@ export const getCachedBingoDetail = unstable_cache(
                                 title: true,
                                 titleKana: true,
                                 charts: { select: { difficulty: true } },
-                                translations: approvedMusicTranslationsSelect,
                             },
                         },
                     },
@@ -110,7 +108,7 @@ export const getCachedBingoDetail = unstable_cache(
 
         return bingo ? serializeBingoPeriod(bingo) : null;
     },
-    ["bingo-detail", "public-v4"],
+    ["bingo-detail", "public-v5"],
     {
         revalidate: 3600,
         tags: [CACHE_TAGS.bingos],
