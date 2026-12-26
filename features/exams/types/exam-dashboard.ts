@@ -1,21 +1,5 @@
 export type ExamMode = "basic" | "recital" | "event";
 
-interface ExamStageRecord {
-    score: number;
-    rank: string;
-    fcType: number;
-    maxCombo: number;
-    judgeSjust: number | null;
-    judgeJust: number | null;
-    judgeGood: number | null;
-    judgeMiss: number | null;
-    judgeNear: number | null;
-    noteRateStandard: number | null;
-    noteRateTenuto: number | null;
-    noteRateGlissando: number | null;
-    noteRateTrill: number | null;
-}
-
 export interface ExamStageItem {
     id: number;
     position: number;
@@ -23,7 +7,6 @@ export interface ExamStageItem {
     requirementType: string;
     requiredValue: number;
     bestValue: number | null;
-    bestRecord?: ExamStageRecord | null;
     musicIndex: string;
     title: string;
     localizedTitle?: string | null;

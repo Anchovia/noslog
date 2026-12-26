@@ -14,21 +14,24 @@ import { getServerI18n } from "@/lib/i18n/server";
 import { normalizeStoredGrade } from "@/lib/music/stored-grade";
 import getSession from "@/lib/session";
 
-export async function getPublicExamData() {
+/** 플레이 기록은 검정 상세만 씁니다. 목록은 records를 false로 넘겨 읽지 않습니다. */
+export async function getPublicExamData({ records: withRecords = true } = {}) {
     const { locale, t } = await getServerI18n();
     const [session, exams] = await Promise.all([
         getSession(),
         getCachedPublishedExams(),
     ]);
-    const chartIds = [
-        ...new Set(
-            exams.flatMap((exam) =>
-                exam.stages.flatMap((stage) =>
-                    stage.allowedCharts.map((item) => item.chart.id)
-                )
-            )
-        ),
-    ];
+    const chartIds = withRecords
+        ? [
+              ...new Set(
+                  exams.flatMap((exam) =>
+                      exam.stages.flatMap((stage) =>
+                          stage.allowedCharts.map((item) => item.chart.id)
+                      )
+                  )
+              ),
+          ]
+        : [];
     const userState = session.id
         ? await getUserExamState(
               session.id,
@@ -116,23 +119,6 @@ export async function getPublicExamData() {
                         exam.scoringType === "score"
                             ? (bestRecord?.score ?? null)
                             : null,
-                    bestRecord: bestRecord
-                        ? {
-                              score: bestRecord.score,
-                              rank: bestRecord.rank,
-                              fcType: bestRecord.fcType,
-                              maxCombo: bestRecord.maxCombo,
-                              judgeSjust: bestRecord.judgeSjust,
-                              judgeJust: bestRecord.judgeJust,
-                              judgeGood: bestRecord.judgeGood,
-                              judgeMiss: bestRecord.judgeMiss,
-                              judgeNear: bestRecord.judgeNear,
-                              noteRateStandard: bestRecord.noteRateStandard,
-                              noteRateTenuto: bestRecord.noteRateTenuto,
-                              noteRateGlissando: bestRecord.noteRateGlissando,
-                              noteRateTrill: bestRecord.noteRateTrill,
-                          }
-                        : null,
                     musicIndex: stage.music.index,
                     title: stage.music.title,
                     localizedTitle: getLocalizedMusicTitle(
