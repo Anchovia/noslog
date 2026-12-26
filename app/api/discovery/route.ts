@@ -8,10 +8,9 @@ import {
     apiSuccessResponse,
     withRouteErrorLog,
 } from "@/lib/api/route-response";
-import { getMusicTitleDisplayPreference } from "@/lib/i18n/music-title";
 import { isLocale } from "@/lib/i18n/routing";
 import { getRequestLocale } from "@/lib/i18n/server";
-import getSession from "@/lib/session";
+import { getSessionUser } from "@/lib/user";
 
 export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
@@ -33,8 +32,8 @@ export async function GET(request: Request) {
                     message: "Invalid offset.",
                     status: 400,
                 });
-            const [session, requestLocale] = await Promise.all([
-                getSession(),
+            const [{ session, user }, requestLocale] = await Promise.all([
+                getSessionUser(),
                 getRequestLocale(),
             ]);
             const localeParam = params.get("locale");
@@ -49,9 +48,7 @@ export async function GET(request: Request) {
                           {
                               locale,
                               showLocalizedTitle:
-                                  await getMusicTitleDisplayPreference(
-                                      session.id
-                                  ),
+                                  user?.showLocalizedMusicTitle ?? true,
                           }
                       ),
                 { "Cache-Control": "private, no-store" }

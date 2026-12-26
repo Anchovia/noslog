@@ -13,8 +13,11 @@ import {
 import { chartDocumentSchema } from "@/lib/chart-pattern/schema";
 import { PUBLIC_DATA_REVALIDATE_SECONDS } from "@/lib/cache-policy";
 import { CACHE_TAGS } from "@/lib/cache-tags";
-import { getCachedUnlockTranslations } from "@/features/music/server/music-detail-data";
-import { parseChartDifficulty } from "@/lib/music/difficulty";
+import {
+    getCachedMusicIndexes,
+    getCachedUnlockTranslations,
+} from "@/features/music/server/music-detail-data";
+import { type Difficulty, parseChartDifficulty } from "@/lib/music/difficulty";
 import { unlockStepsFor } from "@/lib/music/unlock-condition";
 import {
     getLocalizedMusicTitle,
@@ -29,11 +32,8 @@ import { getUser } from "@/lib/user";
  * 공개 채보와 곡 정보는 모두에게 같습니다. 채보 공개(musicDetails)와 곡 정보 변경(musicCatalog) 때 비웁니다.
  * 작성자 이름과 아바타는 최대 한 시간 늦게 바뀔 수 있습니다.
  */
-const getPublishedChartPattern = unstable_cache(
-    async (musicIndex: string, difficulty: string) => {
-        // 난이도는 enum 이므로 주소의 소문자 난이도를 값으로 바꿔 찾습니다.
-        const chartDifficulty = parseChartDifficulty(difficulty);
-        if (!chartDifficulty) return null;
+const getCachedChartPattern = unstable_cache(
+    async (musicIndex: string, chartDifficulty: Difficulty) => {
         const chart = await getPublicChartPattern(musicIndex, chartDifficulty);
         if (!chart) return null;
         if (!chart.pattern) return { ...chart, pattern: null };
@@ -51,6 +51,18 @@ const getPublishedChartPattern = unstable_cache(
         revalidate: PUBLIC_DATA_REVALIDATE_SECONDS,
     }
 );
+
+// 주소 값은 그대로 캐시 키에 넣지 않습니다. 있는 곡과 아는 난이도일 때만 캐시와 DB를 읽습니다.
+async function getPublishedChartPattern(
+    musicIndex: string,
+    difficulty: string
+) {
+    // 난이도는 enum 이므로 주소의 소문자 난이도를 값으로 바꿔 찾습니다.
+    const chartDifficulty = parseChartDifficulty(difficulty);
+    if (!chartDifficulty) return null;
+    if (!(await getCachedMusicIndexes()).includes(musicIndex)) return null;
+    return getCachedChartPattern(musicIndex, chartDifficulty);
+}
 
 export default async function PublicChartPatternPage({
     params,

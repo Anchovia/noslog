@@ -17,6 +17,8 @@ vi.mock("@/lib/db", () => ({
         musicChart: {
             findFirst: mocks.findFirst,
         },
+        // 있는 곡의 index만 채보 캐시를 읽습니다.
+        music: { findMany: async () => [{ index: "music-index" }] },
     },
 }));
 vi.mock("@/features/contributions/server/chart-comment-service", () => ({
@@ -30,6 +32,7 @@ vi.mock("@/lib/music/jackets", () => ({
 }));
 vi.mock("@/lib/session", () => ({
     default: vi.fn().mockResolvedValue({}),
+    loadSession: vi.fn().mockResolvedValue({ session: {}, user: null }),
 }));
 vi.mock("@/lib/i18n/server", () => ({
     getServerI18n: vi.fn().mockResolvedValue({ locale: "ko" }),
@@ -65,6 +68,21 @@ describe("공개 채보 페이지", () => {
             throw new Error("NEXT_NOT_FOUND");
         });
     });
+
+    it.each([
+        ["없는 곡", "no-such-music", "normal"],
+        ["모르는 난이도", "music-index", "extreme"],
+    ])(
+        "%s 주소는 채보를 읽지 않고 404를 낸다",
+        async (_, index, difficulty) => {
+            await expect(
+                PublicChartPatternPage({
+                    params: Promise.resolve({ index, difficulty }),
+                })
+            ).rejects.toThrow("NEXT_NOT_FOUND");
+            expect(mocks.findFirst).not.toHaveBeenCalled();
+        }
+    );
 
     it("초안이 아니라 공개 스냅샷만 뷰어에 전달한다", async () => {
         mocks.findFirst.mockResolvedValue({

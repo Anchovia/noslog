@@ -112,6 +112,32 @@ describe("세션 버전", () => {
         expect((await getSessionUser()).user?.role).toBe(role);
     });
 
+    it("세션과 사용자는 User 를 한 번만 읽고 버전은 돌려주지 않는다", async () => {
+        const { user } = await getSessionUser();
+        expect(user).toEqual({ id: 1, role: "user" });
+        expect(mocks.findUnique).toHaveBeenCalledTimes(1);
+        expect(mocks.findUnique.mock.calls[0][0].select).toMatchObject({
+            sessionVersion: true,
+            role: true,
+        });
+    });
+
+    it.each([
+        ["사용자가 없으면", null, { id: 1 }],
+        ["버전이 다르면", { id: 1, sessionVersion: 1 }, { id: 1 }],
+        [
+            "가입을 마치지 않았으면",
+            { id: 1, role: "admin", sessionVersion: 0 },
+            { id: 1, profileCompleted: false, discordMfaEnabled: true },
+        ],
+    ])("%s 읽은 사용자 행을 돌려주지 않는다", async (_, row, cookie) => {
+        mocks.session = { ...cookie };
+        mocks.findUnique.mockResolvedValue(row);
+        const { session, user } = await getSessionUser();
+        expect(user).toBeNull();
+        expect(session.id).toBeUndefined();
+    });
+
     it("끊는 함수는 버전을 올리고 기록을 남긴다", async () => {
         const log = vi.spyOn(console, "warn").mockImplementation(() => {});
         await revokeUserSessions(5);

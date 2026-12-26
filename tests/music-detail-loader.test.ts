@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
     score: vi.fn(),
     performance: vi.fn(),
     peers: vi.fn(),
+    plays: vi.fn(),
+    playRead: Promise.resolve([]),
     tiers: vi.fn(),
     history: vi.fn(),
     count: vi.fn(),
@@ -34,6 +36,7 @@ vi.mock("@/features/music/server/music-detail-data", () => ({
     getUserChartScoreTrend: mocks.score,
     getUserChartPerformanceTrend: mocks.performance,
     getUserChartPeerScoreComparison: mocks.peers,
+    loadChartPlayHistory: mocks.plays,
 }));
 vi.mock("@/features/music/server/chart-ranking", () => ({
     getChartRanking: mocks.ranking,
@@ -59,6 +62,7 @@ describe("music detail query orchestration", () => {
             chart: { id: 12, unlockCondition: null },
         });
         mocks.record.mockResolvedValue(null);
+        mocks.plays.mockReturnValue(mocks.playRead);
         mocks.stats.mockResolvedValue({
             scores: [
                 { score: 960000, fcType: 0 },
@@ -158,7 +162,9 @@ describe("music detail query orchestration", () => {
     it("skips unrelated tab queries and uses the missing-record peer fallback", async () => {
         await loadMusicDetail("song", "Real", "record", 1, 7, "ja", true);
         expect(mocks.peers).toHaveBeenCalledWith(7, 12, undefined);
-        expect(mocks.score).toHaveBeenCalledWith(7, 12, null);
+        // 플레이 이력은 한 번만 읽어 세 값에 넘깁니다.
+        expect(mocks.plays).toHaveBeenCalledTimes(1);
+        expect(mocks.score).toHaveBeenCalledWith(7, 12, null, mocks.playRead);
         // 내 기록 탭은 최고 기록 상자의 내 순위와 참가자 때문에 개요, 랭킹과 같은 순위 읽기를 부릅니다.
         expect(mocks.stats).toHaveBeenCalled();
         for (const mock of [

@@ -1,23 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-    getSession: vi.fn(),
+    getSessionUser: vi.fn(),
     getRequestLocale: vi.fn(),
-    getMusicTitleDisplayPreference: vi.fn(),
     loadMusicDetail: vi.fn(),
     logServerError: vi.fn(),
 }));
 
-vi.mock("@/lib/session", () => ({
-    default: mocks.getSession,
+vi.mock("@/lib/user", () => ({
+    getSessionUser: mocks.getSessionUser,
 }));
 
 vi.mock("@/lib/i18n/server", () => ({
     getRequestLocale: mocks.getRequestLocale,
-}));
-
-vi.mock("@/lib/i18n/music-title", () => ({
-    getMusicTitleDisplayPreference: mocks.getMusicTitleDisplayPreference,
 }));
 
 vi.mock("@/features/music/server/load-music-detail", () => ({
@@ -37,9 +32,11 @@ import { GET } from "@/app/api/music-detail/route";
 describe("GET /api/music-detail", () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        mocks.getSession.mockResolvedValue({ id: 7 });
+        mocks.getSessionUser.mockResolvedValue({
+            session: { id: 7 },
+            user: { id: 7, showLocalizedMusicTitle: true },
+        });
         mocks.getRequestLocale.mockResolvedValue("ko");
-        mocks.getMusicTitleDisplayPreference.mockResolvedValue(true);
         mocks.loadMusicDetail.mockResolvedValue({
             music: { index: "music-1", title: "Test Music" },
             difficulty: "Expert",
@@ -89,7 +86,7 @@ describe("GET /api/music-detail", () => {
             message: "Invalid music detail request.",
             result: null,
         });
-        expect(mocks.getSession).not.toHaveBeenCalled();
+        expect(mocks.getSessionUser).not.toHaveBeenCalled();
     });
 
     it("존재하지 않는 채보는 정규화한 404 응답을 반환한다", async () => {
