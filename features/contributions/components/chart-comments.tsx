@@ -194,10 +194,10 @@ export function ChartCommentBubble({
     const input = useRef<HTMLInputElement>(null);
     const [open, setOpen] = useState(false);
     const { body, setBody, error, mutation } = draft;
-    // 표시 단위(0.1초)가 바뀔 때만 다시 그립니다. 재생 중 60ms마다 그리지 않고 입력 칸 포커스도 그대로 둡니다.
+    // 창이 열려 있을 때만, 표시 단위(0.1초)가 바뀔 때 다시 그립니다. 재생 중 60ms마다 그리지 않고 입력 칸 포커스도 그대로 둡니다.
     const tenths = useSyncExternalStore(
         clock.subscribe,
-        () => Math.round(clock.get() / 100),
+        () => (open ? Math.round(clock.get() / 100) : 0),
         () => 0
     );
     const timeMs = tenths * 100;

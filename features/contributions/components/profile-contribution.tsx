@@ -8,8 +8,7 @@ import {
     countMyChartFieldProposals,
     countUnseenContributionResults,
     deleteMyChartDraft,
-    listMyChartDrafts,
-    listMyChartFieldProposals,
+    listMyContributions,
     markContributionResultsSeen,
 } from "@/app/(site)/profile/[id]/contribution-actions";
 import {
@@ -72,10 +71,7 @@ type MineItem =
 
 /** 곡 정보 제안과 채보 초안을 최근 순으로 한 목록에 담습니다. */
 async function loadMine(limit: number): Promise<MineItem[]> {
-    const [fields, drafts] = await Promise.all([
-        listMyChartFieldProposals(limit),
-        listMyChartDrafts(limit),
-    ]);
+    const { fields, drafts } = await listMyContributions(limit);
     return [
         ...fields.map((item) => ({
             kind: "field" as const,
