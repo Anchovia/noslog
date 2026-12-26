@@ -8,7 +8,7 @@ import {
 import { getProfilePinnedRecords } from "@/features/profile/server/profile-pinned-service";
 import { getPublicProfilePlays } from "@/features/profile/server/profile-plays-service";
 import { getPublicProfileProgress } from "@/features/profile/server/profile-progress-service";
-import { getProfileStats } from "@/features/profile/server/profile-stats-service";
+import { getProfileLevels } from "@/features/profile/server/profile-stats-service";
 import { loadProfileRoute } from "@/features/profile/server/public-profile-data";
 import { hideProfileActivity } from "@/features/profile/server/score-visibility";
 
@@ -32,7 +32,7 @@ export default async function ProfilePage({
         initialBest,
         initialRecent,
         initialProgress,
-        stats,
+        levels,
         pinned,
         header,
     ] = await Promise.all([
@@ -70,7 +70,7 @@ export default async function ProfilePage({
             },
             { owner: isOwner }
         ),
-        getProfileStats(id),
+        getProfileLevels(id),
         getProfilePinnedRecords(id, mode, { owner: isOwner }),
         // 폰 개요 탭의 수치 띠 면(레이팅 순위)은 머리와 같은 값을 쓰고 동기화 상태는 쓰지 않아 남의 보기와 같게 부릅니다.
         getProfileHeaderContext(id, false, profileData.user.country),
@@ -88,7 +88,7 @@ export default async function ProfilePage({
             overview={overview}
             initialBest={initialBest}
             initialRecent={initialRecent}
-            levels={stats.levels}
+            levels={levels}
             pinned={pinned}
             standings={header.ratingStandings}
             recentOnlyMe={isOwner && profileData.user.hide_play_activity}

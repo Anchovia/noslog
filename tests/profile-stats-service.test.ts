@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/db", () => ({
     default: {
-        chartPlayHistory: { findMany: mocks.history },
+        $queryRaw: mocks.history,
     },
 }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
@@ -39,18 +39,14 @@ describe("profile activity", () => {
         expect(playDay("bad")).toBeNull();
     });
     it("fills 53 weeks from a Sunday to today and summarises year, month, days played and the longest streak", async () => {
-        mocks.history.mockResolvedValue(
-            [
-                "2026/09/24 20:00",
-                "2026/09/24 21:00",
-                "2026/09/25 20:00",
-                "2026/09/26 08:00",
-                "2026/08/30 10:00",
-                "2024/01/01 10:00",
-            ].map((time) => ({
-                playedAt: new Date(`${time.replaceAll("/", "-")}:00+09:00`),
-            }))
-        );
+        // 날짜별 수는 DB가 셉니다(자정 앞뒤의 묶음은 DB 테스트가 확인합니다).
+        mocks.history.mockResolvedValue([
+            { date: "2024-01-01", count: 1 },
+            { date: "2026-08-30", count: 1 },
+            { date: "2026-09-24", count: 2 },
+            { date: "2026-09-25", count: 1 },
+            { date: "2026-09-26", count: 1 },
+        ]);
         // 토요일 12시(KST)
         const activity = await getProfileActivity(
             7,

@@ -88,8 +88,8 @@ export async function getProfilePatternSkill(userId: number) {
     ]);
     const grade = own?.gradeBasic ?? 0;
     if (grade <= 0) return null;
-    const plays: PatternPlay[] = (
-        await db.playData.findMany({
+    const [rows, metrics] = await Promise.all([
+        db.playData.findMany({
             where: { userId, gradeBasic: { gt: 0 } },
             select: {
                 chartId: true,
@@ -107,8 +107,10 @@ export async function getProfilePatternSkill(userId: number) {
                     },
                 },
             },
-        })
-    ).map((play) => {
+        }),
+        getCachedPatternMetricRows(),
+    ]);
+    const plays: PatternPlay[] = rows.map((play) => {
         const judges = [
             play.judgeSjust,
             play.judgeJust,
@@ -128,7 +130,7 @@ export async function getProfilePatternSkill(userId: number) {
             difficulty: play.chart.difficulty,
         };
     });
-    const strengths = chartStrengths(await getCachedPatternMetricRows());
+    const strengths = chartStrengths(metrics);
     const mine: PatternPerson = {
         grade,
         axes: personAxisValues(plays, strengths),
