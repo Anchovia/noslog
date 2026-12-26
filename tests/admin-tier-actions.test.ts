@@ -24,6 +24,7 @@ const mocks = vi.hoisted(() => ({
     entryFindMany: vi.fn(),
     entryCreate: vi.fn(),
     historyCreate: vi.fn(),
+    historyCreateMany: vi.fn(),
     transaction: vi.fn(),
     executeRaw: vi.fn(),
     txEntryUpdate: vi.fn(),
@@ -78,7 +79,10 @@ vi.mock("@/lib/db", () => ({
             create: mocks.entryCreate,
             update: mocks.txEntryUpdate,
         },
-        tierPlacementHistory: { create: mocks.historyCreate },
+        tierPlacementHistory: {
+            create: mocks.historyCreate,
+            createMany: mocks.historyCreateMany,
+        },
     },
 }));
 vi.mock("next/cache", () => ({
@@ -440,8 +444,10 @@ describe("관리자 서열표 액션", () => {
             { id: 2, position: 1, band: 10 },
             { id: 1, position: 2, band: 11 },
         ]);
-        expect(mocks.historyCreate).toHaveBeenCalledWith({
-            data: { tierListId: 5, chartId: 20, bandValue: 12.4 },
+        // 옮긴 채보의 이력은 한 문장으로 넣습니다.
+        expect(mocks.historyCreateMany).toHaveBeenCalledTimes(1);
+        expect(mocks.historyCreateMany).toHaveBeenCalledWith({
+            data: [{ tierListId: 5, chartId: 20, bandValue: 12.4 }],
         });
     });
 

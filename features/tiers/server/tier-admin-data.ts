@@ -16,16 +16,13 @@ export async function listAdminTierLists() {
     });
 }
 
-/** 편집할 서열표입니다. 구간과 구간별 채보 수를 담습니다. */
+/** 편집할 서열표입니다. 구간을 담습니다. */
 export async function getAdminTierList(tierListId: number) {
     await requireAdmin();
     return db.tierList.findUnique({
         where: { id: tierListId },
         include: {
-            bands: {
-                orderBy: { position: "asc" },
-                include: { _count: { select: { entries: true } } },
-            },
+            bands: { orderBy: { position: "asc" } },
         },
     });
 }
