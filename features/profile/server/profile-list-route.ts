@@ -4,7 +4,10 @@ import type { NextRequest } from "next/server";
 import type { z } from "zod";
 
 import { profileIdSchema } from "@/features/profile/schemas/public-profile-schema";
-import { scoresHiddenFrom } from "@/features/profile/server/score-visibility";
+import {
+    type ProfileVisibility,
+    readProfileVisibility,
+} from "@/features/profile/server/score-visibility";
 import {
     apiFailureResponse,
     apiSuccessResponse,
@@ -24,7 +27,7 @@ export function createProfileListRoute<TQuery>({
     load: (
         userId: number,
         query: TQuery,
-        options: { owner: boolean }
+        options: { owner: boolean; visibility?: ProfileVisibility }
     ) => Promise<unknown>;
     event: string;
     routePath: string;
@@ -58,7 +61,12 @@ export function createProfileListRoute<TQuery>({
             },
             async () => {
                 const session = await getSession();
-                if (await scoresHiddenFrom(id.data, session.id))
+                const owner = session.id === id.data;
+                // 점수 비공개면 본인이 아닌 사람에게는 값을 돌려주지 않습니다. 읽은 설정은 load에 넘깁니다.
+                const visibility = owner
+                    ? undefined
+                    : await readProfileVisibility(id.data);
+                if (visibility?.hidePlayScores)
                     return apiFailureResponse(
                         {
                             code: "PROFILE_SCORES_PRIVATE",
@@ -68,7 +76,8 @@ export function createProfileListRoute<TQuery>({
                         headers
                     );
                 const result = await load(id.data, query.data, {
-                    owner: session.id === id.data,
+                    owner,
+                    visibility,
                 });
                 return result
                     ? apiSuccessResponse(result, headers)

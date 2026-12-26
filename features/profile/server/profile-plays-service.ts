@@ -12,6 +12,10 @@ import {
     getChartRanks,
     recordPlayedAt,
 } from "@/features/profile/server/profile-records-service";
+import {
+    type ProfileVisibility,
+    readProfileVisibility,
+} from "@/features/profile/server/score-visibility";
 import { calculateUserRating } from "@/features/rankings/server/player-rating-service";
 import db from "@/lib/db";
 import { hasFullComboLamp } from "@/lib/music/clear-mark";
@@ -48,14 +52,14 @@ export async function getPublicProfilePlays(
     userId: number,
     query: ProfileListQuery,
     /** 본인이 자기 프로필을 볼 때입니다. 숨긴 플레이 활동도 본인에게는 보입니다. */
-    { owner = false }: { owner?: boolean } = {}
+    {
+        owner = false,
+        visibility,
+    }: { owner?: boolean; visibility?: ProfileVisibility } = {}
 ) {
     // 추가 요청마다 공개 여부를 다시 확인합니다. 이미 열려 있던
     // 탭도 같습니다. 숨긴 기록은 다른 사람에게 가져오거나 돌려주지 않습니다.
-    const user = await db.user.findUnique({
-        where: { id: userId },
-        select: { hidePlayActivity: true },
-    });
+    const user = visibility ?? (await readProfileVisibility(userId));
     if (!user) return null;
     // 플레이 활동이 비공개면 남에게는 최근 플레이를 주지 않고 베스트 줄의 달성일도 뺍니다.
     const activityHidden = user.hidePlayActivity && !owner;

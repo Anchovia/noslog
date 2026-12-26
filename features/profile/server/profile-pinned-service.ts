@@ -3,6 +3,7 @@ import "server-only";
 import type { PinnedRecordInput } from "@/features/profile/schemas/pinned-record-schema";
 import type { ProfilePlay } from "@/features/profile/schemas/public-profile-schema";
 import { recordPlayedAt } from "@/features/profile/server/profile-records-service";
+import { readProfileVisibility } from "@/features/profile/server/score-visibility";
 import db from "@/lib/db";
 import { hasFullComboLamp } from "@/lib/music/clear-mark";
 
@@ -52,12 +53,7 @@ export async function getProfilePinnedRecords(
             orderBy: { position: "asc" },
             select: { chartId: true, comment: true },
         }),
-        owner
-            ? null
-            : db.user.findUnique({
-                  where: { id: userId },
-                  select: { hidePlayActivity: true },
-              }),
+        owner ? null : readProfileVisibility(userId),
     ]);
     // 플레이 활동이 비공개면 남에게 달성일을 주지 않습니다.
     const datesHidden = Boolean(user?.hidePlayActivity);
@@ -118,7 +114,13 @@ export async function getPinnableRecords(userId: number) {
                 chartId: true,
                 level: true,
                 score: true,
-                chart: chartMusicSelect,
+                // 선택기는 제목과 난이도만 씁니다.
+                chart: {
+                    select: {
+                        difficulty: true,
+                        music: { select: { title: true } },
+                    },
+                },
             },
         }),
         db.userPinnedRecord.findMany({
@@ -134,9 +136,7 @@ export async function getPinnableRecords(userId: number) {
     return {
         records: plays.map((play) => ({
             chartId: play.chartId,
-            musicIndex: play.chart.musicIdx,
             title: play.chart.music.title,
-            background: play.chart.music.background,
             difficulty: play.chart.difficulty,
             level: play.level,
             score: play.score,

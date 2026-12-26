@@ -41,9 +41,7 @@ export const pinnedRecordsValueSchema = z
 /** 설정 창에서 고를 수 있는 기록은 점수가 있는 채보입니다. */
 export const pinnableRecordSchema = z.object({
     chartId: z.number().int(),
-    musicIndex: z.string(),
     title: z.string(),
-    background: z.string().nullable(),
     difficulty: z.string(),
     level: z.number(),
     score: z.number(),
