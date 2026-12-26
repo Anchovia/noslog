@@ -109,7 +109,7 @@ export async function getContributionTotal(userId: number) {
 
 /**
  * 이름 옆 라벨을 여러 사람 몫으로 한 번에 구합니다. minLevel 이상의 기여 Lv.N이 대상입니다.
- * 라벨이 없는 사람은 Map에 null로 넣습니다.
+ * 넘기는 쪽이 이미 읽은 사용자 id라 사용자가 있는지 다시 읽지 않습니다. 라벨이 없는 사람은 Map에 null로 넣습니다.
  */
 export async function getNameLabels(
     userIds: readonly number[],
@@ -120,18 +120,8 @@ export async function getNameLabels(
     );
     const labels = new Map<number, NameLabel | null>();
     if (!ids.length) return labels;
-    const [users, totals] = await Promise.all([
-        db.user.findMany({
-            where: { id: { in: ids } },
-            select: { id: true },
-        }),
-        getContributionTotals(ids),
-    ]);
-    for (const user of users) {
-        labels.set(
-            user.id,
-            nameLabelFor(totals.get(user.id)?.points ?? 0, minLevel)
-        );
-    }
+    const totals = await getContributionTotals(ids);
+    for (const id of ids)
+        labels.set(id, nameLabelFor(totals.get(id)?.points ?? 0, minLevel));
     return labels;
 }
