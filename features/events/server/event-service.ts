@@ -2,6 +2,7 @@ import "server-only";
 
 import { Prisma } from "@prisma/client";
 import { revalidatePath, unstable_cache, updateTag } from "next/cache";
+import { cache } from "react";
 
 import {
     adjacentEvents,
@@ -77,19 +78,30 @@ const queryPublished = unstable_cache(
                 publishedEndsAt: true,
                 publishedBannerUrl: true,
                 publishedAt: true,
+                authorId: true,
                 author: { select: { username: true } },
             },
         }),
-    ["community-events-v1"],
+    ["community-events-v2"],
     { tags: [CACHE_TAGS.events], revalidate: PUBLIC_DATA_REVALIDATE_SECONDS }
 );
+
+// 상세는 메타데이터, 본문, 작성자 확인이 같은 목록을 써서 한 요청에서 캐시를 한 번만 읽습니다.
+const readPublished = cache(() => queryPublished());
+
+/** 공개한 이벤트의 작성자인지 확인합니다. 작성자 번호는 화면에 내보내는 값에 싣지 않습니다. */
+export async function isPublishedEventAuthor(userId: number, id: number) {
+    return (await readPublished()).some(
+        (record) => record.id === id && record.authorId === userId
+    );
+}
 
 async function publishedEvents() {
     const now = new Date();
     // unstable_cache를 거치면 Date가 ISO 문자열로 돌아옵니다. 다시 Date로 바꿔 줍니다.
     const date = (value: Date | string | null) =>
         value === null ? null : new Date(value);
-    return (await queryPublished()).flatMap((record) => {
+    return (await readPublished()).flatMap((record) => {
         const event = publicEvent(
             {
                 ...record,

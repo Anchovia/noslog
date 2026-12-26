@@ -7,6 +7,7 @@ import EventDetail from "@/features/events/components/event-detail";
 import {
     getOwnEvent,
     getPublicEventDetail,
+    isPublishedEventAuthor,
 } from "@/features/events/server/event-service";
 import { localizePath } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
@@ -50,8 +51,12 @@ async function EventContent({ params }: { params: Params }) {
     const event = eventId ? await getPublicEventDetail(eventId) : null;
     if (!event) notFound();
     // 내 글인지만 봅니다. 작성 자격(동기화 기록)은 여기서 쓰지 않아 조회하지 않습니다.
+    // 작성자가 아니면 캐시한 목록으로 끝내고, 작성자만 작성 중인 판을 읽습니다.
     const session = await getSession();
-    const own = session.id ? await getOwnEvent(session.id, event.id) : null;
+    const own =
+        session.id && (await isPublishedEventAuthor(session.id, event.id))
+            ? await getOwnEvent(session.id, event.id)
+            : null;
     return (
         <EventDetail
             event={event}

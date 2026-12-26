@@ -27,7 +27,10 @@ export default async function MyEventsPage({
 }) {
     const [{ locale }, writer] = await Promise.all([
         getServerI18n(),
-        getEventWriter(),
+        // 글쓰기가 닫힌 동안에는 아래에서 돌려보내므로 자격을 조회하지 않습니다.
+        EVENT_WRITING_OPEN
+            ? getEventWriter()
+            : ({ userId: null, eligible: false } as const),
     ]);
     if (!EVENT_WRITING_OPEN || !writer.userId)
         redirect(localizePath("/events", locale));
