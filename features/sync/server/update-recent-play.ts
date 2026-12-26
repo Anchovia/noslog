@@ -7,6 +7,7 @@ import {
     mapBemaniJudgeCounts,
     normalizeBemaniRank,
 } from "./bemani-record-mapping";
+import { type ChartIdMap, loadChartIds } from "./chart-ids";
 import { recordBestAt } from "./recent-record-merge";
 
 interface RecentHistoryItem {
@@ -40,18 +41,12 @@ interface RecentHistoryIdentity {
 export async function updateRecentPlay(
     user_id: number,
     history: RecentHistoryItem[],
-    sync_id: number
+    sync_id: number,
+    // 동기화 라우트가 값 검사용으로 읽은 채보를 넘깁니다. 없으면 여기서 읽습니다.
+    knownChartIds?: ChartIdMap
 ) {
     const startTime = Date.now();
-    const charts = await db.musicChart.findMany({
-        select: { id: true, musicIdx: true, difficulty: true },
-    });
-    const chartIds = new Map(
-        charts.map((chart) => [
-            `${chart.musicIdx}:${chart.difficulty}`,
-            chart.id,
-        ])
-    );
+    const chartIds = knownChartIds ?? (await loadChartIds());
 
     const skippedCharts: { musicIndex: string; difficulty: string }[] = [];
     let untimed = 0;

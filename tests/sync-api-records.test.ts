@@ -125,12 +125,16 @@ describe("POST /api/receivePlayerData", () => {
         expect(mocks.updateRecentPlay).toHaveBeenCalledWith(
             1,
             requestBody().recentData.data.player.history_list.history,
-            10
+            10,
+            // 값 검사용으로 읽은 채보를 저장에도 넘깁니다.
+            expect.any(Map)
         );
         expect(mocks.updatePlayData).not.toHaveBeenCalled();
         expect(mocks.updateRecentBestRecords).toHaveBeenCalledWith(1, 10);
         expect(mocks.updateGrade).toHaveBeenCalledWith(1);
-        expect(mocks.recordProfileRatings).toHaveBeenCalledWith(1, 10);
+        expect(mocks.recordProfileRatings).toHaveBeenCalledWith(1, 10, {
+            basic: 100,
+        });
         // 랭킹용 저장 레이팅도 이 사람만 다시 셉니다.
         expect(mocks.refreshUserPlayerRatings).toHaveBeenCalledWith(1);
         // 바뀐 채보 하나만 다시 세고 전체 순위, 모든 프로필, 빙고는 그대로 둡니다.
@@ -191,7 +195,9 @@ describe("POST /api/receivePlayerData", () => {
         const response = await POST(createRequest(requestBody()));
         expect(response.status).toBe(200);
         expect(mocks.updateGrade).toHaveBeenCalledWith(1);
-        expect(mocks.recordProfileRatings).toHaveBeenCalledWith(1, 10);
+        expect(mocks.recordProfileRatings).toHaveBeenCalledWith(1, 10, {
+            basic: 100,
+        });
         // 랭킹용 저장 레이팅도 이 사람만 다시 셉니다.
         expect(mocks.refreshUserPlayerRatings).toHaveBeenCalledWith(1);
     });
@@ -373,7 +379,9 @@ describe("POST /api/receivePlayerData", () => {
         expect(mocks.updateRecentPlay).toHaveBeenCalledWith(
             1,
             requestBody().recentData.data.player.history_list.history,
-            10
+            10,
+            // 값 검사용으로 읽은 채보를 저장에도 넘깁니다.
+            expect.any(Map)
         );
         expect(mocks.updatePlayData).toHaveBeenCalledWith(
             1,
@@ -425,7 +433,12 @@ describe("POST /api/receivePlayerData", () => {
         const response = await POST(createRequest(body));
 
         expect(response.status).toBe(200);
-        expect(mocks.updateRecentPlay).toHaveBeenCalledWith(1, [], 10);
+        expect(mocks.updateRecentPlay).toHaveBeenCalledWith(
+            1,
+            [],
+            10,
+            expect.any(Map)
+        );
         expect(mocks.updatePlayData).toHaveBeenCalledWith(
             1,
             [expect.objectContaining({ sheet: [musicSheet("Normal")] })],

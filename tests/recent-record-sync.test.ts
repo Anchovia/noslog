@@ -228,18 +228,32 @@ beforeEach(() => {
         "bestAt",
     ] as const;
     mocks.db.$executeRaw.mockImplementation(
-        async (_strings: TemplateStringsArray, rows: Prisma.Sql) => {
+        async (strings: TemplateStringsArray, rows: Prisma.Sql) => {
+            // 스냅샷 문장은 값 앞에 sync_id가 하나 더 있습니다.
+            const snapshot = strings.join("?").includes("snapshots");
+            const columns = snapshot
+                ? (["syncId", ...upsertColumns] as const)
+                : upsertColumns;
             for (
                 let start = 0;
                 start < rows.values.length;
-                start += upsertColumns.length
+                start += columns.length
             ) {
                 const row = Object.fromEntries(
-                    upsertColumns.map((column, index) => [
+                    columns.map((column, index) => [
                         column,
                         rows.values[start + index],
                     ])
-                ) as StoredRecord;
+                ) as StoredRecord & { syncId: number };
+                if (snapshot) {
+                    const same = state.snapshots.find(
+                        (s) =>
+                            s.chartId === row.chartId && s.syncId === row.syncId
+                    );
+                    if (same) Object.assign(same, row);
+                    else state.snapshots.push(row);
+                    continue;
+                }
                 const existing = state.records.find(
                     (r) => r.chartId === row.chartId && r.userId === row.userId
                 );

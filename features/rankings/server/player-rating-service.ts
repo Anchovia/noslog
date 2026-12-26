@@ -163,8 +163,12 @@ export async function rebuildPlayerRatings(mode: TierMode, basis: RatingBasis) {
     );
 }
 
-/** 동기화로 기록이 바뀐 사람의 두 모드 값을 다시 셉니다(한 사람 약 30ms). */
+/**
+ * 동기화로 기록이 바뀐 사람의 두 모드 값을 다시 셉니다(한 사람 약 30ms).
+ * 저장한 레이팅을 돌려줍니다. 기준이 없거나 레이팅이 0인 모드는 빠집니다.
+ */
 export async function refreshUserPlayerRatings(userId: number) {
+    const ratings: Partial<Record<TierMode, number>> = {};
     for (const mode of TIER_MODES) {
         const basis = await getRatingBasis(mode);
         if (!basis) continue;
@@ -178,6 +182,7 @@ export async function refreshUserPlayerRatings(userId: number) {
                     });
                     return;
                 }
+                ratings[mode] = row.rating;
                 await tx.playerRating.upsert({
                     where: { userId_mode: { userId: userId, mode } },
                     create: row,
@@ -194,6 +199,7 @@ export async function refreshUserPlayerRatings(userId: number) {
             { timeout: 35000 }
         );
     }
+    return ratings;
 }
 
 /** 서열표를 저장한 뒤 기준이 바뀐 모드만 다시 셉니다(응답 뒤 after()에서 부릅니다). */

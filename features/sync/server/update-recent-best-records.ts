@@ -4,6 +4,8 @@ import db from "@/lib/db";
 
 import type { RecordValues } from "./recent-record-merge";
 import { planRecentRecordMerge } from "./recent-record-merge";
+import { upsertRecordSnapshots } from "./record-snapshot-upsert";
+import { writeChangedPlayData } from "./update-play-data";
 import { writePlayerStats } from "./write-player-stats";
 
 // 기록 이력 수집은 따로 합니다. 투영과 그 영수증은 함께 커밋하므로
@@ -70,38 +72,17 @@ export async function updateRecentBestRecords(userId: number, syncId: number) {
                     .filter((play) => records.has(play.chartId))
                     .map((play) => [play.chartId, play.chart])
             );
-            for (const chartId of changed.keys()) {
-                const values = records.get(chartId)!;
-                await tx.playData.upsert({
-                    where: {
-                        userId_chartId: {
-                            userId: userId,
-                            chartId: chartId,
-                        },
-                    },
-                    create: {
-                        ...values,
-                        userId: userId,
-                        chartId: chartId,
-                    },
-                    update: values,
-                });
-                await tx.chartRecordSnapshot.upsert({
-                    where: {
-                        syncId_chartId: {
-                            syncId: syncId,
-                            chartId: chartId,
-                        },
-                    },
-                    create: {
-                        ...values,
-                        userId: userId,
-                        chartId: chartId,
-                        syncId: syncId,
-                    },
-                    update: values,
-                });
-            }
+            // 바뀐 채보 수와 상관없이 표마다 한 문장으로 씁니다.
+            const rows = [...changed.keys()].map((chartId) => ({
+                ...records.get(chartId)!,
+                userId: userId,
+                chartId: chartId,
+            }));
+            await writeChangedPlayData(tx, rows);
+            await upsertRecordSnapshots(
+                tx,
+                rows.map((row) => ({ ...row, syncId: syncId }))
+            );
             await tx.chartPlayHistory.updateMany({
                 where: { userId: userId, id: { in: plan.appliedIds } },
                 data: { recordApplied: true },

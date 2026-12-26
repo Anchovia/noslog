@@ -5,7 +5,11 @@ import { getMaxBasicGrade } from "@/lib/music/max-grade";
 
 type Difficulty = Parameters<typeof getMaxBasicGrade>[2];
 
-type ChartLimit = { noteCount: number | null; levelConstant: number | null };
+type ChartLimit = {
+    id: number;
+    noteCount: number | null;
+    levelConstant: number | null;
+};
 
 /** 곡 index:난이도, 노트 수, 상수입니다. 모르는 값은 null이고 판정과 콤보 검사를 건너뜁니다. */
 export type ChartLimitMap = Map<string, ChartLimit>;
@@ -30,6 +34,7 @@ const UNKNOWN_NOTE_COUNT = 9999;
 export async function loadChartLimits(): Promise<ChartLimitMap> {
     const charts = await db.musicChart.findMany({
         select: {
+            id: true,
             musicIdx: true,
             difficulty: true,
             noteCount: true,
@@ -40,6 +45,7 @@ export async function loadChartLimits(): Promise<ChartLimitMap> {
         charts.map((chart) => [
             `${chart.musicIdx}:${chart.difficulty}`,
             {
+                id: chart.id,
                 noteCount: chart.noteCount ?? null,
                 levelConstant: chart.levelConstant ?? null,
             },
@@ -73,7 +79,7 @@ function isRankConsistent(score: number, rank: string) {
 }
 
 function isGradeWithinLimit(
-    { noteCount, levelConstant }: ChartLimit,
+    { noteCount, levelConstant }: Omit<ChartLimit, "id">,
     values: Pick<
         SyncedChartValues,
         "difficulty" | "gradeBasic" | "gradeRecital"
