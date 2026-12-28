@@ -166,11 +166,12 @@ export default function ExamDashboard({
                 selected.playerGrade !== null &&
                 selected.hasSyncedIdentity))
     );
-    const proofInGraphRow =
-        showProof &&
+    // 개인 기록(과제곡 기록, 합격까지)은 로그인한 점수 검정에만 둡니다.
+    const personal =
         isAuthenticated &&
         selected?.scoringType === "score" &&
         selected.mode !== "recital";
+    const proofInGraphRow = showProof && personal;
     const proofInRail = showProof && !proofInGraphRow;
     const proofBox = selected ? (
         <ExamProofUpload
@@ -203,7 +204,6 @@ export default function ExamDashboard({
                             {selected.stages.slice(0, 3).map((stage, order) => (
                                 <MusicJacket
                                     key={`${order}-${stage.musicIndex}`}
-                                    appearance="foundation"
                                     index={stage.musicIndex}
                                     background={null}
                                     title=""
@@ -313,16 +313,10 @@ export default function ExamDashboard({
                                 </div>
                                 <ExamStages
                                     exam={selected}
-                                    personal={
-                                        isAuthenticated &&
-                                        selected.scoringType === "score" &&
-                                        selected.mode !== "recital"
-                                    }
+                                    personal={personal}
                                 />
                                 <div className="nl-exams__personal">
-                                    {isAuthenticated &&
-                                    selected.scoringType === "score" &&
-                                    selected.mode !== "recital" ? (
+                                    {personal ? (
                                         <ExamPractice
                                             key={`practice-${selected.id}`}
                                             exam={selected}

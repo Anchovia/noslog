@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Camera, ChevronRight } from "lucide-react";
-import { type ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
+import { type ChangeEvent, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
@@ -17,6 +17,7 @@ import {
     type ExamProofFileValues,
 } from "@/features/exams/schemas/exam-proof-schema";
 import type { ExamDashboardItem } from "@/features/exams/types/exam-dashboard";
+import useObjectUrl from "@/lib/hooks/use-object-url";
 import useWideLayout from "@/lib/hooks/use-wide-layout";
 import { localizePath } from "@/lib/i18n/routing";
 
@@ -43,8 +44,6 @@ export default function ExamProofUpload({
     const wide = useWideLayout();
     const inputId = `exam-proof-${exam.id}`;
     const inputRef = useRef<HTMLInputElement | null>(null);
-    const previewRef = useRef<string | null>(null);
-    const [preview, setPreview] = useState<string | null>(null);
     const [submitted, setSubmitted] = useState(false);
     const proofFileSchema = useMemo(() => createExamProofFileSchema(t), [t]);
     const {
@@ -59,24 +58,21 @@ export default function ExamProofUpload({
         defaultValues: { proofFile: null },
     });
     const proofFile = useWatch({ control, name: "proofFile" });
+    // 검사를 통과한 파일만 미리 보입니다.
+    const preview = useObjectUrl(
+        proofFile instanceof File &&
+            proofFileSchema.safeParse({ proofFile }).success
+            ? proofFile
+            : null
+    );
     const fileRegistration = register("proofFile");
     const complete = exam.isAchieved;
     const pending = submitted || exam.submissionStatus === "pending";
     const displayedMessage = errors.proofFile?.message ?? message;
     const returnPath = localizePath(`/exams/${exam.slug}`, locale);
 
-    useEffect(
-        () => () => {
-            if (previewRef.current) URL.revokeObjectURL(previewRef.current);
-        },
-        []
-    );
-
     function clearFile() {
         onClearMessage?.();
-        if (previewRef.current) URL.revokeObjectURL(previewRef.current);
-        previewRef.current = null;
-        setPreview(null);
         reset({ proofFile: null });
     }
 
@@ -85,11 +81,6 @@ export default function ExamProofUpload({
         event.currentTarget.value = "";
         if (!file) return;
         onClearMessage?.();
-        if (previewRef.current) URL.revokeObjectURL(previewRef.current);
-        const valid = proofFileSchema.safeParse({ proofFile: file }).success;
-        const url = valid ? URL.createObjectURL(file) : null;
-        previewRef.current = url;
-        setPreview(url);
         setValue("proofFile", file, {
             shouldDirty: true,
             shouldValidate: true,

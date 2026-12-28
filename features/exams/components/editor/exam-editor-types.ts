@@ -1,11 +1,7 @@
-import {
-    type ChartOption,
-    EMPTY_EXAM,
-    type ExamEditorFormValues,
-    type ExamMode,
+import type {
+    ChartOption,
+    ExamMode,
 } from "@/features/exams/schemas/exam-editor-schema";
-
-export { EMPTY_EXAM };
 
 export type SearchPurpose = "stage" | "reward";
 
@@ -23,16 +19,4 @@ export function getExamModeLabel(mode: ExamMode) {
     if (mode === "basic") return "Basic";
     if (mode === "recital") return "Recital";
     return "Event";
-}
-
-export function cloneExamValues(values: ExamEditorFormValues) {
-    return {
-        ...values,
-        stages: values.stages.map((stage) => ({
-            ...stage,
-            charts: stage.charts.map((chart) => ({ ...chart })),
-            allowedChartIds: [...stage.allowedChartIds],
-        })),
-        rewards: values.rewards.map((reward) => ({ ...reward })),
-    };
 }

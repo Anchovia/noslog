@@ -16,6 +16,7 @@ import AdminDeleteDialog from "@/components/admin/admin-delete-dialog";
 import Button, { foundationButtonClass } from "@/components/ui/button";
 import IntentLink from "@/components/ui/intent-link";
 import {
+    EMPTY_EXAM,
     type ExamEditorFormValues,
     examEditorSchema,
     type ExamEditorValues,
@@ -27,8 +28,6 @@ import { applyFormActionFailure, applyFormRootError } from "@/lib/forms/errors";
 
 import ExamBasicFields from "./exam-basic-fields";
 import {
-    cloneExamValues,
-    EMPTY_EXAM,
     getExamModeLabel,
     type MusicSearchResult,
     type SearchPurpose,
@@ -73,7 +72,7 @@ export default function ExamEditor({
         setValue,
     } = useForm<ExamEditorFormValues, unknown, ExamEditorValues>({
         resolver: zodResolver(examEditorSchema),
-        defaultValues: cloneExamValues(initialExam ?? EMPTY_EXAM),
+        defaultValues: initialExam ?? EMPTY_EXAM,
         shouldFocusError: false,
     });
     const {
@@ -94,45 +93,36 @@ export default function ExamEditor({
     const stages = useWatch({ control, name: "stages" });
     const rewards = useWatch({ control, name: "rewards" });
 
+    // 화면에서 바꾼 값은 바뀜 표시를 하고 바로 검증합니다.
+    const changeValue: typeof setValue = (name, value) =>
+        setValue(name, value, { shouldDirty: true, shouldValidate: true });
+
     function changeMode(nextMode: ExamMode) {
         const grade = getValues("grade") ?? 10;
-        setValue("mode", nextMode, {
-            shouldDirty: true,
-            shouldValidate: true,
-        });
-        setValue(
+        changeValue("mode", nextMode);
+        changeValue(
             "scoringType",
-            nextMode === "recital" ? "recital_point" : "score",
-            { shouldDirty: true, shouldValidate: true }
+            nextMode === "recital" ? "recital_point" : "score"
         );
-        setValue("grade", nextMode === "event" ? null : grade, {
-            shouldDirty: true,
-            shouldValidate: true,
-        });
+        changeValue("grade", nextMode === "event" ? null : grade);
 
         if (initialExam) return;
-        setValue(
+        changeValue(
             "slug",
-            nextMode === "event" ? "event-name" : `${nextMode}-${grade}`,
-            { shouldDirty: true, shouldValidate: true }
+            nextMode === "event" ? "event-name" : `${nextMode}-${grade}`
         );
-        setValue(
+        changeValue(
             "shortLabel",
-            nextMode === "event" ? "이벤트명" : `${grade}급`,
-            { shouldDirty: true, shouldValidate: true }
+            nextMode === "event" ? "이벤트명" : `${grade}급`
         );
-        setValue(
+        changeValue(
             "title",
             nextMode === "event"
                 ? "이벤트 검정명"
-                : `${getExamModeLabel(nextMode)} ${grade}급`,
-            { shouldDirty: true, shouldValidate: true }
+                : `${getExamModeLabel(nextMode)} ${grade}급`
         );
         if (nextMode === "event") {
-            setValue("requiredGrade", 0, {
-                shouldDirty: true,
-                shouldValidate: true,
-            });
+            changeValue("requiredGrade", 0);
             replaceRewards([]);
         } else {
             replaceRewards([
@@ -148,25 +138,13 @@ export default function ExamEditor({
     function changeGrade(grade: number) {
         if (!Number.isFinite(grade)) return;
 
-        setValue("grade", grade, {
-            shouldDirty: true,
-            shouldValidate: true,
-        });
+        changeValue("grade", grade);
         if (initialExam) return;
 
         const currentMode = getValues("mode");
-        setValue("slug", `${currentMode}-${grade}`, {
-            shouldDirty: true,
-            shouldValidate: true,
-        });
-        setValue("shortLabel", `${grade}급`, {
-            shouldDirty: true,
-            shouldValidate: true,
-        });
-        setValue("title", `${getExamModeLabel(currentMode)} ${grade}급`, {
-            shouldDirty: true,
-            shouldValidate: true,
-        });
+        changeValue("slug", `${currentMode}-${grade}`);
+        changeValue("shortLabel", `${grade}급`);
+        changeValue("title", `${getExamModeLabel(currentMode)} ${grade}급`);
         replaceRewards([
             {
                 type: "grade",
@@ -254,12 +232,11 @@ export default function ExamEditor({
     function toggleChart(stageIndex: number, chartId: number) {
         const selectedChartIds =
             getValues(`stages.${stageIndex}.allowedChartIds`) ?? [];
-        setValue(
+        changeValue(
             `stages.${stageIndex}.allowedChartIds`,
             selectedChartIds.includes(chartId)
                 ? selectedChartIds.filter((id) => id !== chartId)
-                : [...selectedChartIds, chartId],
-            { shouldDirty: true, shouldValidate: true }
+                : [...selectedChartIds, chartId]
         );
     }
 
@@ -367,10 +344,7 @@ export default function ExamEditor({
                         status={status}
                         error={errors.status?.message}
                         onChange={(nextStatus: ExamStatus) =>
-                            setValue("status", nextStatus, {
-                                shouldDirty: true,
-                                shouldValidate: true,
-                            })
+                            changeValue("status", nextStatus)
                         }
                     />
 
