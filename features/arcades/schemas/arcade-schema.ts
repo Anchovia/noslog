@@ -63,7 +63,7 @@ function isHttpUrl(value: string) {
 }
 
 // 달력에 없는 날짜를 거릅니다.
-function isCalendarDate(value: string) {
+export function isCalendarDate(value: string) {
     if (!datePattern.test(value)) return false;
     const date = new Date(`${value}T00:00:00Z`);
     return (

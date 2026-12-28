@@ -5,6 +5,7 @@ import { z } from "zod";
 import {
     ARCADE_PHOTO_ALT_MAX_LENGTH,
     ARCADE_PHOTO_MAX,
+    isCalendarDate,
 } from "@/features/arcades/schemas/arcade-schema";
 import { refreshArcades } from "@/features/arcades/server/arcade-admin-service";
 import type { ActionResult } from "@/lib/actions/result";
@@ -28,15 +29,6 @@ const idSchema = z.coerce.number().int().positive();
 // 공개 Blob 저장소의 오락실별 경로입니다. 저장할 때 이 경로로 올린 파일인지 다시 확인합니다.
 function photoPath(arcadeId: number) {
     return `arcades/${arcadeId}/photo`;
-}
-
-function isCalendarDate(value: string) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-    const date = new Date(`${value}T00:00:00Z`);
-    return (
-        !Number.isNaN(date.getTime()) &&
-        date.toISOString().slice(0, 10) === value
-    );
 }
 
 const savePhotoSchema = z.object({

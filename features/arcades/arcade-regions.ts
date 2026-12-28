@@ -19,11 +19,6 @@ export function isArcadeRegion(value: string): value is ArcadeRegion {
     return ARCADE_REGIONS.includes(value as ArcadeRegion);
 }
 
-export function getStoredArcadeRegion(value: string | null | undefined) {
-    const region = value?.trim() ?? "";
-    return isArcadeRegion(region) ? region : "기타";
-}
-
 // 기존 자유 입력 데이터는 관리자 편집 화면에서 저장할 고정 지역을 제한합니다.
 export function inferLegacyArcadeRegion(
     region: string | null | undefined,

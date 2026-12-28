@@ -120,23 +120,6 @@ export function daysAgo(iso: string | null, now: Date) {
     return Math.max(0, Math.floor((now.getTime() - at) / 86_400_000));
 }
 
-export function arcadeCabinetSummary(arcade: PublicArcade) {
-    const known = arcade.cabinets.filter(
-        (cabinet) => cabinet.availability !== "unknown" && !cabinet.stale
-    );
-    return {
-        total: arcade.cabinets.length,
-        known: known.length,
-        available: known.filter(
-            (cabinet) => cabinet.availability === "available"
-        ).length,
-        caution: known.filter((cabinet) => cabinet.condition === "caution")
-            .length,
-        reported: arcade.cabinets.filter((cabinet) => cabinet.openReports > 0)
-            .length,
-    };
-}
-
 /** 오늘 영업의 끝입니다(영업 중이면 마감, 아니면 다음 개점). 예를 들면 23:00까지, 10:00 개점입니다. */
 export function arcadeScheduleHint(
     arcade: PublicArcade,
@@ -264,10 +247,10 @@ export function selectArcades(
     const query = normalized(values.q);
     const relevance = (arcade: PublicArcade) => {
         if (!query) return 0;
-        const names = [normalized(arcade.name)];
-        if (names.some((name) => name === query)) return 3;
-        if (names.some((name) => name.startsWith(query))) return 2;
-        return [...names, arcade.region, arcade.locality, arcade.address].some(
+        const name = normalized(arcade.name);
+        if (name === query) return 3;
+        if (name.startsWith(query)) return 2;
+        return [name, arcade.region, arcade.locality, arcade.address].some(
             (value) => value && normalized(value).includes(query)
         )
             ? 1
@@ -326,24 +309,7 @@ export function selectArcades(
             // 검색어가 있으면 일치도가 먼저입니다.
             const byRelevance = relevance(b) - relevance(a);
             if (byRelevance) return byRelevance;
-            if (values.near && origin) {
-                const distance =
-                    (arcadeDistance(a, origin) ?? Infinity) -
-                    (arcadeDistance(b, origin) ?? Infinity);
-                if (Number.isFinite(distance) && distance !== 0)
-                    return distance;
-                if (
-                    arcadeDistance(a, origin) === null &&
-                    arcadeDistance(b, origin) !== null
-                )
-                    return 1;
-                if (
-                    arcadeDistance(b, origin) === null &&
-                    arcadeDistance(a, origin) !== null
-                )
-                    return -1;
-            }
-            return chosen;
+            return (values.near && byDistance()) || chosen;
         });
 }
 

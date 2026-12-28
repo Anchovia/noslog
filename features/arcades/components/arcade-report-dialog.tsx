@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { type LucideIcon, MessageSquare } from "lucide-react";
 import {
     type BaseSyntheticEvent,
-    type ReactNode,
     useId,
     useMemo,
     useRef,
@@ -55,7 +54,6 @@ export default function ArcadeReportDialog({
     triggerLabel,
     triggerIcon: TriggerIcon = MessageSquare,
     triggerAriaLabel,
-    triggerSuffix,
     iconOnly = false,
 }: {
     arcade: PublicArcade;
@@ -66,8 +64,6 @@ export default function ArcadeReportDialog({
     triggerLabel?: string;
     triggerIcon?: LucideIcon;
     triggerAriaLabel?: string;
-    /** 글자 오른쪽에 붙는 것은 기체 카드 고장 신고 버튼의 신고 건수입니다. */
-    triggerSuffix?: ReactNode;
     /** 상세 하단 바와 레일에서는 선호 하트처럼 말풍선 아이콘만 둡니다. 이름과 툴팁은 오락실 제보입니다. */
     iconOnly?: boolean;
 }) {
@@ -160,7 +156,6 @@ export default function ArcadeReportDialog({
         <Button variant="secondary" size="sm" aria-label={triggerAriaLabel}>
             <TriggerIcon className="nl-icon-small" aria-hidden />
             {title}
-            {triggerSuffix}
         </Button>
     );
     const loginLink = (

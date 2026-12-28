@@ -14,7 +14,6 @@ import { foundationButtonClass } from "@/components/ui/button";
 import ButtonLink from "@/components/ui/button-link";
 import StatusDot from "@/components/ui/status-dot";
 import {
-    arcadeCabinetSummary,
     arcadeDirections,
     arcadeOpenState,
     arcadeScheduleHint,
@@ -49,8 +48,8 @@ const DISCOVERY_KEYS = [
  */
 function ArcadeCabinetLine({ arcade }: { arcade: PublicArcade }) {
     const t = useTranslations();
-    const summary = arcadeCabinetSummary(arcade);
-    if (!summary.total)
+    const total = arcade.cabinets.length;
+    if (!total)
         return (
             <>
                 {t("arcades.noCabinetInfo")}
@@ -58,7 +57,7 @@ function ArcadeCabinetLine({ arcade }: { arcade: PublicArcade }) {
             </>
         );
     // 대수만 보입니다. 가동, 주의, 미확인은 카드를 펼치면 기체마다 색 점과 상태로 보입니다.
-    return <>{t("arcades.cabinetTotal", { count: summary.total })}</>;
+    return <>{t("arcades.cabinetTotal", { count: total })}</>;
 }
 
 /**
@@ -78,13 +77,11 @@ function ArcadeOpenLine({
     const t = useTranslations();
     const open = arcadeOpenState(arcade, now);
     const hint = arcadeScheduleHint(arcade, now);
-    const rest = [
-        hint
-            ? hint.kind === "closes"
-                ? t("arcades.closesAt", { time: hint.time })
-                : t("arcades.opensAt", { time: hint.time })
-            : null,
-    ].filter(Boolean);
+    const rest = hint
+        ? hint.kind === "closes"
+            ? t("arcades.closesAt", { time: hint.time })
+            : t("arcades.opensAt", { time: hint.time })
+        : null;
     const state = (
         <>
             {t(
@@ -108,7 +105,7 @@ function ArcadeOpenLine({
                 >
                     {state}
                 </span>
-                {rest.length ? ` · ${rest.join(" · ")}` : ""}
+                {rest ? ` · ${rest}` : ""}
             </span>
         );
     return (
@@ -127,7 +124,7 @@ function ArcadeOpenLine({
                     <span className="sr-only">{t("arcades.hours")} </span>
                 ) : null}
                 {state}
-                {rest.length ? ` · ${rest.join(" · ")}` : ""}
+                {rest ? ` · ${rest}` : ""}
             </span>
         </>
     );
@@ -172,6 +169,15 @@ function ArcadeResultCard({
     const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
     const saveQuery = useArcadeSession((state) => state.setDiscoveryQuery);
     const selectInSession = useArcadeSession((state) => state.select);
+    function saveDiscoveryQuery() {
+        const current = new URLSearchParams(window.location.search);
+        const query = new URLSearchParams();
+        for (const key of DISCOVERY_KEYS) {
+            const value = current.get(key);
+            if (value !== null) query.set(key, value);
+        }
+        saveQuery(query.toString());
+    }
     const summary = (
         <>
             <span className="nl-arcade-result__photo" aria-hidden>
@@ -232,13 +238,7 @@ function ArcadeResultCard({
                 onBlur={() => onHighlight(null)}
                 onClick={() => {
                     selectInSession(arcade.id);
-                    const current = new URLSearchParams(window.location.search);
-                    const query = new URLSearchParams();
-                    for (const key of DISCOVERY_KEYS) {
-                        const value = current.get(key);
-                        if (value !== null) query.set(key, value);
-                    }
-                    saveQuery(query.toString());
+                    saveDiscoveryQuery();
                 }}
             >
                 <span className="nl-arcade-row__copy">
@@ -310,17 +310,7 @@ function ArcadeResultCard({
                     locale={locale}
                     detailHref={href(`/gamecenter/${arcade.slug}`)}
                     onShowOnMap={onShowOnMap}
-                    onOpenDetail={() => {
-                        const current = new URLSearchParams(
-                            window.location.search
-                        );
-                        const query = new URLSearchParams();
-                        for (const key of DISCOVERY_KEYS) {
-                            const value = current.get(key);
-                            if (value !== null) query.set(key, value);
-                        }
-                        saveQuery(query.toString());
-                    }}
+                    onOpenDetail={saveDiscoveryQuery}
                 />
             ) : null}
         </div>
