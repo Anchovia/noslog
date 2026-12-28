@@ -7,6 +7,7 @@ import type {
 import {
     DASHBOARD_METRICS,
     DASHBOARD_RANGES,
+    shiftKey,
 } from "@/features/admin/dashboard-params";
 import { requireAdmin } from "@/lib/admin";
 import { STALE_SYNC_THRESHOLD_MS } from "@/lib/admin/sync-health";
@@ -28,12 +29,6 @@ import db from "@/lib/db";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 const NOT_ADMIN = { role: { not: "admin" as const } };
-
-function shiftKey(key: string, days: number) {
-    return new Date(Date.parse(`${key}T00:00:00Z`) + days * DAY_MS)
-        .toISOString()
-        .slice(0, 10);
-}
 
 // endKey까지 거꾸로 days 칸을 만들고 오래된 날부터 놓습니다.
 function dayKeys(endKey: string, days: number) {
