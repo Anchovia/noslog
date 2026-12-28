@@ -1,29 +1,30 @@
 import { z } from "zod";
 
+import {
+    CHART_FIELD_PROPOSAL_FIELDS,
+    CHART_FIELD_PROPOSAL_STATUSES,
+    type ChartFieldProposalField,
+    type ChartFieldProposalStatus,
+    type ChartFieldValues,
+    PROPOSAL_EVIDENCE_KINDS,
+    PROPOSAL_EVIDENCE_NOTE_MAX,
+    PROPOSAL_EVIDENCE_URL_MAX,
+} from "@/features/contributions/chart-field-proposal-values";
 import type { MessageKey } from "@/lib/i18n/message-types";
 
+export {
+    CHART_FIELD_PROPOSAL_STATUSES,
+    type ChartFieldProposalField,
+    type ChartFieldProposalStatus,
+    chartFieldValue,
+    formatProposalValue,
+    PROPOSAL_EVIDENCE_KINDS,
+    PROPOSAL_EVIDENCE_NOTE_MAX,
+    PROPOSAL_EVIDENCE_URL_MAX,
+    type ProposalEvidenceKind,
+} from "@/features/contributions/chart-field-proposal-values";
+
 type Translate = (key: MessageKey) => string;
-
-/** 유저가 제안할 수 있는 채보 정보 칸입니다. 레벨 상수는 운영자만 고칩니다. */
-const CHART_FIELD_PROPOSAL_FIELDS = [
-    "bpm",
-    "note_count",
-    "duration",
-    "released_at",
-] as const;
-export type ChartFieldProposalField =
-    (typeof CHART_FIELD_PROPOSAL_FIELDS)[number];
-
-export const PROPOSAL_EVIDENCE_KINDS = ["video", "official", "direct"] as const;
-export type ProposalEvidenceKind = (typeof PROPOSAL_EVIDENCE_KINDS)[number];
-
-export const CHART_FIELD_PROPOSAL_STATUSES = [
-    "pending",
-    "approved",
-    "rejected",
-] as const;
-export type ChartFieldProposalStatus =
-    (typeof CHART_FIELD_PROPOSAL_STATUSES)[number];
 
 export function isChartFieldProposalStatus(
     value: string
@@ -33,8 +34,6 @@ export function isChartFieldProposalStatus(
 
 /** 한 사람이 하루(24시간)에 낼 수 있는 제안 수입니다. 장난을 막으려고 제한합니다. */
 export const CHART_FIELD_PROPOSAL_DAILY_LIMIT = 30;
-export const PROPOSAL_EVIDENCE_URL_MAX = 500;
-export const PROPOSAL_EVIDENCE_NOTE_MAX = 200;
 export const PROPOSAL_REJECT_REASON_MAX = 200;
 
 const BPM_MAX = 999;
@@ -101,15 +100,7 @@ export function normalizeProposalValue(
     return text;
 }
 
-interface ChartFieldValues {
-    bpm_min: number | null;
-    bpm_max: number | null;
-    note_count: number | null;
-    duration_seconds: number | null;
-    released_at: Date | string | null;
-}
-
-/** Prisma 채보 값(camelCase)을 위 모양으로 바꿉니다. 화면 응답과 같은 이름을 씁니다. */
+/** Prisma 채보 값(camelCase)을 `ChartFieldValues` 모양으로 바꿉니다. 화면 응답과 같은 이름을 씁니다. */
 export function toChartFieldValues(chart: {
     bpmMin: number | null;
     bpmMax: number | null;
@@ -124,48 +115,6 @@ export function toChartFieldValues(chart: {
         duration_seconds: chart.durationSeconds,
         released_at: chart.releasedAt,
     };
-}
-
-/** 지금 채보의 값을 제안과 같은 저장 형식으로 바꿉니다. 비어 있으면 null입니다. */
-export function chartFieldValue(
-    chart: ChartFieldValues,
-    field: ChartFieldProposalField
-): string | null {
-    if (field === "bpm") {
-        if (chart.bpm_min === null) return null;
-        return chart.bpm_max !== null && chart.bpm_max !== chart.bpm_min
-            ? `${chart.bpm_min}-${chart.bpm_max}`
-            : String(chart.bpm_min);
-    }
-    if (field === "note_count") {
-        return chart.note_count === null ? null : String(chart.note_count);
-    }
-    if (field === "duration") {
-        return chart.duration_seconds === null
-            ? null
-            : String(chart.duration_seconds);
-    }
-    if (chart.released_at === null) return null;
-    const date =
-        typeof chart.released_at === "string"
-            ? chart.released_at
-            : chart.released_at.toISOString();
-    return date.slice(0, 10);
-}
-
-/** 저장 형식을 화면 표기로 바꿉니다. 길이는 m:ss이고 BPM 범위는 en dash입니다. */
-export function formatProposalValue(
-    field: ChartFieldProposalField,
-    value: string,
-    locale = "ko-KR"
-): string {
-    if (field === "bpm") return value.replace("-", "–");
-    if (field === "note_count") return Number(value).toLocaleString(locale);
-    if (field === "duration") {
-        const seconds = Number(value);
-        return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-    }
-    return value;
 }
 
 /** 저장 형식을 채보 칸 값으로 바꿉니다. 반영할 때 씁니다. */

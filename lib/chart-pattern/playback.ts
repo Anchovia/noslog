@@ -2,12 +2,8 @@ import {
     getChartNoteRenderPoints,
     getGlissandoSnapRenderPoints,
 } from "./editor";
-import {
-    CHART_LANE_COUNT,
-    type ChartDocument,
-    type ChartHand,
-    type ChartNoteType,
-} from "./schema";
+import { CHART_LANE_COUNT } from "./constants";
+import type { ChartDocument, ChartHand, ChartNoteType } from "./schema";
 import { tickToMilliseconds } from "./timing";
 import { trillHexes, trillUnion } from "./trillShape";
 

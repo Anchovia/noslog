@@ -28,8 +28,8 @@ import {
 import {
     CHART_LANE_COUNT,
     CHART_LANE_GROUP_BOUNDARIES,
-    type ChartHand,
-} from "@/lib/chart-pattern/schema";
+} from "@/lib/chart-pattern/constants";
+import type { ChartHand } from "@/lib/chart-pattern/schema";
 
 // 손 색과 무대 검정은 토큰(`--nl-hand-*`, `--nl-stage-canvas`)과 같은 값입니다.
 const colors = {

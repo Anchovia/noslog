@@ -1,28 +1,22 @@
 import { z } from "zod";
 
+import { CHART_COMMENT_MAX_LENGTH } from "@/features/contributions/chart-draft-constants";
 import { chartDocumentSchema } from "@/lib/chart-pattern/schema";
 import {
     countChartMeasures,
     sortTimingPoints,
 } from "@/lib/chart-pattern/timing";
 
+export {
+    CHART_COMMENT_MAX_LENGTH,
+    CHART_DRAFT_STATUSES,
+    type ChartDraftStatus,
+    EDITABLE_DRAFT_STATUSES,
+    USER_DRAFT_MAX_OPEN,
+} from "@/features/contributions/chart-draft-constants";
+
 // DB의 id는 32비트 정수입니다. 넘는 값은 쿼리까지 가지 않게 거절합니다.
 const MAX_ROW_ID = 2_147_483_647;
-
-/** 유저 초안 상태입니다. */
-export const CHART_DRAFT_STATUSES = [
-    "draft",
-    "pending",
-    "changes_requested",
-    "approved",
-] as const;
-export type ChartDraftStatus = (typeof CHART_DRAFT_STATUSES)[number];
-
-/** 작성자가 고칠 수 있는 상태입니다. 검토 요청 중에는 잠그고 요청을 취소하면 풀립니다. */
-export const EDITABLE_DRAFT_STATUSES: readonly ChartDraftStatus[] = [
-    "draft",
-    "changes_requested",
-];
 
 /** 유저 초안 크기 한도입니다. 관리자 에디터 스키마(노트 10만)보다 좁게 둡니다. */
 export const USER_DRAFT_MAX_NOTES = 20_000;
@@ -36,10 +30,7 @@ export const USER_DRAFT_MAX_PATTERN_TICKS = 2_000_000;
 export const USER_DRAFT_MAX_PATH_POINTS = 2_000;
 /** 마디 수 합 한도입니다. 타이밍 값만으로 뷰어가 만드는 표시가 수천만 개로 늘어나 탭이 멈추지 않게 합니다. */
 const USER_DRAFT_MAX_MEASURES = 5_000;
-/** 공개 전 초안 수 한도입니다. 계정 하나가 채보마다 초안을 채워 저장 공간을 쓰지 못하게 합니다. */
-export const USER_DRAFT_MAX_OPEN = 50;
 
-export const CHART_COMMENT_MAX_LENGTH = 500;
 /** 한 사람이 24시간에 남길 수 있는 공개 채보 댓글 수입니다. 장난을 막으려는 한도입니다. */
 export const CHART_COMMENT_DAILY_LIMIT = 50;
 

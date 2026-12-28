@@ -1,9 +1,9 @@
-import {
-    CHART_LANE_COUNT,
-    type ChartDocument,
-    type ChartHand,
-    type ChartNote,
-    type ChartNoteType,
+import { CHART_LANE_COUNT } from "./constants";
+import type {
+    ChartDocument,
+    ChartHand,
+    ChartNote,
+    ChartNoteType,
 } from "./schema";
 import { snapTick, tickToMilliseconds } from "./timing";
 

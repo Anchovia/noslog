@@ -23,18 +23,18 @@ import { SkeletonText } from "@/components/ui/skeleton";
 import StatStrip from "@/components/ui/stat-strip";
 import { StatusMessage } from "@/components/ui/status-message";
 import { contributionKeys } from "@/features/contributions/api/contribution-query-keys";
+import { EDITABLE_DRAFT_STATUSES } from "@/features/contributions/chart-draft-constants";
+import {
+    CHART_FIELD_PROPOSAL_STATUSES,
+    type ChartFieldProposalField,
+    formatProposalValue,
+} from "@/features/contributions/chart-field-proposal-values";
 import {
     CONTRIBUTION_KINDS,
     contributionLevel,
     contributionProgress,
     type ContributionTotals,
 } from "@/features/contributions/contribution-level";
-import { EDITABLE_DRAFT_STATUSES } from "@/features/contributions/schemas/chart-draft-schema";
-import {
-    CHART_FIELD_PROPOSAL_STATUSES,
-    type ChartFieldProposalField,
-    formatProposalValue,
-} from "@/features/contributions/schemas/chart-field-proposal-schema";
 import type { MyChartDraftItem } from "@/features/contributions/server/chart-draft-service";
 import type { MyChartFieldProposal } from "@/features/contributions/server/chart-field-proposal-service";
 import DeleteContributionDialog from "@/features/music/components/delete-contribution-dialog";

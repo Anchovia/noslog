@@ -45,7 +45,7 @@ import { formatProfileDate } from "@/features/profile/profile-utils";
 import type { ChartCommentItem } from "@/features/contributions/server/chart-comment-service";
 import { useViewerDefaults } from "@/components/chart-pattern/useViewerDefaults";
 import { getChartPlaybackDurationMs } from "@/lib/chart-pattern/playback";
-import { type ChartDocument } from "@/lib/chart-pattern/schema";
+import type { ChartDocument } from "@/lib/chart-pattern/schema";
 import type { UnlockStep } from "@/lib/music/unlock-condition";
 import {
     formatBpm,

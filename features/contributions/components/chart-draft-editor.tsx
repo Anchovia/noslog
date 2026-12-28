@@ -11,7 +11,7 @@ import { useTranslations } from "@/components/i18n/locale-provider";
 import ButtonLink from "@/components/ui/button-link";
 import ResultState from "@/components/ui/result-state";
 import { LoadingStatus } from "@/components/ui/skeleton";
-import { USER_DRAFT_MAX_OPEN } from "@/features/contributions/schemas/chart-draft-schema";
+import { USER_DRAFT_MAX_OPEN } from "@/features/contributions/chart-draft-constants";
 import type { MyChartDraft } from "@/features/contributions/server/chart-draft-service";
 
 type OpenState =

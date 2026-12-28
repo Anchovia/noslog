@@ -1,4 +1,4 @@
-import { CHART_TICKS_PER_QUARTER } from "./schema";
+import { CHART_TICKS_PER_QUARTER } from "./constants";
 import type { ChartDocument, ChartTimingPoint } from "./schema";
 
 const MINUTES_TO_MILLISECONDS = 60_000;

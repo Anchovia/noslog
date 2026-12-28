@@ -29,11 +29,11 @@ import IntentLink from "@/components/ui/intent-link";
 import StatStrip from "@/components/ui/stat-strip";
 import { StatusMessage } from "@/components/ui/status-message";
 import { myPendingChartFieldsOptions } from "@/features/contributions/api/chart-field-proposals";
-import ChartFieldFactAction from "@/features/contributions/components/chart-field-fact-action";
 import {
     type ChartFieldProposalField,
     chartFieldValue,
-} from "@/features/contributions/schemas/chart-field-proposal-schema";
+} from "@/features/contributions/chart-field-proposal-values";
+import ChartFieldFactAction from "@/features/contributions/components/chart-field-fact-action";
 import type { PatternStrengths } from "@/features/music/lib/pattern-tendency";
 import type { MusicDetailProps } from "@/features/music/types/music-detail";
 import { formatProfileDate } from "@/features/profile/profile-utils";

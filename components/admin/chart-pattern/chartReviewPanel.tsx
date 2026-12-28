@@ -12,8 +12,8 @@ import {
 import { formatCommentTime } from "@/components/chart-pattern/playbackClock";
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import { contributionKeys } from "@/features/contributions/api/contribution-query-keys";
-import type { ChartDraftStatus } from "@/features/contributions/schemas/chart-draft-schema";
-import { CHART_COMMENT_MAX_LENGTH } from "@/features/contributions/schemas/chart-draft-schema";
+import type { ChartDraftStatus } from "@/features/contributions/chart-draft-constants";
+import { CHART_COMMENT_MAX_LENGTH } from "@/features/contributions/chart-draft-constants";
 import type { ChartCommentItem } from "@/features/contributions/server/chart-comment-service";
 import { formatEditorTime } from "@/lib/chart-pattern/timing";
 
