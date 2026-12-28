@@ -18,10 +18,10 @@ import {
 } from "@/components/i18n/locale-provider";
 import Button from "@/components/ui/button";
 import IntentLink from "@/components/ui/intent-link";
+import LoadErrorMessage from "@/components/ui/load-error-message";
 import ModalDialog from "@/components/ui/modal-dialog";
 import { SkeletonText } from "@/components/ui/skeleton";
 import StatStrip from "@/components/ui/stat-strip";
-import { StatusMessage } from "@/components/ui/status-message";
 import { contributionKeys } from "@/features/contributions/api/contribution-query-keys";
 import { EDITABLE_DRAFT_STATUSES } from "@/features/contributions/chart-draft-constants";
 import {
@@ -356,20 +356,9 @@ function AllProposalsLink() {
             {all.isPending ? (
                 <ProposalListSkeleton count={6} />
             ) : all.isError ? (
-                <StatusMessage
-                    tone="quiet"
-                    severity="danger"
-                    role="alert"
+                <LoadErrorMessage
                     title={t("contribution.section.loadError")}
-                    action={
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => void all.refetch()}
-                        >
-                            {t("common.retry")}
-                        </Button>
-                    }
+                    onRetry={() => void all.refetch()}
                 />
             ) : (
                 <ProposalList items={all.data ?? []} />
@@ -391,20 +380,9 @@ function MyProposals() {
                 <ProposalListSkeleton count={RECENT_COUNT} />
             ) : recent.isError ? (
                 // 구역 불러오기에 실패하면 quiet 단추와 다시 시도를 둡니다(가이드 상태 메시지, 규칙 맞춤).
-                <StatusMessage
-                    tone="quiet"
-                    severity="danger"
-                    role="alert"
+                <LoadErrorMessage
                     title={t("contribution.section.loadError")}
-                    action={
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => void recent.refetch()}
-                        >
-                            {t("common.retry")}
-                        </Button>
-                    }
+                    onRetry={() => void recent.refetch()}
                 />
             ) : (
                 <ProposalList items={items.slice(0, RECENT_COUNT)} />

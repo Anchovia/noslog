@@ -4,12 +4,11 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
-import Button from "@/components/ui/button";
 import CompactSelect from "@/components/ui/compact-select";
 import LineChart from "@/components/ui/line-chart";
+import LoadErrorMessage from "@/components/ui/load-error-message";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { LoadingStatus, SkeletonText } from "@/components/ui/skeleton";
-import { StatusMessage } from "@/components/ui/status-message";
 import { profileProgressOptions } from "@/features/profile/api/profile-progress";
 import { formatProfileDate } from "@/features/profile/profile-utils";
 import type {
@@ -203,20 +202,9 @@ export default function ProfileProgress({
                 )}
             </div>
             {result.isError ? (
-                <StatusMessage
-                    tone="quiet"
-                    severity="danger"
-                    role="alert"
+                <LoadErrorMessage
                     title={t("profile.sectionFailed")}
-                    action={
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => void result.refetch()}
-                        >
-                            {t("common.retry")}
-                        </Button>
-                    }
+                    onRetry={() => void result.refetch()}
                 />
             ) : null}
         </section>

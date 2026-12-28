@@ -9,9 +9,8 @@ import {
     useLocalizedHref,
     useTranslations,
 } from "@/components/i18n/locale-provider";
-import ActionButton from "@/components/ui/action-button";
 import IntentLink from "@/components/ui/intent-link";
-import { StatusMessage } from "@/components/ui/status-message";
+import LoadErrorMessage from "@/components/ui/load-error-message";
 import { communityOptions } from "@/features/music/api/community";
 import type { MusicDetailProps } from "@/features/music/types/music-detail";
 
@@ -43,20 +42,9 @@ export default function MusicCommunityPanel({
             aria-busy={query.isFetching}
         >
             {query.isError ? (
-                <StatusMessage
-                    tone="quiet"
-                    severity="danger"
-                    role="alert"
+                <LoadErrorMessage
                     title={t("community.loadError")}
-                    action={
-                        <ActionButton
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => void query.refetch()}
-                        >
-                            {t("common.retry")}
-                        </ActionButton>
-                    }
+                    onRetry={() => void query.refetch()}
                 />
             ) : null}
             {data ? (

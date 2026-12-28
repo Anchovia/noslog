@@ -6,12 +6,11 @@ import { useState } from "react";
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import ActionButton from "@/components/ui/action-button";
-import Button from "@/components/ui/button";
+import LoadErrorMessage from "@/components/ui/load-error-message";
 import SearchField from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { LoadingStatus } from "@/components/ui/skeleton";
 import SortMenu from "@/components/ui/sort-menu";
-import { StatusMessage } from "@/components/ui/status-message";
 import {
     type ProfileRecordsFilter,
     profileRecordsOptions,
@@ -158,23 +157,12 @@ export default function ProfileRecords({
                 )}
             </div>
             {result.isError ? (
-                <StatusMessage
-                    tone="quiet"
-                    severity="danger"
-                    role="alert"
+                <LoadErrorMessage
                     title={t("profile.sectionFailed")}
-                    action={
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() =>
-                                void (result.isFetchNextPageError
-                                    ? result.fetchNextPage()
-                                    : result.refetch())
-                            }
-                        >
-                            {t("common.retry")}
-                        </Button>
+                    onRetry={() =>
+                        void (result.isFetchNextPageError
+                            ? result.fetchNextPage()
+                            : result.refetch())
                     }
                 />
             ) : null}

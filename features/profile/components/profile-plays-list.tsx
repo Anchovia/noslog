@@ -16,9 +16,9 @@ import {
 import ActionButton from "@/components/ui/action-button";
 import Button from "@/components/ui/button";
 import IntentLink from "@/components/ui/intent-link";
+import LoadErrorMessage from "@/components/ui/load-error-message";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { LoadingStatus } from "@/components/ui/skeleton";
-import { StatusMessage } from "@/components/ui/status-message";
 import { profilePlaysOptions } from "@/features/profile/api/profile-plays";
 import type {
     PROFILE_ACTIVITY_BATCH_SIZE,
@@ -216,25 +216,14 @@ export default function ProfilePlaysList({
                 )}
             </div>
             {result.isError ? (
-                <StatusMessage
-                    tone="quiet"
-                    severity="danger"
-                    role="alert"
+                <LoadErrorMessage
                     title={t("profile.sectionFailed")}
-                    action={
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={async () => {
-                                if (result.isFetchNextPageError)
-                                    await result.fetchNextPage();
-                                else await result.refetch();
-                                region.current?.focus({ preventScroll: true });
-                            }}
-                        >
-                            {t("common.retry")}
-                        </Button>
-                    }
+                    onRetry={async () => {
+                        if (result.isFetchNextPageError)
+                            await result.fetchNextPage();
+                        else await result.refetch();
+                        region.current?.focus({ preventScroll: true });
+                    }}
                 />
             ) : null}
             {!switching &&
