@@ -5,7 +5,7 @@ import type {
     ChartNote,
     ChartNoteType,
 } from "./schema";
-import { snapTick, tickToMilliseconds } from "./timing";
+import { getLastNoteEndMs, snapTick } from "./timing";
 
 const DEFAULT_CHART_EDITOR_DURATION_MS = 5 * 60 * 1_000;
 export const CHART_EDITOR_SNAP_DIVISORS = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32];
@@ -88,18 +88,7 @@ export function getChartEditorNavigationDurationMs(
         "durationMs" | "notes" | "timingPoints" | "ticksPerQuarter"
     >
 ) {
-    const lastNoteMs = document.notes.reduce(
-        (latest, note) =>
-            Math.max(
-                latest,
-                tickToMilliseconds(
-                    note.tick + note.durationTicks,
-                    document.timingPoints,
-                    document.ticksPerQuarter
-                )
-            ),
-        0
-    );
+    const lastNoteMs = getLastNoteEndMs(document);
     const lastTimingMs = document.timingPoints.reduce(
         (latest, point) => Math.max(latest, point.timeMs),
         0

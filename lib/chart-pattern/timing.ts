@@ -71,6 +71,24 @@ export function tickToMilliseconds(
     );
 }
 
+/** 마지막으로 끝나는 노트의 시각(ms)입니다. 노트가 없으면 0입니다. */
+export function getLastNoteEndMs(
+    document: Pick<ChartDocument, "notes" | "timingPoints" | "ticksPerQuarter">
+) {
+    return document.notes.reduce(
+        (latest, note) =>
+            Math.max(
+                latest,
+                tickToMilliseconds(
+                    note.tick + note.durationTicks,
+                    document.timingPoints,
+                    document.ticksPerQuarter
+                )
+            ),
+        0
+    );
+}
+
 export function millisecondsToTick(
     timeMs: number,
     points: ChartTimingPoint[],
@@ -294,9 +312,8 @@ export function getMeasureMarkers(
         const activePoint =
             timingPointIndex >= 0
                 ? sorted[timingPointIndex]
-                : ([...sorted]
-                      .reverse()
-                      .find((point) => point.tick <= marker.tick) ?? sorted[0]);
+                : (sorted.findLast((point) => point.tick <= marker.tick) ??
+                  sorted[0]);
         const previousPoint =
             timingPointIndex > 0 ? sorted[timingPointIndex - 1] : null;
         const isTimingPoint = timingPointIndex >= 0;
@@ -402,12 +419,9 @@ export function getMeasurePanels(
     }
     const panelMeasureCount = Math.max(1, Math.round(measuresPerPanel));
     const activePoint =
-        [...sorted]
-            .reverse()
-            .find((point) => point.timeMs <= chartEndMs + 0.001) ?? sorted[0];
-    const measureDurationMs =
-        (MINUTES_TO_MILLISECONDS / activePoint.bpm) *
-        ((4 * activePoint.numerator) / activePoint.denominator);
+        sorted.findLast((point) => point.timeMs <= chartEndMs + 0.001) ??
+        sorted[0];
+    const measureDurationMs = getMeasureDurationMs(activePoint);
     const boundarySearchEndMs = completeLastPanel
         ? Math.max(chartEndMs, activePoint.timeMs, sorted[0].timeMs) +
           measureDurationMs * panelMeasureCount +

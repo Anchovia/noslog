@@ -12,7 +12,7 @@ import { CHART_LANE_COUNT, CHART_TICKS_PER_QUARTER } from "./schema";
 import type { ChartNote, ChartNoteType, ChartTimingPoint } from "./schema";
 import { activeTimingPoint, beatTicksOf, sortTimingPoints } from "./timing";
 import type { Vid2bmapResult } from "./vid2bmapFile";
-import { FIRST_NOTE_EARLY_BEATS, median } from "./vid2bmapShared";
+import { FIRST_NOTE_EARLY_BEATS, mean, median } from "./vid2bmapShared";
 
 /** 같은 칸, 같은 종류가 이 프레임 이내로 겹치면 한 노트를 두 번 읽은 것으로 봅니다. */
 export const VID2BMAP_DUPLICATE_FRAMES = 3;
@@ -304,11 +304,7 @@ export function suggestVid2bmapSnap(
             const scaled = fraction * divisor;
             return Math.abs(scaled - Math.round(scaled));
         });
-        const drift =
-            offsets.length === 0
-                ? 0
-                : offsets.reduce((sum, value) => sum + value, 0) /
-                  offsets.length;
+        const drift = offsets.length === 0 ? 0 : mean(offsets);
         return { divisor, drift };
     });
     const best = candidates.reduce((a, b) => (b.drift < a.drift ? b : a));

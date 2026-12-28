@@ -23,12 +23,7 @@ const chartNoteTypeSchema = z.enum([
     "glissando",
     "trill",
 ]);
-export const CHART_NOTE_TYPES: ChartNoteType[] = [
-    "standard",
-    "tenuto",
-    "glissando",
-    "trill",
-];
+export const CHART_NOTE_TYPES: ChartNoteType[] = chartNoteTypeSchema.options;
 
 export const timeSignatureDenominatorSchema = z.union([
     z.literal(1),

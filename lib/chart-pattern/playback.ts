@@ -3,8 +3,9 @@ import {
     getGlissandoSnapRenderPoints,
 } from "./editor";
 import { CHART_LANE_COUNT } from "./constants";
+import { interpolatePathPoint, type ProjectedRange } from "./playbackPath";
 import type { ChartDocument, ChartHand, ChartNoteType } from "./schema";
-import { tickToMilliseconds } from "./timing";
+import { getLastNoteEndMs, tickToMilliseconds } from "./timing";
 import { trillHexes, trillUnion } from "./trillShape";
 
 export interface PlaybackPathPoint {
@@ -43,14 +44,6 @@ export interface PreparedPlaybackNote {
     };
 }
 
-interface PlaybackProjection {
-    left: number;
-    right: number;
-    center: number;
-    y: number;
-    depth: number;
-}
-
 interface PlaybackTrajectoryPoint {
     x: number;
     y: number;
@@ -68,18 +61,7 @@ const PLAYBACK_VISUAL_REFERENCE_WIDTH = 960;
 const PLAYBACK_VISUAL_MIN_SCALE = 0.62;
 
 export function getChartPlaybackDurationMs(document: ChartDocument) {
-    const lastNoteMs = document.notes.reduce(
-        (latest, note) =>
-            Math.max(
-                latest,
-                tickToMilliseconds(
-                    note.tick + note.durationTicks,
-                    document.timingPoints,
-                    document.ticksPerQuarter
-                )
-            ),
-        0
-    );
+    const lastNoteMs = getLastNoteEndMs(document);
 
     return Math.max(1_000, document.durationMs, Math.ceil(lastNoteMs + 1_000));
 }
@@ -227,19 +209,11 @@ function playbackPathPointAtTime(
     );
     if (nextIndex === -1) return points.at(-1);
 
-    const previous = points[nextIndex - 1];
-    const next = points[nextIndex];
-    const progress =
-        next.timeMs === previous.timeMs
-            ? 0
-            : (currentTimeMs - previous.timeMs) /
-              (next.timeMs - previous.timeMs);
-    return {
-        lane: previous.lane + (next.lane - previous.lane) * progress,
-        width: previous.width + (next.width - previous.width) * progress,
-        timeMs: currentTimeMs,
-        hand: progress < 0.5 ? previous.hand : next.hand,
-    };
+    return interpolatePathPoint(
+        points[nextIndex - 1],
+        points[nextIndex],
+        currentTimeMs
+    );
 }
 
 function singlePianoLaneForRange(range: PlaybackPianoRange) {
@@ -436,7 +410,7 @@ export function projectPlaybackRange({
     canvasWidth: number;
     horizonY: number;
     judgmentY: number;
-}): PlaybackProjection {
+}): ProjectedRange {
     const linearProgress = Math.min(
         1,
         Math.max(0, 1 - (timeMs - currentTimeMs) / approachDurationMs)
