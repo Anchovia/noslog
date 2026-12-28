@@ -16,7 +16,7 @@ import PerformanceChart from "./performance-chart";
 
 // 악곡 상세 판정 표시는 NEAR를 뺍니다. 게임에서 거의 켜지 않는 옵션이기 때문입니다. 합계에는 그대로 넣습니다.
 const shownKeys = peerJudgementKeys.filter((key) => key !== "judge_near");
-const judgementLabels: Record<(typeof shownKeys)[number], string> = {
+export const judgementLabels: Record<(typeof shownKeys)[number], string> = {
     judge_sjust: marks.sjust,
     judge_just: marks.just,
     judge_good: marks.good,
@@ -32,7 +32,7 @@ const judgementColors = {
 const emptySegments = [
     { key: "empty", value: 1, color: "var(--nl-surface-control)" },
 ];
-const noteLabels: MessageKey[] = [
+export const noteLabels: MessageKey[] = [
     "music.filter.standard",
     "music.filter.tenuto",
     "music.filter.glissando",
@@ -147,7 +147,10 @@ export default function JudgementAnalysis({
                                             <dt>
                                                 <span
                                                     className="nl-judgement-label nl-caption"
-                                                    data-judgement={key}
+                                                    data-judgement={key.replace(
+                                                        "judge_",
+                                                        ""
+                                                    )}
                                                 >
                                                     {judgementLabels[key]}
                                                 </span>

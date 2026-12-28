@@ -408,22 +408,7 @@
     width: var(--nl-spacing-8);
     height: var(--nl-spacing-8);
     border-radius: var(--nl-radius-full);
-    background: var(--judgement-marker);
-}
-.noslog-ui .nl-judgement-label[data-judgement="judge_sjust"] {
-    --judgement-marker: var(--nl-judgement-s-just);
-}
-.noslog-ui .nl-judgement-label[data-judgement="judge_just"] {
-    --judgement-marker: var(--nl-judgement-just);
-}
-.noslog-ui .nl-judgement-label[data-judgement="judge_good"] {
-    --judgement-marker: var(--nl-judgement-good);
-}
-.noslog-ui .nl-judgement-label[data-judgement="judge_near"] {
-    --judgement-marker: var(--nl-judgement-near);
-}
-.noslog-ui .nl-judgement-label[data-judgement="judge_miss"] {
-    --judgement-marker: var(--nl-judgement-miss);
+    background: var(--judgement-color);
 }
 .noslog-ui .nl-record-best__body {
     display: flex;

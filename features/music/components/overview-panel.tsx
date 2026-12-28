@@ -26,8 +26,8 @@ import {
 import ActionButton from "@/components/ui/action-button";
 import BarList from "@/components/ui/bar-list";
 import IntentLink from "@/components/ui/intent-link";
+import LoadErrorMessage from "@/components/ui/load-error-message";
 import StatStrip from "@/components/ui/stat-strip";
-import { StatusMessage } from "@/components/ui/status-message";
 import { myPendingChartFieldsOptions } from "@/features/contributions/api/chart-field-proposals";
 import {
     type ChartFieldProposalField,
@@ -295,20 +295,9 @@ export default function OverviewPanel({
                     ) : null}
                 </div>
                 {tendency === undefined ? (
-                    <StatusMessage
-                        tone="quiet"
-                        severity="danger"
-                        role="alert"
+                    <LoadErrorMessage
                         title={t("detail.error")}
-                        action={
-                            <ActionButton
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => router.refresh()}
-                            >
-                                {t("common.retry")}
-                            </ActionButton>
-                        }
+                        onRetry={() => router.refresh()}
                     />
                 ) : (
                     // 공개 채보가 없으면 자리표시 막대를 흐리게 하고 그 위에 투표 잠금과 같은 카드로 이유를 둡니다.
@@ -385,9 +374,7 @@ export default function OverviewPanel({
                     {!data.isLoggedIn ? (
                         <IntentLink
                             className="nl-heading-link nl-control"
-                            href={href(
-                                `/login?returnTo=${encodeURIComponent(href(`/music/${data.music.index}/${data.difficulty.toLowerCase()}`))}`
-                            )}
+                            href={loginHref}
                         >
                             {t("detail.myBestLogin")}
                             <ChevronRight aria-hidden />
