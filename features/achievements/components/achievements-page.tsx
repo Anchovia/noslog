@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Grid3x3, LayoutGrid, List, Play } from "lucide-react";
+import { ChevronRight, Play } from "lucide-react";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
@@ -30,6 +30,7 @@ import AchievementHex from "@/features/achievements/components/achievement-hex";
 import AchievementInfoBadge, {
     formatAchievementDate,
 } from "@/features/achievements/components/achievement-info-badge";
+import { achievementViewOptions } from "@/features/achievements/components/achievement-view-options";
 import { useAchievementText } from "@/features/achievements/components/use-achievement-text";
 import { readTokenPixels } from "@/lib/design-tokens";
 import useDisclosurePresence from "@/lib/hooks/use-disclosure-presence";
@@ -557,38 +558,7 @@ export default function AchievementsPage({
                     className="nl-achievements-view"
                     iconOnly
                     size={wide ? undefined : "sm"}
-                    options={
-                        phone
-                            ? [
-                                  {
-                                      value: "small" as const,
-                                      label: t("discovery.list"),
-                                      icon: <List aria-hidden />,
-                                  },
-                                  {
-                                      value: "dense" as const,
-                                      label: t("discovery.denseGrid"),
-                                      icon: <Grid3x3 aria-hidden />,
-                                  },
-                              ]
-                            : [
-                                  {
-                                      value: "list" as const,
-                                      label: t("discovery.list"),
-                                      icon: <List aria-hidden />,
-                                  },
-                                  {
-                                      value: "small" as const,
-                                      label: t("discovery.grid"),
-                                      icon: <LayoutGrid aria-hidden />,
-                                  },
-                                  {
-                                      value: "dense" as const,
-                                      label: t("discovery.denseGrid"),
-                                      icon: <Grid3x3 aria-hidden />,
-                                  },
-                              ]
-                    }
+                    options={achievementViewOptions(phone, t)}
                 />
             </div>
             {view === "small" ? (

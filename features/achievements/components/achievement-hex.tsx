@@ -145,7 +145,7 @@ const ACHIEVEMENT_ICONS: Record<string, LucideIcon> = {
 };
 
 /** 단계 숫자 알약입니다. 로마 숫자 I부터 V까지 씁니다. */
-const TIER_NUMERALS = ["", "I", "II", "III", "IV", "V"];
+export const TIER_NUMERALS = ["", "I", "II", "III", "IV", "V"];
 
 /**
  * 업적 육각의 테두리는 동, 은, 금, 플래티넘, 다이아 순이고 못 얻은 단계는 금속 색에 투명도 0.5를 줍니다.

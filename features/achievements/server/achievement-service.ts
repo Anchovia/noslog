@@ -12,6 +12,7 @@ import {
     type AchievementTier,
     examGradeScore,
     getAchievementDefinition,
+    highestAchievementTiers,
     newAchievementTiers,
     recipientKey,
     staleAchievementRows,
@@ -221,9 +222,7 @@ async function judgeUserAchievements(
             kept = earnedRows.filter((row) => !staleIds.has(row.id));
         }
     }
-    const earned = new Map<string, number>();
-    for (const row of kept)
-        earned.set(row.key, Math.max(earned.get(row.key) ?? 0, row.tier));
+    const earned = highestAchievementTiers(kept);
     const awarded: NewAchievement[] = ACHIEVEMENT_DEFINITIONS.flatMap(
         (definition) =>
             newAchievementTiers(
