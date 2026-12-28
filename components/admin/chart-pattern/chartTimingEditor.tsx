@@ -87,7 +87,6 @@ import NoteInspector from "./noteInspector";
 import PixiNoteEditor, { type NoteEditorTool } from "./pixiNoteEditor";
 import TimingInspector from "./timingInspector";
 import TimingRuler from "./timingRuler";
-import Vid2bmapImportPanel from "./vid2bmapImportPanel";
 import { useChartAudio } from "./useChartAudio";
 import WaveformTimeline from "./waveformTimeline";
 import ActionButton from "@/components/ui/action-button";
@@ -319,6 +318,9 @@ function ChartTimingEditorWorkspace({
     const importMenuRef = useRef<HTMLDivElement | null>(null);
     const [importMenuOpen, setImportMenuOpen] = useState(false);
     const [vid2bmapFile, setVid2bmapFile] = useState<File | null>(null);
+    const [Vid2bmapImportPanel, setVid2bmapImportPanel] = useState<
+        typeof import("./vid2bmapImportPanel").default | null
+    >(null);
     const importTimingCount = useChartEditorStore(
         (state) => state.importPreview?.timingTicks.length ?? 0
     );
@@ -723,13 +725,35 @@ function ChartTimingEditorWorkspace({
         };
     }, [importMenuOpen]);
 
+    // 패널 코드를 받는 사이에 화면을 떠났는지 봅니다.
+    const mountedRef = useRef(true);
+    useEffect(() => {
+        mountedRef.current = true;
+        return () => {
+            mountedRef.current = false;
+        };
+    }, []);
+
     function handleVid2bmapFile(event: ChangeEvent<HTMLInputElement>) {
         const file = event.target.files?.[0];
         event.target.value = "";
         if (!file) return;
-        setVid2bmapFile(file);
-        // 미리보기는 노트 캔버스에만 그립니다.
-        setEditorMode("notes");
+        // 가져오기 패널은 파일을 고른 때만 받습니다. 받은 뒤에 열어 로딩 모양이 필요 없게 합니다.
+        void import("./vid2bmapImportPanel").then(
+            (module) => {
+                if (!mountedRef.current) return;
+                // 패널로 바꾸면 치던 칸이 사라지므로 칸을 떠날 때처럼 값을 먼저 넣습니다.
+                if (document.activeElement instanceof HTMLElement)
+                    document.activeElement.blur();
+                setVid2bmapImportPanel(() => module.default);
+                setVid2bmapFile(file);
+                // 미리보기는 노트 캔버스에만 그립니다.
+                setEditorMode("notes");
+            },
+            () => {
+                if (mountedRef.current) toast.error("처리하지 못했습니다.");
+            }
+        );
     }
 
     /** 넣은 직후 영상 추출 버전으로 남깁니다. 이 버전이 공개 채보 출처 표기의 근거입니다. */
@@ -1484,7 +1508,7 @@ function ChartTimingEditorWorkspace({
                         </div>
                     </main>
 
-                    {vid2bmapFile ? (
+                    {vid2bmapFile && Vid2bmapImportPanel ? (
                         <Vid2bmapImportPanel
                             key={`${vid2bmapFile.name}-${vid2bmapFile.lastModified}`}
                             file={vid2bmapFile}
