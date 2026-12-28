@@ -23,4 +23,3 @@ export const Default: Story = {
         ).toHaveAttribute("href", "/ko/music");
     },
 };
-export const Plain: Story = { args: { plain: true } };

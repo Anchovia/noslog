@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 
 /** 트리거를 다시 눌러 닫은 직후 같은 누름이 다시 여는 것을 무시하는 시간입니다. */
-const REOPEN_GUARD_MS = 200;
+export const REOPEN_GUARD_MS = 200;
 
 /**
  * 셀렉트 열림 상태입니다. 열린 채로 트리거를 누르면 닫히고 끝나야 합니다.

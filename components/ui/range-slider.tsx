@@ -7,7 +7,6 @@ export default function RangeSlider({
     label,
     minimumLabel,
     maximumLabel,
-    min = 1,
     max,
     value,
     onValueChange,
@@ -17,7 +16,6 @@ export default function RangeSlider({
     label: string;
     minimumLabel: string;
     maximumLabel: string;
-    min?: number;
     max: number;
     value: number[];
     onValueChange: (value: number[]) => void;
@@ -41,7 +39,7 @@ export default function RangeSlider({
             </div>
             <Slider.Root
                 className="nl-range__slider"
-                min={min}
+                min={1}
                 max={max}
                 step={1}
                 value={value}

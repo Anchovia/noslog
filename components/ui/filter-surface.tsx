@@ -23,7 +23,6 @@ export default function FilterSurface({
     onReset,
     footer,
     children,
-    onCloseAutoFocus,
 }: {
     popover: boolean;
     open: boolean;
@@ -33,7 +32,6 @@ export default function FilterSurface({
     onReset?: () => void;
     footer: ReactNode;
     children: ReactNode;
-    onCloseAutoFocus?: (event: Event) => void;
 }) {
     const titleId = useId();
     const t = useTranslations();
@@ -47,7 +45,6 @@ export default function FilterSurface({
                     trigger,
                     onReset,
                     footer,
-                    onCloseAutoFocus,
                 }}
             >
                 {children}

@@ -5,7 +5,6 @@ import { useId } from "react";
 
 export default function RadioGroup<Value extends string>({
     label,
-    description,
     options,
     value,
     onValueChange,
@@ -14,7 +13,6 @@ export default function RadioGroup<Value extends string>({
     labelStyle = "section",
 }: {
     label: string;
-    description?: string;
     options: readonly { value: Value; label: ReactNode }[];
     value: Value;
     onValueChange: (value: Value) => void;
@@ -43,11 +41,6 @@ export default function RadioGroup<Value extends string>({
             >
                 {label}
             </legend>
-            {description ? (
-                <p id={`${id}-help`} className="nl-body-secondary nl-muted">
-                    {description}
-                </p>
-            ) : null}
             <div>
                 {options.map((option) => (
                     <label
@@ -59,14 +52,7 @@ export default function RadioGroup<Value extends string>({
                             name={id}
                             value={option.value}
                             checked={value === option.value}
-                            aria-describedby={
-                                [
-                                    description && `${id}-help`,
-                                    error && `${id}-error`,
-                                ]
-                                    .filter(Boolean)
-                                    .join(" ") || undefined
-                            }
+                            aria-describedby={error ? `${id}-error` : undefined}
                             onChange={() => onValueChange(option.value)}
                         />
                         <span>{option.label}</span>

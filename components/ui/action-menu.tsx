@@ -6,6 +6,7 @@ import { type ReactNode, type Ref, useRef, useState } from "react";
 
 import IconButton from "@/components/ui/icon-button";
 import { overlayPosition } from "@/components/ui/overlay-position";
+import { rovingIndex } from "@/components/ui/roving-index";
 
 export default function ActionMenu({
     label,
@@ -51,35 +52,25 @@ export default function ActionMenu({
                                 setOpen(false);
                                 return;
                             }
-                            if (
-                                ![
-                                    "ArrowDown",
-                                    "ArrowUp",
-                                    "Home",
-                                    "End",
-                                ].includes(event.key)
-                            )
-                                return;
-                            event.preventDefault();
                             const buttons = Array.from(
                                 content.current?.querySelectorAll<HTMLButtonElement>(
                                     "[role=menuitem]"
                                 ) ?? []
                             );
-                            const current = buttons.indexOf(
-                                document.activeElement as HTMLButtonElement
+                            const next = rovingIndex(
+                                event.key,
+                                event.key === "ArrowDown"
+                                    ? 1
+                                    : event.key === "ArrowUp"
+                                      ? -1
+                                      : 0,
+                                buttons.indexOf(
+                                    document.activeElement as HTMLButtonElement
+                                ),
+                                buttons.length
                             );
-                            const next =
-                                event.key === "Home"
-                                    ? 0
-                                    : event.key === "End"
-                                      ? buttons.length - 1
-                                      : (current +
-                                            (event.key === "ArrowDown"
-                                                ? 1
-                                                : -1) +
-                                            buttons.length) %
-                                        buttons.length;
+                            if (next === null) return;
+                            event.preventDefault();
                             buttons[next]?.focus();
                         }}
                     >

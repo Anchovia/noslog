@@ -22,9 +22,7 @@ interface ResponsiveDialogProps {
     fullScreenFooter?: ReactNode;
     trigger?: ReactNode;
     size?: "small" | "medium" | "large";
-    className?: string;
     onCloseAutoFocus?: (event: Event) => void;
-    onOpenAutoFocus?: (event: Event) => void;
 }
 
 /** 긴 창의 공용 그릇이며 672 미만은 전체 화면, 그 이상은 가운데 모달입니다. */
@@ -40,9 +38,7 @@ export default function ResponsiveDialog({
     fullScreenFooter,
     trigger,
     size,
-    className,
     onCloseAutoFocus,
-    onOpenAutoFocus,
 }: ResponsiveDialogProps) {
     const wide = useMediaQuery("(min-width: 672px)");
 
@@ -55,9 +51,7 @@ export default function ResponsiveDialog({
                 footer={modalFooter ?? footer}
                 trigger={trigger}
                 size={size}
-                className={className}
                 onCloseAutoFocus={onCloseAutoFocus}
-                onOpenAutoFocus={onOpenAutoFocus}
             >
                 {modalChildren ?? children}
             </ModalDialog>

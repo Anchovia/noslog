@@ -14,20 +14,15 @@ export default function AdminDrawer({
     title,
     children,
     footer,
-    trigger,
 }: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     title: ReactNode;
     children: ReactNode;
     footer?: ReactNode;
-    trigger?: ReactNode;
 }) {
     return (
         <Dialog.Root open={open} onOpenChange={onOpenChange}>
-            {trigger ? (
-                <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
-            ) : null}
             <Dialog.Portal>
                 <div className="noslog-ui">
                     <Dialog.Overlay className="nl-dialog-overlay" />

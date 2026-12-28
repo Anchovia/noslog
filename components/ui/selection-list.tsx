@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { useId } from "react";
 
-import type { ChoiceTone } from "@/components/ui/filter-chips";
+import { type ChoiceTone, toggleValue } from "@/components/ui/filter-chips";
 
 export default function SelectionList<Value extends string>({
     label,
@@ -58,11 +58,7 @@ export default function SelectionList<Value extends string>({
                         onChange={() =>
                             onValueChange(
                                 multiple
-                                    ? value.includes(option.value)
-                                        ? value.filter(
-                                              (item) => item !== option.value
-                                          )
-                                        : [...value, option.value]
+                                    ? toggleValue(value, option.value)
                                     : [option.value]
                             )
                         }
