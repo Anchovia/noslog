@@ -44,6 +44,17 @@ export default function BingoMissionCard({
         control,
         name: `${fieldPrefix}.missionType`,
     });
+    const musicIndex = useWatch({
+        control,
+        name: `${fieldPrefix}.musicIndex`,
+    });
+    // 한 번도 열지 않은 칸은 고른 곡 하나만 둡니다. 전 곡 선택지를 25칸에 모두 그리면 화면이 느려집니다.
+    // 저장 값은 react-hook-form이 들고 있어 선택지 수와 상관이 없습니다.
+    const [hasOpened, setHasOpened] = useState(isOpen || shouldOpen);
+    if ((isOpen || shouldOpen) && !hasOpened) setHasOpened(true);
+    const musicOptions = hasOpened
+        ? musics
+        : musics.filter((music) => music.index === musicIndex);
 
     return (
         <details
@@ -117,7 +128,7 @@ export default function BingoMissionCard({
                         {...register(`${fieldPrefix}.musicIndex`)}
                     >
                         <option value="">없음</option>
-                        {musics.map((music) => (
+                        {musicOptions.map((music) => (
                             <option key={music.index} value={music.index}>
                                 {music.title}
                             </option>
