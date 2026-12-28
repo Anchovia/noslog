@@ -1,34 +1,19 @@
 import "server-only";
 
+import type { SyncRecentHistoryItem } from "@/features/sync/schemas/sync-request-schema";
 import db from "@/lib/db";
 
 import {
-    type BemaniJudgeCounts,
     mapBemaniJudgeCounts,
     normalizeBemaniRank,
 } from "./bemani-record-mapping";
 import { type ChartIdMap, loadChartIds } from "./chart-ids";
 import { recordBestAt } from "./recent-record-merge";
 
-interface RecentHistoryItem {
-    artist: string;
-    best_score: number;
-    class_basic: string;
+// 난이도는 채보를 찾는 키로만 써서 문자열이면 됩니다.
+type RecentHistoryItem = Omit<SyncRecentHistoryItem, "difficulty"> & {
     difficulty: string;
-    fast_count: number;
-    is_onehand: boolean;
-    judge_count: BemaniJudgeCounts;
-    level: number;
-    license: string;
-    score: number;
-    slow_count: number;
-    max_combo: number;
-    rank: string;
-    play_time: string;
-    music: string;
-    title: string;
-    grade_basic: number;
-}
+};
 
 interface RecentHistoryIdentity {
     chartId: number;
@@ -148,14 +133,13 @@ export async function updateRecentPlay(
             judgeNear: true,
         },
     });
-    const existingKeys = new Set(existingRows.map(identityKey));
     const existingByKey = new Map(
         existingRows.map((row) => [identityKey(row), row] as const)
     );
     // 새 플레이는 한 문장으로 넣고, 이미 있는 플레이는 값이 다를 때만 고칩니다.
     // 예전처럼 받은 100건을 모두 upsert하지 않습니다. 고치는 열과 결과 행은 예전과 같습니다.
     const newRows = historyRows.filter(
-        (row) => !existingKeys.has(identityKey(row))
+        (row) => !existingByKey.has(identityKey(row))
     );
     const changedRows = historyRows.filter((row) => {
         const current = existingByKey.get(identityKey(row));

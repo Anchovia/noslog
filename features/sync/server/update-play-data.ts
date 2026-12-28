@@ -229,33 +229,7 @@ export async function updatePlayData(
 
                 if (changed) {
                     changedPlayData.push(record);
-                    changedSnapshots.push({
-                        level: record.level,
-                        score: record.score,
-                        rank: record.rank,
-                        fcType: record.fcType,
-                        playCount: record.playCount,
-                        clearCount: record.clearCount,
-                        clearFlag: record.clearFlag,
-                        fullcomboCount: record.fullcomboCount,
-                        pianisticCount: record.pianisticCount,
-                        maxCombo: record.maxCombo,
-                        gradeBasic: record.gradeBasic,
-                        gradeRecital: record.gradeRecital,
-                        judgeSjust: record.judgeSjust,
-                        judgeJust: record.judgeJust,
-                        judgeGood: record.judgeGood,
-                        judgeMiss: record.judgeMiss,
-                        judgeNear: record.judgeNear,
-                        noteRateStandard: record.noteRateStandard,
-                        noteRateTenuto: record.noteRateTenuto,
-                        noteRateGlissando: record.noteRateGlissando,
-                        noteRateTrill: record.noteRateTrill,
-                        bestAt: record.bestAt,
-                        chartId: chart_id,
-                        userId: user_id,
-                        syncId: sync_id,
-                    });
+                    changedSnapshots.push({ ...record, syncId: sync_id });
                 }
             }
         }

@@ -9,10 +9,9 @@ import {
     useTranslations,
 } from "@/components/i18n/locale-provider";
 import PageContainer from "@/components/layout/page-container";
-import Button from "@/components/ui/button";
 import Disclosure from "@/components/ui/disclosure";
 import IntentLink from "@/components/ui/intent-link";
-import { StatusMessage } from "@/components/ui/status-message";
+import LoadErrorMessage from "@/components/ui/load-error-message";
 import PrivacyContents from "@/features/privacy/components/privacy-contents";
 import { syncStatusOptions } from "@/features/sync/api/sync-status";
 import type { SyncStatus } from "@/features/sync/schemas/sync-status-schema";
@@ -172,36 +171,38 @@ export default function SyncPage({
             </div>
         </Disclosure>
     );
+    const limitations = (
+        <Disclosure
+            title={t("sync.limitations")}
+            heading="section"
+            open
+            id="sync-limitations"
+            tabIndex={-1}
+        >
+            <p className="nl-body-secondary nl-muted">
+                {t("sync.limitDescription")}
+            </p>
+        </Disclosure>
+    );
+    const sections = [
+        { id: "install", title: t("sync.step.install") },
+        { id: "login", title: t("sync.loginStep") },
+        { id: "run", title: t("sync.step.run") },
+        { id: "limitations", title: t("sync.limitations") },
+        { id: "help", title: t("sync.help") },
+    ];
     if (
         !bookmarklet ||
         (result.error instanceof ApiError && result.error.status === 401)
     )
         return (
-            <SyncMenuLayout
-                sections={[
-                    { id: "install", title: t("sync.step.install") },
-                    { id: "login", title: t("sync.loginStep") },
-                    { id: "run", title: t("sync.step.run") },
-                    { id: "limitations", title: t("sync.limitations") },
-                    { id: "help", title: t("sync.help") },
-                ]}
-            >
+            <SyncMenuLayout sections={sections}>
                 <div className="nl-sync-columns">
                     <div className="nl-sync-column">
                         <SyncSetup bookmarklet={null} />
                     </div>
                     <div className="nl-sync-column">
-                        <Disclosure
-                            title={t("sync.limitations")}
-                            heading="section"
-                            open
-                            id="sync-limitations"
-                            tabIndex={-1}
-                        >
-                            <p className="nl-body-secondary nl-muted">
-                                {t("sync.limitDescription")}
-                            </p>
-                        </Disclosure>
+                        {limitations}
                         <section className="nl-sync-zone">
                             <h2
                                 className="nl-section-title"
@@ -232,20 +233,9 @@ export default function SyncPage({
     const content = (
         <>
             {result.isError ? (
-                <StatusMessage
-                    tone="quiet"
-                    severity="danger"
-                    role="alert"
+                <LoadErrorMessage
                     title={t("common.pageError")}
-                    action={
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => void result.refetch()}
-                        >
-                            {t("common.retry")}
-                        </Button>
-                    }
+                    onRetry={() => void result.refetch()}
                 />
             ) : null}
             <div className="nl-sync-columns">
@@ -376,36 +366,14 @@ export default function SyncPage({
                             </Disclosure>
                         </div>
                     ) : null}
-                    {firstUse ? (
-                        <Disclosure
-                            title={t("sync.limitations")}
-                            heading="section"
-                            open
-                            id="sync-limitations"
-                            tabIndex={-1}
-                        >
-                            <p className="nl-body-secondary nl-muted">
-                                {t("sync.limitDescription")}
-                            </p>
-                        </Disclosure>
-                    ) : null}
+                    {firstUse ? limitations : null}
                     {help}
                 </div>
             </div>
         </>
     );
     return firstUse ? (
-        <SyncMenuLayout
-            sections={[
-                { id: "install", title: t("sync.step.install") },
-                { id: "login", title: t("sync.loginStep") },
-                { id: "run", title: t("sync.step.run") },
-                { id: "limitations", title: t("sync.limitations") },
-                { id: "help", title: t("sync.help") },
-            ]}
-        >
-            {content}
-        </SyncMenuLayout>
+        <SyncMenuLayout sections={sections}>{content}</SyncMenuLayout>
     ) : (
         <PageContainer width="reading" className="nl-sync-page">
             <h1 className="nl-page-title">{t("sync.title")}</h1>
