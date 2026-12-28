@@ -1,7 +1,5 @@
 "use client";
 
-import { put } from "@vercel/blob/client";
-
 import { MAX_IMAGE_SIZE } from "@/lib/image-upload-rules";
 
 interface ClientImageUploadGrant {
@@ -81,6 +79,11 @@ export async function uploadGrantedImage(
     grant: ClientImageUploadGrant,
     access: "public" | "private"
 ) {
+    // 업로드 라이브러리는 첫 업로드 때만 받습니다. 받지 못하면 `Error`가 아닌 값으로 거절합니다.
+    // 오류문을 그대로 보이는 화면도 자기 업로드 실패 문구를 쓰게 하기 위해서입니다.
+    const { put } = await import("@vercel/blob/client").catch(() =>
+        Promise.reject("upload-client-unavailable")
+    );
     const blob = await put(grant.pathname, file, {
         access,
         token: grant.token,
