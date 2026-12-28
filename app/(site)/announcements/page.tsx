@@ -63,10 +63,9 @@ async function AnnouncementsContent({
     if (
         !Number.isSafeInteger(page) ||
         page < 1 ||
-        (query.page !== undefined && String(page) !== query.page)
+        (query.page !== undefined && String(page) !== query.page) ||
+        query.page === "1"
     )
-        redirect(`${home}${announcementsQuery(category, 1, search)}`);
-    if (query.page === "1")
         redirect(`${home}${announcementsQuery(category, 1, search)}`);
     const data = await getAnnouncementArchive(locale, category, page, search);
     if (!data) notFound();

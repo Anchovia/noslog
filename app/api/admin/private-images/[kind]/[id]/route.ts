@@ -7,6 +7,9 @@ import { getSessionUser } from "@/lib/user";
 
 export const dynamic = "force-dynamic";
 
+const notFoundResponse = (message: string) =>
+    NextResponse.json({ message }, { status: 404 });
+
 export async function GET(
     _request: Request,
     {
@@ -24,10 +27,7 @@ export async function GET(
     }
 
     if (admin?.role !== "admin") {
-        return NextResponse.json(
-            { message: "접근할 수 없습니다." },
-            { status: 404 }
-        );
+        return notFoundResponse("접근할 수 없습니다.");
     }
 
     const { kind, id: idValue } = await params;
@@ -38,10 +38,7 @@ export async function GET(
         Math.abs(id) > 2_147_483_647 ||
         !["feedback", "exam"].includes(kind)
     ) {
-        return NextResponse.json(
-            { message: "이미지를 찾을 수 없습니다." },
-            { status: 404 }
-        );
+        return notFoundResponse("이미지를 찾을 수 없습니다.");
     }
 
     const imageUrl = await getPrivateImageUrl(
@@ -50,19 +47,13 @@ export async function GET(
     );
 
     if (!imageUrl) {
-        return NextResponse.json(
-            { message: "이미지가 삭제되었거나 존재하지 않습니다." },
-            { status: 404 }
-        );
+        return notFoundResponse("이미지가 삭제되었거나 존재하지 않습니다.");
     }
 
     try {
         const result = await getPrivateImageBlob(imageUrl);
         if (!result || result.statusCode !== 200) {
-            return NextResponse.json(
-                { message: "이미지를 찾을 수 없습니다." },
-                { status: 404 }
-            );
+            return notFoundResponse("이미지를 찾을 수 없습니다.");
         }
 
         return new Response(result.stream, {
