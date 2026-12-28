@@ -1,4 +1,4 @@
-import { hasFullComboLamp, isPianist } from "@/lib/music/clear-mark";
+import { isPianist } from "@/lib/music/clear-mark";
 import { DIFFICULTIES, type Difficulty } from "@/lib/music/difficulty";
 
 export type TierRecord = {
@@ -113,9 +113,6 @@ export function formatOfficialChartLevel(difficulty: string, level: number) {
         : `Lv.${level}`;
 }
 
-type TierRecordStatus =
-    "pianist" | "fc" | "s" | "a_plus" | "played" | "unplayed";
-
 export const MIN_TIER_VALUE = 1;
 export const MAX_TIER_VALUE = 14.5;
 export const TIER_BAND_VALUES = Array.from(
@@ -145,15 +142,4 @@ export function getTierRecommendation(rawGrade: number | null | undefined) {
         min: Math.max(MIN_TIER_VALUE, Math.round((target - 0.2) * 10) / 10),
         max: Math.min(MAX_TIER_VALUE, Math.round((target + 0.2) * 10) / 10),
     };
-}
-
-export function getTierRecordStatus(
-    record: TierRecord | null | undefined
-): TierRecordStatus {
-    if (!record || record.score <= 0) return "unplayed";
-    if (isPianist(record.fc_type, record.score)) return "pianist";
-    if (hasFullComboLamp(record.fc_type)) return "fc";
-    if (record.score >= 950_000) return "s";
-    if (record.score >= 900_000) return "a_plus";
-    return "played";
 }

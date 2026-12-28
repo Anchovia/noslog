@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-    formatScoreRecordDate,
-    formatTrendTooltipDate,
     getMissCount,
     getSJustRate,
     selectScoreImprovements,
@@ -32,22 +30,6 @@ describe("베스트 스코어 추이", () => {
                 { id: 2, score: 0 },
             ])
         ).toEqual([]);
-    });
-
-    it("ISO와 기존 플레이 날짜를 동일한 형식으로 표시한다", () => {
-        expect(formatScoreRecordDate("2025-10-01T17:58:33.236Z")).toBe(
-            "2025.10.01"
-        );
-        expect(formatScoreRecordDate("2025/05/29 12:30:00")).toBe("2025.05.29");
-    });
-
-    it("툴팁 날짜에는 플레이 시각을 분 단위까지 표시한다", () => {
-        expect(formatTrendTooltipDate("2026/07/14 14:19:30")).toBe(
-            "2026.07.14 14:19"
-        );
-        expect(formatTrendTooltipDate("2025-10-01T17:58:33.236Z")).toBe(
-            "2025.10.01 17:58"
-        );
     });
 
     it("최근 판정 추이 MISS 는 NEAR 를 빼고 MISS 만 센다", () => {

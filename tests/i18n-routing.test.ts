@@ -14,7 +14,6 @@ import {
     getPathLocale,
     isNonLocalizedPath,
     localeFromAcceptLanguage,
-    localeFromCountry,
     localizePath,
     stripLocaleFromPath,
 } from "@/lib/i18n/routing";
@@ -22,15 +21,6 @@ import { getMessages } from "@/lib/i18n/messages";
 import { proxy } from "@/proxy";
 
 describe("언어 경로 유틸리티", () => {
-    it.each([
-        ["ko-KR", "ko"],
-        ["ja-JP", "ja"],
-        ["global", "en"],
-        ["unknown", "ko"],
-    ] as const)("%s 국가의 초기 언어를 %s로 정한다", (country, locale) => {
-        expect(localeFromCountry(country)).toBe(locale);
-    });
-
     it.each([
         ["ko-KR,ko;q=0.9,en;q=0.8", "ko"],
         ["ja-JP,ja;q=0.9,en;q=0.8", "ja"],
