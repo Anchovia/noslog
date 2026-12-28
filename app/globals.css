@@ -1,5 +1,5 @@
 /* 설정, 프로필, 데이터 동기화를 포함한 공용 UI 기초값과 기능별 레이아웃은 보존 라우트와 분리돼 있습니다. */
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "./styles/pretendard-jp.css";
 @import "./styles/tokens/colors.css";
 @import "./styles/tokens/typography.css";
@@ -109,6 +109,13 @@
 @import "./styles/feedback.css";
 @import "./styles/chartViewer.css";
 @import "./styles/admin.css";
+
+/* Tailwind는 앱 코드만 훑습니다. 문서와 테스트의 낱말로 CSS가 늘지 않게 합니다.
+   `@import` 뒤에 둡니다. 앞에 두면 Storybook 빌드가 아래 `@import`를 모두 버립니다. */
+@source "./";
+@source "../components";
+@source "../features";
+@source "../lib";
 
 @theme {
     /* 폰트는 셸 밖 글자도 셸 안과 같이 화면 글꼴(분할판) 다음에 기기 글꼴을 씁니다.
