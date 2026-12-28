@@ -17,7 +17,7 @@ import {
     useLocalizedHref,
     useTranslations,
 } from "@/components/i18n/locale-provider";
-import { foundationButtonClass } from "@/components/ui/button";
+import IconButton from "@/components/ui/icon-button";
 import IntentLink from "@/components/ui/intent-link";
 import { cn } from "@/lib/cn";
 import useBodyScrollLock from "@/lib/hooks/use-body-scroll-lock";
@@ -125,12 +125,9 @@ export default function HeaderMenu({ isAdmin = false }: { isAdmin?: boolean }) {
 
     return (
         <>
-            <button
+            <IconButton
                 ref={menuButtonRef}
-                type="button"
-                aria-label={
-                    isOpen ? t("header.closeMenu") : t("header.openMenu")
-                }
+                label={isOpen ? t("header.closeMenu") : t("header.openMenu")}
                 aria-expanded={isOpen}
                 aria-controls="header-secondary-menu"
                 onClick={() =>
@@ -138,17 +135,13 @@ export default function HeaderMenu({ isAdmin = false }: { isAdmin?: boolean }) {
                         current === pathname ? null : pathname
                     )
                 }
-                className={foundationButtonClass({
-                    variant: "ghost",
-                    size: "icon",
-                })}
             >
                 {isOpen ? (
                     <X className="nl-icon" aria-hidden="true" />
                 ) : (
                     <Menu className="nl-icon" aria-hidden="true" />
                 )}
-            </button>
+            </IconButton>
 
             {isOpen ? (
                 <>
