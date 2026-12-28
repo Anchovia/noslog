@@ -32,6 +32,7 @@ import AchievementInfoBadge, {
 } from "@/features/achievements/components/achievement-info-badge";
 import { useAchievementText } from "@/features/achievements/components/use-achievement-text";
 import { readTokenPixels } from "@/lib/design-tokens";
+import useDisclosurePresence from "@/lib/hooks/use-disclosure-presence";
 import useMediaQuery from "@/lib/hooks/use-media-query";
 import useWideLayout from "@/lib/hooks/use-wide-layout";
 import type { MessageKey } from "@/lib/i18n/message-types";
@@ -124,6 +125,9 @@ function AchievementLadder({
     const text = useAchievementText();
     const key = definition.key;
     const { showNumbers } = useAchievementLine(definition, records, metrics);
+    // 업적이 많아 닫힌 사다리는 그리지 않습니다. 닫는 움직임이 끝날 때까지는 남깁니다.
+    const presence = useDisclosurePresence(open);
+    if (!presence.mounted) return null;
     const achievedAt = (step: number) =>
         records.earned.find((item) => item.key === key && item.tier === step)
             ?.achievedAt;
@@ -133,7 +137,7 @@ function AchievementLadder({
         <ol
             id={id}
             className="nl-achievement-ladder nl-disclosure-panel"
-            hidden={!open}
+            {...presence.panelProps}
         >
             {steps.map(({ tier: step }) => {
                 const date = achievedAt(step);
