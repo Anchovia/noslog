@@ -201,15 +201,11 @@ function TierExportPreview({
                     title: heading,
                     subtitle: showAchievement
                         ? t("tiers.achieved", {
-                              count: overview
-                                  .list!.bands.filter((band) =>
-                                      bands.includes(band)
-                                  )
-                                  .reduce(
-                                      (sum, band) =>
-                                          sum + (band.achievedCount ?? 0),
-                                      0
-                                  ),
+                              count: bands.reduce(
+                                  (sum, band) =>
+                                      sum + (band.achievedCount ?? 0),
+                                  0
+                              ),
                               total,
                           })
                         : null,

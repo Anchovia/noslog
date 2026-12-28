@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import LineChart from "@/components/ui/line-chart";
 import ModalDialog from "@/components/ui/modal-dialog";
@@ -27,22 +25,19 @@ import { TIER_BAND_VALUES, tierListLabel } from "@/lib/tiers/tier-scope";
 export default function TierRatingGuide({
     query,
     overview,
-    open: openProp,
+    open,
     onOpenChange,
     onCloseAutoFocus,
 }: {
     query: TierBrowserQuery;
     overview: TierBrowserOverview;
-    /** 제목 줄 점 세 개 메뉴의 서열표 안내도 같은 창을 엽니다. 주면 열림을 밖에서 쥡니다. */
-    open?: boolean;
-    onOpenChange?: (open: boolean) => void;
+    /** 제목 줄 점 세 개 메뉴의 서열표 안내도 같은 창을 엽니다. */
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
     onCloseAutoFocus?: (event: Event) => void;
 }) {
     const t = useTranslations();
     const locale = useLocale();
-    const [openState, setOpenState] = useState(false);
-    const open = openProp ?? openState;
-    const setOpen = onOpenChange ?? setOpenState;
     const title = t("tiers.guide", {
         goal: tierListLabel(query.mode, query.goal),
     });
@@ -61,7 +56,7 @@ export default function TierRatingGuide({
     return (
         <ModalDialog
             open={open}
-            onOpenChange={setOpen}
+            onOpenChange={onOpenChange}
             onCloseAutoFocus={onCloseAutoFocus}
             title={title}
             trigger={

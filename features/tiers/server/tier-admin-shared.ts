@@ -67,14 +67,8 @@ export function touchTierList(id: number) {
 }
 
 export function revalidateTierList(id: number) {
-    // 랭킹 레이팅 캐시도 tierLists 태그를 달고 있어 함께 비워집니다(userRankings는 따로 비우지 않습니다)
-    updateTag(CACHE_TAGS.tierLists);
-    rebuildRatingsAfterResponse();
-    revalidatePath("/admin");
-    revalidatePath("/admin/tiers");
+    revalidateTierListIndex();
     revalidatePath(`/admin/tiers/${id}`);
-    revalidatePath("/tiers");
-    revalidatePath(`/tiers/${id}`);
 }
 
 export function revalidateTierListIndex() {

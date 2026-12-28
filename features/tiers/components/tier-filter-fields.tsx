@@ -1,7 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
-
 import { useTranslations } from "@/components/i18n/locale-provider";
 import { Checkbox } from "@/components/ui/checkbox";
 import FilterGroup from "@/components/ui/filter-group";
@@ -15,29 +13,6 @@ import {
     TIER_REAL_LEVELS,
     TIER_REGULAR_LEVELS,
 } from "@/lib/tiers/tier-scope";
-
-function CollapsibleGroup({
-    label,
-    aside,
-    children,
-    defaultCollapsed,
-}: {
-    label: string;
-    aside?: ReactNode;
-    children: ReactNode;
-    defaultCollapsed: boolean;
-}) {
-    return (
-        <FilterGroup
-            collapsible
-            defaultOpen={!defaultCollapsed}
-            label={label}
-            aside={aside}
-        >
-            {children}
-        </FilterGroup>
-    );
-}
 
 function CheckRows<Value extends string>({
     label,
@@ -106,7 +81,9 @@ export default function TierFilterFields({
         ) : null;
     return (
         <>
-            <CollapsibleGroup
+            <FilterGroup
+                collapsible
+                defaultOpen={!defaultCollapsed}
                 label={t("tiers.bands")}
                 aside={
                     query.bands.length ? (
@@ -115,7 +92,6 @@ export default function TierFilterFields({
                         </button>
                     ) : null
                 }
-                defaultCollapsed={defaultCollapsed}
             >
                 <div
                     className="nl-tier-band-options"
@@ -146,11 +122,12 @@ export default function TierFilterFields({
                         />
                     ))}
                 </div>
-            </CollapsibleGroup>
-            <CollapsibleGroup
+            </FilterGroup>
+            <FilterGroup
+                collapsible
+                defaultOpen={!defaultCollapsed}
                 label={t("tiers.difficulty")}
                 aside={clearAction("difficulties")}
-                defaultCollapsed={defaultCollapsed}
             >
                 <CheckRows
                     label={t("tiers.difficulty")}
@@ -168,11 +145,12 @@ export default function TierFilterFields({
                         })
                     }
                 />
-            </CollapsibleGroup>
-            <CollapsibleGroup
+            </FilterGroup>
+            <FilterGroup
+                collapsible
+                defaultOpen={!defaultCollapsed}
                 label={t("tiers.officialLevel")}
                 aside={clearAction("levels")}
-                defaultCollapsed={defaultCollapsed}
             >
                 <p className="nl-metadata nl-muted">Normal / Hard / Expert</p>
                 <CheckRows
@@ -198,7 +176,7 @@ export default function TierFilterFields({
                         onChange({ ...query, levels: values })
                     }
                 />
-            </CollapsibleGroup>
+            </FilterGroup>
         </>
     );
 }

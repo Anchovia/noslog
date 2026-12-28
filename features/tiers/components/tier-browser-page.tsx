@@ -39,6 +39,8 @@ import TierFilterFields from "./tier-filter-fields";
 import TierListSwitcher from "./tier-list-switcher";
 import TierRatingGuide from "./tier-rating-guide";
 
+const NO_FILTERS = { bands: [], difficulties: [], levels: [] };
+
 export default function TierBrowserPage({
     initialQuery,
     initialOverview,
@@ -159,50 +161,43 @@ export default function TierBrowserPage({
             year: "numeric",
             timeZone: "Asia/Seoul",
         }).format(date);
-    const metaParts = [
-        ...(updated
-            ? [
-                  <span key="updated">
-                      {t("tiers.updatedOn", {
-                          date: new Intl.DateTimeFormat(locale, {
-                              ...(seoulYear(updated) === seoulYear(new Date())
-                                  ? {}
-                                  : { year: "numeric" }),
-                              month: "short",
-                              day: "numeric",
-                              timeZone: "Asia/Seoul",
-                          }).format(updated),
-                      })}
-                  </span>,
-              ]
-            : []),
-        ...(data?.list
-            ? [
-                  <TierRatingGuide
-                      key="guide"
-                      query={query}
-                      overview={data}
-                      open={guideOpen}
-                      onOpenChange={setGuideOpen}
-                      onCloseAutoFocus={(event) => {
-                          // 메뉴에서 열었으면 더보기 단추로, 메타 줄 링크로 열었으면 링크로 포커스를 돌립니다(기본)
-                          if (!guideFromMenu.current) return;
-                          guideFromMenu.current = false;
-                          event.preventDefault();
-                          moreRef.current?.focus();
-                      }}
-                  />,
-              ]
-            : []),
-    ];
     const meta = (
         <div className="nl-tier-meta nl-metadata">
-            {metaParts.map((part, index) => (
-                <span key={part.key} className="nl-tier-meta__item">
-                    {index ? <span aria-hidden="true"> · </span> : null}
-                    {part}
-                </span>
-            ))}
+            {data?.list && updated ? (
+                <>
+                    <span className="nl-tier-meta__item">
+                        <span>
+                            {t("tiers.updatedOn", {
+                                date: new Intl.DateTimeFormat(locale, {
+                                    ...(seoulYear(updated) ===
+                                    seoulYear(new Date())
+                                        ? {}
+                                        : { year: "numeric" }),
+                                    month: "short",
+                                    day: "numeric",
+                                    timeZone: "Asia/Seoul",
+                                }).format(updated),
+                            })}
+                        </span>
+                    </span>
+                    <span className="nl-tier-meta__item">
+                        <span aria-hidden="true"> · </span>
+                        <TierRatingGuide
+                            query={query}
+                            overview={data}
+                            open={guideOpen}
+                            onOpenChange={setGuideOpen}
+                            onCloseAutoFocus={(event) => {
+                                // 메뉴에서 열었으면 더보기 단추로, 메타 줄 링크로 열었으면 링크로 포커스를 돌립니다(기본)
+                                if (!guideFromMenu.current) return;
+                                guideFromMenu.current = false;
+                                event.preventDefault();
+                                moreRef.current?.focus();
+                            }}
+                        />
+                    </span>
+                </>
+            ) : null}
         </div>
     );
     // 보기 방식은 격자(자켓)와 목록(행)입니다. 악곡 목록과 같은 부품과 문구를 씁니다. 폰은 결과 줄에 M, Wide는 결과 머리 줄에 L을 둡니다.
@@ -408,86 +403,79 @@ export default function TierBrowserPage({
                             넓은 폭의 정렬 줄은 머리 오른쪽 열로 올라가 있습니다. */}
                             <div className="nl-tier-search">
                                 {searchField}
-                                {!wide ? (
-                                    <FullScreenDialog
-                                        open={open}
-                                        onOpenChange={(value) => {
-                                            if (value) setDraft(query);
-                                            setOpen(value);
-                                        }}
-                                        title={t("tiers.conditions")}
-                                        onReset={() =>
-                                            setDraft({
-                                                ...draft,
-                                                bands: [],
-                                                difficulties: [],
-                                                levels: [],
-                                            })
-                                        }
-                                        trigger={
-                                            <ActionButton
-                                                variant="secondary"
-                                                size="icon"
-                                                className="nl-filter-icon-trigger"
-                                                aria-label={t("music.filter")}
-                                            >
-                                                <ListFilter
-                                                    className="nl-icon"
-                                                    aria-hidden
-                                                />
-                                                {filterCount ? (
-                                                    <span className="nl-filter-count nl-metadata">
-                                                        {filterCount}
-                                                    </span>
-                                                ) : null}
-                                            </ActionButton>
-                                        }
-                                        footer={
-                                            <ActionButton
-                                                busy={preview.isFetching}
-                                                disabled={
-                                                    !preview.data ||
-                                                    preview.isError
-                                                }
-                                                onClick={() => commit(draft)}
-                                            >
-                                                {t("discovery.apply", {
-                                                    count: previewTotal.toLocaleString(
-                                                        locale
-                                                    ),
-                                                })}
-                                            </ActionButton>
-                                        }
-                                    >
-                                        <div className="nl-tier-filter-body">
-                                            <TierFilterFields
-                                                query={draft}
-                                                onChange={setDraft}
-                                                bands={
-                                                    preview.data?.list?.bands ??
-                                                    bands
+                                <FullScreenDialog
+                                    open={open}
+                                    onOpenChange={(value) => {
+                                        if (value) setDraft(query);
+                                        setOpen(value);
+                                    }}
+                                    title={t("tiers.conditions")}
+                                    onReset={() =>
+                                        setDraft({
+                                            ...draft,
+                                            ...NO_FILTERS,
+                                        })
+                                    }
+                                    trigger={
+                                        <ActionButton
+                                            variant="secondary"
+                                            size="icon"
+                                            className="nl-filter-icon-trigger"
+                                            aria-label={t("music.filter")}
+                                        >
+                                            <ListFilter
+                                                className="nl-icon"
+                                                aria-hidden
+                                            />
+                                            {filterCount ? (
+                                                <span className="nl-filter-count nl-metadata">
+                                                    {filterCount}
+                                                </span>
+                                            ) : null}
+                                        </ActionButton>
+                                    }
+                                    footer={
+                                        <ActionButton
+                                            busy={preview.isFetching}
+                                            disabled={
+                                                !preview.data || preview.isError
+                                            }
+                                            onClick={() => commit(draft)}
+                                        >
+                                            {t("discovery.apply", {
+                                                count: previewTotal.toLocaleString(
+                                                    locale
+                                                ),
+                                            })}
+                                        </ActionButton>
+                                    }
+                                >
+                                    <div className="nl-tier-filter-body">
+                                        <TierFilterFields
+                                            query={draft}
+                                            onChange={setDraft}
+                                            bands={
+                                                preview.data?.list?.bands ??
+                                                bands
+                                            }
+                                        />
+                                        {preview.isError ? (
+                                            <ResultState
+                                                message={t("tiers.loadError")}
+                                                action={
+                                                    <ActionButton
+                                                        variant="secondary"
+                                                        onClick={() =>
+                                                            void preview.refetch()
+                                                        }
+                                                    >
+                                                        {t("tiers.retry")}
+                                                    </ActionButton>
                                                 }
                                             />
-                                            {preview.isError ? (
-                                                <ResultState
-                                                    message={t(
-                                                        "tiers.loadError"
-                                                    )}
-                                                    action={
-                                                        <ActionButton
-                                                            variant="secondary"
-                                                            onClick={() =>
-                                                                void preview.refetch()
-                                                            }
-                                                        >
-                                                            {t("tiers.retry")}
-                                                        </ActionButton>
-                                                    }
-                                                />
-                                            ) : null}
-                                        </div>
-                                    </FullScreenDialog>
-                                ) : null}
+                                        ) : null}
+                                    </div>
+                                </FullScreenDialog>
                             </div>
                             {/* 폰 결과 줄은 왼쪽에 정렬(고스트 M), 오른쪽에 보기 전환 M을 두고, 체크는 정렬 칩 바로 오른쪽에 둡니다. */}
                             <div className="nl-tier-scope">
@@ -503,9 +491,7 @@ export default function TierBrowserPage({
                         onClear={() =>
                             commit({
                                 ...query,
-                                bands: [],
-                                difficulties: [],
-                                levels: [],
+                                ...NO_FILTERS,
                             })
                         }
                         tokens={[
@@ -647,9 +633,7 @@ export default function TierBrowserPage({
                                             onClick={() =>
                                                 commit({
                                                     ...query,
-                                                    bands: [],
-                                                    difficulties: [],
-                                                    levels: [],
+                                                    ...NO_FILTERS,
                                                 })
                                             }
                                         >

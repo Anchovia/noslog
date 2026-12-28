@@ -45,6 +45,38 @@ function tierListData(input: TierListSaveValues) {
     };
 }
 
+// 식별자가 같거나, 공개로 저장할 때 모드와 목표가 같은 공개 서열표가 있으면 실패 결과를 돌려줍니다.
+async function duplicateTierListFailure(
+    input: TierListSaveValues,
+    excludeId?: number
+): Promise<TierListActionResult | null> {
+    const duplicate = await db.tierList.findFirst({
+        where: {
+            NOT: excludeId ? { id: excludeId } : undefined,
+            OR: [
+                { slug: input.slug },
+                ...(input.status === "published"
+                    ? [
+                          {
+                              mode: input.mode,
+                              goal: input.goal,
+                              status: "published" as const,
+                          },
+                      ]
+                    : []),
+            ],
+        },
+        select: { slug: true },
+    });
+    if (!duplicate) return null;
+    const slugDuplicate = duplicate.slug === input.slug;
+    const message = slugDuplicate
+        ? "이미 사용 중인 식별자입니다."
+        : "같은 모드와 목표의 공개 서열표가 이미 있습니다.";
+    const field = slugDuplicate ? "slug" : "status";
+    return { success: false, message, fieldErrors: { [field]: [message] } };
+}
+
 export async function createTierList(
     formData: FormData
 ): Promise<TierListActionResult> {
@@ -56,35 +88,8 @@ export async function createTierList(
     const input = result.data;
 
     try {
-        const duplicate = await db.tierList.findFirst({
-            where: {
-                OR: [
-                    { slug: input.slug },
-                    ...(input.status === "published"
-                        ? [
-                              {
-                                  mode: input.mode,
-                                  goal: input.goal,
-                                  status: "published" as const,
-                              },
-                          ]
-                        : []),
-                ],
-            },
-            select: { slug: true },
-        });
-        if (duplicate) {
-            const slugDuplicate = duplicate.slug === input.slug;
-            const message = slugDuplicate
-                ? "이미 사용 중인 식별자입니다."
-                : "같은 모드와 목표의 공개 서열표가 이미 있습니다.";
-            const field = slugDuplicate ? "slug" : "status";
-            return {
-                success: false,
-                message,
-                fieldErrors: { [field]: [message] },
-            };
-        }
+        const failure = await duplicateTierListFailure(input);
+        if (failure) return failure;
 
         const tierList = await db.tierList.create({
             data: { ...tierListData(input), updatedAt: new Date() },
@@ -117,36 +122,8 @@ export async function updateTierList(
     try {
         if (!(await isEditableTierList(input.id)))
             return { success: false, message: ARCHIVED_TIER_LIST.message };
-        const duplicate = await db.tierList.findFirst({
-            where: {
-                NOT: { id: input.id },
-                OR: [
-                    { slug: input.slug },
-                    ...(input.status === "published"
-                        ? [
-                              {
-                                  mode: input.mode,
-                                  goal: input.goal,
-                                  status: "published" as const,
-                              },
-                          ]
-                        : []),
-                ],
-            },
-            select: { slug: true },
-        });
-        if (duplicate) {
-            const slugDuplicate = duplicate.slug === input.slug;
-            const message = slugDuplicate
-                ? "이미 사용 중인 식별자입니다."
-                : "같은 모드와 목표의 공개 서열표가 이미 있습니다.";
-            const field = slugDuplicate ? "slug" : "status";
-            return {
-                success: false,
-                message,
-                fieldErrors: { [field]: [message] },
-            };
-        }
+        const failure = await duplicateTierListFailure(input, input.id);
+        if (failure) return failure;
 
         await db.tierList.update({
             where: { id: input.id },
