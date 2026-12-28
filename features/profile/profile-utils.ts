@@ -51,6 +51,17 @@ export function formatProfileDate(
         .replace(/\.$/, "");
 }
 
+/** 의견과 댓글의 작성일입니다. 한국 날짜의 월과 일만 언어에 맞춰 씁니다. */
+export function formatSeoulMonthDay(value: string, locale: "ko" | "ja" | "en") {
+    return locale === "ko"
+        ? formatProfileDate(value, "ko", "", "Asia/Seoul").slice(5)
+        : new Date(value).toLocaleDateString(locale, {
+              month: "numeric",
+              day: "numeric",
+              timeZone: "Asia/Seoul",
+          });
+}
+
 export function getProfileCountryCode(country: string) {
     if (country === "ko-KR") return "KR";
     if (country === "ja-JP") return "JP";

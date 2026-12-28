@@ -32,7 +32,7 @@ import { contributionKeys } from "@/features/contributions/api/contribution-quer
 import { CHART_COMMENT_MAX_LENGTH } from "@/features/contributions/chart-draft-constants";
 import ContributionLabel from "@/features/contributions/components/contribution-label";
 import type { ChartCommentItem } from "@/features/contributions/server/chart-comment-service";
-import { formatProfileDate } from "@/features/profile/profile-utils";
+import { formatSeoulMonthDay } from "@/features/profile/profile-utils";
 import useMediaQuery from "@/lib/hooks/use-media-query";
 
 /** 뷰어(진행 막대 눈금)와 의견 구역이 같은 목록을 나눠 씁니다. */
@@ -410,18 +410,7 @@ function ChartCommentRow({
                         dateTime={comment.createdAt}
                         title={writtenAt.toLocaleString(locale)}
                     >
-                        {locale === "ko"
-                            ? formatProfileDate(
-                                  comment.createdAt,
-                                  "ko",
-                                  "",
-                                  "Asia/Seoul"
-                              ).slice(5)
-                            : writtenAt.toLocaleDateString(locale, {
-                                  month: "numeric",
-                                  day: "numeric",
-                                  timeZone: "Asia/Seoul",
-                              })}
+                        {formatSeoulMonthDay(comment.createdAt, locale)}
                     </time>
                 </span>
                 {actions.length ? (
