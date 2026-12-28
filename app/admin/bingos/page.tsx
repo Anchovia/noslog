@@ -12,17 +12,12 @@ import {
 } from "@/components/admin/admin-card";
 import { foundationButtonClass } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/admin";
+import { ADMIN_PUBLISH_STATUS_LABELS } from "@/lib/admin/display";
 import {
     ADMIN_PAGE_SIZE,
     adminPageHref,
     parseAdminPage,
 } from "@/lib/admin/page";
-
-const statusLabel: Record<string, string> = {
-    draft: "임시 저장",
-    published: "공개",
-    archived: "보관",
-};
 
 export default async function AdminBingosPage({
     searchParams,
@@ -89,8 +84,9 @@ export default async function AdminBingosPage({
                                                 : "empty"
                                         }
                                     >
-                                        {statusLabel[bingo.status] ??
-                                            bingo.status}
+                                        {ADMIN_PUBLISH_STATUS_LABELS[
+                                            bingo.status
+                                        ] ?? bingo.status}
                                     </AdminStatus>
                                 </td>
                             </AdminLinkRow>

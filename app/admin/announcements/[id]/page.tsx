@@ -15,13 +15,7 @@ import {
 } from "@/features/announcements/schemas/announcement-schema";
 import { SITE_URL } from "@/lib/metadata/site";
 import { requireAdmin } from "@/lib/admin";
-
-// 관리자 화면의 시각은 서버 시간대와 무관하게 한국 시간으로 보여 줍니다.
-const dateFormat = new Intl.DateTimeFormat("ko-KR", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Seoul",
-});
+import { adminDateFormat } from "@/lib/admin/display";
 
 export default async function EditAnnouncementPage({
     params,
@@ -81,9 +75,11 @@ export default async function EditAnnouncementPage({
                 title={translations.ko.title || "제목 없음"}
                 description={[
                     announcement.publishedAt
-                        ? `공개 ${dateFormat.format(announcement.publishedAt)}`
-                        : `작성 ${dateFormat.format(announcement.createdAt)}`,
-                    modifiedAt ? `수정 ${dateFormat.format(modifiedAt)}` : null,
+                        ? `공개 ${adminDateFormat.format(announcement.publishedAt)}`
+                        : `작성 ${adminDateFormat.format(announcement.createdAt)}`,
+                    modifiedAt
+                        ? `수정 ${adminDateFormat.format(modifiedAt)}`
+                        : null,
                 ]
                     .filter(Boolean)
                     .join(" · ")}

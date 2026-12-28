@@ -18,12 +18,7 @@ import {
     type TierMode,
 } from "@/lib/tiers/tier-scope";
 import { requireAdmin } from "@/lib/admin";
-
-const statusLabel: Record<string, string> = {
-    draft: "임시 저장",
-    published: "공개",
-    archived: "보관",
-};
+import { ADMIN_PUBLISH_STATUS_LABELS } from "@/lib/admin/display";
 
 // 서열표 화면과 같은 순서로 Basic S, 990k, Pianist, Recital을 둡니다.
 function scopeOrder(mode: TierMode, goal: TierGoal) {
@@ -148,7 +143,7 @@ export default async function AdminTiersPage() {
 function TierStatus({ status }: { status: string }) {
     return (
         <AdminStatus tone={status === "published" ? "success" : "empty"}>
-            {statusLabel[status] ?? status}
+            {ADMIN_PUBLISH_STATUS_LABELS[status] ?? status}
         </AdminStatus>
     );
 }
