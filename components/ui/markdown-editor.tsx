@@ -14,33 +14,18 @@ import {
     Strikethrough,
     Table,
 } from "lucide-react";
-import type { ClipboardEvent, DragEvent, ReactNode } from "react";
-import { useEffect, useId, useRef, useState } from "react";
-import { toast } from "sonner";
+import type { ReactNode } from "react";
+import { useId, useRef, useState } from "react";
 
 import ActionButton from "@/components/ui/action-button";
 import ActionMenu from "@/components/ui/action-menu";
 import FullScreenDialog from "@/components/ui/full-screen-dialog";
 import IconButton from "@/components/ui/icon-button";
-import useTabIndicator from "@/lib/hooks/use-tab-indicator";
 import {
-    IMAGE_ACCEPT,
-    imageFileValidationError,
-} from "@/lib/image-upload-rules";
-
-type Tool =
-    | "heading"
-    | "subheading"
-    | "bold"
-    | "italic"
-    | "strike"
-    | "quote"
-    | "code"
-    | "table"
-    | "rule"
-    | "list"
-    | "ordered"
-    | "link";
+    type Tool,
+    useMarkdownInput,
+} from "@/components/ui/use-markdown-input";
+import useTabIndicator from "@/lib/hooks/use-tab-indicator";
 
 /** 머리 줄에 아이콘으로 나오는 도구입니다. 소제목은 단계 메뉴라 여기 없습니다. */
 const TOOLBAR: Exclude<Tool, "heading" | "subheading">[] = [
@@ -100,77 +85,6 @@ const TOOL_ICONS: Record<Exclude<Tool, "heading" | "subheading">, ReactNode> = {
     link: <Link2 className="nl-icon" aria-hidden />,
 };
 
-// 줄 앞에 기호를 붙이는 도구이며 고른 줄 전부에 붙입니다.
-const LINE_PREFIX: Partial<Record<Tool, string>> = {
-    heading: "## ",
-    subheading: "### ",
-    quote: "> ",
-    list: "- ",
-    ordered: "1. ",
-};
-
-// 고른 글자를 감싸는 도구이며 감싼 뒤 안쪽 글자를 고른 상태로 둡니다.
-const WRAP: Partial<Record<Tool, string>> = {
-    bold: "**",
-    italic: "*",
-    strike: "~~",
-    code: "`",
-};
-
-export function applyMarkdownTool(
-    value: string,
-    start: number,
-    end: number,
-    tool: Tool,
-    /** 표 틀입니다. 머리와 칸 글자는 화면 말을 따르므로 부르는 쪽이 줍니다. */
-    tableBlock = "| A | B |\n| --- | --- |\n|  |  |"
-) {
-    const prefix = LINE_PREFIX[tool];
-    if (prefix) {
-        const lineStart = value.lastIndexOf("\n", start - 1) + 1;
-        const block = value.slice(lineStart, end);
-        const next = block
-            .split("\n")
-            .map((line) => `${prefix}${line}`)
-            .join("\n");
-        return {
-            value: value.slice(0, lineStart) + next + value.slice(end),
-            start: start + prefix.length,
-            end: lineStart + next.length,
-        };
-    }
-    const selected = value.slice(start, end);
-    const wrap = WRAP[tool];
-    if (wrap) {
-        return {
-            value: `${value.slice(0, start)}${wrap}${selected}${wrap}${value.slice(end)}`,
-            start: start + wrap.length,
-            end: start + wrap.length + selected.length,
-        };
-    }
-    // 덩이로 넣는 도구(구분선, 표)는 앞뒤로 빈 줄을 만들어 문단이 붙지 않게 합니다.
-    if (tool === "rule" || tool === "table") {
-        const body = tool === "rule" ? "---" : tableBlock;
-        const before = value.slice(0, start).replace(/\n*$/u, "");
-        const after = value.slice(end).replace(/^\n*/u, "");
-        const head = before ? `${before}\n\n` : "";
-        const block = `${head}${body}`;
-        return {
-            value: `${block}${after ? `\n\n${after}` : "\n"}`,
-            start: head.length,
-            end: head.length + body.length,
-        };
-    }
-    // 링크는 고른 글자를 링크 글자로 바꾸고 주소 자리를 고른 상태로 둡니다.
-    const text = `[${selected}](https://)`;
-    const urlStart = start + selected.length + 3;
-    return {
-        value: value.slice(0, start) + text + value.slice(end),
-        start: urlStart,
-        end: urlStart + "https://".length,
-    };
-}
-
 /**
  * 마크다운 입력입니다. 쓰기와 미리보기 탭과 서식 버튼으로 이뤄집니다(GitHub 구조).
  * 상자는 입력칸 경계에 모서리 control이고, 머리 줄은 컨트롤 높이입니다(탭과 서식 버튼 모두 L). 입력은 14/20, 안쪽 8/12이고 처음 8줄에서 35줄까지 늘어납니다.
@@ -216,86 +130,16 @@ export default function MarkdownEditor({
     const [mode, setMode] = useState<"write" | "preview">("write");
     const tabList = useRef<HTMLDivElement>(null);
     useTabIndicator(tabList, mode);
-    const textarea = useRef<HTMLTextAreaElement | null>(null);
-    const fileInput = useRef<HTMLInputElement | null>(null);
-    const uploads = useRef(0);
-    // 올리는 동안 사용자가 계속 쓰므로 자리 표시를 바꿀 때는 가장 최근 값에서 바꿉니다.
-    const latest = useRef(value);
-    useEffect(() => {
-        latest.current = value;
-    }, [value]);
-    const change = (next: string) => {
-        latest.current = next;
-        onChange(next);
-    };
-
-    // 커서 자리에 올리는 중 표시 `![올리는 중... n]()`을 넣고, 끝나면 `![](주소)`로 바꾸고, 실패하면 자리 표시를 지웁니다.
-    function insertImages(files: File[]) {
-        if (!onUploadImage) return;
-        const node = textarea.current;
-        const images = files.filter((file) => {
-            const ok = imageFileValidationError(file) === null;
-            if (!ok && labels.invalidImage) toast.error(labels.invalidImage);
-            return ok;
-        });
-        let cursor = node?.selectionStart ?? latest.current.length;
-        for (const file of images) {
-            const marker = `![${labels.uploading ?? "…"} ${(uploads.current += 1)}]()`;
-            const current = latest.current;
-            const before = current.slice(0, cursor);
-            const pad = before && !before.endsWith("\n") ? "\n\n" : "";
-            change(`${before}${pad}${marker}\n\n${current.slice(cursor)}`);
-            cursor = before.length + pad.length + marker.length + 2;
-            onUploadImage(file)
-                .then((url) =>
-                    change(latest.current.replace(marker, `![](${url})`))
-                )
-                .catch((error: unknown) => {
-                    change(latest.current.replace(`${marker}\n\n`, ""));
-                    toast.error(
-                        error instanceof Error && error.message
-                            ? error.message
-                            : (labels.uploadFailed ?? "")
-                    );
-                });
-        }
-    }
-
-    function pastedFiles(event: ClipboardEvent<HTMLTextAreaElement>) {
-        const files = [...event.clipboardData.files];
-        if (!onUploadImage || !files.length) return;
-        event.preventDefault();
-        insertImages(files);
-    }
-    function droppedFiles(event: DragEvent<HTMLTextAreaElement>) {
-        const files = [...event.dataTransfer.files];
-        if (!onUploadImage || !files.length) return;
-        event.preventDefault();
-        insertImages(files);
-    }
-
-    function setRefs(node: HTMLTextAreaElement | null) {
-        textarea.current = node;
-        inputRef?.(node);
-    }
-
-    function apply(tool: Tool) {
-        const node = textarea.current;
-        if (!node) return;
-        const result = applyMarkdownTool(
+    const { textareaProps, fileInputProps, openFilePicker, apply } =
+        useMarkdownInput({
             value,
-            node.selectionStart,
-            node.selectionEnd,
-            tool,
-            labels.tableBlock
-        );
-        if (maxLength && result.value.length > maxLength) return;
-        change(result.value);
-        requestAnimationFrame(() => {
-            node.focus();
-            node.setSelectionRange(result.start, result.end);
+            onChange,
+            inputRef,
+            maxLength,
+            labels,
+            onUploadImage,
+            onPrimaryAction,
         });
-    }
 
     return (
         <div
@@ -370,26 +214,14 @@ export default function MarkdownEditor({
                                 <IconButton
                                     label={labels.image}
                                     disabled={readOnly}
-                                    onClick={() => fileInput.current?.click()}
+                                    onClick={openFilePicker}
                                 >
                                     <ImagePlus
                                         className="nl-icon"
                                         aria-hidden
                                     />
                                 </IconButton>
-                                <input
-                                    ref={fileInput}
-                                    type="file"
-                                    accept={IMAGE_ACCEPT}
-                                    multiple
-                                    hidden
-                                    onChange={(event) => {
-                                        insertImages([
-                                            ...(event.target.files ?? []),
-                                        ]);
-                                        event.target.value = "";
-                                    }}
-                                />
+                                <input {...fileInputProps} />
                             </>
                         ) : null}
                     </div>
@@ -402,7 +234,7 @@ export default function MarkdownEditor({
             >
                 {/* 쓰기 칸은 미리보기 중에도 마운트해 둡니다. 폼 값, 선택 위치, 되돌리기 기록을 유지하기 위해서입니다. */}
                 <textarea
-                    ref={setRefs}
+                    {...textareaProps}
                     id={id}
                     name={name}
                     lang={lang}
@@ -413,31 +245,7 @@ export default function MarkdownEditor({
                     aria-invalid={invalid || undefined}
                     aria-describedby={describedBy}
                     className="nl-markdown-editor__input"
-                    onChange={(event) => change(event.target.value)}
-                    // 굵게와 기울임 단축키는 확인한 에디터가 모두 쓰는 두 가지만 둡니다.
-                    onKeyDown={(event) => {
-                        if (!(event.metaKey || event.ctrlKey) || event.altKey)
-                            return;
-                        if (event.key === "Enter" && onPrimaryAction) {
-                            event.preventDefault();
-                            onPrimaryAction();
-                            return;
-                        }
-                        const key = event.key.toLowerCase();
-                        if (key !== "b" && key !== "i") return;
-                        event.preventDefault();
-                        apply(key === "b" ? "bold" : "italic");
-                    }}
                     onBlur={onBlur}
-                    onPaste={pastedFiles}
-                    onDragOver={(event) => {
-                        if (
-                            onUploadImage &&
-                            event.dataTransfer.types.includes("Files")
-                        )
-                            event.preventDefault();
-                    }}
-                    onDrop={droppedFiles}
                 />
             </div>
             {/* 미리보기는 전체 화면 창에 공개 화면을 그대로 보여 주므로 상자 안에서 글만 바뀌지 않습니다. */}

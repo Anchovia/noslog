@@ -224,25 +224,6 @@ export default function EventEditor({
         value,
         label: pollLabels.resultOptions[value],
     }));
-    const editorLabels = {
-        tools: t("events.editor.tools"),
-        heading: t("events.editor.heading"),
-        subheading: t("events.editor.subheading"),
-        bold: t("events.editor.bold"),
-        italic: t("events.editor.italic"),
-        strike: t("events.editor.strike"),
-        quote: t("events.editor.quote"),
-        code: t("events.editor.code"),
-        table: t("events.editor.table"),
-        rule: t("events.editor.rule"),
-        list: t("events.editor.list"),
-        ordered: t("events.editor.ordered"),
-        link: t("events.editor.link"),
-        tableBlock: t("events.editor.tableBlock"),
-        uploading: t("events.editor.uploading"),
-        invalidImage: t("events.invalidImage"),
-        uploadFailed: t("events.uploadFailed"),
-    };
     const openPollBuilder = () => {
         if (!poll) setPoll(emptyPollInput(locale));
         setPollOpen(true);
@@ -334,10 +315,7 @@ export default function EventEditor({
                     <ActionButton
                         busy={pending === "submit"}
                         busyLabel={t("events.actions.saving")}
-                        onClick={() => {
-                            clearErrors("root");
-                            void save("submit");
-                        }}
+                        onClick={() => void save("submit")}
                     >
                         {submitLabel}
                     </ActionButton>
@@ -478,12 +456,8 @@ export default function EventEditor({
                                     help: true,
                                 })}
                                 placeholder={t("events.form.content")}
-                                labels={editorLabels}
                                 controlRef={body}
-                                onPrimaryAction={() => {
-                                    clearErrors("root");
-                                    void save("submit");
-                                }}
+                                onPrimaryAction={() => void save("submit")}
                                 onUploadImage={async (image) => {
                                     const encoded =
                                         await reencodeImageForUpload(image);
