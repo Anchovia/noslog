@@ -243,13 +243,31 @@ export function vid2bmapTickAt(
     const sorted = sortTimingPoints(timingPoints);
     let tick = firstBarTick;
     let remaining = beatPosition;
+    // 노트마다 박 수만큼 타이밍 포인트를 다시 찾지 않도록 박 길이가 같은 구간을 묶어 걷습니다. 소수 틱의 반올림이 달라지지 않게 더하기는 박마다 합니다.
     while (remaining >= 1) {
-        tick += beatTicksOf(activeTimingPoint(sorted, tick));
-        remaining -= 1;
+        const point = activeTimingPoint(sorted, tick);
+        const length = beatTicksOf(point);
+        const next = sorted.find(
+            (other) => other !== point && other.tick > tick
+        );
+        const beats = Math.min(
+            Math.floor(remaining),
+            next ? Math.ceil((next.tick - tick) / length) : Infinity
+        );
+        for (let beat = 0; beat < beats; beat += 1) tick += length;
+        remaining -= beats;
     }
     while (remaining < 0) {
-        tick -= beatTicksOf(activeTimingPoint(sorted, tick - 1));
-        remaining += 1;
+        const point = activeTimingPoint(sorted, tick - 1);
+        const length = beatTicksOf(point);
+        const beats = Math.min(
+            Math.ceil(-remaining),
+            point === sorted[0]
+                ? Infinity
+                : Math.floor((tick - 1 - point.tick) / length) + 1
+        );
+        for (let beat = 0; beat < beats; beat += 1) tick -= length;
+        remaining += beats;
     }
     return tick + remaining * beatTicksOf(activeTimingPoint(sorted, tick));
 }
