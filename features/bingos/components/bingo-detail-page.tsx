@@ -3,10 +3,6 @@
 import { ChevronRight } from "lucide-react";
 import { useRef, useState } from "react";
 
-import type {
-    resetBingoProgress,
-    setBingoCellCompletion,
-} from "@/app/(site)/bingo/[id]/actions";
 import {
     useLocale,
     useLocalizedHref,
@@ -29,19 +25,11 @@ import BingoTermHelp from "@/features/bingos/components/bingo-term-help";
 import { useBingoProgress } from "@/features/bingos/hooks/use-bingo-progress";
 import type { BingoDetail } from "@/features/bingos/schemas/public-bingo-schema";
 
-export default function BingoDetailPage({
-    bingo,
-    saveAction,
-    resetAction,
-}: {
-    bingo: BingoDetail;
-    saveAction?: typeof setBingoCellCompletion;
-    resetAction?: typeof resetBingoProgress;
-}) {
+export default function BingoDetailPage({ bingo }: { bingo: BingoDetail }) {
     const t = useTranslations();
     const locale = useLocale();
     const href = useLocalizedHref();
-    const state = useBingoProgress(bingo, saveAction, resetAction);
+    const state = useBingoProgress(bingo);
     const [resetOpen, setResetOpen] = useState(false);
     const cancelReset = useRef<HTMLButtonElement>(null);
     const receivedNos =
@@ -95,7 +83,6 @@ export default function BingoDetailPage({
                                 </p>
                             ) : null}
                             <MusicJacket
-                                appearance="foundation"
                                 index={bingo.musicIndex}
                                 background={bingo.background}
                                 title={bingo.title}
