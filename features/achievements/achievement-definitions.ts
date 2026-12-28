@@ -1,8 +1,5 @@
-import {
-    ACHIEVEMENT_SONG_SETS,
-    type AchievementSongSet,
-    type AchievementSongSetKey,
-} from "@/features/achievements/achievement-song-sets";
+import { ACHIEVEMENT_SONG_SET_META } from "@/features/achievements/achievement-song-set-meta";
+import type { AchievementSongSetKey } from "@/features/achievements/achievement-song-sets";
 
 /**
  * 동기화한 기록과 활동으로 자동 판정하는 단계형 업적입니다.
@@ -43,10 +40,10 @@ const BASE_ACHIEVEMENT_METRICS = [
 ] as const;
 
 export const ACHIEVEMENT_SONG_SET_KEYS = Object.keys(
-    ACHIEVEMENT_SONG_SETS
+    ACHIEVEMENT_SONG_SET_META
 ) as AchievementSongSetKey[];
-type AchievementSongSetMetric = `songSet:${AchievementSongSetKey}`;
-function songSetMetric(key: AchievementSongSetKey) {
+export type AchievementSongSetMetric = `songSet:${AchievementSongSetKey}`;
+export function songSetMetric(key: AchievementSongSetKey) {
     return `songSet:${key}` as const;
 }
 type AchievementMetric =
@@ -58,7 +55,7 @@ export const ACHIEVEMENT_METRICS: readonly AchievementMetric[] = [
 ];
 
 /** 값 하나입니다. total이 있으면 기준이 비율(0부터 1)입니다. 카테고리처럼 곡 수가 바뀌는 값에 씁니다. */
-interface AchievementMetricValue {
+export interface AchievementMetricValue {
     value: number;
     total?: number;
 }
@@ -93,7 +90,7 @@ export function examGradeFromScore(score: number): number {
 }
 
 /** 한 곡 업적의 램프입니다. 1은 S 이상, 2는 풀콤보, 3은 Pianist입니다. */
-const ACHIEVEMENT_LAMPS = { s: 1, fullCombo: 2, pianist: 3 } as const;
+export const ACHIEVEMENT_LAMPS = { s: 1, fullCombo: 2, pianist: 3 } as const;
 
 /**
  * 곡 묶음 업적의 등급은 곡 수로 정합니다. 10곡 이상은 I부터 V(20, 40, 60, 80, 100%)이고,
@@ -124,22 +121,21 @@ export function songSetThresholds(
 }
 
 /** 한 곡을 S, 풀콤보, Pianist로 올리는 업적인지 판단합니다. 기준을 따로 정한 한 곡 묶음은 그 기준 하나뿐입니다. */
-function isLampSongSet(set: AchievementSongSet) {
-    return set.songs.length === 1 && !set.everyChart && !set.lamp;
+export function isLampSongSet(key: AchievementSongSetKey) {
+    const set = ACHIEVEMENT_SONG_SET_META[key];
+    return set.count === 1 && !set.everyChart && !set.lamp;
 }
 
 const SONG_SET_DEFINITIONS: AchievementDefinition[] =
     ACHIEVEMENT_SONG_SET_KEYS.map((key) => {
-        const set: AchievementSongSet = ACHIEVEMENT_SONG_SETS[key];
-        const lamp = isLampSongSet(set);
+        const set = ACHIEVEMENT_SONG_SET_META[key];
+        const lamp = isLampSongSet(key);
         return {
             key,
             category: set.category,
             metric: songSetMetric(key),
             thresholds:
-                lamp || set.songs.length > 1
-                    ? songSetThresholds(set.songs.length)
-                    : { 3: 1 },
+                lamp || set.count > 1 ? songSetThresholds(set.count) : { 3: 1 },
             ...(lamp ? { unit: "lamp" as const } : {}),
         };
     });
@@ -372,74 +368,6 @@ export function achievementProgress(
               ? Math.min(1, Math.max(0, current / target))
               : 0;
     return { nextTier, target, current, ratio };
-}
-
-/** 채보 한 줄입니다. 그 사람의 기록이 없으면 셋 다 false입니다. */
-export interface AchievementChartRow {
-    musicIndex: string;
-    difficulty: string;
-    level: number;
-    sRank: boolean;
-    fullCombo: boolean;
-    pianist: boolean;
-}
-
-function chartLamp(row: AchievementChartRow) {
-    if (row.pianist) return ACHIEVEMENT_LAMPS.pianist;
-    if (row.fullCombo) return ACHIEVEMENT_LAMPS.fullCombo;
-    return row.sRank ? ACHIEVEMENT_LAMPS.s : 0;
-}
-
-/** 모든 채보와 그 사람의 램프로 곡 묶음, 한 곡 완주, 레벨 사다리 값을 냅니다. */
-export function chartAchievementMetrics(
-    rows: readonly AchievementChartRow[]
-): Pick<
-    AchievementMetrics,
-    AchievementSongSetMetric | "allDifficultySongs" | "levelLadder"
-> {
-    const songs = new Map<string, AchievementChartRow[]>();
-    for (const row of rows)
-        songs.set(row.musicIndex, [...(songs.get(row.musicIndex) ?? []), row]);
-    const songSets = Object.fromEntries(
-        ACHIEVEMENT_SONG_SET_KEYS.map((key) => {
-            const set: AchievementSongSet = ACHIEVEMENT_SONG_SETS[key];
-            const charts = (musicIndex: string) =>
-                (songs.get(musicIndex) ?? []).filter(
-                    (row) =>
-                        !set.difficulty || row.difficulty === set.difficulty
-                );
-            const passes = (row: AchievementChartRow) =>
-                set.lamp === "fullCombo"
-                    ? row.fullCombo || row.pianist
-                    : row.sRank;
-            const counts = (musicIndex: string) => {
-                const list = charts(musicIndex);
-                return set.everyChart
-                    ? list.length > 0 && list.every(passes)
-                    : list.some(passes);
-            };
-            const value = isLampSongSet(set)
-                ? Math.max(0, ...charts(set.songs[0]).map(chartLamp))
-                : set.songs.filter(counts).length;
-            return [songSetMetric(key), { value }];
-        })
-    ) as Record<AchievementSongSetMetric, AchievementMetricValue>;
-    const levels = new Set(
-        rows
-            .filter((row) => row.sRank && row.difficulty !== "Real")
-            .map((row) => row.level)
-    );
-    let ladder = 0;
-    while (levels.has(ladder + 1)) ladder += 1;
-    return {
-        ...songSets,
-        allDifficultySongs: {
-            value: [...songs.values()].filter((charts) =>
-                charts.every((row) => row.sRank)
-            ).length,
-        },
-        levelLadder: { value: ladder },
-    };
 }
 
 /** 프로필 머리 자동 진열입니다. 고른 것이 없을 때 높은 단계와 달성 인원이 적은 순으로 3개를 고릅니다. */

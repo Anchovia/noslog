@@ -7,17 +7,19 @@ import {
     ACHIEVEMENT_DEFINITIONS,
     ACHIEVEMENT_MUSIC_CATEGORIES,
     ACHIEVEMENT_SHOWCASE_SIZE,
-    type AchievementChartRow,
     type AchievementMetrics,
     type AchievementRecords,
     type AchievementTier,
-    chartAchievementMetrics,
     examGradeScore,
     getAchievementDefinition,
     newAchievementTiers,
     recipientKey,
     staleAchievementRows,
 } from "@/features/achievements/achievement-definitions";
+import {
+    type AchievementChartRow,
+    chartAchievementMetrics,
+} from "@/features/achievements/server/achievement-chart-metrics";
 import {
     examAchievementGradeSelect,
     getBestExamGrade,

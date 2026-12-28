@@ -18,12 +18,18 @@ import {
     summarizeAchievements,
     visibleAchievementDefinitions,
     ACHIEVEMENT_SONG_SET_KEYS,
-    type AchievementChartRow,
     type AchievementRecords,
-    chartAchievementMetrics,
     songSetThresholds,
 } from "@/features/achievements/achievement-definitions";
-import { ACHIEVEMENT_SONG_SETS } from "@/features/achievements/achievement-song-sets";
+import { ACHIEVEMENT_SONG_SET_META } from "@/features/achievements/achievement-song-set-meta";
+import {
+    ACHIEVEMENT_SONG_SETS,
+    type AchievementSongSet,
+} from "@/features/achievements/achievement-song-sets";
+import {
+    type AchievementChartRow,
+    chartAchievementMetrics,
+} from "@/features/achievements/server/achievement-chart-metrics";
 
 const sRank = getAchievementDefinition("s-rank")!;
 const categoryBM = getAchievementDefinition("category-bm")!;
@@ -467,5 +473,17 @@ describe("조건을 정한 곡 묶음", () => {
                 "songSet:demon-kings"
             ]
         ).toEqual({ value: 0 });
+    });
+});
+
+describe("곡 묶음 요약", () => {
+    it("곡 목록 원본과 순서, 분류, 곡 수, 조건이 같다", () => {
+        const source = Object.entries<AchievementSongSet>(
+            ACHIEVEMENT_SONG_SETS
+        ).map(([key, { songs, difficulty: _, ...rest }]) => [
+            key,
+            { ...rest, count: songs.length },
+        ]);
+        expect(Object.entries(ACHIEVEMENT_SONG_SET_META)).toEqual(source);
     });
 });
