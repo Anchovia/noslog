@@ -6,7 +6,7 @@ import {
     useQuery,
 } from "@tanstack/react-query";
 import { Grid3x3, LayoutGrid, List, ListFilter } from "lucide-react";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import PageContainer from "@/components/layout/page-container";
@@ -14,11 +14,11 @@ import ActionButton from "@/components/ui/action-button";
 import AppliedTokens from "@/components/ui/applied-tokens";
 import CompactSelect from "@/components/ui/compact-select";
 import FullScreenDialog from "@/components/ui/full-screen-dialog";
+import LoadErrorMessage from "@/components/ui/load-error-message";
 import ResultState from "@/components/ui/result-state";
 import SearchField from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { LoadingStatus } from "@/components/ui/skeleton";
-import { StatusMessage } from "@/components/ui/status-message";
 import {
     discoveryOptions,
     discoveryPreviewOptions,
@@ -47,6 +47,7 @@ import useDebouncedValue from "@/lib/hooks/use-debounced-value";
 import useDelayedFlag from "@/lib/hooks/use-delayed-flag";
 import useIsHydrated from "@/lib/hooks/use-is-hydrated";
 import useMediaQuery from "@/lib/hooks/use-media-query";
+import useNearViewport from "@/lib/hooks/use-near-viewport";
 import useWideLayout from "@/lib/hooks/use-wide-layout";
 import { difficultyKey } from "@/lib/music/difficulty";
 
@@ -170,65 +171,24 @@ export default function DiscoveryPage({
             previous;
         setAnnouncement(t("discovery.added", { count: loaded - previous }));
     }
-    const appendNext = useEffectEvent(() => void loadMore(false));
     // 목록 끝이 가까워지면 다음 묶음을 붙입니다. 묶음마다 관찰자를 새로 붙여서
     // 붙인 뒤에도 끝이 화면 안에 남아 있으면(키 큰 화면) 이어서 불러옵니다.
-    useEffect(() => {
-        const target = progress.current;
-        if (!autoLoad || !target) return;
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (!entry.isIntersecting) return;
-                observer.disconnect();
-                appendNext();
-            },
-            { rootMargin: "240px 0px" }
-        );
-        observer.observe(target);
-        return () => observer.disconnect();
-    }, [autoLoad]);
-    const clearFilters = () =>
-        commit({
-            ...query,
-            categories: [],
-            difficulties: [],
-            records: [],
-            missMin: undefined,
-            missMax: undefined,
-        });
-    const viewSwitch = (
+    useNearViewport(progress, autoLoad, () => void loadMore(false));
+    const emptyFilters = {
+        categories: [],
+        difficulties: [],
+        records: [],
+        missMin: undefined,
+        missMax: undefined,
+    };
+    const clearFilters = () => commit({ ...query, ...emptyFilters });
+    const viewSwitch = (size?: "sm") => (
         <SegmentedControl
             label={t("discovery.view")}
             value={query.view}
             onValueChange={(view) => commit({ ...query, view }, true)}
             iconOnly
-            options={[
-                {
-                    value: "list",
-                    label: t("discovery.list"),
-                    icon: <List aria-hidden />,
-                },
-                {
-                    value: "grid",
-                    label: t("discovery.grid"),
-                    icon: <LayoutGrid aria-hidden />,
-                },
-                {
-                    value: "dense",
-                    label: t("discovery.denseGrid"),
-                    icon: <Grid3x3 aria-hidden />,
-                },
-            ]}
-        />
-    );
-    // 폰 필터 트리거는 검색줄 오른쪽 아이콘 버튼(컨트롤 높이 정사각)이고, 적용 개수는 오른쪽 위 배지로 보입니다(오락실과 같은 부품)
-    const viewSwitchCompact = (
-        <SegmentedControl
-            label={t("discovery.view")}
-            value={query.view}
-            onValueChange={(view) => commit({ ...query, view }, true)}
-            iconOnly
-            size="sm"
+            size={size}
             options={[
                 {
                     value: "list",
@@ -261,6 +221,7 @@ export default function DiscoveryPage({
             </p>
         </div>
     );
+    // 폰 필터 트리거는 검색줄 오른쪽 아이콘 버튼(컨트롤 높이 정사각)이고, 적용 개수는 오른쪽 위 배지로 보입니다(오락실과 같은 부품)
     const filterTrigger = (
         <ActionButton
             variant="secondary"
@@ -289,16 +250,7 @@ export default function DiscoveryPage({
             }}
             title={t("music.filter")}
             trigger={filterTrigger}
-            onReset={() =>
-                setDraft({
-                    ...draft,
-                    categories: [],
-                    difficulties: [],
-                    records: [],
-                    missMin: undefined,
-                    missMax: undefined,
-                })
-            }
+            onReset={() => setDraft({ ...draft, ...emptyFilters })}
             footer={
                 <ActionButton
                     disabled={!validDraft}
@@ -424,7 +376,7 @@ export default function DiscoveryPage({
                                         signedIn={Boolean(accountId)}
                                         onChange={(next) => commit(next)}
                                     />
-                                    {viewSwitch}
+                                    {viewSwitch()}
                                 </div>
                             </div>
                         </>
@@ -438,7 +390,7 @@ export default function DiscoveryPage({
                                     onChange={(next) => commit(next)}
                                     size="sm"
                                 />
-                                {viewSwitchCompact}
+                                {viewSwitch("sm")}
                             </div>
                             {summaryShown ? summaryLine : null}
                         </>
@@ -610,20 +562,9 @@ export default function DiscoveryPage({
                     {items.length ? (
                         <div className="nl-discovery__progress" ref={progress}>
                             {collection.isFetchNextPageError ? (
-                                <StatusMessage
-                                    tone="quiet"
-                                    severity="danger"
-                                    role="alert"
+                                <LoadErrorMessage
                                     title={t("discovery.moreError")}
-                                    action={
-                                        <ActionButton
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={() => void loadMore()}
-                                        >
-                                            {t("common.retry")}
-                                        </ActionButton>
-                                    }
+                                    onRetry={() => void loadMore()}
                                 />
                             ) : collection.hasNextPage ? (
                                 <ActionButton
