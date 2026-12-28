@@ -21,6 +21,7 @@ import {
     useMemo,
     useRef,
     useState,
+    useSyncExternalStore,
 } from "react";
 import type { Application, Graphics } from "pixi.js";
 
@@ -49,6 +50,7 @@ import {
 
 import { renderPlaybackFrame, setHandGuide } from "./fallingChartDraw";
 import ChartViewerHead from "./chartViewerHead";
+import { createPlaybackClock, type PlaybackClock } from "./playbackClock";
 import { useFullscreen } from "./useFullscreen";
 import { useMetronomeVolume } from "./useMetronomeVolume";
 import { useStrictPerformance } from "./useStrictPerformance";
@@ -98,6 +100,19 @@ const MEASURE_BACK_SNAP_MS = 300;
 const DOUBLE_TAP_WINDOW_MS = 300;
 /** 재생 중 조작 줄을 숨기기까지 가만히 있는 시간입니다. 동영상 플레이어와 같은 문법을 따릅니다. */
 const OVERLAY_IDLE_MS = 3_000;
+
+/** 재생 중 60ms마다 바뀌는 시각을 쓰는 자리만 다시 그립니다. */
+function AtPlaybackTime({
+    clock,
+    children,
+}: {
+    clock: PlaybackClock;
+    children: (timeMs: number) => ReactNode;
+}) {
+    return children(
+        useSyncExternalStore(clock.subscribe, clock.get, clock.get)
+    );
+}
 
 export default function FallingChartViewer({
     document,
@@ -152,7 +167,7 @@ export default function FallingChartViewer({
     const lastUiUpdateRef = useRef(0);
     const metronomeContextRef = useRef<AudioContext | null>(null);
     const scheduledThroughMsRef = useRef(0);
-    const [currentTimeMs, setCurrentTimeMs] = useState(0);
+    const [clock] = useState(createPlaybackClock);
     const [audioDurationMs, setAudioDurationMs] = useState(0);
     const [isPlaying, setIsPlaying] = useState(false);
     // 화면 설정의 채보 뷰어 기본값을 따르되, 이 방문에서 바꾸기 전에는 기본값을 그대로 씁니다.
@@ -246,8 +261,10 @@ export default function FallingChartViewer({
     }, [seekRequest]);
 
     useEffect(() => {
-        onTimeChange?.(currentTimeMs);
-    }, [currentTimeMs, onTimeChange]);
+        if (!onTimeChange) return;
+        onTimeChange(clock.get());
+        return clock.subscribe(() => onTimeChange(clock.get()));
+    }, [clock, onTimeChange]);
 
     useEffect(() => {
         noteSpeedRef.current = noteSpeed;
@@ -256,6 +273,14 @@ export default function FallingChartViewer({
     useEffect(() => {
         strictPerformanceRef.current = strictPerformance;
     }, [strictPerformance]);
+
+    // 음원을 골라도 그림 엔진은 다시 만들지 않으므로, 렌더 루프는 음원 시각을 이 함수로 읽습니다.
+    const readAudioTimeMs = useEffectEvent(() => {
+        const audio = audioRef.current;
+        return audio && fileName && !audio.paused
+            ? audio.currentTime * 1_000
+            : null;
+    });
 
     useEffect(() => {
         const host = hostRef.current;
@@ -297,9 +322,9 @@ export default function FallingChartViewer({
                 if (!scene || !application) return;
                 const now = performance.now();
                 if (isPlayingRef.current) {
-                    const audio = audioRef.current;
-                    if (audio && fileName && !audio.paused) {
-                        currentTimeRef.current = audio.currentTime * 1_000;
+                    const audioTimeMs = readAudioTimeMs();
+                    if (audioTimeMs !== null) {
+                        currentTimeRef.current = audioTimeMs;
                     } else if (clockAnchorRef.current) {
                         currentTimeRef.current =
                             clockAnchorRef.current.offsetMs +
@@ -313,7 +338,7 @@ export default function FallingChartViewer({
                     }
                     if (now - lastUiUpdateRef.current >= 60) {
                         lastUiUpdateRef.current = now;
-                        setCurrentTimeMs(currentTimeRef.current);
+                        clock.set(currentTimeRef.current);
                     }
                 }
                 // 16:9 논리 무대를 화면에 맞게 줄여 가운데에 놓습니다(무대 상자가 16:9 라 보통 여백이 없습니다)
@@ -357,7 +382,7 @@ export default function FallingChartViewer({
             application?.destroy(true);
             host.replaceChildren();
         };
-    }, [fileName, preparedNotes]);
+    }, [clock, preparedNotes]);
 
     useEffect(
         () => () => {
@@ -503,7 +528,7 @@ export default function FallingChartViewer({
         clockAnchorRef.current = null;
         isPlayingRef.current = false;
         setIsPlaying(false);
-        setCurrentTimeMs(currentTimeRef.current);
+        clock.set(currentTimeRef.current);
     }
 
     async function startPlayback() {
@@ -555,7 +580,7 @@ export default function FallingChartViewer({
         const next = Math.min(durationRef.current, Math.max(0, nextTimeMs));
         currentTimeRef.current = next;
         scheduledThroughMsRef.current = next - 1;
-        setCurrentTimeMs(next);
+        clock.set(next);
         const audio = audioRef.current;
         if (audio && fileName && Number.isFinite(audio.duration)) {
             audio.currentTime = Math.min(next / 1_000, audio.duration);
@@ -590,7 +615,7 @@ export default function FallingChartViewer({
         setAudioDurationMs(0);
         setAudioError(null);
         currentTimeRef.current = 0;
-        setCurrentTimeMs(0);
+        clock.set(0);
         if (audioRef.current) {
             audioRef.current.src = url;
             audioRef.current.load();
@@ -622,28 +647,40 @@ export default function FallingChartViewer({
     // 재생 막대는 조작 줄 맨 위 한 줄에 폭 가득 놓습니다(유튜브처럼)
     const seekTrack = (
         <div className="nl-chart-stage__seek-track">
-            <input
-                type="range"
-                min="0"
-                max={Math.max(1, durationMs)}
-                step="10"
-                value={Math.min(currentTimeMs, durationMs)}
-                onChange={(event) => seek(Number(event.target.value))}
-                aria-label={t("chart.position")}
-                className="nl-chart-stage__seek"
-            />
-            <span
-                aria-hidden
-                className="nl-chart-stage__progress"
-                style={
-                    {
-                        "--nl-seek-at": Math.min(
-                            1,
-                            Math.max(0, currentTimeMs / Math.max(1, durationMs))
-                        ),
-                    } as CSSProperties
-                }
-            />
+            <AtPlaybackTime clock={clock}>
+                {(currentTimeMs) => (
+                    <>
+                        <input
+                            type="range"
+                            min="0"
+                            max={Math.max(1, durationMs)}
+                            step="10"
+                            value={Math.min(currentTimeMs, durationMs)}
+                            onChange={(event) =>
+                                seek(Number(event.target.value))
+                            }
+                            aria-label={t("chart.position")}
+                            className="nl-chart-stage__seek"
+                        />
+                        <span
+                            aria-hidden
+                            className="nl-chart-stage__progress"
+                            style={
+                                {
+                                    "--nl-seek-at": Math.min(
+                                        1,
+                                        Math.max(
+                                            0,
+                                            currentTimeMs /
+                                                Math.max(1, durationMs)
+                                        )
+                                    ),
+                                } as CSSProperties
+                            }
+                        />
+                    </>
+                )}
+            </AtPlaybackTime>
             {/* 의견 시각 눈금을 누르면 의견 목록의 그 시각으로 갑니다. */}
             {markers?.map((timeMs, index) => (
                 <span
@@ -667,14 +704,18 @@ export default function FallingChartViewer({
 
     return (
         <>
-            <ChartViewerHead
-                currentMs={currentTimeMs}
-                durationMs={durationMs}
-                fullscreen={fullscreen}
-                toolsStart={headStart}
-                toolsEnd={headEnd}
-                hideTimeAndFullscreen={fullscreen.active}
-            />
+            <AtPlaybackTime clock={clock}>
+                {(currentTimeMs) => (
+                    <ChartViewerHead
+                        currentMs={currentTimeMs}
+                        durationMs={durationMs}
+                        fullscreen={fullscreen}
+                        toolsStart={headStart}
+                        toolsEnd={headEnd}
+                        hideTimeAndFullscreen={fullscreen.active}
+                    />
+                )}
+            </AtPlaybackTime>
             <section className="nl-chart-stage">
                 <div
                     ref={screenRef}
@@ -730,14 +771,18 @@ export default function FallingChartViewer({
                             togglePlayback();
                         }}
                     >
-                        <div
-                            ref={hostRef}
-                            role="img"
-                            aria-label={t("chart.fallingAria", {
-                                time: formatEditorTime(currentTimeMs),
-                            })}
-                            className="nl-chart-stage__host"
-                        />
+                        <AtPlaybackTime clock={clock}>
+                            {(currentTimeMs) => (
+                                <div
+                                    ref={hostRef}
+                                    role="img"
+                                    aria-label={t("chart.fallingAria", {
+                                        time: formatEditorTime(currentTimeMs),
+                                    })}
+                                    className="nl-chart-stage__host"
+                                />
+                            )}
+                        </AtPlaybackTime>
                     </div>
                     {overlay && fullscreen.active ? (
                         <div className="nl-chart-stage__corner">{overlay}</div>
@@ -789,7 +834,9 @@ export default function FallingChartViewer({
                                 <RotateCcw className="nl-icon" />
                             </button>
                             <span className="nl-metric-value nl-chart-stage__time">
-                                {formatEditorTime(currentTimeMs)}
+                                <AtPlaybackTime clock={clock}>
+                                    {formatEditorTime}
+                                </AtPlaybackTime>
                                 {" / "}
                                 {formatEditorTime(durationMs)}
                             </span>
