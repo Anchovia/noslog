@@ -4,8 +4,8 @@ import { Suspense } from "react";
 import ArcadeDetailPage from "@/features/arcades/components/arcade-detail-page";
 import { ArcadeDetailLoading } from "@/features/arcades/components/arcade-loading";
 import {
+    getArcadeMapPins,
     getPublicArcade,
-    getPublicArcades,
 } from "@/features/arcades/server/public-arcade-service";
 import MusecatArcadeDetailPage from "@/features/musecat/components/musecat-arcade-detail-page";
 import { getMusecatArcadePage } from "@/features/musecat/server/musecat-arcade-service";
@@ -55,7 +55,7 @@ async function ArcadeDetailContent({ params }: Props) {
         permanentRedirect(
             getLocalizedHref(`/gamecenter/${arcade.slug}`, locale)
         );
-    const all = await getPublicArcades();
+    const all = await getArcadeMapPins();
     // 뮤즈캣 연동은 MUSECAT_MODE가 켜져 있고 뮤즈캣 문서를 받았을 때만 새 상세를 보여 줍니다. 못 받으면 지금 상세 그대로입니다.
     const musecat =
         getMusecatMode() === "off"

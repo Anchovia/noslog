@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { useLocalizedHref } from "@/components/i18n/locale-provider";
 import { useArcadeSession } from "@/features/arcades/hooks/use-arcade-session";
 import type { PublicArcade } from "@/features/arcades/schemas/public-arcade-schema";
+import type { ArcadeMapPin } from "@/features/arcades/types/arcade-geography";
 import useMediaQuery from "@/lib/hooks/use-media-query";
 
 import { ArcadeMapSlot } from "./arcade-map-host";
@@ -19,7 +20,7 @@ export default function ArcadePanelFrame({
 }: {
     appKey: string;
     arcade: PublicArcade;
-    all: PublicArcade[];
+    all: ArcadeMapPin[];
     children: React.ReactNode;
 }) {
     const wide = useMediaQuery("(min-width: 1056px)");

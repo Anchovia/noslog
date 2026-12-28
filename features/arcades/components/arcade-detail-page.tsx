@@ -40,6 +40,7 @@ import {
     formatArcadePrice,
 } from "@/features/arcades/arcade-discovery";
 import type { PublicArcade } from "@/features/arcades/schemas/public-arcade-schema";
+import type { ArcadeMapPin } from "@/features/arcades/types/arcade-geography";
 
 import ArcadeCabinetTile from "./arcade-cabinet-tile";
 import {
@@ -62,7 +63,7 @@ export default function ArcadeDetailPage({
     preferredArcadeId,
     all,
 }: {
-    all: PublicArcade[];
+    all: ArcadeMapPin[];
     arcade: PublicArcade;
     appKey: string;
     isAuthenticated: boolean;

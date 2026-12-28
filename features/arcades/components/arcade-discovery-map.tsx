@@ -23,9 +23,9 @@ import { sendAnalytics } from "@/lib/analytics-client";
 import { readTokenPixels } from "@/lib/design-tokens";
 
 type KakaoApi = Awaited<ReturnType<typeof loadKakaoMaps>>;
-type MappedArcade = PublicArcade & { latitude: number; longitude: number };
+type MappedArcade = ArcadeMapPin & { latitude: number; longitude: number };
 
-function hasCoordinates(item: PublicArcade): item is MappedArcade {
+function hasCoordinates(item: ArcadeMapPin): item is MappedArcade {
     return item.latitude !== null && item.longitude !== null;
 }
 
@@ -35,8 +35,10 @@ import {
     clusterDiameter,
     groupMapPoints,
 } from "@/features/arcades/arcade-map-symbols";
-import type { PublicArcade } from "@/features/arcades/schemas/public-arcade-schema";
-import type { ArcadeBounds } from "@/features/arcades/types/arcade-geography";
+import type {
+    ArcadeBounds,
+    ArcadeMapPin,
+} from "@/features/arcades/types/arcade-geography";
 
 // 핀 하나의 SVG이며 lucide map-pin 기하(24 상자)를 씁니다. 채움 핀이라 아이콘 스트로크 규칙 밖입니다.
 const CLUSTER_LIST_LIMIT = 5;
@@ -72,7 +74,7 @@ export default function ArcadeDiscoveryMap({
     onBackgroundClick,
 }: {
     appKey: string;
-    arcades: PublicArcade[];
+    arcades: ArcadeMapPin[];
     selectedId: number | null;
     /** 목록 카드에 올리거나 키 포커스한 동안만 강조하는 핀입니다. 흰 핀과 이름 판을 맨 위에 두고 크기는 그대로 둡니다. */
     highlightedId?: number | null;

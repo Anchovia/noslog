@@ -21,6 +21,7 @@ import type {
     PublicArcade,
 } from "@/features/arcades/schemas/public-arcade-schema";
 import type { CabinetCheckHistory } from "@/features/arcades/server/cabinet-check-service";
+import type { ArcadeMapPin } from "@/features/arcades/types/arcade-geography";
 
 import { cabinetLabel, CabinetStateText } from "./arcade-cabinet-row";
 import ArcadePanelFrame from "./arcade-panel-frame";
@@ -38,7 +39,7 @@ export default function ArcadeCabinetPage({
     all,
     appKey,
 }: {
-    all: PublicArcade[];
+    all: ArcadeMapPin[];
     appKey: string;
     arcade: PublicArcade;
     cabinet: ArcadeCabinet;

@@ -6,8 +6,8 @@ import {
     getUserCheckedCabinetIds,
 } from "@/features/arcades/server/cabinet-check-service";
 import {
+    getArcadeMapPins,
     getPublicArcade,
-    getPublicArcades,
 } from "@/features/arcades/server/public-arcade-service";
 import { clientEnv } from "@/lib/env/client";
 import { getLocalizedHref } from "@/lib/i18n/routing";
@@ -56,7 +56,7 @@ export default async function ArcadeCabinetRoute({ params }: Props) {
         user
             ? getUserCheckedCabinetIds(user.id, [cabinet.id])
             : Promise.resolve<number[]>([]),
-        getPublicArcades(),
+        getArcadeMapPins(),
     ]);
     return (
         <ArcadeCabinetPage
