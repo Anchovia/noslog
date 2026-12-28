@@ -2,6 +2,7 @@
 
 import { Play } from "lucide-react";
 import {
+    memo,
     startTransition,
     useCallback,
     useEffect,
@@ -268,7 +269,7 @@ function TierBrowserBandSection({
     );
 }
 
-export default function TierBrowserBands({
+function TierBrowserBands({
     query,
     overview,
     content,
@@ -311,3 +312,5 @@ export default function TierBrowserBands({
         </div>
     );
 }
+
+export default memo(TierBrowserBands);

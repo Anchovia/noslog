@@ -1,5 +1,5 @@
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useLocalizedHref } from "@/components/i18n/locale-provider";
 import type { TierBrowserQuery } from "@/features/tiers/schemas/tier-browser-schema";
@@ -17,7 +17,11 @@ export default function useTierBrowserUrl({
 }) {
     const href = useLocalizedHref();
     const searchParams = useSearchParams();
-    const query = parseTierBrowserQuery(new URLSearchParams(searchParams));
+    // 주소가 같으면 같은 객체를 줍니다. 검색어를 치거나 창을 여닫을 때 곡 카드를 다시 그리지 않기 위해서입니다.
+    const query = useMemo(
+        () => parseTierBrowserQuery(new URLSearchParams(searchParams)),
+        [searchParams]
+    );
     function commit(next: TierBrowserQuery, replace = false) {
         window.history[open || replace ? "replaceState" : "pushState"](
             {},
