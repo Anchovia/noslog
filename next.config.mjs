@@ -33,8 +33,13 @@ const nextConfig = {
     poweredByHeader: false,
     // 공지와 이벤트 본문은 편집기 미리보기(클라이언트)에서도 그립니다. 토큰에서 뽑은 공개 호스트만 빌드 때 넣고 비밀 부분은 넣지 않습니다.
     env: { BLOB_PUBLIC_HOST: blobPublicHost ?? "" },
+    // 글꼴 원본은 이미지를 요청 때 그리는 두 경로의 함수에만 싣습니다. 아이콘과 공유 미리보기 이미지는 빌드 때 그립니다.
     outputFileTracingIncludes: {
         "/profile/*/card": ["./assets/fonts/pretendard-jp/1.3.9/*.ttf"],
+        "/profile/*/share-image": ["./assets/fonts/pretendard-jp/1.3.9/*.ttf"],
+    },
+    outputFileTracingExcludes: {
+        "/*": ["./assets/fonts/pretendard-jp/1.3.9/*.ttf"],
     },
     experimental: {
         staleTimes: {
