@@ -8,6 +8,8 @@ import { createUserSyncTokenResetFormData } from "@/features/users/schemas/user-
 import { cn } from "@/lib/cn";
 import useActionToast from "@/lib/hooks/use-action-toast";
 
+import redirectIfReauthenticationRequired from "./redirect-if-reauthentication-required";
+
 interface ResetUserSyncTokenButtonProps {
     syncTokenVersion: number;
     userId: number;
@@ -25,15 +27,7 @@ export default function ResetUserSyncTokenButton({
             () => resetUserSyncToken(createUserSyncTokenResetFormData(userId)),
             {
                 errorMessage: "연동 토큰을 초기화하지 못했습니다.",
-                onFailure: (result) => {
-                    if ("reauthenticationRequired" in result)
-                        window.location.assign(
-                            new URL(
-                                "/discord/start?mode=admin",
-                                window.location.origin
-                            ).href
-                        );
-                },
+                onFailure: redirectIfReauthenticationRequired,
             }
         );
     }
