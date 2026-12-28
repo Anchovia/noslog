@@ -158,12 +158,16 @@ function createChartEditorStore(input: CreateChartEditorStoreInput) {
         importPreview: null,
         setImportPreview: (preview) => set({ importPreview: preview }),
         selectTimingPoint: (id) => set({ selectedTimingPointId: id }),
-        selectNotes: (ids) =>
+        selectNotes: (ids) => {
+            const noteIds = new Set(
+                get().document.notes.map((note) => note.id)
+            );
             set({
                 selectedNoteIds: [...new Set(ids)].filter((id) =>
-                    get().document.notes.some((note) => note.id === id)
+                    noteIds.has(id)
                 ),
-            }),
+            });
+        },
         toggleNoteSelection: (id) =>
             set((state) => ({
                 selectedNoteIds: state.selectedNoteIds.includes(id)
