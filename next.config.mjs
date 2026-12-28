@@ -59,24 +59,17 @@ const nextConfig = {
                 ],
             },
             // 자켓, 국기, 아이콘 등 public 이미지는 같은 이름으로 바뀔 수 있어 하루 캐시에 뒤에서 갱신하도록 둡니다(문서를 열 때마다 304 재검증하지 않게 합니다)
-            ...[
-                "bg",
-                "brand",
-                "flag",
-                "flags",
-                "grade",
-                "icon",
-                "icons",
-                "images",
-            ].map((folder) => ({
-                source: `/${folder}/:path*`,
-                headers: [
-                    {
-                        key: "Cache-Control",
-                        value: "public, max-age=86400, stale-while-revalidate=604800",
-                    },
-                ],
-            })),
+            ...["bg", "brand", "flags", "grade", "icon", "icons", "images"].map(
+                (folder) => ({
+                    source: `/${folder}/:path*`,
+                    headers: [
+                        {
+                            key: "Cache-Control",
+                            value: "public, max-age=86400, stale-while-revalidate=604800",
+                        },
+                    ],
+                })
+            ),
             {
                 source: "/fonts/pretendard-jp/1.3.9/PretendardJPVariable.woff2",
                 headers: [
