@@ -4,6 +4,7 @@ import { ChevronDown, ListFilter } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
     type SyntheticEvent,
+    useCallback,
     useEffect,
     useEffectEvent,
     useMemo,
@@ -253,32 +254,45 @@ export default function ArcadeDiscoveryPage({
         );
     }
     // 카드를 누르면 펼치고 지도를 그 핀으로 옮깁니다(내린 시트면 올려서 펼친 칸이 보이게 합니다). 펼친 카드를 다시 누르면 접기만 합니다.
-    function toggleCard(id: number) {
-        if (expandedId === id) {
-            expand(null);
-            return;
-        }
-        select(id);
-        expand(id);
-        if (sheetLayout) setSheet("expanded");
-        setFocusRequest((current) => ({ id, seq: (current?.seq ?? 0) + 1 }));
-    }
+    // 카드가 다시 그려지지 않아도 지금 펼친 카드를 알도록 누를 때 저장소에서 읽습니다.
+    const toggleCard = useCallback(
+        (id: number) => {
+            if (useArcadeSession.getState().expandedId === id) {
+                expand(null);
+                return;
+            }
+            select(id);
+            expand(id);
+            if (sheetLayout) setSheet("expanded");
+            setFocusRequest((current) => ({
+                id,
+                seq: (current?.seq ?? 0) + 1,
+            }));
+        },
+        [sheetLayout, select, expand]
+    );
     // 1056 미만에서는 시트를 내려 지도를 보이고 그 핀으로 옮깁니다. 내린 시트에는 그 카드가 보이게 목록을 그 카드부터 보여 줍니다.
-    function showOnMap(id: number) {
-        select(id);
-        setSheet("collapsed");
-        setFocusRequest((current) => ({ id, seq: (current?.seq ?? 0) + 1 }));
-        requestAnimationFrame(() => {
-            const body = bodyRef.current;
-            const card = listRef.current?.querySelector<HTMLElement>(
-                `[data-arcade-id="${id}"]`
-            );
-            if (body && card)
-                body.scrollTop +=
-                    card.getBoundingClientRect().top -
-                    body.getBoundingClientRect().top;
-        });
-    }
+    const showOnMap = useCallback(
+        (id: number) => {
+            select(id);
+            setSheet("collapsed");
+            setFocusRequest((current) => ({
+                id,
+                seq: (current?.seq ?? 0) + 1,
+            }));
+            requestAnimationFrame(() => {
+                const body = bodyRef.current;
+                const card = listRef.current?.querySelector<HTMLElement>(
+                    `[data-arcade-id="${id}"]`
+                );
+                if (body && card)
+                    body.scrollTop +=
+                        card.getBoundingClientRect().top -
+                        body.getBoundingClientRect().top;
+            });
+        },
+        [select]
+    );
     function clearFilters() {
         return {
             ...values,

@@ -3,7 +3,7 @@
 import { MapPin, Play } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { memo, useId, useState } from "react";
 
 import {
     useLocale,
@@ -138,7 +138,7 @@ function ArcadeOpenLine({
  * 펼친 칸에는 카드에 없는 것만 둡니다. 주소, 오늘 영업시간, 요금, 기체별 한 줄과 자세히 보기, 지도에서 보기, 길찾기입니다.
  * 상세로 가는 길은 자세히 보기 링크 하나입니다. 카카오맵 목록의 상세보기와 같은 역할입니다.
  */
-export default function ArcadeResultCard({
+function ArcadeResultCard({
     arcade,
     distance,
     now,
@@ -451,3 +451,6 @@ function ArcadeResultMore({
         </div>
     );
 }
+
+// 핀 강조는 카드에 올릴 때마다 목록 화면을 다시 그립니다. 값이 같은 카드는 건너뜁니다.
+export default memo(ArcadeResultCard);
