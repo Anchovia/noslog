@@ -1,3 +1,5 @@
+import { enAnnouncementMessages } from "@/lib/i18n/announcement-messages";
+
 import type { Messages } from "../message-types";
 
 export const enMessages = {
@@ -228,7 +230,7 @@ export const enMessages = {
     "common.unnamedUser": "Unnamed user",
     "common.profileImage": "{name}'s profile image",
     "common.jacket": "{title} jacket",
-    "common.sectionLink": "Link to {title}",
+    ...enAnnouncementMessages,
     "common.notifications": "Notifications",
     "common.notFoundTitle": "Page Not Found",
     "terms.metaDescription":
@@ -243,9 +245,6 @@ export const enMessages = {
     "common.retry": "Try Again",
     "upload.limitReached": "You can upload up to {count} images per hour.",
     "common.tooManyRequests": "Too many requests. Try again in a moment.",
-    "common.copy": "Copy",
-    "common.copyFailed": "Couldn't copy. Try again.",
-    "common.copied": "Copied",
     "maintenance.title": "Under Maintenance",
     "maintenance.heading": "Under Maintenance",
     "maintenance.description":
@@ -342,12 +341,6 @@ export const enMessages = {
     "poll.error.maxChoices": "Check the maximum number of choices.",
     "poll.error.closesAt": "The deadline has to be in the future.",
     "shell.externalLink": "External site",
-    "announcements.tierRebalance.imageAlt":
-        "Full tier rebalance: {date} · {total} placements · {changed} changed · {added} added · {retained} retained · {charts} charts per tier · {bands} bands · 0.1 increments · {rows}",
-    "announcements.tierRebalance.rowAlt":
-        "{label}: {changed} changed, {added} added, maximum charts per band {before} → {after}",
-    "announcements.tierChange.imageAlt":
-        "Tier changes: {title} · {date} · {changes}",
     "announcements.empty": "No announcements.",
     "announcements.pageLabel": "Announcements page {page}",
     "announcements.published": "Published",

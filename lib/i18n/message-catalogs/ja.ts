@@ -1,3 +1,5 @@
+import { jaAnnouncementMessages } from "@/lib/i18n/announcement-messages";
+
 import type { Messages } from "../message-types";
 
 export const jaMessages = {
@@ -227,7 +229,7 @@ export const jaMessages = {
     "common.unnamedUser": "名前のないユーザー",
     "common.profileImage": "{name}のプロフィール画像",
     "common.jacket": "{title}のジャケット",
-    "common.sectionLink": "{title}へのリンク",
+    ...jaAnnouncementMessages,
     "common.notifications": "通知",
     "common.notFoundTitle": "ページが見つかりません。",
     "terms.metaDescription":
@@ -242,9 +244,6 @@ export const jaMessages = {
     "upload.limitReached": "画像のアップロードは1時間に{count}回までです。",
     "common.tooManyRequests":
         "リクエストが多すぎます。しばらくしてからもう一度お試しください。",
-    "common.copy": "コピー",
-    "common.copyFailed": "コピーできませんでした。もう一度お試しください。",
-    "common.copied": "コピーしました",
     "maintenance.title": "メンテナンス中",
     "maintenance.heading": "メンテナンス中です。",
     "maintenance.description":
@@ -340,12 +339,6 @@ export const jaMessages = {
     "poll.error.maxChoices": "最大数を確認してください。",
     "poll.error.closesAt": "締め切りは今より後にしてください。",
     "shell.externalLink": "外部サイト",
-    "announcements.tierRebalance.imageAlt":
-        "難易度表の全体再配置: {date} · 計{total}件の配置 · 変更{changed}件 · 新規{added}件 · 維持{retained}件 · 各表{charts}譜面 · {bands}区分 · 0.1刻み · {rows}",
-    "announcements.tierRebalance.rowAlt":
-        "{label}: 変更{changed}件、新規{added}件、区分内の最大譜面数 {before} → {after}",
-    "announcements.tierChange.imageAlt":
-        "難易度表変更: {title} · {date} · {changes}",
     "announcements.empty": "お知らせはありません。",
     "announcements.pageLabel": "お知らせ {page}ページ",
     "announcements.published": "掲載日",

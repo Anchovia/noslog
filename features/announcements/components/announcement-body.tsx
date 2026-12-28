@@ -5,13 +5,14 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import AnnouncementCodeBlock from "@/features/announcements/components/announcement-code-block";
-import { createTranslator, getMessages } from "@/lib/i18n/messages";
+import { getAnnouncementMessages } from "@/lib/i18n/announcement-messages";
 import type { Locale } from "@/lib/i18n/routing";
 import {
     getLocalizedHref,
     isNonLocalizedPath,
     stripLocaleFromPath,
 } from "@/lib/i18n/routing";
+import { createTranslator } from "@/lib/i18n/translator";
 
 export function announcementLink(
     href: string,
@@ -224,7 +225,7 @@ export default function AnnouncementBody({
     headingIdPrefix?: string;
 }) {
     let headingIndex = 0;
-    const t = createTranslator(getMessages(locale));
+    const t = createTranslator(getAnnouncementMessages(locale));
     const bodyImage = (src: string) => {
         const image = announcementImage(src);
         return image && isWrittenInBody(content, image) ? image : null;

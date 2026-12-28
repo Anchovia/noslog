@@ -9,8 +9,9 @@ import {
     type TierRebalanceImageData,
     tierRebalanceImageSchema,
 } from "@/features/announcements/schemas/tier-rebalance-image-schema";
-import { createTranslator, getMessages } from "@/lib/i18n/messages";
+import { getAnnouncementMessages } from "@/lib/i18n/announcement-messages";
 import type { Locale } from "@/lib/i18n/routing";
+import { createTranslator } from "@/lib/i18n/translator";
 import { MAX_IMAGE_SIZE } from "@/lib/image-upload-rules";
 
 /** 적용이 끝난 재배치의 고정 집계입니다. 다음 공지에는 명시적으로만 불러옵니다. */
@@ -36,7 +37,7 @@ export function tierRebalanceImageAlt(
     locale: Locale
 ) {
     const totals = tierRebalanceTotals(data);
-    const t = createTranslator(getMessages(locale));
+    const t = createTranslator(getAnnouncementMessages(locale));
     return t("announcements.tierRebalance.imageAlt", {
         date: data.date,
         total: number(totals.total),

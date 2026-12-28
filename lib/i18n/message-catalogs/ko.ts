@@ -1,3 +1,5 @@
+import { koAnnouncementMessages } from "@/lib/i18n/announcement-messages";
+
 export const koMessages = {
     "recovery.retrying": "다시 시도 중",
     "recovery.expectedEnd": "점검 종료 예정",
@@ -226,7 +228,7 @@ export const koMessages = {
     "common.unnamedUser": "이름 없는 유저",
     "common.profileImage": "{name} 프로필 이미지",
     "common.jacket": "{title} 자켓",
-    "common.sectionLink": "{title} 절 링크",
+    ...koAnnouncementMessages,
     "common.notifications": "알림",
     "common.notFoundTitle": "페이지를 찾을 수 없습니다.",
     "terms.metaDescription":
@@ -243,9 +245,6 @@ export const koMessages = {
         "이미지는 한 시간에 최대 {count}회까지 업로드할 수 있습니다.",
     "common.tooManyRequests":
         "요청이 너무 많습니다. 잠시 뒤에 다시 시도해 주세요.",
-    "common.copy": "복사",
-    "common.copyFailed": "복사하지 못했습니다. 다시 눌러 주세요.",
-    "common.copied": "복사됨",
     "maintenance.title": "점검 중",
     "maintenance.heading": "점검 중입니다.",
     "maintenance.description":
@@ -341,12 +340,6 @@ export const koMessages = {
     "poll.error.maxChoices": "최대 개수를 다시 확인해주세요.",
     "poll.error.closesAt": "마감은 지금보다 뒤여야 합니다.",
     "shell.externalLink": "외부 사이트",
-    "announcements.tierRebalance.imageAlt":
-        "서열표 전체 재배치: {date} · 총 {total}개 배치 · 값 변경 {changed}건 · 신규 {added}건 · 값 유지 {retained}건 · 서열표마다 {charts}개 채보 · {bands}개 구간 · 0.1 단위 · {rows}",
-    "announcements.tierRebalance.rowAlt":
-        "{label}: 값 변경 {changed}건, 신규 {added}건, 구간별 최대 채보 수 {before} → {after}",
-    "announcements.tierChange.imageAlt":
-        "서열 변경: {title} · {date} · {changes}",
     "announcements.empty": "공지사항이 없습니다.",
     "announcements.pageLabel": "공지사항 {page}페이지",
     "announcements.published": "게시일",

@@ -3,8 +3,9 @@ import {
     type TierChangeImageRow,
     tierChangeImageSchema,
 } from "@/features/announcements/schemas/tier-change-image-schema";
-import { createTranslator, getMessages } from "@/lib/i18n/messages";
+import { getAnnouncementMessages } from "@/lib/i18n/announcement-messages";
 import type { Locale } from "@/lib/i18n/routing";
+import { createTranslator } from "@/lib/i18n/translator";
 import { MAX_IMAGE_SIZE } from "@/lib/image-upload-rules";
 import { tierGoalLabels } from "@/lib/tiers/tier-scope";
 
@@ -57,7 +58,7 @@ export function tierChangeImageTitle(
         : `Basic ${tierGoalLabels[data.goal]} Tier`;
 }
 export function tierChangeImageAlt(data: TierChangeImageData, locale: Locale) {
-    const t = createTranslator(getMessages(locale));
+    const t = createTranslator(getAnnouncementMessages(locale));
     return t("announcements.tierChange.imageAlt", {
         title: tierChangeImageTitle(data),
         date: data.date,
