@@ -29,6 +29,7 @@ import { useTranslations } from "@/components/i18n/locale-provider";
 import { Checkbox } from "@/components/ui/checkbox";
 import CompactSelect from "@/components/ui/compact-select";
 import { useViewerDefaults } from "@/components/chart-pattern/useViewerDefaults";
+import { NOTE_SPEED_OPTIONS } from "@/lib/chart-pattern/viewer-defaults";
 import { overlayPosition } from "@/components/ui/overlay-position";
 import { StatusMessage } from "@/components/ui/status-message";
 import { loadPixi } from "@/lib/chart-pattern/loadPixi";
@@ -85,11 +86,7 @@ const STAGE_WIDTH = 1280;
 const STAGE_HEIGHT = 720;
 const NOTE_SPEED_MIN = 1;
 const NOTE_SPEED_MAX = 4;
-const noteSpeedOptions = Array.from({ length: 31 }, (_, index) => {
-    const value = (NOTE_SPEED_MIN + index * 0.1).toFixed(1);
-    return { value, label: value };
-});
-const noteSpeedBarOptions = noteSpeedOptions.map((option) => ({
+const noteSpeedBarOptions = NOTE_SPEED_OPTIONS.map((option) => ({
     ...option,
     shortLabel: `${option.value}×`,
 }));
@@ -951,7 +948,7 @@ export default function FallingChartViewer({
                                                         )
                                                     }
                                                     container={layerContainer}
-                                                    options={noteSpeedOptions}
+                                                    options={NOTE_SPEED_OPTIONS}
                                                 />
                                             </div>
                                             <Checkbox

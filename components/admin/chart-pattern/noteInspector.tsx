@@ -22,12 +22,15 @@ import {
 import { millisecondsToTick } from "@/lib/chart-pattern/timing";
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 
+import BlurNumberInput from "./blurNumberInput";
 import {
     useChartEditorStore,
     useChartEditorStoreApi,
 } from "./chartEditorStore";
+import { selectedNotesFrom } from "./noteGestures";
 import SnapCheckSection from "./snapCheckSection";
 import Button, { foundationButtonClass } from "@/components/ui/button";
+import IconButton from "@/components/ui/icon-button";
 import { cn } from "@/lib/cn";
 
 const inputClass = "nl-input";
@@ -55,14 +58,11 @@ export default function NoteInspector() {
         `${field}:${selectedNoteIds.join()}:${changeSerial}`;
 
     const notes = document.notes;
-    const selectedNotes = useMemo(() => {
-        const ids = new Set(selectedNoteIds);
-        return notes.filter((note) => ids.has(note.id));
-    }, [notes, selectedNoteIds]);
-    const selected = useMemo(
-        () => (selectedNotes.length === 1 ? selectedNotes[0] : null),
-        [selectedNotes]
+    const selectedNotes = useMemo(
+        () => selectedNotesFrom(notes, selectedNoteIds),
+        [notes, selectedNoteIds]
     );
+    const selected = selectedNotes.length === 1 ? selectedNotes[0] : null;
     const minimumDurationTicks = selected
         ? getMinimumChartNoteDurationTicks(
               selected.type,
@@ -76,16 +76,6 @@ export default function NoteInspector() {
         replaceNotes(
             notes.map((note) =>
                 note.id === selected.id ? { ...note, ...changes } : note
-            ),
-            selectedNoteIds
-        );
-    }
-
-    function changeSelectedHand(hand: ChartHand) {
-        if (!selected) return;
-        replaceNotes(
-            notes.map((note) =>
-                note.id === selected.id ? changeChartNoteHand(note, hand) : note
             ),
             selectedNoteIds
         );
@@ -178,7 +168,7 @@ export default function NoteInspector() {
         );
     }
 
-    function changeSelectedGroupHand(hand: ChartHand) {
+    function changeSelectedHand(hand: ChartHand) {
         if (selectedNoteIds.length === 0) return;
         const ids = new Set(selectedNoteIds);
         replaceNotes(
@@ -203,7 +193,7 @@ export default function NoteInspector() {
             return next;
         });
         updateSelected({
-            points: [...points].sort(
+            points: points.sort(
                 (first, second) => first.tickOffset - second.tickOffset
             ),
         });
@@ -288,7 +278,7 @@ export default function NoteInspector() {
                             {t("editor.note.bulkHand")}
                             <HandSelector
                                 value={selectedNotes[0].hand}
-                                onChange={changeSelectedGroupHand}
+                                onChange={changeSelectedHand}
                             />
                         </label>
                         <Button
@@ -401,48 +391,29 @@ export default function NoteInspector() {
 
                             <label className="nl-metadata flex flex-col gap-nl-4 text-nl-subdued">
                                 {t("editor.note.tick")}
-                                <input
+                                <BlurNumberInput
                                     key={`${selected.id}-tick-${selected.tick}`}
-                                    type="number"
                                     step="1"
                                     defaultValue={selected.tick}
-                                    onBlur={(event) => {
-                                        // 비운 칸은 0으로 읽지 않고 저장된 값을 다시 보입니다.
-                                        if (!event.target.value) {
-                                            event.target.value =
-                                                event.target.defaultValue;
-                                            return;
-                                        }
-                                        const value = Number(
-                                            event.target.value
-                                        );
+                                    restoreBlank
+                                    onCommit={(value) => {
                                         if (Number.isInteger(value)) {
                                             updateSelected({ tick: value });
                                         }
                                     }}
-                                    className={inputClass}
                                 />
                             </label>
 
                             <label className="nl-metadata flex flex-col gap-nl-4 text-nl-subdued">
                                 {t("editor.note.duration")}
-                                <input
+                                <BlurNumberInput
                                     key={`${selected.id}-duration-${selected.durationTicks}`}
-                                    type="number"
                                     min={minimumDurationTicks}
                                     step="1"
                                     disabled={selected.type === "standard"}
                                     defaultValue={selected.durationTicks}
-                                    onBlur={(event) => {
-                                        // 비운 칸은 0으로 읽지 않고 저장된 값을 다시 보입니다.
-                                        if (!event.target.value) {
-                                            event.target.value =
-                                                event.target.defaultValue;
-                                            return;
-                                        }
-                                        const value = Number(
-                                            event.target.value
-                                        );
+                                    restoreBlank
+                                    onCommit={(value) => {
                                         if (
                                             Number.isInteger(value) &&
                                             value >= 0
@@ -455,7 +426,6 @@ export default function NoteInspector() {
                                             });
                                         }
                                     }}
-                                    className={inputClass}
                                 />
                             </label>
 
@@ -463,42 +433,32 @@ export default function NoteInspector() {
                                 <>
                                     <label className="nl-metadata flex flex-col gap-nl-4 text-nl-subdued">
                                         {t("editor.note.pairLane")}
-                                        <input
+                                        <BlurNumberInput
                                             key={`${selected.id}-pair-lane-${selected.pairLane}`}
-                                            type="number"
                                             min="1"
                                             max={CHART_LANE_COUNT}
                                             step="1"
                                             defaultValue={
                                                 (selected.pairLane ?? 0) + 1
                                             }
-                                            onBlur={(event) => {
-                                                // 비운 칸은 0으로 읽지 않고 저장된 값을 다시 보입니다.
-                                                if (!event.target.value) {
-                                                    event.target.value =
-                                                        event.target.defaultValue;
-                                                    return;
-                                                }
+                                            restoreBlank
+                                            onCommit={(value) => {
                                                 const width =
                                                     selected.pairWidth ??
                                                     selected.width;
                                                 updateSelected({
                                                     pairLane: clampChartLane(
-                                                        Number(
-                                                            event.target.value
-                                                        ) - 1,
+                                                        value - 1,
                                                         width
                                                     ),
                                                 });
                                             }}
-                                            className={inputClass}
                                         />
                                     </label>
                                     <label className="nl-metadata flex flex-col gap-nl-4 text-nl-subdued">
                                         {t("editor.note.pairWidth")}
-                                        <input
+                                        <BlurNumberInput
                                             key={`${selected.id}-pair-width-${selected.pairWidth}`}
-                                            type="number"
                                             min="1"
                                             max={CHART_LANE_COUNT}
                                             step="1"
@@ -506,26 +466,18 @@ export default function NoteInspector() {
                                                 selected.pairWidth ??
                                                 selected.width
                                             }
-                                            onBlur={(event) => {
-                                                // 비운 칸은 0으로 읽지 않고 저장된 값을 다시 보입니다.
-                                                if (!event.target.value) {
-                                                    event.target.value =
-                                                        event.target.defaultValue;
-                                                    return;
-                                                }
+                                            restoreBlank
+                                            onCommit={(value) => {
                                                 const lane =
                                                     selected.pairLane ??
                                                     selected.lane;
                                                 updateSelected({
                                                     pairWidth: clampWidth(
-                                                        Number(
-                                                            event.target.value
-                                                        ),
+                                                        value,
                                                         lane
                                                     ),
                                                 });
                                             }}
-                                            className={inputClass}
                                         />
                                     </label>
                                     <label className="nl-metadata col-span-2 flex flex-col gap-nl-4 text-nl-subdued">
@@ -738,63 +690,53 @@ function PathPointEditor({
                 <strong className="nl-metadata">
                     {t("editor.point.title", { index: index + 1 })}
                 </strong>
-                <button
-                    type="button"
+                <IconButton
+                    size="compact"
                     onClick={onDelete}
-                    aria-label={t("editor.point.delete", { index: index + 1 })}
-                    className={foundationButtonClass({
-                        variant: "ghost",
-                        size: "icon-sm",
-                    })}
+                    label={t("editor.point.delete", { index: index + 1 })}
                 >
                     <Trash2 className="nl-icon-small" />
-                </button>
+                </IconButton>
             </div>
             <div className="grid grid-cols-3 gap-nl-8">
                 <label className="nl-metadata flex flex-col gap-nl-4 text-nl-subdued">
                     {t("editor.point.tick")}
-                    <input
+                    <BlurNumberInput
                         key={`tick-${point.tickOffset}`}
-                        type="number"
                         defaultValue={point.tickOffset}
-                        onBlur={(event) =>
+                        onCommit={(value) =>
                             onChange({
-                                tickOffset: Number(event.target.value),
+                                tickOffset: value,
                             })
                         }
-                        className={inputClass}
                     />
                 </label>
                 <label className="nl-metadata flex flex-col gap-nl-4 text-nl-subdued">
                     {t("editor.point.lane")}
-                    <input
+                    <BlurNumberInput
                         key={`lane-${point.lane}`}
-                        type="number"
                         min="1"
                         max={CHART_LANE_COUNT}
                         defaultValue={point.lane + 1}
-                        onBlur={(event) =>
+                        onCommit={(value) =>
                             onChange({
-                                lane: Number(event.target.value) - 1,
+                                lane: value - 1,
                             })
                         }
-                        className={inputClass}
                     />
                 </label>
                 <label className="nl-metadata flex flex-col gap-nl-4 text-nl-subdued">
                     {t("editor.note.width")}
-                    <input
+                    <BlurNumberInput
                         key={`width-${point.width}`}
-                        type="number"
                         min="1"
                         max={CHART_LANE_COUNT}
                         defaultValue={point.width}
-                        onBlur={(event) =>
+                        onCommit={(value) =>
                             onChange({
-                                width: Number(event.target.value),
+                                width: value,
                             })
                         }
-                        className={inputClass}
                     />
                 </label>
             </div>

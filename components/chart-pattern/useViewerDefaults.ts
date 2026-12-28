@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useMemo } from "react";
 
 import {
     parseViewerDefaults,
@@ -8,15 +8,7 @@ import {
     VIEWER_DEFAULTS_STORAGE_KEY,
     type ViewerDefaults,
 } from "@/lib/chart-pattern/viewer-defaults";
-
-function subscribe(onStoreChange: () => void) {
-    window.addEventListener("storage", onStoreChange);
-    window.addEventListener(VIEWER_DEFAULTS_CHANGE_EVENT, onStoreChange);
-    return () => {
-        window.removeEventListener("storage", onStoreChange);
-        window.removeEventListener(VIEWER_DEFAULTS_CHANGE_EVENT, onStoreChange);
-    };
-}
+import { useStorageSnapshot } from "@/lib/hooks/use-stored-value";
 
 function getSnapshot() {
     try {
@@ -28,7 +20,11 @@ function getSnapshot() {
 
 /** 기기에 저장한 채보 뷰어 기본값입니다. 저장소를 못 쓰면 처음 값 그대로이고 저장은 이번 방문에만 남습니다. */
 export function useViewerDefaults() {
-    const raw = useSyncExternalStore(subscribe, getSnapshot, () => null);
+    const raw = useStorageSnapshot(
+        VIEWER_DEFAULTS_CHANGE_EVENT,
+        getSnapshot,
+        () => null
+    );
     const defaults = useMemo(() => parseViewerDefaults(raw), [raw]);
     const update = useCallback((patch: Partial<ViewerDefaults>) => {
         const next = { ...parseViewerDefaults(getSnapshot()), ...patch };

@@ -75,6 +75,7 @@ import {
     warningText,
 } from "./vid2bmapImportText";
 import Button, { foundationButtonClass } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import IconButton from "@/components/ui/icon-button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { cn } from "@/lib/cn";
@@ -682,17 +683,13 @@ export default function Vid2bmapImportPanel({
                         vid2bmap 결과 → 미리보기 → 초안
                     </p>
                 </div>
-                <button
-                    type="button"
+                <IconButton
+                    size="compact"
                     onClick={onClose}
-                    aria-label="가져오기 닫기"
-                    className={foundationButtonClass({
-                        variant: "ghost",
-                        size: "icon-sm",
-                    })}
+                    label="가져오기 닫기"
                 >
                     <X className="nl-icon-small" />
-                </button>
+                </IconButton>
             </header>
 
             <div className="flex min-h-0 flex-1 flex-col gap-nl-16 overflow-y-auto p-nl-12">
@@ -806,25 +803,21 @@ export default function Vid2bmapImportPanel({
                                             ? `시작 타이밍(${chartPositionLabel(draftOrigin.tick, document.timingPoints)})은 그대로`
                                             : "그 자리 제안은 빠져요 — 타이밍 모드에서 지우고 다시 넣거나 여기서 바꾸기"}
                                     </p>
-                                    <label className="nl-check nl-control">
-                                        <input
-                                            type="checkbox"
-                                            checked={replaceTiming}
-                                            onChange={(event) =>
-                                                setReplaceChoice(
-                                                    event.target.checked
-                                                )
-                                            }
-                                        />
-                                        <span
-                                            className="nl-check__box"
-                                            aria-hidden="true"
-                                        >
-                                            <Check />
-                                        </span>
-                                        기존 포인트 {extraTimingPoints.length}개
-                                        지우고 아래 제안으로
-                                    </label>
+                                    <Checkbox
+                                        checked={replaceTiming}
+                                        onChange={(event) =>
+                                            setReplaceChoice(
+                                                event.target.checked
+                                            )
+                                        }
+                                        label={
+                                            <>
+                                                기존 포인트{" "}
+                                                {extraTimingPoints.length}개
+                                                지우고 아래 제안으로
+                                            </>
+                                        }
+                                    />
                                 </div>
                             ) : null}
                             {tempo?.startMismatch ||
@@ -859,28 +852,26 @@ export default function Vid2bmapImportPanel({
                                                         .integerDriftFrames
                                                 )}
                                             </p>
-                                            <label className="nl-check nl-control">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={
-                                                        proposedStartBpm !==
-                                                        null
-                                                    }
-                                                    onChange={(event) =>
-                                                        setStartBpmChoice(
-                                                            event.target.checked
-                                                        )
-                                                    }
-                                                />
-                                                <span
-                                                    className="nl-check__box"
-                                                    aria-hidden="true"
-                                                >
-                                                    <Check />
-                                                </span>
-                                                시작 타이밍을 BPM{" "}
-                                                {tempo.startMismatch.bpm} 로
-                                            </label>
+                                            <Checkbox
+                                                checked={
+                                                    proposedStartBpm !== null
+                                                }
+                                                onChange={(event) =>
+                                                    setStartBpmChoice(
+                                                        event.target.checked
+                                                    )
+                                                }
+                                                label={
+                                                    <>
+                                                        시작 타이밍을 BPM{" "}
+                                                        {
+                                                            tempo.startMismatch
+                                                                .bpm
+                                                        }{" "}
+                                                        로
+                                                    </>
+                                                }
+                                            />
                                         </>
                                     ) : null}
                                     {meterProposal ? (
@@ -894,28 +885,25 @@ export default function Vid2bmapImportPanel({
                                                 ) — 지금 {baseOrigin.numerator}/
                                                 {baseOrigin.denominator}
                                             </p>
-                                            <label className="nl-check nl-control">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={
-                                                        proposedNumerator !==
-                                                        null
-                                                    }
-                                                    onChange={(event) =>
-                                                        chooseMeter(
-                                                            event.target.checked
-                                                        )
-                                                    }
-                                                />
-                                                <span
-                                                    className="nl-check__box"
-                                                    aria-hidden="true"
-                                                >
-                                                    <Check />
-                                                </span>
-                                                박자를 {meterProposal.numerator}
-                                                /4 로
-                                            </label>
+                                            <Checkbox
+                                                checked={
+                                                    proposedNumerator !== null
+                                                }
+                                                onChange={(event) =>
+                                                    chooseMeter(
+                                                        event.target.checked
+                                                    )
+                                                }
+                                                label={
+                                                    <>
+                                                        박자를{" "}
+                                                        {
+                                                            meterProposal.numerator
+                                                        }
+                                                        /4 로
+                                                    </>
+                                                }
+                                            />
                                         </>
                                     ) : null}
                                     {offsetProposal ? (
@@ -924,28 +912,25 @@ export default function Vid2bmapImportPanel({
                                                 시작 시각 0ms — 1마디 1박 노트가
                                                 재생과 동시에 판정선에 있어요
                                             </p>
-                                            <label className="nl-check nl-control">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={
-                                                        proposedStartTimeMs !==
-                                                        null
-                                                    }
-                                                    onChange={(event) =>
-                                                        setOffsetChoice(
-                                                            event.target.checked
-                                                        )
-                                                    }
-                                                />
-                                                <span
-                                                    className="nl-check__box"
-                                                    aria-hidden="true"
-                                                >
-                                                    <Check />
-                                                </span>
-                                                시작 시각을{" "}
-                                                {DEFAULT_CHART_OFFSET_MS}ms 로
-                                            </label>
+                                            <Checkbox
+                                                checked={
+                                                    proposedStartTimeMs !== null
+                                                }
+                                                onChange={(event) =>
+                                                    setOffsetChoice(
+                                                        event.target.checked
+                                                    )
+                                                }
+                                                label={
+                                                    <>
+                                                        시작 시각을{" "}
+                                                        {
+                                                            DEFAULT_CHART_OFFSET_MS
+                                                        }
+                                                        ms 로
+                                                    </>
+                                                }
+                                            />
                                         </>
                                     ) : null}
                                 </div>
@@ -982,34 +967,26 @@ export default function Vid2bmapImportPanel({
                                         <p className="nl-metadata text-nl-subdued">
                                             {tempoDetail(change)}
                                         </p>
-                                        <label className="nl-check nl-control">
-                                            <input
-                                                type="checkbox"
-                                                checked={checked}
-                                                onChange={(event) =>
-                                                    setSkippedTempo(
-                                                        (current) => ({
-                                                            ...current,
-                                                            [change.tick]:
-                                                                !event.target
-                                                                    .checked,
-                                                        })
-                                                    )
-                                                }
-                                            />
-                                            <span
-                                                className="nl-check__box"
-                                                aria-hidden="true"
-                                            >
-                                                <Check />
-                                            </span>
-                                            {change.points.length === 1
-                                                ? `타이밍 포인트 넣기 · BPM ${change.bpm}`
-                                                : `타이밍 포인트 ${change.points.length}개 넣기 · ${change.points.map((point) => point.bpm).join(" → ")}`}
-                                            {barRestore
-                                                ? ` · ${chartPositionLabel(barRestore.tick, timingPoints)} 마디선 맞춤`
-                                                : ""}
-                                        </label>
+                                        <Checkbox
+                                            checked={checked}
+                                            onChange={(event) =>
+                                                setSkippedTempo((current) => ({
+                                                    ...current,
+                                                    [change.tick]:
+                                                        !event.target.checked,
+                                                }))
+                                            }
+                                            label={
+                                                <>
+                                                    {change.points.length === 1
+                                                        ? `타이밍 포인트 넣기 · BPM ${change.bpm}`
+                                                        : `타이밍 포인트 ${change.points.length}개 넣기 · ${change.points.map((point) => point.bpm).join(" → ")}`}
+                                                    {barRestore
+                                                        ? ` · ${chartPositionLabel(barRestore.tick, timingPoints)} 마디선 맞춤`
+                                                        : ""}
+                                                </>
+                                            }
+                                        />
                                     </div>
                                 );
                             })}
@@ -1171,62 +1148,49 @@ export default function Vid2bmapImportPanel({
                                     </label>
                                 ))}
                             </div>
-                            <label className="nl-check nl-control">
-                                <input
-                                    type="checkbox"
-                                    checked={selectCenter}
-                                    onChange={(event) =>
-                                        setSelectCenter(event.target.checked)
-                                    }
-                                />
-                                <span
-                                    className="nl-check__box"
-                                    aria-hidden="true"
-                                >
-                                    <Check />
-                                </span>
-                                <span>
-                                    넣은 뒤 손을 추정한 가운데(12~16번 칸) 노트
-                                    선택해 두기
-                                    <span className="nl-metadata block text-nl-subdued">
-                                        {conversion.handKnownIds.length > 0
-                                            ? `손은 영상에서 읽음 ${conversion.handKnownIds.length.toLocaleString("ko-KR")}개 · 나머지는 칸 위치로 추정`
-                                            : "손은 칸 위치로 추정"}{" "}
-                                        — 가운데는 확인 필요 (
-                                        {conversion.handUncertainIds.length.toLocaleString(
-                                            "ko-KR"
-                                        )}
-                                        개)
-                                    </span>
-                                </span>
-                            </label>
-                            <label className="nl-check nl-control">
-                                <input
-                                    type="checkbox"
-                                    checked={selectGridCheck}
-                                    onChange={(event) =>
-                                        setSelectGridCheck(event.target.checked)
-                                    }
-                                />
-                                <span
-                                    className="nl-check__box"
-                                    aria-hidden="true"
-                                >
-                                    <Check />
-                                </span>
-                                <span>
-                                    넣은 뒤 박 격자를 따로 맞춘 노트 선택해 두기
-                                    <span className="nl-metadata block text-nl-subdued">
-                                        그 박의 격자로 맞춰 곡 전체 격자와
-                                        자리가 달라졌거나 영상 위치 그대로 둔
-                                        노트 — 확인 필요 (
-                                        {conversion.gridCheckIds.length.toLocaleString(
-                                            "ko-KR"
-                                        )}
-                                        개)
-                                    </span>
-                                </span>
-                            </label>
+                            <Checkbox
+                                checked={selectCenter}
+                                onChange={(event) =>
+                                    setSelectCenter(event.target.checked)
+                                }
+                                label={
+                                    <>
+                                        넣은 뒤 손을 추정한 가운데(12~16번 칸)
+                                        노트 선택해 두기
+                                        <span className="nl-metadata block text-nl-subdued">
+                                            {conversion.handKnownIds.length > 0
+                                                ? `손은 영상에서 읽음 ${conversion.handKnownIds.length.toLocaleString("ko-KR")}개 · 나머지는 칸 위치로 추정`
+                                                : "손은 칸 위치로 추정"}{" "}
+                                            — 가운데는 확인 필요 (
+                                            {conversion.handUncertainIds.length.toLocaleString(
+                                                "ko-KR"
+                                            )}
+                                            개)
+                                        </span>
+                                    </>
+                                }
+                            />
+                            <Checkbox
+                                checked={selectGridCheck}
+                                onChange={(event) =>
+                                    setSelectGridCheck(event.target.checked)
+                                }
+                                label={
+                                    <>
+                                        넣은 뒤 박 격자를 따로 맞춘 노트 선택해
+                                        두기
+                                        <span className="nl-metadata block text-nl-subdued">
+                                            그 박의 격자로 맞춰 곡 전체 격자와
+                                            자리가 달라졌거나 영상 위치 그대로
+                                            둔 노트 — 확인 필요 (
+                                            {conversion.gridCheckIds.length.toLocaleString(
+                                                "ko-KR"
+                                            )}
+                                            개)
+                                        </span>
+                                    </>
+                                }
+                            />
                         </Section>
 
                         {hasDraft && plan && diff ? (
@@ -1431,37 +1395,30 @@ export default function Vid2bmapImportPanel({
                                 )}
 
                                 {plan.newSection.length > 0 ? (
-                                    <label className="nl-check nl-control">
-                                        <input
-                                            type="checkbox"
-                                            checked={includeNewSection}
-                                            onChange={(event) =>
-                                                setIncludeNewSection(
-                                                    event.target.checked
-                                                )
-                                            }
-                                        />
-                                        <span
-                                            className="nl-check__box"
-                                            aria-hidden="true"
-                                        >
-                                            <Check />
-                                        </span>
-                                        <span>
-                                            초안 뒤 새 구간{" "}
-                                            {plan.newSection.length.toLocaleString(
-                                                "ko-KR"
-                                            )}
-                                            개 넣기
-                                            <span className="nl-metadata block text-nl-subdued">
-                                                {chartPositionLabel(
-                                                    plan.newSection[0].tick,
-                                                    timingPoints
+                                    <Checkbox
+                                        checked={includeNewSection}
+                                        onChange={(event) =>
+                                            setIncludeNewSection(
+                                                event.target.checked
+                                            )
+                                        }
+                                        label={
+                                            <>
+                                                초안 뒤 새 구간{" "}
+                                                {plan.newSection.length.toLocaleString(
+                                                    "ko-KR"
                                                 )}
-                                                부터
-                                            </span>
-                                        </span>
-                                    </label>
+                                                개 넣기
+                                                <span className="nl-metadata block text-nl-subdued">
+                                                    {chartPositionLabel(
+                                                        plan.newSection[0].tick,
+                                                        timingPoints
+                                                    )}
+                                                    부터
+                                                </span>
+                                            </>
+                                        }
+                                    />
                                 ) : null}
                             </Section>
                         ) : null}

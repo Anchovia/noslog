@@ -2,7 +2,6 @@
 
 import {
     ArrowLeft,
-    Check,
     Clock3,
     Download,
     Eye,
@@ -91,7 +90,10 @@ import { useChartAudio } from "./useChartAudio";
 import WaveformTimeline from "./waveformTimeline";
 import ActionButton from "@/components/ui/action-button";
 import { foundationButtonClass } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import IconButton from "@/components/ui/icon-button";
 import { cn } from "@/lib/cn";
+import { useStoredValue } from "@/lib/hooks/use-stored-value";
 
 interface ChartEditorRevision {
     id: number;
@@ -157,27 +159,7 @@ const noteToolShortcuts: Record<ChartNoteType, number> = {
     trill: 5,
 };
 
-function subscribePianoVisibility(onStoreChange: () => void) {
-    window.addEventListener("storage", onStoreChange);
-    window.addEventListener(PIANO_VISIBILITY_CHANGE_EVENT, onStoreChange);
-    return () => {
-        window.removeEventListener("storage", onStoreChange);
-        window.removeEventListener(
-            PIANO_VISIBILITY_CHANGE_EVENT,
-            onStoreChange
-        );
-    };
-}
-
-function getPianoVisibilitySnapshot() {
-    return (
-        window.localStorage.getItem(PIANO_VISIBILITY_STORAGE_KEY) !== "false"
-    );
-}
-
-function getServerPianoVisibilitySnapshot() {
-    return true;
-}
+const parsePianoVisibility = (raw: string | null) => raw !== "false";
 
 function safeFileName(value: string) {
     return value
@@ -232,22 +214,17 @@ function EditorButton({
     onClick: () => void;
 }) {
     return (
-        <button
-            type="button"
-            aria-label={label}
+        <IconButton
+            label={label}
             title={label}
             disabled={disabled}
             onClick={onClick}
-            className={cn(
-                foundationButtonClass({
-                    variant: "secondary",
-                    size: "icon-sm",
-                }),
-                "shrink-0"
-            )}
+            variant="secondary"
+            size="compact"
+            className="shrink-0"
         >
             {children}
-        </button>
+        </IconButton>
     );
 }
 
@@ -347,10 +324,10 @@ function ChartTimingEditorWorkspace({
     const [noteTool, setNoteTool] = useState<NoteEditorTool>("select");
     const [noteHand, setNoteHand] = useState<ChartHand>("left");
     const [noteWidth, setNoteWidth] = useState(2);
-    const pianoVisible = useSyncExternalStore(
-        subscribePianoVisibility,
-        getPianoVisibilitySnapshot,
-        getServerPianoVisibilitySnapshot
+    const [pianoVisible, updatePianoVisibility] = useStoredValue(
+        PIANO_VISIBILITY_STORAGE_KEY,
+        PIANO_VISIBILITY_CHANGE_EVENT,
+        parsePianoVisibility
     );
     const {
         fileName,
@@ -364,14 +341,6 @@ function ChartTimingEditorWorkspace({
     } = useChartAudio(metronomeVolume);
 
     const hasUnsavedChanges = changeSerial > persistedSerial;
-
-    const updatePianoVisibility = useCallback((visible: boolean) => {
-        window.localStorage.setItem(
-            PIANO_VISIBILITY_STORAGE_KEY,
-            String(visible)
-        );
-        window.dispatchEvent(new Event(PIANO_VISIBILITY_CHANGE_EVENT));
-    }, []);
 
     const validateCurrentDocument = useCallback(() => {
         const parsed = chartDocumentSchema.safeParse(store.getState().document);
@@ -1479,39 +1448,31 @@ function ChartTimingEditorWorkspace({
                             </dl>
                         ) : null}
                         <div className="nl-editor-floating absolute top-nl-12 left-nl-12 flex items-center gap-nl-4 rounded-nl-large bg-nl-elevated p-nl-4 shadow-nl-overlay">
-                            <button
-                                type="button"
+                            <IconButton
+                                size="compact"
                                 onClick={() =>
                                     setPixelsPerSecond((value) =>
                                         Math.max(60, value - 30)
                                     )
                                 }
-                                className={foundationButtonClass({
-                                    variant: "ghost",
-                                    size: "icon-sm",
-                                })}
-                                aria-label={t("editor.zoomOut")}
+                                label={t("editor.zoomOut")}
                             >
                                 −
-                            </button>
+                            </IconButton>
                             <span className="nl-metadata w-nl-64 text-center text-nl-subdued">
                                 {pixelsPerSecond}px/s
                             </span>
-                            <button
-                                type="button"
+                            <IconButton
+                                size="compact"
                                 onClick={() =>
                                     setPixelsPerSecond((value) =>
                                         Math.min(420, value + 30)
                                     )
                                 }
-                                className={foundationButtonClass({
-                                    variant: "ghost",
-                                    size: "icon-sm",
-                                })}
-                                aria-label={t("editor.zoomIn")}
+                                label={t("editor.zoomIn")}
                             >
                                 +
-                            </button>
+                            </IconButton>
                         </div>
                     </main>
 
@@ -1640,19 +1601,14 @@ function ChartTimingEditorWorkspace({
                             </select>
                         </label>
 
-                        <label className="nl-check nl-control nl-hover-layer rounded-nl-control px-nl-8">
-                            <input
-                                type="checkbox"
-                                checked={metronomeEnabled}
-                                onChange={(event) =>
-                                    setMetronomeEnabled(event.target.checked)
-                                }
-                            />
-                            <span className="nl-check__box" aria-hidden="true">
-                                <Check />
-                            </span>
-                            {t("chart.metronome")}
-                        </label>
+                        <Checkbox
+                            className="nl-hover-layer rounded-nl-control px-nl-8"
+                            checked={metronomeEnabled}
+                            onChange={(event) =>
+                                setMetronomeEnabled(event.target.checked)
+                            }
+                            label={t("chart.metronome")}
+                        />
 
                         <label className="flex h-nl-32 items-center gap-nl-8 rounded-nl-control border-nl-stroke border-nl-divider px-nl-8">
                             <Volume2
@@ -1678,19 +1634,14 @@ function ChartTimingEditorWorkspace({
                             </span>
                         </label>
 
-                        <label className="nl-check nl-control nl-hover-layer rounded-nl-control px-nl-8">
-                            <input
-                                type="checkbox"
-                                checked={pianoVisible}
-                                onChange={(event) =>
-                                    updatePianoVisibility(event.target.checked)
-                                }
-                            />
-                            <span className="nl-check__box" aria-hidden="true">
-                                <Check />
-                            </span>
-                            {t("editor.piano")}
-                        </label>
+                        <Checkbox
+                            className="nl-hover-layer rounded-nl-control px-nl-8"
+                            checked={pianoVisible}
+                            onChange={(event) =>
+                                updatePianoVisibility(event.target.checked)
+                            }
+                            label={t("editor.piano")}
+                        />
 
                         {audioError ? (
                             <span className="nl-editor-error nl-metadata ml-auto truncate text-nl-error">

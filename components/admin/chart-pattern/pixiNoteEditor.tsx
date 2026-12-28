@@ -837,11 +837,13 @@ export default function PixiNoteEditor({
         };
     }
 
+    // 노트와 점을 집을 때 tick 위아래로 허용하는 여유입니다.
+    const hitPadding = Math.max(
+        1,
+        Math.round(((document.ticksPerQuarter * 4) / snapDivisor) * 0.4)
+    );
+
     function findNoteAt(position: PointerPosition) {
-        const hitPadding = Math.max(
-            1,
-            Math.round(((document.ticksPerQuarter * 4) / snapDivisor) * 0.4)
-        );
         return [...document.notes]
             .reverse()
             .find((note) =>
@@ -859,10 +861,6 @@ export default function PixiNoteEditor({
         position: PointerPosition,
         includeOutside = false
     ) {
-        const hitPadding = Math.max(
-            1,
-            Math.round(((document.ticksPerQuarter * 4) / snapDivisor) * 0.4)
-        );
         if (Math.abs(position.tick - note.tick) > hitPadding) return null;
 
         return getChartNoteHorizontalResizeHandle(
@@ -962,10 +960,6 @@ export default function PixiNoteEditor({
     }
 
     function findControlPointAt(note: ChartNote, lane: number, tick: number) {
-        const hitPadding = Math.max(
-            1,
-            Math.round(((document.ticksPerQuarter * 4) / snapDivisor) * 0.4)
-        );
         return note.points.findIndex((point) => {
             const pointTick = note.tick + point.tickOffset;
             return (

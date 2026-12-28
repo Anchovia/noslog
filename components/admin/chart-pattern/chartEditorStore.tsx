@@ -31,22 +31,10 @@ interface ChartImportPreview {
 }
 export type ChartPlaybackRate = 0.25 | 0.5 | 0.75 | 1 | 1.5 | 2;
 
-type HistoryEntry =
-    | {
-          kind: "timing";
-          before: ChartTimingPoint[];
-          after: ChartTimingPoint[];
-      }
-    | {
-          kind: "document";
-          before: ChartDocument;
-          after: ChartDocument;
-      }
-    | {
-          kind: "notes";
-          before: ChartNote[];
-          after: ChartNote[];
-      };
+interface HistoryEntry {
+    before: ChartDocument;
+    after: ChartDocument;
+}
 
 interface ChartEditorState {
     /** 검토 모드와 검토 요청 중인 초안에서는 고치는 동작을 모두 막습니다. */
@@ -113,21 +101,23 @@ function pushHistory(stack: HistoryEntry[], entry: HistoryEntry) {
     return [...stack.slice(-99), entry];
 }
 
-function applyHistoryDocument(
-    current: ChartDocument,
-    entry: HistoryEntry,
-    direction: "before" | "after"
-) {
-    if (entry.kind === "document") return entry[direction];
-    if (entry.kind === "notes") {
-        return {
-            ...current,
-            notes: entry[direction],
-        };
-    }
+function markDirty(state: ChartEditorState) {
     return {
-        ...current,
-        timingPoints: entry[direction],
+        changeSerial: state.changeSerial + 1,
+        saveStatus: "idle" as const,
+        saveMessage: null,
+    };
+}
+
+function commit(state: ChartEditorState, document: ChartDocument) {
+    return {
+        document,
+        ...markDirty(state),
+        undoStack: pushHistory(state.undoStack, {
+            before: state.document,
+            after: document,
+        }),
+        redoStack: [],
     };
 }
 
@@ -194,18 +184,7 @@ function createChartEditorStore(input: CreateChartEditorStoreInput) {
             ) {
                 return;
             }
-            set({
-                document: { ...state.document, timingPoints: next },
-                changeSerial: state.changeSerial + 1,
-                saveStatus: "idle",
-                saveMessage: null,
-                undoStack: pushHistory(state.undoStack, {
-                    kind: "timing",
-                    before: state.document.timingPoints,
-                    after: next,
-                }),
-                redoStack: [],
-            });
+            set(commit(state, { ...state.document, timingPoints: next }));
         },
         replaceNotes: (notes, selectedNoteIds) => {
             const state = get();
@@ -235,42 +214,24 @@ function createChartEditorStore(input: CreateChartEditorStoreInput) {
             }
             const existingIds = new Set(notes.map((note) => note.id));
             set({
-                document: { ...state.document, notes },
+                ...commit(state, { ...state.document, notes }),
                 selectedNoteIds: (selectedNoteIds === undefined
                     ? state.selectedNoteIds
                     : selectedNoteIds
                 ).filter((id) => existingIds.has(id)),
-                changeSerial: state.changeSerial + 1,
-                saveStatus: "idle",
-                saveMessage: null,
-                undoStack: pushHistory(state.undoStack, {
-                    kind: "notes",
-                    before: state.document.notes,
-                    after: notes,
-                }),
-                redoStack: [],
             });
         },
         replaceDocument: (document) => {
             if (get().readOnly) return;
             const state = get();
             set({
-                document,
+                ...commit(state, document),
                 selectedTimingPointId: document.timingPoints[0].id,
                 selectedNoteIds: [],
                 currentTimeMs: Math.min(
                     state.currentTimeMs,
                     getChartEditorNavigationDurationMs(document)
                 ),
-                changeSerial: state.changeSerial + 1,
-                saveStatus: "idle",
-                saveMessage: null,
-                undoStack: pushHistory(state.undoStack, {
-                    kind: "document",
-                    before: state.document,
-                    after: document,
-                }),
-                redoStack: [],
             });
         },
         setDurationMs: (durationMs) => {
@@ -278,19 +239,7 @@ function createChartEditorStore(input: CreateChartEditorStoreInput) {
             const state = get();
             const rounded = Math.max(0, Math.round(durationMs));
             if (state.document.durationMs === rounded) return;
-            const next = { ...state.document, durationMs: rounded };
-            set({
-                document: next,
-                changeSerial: state.changeSerial + 1,
-                saveStatus: "idle",
-                saveMessage: null,
-                undoStack: pushHistory(state.undoStack, {
-                    kind: "document",
-                    before: state.document,
-                    after: next,
-                }),
-                redoStack: [],
-            });
+            set(commit(state, { ...state.document, durationMs: rounded }));
         },
         undo: () => {
             if (get().readOnly) return;
@@ -298,11 +247,9 @@ function createChartEditorStore(input: CreateChartEditorStoreInput) {
             const entry = state.undoStack.at(-1);
             if (!entry) return;
             set({
-                document: applyHistoryDocument(state.document, entry, "before"),
+                document: entry.before,
                 selectedNoteIds: [],
-                changeSerial: state.changeSerial + 1,
-                saveStatus: "idle",
-                saveMessage: null,
+                ...markDirty(state),
                 undoStack: state.undoStack.slice(0, -1),
                 redoStack: pushHistory(state.redoStack, entry),
             });
@@ -313,11 +260,9 @@ function createChartEditorStore(input: CreateChartEditorStoreInput) {
             const entry = state.redoStack.at(-1);
             if (!entry) return;
             set({
-                document: applyHistoryDocument(state.document, entry, "after"),
+                document: entry.after,
                 selectedNoteIds: [],
-                changeSerial: state.changeSerial + 1,
-                saveStatus: "idle",
-                saveMessage: null,
+                ...markDirty(state),
                 undoStack: pushHistory(state.undoStack, entry),
                 redoStack: state.redoStack.slice(0, -1),
             });
