@@ -53,7 +53,6 @@ export default function ProfilePlayRow({
                     index={play.musicIndex}
                     title={play.title}
                     background={play.background}
-                    appearance="foundation"
                     className="nl-profile-play-row__jacket"
                 />
                 <span

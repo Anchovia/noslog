@@ -72,7 +72,6 @@ export default function ExamList({
                                                         (index, order) => (
                                                             <MusicJacket
                                                                 key={`${order}-${index}`}
-                                                                appearance="foundation"
                                                                 index={index}
                                                                 background={
                                                                     null
@@ -91,7 +90,6 @@ export default function ExamList({
                                             ) : null}
                                             {cover ? (
                                                 <MusicJacket
-                                                    appearance="foundation"
                                                     index={cover}
                                                     background={null}
                                                     title={identity.title}

@@ -389,7 +389,6 @@ export default function ChartSheetViewer({
                             index={jacket.index}
                             background={jacket.background}
                             title={title}
-                            appearance="foundation"
                             className="nl-chart-info__jacket"
                         />
                     ) : null}
@@ -585,7 +584,6 @@ export default function ChartSheetViewer({
                                 index={jacket.index}
                                 background={jacket.background}
                                 title={title}
-                                appearance="foundation"
                             />
                         </span>
                     ) : null}
@@ -599,7 +597,6 @@ export default function ChartSheetViewer({
                             index={jacket.index}
                             background={jacket.background}
                             title={title}
-                            appearance="foundation"
                             className="nl-chart-viewer__jacket"
                         />
                     ) : null}
@@ -635,7 +632,6 @@ export default function ChartSheetViewer({
                             index={jacket.index}
                             background={jacket.background}
                             title={title}
-                            appearance="foundation"
                             className="nl-chart-viewer__compact-jacket"
                         />
                     ) : null}

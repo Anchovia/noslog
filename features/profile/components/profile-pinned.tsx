@@ -61,7 +61,6 @@ export default function ProfilePinned({
                                 index={play.musicIndex}
                                 title={play.title}
                                 background={play.background}
-                                appearance="foundation"
                                 className="nl-profile-pinned__jacket"
                             />
                         );
@@ -78,7 +77,6 @@ export default function ProfilePinned({
                                         index={play.musicIndex}
                                         title={play.title}
                                         background={play.background}
-                                        appearance="foundation"
                                     />
                                 </span>
                                 <IntentLink

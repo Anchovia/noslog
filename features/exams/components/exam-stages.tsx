@@ -57,7 +57,6 @@ function StageRow({
                 index={stage.musicIndex}
                 background={null}
                 title={stage.title}
-                appearance="foundation"
                 className="nl-exam-stage__jacket"
                 fallback={<span />}
             >

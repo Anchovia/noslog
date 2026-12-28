@@ -81,7 +81,6 @@ export default function MusicResultCard({
                 index={music.index}
                 background={music.background}
                 title={music.title}
-                appearance="foundation"
             >
                 <span
                     className="nl-jacket__category nl-tag-label"

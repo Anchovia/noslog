@@ -43,7 +43,6 @@ export default function BingoCatalogCard({
             </span>
             <span className="nl-bingo-card__main">
                 <MusicJacket
-                    appearance="foundation"
                     index={item.musicIndex}
                     background={item.background}
                     title={item.title}

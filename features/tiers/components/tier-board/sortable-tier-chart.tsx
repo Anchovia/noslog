@@ -50,6 +50,7 @@ export default function SortableTierChart({
             {...listeners}
         >
             <MusicJacket
+                appearance="legacy"
                 index={entry.chart.music.index}
                 background={entry.chart.music.background}
                 title={entry.chart.music.title}

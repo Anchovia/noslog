@@ -83,6 +83,7 @@ export default function TierChartSearch({
                                   )}
                               >
                                   <MusicJacket
+                                      appearance="legacy"
                                       index={chart.musicIndex}
                                       background={chart.jacket}
                                       title={chart.title}

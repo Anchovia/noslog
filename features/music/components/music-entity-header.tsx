@@ -303,7 +303,6 @@ export default function MusicEntityHeader({
                     index={music.index}
                     title={music.title}
                     background={music.background}
-                    appearance="foundation"
                 />
                 {/* 제목과 번역과 아티스트는 모두 한 줄이고 넘치면 끝을 흐리게 하며 누르면 모두 펼칩니다. 등급은 제목 한 줄 높이(32)로 제목 글자 끝 8 뒤에 두고 펼치면 숨깁니다. */}
                 <div
