@@ -25,50 +25,10 @@ const localeTexts = (rows: { locale: string; text?: string }[]) =>
             .map((row) => [row.locale, row.text ?? ""])
     ) as Partial<Record<Locale, string>>;
 
-/** 글쓰기 화면이 쓰는 값입니다. 저장된 투표를 만들기 창 모양으로 돌려줍니다. */
-export async function getPollInput(owner: PollOwner) {
-    // 이벤트 투표는 getOwnEvent로 작성자를 확인한 뒤에 부릅니다. 공지 투표는 미공개도 돌려주므로 여기서 막습니다.
-    if ("announcementId" in owner) await requireAdmin();
-    const poll = await db.poll.findFirst({
-        where: owner,
-        include: {
-            translations: true,
-            options: {
-                orderBy: { position: "asc" },
-                include: {
-                    translations: true,
-                    _count: { select: { votes: true } },
-                },
-            },
-            _count: { select: { votes: true } },
-        },
-    });
-    if (!poll) return null;
-    return {
-        id: poll.id,
-        votes: poll._count.votes,
-        input: {
-            question: localeTexts(
-                poll.translations.map((row) => ({
-                    locale: row.locale,
-                    text: row.question,
-                }))
-            ),
-            options: poll.options.map((option) => ({
-                id: option.id,
-                text: localeTexts(option.translations),
-            })),
-            multiple: poll.multiple,
-            maxChoices: poll.maxChoices,
-            closesAt: poll.closesAt
-                ? poll.closesAt.toISOString().slice(0, 10)
-                : null,
-            results: poll.results,
-            showVoters: poll.showVoters,
-            allowAddOptions: poll.allowAddOptions,
-        } satisfies PollInput,
-    };
-}
+const questionTexts = (rows: { locale: string; question: string }[]) =>
+    localeTexts(
+        rows.map(({ locale, question }) => ({ locale, text: question }))
+    );
 
 export type PollSaveError =
     | "invalid"
@@ -97,12 +57,7 @@ const findPollForSave = (tx: Tx, owner: PollOwner) =>
 const savedPollShape = (
     current: NonNullable<Awaited<ReturnType<typeof findPollForSave>>>
 ) => ({
-    question: localeTexts(
-        current.translations.map((row) => ({
-            locale: row.locale,
-            text: row.question,
-        }))
-    ),
+    question: questionTexts(current.translations),
     multiple: current.multiple,
     maxChoices: current.maxChoices,
     results: current.results,
@@ -113,6 +68,24 @@ const savedPollShape = (
     })),
     allowAddOptions: current.allowAddOptions,
 });
+
+/** 글쓰기 화면이 쓰는 값입니다. 저장된 투표를 만들기 창 모양으로 돌려줍니다. */
+export async function getPollInput(owner: PollOwner) {
+    // 이벤트 투표는 getOwnEvent로 작성자를 확인한 뒤에 부릅니다. 공지 투표는 미공개도 돌려주므로 여기서 막습니다.
+    if ("announcementId" in owner) await requireAdmin();
+    const poll = await findPollForSave(db, owner);
+    if (!poll) return null;
+    return {
+        id: poll.id,
+        votes: poll._count.votes,
+        input: {
+            ...savedPollShape(poll),
+            closesAt: poll.closesAt
+                ? poll.closesAt.toISOString().slice(0, 10)
+                : null,
+        } satisfies PollInput,
+    };
+}
 
 /**
  * 글을 저장할 때 투표도 함께 저장합니다.
@@ -309,15 +282,7 @@ export async function getPublicPoll(
     }));
     return {
         id: poll.id,
-        question: pickLocaleText(
-            localeTexts(
-                poll.translations.map((row) => ({
-                    locale: row.locale,
-                    text: row.question,
-                }))
-            ),
-            locale
-        ),
+        question: pickLocaleText(questionTexts(poll.translations), locale),
         multiple: poll.multiple,
         maxChoices: poll.maxChoices,
         closesAt: poll.closesAt?.toISOString() ?? null,
