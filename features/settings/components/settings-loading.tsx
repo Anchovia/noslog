@@ -345,25 +345,23 @@ function MusecatDetail({ t }: { t: Translate }) {
 
 function AccountRows({ t }: { t: Translate }) {
     return (
-        <>
-            <div className="nl-settings__zone">
-                <div className="nl-settings__rows">
-                    <div className="nl-settings__row nl-focus-inset nl-forced-press">
-                        <span className="nl-settings__row-copy">
-                            <span className="nl-control">
-                                {t("settings.deleteTitle")}
-                            </span>
-                            <span className="nl-metadata nl-muted">
-                                {t("settings.deleteDescription")}{" "}
-                                {t("settings.deleteIrreversible")}
-                            </span>
+        <div className="nl-settings__zone">
+            <div className="nl-settings__rows">
+                <div className="nl-settings__row nl-focus-inset nl-forced-press">
+                    <span className="nl-settings__row-copy">
+                        <span className="nl-control">
+                            {t("settings.deleteTitle")}
                         </span>
-                        <ChevronRight className="nl-settings__row-chevron" />
-                    </div>
+                        <span className="nl-metadata nl-muted">
+                            {t("settings.deleteDescription")}{" "}
+                            {t("settings.deleteIrreversible")}
+                        </span>
+                    </span>
+                    <ChevronRight className="nl-settings__row-chevron" />
                 </div>
-                <p className="nl-control">{t("footer.privacy")}</p>
             </div>
-        </>
+            <p className="nl-control">{t("footer.privacy")}</p>
+        </div>
     );
 }
 

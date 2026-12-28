@@ -54,16 +54,13 @@ export default function AvatarCropDialog({
             URL.revokeObjectURL(url);
         };
     }, [file, t]);
-    const bounds = () => {
-        const scale =
-            (diameter / Math.min(dimensions.width, dimensions.height)) * zoom;
-        return {
-            x: (dimensions.width * scale - diameter) / 2,
-            y: (dimensions.height * scale - diameter) / 2,
-            scale,
-        };
+    const scale =
+        (diameter / Math.min(dimensions.width, dimensions.height)) * zoom;
+    const limits = {
+        x: (dimensions.width * scale - diameter) / 2,
+        y: (dimensions.height * scale - diameter) / 2,
+        scale,
     };
-    const limits = bounds();
     const x = Math.max(-limits.x, Math.min(limits.x, position.x));
     const y = Math.max(-limits.y, Math.min(limits.y, position.y));
     useEffect(() => {
