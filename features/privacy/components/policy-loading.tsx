@@ -66,7 +66,7 @@ export default async function PolicyLoading({
             </header>
             <PrivacyContents
                 title={contents}
-                idPrefix={kind === "developer" ? "developer" : kind}
+                idPrefix={kind}
                 sections={sections}
             />
             <div className="nl-privacy-prose nl-body" aria-hidden="true">

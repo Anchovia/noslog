@@ -44,7 +44,6 @@ export const privacyCopySchema = z.object({
     title: z.string(),
     dates: z.string(),
     contents: z.string(),
-    detailLabel: z.string(),
     settingsLogin: z.string(),
     historyLink: z.string(),
     sections: z
