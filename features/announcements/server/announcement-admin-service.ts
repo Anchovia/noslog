@@ -126,9 +126,7 @@ function resolveSchedule(input: AnnouncementValues, publishedAt: Date | null) {
 function translationRows(input: AnnouncementValues) {
     return ANNOUNCEMENT_LOCALES.map((locale) => ({
         locale,
-        title: input.translations[locale].title,
-        content: input.translations[locale].content,
-        bannerUrl: input.translations[locale].bannerUrl,
+        ...input.translations[locale],
     }));
 }
 
