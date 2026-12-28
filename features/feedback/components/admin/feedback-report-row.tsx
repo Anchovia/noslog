@@ -20,7 +20,7 @@ import type { AdminFeedbackReport } from "@/features/feedback/types/feedback-adm
 import useActionToast from "@/lib/hooks/use-action-toast";
 
 // 표 칸에는 첫 줄만 보여 주고 전체 본문은 서랍에서 봅니다.
-function firstLine(text: string) {
+export function firstLine(text: string) {
     const line = text.split("\n")[0] ?? "";
     return line.length > 60 ? `${line.slice(0, 60)}…` : line;
 }
