@@ -22,7 +22,10 @@ import {
 import { millisecondsToTick } from "@/lib/chart-pattern/timing";
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 
-import { useChartEditorStore } from "./chartEditorStore";
+import {
+    useChartEditorStore,
+    useChartEditorStoreApi,
+} from "./chartEditorStore";
 import SnapCheckSection from "./snapCheckSection";
 import Button, { foundationButtonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -39,7 +42,7 @@ export default function NoteInspector() {
     // 검토 모드는 읽기 전용이라 입력을 모두 잠급니다.
     const readOnly = useChartEditorStore((state) => state.readOnly);
     const document = useChartEditorStore((state) => state.document);
-    const currentTimeMs = useChartEditorStore((state) => state.currentTimeMs);
+    const store = useChartEditorStoreApi();
     const snapDivisor = useChartEditorStore((state) => state.snapDivisor);
     const selectedNoteIds = useChartEditorStore(
         (state) => state.selectedNoteIds
@@ -216,7 +219,7 @@ export default function NoteInspector() {
         }
         const currentTick = Math.round(
             millisecondsToTick(
-                currentTimeMs,
+                store.getState().currentTimeMs,
                 document.timingPoints,
                 document.ticksPerQuarter
             )

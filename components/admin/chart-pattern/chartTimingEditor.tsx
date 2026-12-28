@@ -251,6 +251,12 @@ function EditorButton({
     );
 }
 
+function EditorClock() {
+    return formatEditorTime(
+        useChartEditorStore((state) => state.currentTimeMs)
+    );
+}
+
 function ChartTimingEditorWorkspace({
     metadata,
     mode,
@@ -272,7 +278,8 @@ function ChartTimingEditorWorkspace({
     const publishedRevision = useChartEditorStore(
         (state) => state.publishedRevision
     );
-    const currentTimeMs = useChartEditorStore((state) => state.currentTimeMs);
+    // 셸은 시각 값 자체를 구독하지 않습니다. 재생 중 프레임마다 바뀌어 화면 전체를 다시 그리기 때문입니다.
+    const atStart = useChartEditorStore((state) => state.currentTimeMs <= 0);
     const playbackRate = useChartEditorStore((state) => state.playbackRate);
     const snapDivisor = useChartEditorStore((state) => state.snapDivisor);
     const metronomeEnabled = useChartEditorStore(
@@ -1586,13 +1593,13 @@ function ChartTimingEditorWorkspace({
                         </EditorButton>
                         <EditorButton
                             label={t("chart.restart")}
-                            disabled={currentTimeMs <= 0}
+                            disabled={atStart}
                             onClick={() => void seek(0)}
                         >
                             <RotateCcw className="nl-icon-small" />
                         </EditorButton>
                         <span className="nl-admin-number-input nl-metadata text-center font-nl-mono">
-                            {formatEditorTime(currentTimeMs)}
+                            <EditorClock />
                         </span>
 
                         <label className="nl-metadata ml-nl-4 flex items-center gap-nl-4 text-nl-subdued">
