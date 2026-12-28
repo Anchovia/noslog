@@ -16,7 +16,7 @@ vi.mock("@/lib/db", () => ({
 }));
 
 import { proxy } from "@/proxy";
-import { getMaintenanceConfig } from "@/features/recovery/server/maintenance-config";
+import { getMaintenanceConfig } from "@/lib/maintenance-config";
 
 describe("점검 모드", () => {
     const originalMaintenanceMode = process.env.MAINTENANCE_MODE;
