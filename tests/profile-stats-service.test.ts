@@ -14,7 +14,6 @@ import { playTier } from "@/features/profile/server/profile-stats-service";
 import {
     currentStreak,
     getProfileActivity,
-    playDay,
 } from "@/features/profile/server/profile-activity-service";
 
 describe("profile stats", () => {
@@ -33,11 +32,6 @@ describe("profile stats", () => {
 
 describe("profile activity", () => {
     beforeEach(() => vi.clearAllMocks());
-    it("reads play times as Korean dates", () => {
-        expect(playDay("2026/09/19 01:01")).toBe("2026-09-19");
-        expect(playDay("2026-09-18T16:30:00Z")).toBe("2026-09-19");
-        expect(playDay("bad")).toBeNull();
-    });
     it("fills 53 weeks from a Sunday to today and summarises year, month, days played and the longest streak", async () => {
         // 날짜별 수는 DB가 셉니다(자정 앞뒤의 묶음은 DB 테스트가 확인합니다).
         mocks.history.mockResolvedValue([

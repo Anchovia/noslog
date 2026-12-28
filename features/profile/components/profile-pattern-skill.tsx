@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { useTranslations } from "@/components/i18n/locale-provider";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { PATTERN_AXES } from "@/features/music/schemas/community-schema";
@@ -26,6 +28,59 @@ function polygon(ratios: (number | null)[]) {
         .join(" ");
 }
 
+/** 레이더 틀(고리, 축, 축 이름)입니다. 이름을 받으면 그림으로 읽힙니다. */
+function PatternRadar({
+    axes,
+    label,
+    children,
+}: {
+    axes: readonly (typeof PATTERN_AXES)[number][];
+    label?: string;
+    children?: ReactNode;
+}) {
+    const t = useTranslations();
+    return (
+        <svg
+            className="nl-profile-pattern__radar"
+            viewBox="48 0 288 240"
+            role={label ? "img" : undefined}
+            aria-label={label}
+        >
+            {RINGS.map((ratio) => (
+                <polygon
+                    key={ratio}
+                    points={polygon(axes.map(() => ratio * 100))}
+                    data-part="ring"
+                />
+            ))}
+            {axes.map((axis, index) => {
+                const end = point(index, 1);
+                const name = point(index, 1.28);
+                return (
+                    <g key={axis}>
+                        <line
+                            x1={CENTER.x}
+                            y1={CENTER.y}
+                            x2={end.x}
+                            y2={end.y}
+                            data-part="spoke"
+                        />
+                        <text
+                            x={name.x}
+                            y={name.y}
+                            textAnchor="middle"
+                            dominantBaseline="middle"
+                        >
+                            {t(`pattern.axis.${axis}`)}
+                        </text>
+                    </g>
+                );
+            })}
+            {children}
+        </svg>
+    );
+}
+
 export default function ProfilePatternSkillBox({
     skill,
 }: {
@@ -47,42 +102,10 @@ export default function ProfilePatternSkillBox({
                 </p>
             </div>
             <div className="nl-profile-pattern__body">
-                <svg
-                    className="nl-profile-pattern__radar"
-                    viewBox="48 0 288 240"
-                    role="img"
-                    aria-label={t("profile.pattern.title")}
+                <PatternRadar
+                    axes={skill.axes.map((axis) => axis.key)}
+                    label={t("profile.pattern.title")}
                 >
-                    {RINGS.map((ratio) => (
-                        <polygon
-                            key={ratio}
-                            points={polygon(skill.axes.map(() => ratio * 100))}
-                            data-part="ring"
-                        />
-                    ))}
-                    {skill.axes.map((axis, index) => {
-                        const end = point(index, 1);
-                        const label = point(index, 1.28);
-                        return (
-                            <g key={axis.key}>
-                                <line
-                                    x1={CENTER.x}
-                                    y1={CENTER.y}
-                                    x2={end.x}
-                                    y2={end.y}
-                                    data-part="spoke"
-                                />
-                                <text
-                                    x={label.x}
-                                    y={label.y}
-                                    textAnchor="middle"
-                                    dominantBaseline="middle"
-                                >
-                                    {t(`pattern.axis.${axis.key}`)}
-                                </text>
-                            </g>
-                        );
-                    })}
                     <g className="nl-chart-radar">
                         <polygon
                             points={polygon(
@@ -97,7 +120,7 @@ export default function ProfilePatternSkillBox({
                             data-part="peers"
                         />
                     </g>
-                </svg>
+                </PatternRadar>
                 <dl className="nl-profile-pattern__rows">
                     {skill.axes.map((axis) => (
                         <div key={axis.key} className="nl-profile-pattern__row">
@@ -155,43 +178,7 @@ export function ProfilePatternSkillSkeleton() {
                 </p>
             </div>
             <div className="nl-profile-pattern__body">
-                <svg
-                    className="nl-profile-pattern__radar"
-                    viewBox="48 0 288 240"
-                >
-                    {RINGS.map((ratio) => (
-                        <polygon
-                            key={ratio}
-                            points={polygon(
-                                PATTERN_AXES.map(() => ratio * 100)
-                            )}
-                            data-part="ring"
-                        />
-                    ))}
-                    {PATTERN_AXES.map((axis, index) => {
-                        const end = point(index, 1);
-                        const label = point(index, 1.28);
-                        return (
-                            <g key={axis}>
-                                <line
-                                    x1={CENTER.x}
-                                    y1={CENTER.y}
-                                    x2={end.x}
-                                    y2={end.y}
-                                    data-part="spoke"
-                                />
-                                <text
-                                    x={label.x}
-                                    y={label.y}
-                                    textAnchor="middle"
-                                    dominantBaseline="middle"
-                                >
-                                    {t(`pattern.axis.${axis}`)}
-                                </text>
-                            </g>
-                        );
-                    })}
-                </svg>
+                <PatternRadar axes={PATTERN_AXES} />
                 <dl className="nl-profile-pattern__rows">
                     {PATTERN_AXES.map((axis) => (
                         <div key={axis} className="nl-profile-pattern__row">

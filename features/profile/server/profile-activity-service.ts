@@ -2,20 +2,11 @@ import "server-only";
 
 import { profileActivitySchema } from "@/features/profile/schemas/profile-stats-schema";
 import db from "@/lib/db";
-import { formatProfilePlayTime } from "@/lib/profile/profile-play-time";
 
 const DAY = 86_400_000;
 const KST = 9 * 60 * 60 * 1000;
 /** 달력은 53주(1년)이고 첫 열은 일요일부터 시작합니다. */
 const PROFILE_ACTIVITY_WEEKS = 53;
-
-/** 플레이 시각(가져온 문자열, 한국 시각)과 한국 날짜 `YYYY-MM-DD`를 다룹니다. */
-export function playDay(source: string) {
-    const time = formatProfilePlayTime(source, "ko")?.dateTime;
-    return time
-        ? new Date(Date.parse(time) + KST).toISOString().slice(0, 10)
-        : null;
-}
 
 /** 지금 이어지는 연속 플레이 일수를 구합니다. 오늘부터 거꾸로 세고 오늘 아직 안 쳤으면 어제부터 셉니다(오늘은 아직 끊긴 게 아닙니다). */
 export function currentStreak(days: readonly { count: number }[]) {

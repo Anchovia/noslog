@@ -163,6 +163,7 @@ export default function ProfileIdentity({
     const arcade =
         pick(user.preferredArcade?.name, privateFields?.arcade) ??
         concealed(user.hidden_present?.arcade);
+    const { level } = contributionLevel(user.contribution?.points ?? 0);
     const modeSwitch = hasGrades ? (
         <SegmentedControl
             label={t("profile.modeAria")}
@@ -312,8 +313,7 @@ export default function ProfileIdentity({
                             {achievements ? (
                                 <AchievementShowcase summary={achievements} />
                             ) : null}
-                            {contributionLevel(user.contribution?.points ?? 0)
-                                .level ? (
+                            {level ? (
                                 <a
                                     href="#profile-contribution"
                                     className="nl-tag"
@@ -322,11 +322,7 @@ export default function ProfileIdentity({
                                         {t("contribution.label.prefix")}
                                     </span>
                                     Lv.
-                                    {
-                                        contributionLevel(
-                                            user.contribution?.points ?? 0
-                                        ).level
-                                    }
+                                    {level}
                                 </a>
                             ) : null}
                         </ExamBadgeGroup>

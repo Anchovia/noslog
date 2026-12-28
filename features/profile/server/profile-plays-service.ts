@@ -10,7 +10,8 @@ import {
 } from "@/features/profile/schemas/public-profile-schema";
 import {
     getChartRanks,
-    recordPlayedAt,
+    playSelect,
+    toPlayItem,
 } from "@/features/profile/server/profile-records-service";
 import {
     type ProfileVisibility,
@@ -18,30 +19,10 @@ import {
 } from "@/features/profile/server/score-visibility";
 import { calculateUserRating } from "@/features/rankings/server/player-rating-service";
 import db from "@/lib/db";
-import { hasFullComboLamp } from "@/lib/music/clear-mark";
 import { formatKstPlayTime } from "@/lib/profile/player-stats";
 import { BASIC_RATING_MAX } from "@/lib/tiers/basic-rating";
 
 const musicFields = { title: true, background: true } as const;
-const playFields = {
-    id: true,
-    chartId: true,
-    level: true,
-    score: true,
-    rank: true,
-    fcType: true,
-    gradeBasic: true,
-    gradeRecital: true,
-    bestAt: true,
-    // 곡과 난이도는 채보 연결에서 가져옵니다.
-    chart: {
-        select: {
-            musicIdx: true,
-            difficulty: true,
-            music: { select: musicFields },
-        },
-    },
-} as const;
 
 /** 프로필 레이팅(기여 목록, 이력)은 랭킹과 같은 계산 한 벌을 씁니다. 0이면 레이팅이 없는 것으로 봅니다. */
 export function getProfileRating(userId: number, mode: ProfileMode) {
@@ -130,7 +111,7 @@ export async function getPublicProfilePlays(
                 ? []
                 : await db.playData.findMany({
                       where: { userId: userId, [field]: { gt: 0 } },
-                      select: playFields,
+                      select: playSelect,
                       orderBy: [
                           { [field]: "desc" },
                           { score: "desc" },
@@ -150,18 +131,8 @@ export async function getPublicProfilePlays(
             status: "available",
             hasMore: plays.length > PROFILE_BATCH_SIZE,
             items: shown.map((play, index) => ({
-                // 기록 행 번호는 모든 사람이 함께 쓰는 순번이라 처음 기록한 때를 가늠하게 합니다. 줄을 가르는 값은 채보 번호로 줍니다.
-                id: play.chartId,
-                musicIndex: play.chart.musicIdx,
-                title: play.chart.music.title,
-                background: play.chart.music.background,
-                difficulty: play.chart.difficulty,
-                level: play.level,
-                score: play.score,
-                rank: play.rank,
-                fullCombo: hasFullComboLamp(play.fcType),
+                ...toPlayItem(play, activityHidden),
                 contribution: (play[field] ?? 0) / 100,
-                playedAt: activityHidden ? null : recordPlayedAt(play.bestAt),
                 chartRank: ranks.get(play.id) ?? null,
                 position: query.offset + index + 1,
             })),
@@ -185,7 +156,7 @@ export async function getPublicProfilePlays(
                   userId: userId,
                   chartId: { in: selected.map((item) => item.chartId) },
               },
-              select: playFields,
+              select: playSelect,
           })
         : [];
     const byChart = new Map(plays.map((play) => [play.chartId, play]));
@@ -200,21 +171,10 @@ export async function getPublicProfilePlays(
             return play
                 ? [
                       {
-                          id: play.chartId,
-                          musicIndex: play.chart.musicIdx,
-                          title: play.chart.music.title,
-                          background: play.chart.music.background,
-                          difficulty: play.chart.difficulty,
-                          level: play.level,
-                          score: play.score,
-                          rank: play.rank,
-                          fullCombo: hasFullComboLamp(play.fcType),
+                          ...toPlayItem(play, activityHidden),
                           contribution:
                               (item.points / rating.theoreticalMax) *
                               BASIC_RATING_MAX,
-                          playedAt: activityHidden
-                              ? null
-                              : recordPlayedAt(play.bestAt),
                           chartRank: ranks.get(play.id) ?? null,
                       },
                   ]

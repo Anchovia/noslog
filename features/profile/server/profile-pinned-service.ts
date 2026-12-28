@@ -2,32 +2,12 @@ import "server-only";
 
 import type { PinnedRecordInput } from "@/features/profile/schemas/pinned-record-schema";
 import type { ProfilePlay } from "@/features/profile/schemas/public-profile-schema";
-import { recordPlayedAt } from "@/features/profile/server/profile-records-service";
+import {
+    playSelect,
+    toPlayItem,
+} from "@/features/profile/server/profile-records-service";
 import { readProfileVisibility } from "@/features/profile/server/score-visibility";
 import db from "@/lib/db";
-import { hasFullComboLamp } from "@/lib/music/clear-mark";
-
-// 곡과 난이도는 채보 연결에서 가져옵니다(PlayData의 곡 사본 열은 지웁니다)
-const chartMusicSelect = {
-    select: {
-        musicIdx: true,
-        difficulty: true,
-        music: { select: { title: true, background: true } },
-    },
-} as const;
-
-const playSelect = {
-    id: true,
-    chartId: true,
-    level: true,
-    score: true,
-    rank: true,
-    fcType: true,
-    bestAt: true,
-    gradeBasic: true,
-    gradeRecital: true,
-    chart: chartMusicSelect,
-} as const;
 
 type PinnedMode = "basic" | "recital";
 
@@ -74,18 +54,8 @@ export async function getProfilePinnedRecords(
     });
     return {
         items: chosen.map(({ play, comment }): ProfilePinnedRecord => ({
-            // 기록 행 번호는 모든 사람이 함께 쓰는 순번이라 처음 기록한 때를 가늠하게 합니다. 줄을 가르는 값은 채보 번호로 줍니다.
-            id: play.chartId,
-            musicIndex: play.chart.musicIdx,
-            title: play.chart.music.title,
-            background: play.chart.music.background,
-            difficulty: play.chart.difficulty,
-            level: play.level,
-            score: play.score,
-            rank: play.rank,
-            fullCombo: hasFullComboLamp(play.fcType),
+            ...toPlayItem(play, datesHidden),
             contribution: null,
-            playedAt: datesHidden ? null : recordPlayedAt(play.bestAt),
             chartRank: null,
             position: null,
             newBest: false,
