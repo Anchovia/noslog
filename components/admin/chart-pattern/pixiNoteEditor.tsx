@@ -4,6 +4,7 @@ import {
     type PointerEvent as ReactPointerEvent,
     useCallback,
     useEffect,
+    useEffectEvent,
     useMemo,
     useRef,
     useState,
@@ -107,6 +108,8 @@ export default function PixiNoteEditor({
     const hostRef = useRef<HTMLDivElement | null>(null);
     const applicationRef = useRef<Application | null>(null);
     const runtimeRef = useRef<PixiRuntime | null>(null);
+    /** 마지막으로 그린 무대 상자의 크기입니다. */
+    const renderedSizeRef = useRef("");
     const clipboardRef = useRef<ChartNote[]>([]);
     const [rendererReady, setRendererReady] = useState(false);
     const [gesture, setGesture] = useState<NoteGesture | null>(null);
@@ -261,6 +264,7 @@ export default function PixiNoteEditor({
 
         const width = host.clientWidth;
         const height = host.clientHeight;
+        renderedSizeRef.current = `${width}:${height}`;
         if (width <= 0 || height <= 0) return;
         application.renderer.resize(width, height);
         const removed = application.stage.removeChildren();
@@ -521,14 +525,23 @@ export default function PixiNoteEditor({
     ]);
 
     useEffect(() => {
-        if (!rendererReady) return;
-        renderScene();
+        if (rendererReady) renderScene();
+    }, [renderScene, rendererReady]);
+
+    // 관찰자는 한 번만 붙입니다. 그릴 때마다 새로 붙이면 첫 알림이 같은 장면을 한 번 더 그립니다.
+    const renderIfResized = useEffectEvent(() => {
         const host = hostRef.current;
         if (!host) return;
-        const observer = new ResizeObserver(renderScene);
+        const size = `${host.clientWidth}:${host.clientHeight}`;
+        if (renderedSizeRef.current !== size) renderScene();
+    });
+    useEffect(() => {
+        const host = hostRef.current;
+        if (!rendererReady || !host) return;
+        const observer = new ResizeObserver(() => renderIfResized());
         observer.observe(host);
         return () => observer.disconnect();
-    }, [renderScene, rendererReady]);
+    }, [rendererReady]);
 
     const currentSnappedTick = useCallback(
         () =>
