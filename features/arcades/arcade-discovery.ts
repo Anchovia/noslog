@@ -11,6 +11,35 @@ import type {
     ArcadeOrigin,
 } from "@/features/arcades/types/arcade-geography";
 
+// 날짜 형식기는 만드는 비용이 커서 시간대마다 하나만 만듭니다. 잘못된 시간대는 만들 때 예외가 나서 담기지 않습니다.
+function zoneFormatter(options: Intl.DateTimeFormatOptions) {
+    const formatters = new Map<string, Intl.DateTimeFormat>();
+    return (timeZone: string) => {
+        let formatter = formatters.get(timeZone);
+        if (!formatter) {
+            formatter = new Intl.DateTimeFormat("en-CA", {
+                ...options,
+                timeZone,
+            });
+            formatters.set(timeZone, formatter);
+        }
+        return formatter;
+    };
+}
+const zoneDate = zoneFormatter({
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+});
+const zoneDateTime = zoneFormatter({
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+});
+
 export function arcadeOpenState(
     arcade: PublicArcade,
     now: Date
@@ -18,15 +47,7 @@ export function arcadeOpenState(
     // 입력된 영업시간을 그대로 믿습니다. 확인 날짜와 유효 기한은 보지 않습니다(틀리면 이용자 제보로 고칩니다)
     if (!arcade.hours) return "unknown";
     try {
-        const parts = new Intl.DateTimeFormat("en-CA", {
-            timeZone: arcade.timeZone,
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-            hourCycle: "h23",
-        }).formatToParts(now);
+        const parts = zoneDateTime(arcade.timeZone).formatToParts(now);
         const values = Object.fromEntries(
             parts.map(({ type, value }) => [type, value])
         );
@@ -80,12 +101,7 @@ export function arcadeDistance(
 export function arcadeTodayHours(arcade: PublicArcade, now: Date) {
     if (!arcade.hours || arcadeOpenState(arcade, now) === "unknown")
         return undefined;
-    const parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: arcade.timeZone,
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-    }).formatToParts(now);
+    const parts = zoneDate(arcade.timeZone).formatToParts(now);
     const values = Object.fromEntries(
         parts.map(({ type, value }) => [type, value])
     );
@@ -188,12 +204,7 @@ export function arcadeWeekHours(
     if (!arcade.hours && !legacy) return null;
     let start: string;
     try {
-        const parts = new Intl.DateTimeFormat("en-CA", {
-            timeZone: arcade.timeZone,
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-        }).formatToParts(now);
+        const parts = zoneDate(arcade.timeZone).formatToParts(now);
         const values = Object.fromEntries(
             parts.map(({ type, value }) => [type, value])
         );
