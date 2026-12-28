@@ -1,3 +1,5 @@
+import { formatDateInput } from "@/lib/format-date";
+
 /**
  * 기여 등급은 반영되고 처리된 기여의 점수 합으로 Lv.1 부터 6 까지 정합니다. 권한은 열지 않는 보상 라벨입니다.
  * 점수는 곡 정보 반영, 오락실 제보 처리, 기체 확인(하루)이 각 1점이고 채보 공개는 20점입니다.
@@ -81,14 +83,7 @@ export function nameLabelFor(
         : null;
 }
 
-const seoulDateKeyFormatter = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Seoul",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-});
-
 /** 서울 기준 YYYY-MM-DD 날짜 키입니다. */
 export function seoulDateKey(date: Date) {
-    return seoulDateKeyFormatter.format(date);
+    return formatDateInput(date);
 }

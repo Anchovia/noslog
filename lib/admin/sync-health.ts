@@ -25,6 +25,10 @@ interface UserSyncHealthInput {
     noteRateRecords: number;
 }
 
+function isStale(startedAt: Date, now: Date) {
+    return now.getTime() - startedAt.getTime() >= STALE_SYNC_THRESHOLD_MS;
+}
+
 export function getSyncAttemptHealth(
     input: SyncAttemptHealthInput,
     now = new Date()
@@ -34,11 +38,7 @@ export function getSyncAttemptHealth(
     }
 
     if (input.status === "processing") {
-        const isStale =
-            now.getTime() - input.startedAt.getTime() >=
-            STALE_SYNC_THRESHOLD_MS;
-
-        return isStale
+        return isStale(input.startedAt, now)
             ? { label: "처리 지연", tone: "warning", needsAttention: true }
             : {
                   label: "처리 중",
@@ -78,11 +78,7 @@ export function getUserSyncHealth(
     }
 
     if (input.latestStatus === "processing") {
-        const isStale =
-            now.getTime() - input.latestStartedAt.getTime() >=
-            STALE_SYNC_THRESHOLD_MS;
-
-        return isStale
+        return isStale(input.latestStartedAt, now)
             ? { label: "동기화 지연", tone: "warning", needsAttention: true }
             : {
                   label: "동기화 중",

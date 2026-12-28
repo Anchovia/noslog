@@ -1,3 +1,17 @@
+/** 글자 역할 값은 tokens/typography.css의 `.noslog-ui` 블록과 같습니다. 모든 언어가 같은 값이라 라틴과 CJK가 같습니다. */
+const TYPE_ROLE = {
+    pageTitleSize: 24,
+    pageTitleLineHeight: 32,
+    sectionTitleSize: 18,
+    sectionTitleLineHeight: 24,
+    lineHeightUi: 20,
+    lineHeightBody: 22,
+    dialogTitleLineHeight: 28,
+    trackingDetailEm: 0,
+    weightStrong: 700,
+    weightHeading: 700,
+} as const;
+
 /**
  * CSS 변수를 읽지 못하는 그림(공유 카드 이미지, 캔버스)이 쓰는 토큰 값으로, `app/styles/tokens/`의 값을 옮긴 것입니다.
  * 토큰을 바꾸면 여기도 같이 바꿉니다. DOM이 있는 곳은 `readTokenPixels`로 토큰을 직접 읽습니다.
@@ -59,31 +73,5 @@ export const TOKEN_VALUES = {
         default: 1,
         strong: 2,
     },
-    /** 글자 역할 값은 tokens/typography.css의 `.noslog-ui` 블록과 같습니다. 모든 언어가 같은 값이라 라틴과 CJK가 같습니다. */
-    typeRole: {
-        latin: {
-            pageTitleSize: 24,
-            pageTitleLineHeight: 32,
-            sectionTitleSize: 18,
-            sectionTitleLineHeight: 24,
-            lineHeightUi: 20,
-            lineHeightBody: 22,
-            dialogTitleLineHeight: 28,
-            trackingDetailEm: 0,
-            weightStrong: 700,
-            weightHeading: 700,
-        },
-        cjk: {
-            pageTitleSize: 24,
-            pageTitleLineHeight: 32,
-            sectionTitleSize: 18,
-            sectionTitleLineHeight: 24,
-            lineHeightUi: 20,
-            lineHeightBody: 22,
-            dialogTitleLineHeight: 28,
-            trackingDetailEm: 0,
-            weightStrong: 700,
-            weightHeading: 700,
-        },
-    },
+    typeRole: { latin: TYPE_ROLE, cjk: TYPE_ROLE },
 } as const;
