@@ -4,9 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { revalidatePath, updateTag } from "next/cache";
 
 import type { NameLabel } from "@/features/contributions/contribution-level";
-import { CONTRIBUTION_POINTS } from "@/features/contributions/contribution-level";
 import {
-    type ChartDraftStatus,
     draftReviewSchema,
     userDraftDocumentSchema,
 } from "@/features/contributions/schemas/chart-draft-schema";
@@ -17,6 +15,7 @@ import {
     toMyDraft,
 } from "@/features/contributions/server/chart-draft-service";
 import {
+    contributionAwardQuery,
     getNameLabels,
     refreshContributionViews,
 } from "@/features/contributions/server/contribution-point-service";
@@ -37,16 +36,13 @@ class DraftAlreadyReviewedError extends Error {}
 
 export interface AdminChartDraft {
     id: number;
-    status: ChartDraftStatus;
     submittedAt: Date | null;
     reviewedAt: Date | null;
     noteCount: number;
     /** 공개본과 다른 노트 수입니다(더하고 뺀 것의 합). 공개본이 없으면 null 입니다(새 채보) */
     changedNotes: number | null;
-    publishedNoteCount: number | null;
     user: { id: number; username: string | null; label: NameLabel | null };
     chart: {
-        id: number;
         difficulty: string;
         level: number;
         musicIndex: string;
@@ -91,14 +87,12 @@ export async function listChartDraftsForReview(
         ...range,
         select: {
             id: true,
-            status: true,
             content: true,
             submittedAt: true,
             reviewedAt: true,
             user: { select: { id: true, username: true } },
             chart: {
                 select: {
-                    id: true,
                     difficulty: true,
                     level: true,
                     musicIdx: true,
@@ -123,19 +117,14 @@ export async function listChartDraftsForReview(
         return [
             {
                 id: row.id,
-                status: row.status,
                 submittedAt: row.submittedAt,
                 reviewedAt: row.reviewedAt,
                 noteCount: document.data.notes.length,
                 changedNotes: published.success
                     ? changedNoteCount(document.data, published.data)
                     : null,
-                publishedNoteCount: published.success
-                    ? published.data.notes.length
-                    : null,
                 user: { ...row.user, label: labels.get(row.user.id) ?? null },
                 chart: {
-                    id: row.chart.id,
                     difficulty: row.chart.difficulty,
                     level: row.chart.level,
                     musicIndex: row.chart.musicIdx,
@@ -335,17 +324,16 @@ export async function reviewChartDraft(
                 nextRevision
             );
             // 공개 버전마다 한 번만 같은 트랜잭션에서 적립합니다.
-            await tx.contributionPoint.createMany({
-                data: [
+            await contributionAwardQuery(
+                [
                     {
                         userId: draft.userId,
                         kind: "chart",
                         sourceKey: `${draft.chartId}:${nextRevision}`,
-                        points: CONTRIBUTION_POINTS.chart,
                     },
                 ],
-                skipDuplicates: true,
-            });
+                tx
+            );
             return nextRevision;
         });
         refreshContributionViews([draft.userId]);

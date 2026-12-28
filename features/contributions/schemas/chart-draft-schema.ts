@@ -2,10 +2,7 @@ import { z } from "zod";
 
 import { CHART_COMMENT_MAX_LENGTH } from "@/features/contributions/chart-draft-constants";
 import { chartDocumentSchema } from "@/lib/chart-pattern/schema";
-import {
-    countChartMeasures,
-    sortTimingPoints,
-} from "@/lib/chart-pattern/timing";
+import { countChartMeasures } from "@/lib/chart-pattern/timing";
 
 export {
     CHART_COMMENT_MAX_LENGTH,
@@ -79,18 +76,6 @@ export const userDraftDocumentSchema = chartDocumentSchema.superRefine(
                 code: "custom",
                 path: ["timingPoints"],
                 message: "too many measures",
-            });
-        // 틱과 시각의 일치는 보지 않습니다. 에디터가 시각만 옮기고 공개 채보에도 어긋난 값이 있습니다.
-        if (
-            sortTimingPoints(document.timingPoints).some(
-                (point, index, sorted) =>
-                    index > 0 && point.timeMs < sorted[index - 1].timeMs
-            )
-        )
-            ctx.addIssue({
-                code: "custom",
-                path: ["timingPoints"],
-                message: "time goes backward",
             });
     }
 );

@@ -187,14 +187,11 @@ export interface AdminChartFieldProposal {
     evidenceKind: string;
     evidenceUrl: string | null;
     evidenceNote: string | null;
-    status: string;
     rejectReason: string | null;
     createdAt: Date;
     updatedAt: Date;
-    reviewedAt: Date | null;
     user: { id: number; username: string | null };
     chart: {
-        id: number;
         difficulty: string;
         level: number;
         musicIndex: string;
@@ -259,14 +256,11 @@ export async function listChartFieldProposals(
                       evidenceKind: row.evidenceKind,
                       evidenceUrl: row.evidenceUrl,
                       evidenceNote: row.evidenceNote,
-                      status: row.status,
                       rejectReason: row.reviewNote,
                       createdAt: row.createdAt,
                       updatedAt: row.updatedAt,
-                      reviewedAt: row.reviewedAt,
                       user: row.user,
                       chart: {
-                          id: row.chart.id,
                           difficulty: row.chart.difficulty,
                           level: row.chart.level,
                           musicIndex: row.chart.musicIdx,
