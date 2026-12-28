@@ -115,6 +115,7 @@ export function parseMusicTranslationCsv(source: string): {
 
     parsed.records.slice(1).forEach((record, rowIndex) => {
         const line = rowIndex + 2;
+        const errorCount = errors.length;
         const index = record[headerIndexes.index]?.trim() ?? "";
         const locale = record[headerIndexes.locale]?.trim().toLowerCase() ?? "";
         const title = record[headerIndexes.title]?.trim() ?? "";
@@ -151,17 +152,7 @@ export function parseMusicTranslationCsv(source: string): {
         }
         duplicateKeys.add(duplicateKey);
 
-        if (
-            index &&
-            title &&
-            title.length <= MUSIC_TRANSLATION_TITLE_MAX_LENGTH &&
-            MUSIC_TRANSLATION_LOCALES.includes(
-                locale as MusicTranslationLocale
-            ) &&
-            MUSIC_TRANSLATION_STATUSES.includes(
-                status as MusicTranslationStatus
-            )
-        ) {
+        if (errors.length === errorCount) {
             rows.push({
                 line,
                 index,

@@ -89,18 +89,6 @@ interface MusicMetadataFormProps {
     defaultValues: MusicMetadataFormValues;
 }
 
-function musicMetadataFormValues(
-    values: MusicMetadataValues
-): MusicMetadataFormValues {
-    return {
-        musicIndex: values.musicIndex,
-        description: values.description ?? "",
-        bpmMin: values.bpmMin?.toString() ?? "",
-        bpmMax: values.bpmMax?.toString() ?? "",
-        durationSeconds: values.durationSeconds?.toString() ?? "",
-    };
-}
-
 export function MusicMetadataForm({
     title,
     artist,
@@ -140,7 +128,6 @@ export function MusicMetadataForm({
                 return;
             }
 
-            reset(musicMetadataFormValues(values));
             toast.success(result.message);
             setOpen(false);
             router.refresh();
@@ -274,21 +261,6 @@ function chartMetadataDefaultValues(
     };
 }
 
-function parsedChartMetadataFormValues(
-    values: ChartMetadataValues
-): ChartMetadataFormValues {
-    return {
-        chartId: values.chartId,
-        musicIndex: values.musicIndex,
-        levelConstant: values.levelConstant?.toString() ?? "",
-        noteCount: values.noteCount?.toString() ?? "",
-        releasedAt: values.releasedAt?.toISOString().slice(0, 10) ?? "",
-        unlockCondition: values.unlockCondition ?? "",
-        playVideoUrl: values.playVideoUrl ?? "",
-        chartPreviewUrl: values.chartPreviewUrl ?? "",
-    };
-}
-
 export function ChartMetadataForm({
     charts,
     musicIndex,
@@ -361,7 +333,6 @@ function ChartMetadataRow({ chart, musicIndex }: ChartMetadataFormProps) {
                 return;
             }
 
-            reset(parsedChartMetadataFormValues(values));
             toast.success(result.message);
             setOpen(false);
             router.refresh();

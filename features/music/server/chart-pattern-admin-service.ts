@@ -198,6 +198,54 @@ async function saveRevision(
                   }
                 : {};
 
+        const recordRevision = async (pattern: {
+            id: number;
+            draftVersion: number;
+            savedRevision: number;
+            publishedRevision: number | null;
+        }) => {
+            const revision = await transaction.chartPatternRevision.create({
+                data: {
+                    patternId: pattern.id,
+                    number: nextRevision,
+                    kind,
+                    message: message || null,
+                    content: inputJson(document),
+                    createdById: admin.id,
+                },
+                select: {
+                    id: true,
+                    number: true,
+                    kind: true,
+                    message: true,
+                    createdAt: true,
+                },
+            });
+            if (kind === "publish") {
+                await savePatternMetrics(
+                    transaction,
+                    chartId,
+                    document,
+                    nextRevision
+                );
+            }
+            return {
+                success: true,
+                message:
+                    kind === "publish"
+                        ? "채보를 공개했습니다."
+                        : "복구 가능한 버전을 저장했습니다.",
+                draftVersion: pattern.draftVersion,
+                savedRevision: pattern.savedRevision,
+                publishedRevision: pattern.publishedRevision,
+                revision: {
+                    ...revision,
+                    createdAt: revision.createdAt.toISOString(),
+                    createdBy: null,
+                },
+            };
+        };
+
         if (!current) {
             if (baseVersion !== 0) return conflictResult();
 
@@ -220,46 +268,7 @@ async function saveRevision(
                         publishedRevision: true,
                     },
                 });
-                const revision = await transaction.chartPatternRevision.create({
-                    data: {
-                        patternId: created.id,
-                        number: nextRevision,
-                        kind,
-                        message: message || null,
-                        content: inputJson(document),
-                        createdById: admin.id,
-                    },
-                    select: {
-                        id: true,
-                        number: true,
-                        kind: true,
-                        message: true,
-                        createdAt: true,
-                    },
-                });
-                if (kind === "publish") {
-                    await savePatternMetrics(
-                        transaction,
-                        chartId,
-                        document,
-                        nextRevision
-                    );
-                }
-                return {
-                    success: true,
-                    message:
-                        kind === "publish"
-                            ? "채보를 공개했습니다."
-                            : "복구 가능한 버전을 저장했습니다.",
-                    draftVersion: created.draftVersion,
-                    savedRevision: created.savedRevision,
-                    publishedRevision: created.publishedRevision,
-                    revision: {
-                        ...revision,
-                        createdAt: revision.createdAt.toISOString(),
-                        createdBy: null,
-                    },
-                };
+                return await recordRevision(created);
             } catch (error) {
                 if (
                     error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -287,48 +296,13 @@ async function saveRevision(
         });
         if (updated.count !== 1) return conflictResult();
 
-        const revision = await transaction.chartPatternRevision.create({
-            data: {
-                patternId: current.id,
-                number: nextRevision,
-                kind,
-                message: message || null,
-                content: inputJson(document),
-                createdById: admin.id,
-            },
-            select: {
-                id: true,
-                number: true,
-                kind: true,
-                message: true,
-                createdAt: true,
-            },
-        });
-        if (kind === "publish") {
-            await savePatternMetrics(
-                transaction,
-                chartId,
-                document,
-                nextRevision
-            );
-        }
-
-        return {
-            success: true,
-            message:
-                kind === "publish"
-                    ? "채보를 공개했습니다."
-                    : "복구 가능한 버전을 저장했습니다.",
+        return recordRevision({
+            id: current.id,
             draftVersion: nextDraftVersion,
             savedRevision: nextRevision,
             publishedRevision:
                 kind === "publish" ? nextRevision : current.publishedRevision,
-            revision: {
-                ...revision,
-                createdAt: revision.createdAt.toISOString(),
-                createdBy: null,
-            },
-        };
+        });
     });
 }
 

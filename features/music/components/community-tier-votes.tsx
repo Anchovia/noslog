@@ -122,35 +122,23 @@ export default function CommunityTierVotes({
                                         {scopeLabel(scope)}
                                     </span>
                                     <span>
-                                        {scope.average === null ? (
-                                            <>
-                                                <span className="sr-only">
-                                                    {t("community.mean")}
-                                                </span>
-                                                <span className="nl-metric-value nl-muted">
-                                                    —
-                                                </span>
-                                                <span className="nl-metadata nl-muted">
-                                                    {t("community.voteCount", {
-                                                        count: scope.count,
-                                                    })}
-                                                </span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <span className="sr-only">
-                                                    {t("community.mean")}
-                                                </span>
-                                                <span className="nl-metric-value">
-                                                    {scope.average.toFixed(1)}
-                                                </span>
-                                                <span className="nl-metadata nl-muted">
-                                                    {t("community.voteCount", {
-                                                        count: scope.count,
-                                                    })}
-                                                </span>
-                                            </>
-                                        )}
+                                        <span className="sr-only">
+                                            {t("community.mean")}
+                                        </span>
+                                        <span
+                                            className={
+                                                scope.average === null
+                                                    ? "nl-metric-value nl-muted"
+                                                    : "nl-metric-value"
+                                            }
+                                        >
+                                            {scope.average?.toFixed(1) ?? "—"}
+                                        </span>
+                                        <span className="nl-metadata nl-muted">
+                                            {t("community.voteCount", {
+                                                count: scope.count,
+                                            })}
+                                        </span>
                                     </span>
                                 </Row>
                                 {expandable ? (
@@ -163,7 +151,6 @@ export default function CommunityTierVotes({
                                                 key={`${key}-contribution`}
                                                 chartId={chartId}
                                                 scope={scope}
-                                                accountId={accountId}
                                                 hasRecord={data.canEvaluate}
                                                 start={center(scope)}
                                             />

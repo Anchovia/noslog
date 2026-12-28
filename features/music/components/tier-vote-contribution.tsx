@@ -19,13 +19,11 @@ const SLIDER_MAX = 145;
 export default function TierVoteContribution({
     chartId,
     scope,
-    accountId,
     hasRecord,
     start,
 }: {
     chartId: number;
     scope: CommunityData["scopes"][number];
-    accountId?: number;
     hasRecord: boolean;
     start: number;
 }) {
@@ -99,8 +97,8 @@ export default function TierVoteContribution({
             className="nl-vote-contribution"
             aria-label={t("community.contributeScope", { scope: name })}
         >
-            {/* 로그아웃, 기록이 없다, 목표 미달성은 입력을 두지 않는다(이유 문장도가 없다). 이미 한 투표만 보여 주고 지울 수 있게 */}
-            {!accountId ? null : !hasRecord || !scope.eligible ? (
+            {/* 기록이 없다, 목표 미달성은 입력을 두지 않는다(이유 문장도가 없다). 이미 한 투표만 보여 주고 지울 수 있게 */}
+            {!hasRecord || !scope.eligible ? (
                 scope.ownVote !== null ? (
                     <div className="nl-vote-form__row nl-inline">
                         <p className="nl-vote-contribution__value">
