@@ -1,11 +1,9 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import type { KeyboardEvent } from "react";
 import { useEffect, useId, useRef, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
 
 import {
     useLocale,
@@ -22,11 +20,10 @@ import { searchPreviewOptions } from "@/features/music/api/search-preview";
 import MusicResultCard, {
     MusicResultCardSkeleton,
 } from "@/features/music/components/music-result-card";
-import type { MusicSearchFormValues } from "@/features/music/schemas/music-search-schema";
-import { musicSearchSchema } from "@/features/music/schemas/music-search-schema";
 import type { SearchScope } from "@/features/music/schemas/search-preview-schema";
 import { readTokenPixels } from "@/lib/design-tokens";
 import useDebouncedValue from "@/lib/hooks/use-debounced-value";
+import useIsHydrated from "@/lib/hooks/use-is-hydrated";
 
 export default function HomeSearch() {
     const t = useTranslations();
@@ -41,17 +38,9 @@ export default function HomeSearch() {
     const [open, setOpen] = useState(false);
     const [active, setActive] = useState(-1);
     const [capacity, setCapacity] = useState(5);
-    const {
-        register,
-        control,
-        setValue,
-        handleSubmit,
-        formState: { isReady },
-    } = useForm<MusicSearchFormValues>({
-        resolver: zodResolver(musicSearchSchema),
-        defaultValues: { search: "" },
-    });
-    const value = useWatch({ control, name: "search" }) ?? "";
+    const [value, setValue] = useState("");
+    // 하이드레이션 전에 친 글자는 state에 들어가지 않으므로 그때까지 검색 칸을 끕니다.
+    const hydrated = useIsHydrated();
     const normalized = value.trim();
     const queryKey = `${scope}:${composing ? "" : normalized}`;
     const debouncedKey = useDebouncedValue(queryKey, 300);
@@ -176,27 +165,24 @@ export default function HomeSearch() {
         }
     }
 
-    const registration = register("search");
     return (
         <form
             ref={regionRef}
             role="search"
             aria-label={t("home.preview")}
             className="nl-home-search"
-            onSubmit={handleSubmit(() => {
+            onSubmit={(event) => {
+                event.preventDefault();
                 if (!composing) navigate(allHref);
-            })}
+            }}
         >
             <SearchField
-                {...registration}
-                disabled={!isReady}
-                ref={(element) => {
-                    registration.ref(element);
-                    inputRef.current = element;
-                }}
+                name="search"
+                disabled={!hydrated}
+                ref={inputRef}
                 value={value}
                 onChange={(event) => {
-                    void registration.onChange(event);
+                    setValue(event.target.value);
                     setActive(-1);
                     setOpen(true);
                 }}
@@ -224,14 +210,14 @@ export default function HomeSearch() {
                 onCompositionEnd={() => setComposing(false)}
                 clearLabel={t("discovery.clear")}
                 onClear={() => {
-                    setValue("search", "");
+                    setValue("");
                     setOpen(false);
                     setActive(-1);
                     inputRef.current?.focus({ preventScroll: true });
                 }}
                 leading={
                     <CompactSelect
-                        disabled={!isReady}
+                        disabled={!hydrated}
                         value={scope}
                         onValueChange={(next) => {
                             setScope(next);
