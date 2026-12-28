@@ -92,7 +92,6 @@ export default async function PartnerConsentPage({
                 clientName={data.clientName}
                 host={data.host}
                 wantsRecords={data.wantsRecords}
-                initialItems={data.initialItems}
                 scoresPrivate={data.scoresPrivate}
                 activityPrivate={data.activityPrivate}
                 approve={approvePartnerConsent}
