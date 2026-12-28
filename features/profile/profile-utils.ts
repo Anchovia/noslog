@@ -9,6 +9,26 @@ export function formatDiscordIdentity(
         .join(" ");
 }
 
+const profileDateFormatters = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * 플레이 달력은 칸마다 날짜를 만들어 시간대를 정한 형식기는 다시 씁니다.
+ * 시간대가 없으면 실행 환경의 지금 시간대를 따라야 해서 매번 만듭니다.
+ */
+function profileDateFormatter(locale: string, timeZone: string | undefined) {
+    const key = `${locale}:${timeZone}`;
+    const cached = timeZone ? profileDateFormatters.get(key) : undefined;
+    if (cached) return cached;
+    const formatter = new Intl.DateTimeFormat(locale, {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        timeZone,
+    });
+    if (timeZone) profileDateFormatters.set(key, formatter);
+    return formatter;
+}
+
 export function formatProfileDate(
     value: string | null,
     locale: "ko" | "ja" | "en" = "ko",
@@ -22,14 +42,9 @@ export function formatProfileDate(
         return value.split(" ")[0].replaceAll("-", ".");
     }
 
-    return new Intl.DateTimeFormat(
+    return profileDateFormatter(
         locale === "ja" ? "ja-JP" : locale === "en" ? "en-US" : "ko-KR",
-        {
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            timeZone,
-        }
+        timeZone
     )
         .format(date)
         .replaceAll(". ", ".")
