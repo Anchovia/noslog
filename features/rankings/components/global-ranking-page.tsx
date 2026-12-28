@@ -68,6 +68,23 @@ export default function GlobalRankingPage({
             {t("common.retry")}
         </Button>
     );
+    const tableHead = (metric: GlobalRankingQuery["metric"]) => (
+        <div className="nl-ranking-head nl-muted" aria-hidden>
+            <span className="nl-ranking-head__rank">
+                {t("rankings.column.rank")}
+            </span>
+            <span className="nl-ranking-head__player">
+                {t("rankings.column.player")}
+            </span>
+            <span className="nl-ranking-head__value">
+                {t(
+                    metric === "rating"
+                        ? "rankings.metric.rating"
+                        : "rankings.metric.grade"
+                )}
+            </span>
+        </div>
+    );
     return (
         <PageContainer className="nl-global-rankings">
             <div className="nl-global-rankings__measure">
@@ -157,24 +174,7 @@ export default function GlobalRankingPage({
                                     label={t("rankings.loadingInitial")}
                                 />
                             )}
-                            <div
-                                className="nl-ranking-head nl-muted"
-                                aria-hidden
-                            >
-                                <span className="nl-ranking-head__rank">
-                                    {t("rankings.column.rank")}
-                                </span>
-                                <span className="nl-ranking-head__player">
-                                    {t("rankings.column.player")}
-                                </span>
-                                <span className="nl-ranking-head__value">
-                                    {t(
-                                        controls.metric === "rating"
-                                            ? "rankings.metric.rating"
-                                            : "rankings.metric.grade"
-                                    )}
-                                </span>
-                            </div>
+                            {tableHead(controls.metric)}
                             <ol
                                 className="nl-global-ranking-list"
                                 aria-hidden="true"
@@ -207,24 +207,7 @@ export default function GlobalRankingPage({
                     ) : (
                         <>
                             <div>
-                                <div
-                                    className="nl-ranking-head nl-muted"
-                                    aria-hidden
-                                >
-                                    <span className="nl-ranking-head__rank">
-                                        {t("rankings.column.rank")}
-                                    </span>
-                                    <span className="nl-ranking-head__player">
-                                        {t("rankings.column.player")}
-                                    </span>
-                                    <span className="nl-ranking-head__value">
-                                        {t(
-                                            data.query.metric === "rating"
-                                                ? "rankings.metric.rating"
-                                                : "rankings.metric.grade"
-                                        )}
-                                    </span>
-                                </div>
+                                {tableHead(data.query.metric)}
                                 <ol
                                     className="nl-global-ranking-list"
                                     start={

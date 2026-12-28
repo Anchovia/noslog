@@ -58,7 +58,6 @@ const getPublicRankingPopulation = unstable_cache(
             const users = await db.user.findMany({
                 where: { stats: { [gradeField]: { gt: 0 } } },
                 select: playerFields,
-                orderBy: [{ stats: { [gradeField]: "desc" } }, { id: "asc" }],
             });
             return {
                 status: "available",
