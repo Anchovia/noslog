@@ -77,7 +77,7 @@ describe("official X post translation", () => {
                 en: "[[LINK_1]] [[LINK_2]]",
             }),
         });
-        const { translateOfficialXPost, OFFICIAL_X_TRANSLATION_MODEL } =
+        const { translateOfficialXPost, OFFICIAL_X_TRANSLATION_MODELS } =
             await load();
         const result = await translateOfficialXPost(text, links);
         expect(result).toEqual({
@@ -85,7 +85,7 @@ describe("official X post translation", () => {
             en: "https://t.co/98Ze9MjIOV https://t.co/4I9QNGPXxb",
         });
         const params = generateContent.mock.calls[0]![0];
-        expect(params.model).toBe(OFFICIAL_X_TRANSLATION_MODEL);
+        expect(params.model).toBe(OFFICIAL_X_TRANSLATION_MODELS[0]);
         expect(params.contents).not.toContain("t.co");
         expect(params.config.responseMimeType).toBe("application/json");
         expect(params.config.systemInstruction).toContain("譜面 → 채보");

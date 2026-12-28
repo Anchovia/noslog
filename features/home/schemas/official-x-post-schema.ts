@@ -3,6 +3,10 @@ import { z } from "zod";
 import type { OfficialXPostContent } from "@/features/home/official-x-post-content";
 
 const httpsUrl = z.url().refine((value) => value.startsWith("https://"));
+export const officialXTranslationSchema = z.object({
+    ko: z.string().trim().min(1),
+    en: z.string().trim().min(1),
+});
 export const officialXPostSchema = z.object({
     id: z.string().regex(/^\d+$/),
     url: httpsUrl,
@@ -29,7 +33,5 @@ export const officialXPostSchema = z.object({
             isMedia: z.boolean(),
         })
     ),
-    translations: z
-        .object({ ko: z.string().trim().min(1), en: z.string().trim().min(1) })
-        .nullable(),
+    translations: officialXTranslationSchema.nullable(),
 }) satisfies z.ZodType<OfficialXPostContent>;

@@ -1,15 +1,15 @@
 import "server-only";
 
-import type {
-    OfficialXPostContent,
-    OfficialXPostLink,
+import {
+    OFFICIAL_X_URL,
+    OFFICIAL_X_USERNAME,
+    type OfficialXPostContent,
+    type OfficialXPostLink,
 } from "@/features/home/official-x-post-content";
 import { officialXPostSchema } from "@/features/home/schemas/official-x-post-schema";
 import { recordExternalCall } from "@/lib/analytics";
 import { serverEnv } from "@/lib/env/server";
 
-const OFFICIAL_X_USERNAME = "NOSTALGIA_573";
-const OFFICIAL_X_URL = `https://x.com/${OFFICIAL_X_USERNAME}`;
 const OFFICIAL_X_USER_ID = "831685375735132160";
 const X_API_TIMEOUT_MS = 8_000;
 

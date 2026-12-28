@@ -1,12 +1,11 @@
 import { ExternalLink } from "lucide-react";
 
 import OfficialXPostArticle from "@/features/home/components/official-x-post-article";
+import { OFFICIAL_X_URL } from "@/features/home/official-x-post-content";
 import type { OfficialXPost as OfficialXPostData } from "@/features/home/server/official-x-post-service";
 import { formatProfileDate } from "@/features/profile/profile-utils";
 import type { Locale } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
-
-const OFFICIAL_X_URL = "https://x.com/NOSTALGIA_573";
 
 function postDateTime(value: string, locale: Locale) {
     if (locale === "ko") {
