@@ -26,7 +26,6 @@ const userRecord: NonNullable<MusicDetailProps["userPlayData"]> = {
     score: 976654,
     max_combo: 1204,
     play_count: 128,
-    clear_count: 128,
     fullcombo_count: 12,
     pianistic_count: 3,
     ...counts,
@@ -44,10 +43,8 @@ const scoreTrend = [962880, 971220, 976654].map((score, index) => ({
 }));
 const recentChartPlays = scoreTrend.map((point, index) => ({
     ...point,
-    best_score: 976654,
     max_combo: 1204,
     grade_basic: 13234,
-    class_basic: "6級",
     fast_count: 12 + index,
     slow_count: 8,
     ...counts,

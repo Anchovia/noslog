@@ -80,7 +80,6 @@ export async function getAdminChartPatternPreview(
                     index: true,
                     title: true,
                     artist: true,
-                    background: true,
                 },
             },
             pattern: {

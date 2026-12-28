@@ -420,15 +420,6 @@ export async function loadMusicDetail(
             : [];
     const tierValues = buildTierValues(tierLists);
 
-    const tier: MusicDetailProps["tier"] = {
-        currentConstant: null,
-        constantHistory: [],
-        community: { average: null, count: 0, distribution: [] },
-        currentEvaluation: null,
-        opinionCount: 0,
-        opinions: [],
-    };
-
     return {
         accountId: userId,
         music: musicWithLevels,
@@ -450,7 +441,6 @@ export async function loadMusicDetail(
             unlockSteps,
         },
         ranking,
-        tier,
         community,
         patternTendency,
     };

@@ -40,7 +40,6 @@ export interface UserPlayData {
     score: number;
     max_combo: number;
     play_count: number;
-    clear_count: number | null;
     fullcombo_count: number;
     pianistic_count: number;
     judge_sjust: number | null;
@@ -58,11 +57,9 @@ export interface UserPlayData {
 export interface RecentChartPlay {
     id: number;
     score: number;
-    best_score: number | null;
     max_combo: number;
     rank: string;
     grade_basic: number;
-    class_basic: string | null;
     fast_count: number | null;
     slow_count: number | null;
     judge_sjust: number | null;
@@ -83,7 +80,6 @@ export interface ScoreTrendPoint {
 export interface PerformanceTrendPoint {
     id: number;
     score: number;
-    best_score: number | null;
     fast_count: number | null;
     slow_count: number | null;
     judge_sjust: number | null;
@@ -163,39 +159,5 @@ export interface MusicDetailProps {
         userRank: number | null;
         /** 점수 분포 곡선 위 사진입니다. 참가자가 30명 이하면 모두, 넘으면 상위 3명과 나를 보여 줍니다. */
         players: ChartScorePlayer[];
-    };
-    tier: {
-        currentConstant: number | null;
-        constantHistory: {
-            id: number;
-            value: number;
-            effectiveAt: string;
-        }[];
-        community: {
-            average: number | null;
-            count: number;
-            distribution: { value: number; count: number }[];
-        };
-        currentEvaluation: {
-            perceived_constant: number;
-            stairs: number;
-            chord: number;
-            trill: number;
-            glissando: number;
-            repetition: number;
-            comment: string | null;
-        } | null;
-        opinionCount: number;
-        opinions: {
-            id: number;
-            perceivedConstant: number;
-            comment: string;
-            updatedAt: string;
-            user: { id: number; username: string | null };
-            positiveCount: number;
-            negativeCount: number;
-            viewerReaction: number | null;
-            canDelete: boolean;
-        }[];
     };
 }
