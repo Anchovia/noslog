@@ -28,9 +28,9 @@ async function retryAfterMs(response: Response) {
 async function call(
     method: "POST" | "PATCH" | "DELETE",
     path: string,
-    body?: DiscordMessageBody
+    body?: DiscordMessageBody,
+    base = serverEnv.DISCORD_WEBHOOK_URL
 ) {
-    const base = serverEnv.DISCORD_WEBHOOK_URL;
     if (!base) throw new Error("DISCORD_WEBHOOK_URL is not configured");
     return fetch(`${base}${path}`, {
         method,
@@ -115,13 +115,7 @@ export async function sendDiscordAdminMessage(
     const base = serverEnv.DISCORD_ADMIN_WEBHOOK_URL;
     if (!base) throw new Error("DISCORD_ADMIN_WEBHOOK_URL is not configured");
     try {
-        const response = await fetch(base, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-            signal: AbortSignal.timeout(DISCORD_TIMEOUT_MS),
-            cache: "no-store",
-        });
+        const response = await call("POST", "", body, base);
         if (!response.ok) return await failure(response);
         return { kind: "delivered", status: response.status };
     } catch (error) {
