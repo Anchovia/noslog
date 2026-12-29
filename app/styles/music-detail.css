@@ -183,21 +183,27 @@
     background: var(--nl-surface-surface);
     color: var(--nl-content-subdued);
 }
+.noslog-ui .nl-jacket__category[data-category="pops"],
 .noslog-ui .nl-music-entity__category[data-category="pops"] {
     color: var(--nl-category-pops);
 }
+.noslog-ui .nl-jacket__category[data-category="anime"],
 .noslog-ui .nl-music-entity__category[data-category="anime"] {
     color: var(--nl-category-anime);
 }
+.noslog-ui .nl-jacket__category[data-category="BM"],
 .noslog-ui .nl-music-entity__category[data-category="BM"] {
     color: var(--nl-category-bm);
 }
+.noslog-ui .nl-jacket__category[data-category="Org"],
 .noslog-ui .nl-music-entity__category[data-category="Org"] {
     color: var(--nl-category-org);
 }
+.noslog-ui .nl-jacket__category[data-category="Var"],
 .noslog-ui .nl-music-entity__category[data-category="Var"] {
     color: var(--nl-category-var);
 }
+.noslog-ui .nl-jacket__category[data-category="Cl/Jz"],
 .noslog-ui .nl-music-entity__category[data-category="Cl/Jz"] {
     color: var(--nl-category-cljz);
 }

@@ -134,8 +134,6 @@
     .noslog-ui .nl-privacy-contents__wide > .nl-component-title {
         margin-bottom: var(--nl-spacing-8);
     }
-}
-@media (min-width: 1056px) {
     .noslog-ui .nl-privacy.nl-privacy--menu {
         max-width: var(--nl-container-page);
         grid-template-columns:

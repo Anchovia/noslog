@@ -628,14 +628,16 @@
     background: var(--nl-surface-canvas);
     box-shadow: var(--nl-overlay-shadow);
 }
-.noslog-ui .nl-admin-menu-drawer[data-state="open"] {
+.noslog-ui :is(.nl-admin-menu-drawer, .nl-admin-drawer)[data-state="open"] {
     animation: nl-fade-in var(--nl-motion-duration-d4) var(--nl-ease-enter);
 }
-.noslog-ui .nl-admin-menu-drawer[data-state="closed"] {
+.noslog-ui :is(.nl-admin-menu-drawer, .nl-admin-drawer)[data-state="closed"] {
     animation: nl-fade-out var(--nl-motion-duration-d2) var(--nl-ease-exit)
         forwards;
 }
-.noslog-ui:has(> .nl-admin-menu-drawer[data-state="closed"]) {
+.noslog-ui:has(
+    > :is(.nl-admin-menu-drawer, .nl-admin-drawer)[data-state="closed"]
+) {
     animation: nl-hold var(--nl-motion-duration-d2);
 }
 .noslog-ui .nl-admin-menu-drawer__head {
@@ -904,16 +906,6 @@
     overflow: hidden;
     border-radius: var(--nl-radius-large);
     background: var(--nl-surface-elevated);
-}
-.noslog-ui .nl-admin-drawer[data-state="open"] {
-    animation: nl-fade-in var(--nl-motion-duration-d4) var(--nl-ease-enter);
-}
-.noslog-ui .nl-admin-drawer[data-state="closed"] {
-    animation: nl-fade-out var(--nl-motion-duration-d2) var(--nl-ease-exit)
-        forwards;
-}
-.noslog-ui:has(> .nl-admin-drawer[data-state="closed"]) {
-    animation: nl-hold var(--nl-motion-duration-d2);
 }
 .noslog-ui .nl-admin-drawer__head {
     display: flex;

@@ -650,13 +650,12 @@
 @container profile-section (min-width: 560px) {
     .noslog-ui .nl-profile-play-head,
     .noslog-ui .nl-profile-play-row {
-        grid-template-columns:
-            calc(var(--nl-spacing-32) + var(--nl-spacing-4)) minmax(0, 1fr)
-            calc(var(--nl-spacing-64) + var(--nl-spacing-8))
+        --nl-play-columns: calc(var(--nl-spacing-32) + var(--nl-spacing-4))
+            minmax(0, 1fr) calc(var(--nl-spacing-64) + var(--nl-spacing-8))
             calc(var(--nl-spacing-32) + var(--nl-spacing-20))
-            var(--nl-spacing-64) calc(
-                var(--nl-spacing-64) + var(--nl-spacing-32)
-            );
+            var(--nl-spacing-64)
+            calc(var(--nl-spacing-64) + var(--nl-spacing-32));
+        grid-template-columns: var(--nl-play-columns);
         grid-template-areas:
             "jacket title score grade new time"
             "jacket difficulty score grade new time";
@@ -670,12 +669,7 @@
         :is(.nl-profile-plays[data-kind="best"], .nl-profile-records)
         :is(.nl-profile-play-head, .nl-profile-play-row) {
         grid-template-columns:
-            calc(var(--nl-spacing-32) + var(--nl-spacing-4)) minmax(0, 1fr)
-            calc(var(--nl-spacing-64) + var(--nl-spacing-8))
-            calc(var(--nl-spacing-32) + var(--nl-spacing-20))
-            var(--nl-spacing-64) calc(
-                var(--nl-spacing-64) + var(--nl-spacing-32)
-            )
+            var(--nl-play-columns)
             calc(var(--nl-spacing-64) + var(--nl-spacing-32));
         grid-template-areas:
             "jacket title score grade chart time value"
@@ -686,12 +680,7 @@
         .nl-profile-plays[data-kind="recent"]
         :is(.nl-profile-play-head, .nl-profile-play-row) {
         grid-template-columns:
-            calc(var(--nl-spacing-32) + var(--nl-spacing-4)) minmax(0, 1fr)
-            calc(var(--nl-spacing-64) + var(--nl-spacing-8))
-            calc(var(--nl-spacing-32) + var(--nl-spacing-20))
-            var(--nl-spacing-64) calc(
-                var(--nl-spacing-64) + var(--nl-spacing-32)
-            )
+            var(--nl-play-columns)
             var(--nl-spacing-32);
     }
     .noslog-ui
