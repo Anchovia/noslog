@@ -100,6 +100,7 @@ import {
     searchTierCharts,
     updateTierList,
 } from "@/app/admin/tiers/actions";
+import { toFormData } from "./helpers/form-data";
 
 // 순번 다시 매기기는 문장 두 개(음수로 비키기, 한 번에 제자리로)이므로 보낸 SQL과 값을 꺼내 봅니다.
 const rawStatements = () =>
@@ -316,9 +317,7 @@ describe("관리자 서열표 액션", () => {
 
     it("보관 서열표(옛 Recital FC)는 구간 · 채보를 고치지 않는다", async () => {
         mocks.listFindUnique.mockResolvedValue({ mode: "recital", goal: "fc" });
-        const formData = new FormData();
-        formData.set("tierListId", "5");
-        formData.set("value", "12.3");
+        const formData = toFormData({ tierListId: "5", value: "12.3" });
 
         await expect(addTierBand(formData)).resolves.toEqual({
             success: false,
@@ -330,9 +329,7 @@ describe("관리자 서열표 액션", () => {
 
     it("같은 서열 상수 구간을 중복 추가하지 않는다", async () => {
         mocks.bandFindMany.mockResolvedValue([{ id: 10, value: 12.3 }]);
-        const formData = new FormData();
-        formData.set("tierListId", "5");
-        formData.set("value", "12.3");
+        const formData = toFormData({ tierListId: "5", value: "12.3" });
 
         await expect(addTierBand(formData)).resolves.toEqual({
             success: false,
@@ -348,9 +345,7 @@ describe("관리자 서열표 액션", () => {
             { id: 10, value: 12.0 },
             { id: 11, value: 11.3 },
         ]);
-        const formData = new FormData();
-        formData.set("tierListId", "5");
-        formData.set("value", "11.4");
+        const formData = toFormData({ tierListId: "5", value: "11.4" });
 
         await expect(addTierBand(formData)).resolves.toEqual({
             success: true,
@@ -371,24 +366,18 @@ describe("관리자 서열표 액션", () => {
 
     it("이미 서열표에 포함된 채보는 다른 구간에도 추가하지 않는다", async () => {
         mocks.entryCount.mockResolvedValue(1);
-        const formData = new FormData();
-        formData.set("tierListId", "5");
-        formData.set("tierBandId", "10");
-        formData.set("chartId", "20");
-
-        await addTierEntry(formData);
+        await addTierEntry(
+            toFormData({ tierListId: "5", tierBandId: "10", chartId: "20" })
+        );
 
         expect(mocks.entryCreate).not.toHaveBeenCalled();
         expect(mocks.transaction).not.toHaveBeenCalled();
     });
 
     it("채보 추가와 배치 이력을 원자적으로 저장한다", async () => {
-        const formData = new FormData();
-        formData.set("tierListId", "5");
-        formData.set("tierBandId", "10");
-        formData.set("chartId", "20");
-
-        await addTierEntry(formData);
+        await addTierEntry(
+            toFormData({ tierListId: "5", tierBandId: "10", chartId: "20" })
+        );
 
         expect(mocks.entryCreate).toHaveBeenCalledWith({
             data: {
@@ -453,9 +442,7 @@ describe("관리자 서열표 액션", () => {
     it("통합 서열표 채보를 새 상수 구간으로 옮기고 이력을 남긴다", async () => {
         mocks.entryFindMany.mockResolvedValue([{ id: 2 }, { id: 3 }]);
         mocks.entryFindFirst.mockResolvedValue({ position: 4 });
-        const formData = new FormData();
-        formData.set("entryId", "1");
-        formData.set("tierBandId", "11");
+        const formData = toFormData({ entryId: "1", tierBandId: "11" });
 
         await moveTierEntryToBand(formData);
 

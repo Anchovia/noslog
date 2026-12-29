@@ -55,16 +55,17 @@ function report(overrides: Record<string, string> = {}) {
     return data;
 }
 
+beforeEach(() => {
+    vi.resetAllMocks();
+    mocks.session.id = 9;
+    mocks.existing.mockResolvedValue(null);
+    mocks.arcade.mockResolvedValue({ name: "Test arcade", cabinets: [] });
+    mocks.save.mockResolvedValue({ id: 1 });
+    mocks.count.mockResolvedValue(0);
+    mocks.image.mockResolvedValue(true);
+});
+
 describe("P12 arcade report authorization and retries", () => {
-    beforeEach(() => {
-        vi.resetAllMocks();
-        mocks.session.id = 9;
-        mocks.existing.mockResolvedValue(null);
-        mocks.arcade.mockResolvedValue({ name: "Test arcade", cabinets: [] });
-        mocks.save.mockResolvedValue({ id: 1 });
-        mocks.count.mockResolvedValue(0);
-        mocks.image.mockResolvedValue(true);
-    });
     it("rejects guests before reading or writing reports", async () => {
         mocks.session.id = undefined;
         expect((await submitArcadeReport(report())).success).toBe(false);
@@ -183,14 +184,6 @@ describe("P12 arcade report authorization and retries", () => {
 });
 
 describe("오락실 제보 하루 한도", () => {
-    beforeEach(() => {
-        vi.resetAllMocks();
-        mocks.session.id = 9;
-        mocks.existing.mockResolvedValue(null);
-        mocks.arcade.mockResolvedValue({ name: "Test arcade", cabinets: [] });
-        mocks.save.mockResolvedValue({ id: 1 });
-        mocks.image.mockResolvedValue(true);
-    });
     afterEach(() => {
         vi.useRealTimers();
     });

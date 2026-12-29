@@ -27,6 +27,19 @@ import { GET } from "@/app/(site)/profile/[id]/card/route";
 import { GET as getShareImage } from "@/app/(site)/profile/[id]/share-image/route";
 import { LOCALE_REQUEST_HEADER } from "@/lib/i18n/routing";
 
+const getCard = (path = "1/card", id = "1") =>
+    GET(new NextRequest(`http://localhost:3000/profile/${path}`), {
+        params: Promise.resolve({ id }),
+    });
+
+const getShare = (path: string, locale?: string) =>
+    getShareImage(
+        new NextRequest(`http://localhost:3000/${path}`, {
+            headers: locale ? { [LOCALE_REQUEST_HEADER]: locale } : undefined,
+        }),
+        { params: Promise.resolve({ id: "1" }) }
+    );
+
 describe("프로필 카드 이미지", () => {
     beforeEach(() => {
         mocks.getSession.mockReset();
@@ -36,10 +49,7 @@ describe("프로필 카드 이미지", () => {
     it("다른 사용자의 카드 이미지 요청을 거부한다", async () => {
         mocks.getSession.mockResolvedValue({ id: 2 });
 
-        const response = await GET(
-            new NextRequest("http://localhost:3000/profile/1/card?mode=basic"),
-            { params: Promise.resolve({ id: "1" }) }
-        );
+        const response = await getCard("1/card?mode=basic");
 
         expect(response.status).toBe(403);
         expect(mocks.getCachedProfileData).not.toHaveBeenCalled();
@@ -47,10 +57,7 @@ describe("프로필 카드 이미지", () => {
 
     it("비로그인 요청에서는 프로필 데이터를 읽지 않는다", async () => {
         mocks.getSession.mockResolvedValue({});
-        const response = await GET(
-            new NextRequest("http://localhost:3000/profile/1/card"),
-            { params: Promise.resolve({ id: "1" }) }
-        );
+        const response = await getCard();
         expect(response.status).toBe(403);
         expect(mocks.getCachedProfileData).not.toHaveBeenCalled();
     });
@@ -58,10 +65,7 @@ describe("프로필 카드 이미지", () => {
     it.each(["0", "-1", "1.5", "invalid"])(
         "잘못된 사용자 ID %s를 거부한다",
         async (id) => {
-            const response = await GET(
-                new NextRequest(`http://localhost:3000/profile/${id}/card`),
-                { params: Promise.resolve({ id }) }
-            );
+            const response = await getCard(`${id}/card`, id);
             expect(response.status).toBe(404);
             expect(mocks.getSession).not.toHaveBeenCalled();
             expect(mocks.getCachedProfileData).not.toHaveBeenCalled();
@@ -71,10 +75,7 @@ describe("프로필 카드 이미지", () => {
     it("소유자 세션이어도 삭제된 프로필은 이미지로 만들지 않는다", async () => {
         mocks.getSession.mockResolvedValue({ id: 1 });
         mocks.getCachedProfileData.mockResolvedValue(null);
-        const response = await GET(
-            new NextRequest("http://localhost:3000/profile/1/card"),
-            { params: Promise.resolve({ id: "1" }) }
-        );
+        const response = await getCard();
         expect(response.status).toBe(404);
     });
 });
@@ -89,12 +90,7 @@ describe("프로필 공유 이미지", () => {
     });
 
     it("CDN 에 10분까지만 두고 stale-while-revalidate 는 붙이지 않는다", async () => {
-        const response = await getShareImage(
-            new NextRequest("http://localhost:3000/profile/1/share-image", {
-                headers: { [LOCALE_REQUEST_HEADER]: "ko" },
-            }),
-            { params: Promise.resolve({ id: "1" }) }
-        );
+        const response = await getShare("profile/1/share-image", "ko");
         expect(response.status).toBe(200);
         expect(response.headers.get("Cache-Control")).toBe(
             "public, max-age=0, s-maxage=600"
@@ -114,12 +110,7 @@ describe("프로필 공유 이미지", () => {
         // 끝나지 않는 그리기입니다.
         mocks.imageBody.mockReturnValueOnce(new ReadableStream());
 
-        const response = await getShareImage(
-            new NextRequest("http://localhost:3000/profile/1/share-image", {
-                headers: { [LOCALE_REQUEST_HEADER]: "ko" },
-            }),
-            { params: Promise.resolve({ id: "1" }) }
-        );
+        const response = await getShare("profile/1/share-image", "ko");
         timer.mockRestore();
 
         expect(delays).toContain(10_000);
@@ -128,13 +119,7 @@ describe("프로필 공유 이미지", () => {
     });
 
     it("쿼리가 붙으면 그리지 않고 쿼리 없는 같은 언어 주소로 308", async () => {
-        const response = await getShareImage(
-            new NextRequest(
-                "http://localhost:3000/profile/1/share-image?v=2&x=1",
-                { headers: { [LOCALE_REQUEST_HEADER]: "ja" } }
-            ),
-            { params: Promise.resolve({ id: "1" }) }
-        );
+        const response = await getShare("profile/1/share-image?v=2&x=1", "ja");
         expect(response.status).toBe(308);
         expect(response.headers.get("Location")).toBe(
             "http://localhost:3000/ja/profile/1/share-image"
@@ -143,12 +128,7 @@ describe("프로필 공유 이미지", () => {
     });
 
     it("언어 앞머리가 이미 있는 주소는 그대로 두고 쿼리만 뗀다", async () => {
-        const response = await getShareImage(
-            new NextRequest(
-                "http://localhost:3000/en/profile/1/share-image?v=2"
-            ),
-            { params: Promise.resolve({ id: "1" }) }
-        );
+        const response = await getShare("en/profile/1/share-image?v=2");
         expect(response.status).toBe(308);
         expect(response.headers.get("Location")).toBe(
             "http://localhost:3000/en/profile/1/share-image"

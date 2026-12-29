@@ -12,6 +12,13 @@ function schemaFor(locale: Locale) {
     return createOnboardingSchema(createTranslator(getMessages(locale)));
 }
 
+const valid = {
+    username: "carol",
+    country: "ko-KR",
+    ageConfirmed: true,
+    termsAccepted: true,
+};
+
 describe("온보딩 스키마", () => {
     it.each([
         ["ko", "닉네임을 입력해주세요."],
@@ -30,12 +37,7 @@ describe("온보딩 스키마", () => {
 
     it("닉네임의 바깥 공백만 정리하고 입력한 대소문자를 보존한다", () => {
         expect(
-            schemaFor("ko").parse({
-                username: " carol ",
-                country: "ko-KR",
-                ageConfirmed: true,
-                termsAccepted: true,
-            })
+            schemaFor("ko").parse({ ...valid, username: " carol " })
         ).toEqual({
             username: "carol",
             country: "ko-KR",
@@ -59,42 +61,28 @@ describe("온보딩 스키마", () => {
         ["ca\u0000rol", "global"],
     ])("경계 밖 입력을 거부한다", (username, country) => {
         expect(
-            schemaFor("en").safeParse({
-                username,
-                country,
-                ageConfirmed: true,
-                termsAccepted: true,
-            }).success
+            schemaFor("en").safeParse({ ...valid, username, country }).success
         ).toBe(false);
     });
 
     it("만 14세 이상 확인이 없으면 가입을 받지 않는다", () => {
         for (const ageConfirmed of [false, undefined]) {
             const result = schemaFor("ko").safeParse({
-                username: "carol",
-                country: "ko-KR",
+                ...valid,
                 ageConfirmed,
-                termsAccepted: true,
             });
             expect(result.success).toBe(false);
         }
         expect(
             schemaFor("ko")
-                .safeParse({
-                    username: "carol",
-                    country: "ko-KR",
-                    ageConfirmed: false,
-                    termsAccepted: true,
-                })
+                .safeParse({ ...valid, ageConfirmed: false })
                 .error?.flatten().fieldErrors.ageConfirmed
         ).toEqual(["만 14세 이상만 가입할 수 있습니다."]);
     });
 
     it("이용약관 동의가 없으면 가입을 받지 않는다", () => {
         const result = schemaFor("ko").safeParse({
-            username: "carol",
-            country: "ko-KR",
-            ageConfirmed: true,
+            ...valid,
             termsAccepted: false,
         });
         expect(result.error?.flatten().fieldErrors.termsAccepted).toEqual([
@@ -103,12 +91,7 @@ describe("온보딩 스키마", () => {
     });
 
     it("폼 값과 FormData 변환을 한곳에서 왕복한다", () => {
-        const parsed = schemaFor("ko").parse({
-            username: "carol",
-            country: "global",
-            ageConfirmed: true,
-            termsAccepted: true,
-        });
+        const parsed = schemaFor("ko").parse({ ...valid, country: "global" });
         const formData = createOnboardingFormData(parsed, "ja");
 
         expect(onboardingInputFromFormData(formData)).toEqual(parsed);

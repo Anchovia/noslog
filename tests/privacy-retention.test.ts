@@ -78,6 +78,8 @@ vi.mock("@vercel/blob", () => ({
 
 import { runPrivacyRetention } from "@/features/privacy/server/privacy-retention";
 
+const now = new Date("2026-07-27T03:00:00+09:00");
+
 describe("개인정보 6개월 보관 정리", () => {
     beforeEach(() => {
         mocks.feedbackFindMany.mockResolvedValue([
@@ -113,9 +115,7 @@ describe("개인정보 6개월 보관 정리", () => {
     });
 
     it("처리한 신고 · 뮤즈캣 요청 · 파트너 알림은 6개월, 만료된 OAuth 코드 · 토큰은 만료 하루 뒤 지운다", async () => {
-        const result = await runPrivacyRetention(
-            new Date("2026-07-27T03:00:00+09:00")
-        );
+        const result = await runPrivacyRetention(now);
 
         expect(result).toMatchObject({
             opinionReportsDeleted: 2,
@@ -145,9 +145,7 @@ describe("개인정보 6개월 보관 정리", () => {
     });
 
     it("refresh 묶음이 만료된 지 하루 넘은 뮤즈캣 연결은 줄을 두고 토큰만 비운다", async () => {
-        const result = await runPrivacyRetention(
-            new Date("2026-07-27T03:00:00+09:00")
-        );
+        const result = await runPrivacyRetention(now);
 
         expect(result).toMatchObject({ musecatTokensCleared: 7, failed: 0 });
         expect(mocks.musecatConnectionUpdateMany).toHaveBeenCalledWith({
@@ -171,9 +169,7 @@ describe("개인정보 6개월 보관 정리", () => {
         ];
         mocks.incompleteUserFindMany.mockResolvedValue(accounts);
 
-        const result = await runPrivacyRetention(
-            new Date("2026-07-27T03:00:00+09:00")
-        );
+        const result = await runPrivacyRetention(now);
 
         expect(result).toMatchObject({
             incompleteAccountsDeleted: 2,
@@ -205,9 +201,7 @@ describe("개인정보 6개월 보관 정리", () => {
         ]);
         mocks.deleteAccountData.mockRejectedValueOnce(new Error("blob error"));
 
-        const result = await runPrivacyRetention(
-            new Date("2026-07-27T03:00:00+09:00")
-        );
+        const result = await runPrivacyRetention(now);
 
         expect(mocks.deleteAccountData).toHaveBeenCalledTimes(2);
         expect(result).toMatchObject({
@@ -217,9 +211,7 @@ describe("개인정보 6개월 보관 정리", () => {
     });
 
     it("처리 완료 자료를 유형별 보관 정책에 맞게 정리한다", async () => {
-        const result = await runPrivacyRetention(
-            new Date("2026-07-27T03:00:00+09:00")
-        );
+        const result = await runPrivacyRetention(now);
 
         expect(result).toMatchObject({
             cutoff: "2026-01-26T18:00:00.000Z",
@@ -248,9 +240,7 @@ describe("개인정보 6개월 보관 정리", () => {
     });
 
     it("방문자 해시·그날의 무작위 값은 오늘(서울) 이전 것을, 날짜별 합계는 90일 지난 것을 지운다", async () => {
-        const result = await runPrivacyRetention(
-            new Date("2026-07-27T03:00:00+09:00")
-        );
+        const result = await runPrivacyRetention(now);
 
         expect(result).toMatchObject({
             analyticsVisitorsDeleted: 12,
@@ -271,9 +261,7 @@ describe("개인정보 6개월 보관 정리", () => {
     it("Blob 삭제가 실패한 자료는 DB에서 삭제하지 않는다", async () => {
         mocks.deleteBlobStrict.mockRejectedValueOnce(new Error("blob error"));
 
-        const result = await runPrivacyRetention(
-            new Date("2026-07-27T03:00:00+09:00")
-        );
+        const result = await runPrivacyRetention(now);
 
         expect(result.failed).toBe(1);
         expect(mocks.feedbackDeleteMany).not.toHaveBeenCalled();
@@ -283,13 +271,22 @@ describe("개인정보 6개월 보관 정리", () => {
 });
 
 describe("저장하지 않은 공개 업로드 정리", () => {
-    const now = new Date("2026-07-27T03:00:00+09:00");
     const host = "https://abc.public.blob.vercel-storage.com";
-    const blob = (pathname: string, uploadedAt: string) => ({
-        url: `${host}/${pathname}`,
-        pathname,
-        uploadedAt: new Date(uploadedAt),
-    });
+    const blobAt =
+        (base: string) => (pathname: string, uploadedAt: string) => ({
+            url: `${base}/${pathname}`,
+            pathname,
+            uploadedAt: new Date(uploadedAt),
+        });
+    const blob = blobAt(host);
+    // 접두어마다 정한 파일 목록을 한 번에 돌려줍니다.
+    const listByPrefix = (lists: Record<string, unknown[]>) =>
+        mocks.blobList.mockImplementation(
+            async ({ prefix }: { prefix: string }) => ({
+                hasMore: false,
+                blobs: lists[prefix] ?? [],
+            })
+        );
     const old = "2026-07-26T02:59:59+09:00";
     const recent = "2026-07-26T03:00:01+09:00";
 
@@ -311,29 +308,18 @@ describe("저장하지 않은 공개 업로드 정리", () => {
     it("제출하지 않은 비공개 업로드도 24시간 뒤 비공개 저장소 토큰으로 지운다", async () => {
         mocks.env.PRIVATE_BLOB_READ_WRITE_TOKEN = "private-token";
         const privateHost = "https://abc.private.blob.vercel-storage.com";
-        const file = (pathname: string, uploadedAt: string) => ({
-            url: `${privateHost}/${pathname}`,
-            pathname,
-            uploadedAt: new Date(uploadedAt),
+        const file = blobAt(privateHost);
+        listByPrefix({
+            "feedback/": [
+                file("feedback/1/report-used.webp", old),
+                file("feedback/1/report-orphan.webp", old),
+                file("feedback/1/report-new.webp", recent),
+            ],
+            "exam-proofs/": [
+                file("exam-proofs/1/2/proof-used.webp", old),
+                file("exam-proofs/1/2/proof-orphan.webp", old),
+            ],
         });
-        mocks.blobList.mockImplementation(
-            async ({ prefix }: { prefix: string }) => ({
-                hasMore: false,
-                blobs:
-                    prefix === "feedback/"
-                        ? [
-                              file("feedback/1/report-used.webp", old),
-                              file("feedback/1/report-orphan.webp", old),
-                              file("feedback/1/report-new.webp", recent),
-                          ]
-                        : prefix === "exam-proofs/"
-                          ? [
-                                file("exam-proofs/1/2/proof-used.webp", old),
-                                file("exam-proofs/1/2/proof-orphan.webp", old),
-                            ]
-                          : [],
-            })
-        );
         mocks.feedbackFindMany.mockResolvedValue([
             { id: 1, imageUrl: `${privateHost}/feedback/1/report-used.webp` },
         ]);
@@ -367,26 +353,21 @@ describe("저장하지 않은 공개 업로드 정리", () => {
     });
 
     it("24시간이 지났고 어디에도 주소가 없는 파일만 지운다", async () => {
-        mocks.blobList.mockImplementation(
-            async ({ prefix }: { prefix: string }) => ({
-                hasMore: false,
-                blobs:
-                    prefix === "avatars/"
-                        ? [
-                              blob("avatars/1/profile-used.webp", old),
-                              blob("avatars/2/profile-orphan.webp", old),
-                              blob("avatars/3/profile-new.webp", recent),
-                          ]
-                        : [
-                              blob("events/4/banner-draft.webp", old),
-                              blob("events/4/banner-public.webp", old),
-                              blob("events/4/image-draft.webp", old),
-                              blob("events/4/image-public.webp", old),
-                              blob("events/5/image-notice.webp", old),
-                              blob("events/6/image-orphan.webp", old),
-                          ],
-            })
-        );
+        listByPrefix({
+            "avatars/": [
+                blob("avatars/1/profile-used.webp", old),
+                blob("avatars/2/profile-orphan.webp", old),
+                blob("avatars/3/profile-new.webp", recent),
+            ],
+            "events/": [
+                blob("events/4/banner-draft.webp", old),
+                blob("events/4/banner-public.webp", old),
+                blob("events/4/image-draft.webp", old),
+                blob("events/4/image-public.webp", old),
+                blob("events/5/image-notice.webp", old),
+                blob("events/6/image-orphan.webp", old),
+            ],
+        });
         mocks.userFindMany.mockResolvedValue([
             { avatar: `${host}/avatars/1/profile-used.webp` },
         ]);
@@ -452,17 +433,11 @@ describe("저장하지 않은 공개 업로드 정리", () => {
     });
 
     it("한 번에 500개까지만 지운다", async () => {
-        mocks.blobList.mockImplementation(
-            async ({ prefix }: { prefix: string }) => ({
-                hasMore: false,
-                blobs:
-                    prefix === "events/"
-                        ? Array.from({ length: 650 }, (_, index) =>
-                              blob(`events/1/image-${index}.webp`, old)
-                          )
-                        : [],
-            })
-        );
+        listByPrefix({
+            "events/": Array.from({ length: 650 }, (_, index) =>
+                blob(`events/1/image-${index}.webp`, old)
+            ),
+        });
 
         const result = await runPrivacyRetention(now);
 
@@ -475,17 +450,11 @@ describe("저장하지 않은 공개 업로드 정리", () => {
     });
 
     it("삭제가 실패한 묶음은 지운 수에 넣지 않고 실패로 센다", async () => {
-        mocks.blobList.mockImplementation(
-            async ({ prefix }: { prefix: string }) => ({
-                hasMore: false,
-                blobs:
-                    prefix === "events/"
-                        ? Array.from({ length: 150 }, (_, index) =>
-                              blob(`events/1/image-${index}.webp`, old)
-                          )
-                        : [],
-            })
-        );
+        listByPrefix({
+            "events/": Array.from({ length: 150 }, (_, index) =>
+                blob(`events/1/image-${index}.webp`, old)
+            ),
+        });
         mocks.blobDel.mockRejectedValueOnce(new Error("blob error"));
 
         const result = await runPrivacyRetention(now);

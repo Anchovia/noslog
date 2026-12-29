@@ -39,6 +39,9 @@ function play(id: number) {
     };
 }
 
+const loadRecords = (query: unknown = {}, options?: { owner: boolean }) =>
+    getPublicProfileRecords(7, profileRecordsQuerySchema.parse(query), options);
+
 describe("profile records tab", () => {
     beforeEach(() => {
         mocks.user.mockResolvedValue({ id: 7 });
@@ -62,10 +65,7 @@ describe("profile records tab", () => {
             .mockResolvedValueOnce([play(13), play(11)]);
         mocks.count.mockResolvedValue(3);
         mocks.ranks.mockResolvedValue([{ id: 13, position: 4 }]);
-        const result = await getPublicProfileRecords(
-            7,
-            profileRecordsQuerySchema.parse({ view: "best", sort: "score" })
-        );
+        const result = await loadRecords({ view: "best", sort: "score" });
         expect(mocks.findMany.mock.calls[0][0]).toMatchObject({
             where: { userId: 7, gradeBasic: { gt: 0 } },
             take: 50,
@@ -90,10 +90,7 @@ describe("profile records tab", () => {
     it("lists every scored chart for all records without best positions", async () => {
         mocks.findMany.mockResolvedValueOnce([play(21)]);
         mocks.count.mockResolvedValue(1);
-        const result = await getPublicProfileRecords(
-            7,
-            profileRecordsQuerySchema.parse({ view: "all", sort: "recent" })
-        );
+        const result = await loadRecords({ view: "all", sort: "recent" });
         expect(mocks.findMany).toHaveBeenCalledTimes(1);
         expect(mocks.findMany.mock.calls[0][0].where).toEqual({
             userId: 7,
@@ -110,10 +107,7 @@ describe("profile records tab", () => {
         mocks.user.mockResolvedValue({ hidePlayActivity: true });
         mocks.findMany.mockResolvedValueOnce([play(21)]);
         mocks.count.mockResolvedValue(1);
-        const result = await getPublicProfileRecords(
-            7,
-            profileRecordsQuerySchema.parse({ view: "all", sort: "recent" })
-        );
+        const result = await loadRecords({ view: "all", sort: "recent" });
         expect(mocks.findMany.mock.calls[0][0].orderBy).toEqual([
             { gradeBasic: "desc" },
             { score: "desc" },
@@ -129,9 +123,8 @@ describe("profile records tab", () => {
         mocks.user.mockResolvedValue({ hidePlayActivity: true });
         mocks.findMany.mockResolvedValueOnce([play(21)]);
         mocks.count.mockResolvedValue(1);
-        const result = await getPublicProfileRecords(
-            7,
-            profileRecordsQuerySchema.parse({ view: "all", sort: "recent" }),
+        const result = await loadRecords(
+            { view: "all", sort: "recent" },
             { owner: true }
         );
         expect(mocks.findMany.mock.calls[0][0].orderBy[0]).toEqual({
@@ -147,10 +140,7 @@ describe("profile records tab", () => {
             .mockResolvedValueOnce([{ id: 11 }])
             .mockResolvedValueOnce([play(11)]);
         mocks.count.mockResolvedValue(1);
-        const result = await getPublicProfileRecords(
-            7,
-            profileRecordsQuerySchema.parse({})
-        );
+        const result = await loadRecords();
         expect(result?.items[0].playedAt).toBe("2026-09-19 01:01");
     });
 

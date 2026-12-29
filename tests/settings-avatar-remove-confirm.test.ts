@@ -58,19 +58,24 @@ const user = {
     },
 };
 
+function clickRemovePhoto() {
+    const submit = vi.fn().mockResolvedValue({ success: false });
+    render(
+        createElement(ProfileSettings, {
+            user: user as never,
+            arcades: [],
+            submitAction: submit,
+        })
+    );
+    fireEvent.click(
+        screen.getByRole("button", { name: "settings.removePhoto" })
+    );
+    return submit;
+}
+
 describe("프로필 이미지 제거 확인", () => {
     it("제거를 눌러도 확인 전에는 저장하지 않고, 취소하면 닫기만 한다", async () => {
-        const submit = vi.fn().mockResolvedValue({ success: false });
-        render(
-            createElement(ProfileSettings, {
-                user: user as never,
-                arcades: [],
-                submitAction: submit,
-            })
-        );
-        fireEvent.click(
-            screen.getByRole("button", { name: "settings.removePhoto" })
-        );
+        const submit = clickRemovePhoto();
         await screen.findByText("settings.removePhotoTitle");
         expect(submit).not.toHaveBeenCalled();
         fireEvent.click(
@@ -83,17 +88,7 @@ describe("프로필 이미지 제거 확인", () => {
     });
 
     it("확인 단추를 눌러야 아바타를 비워 저장한다", async () => {
-        const submit = vi.fn().mockResolvedValue({ success: false });
-        render(
-            createElement(ProfileSettings, {
-                user: user as never,
-                arcades: [],
-                submitAction: submit,
-            })
-        );
-        fireEvent.click(
-            screen.getByRole("button", { name: "settings.removePhoto" })
-        );
+        const submit = clickRemovePhoto();
         fireEvent.click(
             await screen.findByRole("button", {
                 name: "settings.removePhotoConfirm",

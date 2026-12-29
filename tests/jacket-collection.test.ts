@@ -53,6 +53,18 @@ function createRequest(body: unknown, requestOrigin = origin) {
     });
 }
 
+function validToken(payload: object = {}) {
+    return {
+        status: "valid",
+        payload: {
+            userId: 1,
+            version: 0,
+            iat: Math.floor(Date.now() / 1000),
+            ...payload,
+        },
+    };
+}
+
 function jacketBody(bytes: Buffer = png, index = "missing-a") {
     return { token: "valid-token", index, data: bytes.toString("base64") };
 }
@@ -96,15 +108,7 @@ describe("detectJacketFormat", () => {
 
 describe("POST /api/receiveJacket", () => {
     beforeEach(() => {
-        mocks.verifySyncToken.mockReturnValue({
-            status: "valid",
-            payload: {
-                userId: 1,
-                version: 0,
-                iat: Math.floor(Date.now() / 1000),
-                adminMfa: true,
-            },
-        });
+        mocks.verifySyncToken.mockReturnValue(validToken({ adminMfa: true }));
         mocks.userFindUnique.mockResolvedValue({
             syncTokenVersion: 0,
             role: "admin",
@@ -149,14 +153,7 @@ describe("POST /api/receiveJacket", () => {
     });
 
     it("2단계 표시가 없는 관리자 토큰은 저장하지 않는다", async () => {
-        mocks.verifySyncToken.mockReturnValue({
-            status: "valid",
-            payload: {
-                userId: 1,
-                version: 0,
-                iat: Math.floor(Date.now() / 1000),
-            },
-        });
+        mocks.verifySyncToken.mockReturnValue(validToken());
 
         const response = await POST(createRequest(jacketBody()));
 
@@ -190,14 +187,11 @@ describe("POST /api/receiveJacket", () => {
     });
 
     it("관리자 토큰은 발급 30일이 지나면 거부한다", async () => {
-        mocks.verifySyncToken.mockReturnValue({
-            status: "valid",
-            payload: {
-                userId: 1,
-                version: 0,
+        mocks.verifySyncToken.mockReturnValue(
+            validToken({
                 iat: Math.floor(Date.now() / 1000) - 30 * 24 * 60 * 60,
-            },
-        });
+            })
+        );
 
         const response = await POST(createRequest(jacketBody()));
 

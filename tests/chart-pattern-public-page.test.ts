@@ -58,6 +58,33 @@ const publishedDocument = {
     notes: [],
 };
 
+/** 공개 채보 조회가 돌려주는 행입니다. */
+const row = (
+    pattern: Record<string, unknown>,
+    music: Record<string, unknown> = {}
+) => ({
+    id: 7,
+    difficulty: "Normal",
+    level: 1,
+    music: {
+        index: "music-index",
+        title: "테스트 악곡",
+        artist: null,
+        background: null,
+        ...music,
+    },
+    pattern,
+});
+
+const page = (search?: { t: string }) =>
+    PublicChartPatternPage({
+        params: Promise.resolve({
+            index: "music-index",
+            difficulty: "normal",
+        }),
+        searchParams: search && Promise.resolve(search),
+    });
+
 describe("공개 채보 페이지", () => {
     beforeEach(() => {
         mocks.getJacketUrl.mockReturnValue("/jackets/music.webp");
@@ -84,33 +111,22 @@ describe("공개 채보 페이지", () => {
     );
 
     it("초안이 아니라 공개 스냅샷만 뷰어에 전달한다", async () => {
-        mocks.findFirst.mockResolvedValue({
-            id: 7,
-            difficulty: "Normal",
-            level: 1,
-            music: {
-                index: "music-index",
-                title: "테스트 악곡",
-                artist: "테스트 아티스트",
-                background: "music.webp",
-            },
-            pattern: {
-                publishedContent: publishedDocument,
-                publishedRevision: 3,
-                publishedAt: new Date("2026-09-24T02:34:50.000Z"),
-                publishedBy: { username: "운영자A" },
-                author: null,
-                // 영상 추출 버전(2)이 공개 번호(3) 이하이고, 출처 표기가 따라옵니다.
-                revisions: [{ number: 2, kind: "vid2bmap", message: null }],
-            },
-        });
+        mocks.findFirst.mockResolvedValue(
+            row(
+                {
+                    publishedContent: publishedDocument,
+                    publishedRevision: 3,
+                    publishedAt: new Date("2026-09-24T02:34:50.000Z"),
+                    publishedBy: { username: "운영자A" },
+                    author: null,
+                    // 영상 추출 버전(2)이 공개 번호(3) 이하이고, 출처 표기가 따라옵니다.
+                    revisions: [{ number: 2, kind: "vid2bmap", message: null }],
+                },
+                { artist: "테스트 아티스트", background: "music.webp" }
+            )
+        );
 
-        const element = await PublicChartPatternPage({
-            params: Promise.resolve({
-                index: "music-index",
-                difficulty: "normal",
-            }),
-        });
+        const element = await page();
 
         expect(element.props).toMatchObject({
             title: "테스트 악곡",
@@ -161,44 +177,23 @@ describe("공개 채보 페이지", () => {
 
     it("초안 내용은 읽지 않는다", async () => {
         mocks.findFirst.mockResolvedValue(null);
-        await expect(
-            PublicChartPatternPage({
-                params: Promise.resolve({
-                    index: "music-index",
-                    difficulty: "normal",
-                }),
-            })
-        ).rejects.toThrow("NEXT_NOT_FOUND");
+        await expect(page()).rejects.toThrow("NEXT_NOT_FOUND");
         const select = mocks.findFirst.mock.calls[0][0].select.pattern.select;
         expect(select).not.toHaveProperty("draftContent");
     });
 
     it("영상 추출 버전이 공개 뒤에만 있으면 출처 표기를 하지 않는다", async () => {
-        mocks.findFirst.mockResolvedValue({
-            id: 7,
-            difficulty: "Normal",
-            level: 1,
-            music: {
-                index: "music-index",
-                title: "테스트 악곡",
-                artist: null,
-                background: null,
-            },
-            pattern: {
+        mocks.findFirst.mockResolvedValue(
+            row({
                 publishedContent: publishedDocument,
                 publishedRevision: 3,
                 publishedAt: null,
                 publishedBy: null,
                 author: null,
                 revisions: [{ number: 5, kind: "vid2bmap", message: null }],
-            },
-        });
-        const element = await PublicChartPatternPage({
-            params: Promise.resolve({
-                index: "music-index",
-                difficulty: "normal",
-            }),
-        });
+            })
+        );
+        const element = await page();
         expect(element.props.source).toEqual({
             author: null,
             publisher: null,
@@ -211,17 +206,8 @@ describe("공개 채보 페이지", () => {
         mocks.getNameLabels.mockResolvedValue(
             new Map([[42, { kind: "level", level: 3, points: 45 }]])
         );
-        mocks.findFirst.mockResolvedValue({
-            id: 7,
-            difficulty: "Normal",
-            level: 1,
-            music: {
-                index: "music-index",
-                title: "테스트 악곡",
-                artist: null,
-                background: null,
-            },
-            pattern: {
+        mocks.findFirst.mockResolvedValue(
+            row({
                 publishedContent: publishedDocument,
                 publishedRevision: 6,
                 publishedAt: null,
@@ -236,15 +222,9 @@ describe("공개 채보 페이지", () => {
                     },
                     { number: 4, kind: "vid2bmap", message: null },
                 ],
-            },
-        });
-        const element = await PublicChartPatternPage({
-            params: Promise.resolve({
-                index: "music-index",
-                difficulty: "normal",
-            }),
-            searchParams: Promise.resolve({ t: "42.3" }),
-        });
+            })
+        );
+        const element = await page({ t: "42.3" });
         expect(element.props.source).toEqual({
             author: {
                 id: 42,
@@ -260,57 +240,21 @@ describe("공개 채보 페이지", () => {
     });
 
     it("공개 스냅샷이 없으면 채보를 노출하지 않는다", async () => {
-        mocks.findFirst.mockResolvedValue({
-            difficulty: "Normal",
-            level: 1,
-            music: {
-                index: "music-index",
-                title: "테스트 악곡",
-                artist: null,
-                background: null,
-            },
-            pattern: {
-                publishedContent: null,
-                publishedRevision: null,
-            },
-        });
+        mocks.findFirst.mockResolvedValue(
+            row({ publishedContent: null, publishedRevision: null })
+        );
 
-        await expect(
-            PublicChartPatternPage({
-                params: Promise.resolve({
-                    index: "music-index",
-                    difficulty: "normal",
-                }),
-            })
-        ).rejects.toThrow("NEXT_NOT_FOUND");
+        await expect(page()).rejects.toThrow("NEXT_NOT_FOUND");
     });
 
     it("공개 데이터 형식이 손상되면 채보를 노출하지 않는다", async () => {
-        mocks.findFirst.mockResolvedValue({
-            difficulty: "Normal",
-            level: 1,
-            music: {
-                index: "music-index",
-                title: "테스트 악곡",
-                artist: null,
-                background: null,
-            },
-            pattern: {
-                publishedContent: {
-                    ...publishedDocument,
-                    laneCount: 27,
-                },
+        mocks.findFirst.mockResolvedValue(
+            row({
+                publishedContent: { ...publishedDocument, laneCount: 27 },
                 publishedRevision: 1,
-            },
-        });
-
-        await expect(
-            PublicChartPatternPage({
-                params: Promise.resolve({
-                    index: "music-index",
-                    difficulty: "normal",
-                }),
             })
-        ).rejects.toThrow("NEXT_NOT_FOUND");
+        );
+
+        await expect(page()).rejects.toThrow("NEXT_NOT_FOUND");
     });
 });

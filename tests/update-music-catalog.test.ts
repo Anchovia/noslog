@@ -28,22 +28,35 @@ vi.mock("@/lib/music/jackets", () => ({
 
 import { updateMusic } from "@/features/music/server/update-music";
 
+const storedMusic = {
+    index: "sasoribi",
+    title: "ピアノ協奏曲第1番“蠍火”",
+    titleKana: "ピアノキョウソウキョク",
+    artist: "Virkato Wakhmaninov",
+    category: "BEMANI楽曲",
+    categoryShort: "BM",
+    description: null,
+    license: "",
+    unlockType: 0,
+    background: null,
+};
+
+const catalogMusic = {
+    "@index": "sasoribi",
+    title: "ピアノ協奏曲第1番“蠍火”",
+    title_kana: "ピアノキョウソウキョク",
+    artist: "Virkato Wakhmaninov",
+    category: "BEMANI楽曲",
+    category_short: "BM",
+    description: null,
+    license: "",
+    unlock_type: 0,
+    sheet: [{ difficulty: "Real" as const, level: 3 }],
+};
+
 describe("BEMANI 악곡 카탈로그 반영", () => {
     beforeEach(() => {
-        mocks.musicFindMany.mockResolvedValue([
-            {
-                index: "sasoribi",
-                title: "ピアノ協奏曲第1番“蠍火”",
-                titleKana: "ピアノキョウソウキョク",
-                artist: "Virkato Wakhmaninov",
-                category: "BEMANI楽曲",
-                categoryShort: "BM",
-                description: null,
-                license: "",
-                unlockType: 0,
-                background: null,
-            },
-        ]);
+        mocks.musicFindMany.mockResolvedValue([storedMusic]);
         mocks.chartUpsert.mockResolvedValue({ id: 1 });
         mocks.transaction.mockResolvedValue([]);
         mocks.getLocalJacketUrl.mockReturnValue(null);
@@ -54,53 +67,16 @@ describe("BEMANI 악곡 카탈로그 반영", () => {
             "https://store.public.blob.vercel-storage.com/jackets/manual/sasoribi/jacket-abc.png";
         mocks.getLocalJacketUrl.mockReturnValue("/bg/sasoribi.png");
         mocks.musicFindMany.mockResolvedValue([
-            {
-                index: "sasoribi",
-                title: "ピアノ協奏曲第1番“蠍火”",
-                titleKana: "ピアノキョウソウキョク",
-                artist: "Virkato Wakhmaninov",
-                category: "BEMANI楽曲",
-                categoryShort: "BM",
-                description: null,
-                license: "",
-                unlockType: 0,
-                background: manual,
-            },
+            { ...storedMusic, background: manual },
         ]);
 
-        await updateMusic([
-            {
-                "@index": "sasoribi",
-                title: "ピアノ協奏曲第1番“蠍火”",
-                title_kana: "ピアノキョウソウキョク",
-                artist: "Virkato Wakhmaninov",
-                category: "BEMANI楽曲",
-                category_short: "BM",
-                description: null,
-                license: "",
-                unlock_type: 0,
-                sheet: [{ difficulty: "Real", level: 3 }],
-            },
-        ]);
+        await updateMusic([catalogMusic]);
 
         expect(mocks.musicUpdate).not.toHaveBeenCalled();
     });
 
     it("새 Real 3 채보에 13.0 초기 정규화 상수를 적용한다", async () => {
-        await updateMusic([
-            {
-                "@index": "sasoribi",
-                title: "ピアノ協奏曲第1番“蠍火”",
-                title_kana: "ピアノキョウソウキョク",
-                artist: "Virkato Wakhmaninov",
-                category: "BEMANI楽曲",
-                category_short: "BM",
-                description: null,
-                license: "",
-                unlock_type: 0,
-                sheet: [{ difficulty: "Real", level: 3 }],
-            },
-        ]);
+        await updateMusic([catalogMusic]);
 
         expect(mocks.chartUpsert).toHaveBeenCalledWith({
             where: {

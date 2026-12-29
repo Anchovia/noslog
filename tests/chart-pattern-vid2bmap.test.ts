@@ -81,6 +81,22 @@ const point = (
     denominator,
 });
 
+/** 빈 칸을 채운 변환 입력을 만듭니다. */
+const vid2bmapResult = (
+    overrides: Partial<Vid2bmapResult> & Pick<Vid2bmapResult, "barRows">
+): Vid2bmapResult => ({
+    fps: 60,
+    startSec: 0,
+    simple: [],
+    tenuto: [],
+    trill: [],
+    glissando: [],
+    beatFrames: null,
+    ...overrides,
+});
+
+const INCLUDE = { standard: true, tenuto: true, trill: true };
+
 /** NumPy .npy 바이트(v1, C 순서)를 만듭니다. */
 function npy(descr: string, shape: number[], values: number[]) {
     const shapeText =
@@ -278,7 +294,7 @@ describe("vid2bmap Altale Real regression", () => {
         timingPoints,
         firstBarTick: expected.firstBarTick,
         snapDivisor: expected.snapDivisor,
-        include: { standard: true, tenuto: true, trill: true },
+        include: INCLUDE,
         createId: () => `n${serial++}`,
     });
     const lastTick = Math.max(...expected.notes.map((note) => note[0]));
@@ -357,25 +373,21 @@ describe("vid2bmap Altale Real regression", () => {
 });
 
 describe("vid2bmap warnings", () => {
-    const base: Vid2bmapResult = {
-        fps: 60,
-        startSec: 0,
+    const base = vid2bmapResult({
         barRows: [0, 40, 80, 120, 200, 240, 280, 300, 320, 360],
         simple: [
             [10, 3, 5],
             [400, 20, 22],
         ],
-        tenuto: [],
         trill: [[50, 60, 10, 15]],
         glissando: [[70, 1, 3]],
-        beatFrames: null,
-    };
+    });
     const collected = collectVid2bmapNotes(base);
     const conversion = convertVid2bmap(base, collected.notes, {
         timingPoints: [point(0, 0, 120)],
         firstBarTick: 0,
         snapDivisor: 4,
-        include: { standard: true, tenuto: true, trill: true },
+        include: INCLUDE,
         createId: () => crypto.randomUUID(),
     });
 
@@ -430,7 +442,7 @@ describe("chart note diff", () => {
 });
 
 describe("vid2bmap hands from the LR run", () => {
-    const result: Vid2bmapResult = {
+    const result = vid2bmapResult({
         fps: null,
         startSec: null,
         barRows: [0, 40, 80, 120],
@@ -444,17 +456,14 @@ describe("vid2bmap hands from the LR run", () => {
             [60, 13, 15],
         ],
         tenuto: [[40, 60, 20, 22, 1]],
-        trill: [],
-        glissando: [],
-        beatFrames: null,
-    };
+    });
     let next = 0;
     const collected = collectVid2bmapNotes(result);
     const conversion = convertVid2bmap(result, collected.notes, {
         timingPoints: [point(0, 0, 90, 4, 4)],
         firstBarTick: 0,
         snapDivisor: 4,
-        include: { standard: true, tenuto: true, trill: true },
+        include: INCLUDE,
         createId: () => `n${(next += 1)}`,
     });
     const at = (tick: number, lane: number) =>
@@ -490,7 +499,7 @@ describe("vid2bmap hands from the LR run", () => {
 
 describe("vid2bmap tenuto crossing a later note", () => {
     // 테누토(0~3박)가 같은 칸의 2박 노트를 가로지릅니다. AI가 끝을 뒤의 끝 모양과 짝지은 경우입니다.
-    const result: Vid2bmapResult = {
+    const result = vid2bmapResult({
         fps: null,
         startSec: null,
         barRows: [0, 40, 80, 120, 160],
@@ -502,10 +511,7 @@ describe("vid2bmap tenuto crossing a later note", () => {
             [0, 120, 10, 12, 0],
             [0, 120, 16, 18, 1],
         ],
-        trill: [],
-        glissando: [],
-        beatFrames: null,
-    };
+    });
     let next = 0;
     const conversion = convertVid2bmap(
         result,
@@ -514,7 +520,7 @@ describe("vid2bmap tenuto crossing a later note", () => {
             timingPoints: [point(0, 0, 120, 4, 4)],
             firstBarTick: 0,
             snapDivisor: 4,
-            include: { standard: true, tenuto: true, trill: true },
+            include: INCLUDE,
             createId: () => `n${(next += 1)}`,
         }
     );
@@ -553,7 +559,7 @@ describe("vid2bmap notes the hand run did not see", () => {
     const others = [0, 80, 360, 440, 520].map((y) => [y, 25, 26, 1]);
     const build = (withHands: boolean): Vid2bmapResult => {
         const strip = (row: number[]) => (withHands ? row : row.slice(0, -1));
-        return {
+        return vid2bmapResult({
             fps: null,
             startSec: null,
             barRows: Array.from({ length: 20 }, (_, index) => index * 40),
@@ -570,10 +576,7 @@ describe("vid2bmap notes the hand run did not see", () => {
                 rows.phantom,
                 rows.longRead,
             ].map(strip),
-            trill: [],
-            glissando: [],
-            beatFrames: null,
-        };
+        });
     };
     const convert = (result: Vid2bmapResult) => {
         let next = 0;
@@ -581,7 +584,7 @@ describe("vid2bmap notes the hand run did not see", () => {
             timingPoints: [point(0, 0, 90, 4, 4)],
             firstBarTick: 0,
             snapDivisor: 4,
-            include: { standard: true, tenuto: true, trill: true },
+            include: INCLUDE,
             createId: () => `n${(next += 1)}`,
         });
     };
@@ -828,19 +831,9 @@ describe("vid2bmap labels", () => {
     it("estimates the song BPM from the median bar interval", () => {
         const rows = [0, 40, 80, 121, 160, 199, 240];
         expect(
-            estimateVid2bmapBpm(
-                {
-                    fps: 60,
-                    startSec: 0,
-                    barRows: rows,
-                    simple: [],
-                    tenuto: [],
-                    trill: [],
-                    glissando: [],
-                    beatFrames: null,
-                },
-                [point(0, 0, 90, 3, 4)]
-            )
+            estimateVid2bmapBpm(vid2bmapResult({ barRows: rows }), [
+                point(0, 0, 90, 3, 4),
+            ])
         ).toBe(90);
     });
 });
@@ -879,7 +872,7 @@ describe("vid2bmap alignment with an existing draft", () => {
             {
                 timingPoints,
                 snapDivisor: 6,
-                include: { standard: true, tenuto: true, trill: true },
+                include: INCLUDE,
             },
             draft,
             start
@@ -896,7 +889,7 @@ describe("vid2bmap alignment with an existing draft", () => {
                 {
                     timingPoints,
                     snapDivisor: 6,
-                    include: { standard: true, tenuto: true, trill: true },
+                    include: INCLUDE,
                 },
                 [],
                 0
@@ -908,9 +901,7 @@ describe("vid2bmap alignment with an existing draft", () => {
 describe("vid2bmap very fast staircase", () => {
     it("keeps a one-frame staircase apart instead of clashing (Gaia 1마디)", () => {
         // 20프레임이 1박입니다. 박자선 120과 140 사이의 136, 137, 138에 17, 19, 21번 칸을 두고(칸이 겹칩니다) 140에 23번 칸을 둡니다.
-        const stairs: Vid2bmapResult = {
-            fps: 60,
-            startSec: 0,
+        const stairs = vid2bmapResult({
             barRows: [0, 20, 40, 60, 80, 100, 120, 140, 160],
             simple: [
                 [136, 17, 19],
@@ -918,11 +909,7 @@ describe("vid2bmap very fast staircase", () => {
                 [138, 21, 23],
                 [140, 23, 25],
             ],
-            tenuto: [],
-            trill: [],
-            glissando: [],
-            beatFrames: null,
-        };
+        });
         const conversion = convertVid2bmap(
             stairs,
             collectVid2bmapNotes(stairs).notes,
@@ -930,7 +917,7 @@ describe("vid2bmap very fast staircase", () => {
                 timingPoints: [point(0, 0, 180, 4, 4)],
                 firstBarTick: 0,
                 snapDivisor: 4,
-                include: { standard: true, tenuto: true, trill: true },
+                include: INCLUDE,
             }
         );
         expect(findChartNoteConflicts(conversion.notes, 480)).toEqual([]);
@@ -940,9 +927,7 @@ describe("vid2bmap very fast staircase", () => {
 
 describe("vid2bmap dense passages", () => {
     it("re-snaps only the notes a coarse grid squeezes onto one spot", () => {
-        const dense: Vid2bmapResult = {
-            fps: 60,
-            startSec: 0,
+        const dense = vid2bmapResult({
             barRows: [0, 40, 80, 120],
             // 박자선 간격이 40이라 1박은 한 프레임 12틱입니다. 1.5박과 1.55박(칸이 겹치고 1/6박 허용 안입니다), 2와 1/3박 근처를 둡니다.
             simple: [
@@ -950,17 +935,13 @@ describe("vid2bmap dense passages", () => {
                 [62, 6, 8],
                 [93, 20, 22],
             ],
-            tenuto: [],
-            trill: [],
-            glissando: [],
-            beatFrames: null,
-        };
+        });
         const { notes } = collectVid2bmapNotes(dense);
         const conversion = convertVid2bmap(dense, notes, {
             timingPoints: [point(0, 0, 90, 3, 4)],
             firstBarTick: 0,
             snapDivisor: 6,
-            include: { standard: true, tenuto: true, trill: true },
+            include: INCLUDE,
         });
         const ticks = conversion.notes
             .map((note) => note.tick)
@@ -977,22 +958,13 @@ describe("vid2bmap dense passages", () => {
 
 describe("vid2bmap grid per beat", () => {
     const convert = (barRows: number[], simple: number[][]) => {
-        const result: Vid2bmapResult = {
-            fps: 60,
-            startSec: 0,
-            barRows,
-            simple,
-            tenuto: [],
-            trill: [],
-            glissando: [],
-            beatFrames: null,
-        };
+        const result = vid2bmapResult({ barRows, simple });
         let next = 0;
         return convertVid2bmap(result, collectVid2bmapNotes(result).notes, {
             timingPoints: [point(0, 0, 90, 3, 4)],
             firstBarTick: 0,
             snapDivisor: 6,
-            include: { standard: true, tenuto: true, trill: true },
+            include: INCLUDE,
             createId: () => `n${(next += 1)}`,
         });
     };
@@ -1026,9 +998,7 @@ describe("vid2bmap grid per beat", () => {
 
     it("ends a tenuto on the grid of the beat it ends in", () => {
         // 0박에서 시작한 테누토가 1/8박 연타 박(1박)의 3/8 자리(프레임 55)에서 끝나며 660틱입니다(1/6박 격자면 640입니다).
-        const result: Vid2bmapResult = {
-            fps: 60,
-            startSec: 0,
+        const result = vid2bmapResult({
             barRows: [0, 40, 80, 120],
             simple: [
                 [40, 20, 22],
@@ -1037,10 +1007,7 @@ describe("vid2bmap grid per beat", () => {
                 [55, 17, 19],
             ],
             tenuto: [[0, 55, 4, 6]],
-            trill: [],
-            glissando: [],
-            beatFrames: null,
-        };
+        });
         const conversion = convertVid2bmap(
             result,
             collectVid2bmapNotes(result).notes,
@@ -1048,7 +1015,7 @@ describe("vid2bmap grid per beat", () => {
                 timingPoints: [point(0, 0, 90, 3, 4)],
                 firstBarTick: 0,
                 snapDivisor: 6,
-                include: { standard: true, tenuto: true, trill: true },
+                include: INCLUDE,
             }
         );
         const tenuto = conversion.notes.find((note) => note.type === "tenuto")!;
@@ -1076,17 +1043,13 @@ describe("vid2bmap grid per beat", () => {
 
 describe("vid2bmap default first bar", () => {
     it("puts a first note read a frame before a bar line on that bar line's beat", () => {
-        const notes = collectVid2bmapNotes({
-            fps: 60,
-            startSec: 0,
-            barRows: [32, 56, 82, 108, 132],
-            // アルストロメリア Real은 첫 노트 107이 박자선 108보다 1프레임 앞입니다(2.96박).
-            simple: [[107, 3, 5]],
-            tenuto: [],
-            trill: [],
-            glissando: [],
-            beatFrames: null,
-        }).notes;
+        const notes = collectVid2bmapNotes(
+            vid2bmapResult({
+                barRows: [32, 56, 82, 108, 132],
+                // アルストロメリア Real은 첫 노트 107이 박자선 108보다 1프레임 앞입니다(2.96박).
+                simple: [[107, 3, 5]],
+            })
+        ).notes;
         // 첫 노트가 첫 타이밍 포인트(0틱)의 박 안에 있어서 첫 박자선은 3박 앞입니다.
         expect(
             defaultVid2bmapFirstBarTick([32, 56, 82, 108, 132], notes, [
@@ -1109,16 +1072,7 @@ describe("vid2bmap meter from accents", () => {
                 tenuto.push([beat * 40, beat * 40 + 20, 2, 4]);
             }
         }
-        const result: Vid2bmapResult = {
-            fps: 60,
-            startSec: 0,
-            barRows,
-            simple,
-            tenuto,
-            trill: [],
-            glissando: [],
-            beatFrames: null,
-        };
+        const result = vid2bmapResult({ barRows, simple, tenuto });
         return { result, notes: collectVid2bmapNotes(result).notes };
     };
 
@@ -1171,17 +1125,12 @@ describe("vid2bmap glissando", () => {
         index,
         index + 2,
     ]);
-    const result: Vid2bmapResult = {
-        fps: 60,
-        startSec: 0,
+    const result = vid2bmapResult({
         barRows: [0, 40, 80, 120, 160],
         // 경로 위 일반 노트는 가로대를 두 번 읽은 것입니다.
         simple: [[60, 4, 6]],
-        tenuto: [],
-        trill: [],
         glissando: [...pieces, [150, 20, 22]],
-        beatFrames: null,
-    };
+    });
     const collected = collectVid2bmapNotes(result);
 
     it("joins pieces into chains and drops a lone piece", () => {
@@ -1196,12 +1145,7 @@ describe("vid2bmap glissando", () => {
             timingPoints: [point(0, 0, 90, 3, 4)],
             firstBarTick: 0,
             snapDivisor: 6,
-            include: {
-                standard: true,
-                tenuto: true,
-                trill: true,
-                glissando: true,
-            },
+            include: { ...INCLUDE, glissando: true },
             createId: () => `n${(next += 1)}`,
         });
         expect(conversion.notes).toHaveLength(1);
@@ -1242,12 +1186,7 @@ describe("vid2bmap glissando", () => {
                 timingPoints: [point(0, 0, 180, 4, 4)],
                 firstBarTick: 0,
                 snapDivisor: 4,
-                include: {
-                    standard: true,
-                    tenuto: true,
-                    trill: true,
-                    glissando: true,
-                },
+                include: { ...INCLUDE, glissando: true },
             }
         );
         const [glissando] = conversion.notes;
@@ -1273,12 +1212,7 @@ describe("vid2bmap glissando", () => {
                 timingPoints: [point(0, 0, 90, 3, 4)],
                 firstBarTick: 0,
                 snapDivisor: 6,
-                include: {
-                    standard: true,
-                    tenuto: true,
-                    trill: true,
-                    glissando: true,
-                },
+                include: { ...INCLUDE, glissando: true },
             }
         );
         // 조각 5개에 11프레임 간격마다 하나를 더해 7개입니다.
@@ -1302,12 +1236,7 @@ describe("vid2bmap glissando", () => {
                 timingPoints: [point(0, 0, 90, 3, 4)],
                 firstBarTick: 0,
                 snapDivisor: 6,
-                include: {
-                    standard: true,
-                    tenuto: true,
-                    trill: true,
-                    glissando: true,
-                },
+                include: { ...INCLUDE, glissando: true },
             }
         );
         expect(
@@ -1320,7 +1249,7 @@ describe("vid2bmap glissando", () => {
             timingPoints: [point(0, 0, 90, 3, 4)],
             firstBarTick: 0,
             snapDivisor: 6,
-            include: { standard: true, tenuto: true, trill: true },
+            include: INCLUDE,
         });
         expect(conversion.notes.map((note) => note.type)).toEqual(["standard"]);
     });
@@ -1390,16 +1319,7 @@ describe("vid2bmap bar line repair", () => {
             rowsOf(beats.filter((_, beat) => beat !== 40)),
             frames()
         ).rows;
-        const song = {
-            fps: 60,
-            startSec: 0,
-            barRows: rows,
-            simple: [],
-            tenuto: [],
-            trill: [],
-            glissando: [],
-            beatFrames: frames(),
-        } satisfies Vid2bmapResult;
+        const song = vid2bmapResult({ barRows: rows, beatFrames: frames() });
         const base = [point(0, 0, 160, 4, 4)];
         const tempo = detectVid2bmapTempoChanges(song, 0, base);
         expect(tempo?.changes).toEqual([]);
@@ -1422,16 +1342,11 @@ describe("vid2bmap tempo changes from raw beat frames", () => {
             drop === undefined
                 ? frames
                 : frames.filter((_, index) => index !== drop);
-        return {
-            fps: 60,
+        return vid2bmapResult({
             startSec: 11.5,
             barRows,
-            simple: [],
-            tenuto: [],
-            trill: [],
-            glissando: [],
             beatFrames: { frames: beatFrames, row: 12, gridRows: 22 },
-        } satisfies Vid2bmapResult;
+        });
     };
     const altalePoints = [point(0, 60, 90, 3, 4)];
 
@@ -1692,7 +1607,7 @@ describe("vid2bmap tempo changes from raw beat frames", () => {
             timingPoints: altalePoints,
             firstBarTick: -480,
             snapDivisor: 6,
-            include: { standard: true, tenuto: true, trill: true },
+            include: INCLUDE,
         }).warnings.map((warning) => warning.kind);
         expect(kinds).not.toContain("bpmMismatch");
     });
