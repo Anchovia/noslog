@@ -15,7 +15,6 @@ import {
     stripLocaleFromPath,
 } from "@/lib/i18n/routing";
 import { createTranslator } from "@/lib/i18n/translator";
-import { recordClientError } from "@/lib/observability/client";
 
 const subscribe = () => () => {};
 const serverPath = () => null;
@@ -31,13 +30,7 @@ const loadMessages: Record<Locale, () => Promise<Messages>> = {
         import("@/lib/i18n/message-catalogs/en").then((m) => m.enMessages),
 };
 
-export default function GlobalError({
-    error,
-    reset,
-}: {
-    error: Error & { digest?: string };
-    reset: () => void;
-}) {
+export default function GlobalError({ reset }: { reset: () => void }) {
     // 실패한 루트는 provider로 로케일을 줄 수 없습니다. 브라우저 경로를 알기 전에는
     // 언어 중립 신원 표시만 그리고, 한국어나 일본어 경로에서 그린 뒤 바뀌는
     // 영어 문구는 그리지 않습니다.
@@ -59,7 +52,7 @@ export default function GlobalError({
         loadMessages[locale]()
             .then((messages) => ({ messagesLocale: locale, messages }))
             .catch((loadError: unknown) => {
-                recordClientError(loadError, "global-error-messages");
+                console.error(loadError);
                 return loadMessages[DEFAULT_LOCALE]().then((messages) => ({
                     messagesLocale: DEFAULT_LOCALE,
                     messages,
@@ -69,7 +62,7 @@ export default function GlobalError({
                 if (active) setLoaded({ locale, messagesLocale, messages });
             })
             .catch((loadError: unknown) => {
-                recordClientError(loadError, "global-error-messages");
+                console.error(loadError);
             });
         return () => {
             active = false;
@@ -79,13 +72,12 @@ export default function GlobalError({
     const current = loaded?.locale === locale ? loaded : null;
     const messages = current?.messages ?? null;
     const t = messages ? createTranslator(messages) : null;
-    useEffect(() => recordClientError(error, "global-error-boundary"), [error]);
     const bare = path ? stripLocaleFromPath(path) : "";
     if (
         /^\/admin(?:\/|$)/.test(bare) ||
         /^\/music\/[^/]+\/[^/]+\/pattern(?:\/|$)/.test(bare)
     ) {
-        return <LegacyGlobalError error={error} reset={reset} />;
+        return <LegacyGlobalError reset={reset} />;
     }
     return (
         <html lang={current?.messagesLocale ?? locale} data-theme="dark">

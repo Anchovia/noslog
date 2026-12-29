@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 
 import { foundationButtonClass } from "@/components/ui/button";
-import { recordClientError } from "@/lib/observability/client";
 
 const errorCopy = {
     ko: {
@@ -23,17 +22,10 @@ const errorCopy = {
     },
 } as const;
 
-export default function GlobalError({
-    error,
-    reset,
-}: {
-    error: Error & { digest?: string };
-    reset: () => void;
-}) {
+export default function GlobalError({ reset }: { reset: () => void }) {
     const [locale, setLocale] = useState<keyof typeof errorCopy>("en");
 
     useEffect(() => {
-        recordClientError(error, "global-error-boundary");
         const documentLocale = document.documentElement.lang;
         // 전역 오류 경계는 LocaleProvider 밖에 있어서 문서 언어를 마운트 뒤에 반영합니다
         // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -42,7 +34,7 @@ export default function GlobalError({
                 ? documentLocale
                 : "en"
         );
-    }, [error]);
+    }, []);
     const copy = errorCopy[locale];
 
     return (
