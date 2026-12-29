@@ -121,7 +121,7 @@ export default function SyncSetup({
         try {
             await navigator.clipboard.writeText(bookmarklet);
             setCopyState("copied");
-            if (announce) toast.success(t("sync.copied"));
+            if (announce) toast.success(t("common.copied"));
         } catch {
             setCopyState("failed");
             if (announce) toast.error(t("common.retryLater"));
@@ -235,7 +235,7 @@ export default function SyncSetup({
                                 >
                                     {t(
                                         copyState === "copied"
-                                            ? "sync.copied"
+                                            ? "common.copied"
                                             : "sync.copyAddress"
                                     )}
                                 </Button>
@@ -248,7 +248,7 @@ export default function SyncSetup({
                                 ) : null}
                                 {copyState === "copied" ? (
                                     <span className="sr-only" role="status">
-                                        {t("sync.copied")}
+                                        {t("common.copied")}
                                     </span>
                                 ) : null}
                                 <GuideMedia

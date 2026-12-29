@@ -469,7 +469,7 @@ export default function TierBrowserPage({
                                                             void preview.refetch()
                                                         }
                                                     >
-                                                        {t("tiers.retry")}
+                                                        {t("common.retry")}
                                                     </ActionButton>
                                                 }
                                             />
@@ -565,7 +565,7 @@ export default function TierBrowserPage({
                                             void records.refetch();
                                     }}
                                 >
-                                    {t("tiers.retry")}
+                                    {t("common.retry")}
                                 </ActionButton>
                             }
                         />

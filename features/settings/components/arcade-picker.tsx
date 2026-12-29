@@ -75,7 +75,7 @@ export default function ArcadePicker({
                 }
                 placeholder={t("settings.arcadeSearch")}
                 value={query}
-                clearLabel={t("discovery.clear")}
+                clearLabel={t("discovery.clearQuery")}
                 onClear={() => {
                     setQuery("");
                     setActive(0);

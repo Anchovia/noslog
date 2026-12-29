@@ -27,18 +27,18 @@ const primaryItems: {
     href: string;
     labelKey: MessageKey;
 }[] = [
-    { href: "/music", labelKey: "header.music" },
-    { href: "/rankings", labelKey: "header.rankings" },
-    { href: "/tiers", labelKey: "header.tiers" },
+    { href: "/music", labelKey: "shell.music" },
+    { href: "/rankings", labelKey: "shell.rankings" },
+    { href: "/tiers", labelKey: "shell.tiers" },
 ];
 
 const secondaryItems = [
-    { href: "/bingo", labelKey: "header.bingo", icon: Grid3X3 },
-    { href: "/exams", labelKey: "header.exams", icon: Trophy },
-    { href: "/gamecenter", labelKey: "header.arcades", icon: MapPin },
+    { href: "/bingo", labelKey: "shell.bingo", icon: Grid3X3 },
+    { href: "/exams", labelKey: "shell.exams", icon: Trophy },
+    { href: "/gamecenter", labelKey: "shell.arcades", icon: MapPin },
     {
         href: "/bookmarklet",
-        labelKey: "header.dataSync",
+        labelKey: "shell.dataSync",
         icon: RefreshCw,
     },
 ] satisfies {

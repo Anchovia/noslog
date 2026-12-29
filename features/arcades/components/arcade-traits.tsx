@@ -68,17 +68,17 @@ const FEATURE_ICONS = {
 export const FEATURE_VALUE_KEYS = {
     keyWeight: {
         light: "arcades.feature.keyWeight.light",
-        normal: "arcades.feature.keyWeight.normal",
+        normal: "arcades.feature.normal",
         heavy: "arcades.feature.keyWeight.heavy",
     },
     screenLag: {
         low: "arcades.feature.screenLag.low",
-        normal: "arcades.feature.screenLag.normal",
+        normal: "arcades.feature.normal",
         high: "arcades.feature.screenLag.high",
     },
     soundVolume: {
         low: "arcades.feature.soundVolume.low",
-        normal: "arcades.feature.soundVolume.normal",
+        normal: "arcades.feature.normal",
         high: "arcades.feature.soundVolume.high",
     },
 } as const satisfies {

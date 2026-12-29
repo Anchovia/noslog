@@ -2,14 +2,14 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { stripLocaleFromPath } from "@/lib/i18n/routing";
 
 const destinations: Record<string, MessageKey> = {
-    music: "header.music",
-    rankings: "header.rankings",
-    tiers: "header.tiers",
-    bingo: "header.bingo",
-    exams: "header.exams",
-    arcades: "header.arcades",
-    gamecenter: "header.arcades",
-    bookmarklet: "header.dataSync",
+    music: "shell.music",
+    rankings: "shell.rankings",
+    tiers: "shell.tiers",
+    bingo: "shell.bingo",
+    exams: "shell.exams",
+    arcades: "shell.arcades",
+    gamecenter: "shell.arcades",
+    bookmarklet: "shell.dataSync",
     settings: "settings.title",
     profile: "profile.fallbackTitle",
     authorize: "partner.consent.destination",

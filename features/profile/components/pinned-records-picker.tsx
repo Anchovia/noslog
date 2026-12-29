@@ -314,7 +314,7 @@ export default function PinnedRecordsPicker({
                         }
                         placeholder={t("profile.pinned.search")}
                         value={query}
-                        clearLabel={t("discovery.clear")}
+                        clearLabel={t("discovery.clearQuery")}
                         onClear={() => {
                             setQuery("");
                             setActive(0);

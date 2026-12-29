@@ -259,7 +259,7 @@ export default function EventEditor({
                             role="status"
                         >
                             {pending !== null
-                                ? t("events.save.saving")
+                                ? t("events.actions.saving")
                                 : isDirty
                                   ? t("events.save.unsaved")
                                   : saveState === "failed"

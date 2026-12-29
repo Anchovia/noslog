@@ -208,7 +208,7 @@ export default function HomeSearch() {
                 onKeyDown={handleKeyDown}
                 onCompositionStart={() => setComposing(true)}
                 onCompositionEnd={() => setComposing(false)}
-                clearLabel={t("discovery.clear")}
+                clearLabel={t("discovery.clearQuery")}
                 onClear={() => {
                     setValue("");
                     setOpen(false);
