@@ -61,7 +61,6 @@ vi.mock("@/lib/observability/server", () => ({
 }));
 
 import {
-    discardExamProofUpload,
     requestExamProofUpload,
     submitExamProof,
 } from "@/app/(site)/exams/actions";
@@ -177,21 +176,12 @@ describe("검정 증빙 업로드 액션", () => {
         }
     );
 
-    it("인증이 만료된 중단 요청은 Blob을 조회하거나 삭제하지 않는다", async () => {
-        mocks.getSession.mockResolvedValue({});
-        await discardExamProofUpload(30, proofUrl);
-        expect(mocks.isValidPrivateImageBlob).not.toHaveBeenCalled();
-        expect(mocks.submissionFindFirst).not.toHaveBeenCalled();
-        expect(mocks.deleteBlobIfOwned).not.toHaveBeenCalled();
-    });
-
     it("다른 계정으로 로그인한 뒤 이전 계정의 증빙을 제출하거나 삭제하지 않는다", async () => {
         mocks.getSession.mockResolvedValue({ id: 3 });
         mocks.isValidPrivateImageBlob.mockResolvedValue(false);
         expect(
             (await submitExamProof(createSubmissionFormData())).success
         ).toBe(false);
-        await discardExamProofUpload(30, proofUrl);
         expect(mocks.isValidPrivateImageBlob).toHaveBeenCalledWith(
             proofUrl,
             "exam-proofs/3/30/proof"
@@ -502,34 +492,5 @@ describe("검정 증빙 업로드 액션", () => {
         ).toBe(false);
         expect(mocks.transaction).not.toHaveBeenCalled();
         expect(mocks.deleteBlobIfOwned).not.toHaveBeenCalled();
-    });
-
-    it("DB에서 사용하지 않는 중단된 업로드만 삭제한다", async () => {
-        await discardExamProofUpload(30, proofUrl);
-        expect(mocks.deleteBlobIfOwned).toHaveBeenCalledWith(proofUrl);
-
-        vi.clearAllMocks();
-        mocks.getSession.mockResolvedValue({ id: 2 });
-        mocks.isValidPrivateImageBlob.mockResolvedValue(true);
-        mocks.submissionFindFirst.mockResolvedValue({ id: 50 });
-
-        await discardExamProofUpload(30, proofUrl);
-        expect(mocks.deleteBlobIfOwned).not.toHaveBeenCalled();
-    });
-
-    it("중단 업로드의 DB 조회 실패 시 삭제하지 않고 오류를 기록한다", async () => {
-        mocks.submissionFindFirst.mockRejectedValueOnce(
-            new Error("database error")
-        );
-
-        await discardExamProofUpload(30, proofUrl);
-
-        expect(mocks.deleteBlobIfOwned).not.toHaveBeenCalled();
-        expect(mocks.logServerError).toHaveBeenCalledWith(
-            expect.any(Error),
-            expect.objectContaining({
-                event: "exam.proof-upload.discard.failed",
-            })
-        );
     });
 });

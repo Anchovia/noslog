@@ -2,7 +2,6 @@
 
 import { getExamPassers } from "@/features/exams/server/exam-passers-service";
 import {
-    discardExamProofUpload as discardExamProofUploadService,
     requestExamProofUpload as requestExamProofUploadService,
     submitExamProof as submitExamProofService,
 } from "@/features/exams/server/exam-proof-service";
@@ -18,13 +17,6 @@ export async function requestExamProofUpload(
 
 export async function submitExamProof(formData: FormData) {
     return submitExamProofService(formData);
-}
-
-export async function discardExamProofUpload(
-    examId: number,
-    proofImageUrl: string
-) {
-    return discardExamProofUploadService(examId, proofImageUrl);
 }
 
 export async function loadExamPassers(examId: number) {
