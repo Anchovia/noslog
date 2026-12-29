@@ -137,9 +137,6 @@
     flex-direction: column;
     gap: var(--nl-space-box-gap);
 }
-.noslog-ui .nl-discovery .nl-discovery__rail {
-    gap: var(--nl-space-box-gap);
-}
 .noslog-ui .nl-discovery__rail > .nl-filter-group {
     gap: var(--nl-spacing-6);
     padding: 0 0 var(--nl-spacing-8);

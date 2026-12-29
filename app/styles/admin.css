@@ -151,7 +151,6 @@
 }
 .noslog-ui .nl-dashboard__kpi[aria-current="true"] {
     border-color: var(--nl-border-input);
-    background: var(--nl-surface-surface);
 }
 /* 면 있는 이동 칸은 한 단계 위 면과 강한 글자를 씁니다. 고른 칸 규칙보다 뒤에 두어 고른 칸도 반응합니다. */
 @media (hover: hover) {

@@ -946,7 +946,6 @@
     .noslog-ui .nl-arcades__map-region {
         position: absolute;
         inset: 0;
-        z-index: 0;
     }
     .noslog-ui .nl-arcade-map {
         height: 100%;
@@ -972,8 +971,6 @@
         white-space: nowrap;
     }
     .noslog-ui .nl-arcades__catalog {
-        position: relative;
-        z-index: var(--nl-layer-above);
         grid-column: 1;
         grid-row: 2;
         margin-top: 0;
@@ -1118,20 +1115,6 @@
     gap: var(--nl-spacing-8);
 }
 /* 상태 라벨은 중립 글자로 두고 색은 앞의 상태 점(StatusDot)만 냅니다 */
-/* 기체 태그는 아이콘 16 과 흐린 metadata 글자로 이루어지고, 사이는 가로 12, 세로 4 입니다 */
-.noslog-ui .nl-arcade-cabinet__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--nl-spacing-4) var(--nl-spacing-12);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-.noslog-ui .nl-arcade-cabinet__tags > li {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--nl-spacing-4);
-}
 .noslog-ui .nl-arcade-detail__game {
     display: flex;
     flex-direction: column;

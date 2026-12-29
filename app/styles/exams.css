@@ -477,7 +477,6 @@
     .noslog-ui .nl-exams__personal {
         display: grid;
         grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-        gap: var(--nl-space-box-gap);
         align-items: stretch;
     }
     .noslog-ui .nl-exams__personal > :only-child {

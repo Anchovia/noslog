@@ -23,9 +23,6 @@
     align-content: center;
     padding: var(--nl-list-row-padding-block) var(--nl-spacing-4);
 }
-.noslog-ui .nl-info-rows > :last-child {
-    box-shadow: none;
-}
 .noslog-ui .nl-info-rows :is(dt, dd) {
     margin: 0;
 }

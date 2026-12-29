@@ -132,13 +132,11 @@
 .noslog-ui .nl-chart-leaderboard .nl-player-row__value {
     /* 숫자 7자(tabular 7ch)와 쉼표 2자(약 0.33em씩)로 최소 폭을 잡습니다. 글꼴이 달라 더 넓게 그려지면 칸이 늘어나므로 FC와 겹치지 않습니다. */
     min-width: calc(7ch + 0.66em);
-    text-align: right;
 }
 .noslog-ui .nl-chart-leaderboard .nl-ranking-head__value {
     display: flex;
     justify-content: center;
     width: calc(7ch + 0.66em);
-    margin-left: auto;
 }
 /* 머리 라벨 글자는 머리 줄의 metadata 클래스를 그대로 씁니다. */
 .noslog-ui .nl-chart-leaderboard .nl-ranking-head__value > span {

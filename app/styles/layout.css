@@ -343,12 +343,7 @@ html:has(.noslog-ui .nl-header) {
     }
     /* 1056 이상 머리 오른쪽에서는 로그인과 세 줄 단추 높이가 48이고 로그인 글자는 strong입니다 */
     .noslog-ui .nl-login {
-        height: var(--nl-control-height-large);
         color: var(--nl-content-strong);
-    }
-    .noslog-ui .nl-nav-trigger {
-        width: var(--nl-control-height-large);
-        height: var(--nl-control-height-large);
     }
     /* :where를 써서 지금 위치도 올림, 포커스, 누름 때는 위 규칙의 gray-900을 받게 합니다 */
     .noslog-ui .nl-header__nav-item:where([aria-current="page"]) {
@@ -363,7 +358,6 @@ html:has(.noslog-ui .nl-header) {
         left: auto;
         width: 488px;
         border-radius: var(--nl-radius-large);
-        box-shadow: var(--nl-overlay-shadow);
     }
 }
 /* 1056 이상에서 세 줄 단추 창은 설정, 피드백, 관리자만 담는 한 열입니다. 위치는 672 이상과 같이 헤더 아래 8입니다 */
@@ -376,7 +370,6 @@ html:has(.noslog-ui .nl-header) {
 @media (min-width: 840px) {
     .noslog-ui .nl-footer__content {
         flex-direction: row;
-        align-items: center;
         gap: var(--nl-spacing-24);
     }
     .noslog-ui .nl-footer__notice {

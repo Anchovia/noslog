@@ -349,9 +349,6 @@
     gap: var(--nl-spacing-4);
     border-radius: var(--nl-radius-control);
 }
-.noslog-ui .nl-tier-card > span {
-    overflow-wrap: anywhere;
-}
 .noslog-ui .nl-tier-card__jacket {
     position: relative;
     width: 100%;

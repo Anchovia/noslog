@@ -126,7 +126,6 @@
     padding: var(--nl-spacing-12);
     border-radius: 0;
     background: var(--nl-surface-surface);
-    box-shadow: none;
 }
 /* 소식 목록 줄은 같은 표 안의 줄입니다. 고정 줄과 날짜 줄 사이는 0 이고, 줄 안쪽 좌우는 12 입니다 */
 .noslog-ui .nl-announcements__list .nl-announcement-row {
