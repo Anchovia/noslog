@@ -129,10 +129,6 @@
 .noslog-ui .nl-player-row__link {
     font-weight: var(--nl-type-weight-medium);
     text-decoration: none;
-    min-width: 0;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
 }
 .noslog-ui .nl-player-row__identity {
     display: flex;

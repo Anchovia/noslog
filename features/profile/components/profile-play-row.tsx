@@ -56,7 +56,7 @@ export default function ProfilePlayRow({
                     className="nl-profile-play-row__jacket"
                 />
                 <span
-                    className="nl-profile-play-row__title nl-entity-title"
+                    className="nl-profile-play-row__title nl-truncate nl-entity-title"
                     title={play.title}
                 >
                     {play.title}
@@ -180,7 +180,7 @@ function ProfilePlayRowSkeleton({ kind }: { kind?: "all" }) {
             <span className="nl-profile-play-row nl-bleed-row">
                 <span className="nl-jacket nl-profile-play-row__jacket nl-skeleton" />
                 <SkeletonText
-                    className="nl-profile-play-row__title nl-entity-title"
+                    className="nl-profile-play-row__title nl-truncate nl-entity-title"
                     width="m"
                 />
                 <span className="nl-profile-play-row__meta">

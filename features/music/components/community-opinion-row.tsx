@@ -80,7 +80,7 @@ export default function CommunityOpinionRow({
                     <IntentLink
                         id={`${id}-name`}
                         href={href(`/profile/${item.user.id}`)}
-                        className="nl-opinion-row__name nl-metadata nl-metadata--bold"
+                        className="nl-opinion-row__name nl-truncate nl-metadata nl-metadata--bold"
                     >
                         {name}
                     </IntentLink>

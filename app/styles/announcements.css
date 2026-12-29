@@ -156,10 +156,6 @@
 }
 .noslog-ui .nl-announcements__adjacent-title {
     flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 .noslog-ui .nl-announcements__adjacent-link > :is(.nl-metadata, time) {
     flex: none;

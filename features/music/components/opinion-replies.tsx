@@ -233,7 +233,7 @@ function ReplyRow({
                 <div className="nl-opinion-row__header">
                     <IntentLink
                         href={href(`/profile/${reply.user.id}`)}
-                        className="nl-opinion-row__name nl-metadata nl-metadata--bold"
+                        className="nl-opinion-row__name nl-truncate nl-metadata nl-metadata--bold"
                     >
                         {name}
                     </IntentLink>

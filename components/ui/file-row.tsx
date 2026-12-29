@@ -37,7 +37,7 @@ export default function FileRow({
                     className="nl-file-row__thumb"
                 />
             ) : null}
-            <span className="nl-file-row__name nl-body-secondary">
+            <span className="nl-file-row__name nl-truncate nl-body-secondary">
                 {file.name}
             </span>
             <span className="nl-metadata nl-muted">

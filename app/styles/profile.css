@@ -610,10 +610,6 @@
 }
 .noslog-ui .nl-profile-play-row__title {
     grid-area: title;
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
 }
 .noslog-ui .nl-profile-play-row__meta {
     grid-area: meta;
