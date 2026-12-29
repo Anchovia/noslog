@@ -31,6 +31,7 @@ const USER_DRAFT_MAX_MEASURES = 5_000;
 /** 한 사람이 24시간에 남길 수 있는 공개 채보 댓글 수입니다. 장난을 막으려는 한도입니다. */
 export const CHART_COMMENT_DAILY_LIMIT = 50;
 
+// 틱과 시각의 일치는 보지 않습니다. 에디터가 시각만 옮기고 공개 채보에도 어긋난 값이 있습니다.
 export const userDraftDocumentSchema = chartDocumentSchema.superRefine(
     (document, ctx) => {
         if (document.notes.length > USER_DRAFT_MAX_NOTES)
