@@ -124,22 +124,3 @@ export const TIER_BAND_VALUES = Array.from(
 export function formatTierValue(value: number) {
     return value.toFixed(1);
 }
-
-// 게임의 Grd 원본 값을 서열표 추천 중심과 범위로 변환합니다.
-export function getTierRecommendation(rawGrade: number | null | undefined) {
-    if (!rawGrade || rawGrade <= 0) return null;
-
-    const displayGrade = Math.round(rawGrade / 100);
-    const unclampedTarget = displayGrade / 1000 + 6.5;
-    const target = Math.min(
-        MAX_TIER_VALUE,
-        Math.max(MIN_TIER_VALUE, Math.round(unclampedTarget * 10) / 10)
-    );
-
-    return {
-        displayGrade,
-        target,
-        min: Math.max(MIN_TIER_VALUE, Math.round((target - 0.2) * 10) / 10),
-        max: Math.min(MAX_TIER_VALUE, Math.round((target + 0.2) * 10) / 10),
-    };
-}
