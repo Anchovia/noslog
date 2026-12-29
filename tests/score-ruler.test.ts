@@ -15,6 +15,11 @@ const player = (score: number, user_id: number): ChartScorePlayer => ({
 });
 
 describe("score ruler", () => {
+    const scores = [
+        1_000_000, 998_420, 995_310, 992_870, 988_200, 983_640, 976_654,
+        972_150, 961_480, 947_320, 912_050,
+    ];
+
     it("starts the axis at 925k, narrower on phones, lower for low scores", () => {
         expect(scoreDomainMin([990_000], 340)).toBe(925_000);
         expect(scoreDomainMin([990_000], 256)).toBe(935_000);
@@ -28,10 +33,6 @@ describe("score ruler", () => {
     });
     it("groups photo pins so that neighbours are one pin apart", () => {
         // 폭 310, 910k~100만 자에 실제 한 채보(11명)를 얹은 자리입니다.
-        const scores = [
-            1_000_000, 998_420, 995_310, 992_870, 988_200, 983_640, 976_654,
-            972_150, 961_480, 947_320, 912_050,
-        ];
         const players = scores.map((score, index) => player(score, index + 1));
         const x = (score: number) => ((score - 910_000) / 90_000) * 310;
         const groups = groupPins(players, null, x);
@@ -57,10 +58,6 @@ describe("score ruler", () => {
         expect(group.players).toHaveLength(2);
     });
     it("keeps every pin one pin apart, mine included", () => {
-        const scores = [
-            1_000_000, 998_420, 995_310, 992_870, 988_200, 983_640, 976_654,
-            972_150, 961_480, 947_320, 912_050,
-        ];
         const players = scores.map((score, index) => player(score, index + 1));
         const x = (score: number) => ((score - 910_000) / 90_000) * 310;
         for (const meId of players.map((entry) => entry.user_id)) {
@@ -70,5 +67,37 @@ describe("score ruler", () => {
             const gaps = at.slice(1).map((value, index) => value - at[index]);
             expect(Math.min(...gaps)).toBeGreaterThanOrEqual(52);
         }
+    });
+});
+
+describe("groupPins", () => {
+    // 1점은 1px로 계산합니다.
+    const x = (score: number) => score - 900_000;
+
+    it("groups close players under the highest score", () => {
+        const groups = groupPins(
+            [player(990_010, 3), player(990_030, 1), player(990_020, 2)],
+            null,
+            x
+        );
+        expect(groups).toHaveLength(1);
+        expect(groups[0].players.map((entry) => entry.user_id)).toEqual([
+            1, 2, 3,
+        ]);
+    });
+
+    it("keeps far players apart and never overlaps my photo with a neighbour", () => {
+        // 3은 멀어 따로 두고 1은 내 사진과 겹칠 만큼 가까워 내 핀에 접힙니다.
+        const groups = groupPins(
+            [player(990_030, 1), player(990_020, 2), player(990_100, 3)],
+            2,
+            x
+        );
+        expect(groups.map((group) => group.players.length)).toEqual([1, 2]);
+        const mine = groups.find((group) => group.me);
+        expect(mine?.key).toBe("2");
+        // 대표는 나이고 내 자리와 내 사진이 그대로 보입니다.
+        expect(mine?.players[0].user_id).toBe(2);
+        expect(mine?.x).toBe(x(990_020));
     });
 });

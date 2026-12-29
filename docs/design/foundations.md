@@ -204,7 +204,7 @@
 - 인라인 `style` 은 데이터로 계산한 값(비율 · 좌표 · 데이터 색)만. JS 가 크기를 계산해야 하면 숫자를 다시 쓰지 말고 토큰을 읽거나(`readTokenPixels`) 실제 요소를 잰다. CSS 변수를 읽지 못하는 캔버스 · 공유 이미지는 크기 · 굵기를 `lib/design-token-values.ts` 한 파일에서 읽고, 색은 그림마다 다크 값을 옮긴 상수(아이콘 · 공유 미리보기 `lib/metadata/brand-image.tsx`, 프로필 카드 `features/profile/profile-card-colors.ts`, 값 색 `lib/music/score-tone.ts`, 채보 무대 `lib/chart-pattern/stageColors.ts`)에서 읽는다. 각 상수는 테스트가 `tokens/colors.css` 와 대조한다. 서열 변경 공지 이미지는 사용자가 정한 원본 규격의 색(`TIER_CHANGE_IMAGE_PALETTE`)을 쓴다.
 - 반복되는 요소는 공용 부품(`components/ui`)으로 만들고, 크기 단계는 숫자 prop 대신 부품의 클래스 · 변형으로 둔다.
 - 필요한 값이 토큰에 없으면 만들지 말고 시안으로 묻는다.
-- 검사는 CSS(관리자 `admin.css` 포함)와 라우트가 닿는 TSX · TS(관리자 · 에디터 포함)를 모두 본다. 토큰으로 옮기면 모양이 바뀌는 값만 각 검사(`tests/design-foundation.test.ts` · `tests/design-tsx-tokens.test.ts` · `tests/admin-tsx-tokens.test.ts`)의 예외 목록에 이유와 함께 둔다. 계산식 안 크기 · 폭 · 높이는 검사 밖이다.
+- 검사는 CSS(관리자 `admin.css` 포함)와 라우트가 닿는 TSX · TS(관리자 · 에디터 포함)를 모두 본다. 토큰으로 옮기면 모양이 바뀌는 값만 각 검사(`tests/design-foundation.test.ts` · `tests/design-tsx-tokens.test.ts`)의 예외 목록에 이유와 함께 둔다. 계산식 안 크기 · 폭 · 높이는 검사 밖이다.
 
 ## 모서리
 

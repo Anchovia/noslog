@@ -209,4 +209,21 @@ describe("profile preference action boundaries", () => {
         await regenerateSyncToken("invalid" as Locale);
         expect(mocks.revalidate).toHaveBeenCalledWith("/bookmarklet");
     });
+    it("언어를 넘기지 않아도 로그인을 확인하고 한국어로 답한다", async () => {
+        mocks.session.mockResolvedValueOnce({});
+        expect((await setPreferredArcade(4)).success).toBe(false);
+        expect(mocks.arcade).not.toHaveBeenCalled();
+        mocks.session.mockResolvedValueOnce({});
+        expect(await regenerateSyncToken()).toEqual({
+            success: false,
+            message: "로그인이 필요합니다.",
+        });
+        expect(mocks.update).not.toHaveBeenCalled();
+        expect((await setPreferredArcade(4)).success).toBe(true);
+        expect(await regenerateSyncToken()).toEqual({
+            success: true,
+            message:
+                "동기화 토큰을 재발급했습니다. 북마클릿을 다시 등록해주세요.",
+        });
+    });
 });

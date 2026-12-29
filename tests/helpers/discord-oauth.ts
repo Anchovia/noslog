@@ -84,20 +84,7 @@ export function bindMockDiscordSuccess(mocks: DiscordMocks) {
 
 export function resetDiscordMocks(mocks: DiscordMocks) {
     vi.resetAllMocks();
-    mocks.session.id = undefined;
-    mocks.session.profileCompleted = undefined;
-    mocks.session.locale = undefined;
-    mocks.session.discordOAuthState = undefined;
-    mocks.session.discordOAuthReturnTo = undefined;
-    mocks.session.discordOAuthMode = undefined;
-    mocks.session.deletionVerification = undefined;
-    mocks.session.adminVerification = undefined;
-    mocks.session.discordChangeVerification = undefined;
-    mocks.session.sessionVersion = undefined;
-    mocks.session.discordMfaEnabled = undefined;
-    mocks.session.authenticatedAt = undefined;
-    mocks.session.discordOAuthUserId = undefined;
-    mocks.session.onboardingReturnTo = undefined;
+    Object.assign(mocks.session, createDiscordMocks().session);
     mocks.getSession.mockResolvedValue(mocks.session);
     mocks.userUpdate.mockResolvedValue({ id: 1 });
     mocks.userCreate.mockResolvedValue({ id: 1 });
