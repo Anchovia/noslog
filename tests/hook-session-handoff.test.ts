@@ -93,6 +93,11 @@ describe("훅 스크립트", () => {
             input: JSON.stringify(input),
             encoding: "utf8",
         });
+    const settings = JSON.parse(readFileSync(".claude/settings.json", "utf8"));
+    const promptHooks: string[] = settings.hooks.UserPromptSubmit.flatMap(
+        (entry: { hooks: { command: string }[] }) =>
+            entry.hooks.map((hook) => hook.command)
+    );
 
     it("check-korean 은 영어 답을 막는다", () => {
         const transcript = join(directory, "english.jsonl");
@@ -140,28 +145,14 @@ describe("훅 스크립트", () => {
     });
 
     it("settings.json 은 UserPromptSubmit 에 session-handoff 훅을 건다", () => {
-        const settings = JSON.parse(
-            readFileSync(".claude/settings.json", "utf8")
-        );
-        const commands = settings.hooks.UserPromptSubmit.flatMap(
-            (entry: { hooks: { command: string }[] }) =>
-                entry.hooks.map((hook) => hook.command)
-        );
-        expect(commands).toContainEqual(
+        expect(promptHooks).toContainEqual(
             expect.stringMatching(/session-handoff\.mjs"$/)
         );
     });
 
     it("settings.json 은 매 메시지 규칙 파일 원문 훅(turn-context)을 걸지 않는다", () => {
-        const settings = JSON.parse(
-            readFileSync(".claude/settings.json", "utf8")
-        );
-        const commands: string[] = settings.hooks.UserPromptSubmit.flatMap(
-            (entry: { hooks: { command: string }[] }) =>
-                entry.hooks.map((hook) => hook.command)
-        );
         expect(
-            commands.some((command) => command.includes("turn-context.mjs"))
+            promptHooks.some((command) => command.includes("turn-context.mjs"))
         ).toBe(false);
     });
 });
