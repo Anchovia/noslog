@@ -1420,7 +1420,6 @@ export const enMessages = {
     "arcades.facilityAbsent.parking": "No parking",
     "arcades.facilityAbsent.smoking": "No smoking room",
     "arcades.facilityViewAll": "View all {count}",
-    "arcades.cabinetTags": "Cabinet tags",
     "arcades.cabinetTag.broadcast": "Streaming cabinet",
     "arcades.cabinetTag.headphone": "Headphone jack",
     "arcades.cabinetTag.seat": "Seat",

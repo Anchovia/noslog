@@ -1408,7 +1408,6 @@ export const koMessages = {
     "arcades.facilityAbsent.parking": "주차 불가",
     "arcades.facilityAbsent.smoking": "흡연실 없음",
     "arcades.facilityViewAll": "{count}개 모두 보기",
-    "arcades.cabinetTags": "기체 태그",
     "arcades.cabinetTag.broadcast": "방송기체",
     "arcades.cabinetTag.headphone": "헤드폰 단자",
     "arcades.cabinetTag.seat": "의자 있음",

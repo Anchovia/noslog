@@ -1422,7 +1422,6 @@ export const jaMessages = {
     "arcades.facilityAbsent.parking": "駐車不可",
     "arcades.facilityAbsent.smoking": "喫煙室なし",
     "arcades.facilityViewAll": "{count}件すべて見る",
-    "arcades.cabinetTags": "筐体タグ",
     "arcades.cabinetTag.broadcast": "配信台",
     "arcades.cabinetTag.headphone": "ヘッドホン端子",
     "arcades.cabinetTag.seat": "椅子あり",
