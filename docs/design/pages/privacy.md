@@ -37,6 +37,7 @@
 
 ## 바뀐 기록
 
+- [2026-12-29 최근 확인은 이름 없이 · 처리방침 새 판](../../decisions/2026-12-29-cabinet-check-no-names.md)
 - [2026-12-01 공통 층 6단계 결정됨 줄 반영](../../decisions/2026-12-01-common-layer-stage6.md)
 - [2026-11-28 공통 층 4단계 왼쪽 미정 줄 반영](../../decisions/2026-11-28-common-layer-stage4-left.md)
 - [2026-11-17 처리방침 재점검 반영 · 새 판](../../decisions/2026-11-17-privacy-policy-audit.md)

@@ -20,9 +20,9 @@ describe("개인정보 처리방침 이전 버전", () => {
     it("세 언어 모두 새 시행일로 바뀌었고 직전 버전과 다르다", () => {
         const [previous] = PRIVACY_PREVIOUS_VERSIONS;
         const effective = {
-            ko: "시행 2026년 12월 4일",
-            ja: "施行 2026年12月4日",
-            en: "Effective December 4, 2026",
+            ko: "시행 2027년 1월 5일",
+            ja: "施行 2027年1月5日",
+            en: "Effective January 5, 2027",
         } as const;
         for (const locale of ["ko", "ja", "en"] as const) {
             expect(getPrivacyCopy(locale).dates).toContain(effective[locale]);
@@ -127,7 +127,7 @@ describe("개인정보 처리방침 이전 버전", () => {
     });
 
     it("없는 버전 주소는 찾지 않는다", () => {
-        expect(getPrivacyVersion("2026-12-04")).toBeNull();
+        expect(getPrivacyVersion("2027-01-05")).toBeNull();
         expect(getPrivacyVersion("toString")).toBeNull();
     });
 });
