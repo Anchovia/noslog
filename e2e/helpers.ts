@@ -6,7 +6,11 @@ export const reviewThemes: readonly ("dark" | "light")[] =
         ? ["dark", "light"]
         : ["dark"];
 
-export async function expectNoHorizontalOverflow(page: Page) {
+export async function expectNoHorizontalOverflow(
+    page: Page,
+    tolerance = 1,
+    timeout = 1000
+) {
     // ResizeObserver로 그리는 차트는 뷰포트나 글꼴이 바뀐 뒤에 자리를 잡습니다.
     await expect
         .poll(
@@ -18,10 +22,10 @@ export async function expectNoHorizontalOverflow(page: Page) {
                 ),
             {
                 message: `Horizontal overflow at ${page.url()}`,
-                timeout: 1000,
+                timeout,
             }
         )
-        .toBeLessThanOrEqual(1);
+        .toBeLessThanOrEqual(tolerance);
 }
 
 export async function expectPageLoaded(page: Page) {

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { expectNoHorizontalOverflow } from "./helpers";
 
 const musicPath = "/music/bfdaadfb98501907925ecf41a076108d/expert";
 // 한 쪽에 20명을 보여 줍니다(features/music/server/chart-ranking.ts의 MUSIC_RANKING_PAGE_SIZE)
@@ -310,15 +311,7 @@ for (const locale of ["ko", "ja", "en"]) {
             expect(Math.abs(headingBounds!.x - avatarBounds!.x)).toBeLessThan(
                 1
             );
-            await expect
-                .poll(() =>
-                    page.evaluate(
-                        () =>
-                            document.documentElement.scrollWidth <=
-                            document.documentElement.clientWidth
-                    )
-                )
-                .toBe(true);
+            await expectNoHorizontalOverflow(page, 0, 10_000);
             await expect
                 .poll(() =>
                     page

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import type { MusicDetailProps } from "@/features/music/types/music-detail";
+import { expectNoHorizontalOverflow } from "./helpers";
 
 const musicPath = "/music/bfdaadfb98501907925ecf41a076108d/expert";
 const counts = {
@@ -351,15 +352,7 @@ for (const locale of ["ko", "ja", "en"]) {
                         )
                 )
                 .toBe(width >= 1056 ? 2 : 1);
-            await expect
-                .poll(() =>
-                    page.evaluate(
-                        () =>
-                            document.documentElement.scrollWidth <=
-                            document.documentElement.clientWidth
-                    )
-                )
-                .toBe(true);
+            await expectNoHorizontalOverflow(page, 0, 10_000);
             // 구역 펼침 요약 줄 높이는 40입니다(공용 부품 4단계, 컨트롤 크기 다섯 단계, 가이드 펼침 구역 40).
             await expect(
                 page.locator(".nl-record-analysis > summary")
@@ -374,15 +367,7 @@ for (const locale of ["ko", "ja", "en"]) {
             await page
                 .getByRole("radio", { name: "FAST/SLOW", exact: true })
                 .click();
-            await expect
-                .poll(() =>
-                    page.evaluate(
-                        () =>
-                            document.documentElement.scrollWidth <=
-                            document.documentElement.clientWidth
-                    )
-                )
-                .toBe(true);
+            await expectNoHorizontalOverflow(page, 0, 10_000);
         }
     });
 }
