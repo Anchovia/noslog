@@ -1,16 +1,13 @@
 import { z } from "zod";
 
-import {
-    CHART_LANE_COUNT,
-    CHART_TICKS_PER_QUARTER,
-} from "@/lib/chart-pattern/constants";
+import { CHART_LANE_COUNT, CHART_TICKS_PER_QUARTER } from "./constants";
 
 export {
     CHART_LANE_COUNT,
     CHART_LANE_GROUP_BOUNDARIES,
     CHART_TICKS_PER_QUARTER,
     isChartLaneGroupBoundary,
-} from "@/lib/chart-pattern/constants";
+} from "./constants";
 
 const CHART_FORMAT_VERSION = 1;
 /** 노트 하나의 길이 한도입니다. 트릴과 글리산도의 구간 수가 길이에 비례해 서버와 검토 화면을 멈추지 않게 합니다. */
