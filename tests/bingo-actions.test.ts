@@ -49,7 +49,6 @@ const availableCell = {
 
 describe("빙고 진행 상태 액션", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.claim.mockResolvedValue({ allowed: true, grantId: 1 });
         mocks.session.id = 2;
         mocks.getSessionUser.mockResolvedValue({

@@ -52,7 +52,6 @@ const keys = () => mocks.cached.map((call) => call.key);
 
 describe("요청 값이 공용 캐시 키로 그대로 들어가지 않는다", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.cached.length = 0;
         mocks.queryRaw.mockResolvedValue([]);
     });

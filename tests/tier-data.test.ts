@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
     tierBandFindFirst: vi.fn(),
@@ -17,10 +17,6 @@ vi.mock("@/lib/db", () => ({
 import { getCachedTierBand } from "@/features/tiers/server/public-tier-data";
 
 describe("공개 서열표 데이터 최적화", () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
-    });
-
     it("구간 조회는 거르기 조건 없이 구간 전체를 읽는다", async () => {
         mocks.tierBandFindFirst.mockResolvedValue({
             id: 11,

@@ -92,7 +92,6 @@ function photoForm(photoId: number) {
 
 describe("관리자 오락실 사진", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1, role: "admin" });
         mocks.photoCount.mockResolvedValue(0);
         mocks.claimUploadTokenQuota.mockResolvedValue({

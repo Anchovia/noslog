@@ -35,7 +35,6 @@ import { getSessionUser } from "@/lib/user";
 
 describe("세션 버전", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.session = { id: 1, profileCompleted: true };
         mocks.findUnique.mockResolvedValue({
             id: 1,

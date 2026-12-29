@@ -60,7 +60,6 @@ const publishedDocument = {
 
 describe("공개 채보 페이지", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.getJacketUrl.mockReturnValue("/jackets/music.webp");
         mocks.listChartComments.mockResolvedValue([]);
         mocks.getNameLabels.mockResolvedValue(new Map());

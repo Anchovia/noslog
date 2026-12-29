@@ -33,7 +33,6 @@ const NOW = new Date("2026-10-01T03:00:00Z");
 
 describe("기여 대기 현황 · 내 제안 수", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.session.mockResolvedValue({ id: 7 });
     });
 

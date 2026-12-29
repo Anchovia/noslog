@@ -31,7 +31,6 @@ import { GET } from "@/app/api/music-detail/route";
 
 describe("GET /api/music-detail", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.getSessionUser.mockResolvedValue({
             session: { id: 7 },
             user: { id: 7, showLocalizedMusicTitle: true },

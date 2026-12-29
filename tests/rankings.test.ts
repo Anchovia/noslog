@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
     count: vi.fn(),
@@ -11,10 +11,6 @@ vi.mock("@/lib/db", () => ({
 import { getUserRankingPosition } from "@/features/rankings/server/ranking-position";
 
 describe("getUserRankingPosition", () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
-    });
-
     it("자신보다 앞선 사용자 수에 1을 더해 순위를 계산한다", async () => {
         mocks.count.mockResolvedValue(4);
 

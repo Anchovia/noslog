@@ -66,7 +66,6 @@ const NOW = new Date("2026-10-13T03:00:00Z");
 
 describe("관리자 대시보드", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1, role: "admin" });
         mocks.queryRaw.mockResolvedValue([
             { date: "2026-10-13", kind: "visitors", key: "", count: 5 },

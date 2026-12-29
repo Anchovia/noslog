@@ -50,7 +50,6 @@ import {
 
 describe("dashboard metric navigation", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.params = new URLSearchParams("range=7d&metric=visitors");
     });
     afterEach(() => vi.unstubAllGlobals());

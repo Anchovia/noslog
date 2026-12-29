@@ -21,7 +21,6 @@ import { setAchievementShowcase } from "@/features/achievements/server/achieveme
 
 describe("프로필 업적 진열 저장(2026-09-25 D1)", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.deleteMany.mockReturnValue("delete");
         mocks.createMany.mockReturnValue("create");
         mocks.transaction.mockResolvedValue([]);

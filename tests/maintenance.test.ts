@@ -22,7 +22,6 @@ describe("점검 모드", () => {
     const originalMaintenanceMode = process.env.MAINTENANCE_MODE;
 
     beforeEach(() => {
-        vi.clearAllMocks();
         process.env.MAINTENANCE_MODE = "true";
         vi.stubEnv("MAINTENANCE_EXPECTED_END_AT", "");
         vi.stubEnv("MAINTENANCE_UPDATED_AT", "");

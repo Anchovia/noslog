@@ -31,7 +31,6 @@ import {
 
 describe("이미지 업로드 토큰 발급 제한", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.deleteMany.mockResolvedValue({ count: 0 });
         mocks.count.mockResolvedValue(0);
         mocks.create.mockResolvedValue({ id: 10 });

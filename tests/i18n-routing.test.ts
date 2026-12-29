@@ -57,7 +57,6 @@ describe("언어별 메시지 카탈로그", () => {
 
 describe("언어 경로 프록시", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.getSession.mockResolvedValue({});
     });
 

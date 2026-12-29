@@ -85,7 +85,6 @@ function createExamInput(overrides: Record<string, unknown> = {}) {
 
 describe("관리자 검정 저장 액션", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1, role: "admin" });
         mocks.examFindFirst.mockResolvedValue(null);
         mocks.examFindUnique.mockResolvedValue(null);

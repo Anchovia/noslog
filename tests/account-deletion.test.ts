@@ -48,7 +48,6 @@ import { deleteAccountData } from "@/features/settings/server/account-deletion-s
 
 describe("회원 탈퇴", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.getSession.mockResolvedValue({
             id: 7,
             deletionVerification: {

@@ -20,7 +20,6 @@ import { proxy } from "@/proxy";
 
 describe("API 통계 수집", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         vi.stubEnv("MAINTENANCE_MODE", "false");
         mocks.getSession.mockResolvedValue({});
         mocks.userFindUnique.mockResolvedValue({ locale: "ko", role: "user" });

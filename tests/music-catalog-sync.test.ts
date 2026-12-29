@@ -113,7 +113,6 @@ function storedMusic() {
 
 describe("BEMANI 악곡 카탈로그 자동 감지", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.musicFindMany.mockResolvedValue([storedMusic()]);
         mocks.candidateFindUnique.mockResolvedValue(null);
         mocks.candidateCreate.mockResolvedValue({ id: 1 });

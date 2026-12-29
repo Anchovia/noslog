@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ findMany: vi.fn() }));
 
@@ -52,10 +52,6 @@ function arcadeRecord(reports: ReturnType<typeof reportedAt>[]) {
 }
 
 describe("공개 오락실 화면의 열린 신고 수", () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
-    });
-
     it("counts one report per person for the same cabinet", async () => {
         mocks.findMany.mockResolvedValue([
             arcadeRecord([

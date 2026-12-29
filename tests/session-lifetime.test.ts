@@ -27,7 +27,6 @@ const NOW = new Date("2026-12-15T00:00:00Z").getTime();
 
 describe("세션 절대 수명", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         vi.useFakeTimers();
         vi.setSystemTime(NOW);
         mocks.session = { id: 1, profileCompleted: true };

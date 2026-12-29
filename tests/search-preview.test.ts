@@ -13,7 +13,6 @@ import { getSearchPreview } from "@/features/music/server/search-preview-service
 
 describe("Home search preview", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.queryRaw.mockResolvedValue([]);
         mocks.findMany.mockResolvedValue([]);
     });

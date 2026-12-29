@@ -43,7 +43,6 @@ const attempt = {
     completedAt: new Date(now.getTime() - 110000),
 };
 beforeEach(() => {
-    vi.clearAllMocks();
     mocks.achievements.mockResolvedValue([]);
     mocks.attempts.mockResolvedValue([attempt]);
     mocks.previous.mockResolvedValue({ id: 39 });

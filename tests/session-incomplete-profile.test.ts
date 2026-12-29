@@ -25,7 +25,6 @@ import { getSessionUser } from "@/lib/user";
 
 describe("가입 미완료 세션", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.findUnique.mockResolvedValue({
             id: 1,
             role: "user",

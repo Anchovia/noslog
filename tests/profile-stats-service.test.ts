@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
     history: vi.fn(),
@@ -17,7 +17,6 @@ import {
 } from "@/features/profile/server/profile-activity-service";
 
 describe("profile stats", () => {
-    beforeEach(() => vi.clearAllMocks());
     it("one bar: Pianist > FC > rank, a failed play goes to its rank", () => {
         expect(playTier({ fcType: 3, rank: "S" })).toBe("pianist");
         expect(playTier({ fcType: 0, rank: "P" })).toBe("pianist");
@@ -31,7 +30,6 @@ describe("profile stats", () => {
 });
 
 describe("profile activity", () => {
-    beforeEach(() => vi.clearAllMocks());
     it("fills 53 weeks from a Sunday to today and summarises year, month, days played and the longest streak", async () => {
         // 날짜별 수는 DB가 셉니다(자정 앞뒤의 묶음은 DB 테스트가 확인합니다).
         mocks.history.mockResolvedValue([

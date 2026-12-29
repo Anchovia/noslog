@@ -126,7 +126,6 @@ const placed = () =>
 
 describe("관리자 서열표 액션", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1, role: "admin" });
         mocks.listFindFirst.mockResolvedValue(null);
         // 기본은 지금 쓰는 서열표(Basic S)입니다.

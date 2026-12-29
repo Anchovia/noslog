@@ -48,7 +48,6 @@ function translationForm(title: string, status = "draft") {
 
 describe("관리자 악곡 번역 액션", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1, role: "admin" });
         mocks.musicFindMany.mockResolvedValue([
             { index: "music-1", title: "Original title" },

@@ -61,7 +61,6 @@ describe("의견 글 언어 판별", () => {
 
 describe("의견 번역 — 「번역 보기」 를 누를 때 한 번 번역해 저장", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.env.GEMINI_API_KEY = "key";
         mocks.claim.mockResolvedValue({ allowed: true, grantId: 1 });
         mocks.opinionFind.mockResolvedValue({
@@ -177,7 +176,6 @@ describe("의견 번역 — 「번역 보기」 를 누를 때 한 번 번역해
 
 describe("번역 생성 — 손님은 저장된 번역만, 로그인 사용자는 시간당 한도", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.env.GEMINI_API_KEY = "key";
         mocks.claim.mockResolvedValue({ allowed: true, grantId: 1 });
         mocks.opinionFind.mockResolvedValue({
@@ -263,7 +261,6 @@ describe("번역 생성 — 막힌 모델은 홈과 같은 판정으로 다음 �
         mocks.generate.mock.calls.map((call) => call[0].model);
 
     beforeEach(() => {
-        vi.clearAllMocks();
         vi.spyOn(console, "error").mockImplementation(() => {});
         mocks.env.GEMINI_API_KEY = "key";
         mocks.claim.mockResolvedValue({ allowed: true, grantId: 1 });

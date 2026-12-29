@@ -46,7 +46,6 @@ const ME = 7;
 
 describe("의견 답글", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         tx.playData.findFirst.mockResolvedValue({ id: 1 });
         tx.musicChart.findUnique.mockResolvedValue({ id: 3 });
         tx.communityOpinionReplyLike.count.mockResolvedValue(4);

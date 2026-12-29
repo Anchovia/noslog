@@ -28,7 +28,6 @@ function connect(fetchSite?: string) {
 
 describe("뮤즈캣 연결 시작은 NosLog 화면에서 연 요청만 받는다", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.session.id = 9;
         mocks.mode.mockReturnValue("live");
         mocks.begin.mockResolvedValue("https://musecat.example/authorize");

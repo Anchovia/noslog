@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
     getSession: vi.fn(),
@@ -27,10 +27,6 @@ import { regenerateSyncToken } from "@/app/(site)/bookmarklet/action";
 import { setPreferredArcade } from "@/app/(site)/gamecenter/actions";
 
 describe("사용자 변경 Server Action 권한", () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
-    });
-
     it("비로그인 사용자의 선호 오락실 변경을 거부한다", async () => {
         mocks.getSession.mockResolvedValue({});
 

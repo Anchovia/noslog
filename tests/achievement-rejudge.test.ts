@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
     users: vi.fn(),
@@ -10,8 +10,6 @@ vi.mock("@/lib/db", () => ({
 import * as service from "@/features/achievements/server/achievement-service";
 
 describe("업적 다시 판정 묶음(2026-09-25 B1)", () => {
-    beforeEach(() => vi.clearAllMocks());
-
     it("판정할 거리가 있는 사용자를 id 순으로 한 묶음 — 가득 차면 다음 시작점을 준다", async () => {
         mocks.users.mockResolvedValue([{ id: 3 }, { id: 8 }]);
         const judge = vi

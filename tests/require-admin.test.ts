@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
     getSessionUser: vi.fn(),
@@ -28,8 +28,6 @@ const admin = {
 };
 
 describe("관리자 권한 검사", () => {
-    beforeEach(() => vi.clearAllMocks());
-
     it("로그인하지 않았으면 로그인으로 보낸다", async () => {
         mocks.getSessionUser.mockResolvedValue({ session: {}, user: null });
         await expect(requireAdmin()).rejects.toThrow("redirect");

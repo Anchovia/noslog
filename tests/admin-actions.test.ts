@@ -97,7 +97,6 @@ import { listExamSubmissions } from "@/features/exams/server/exam-submission-adm
 
 describe("관리자 액션", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1, role: "admin" });
         mocks.musicUpdate.mockResolvedValue({ id: 1 });
         mocks.musicChartUpdateMany.mockResolvedValue({ count: 4 });

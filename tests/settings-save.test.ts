@@ -75,7 +75,6 @@ const privacy = {
 
 describe("P10 settings save boundaries", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.session.id = 9;
         mocks.session.profileCompleted = true;
         mocks.findUser.mockResolvedValue({

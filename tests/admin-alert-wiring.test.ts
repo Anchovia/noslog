@@ -49,7 +49,6 @@ import {
 } from "@/features/sync/server/sync-attempt-data";
 
 beforeEach(() => {
-    vi.clearAllMocks();
     mocks.getSession.mockResolvedValue({ id: 2 });
     mocks.feedbackCount.mockResolvedValue(0);
     mocks.feedbackCreate.mockResolvedValue({ id: 1 });

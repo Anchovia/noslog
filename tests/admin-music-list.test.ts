@@ -28,7 +28,6 @@ const row = (index: number) => ({
 
 describe("관리자 악곡 목록 — 검색", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1, role: "admin" });
         mocks.musicCount.mockResolvedValue(0);
         mocks.translationGroupBy.mockResolvedValue([]);

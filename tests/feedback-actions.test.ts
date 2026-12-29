@@ -76,7 +76,6 @@ function feedbackForm(
 
 describe("피드백 제보 액션", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.session.id = 2;
         mocks.getSession.mockResolvedValue(mocks.session);
         mocks.feedbackFindFirst.mockResolvedValue(null);

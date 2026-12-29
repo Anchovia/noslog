@@ -17,7 +17,6 @@ function nonceOf(policy: string | null | undefined) {
 // 스크립트는 요청마다 새 nonce로만 실행됩니다. Next가 요청 헤더의 CSP에서 nonce를 읽어 붙입니다.
 describe("스크립트 정책(CSP)", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.getSession.mockResolvedValue({});
     });
 

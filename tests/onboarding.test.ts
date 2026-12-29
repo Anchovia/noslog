@@ -61,7 +61,6 @@ function onboardingForm(
 
 describe("최초 프로필 설정", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.session.id = 9;
         mocks.session.profileCompleted = false;
         mocks.session.locale = undefined;

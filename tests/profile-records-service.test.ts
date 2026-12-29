@@ -41,7 +41,6 @@ function play(id: number) {
 
 describe("profile records tab", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.user.mockResolvedValue({ id: 7 });
         mocks.count.mockResolvedValue(0);
         mocks.ranks.mockResolvedValue([]);

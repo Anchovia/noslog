@@ -131,7 +131,6 @@ describe("통계 경로 묶음", () => {
 
 describe("방문·API 기록", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         vi.stubEnv("ANALYTICS_FORCE", "true");
         mocks.executeRaw.mockResolvedValue(1);
         mocks.queryRaw.mockResolvedValue([{ salt: "day-salt" }]);

@@ -81,7 +81,6 @@ function eventForm(submit: boolean, bannerUrl = "") {
 
 describe("이벤트 글 저장 — 대표 이미지 필수", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.synced.mockResolvedValue({ id: 1 });
         mocks.ownEvent.mockResolvedValue(null);
         tx.communityEvent.create.mockResolvedValue({

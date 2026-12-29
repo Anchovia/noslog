@@ -74,7 +74,6 @@ const sourcePlay = {
 
 describe("public profile visibility boundary", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.user.mockResolvedValue(sourceUser);
         mocks.grades.mockResolvedValue([]);
         mocks.best.mockResolvedValue([]);

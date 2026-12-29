@@ -96,7 +96,6 @@ describe("detectJacketFormat", () => {
 
 describe("POST /api/receiveJacket", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.verifySyncToken.mockReturnValue({
             status: "valid",
             payload: {

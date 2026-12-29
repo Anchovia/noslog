@@ -54,7 +54,6 @@ const history = [
 
 describe("최근 플레이 저장", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.musicChartFindMany.mockResolvedValue([
             { id: 7, musicIdx: "altale", difficulty: "Real" },
         ]);

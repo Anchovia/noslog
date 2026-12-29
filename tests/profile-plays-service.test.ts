@@ -48,7 +48,6 @@ function play(id: number) {
 }
 describe("profile incremental public plays", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.user.mockResolvedValue({ hidePlayActivity: false });
         mocks.stats.mockResolvedValue({ gradeRecital: 20000 });
         mocks.plays.mockResolvedValue([]);

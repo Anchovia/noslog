@@ -66,7 +66,6 @@ function form(values: Record<string, string>) {
 
 describe("관리자 악곡 자켓 교체", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1 });
         mocks.musicFindUnique.mockResolvedValue({
             index: "abc",

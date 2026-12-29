@@ -80,7 +80,6 @@ import { runPrivacyRetention } from "@/features/privacy/server/privacy-retention
 
 describe("개인정보 6개월 보관 정리", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.feedbackFindMany.mockResolvedValue([
             { id: 1, imageUrl: "feedback-image" },
         ]);
@@ -295,7 +294,6 @@ describe("저장하지 않은 공개 업로드 정리", () => {
     const recent = "2026-07-26T03:00:01+09:00";
 
     beforeEach(() => {
-        vi.clearAllMocks();
         vi.stubEnv("VERCEL_ENV", "production");
         mocks.feedbackFindMany.mockResolvedValue([]);
         mocks.submissionFindMany.mockResolvedValue([]);

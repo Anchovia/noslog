@@ -33,10 +33,6 @@ const t = createTranslator(getMessages("ko"));
 const request = { kind: "opinion", id: 1, locale: "en" } as const;
 
 describe("이용자 글 번역 요청", () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
-    });
-
     it("passes a guest as null so only stored translations come back", async () => {
         mocks.session.mockResolvedValue({});
         mocks.translate.mockRejectedValue(
@@ -72,7 +68,6 @@ describe("이용자 글 번역 요청", () => {
 
 describe("답글 쓰기 한도 · 글 저장 때는 번역하지 않는다", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.session.mockResolvedValue({ id: 7 });
     });
 

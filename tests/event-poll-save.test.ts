@@ -102,7 +102,6 @@ function eventForm(poll: string) {
 
 describe("이벤트 글 저장 — 공개판이 있는 글의 투표", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.synced.mockResolvedValue({ id: 1 });
         mocks.ownEvent.mockResolvedValue({
             id: 1,

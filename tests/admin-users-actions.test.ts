@@ -50,7 +50,6 @@ function tokenForm(userId = "2") {
 
 describe("관리자 사용자 관리", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1, role: "admin" });
         mocks.userFindMany.mockResolvedValue([]);
         mocks.userFindUnique.mockResolvedValue({
