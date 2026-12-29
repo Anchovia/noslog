@@ -30,6 +30,7 @@ const mocks = vi.hoisted(() => ({
     txEntryUpdate: vi.fn(),
     txHistoryCreate: vi.fn(),
     updateTag: vi.fn(),
+    revalidateTag: vi.fn(),
     revalidatePath: vi.fn(),
     redirect: vi.fn(),
 }));
@@ -87,6 +88,7 @@ vi.mock("@/lib/db", () => ({
 }));
 vi.mock("next/cache", () => ({
     updateTag: mocks.updateTag,
+    revalidateTag: mocks.revalidateTag,
     revalidatePath: mocks.revalidatePath,
 }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
@@ -100,6 +102,7 @@ import {
     searchTierCharts,
     updateTierList,
 } from "@/app/admin/tiers/actions";
+import { refreshTierListsAfterAutoEntry } from "@/features/tiers/server/tier-auto-entry";
 import { toFormData } from "./helpers/form-data";
 
 // 순번 다시 매기기는 문장 두 개(음수로 비키기, 한 번에 제자리로)이므로 보낸 SQL과 값을 꺼내 봅니다.
@@ -456,5 +459,28 @@ describe("관리자 서열표 액션", () => {
             data: { tierListId: 5, chartId: 20, bandValue: 12.4 },
         });
         expect(mocks.updateTag).toHaveBeenCalledWith("tier-lists");
+    });
+});
+
+describe("새 채보 자동 배치 뒤의 캐시", () => {
+    it("넣은 서열표가 있을 때만 태그와 경로를 비운다", () => {
+        refreshTierListsAfterAutoEntry([]);
+        expect(mocks.revalidateTag).not.toHaveBeenCalled();
+        expect(mocks.revalidatePath).not.toHaveBeenCalled();
+
+        refreshTierListsAfterAutoEntry([1, 6]);
+
+        expect(mocks.revalidateTag).toHaveBeenCalledExactlyOnceWith(
+            "tier-lists",
+            { expire: 0 }
+        );
+        expect(mocks.revalidatePath.mock.calls.map(([path]) => path)).toEqual([
+            "/admin",
+            "/admin/tiers",
+            "/tiers",
+            "/admin/tiers/1",
+            "/admin/tiers/6",
+        ]);
+        expect(mocks.after).toHaveBeenCalledTimes(1);
     });
 });

@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
     chartUpsert: vi.fn(),
     transaction: vi.fn(),
     getLocalJacketUrl: vi.fn(),
+    addToTierLists: vi.fn(),
+    refreshTierLists: vi.fn(),
 }));
 
 vi.mock("@/lib/db", () => ({
@@ -19,6 +21,10 @@ vi.mock("@/lib/db", () => ({
         musicChart: { upsert: mocks.chartUpsert },
         $transaction: mocks.transaction,
     },
+}));
+vi.mock("@/features/tiers/server/tier-auto-entry", () => ({
+    addChartsToCurrentTierLists: mocks.addToTierLists,
+    refreshTierListsAfterAutoEntry: mocks.refreshTierLists,
 }));
 vi.mock("@/lib/music/jackets", () => ({
     getLocalJacketUrl: mocks.getLocalJacketUrl,
@@ -57,8 +63,11 @@ const catalogMusic = {
 describe("BEMANI 악곡 카탈로그 반영", () => {
     beforeEach(() => {
         mocks.musicFindMany.mockResolvedValue([storedMusic]);
-        mocks.chartUpsert.mockResolvedValue({ id: 1 });
-        mocks.transaction.mockResolvedValue([]);
+        mocks.chartUpsert.mockResolvedValue({ id: 1, createdAt: new Date(0) });
+        mocks.transaction.mockImplementation((run) =>
+            run({ musicChart: { upsert: mocks.chartUpsert } })
+        );
+        mocks.addToTierLists.mockResolvedValue([]);
         mocks.getLocalJacketUrl.mockReturnValue(null);
     });
 
@@ -90,8 +99,36 @@ describe("BEMANI 악곡 카탈로그 반영", () => {
                 difficulty: "Real",
                 level: 3,
                 levelConstant: null,
+                createdAt: expect.any(Date),
             },
             update: { level: 3 },
         });
+    });
+
+    it("이번에 만든 채보만 서열표 배치로 넘긴다", async () => {
+        const stored = { id: 1, createdAt: new Date(0), levelConstant: 3 };
+        mocks.chartUpsert
+            .mockResolvedValueOnce(stored)
+            .mockImplementationOnce(async ({ create }) => ({
+                id: 2,
+                createdAt: create.createdAt,
+                levelConstant: create.levelConstant,
+            }));
+        mocks.addToTierLists.mockResolvedValue([6]);
+
+        await updateMusic([
+            {
+                ...catalogMusic,
+                sheet: [
+                    { difficulty: "Normal", level: 3 },
+                    { difficulty: "Hard", level: 7 },
+                ],
+            },
+        ]);
+
+        expect(mocks.addToTierLists).toHaveBeenCalledWith(expect.anything(), [
+            expect.objectContaining({ id: 2, levelConstant: 7 }),
+        ]);
+        expect(mocks.refreshTierLists).toHaveBeenCalledExactlyOnceWith([6]);
     });
 });
