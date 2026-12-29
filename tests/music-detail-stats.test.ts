@@ -1,13 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
     scores: vi.fn().mockResolvedValue([]),
-    evaluation: vi.fn(),
 }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock("@/lib/db", () => ({
     default: {
         playData: { findMany: mocks.scores },
-        chartEvaluation: { aggregate: mocks.evaluation },
     },
 }));
 import { getCachedChartDetailStats } from "@/features/music/server/music-detail-data";
@@ -26,7 +24,6 @@ describe("detail score stats", () => {
                 },
                 select: { score: true, fcType: true },
             });
-            expect(mocks.evaluation).not.toHaveBeenCalled();
         }
     );
 });

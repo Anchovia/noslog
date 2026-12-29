@@ -2,16 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
     user: vi.fn(),
-    grades: vi.fn(),
-    best: vi.fn(),
     recent: vi.fn(),
 }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock("@/lib/db", () => ({
     default: {
         user: { findUnique: mocks.user },
-        userBestGrade: { findMany: mocks.grades },
-        playData: { findMany: mocks.best },
         chartPlayHistory: { findMany: mocks.recent },
     },
 }));
@@ -75,8 +71,6 @@ const sourcePlay = {
 describe("public profile visibility boundary", () => {
     beforeEach(() => {
         mocks.user.mockResolvedValue(sourceUser);
-        mocks.grades.mockResolvedValue([]);
-        mocks.best.mockResolvedValue([]);
         mocks.recent.mockResolvedValue([sourcePlay]);
     });
     it("removes protected identity and activity values from the entire public payload", async () => {
@@ -132,8 +126,6 @@ describe("public profile visibility boundary", () => {
             hidePlayActivity: true,
         });
         const profile = await getCachedProfileData(7);
-        expect(mocks.best).not.toHaveBeenCalled();
-        expect(mocks.grades).not.toHaveBeenCalled();
         expect(profile?.user.grade_basic).toBe(sourceUser.stats.gradeBasic);
         expect(profile?.user.grade_recital).toBe(sourceUser.stats.gradeRecital);
         expect(profile?.user.last_played_at).toBeNull();

@@ -98,8 +98,8 @@ describe("P8 safe own-account sync status", () => {
     });
     it("가장 최근 완료 시도에 그 시도 동안 얻은 업적 단계를 싣는다(E1)", async () => {
         mocks.achievements.mockResolvedValue([
-            { key: "pianist", tier: 2 },
-            { key: "s-rank", tier: 1 },
+            { key: "pianist", tier: 5 },
+            { key: "s-rank", tier: 4 },
         ]);
         const result = await getSyncStatus(7, now);
         expect(mocks.achievements).toHaveBeenCalledWith(
@@ -113,17 +113,6 @@ describe("P8 safe own-account sync status", () => {
                 },
             })
         );
-        expect(result.attempts[0].newAchievements).toEqual([
-            { key: "pianist", tier: 2 },
-            { key: "s-rank", tier: 1 },
-        ]);
-    });
-    it("업적의 가장 높은 단계(5)까지 그대로 싣는다", async () => {
-        mocks.achievements.mockResolvedValue([
-            { key: "pianist", tier: 5 },
-            { key: "s-rank", tier: 4 },
-        ]);
-        const result = await getSyncStatus(7, now);
         expect(result.attempts[0].newAchievements).toEqual([
             { key: "pianist", tier: 5 },
             { key: "s-rank", tier: 4 },
