@@ -112,7 +112,6 @@ describe("profile preference action boundaries", () => {
         ]);
         expect(mocks.revalidate.mock.calls).toEqual([
             ["/gamecenter"],
-            ["/ja/gamecenter"],
             ["/profile/7"],
             ["/profile/settings"],
         ]);
@@ -143,9 +142,8 @@ describe("profile preference action boundaries", () => {
                 where: { id: 7 },
                 data: { syncTokenVersion: { increment: 1 } },
             });
-            expect(mocks.revalidate).toHaveBeenCalledWith(
-                `/${locale}/bookmarklet`
-            );
+            // 언어 경로는 언어 없는 경로로 넘겨지므로 그 경로를 비웁니다.
+            expect(mocks.revalidate).toHaveBeenCalledWith("/bookmarklet");
         }
     );
     it.each(["ko", "ja", "en"] as const)(
@@ -187,7 +185,6 @@ describe("profile preference action boundaries", () => {
         ]);
         expect(mocks.revalidate.mock.calls).toEqual([
             ["/gamecenter"],
-            ["/ja/gamecenter"],
             ["/profile/7"],
             ["/profile/settings"],
         ]);
@@ -208,8 +205,25 @@ describe("profile preference action boundaries", () => {
             expect(mocks.log).toHaveBeenCalledOnce();
         }
     );
-    it("retains Korean fallback for an invalid token locale", async () => {
+    it("언어 값이 잘못되어도 같은 경로를 비운다", async () => {
         await regenerateSyncToken("invalid" as Locale);
-        expect(mocks.revalidate).toHaveBeenCalledWith("/ko/bookmarklet");
+        expect(mocks.revalidate).toHaveBeenCalledWith("/bookmarklet");
+    });
+    it("언어를 넘기지 않아도 로그인을 확인하고 한국어로 답한다", async () => {
+        mocks.session.mockResolvedValueOnce({});
+        expect((await setPreferredArcade(4)).success).toBe(false);
+        expect(mocks.arcade).not.toHaveBeenCalled();
+        mocks.session.mockResolvedValueOnce({});
+        expect(await regenerateSyncToken()).toEqual({
+            success: false,
+            message: "로그인이 필요합니다.",
+        });
+        expect(mocks.update).not.toHaveBeenCalled();
+        expect((await setPreferredArcade(4)).success).toBe(true);
+        expect(await regenerateSyncToken()).toEqual({
+            success: true,
+            message:
+                "동기화 토큰을 재발급했습니다. 북마클릿을 다시 등록해주세요.",
+        });
     });
 });

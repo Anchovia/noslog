@@ -73,9 +73,13 @@ const privacy = {
     allowTranslation: false,
 };
 
+const saveProfile = (values: Record<string, string | boolean> = {}) =>
+    saveSettingsProfile(settingsFormData({ ...profile, ...values }));
+const savePrivacy = (values: Record<string, string | boolean> = {}) =>
+    saveSettingsPrivacy(settingsFormData({ ...privacy, ...values }));
+
 describe("P10 settings save boundaries", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.session.id = 9;
         mocks.session.profileCompleted = true;
         mocks.findUser.mockResolvedValue({
@@ -94,11 +98,11 @@ describe("P10 settings save boundaries", () => {
     });
     it("저장 한도를 넘으면 읽거나 쓰지 않고 캐시도 비우지 않는다", async () => {
         mocks.claim.mockResolvedValue({ allowed: false, grantId: null });
-        expect(await saveSettingsProfile(settingsFormData(profile))).toEqual({
+        expect(await saveProfile()).toEqual({
             success: false,
             message: "common.tooManyRequests",
         });
-        expect(await saveSettingsPrivacy(settingsFormData(privacy))).toEqual({
+        expect(await savePrivacy()).toEqual({
             success: false,
             message: "common.tooManyRequests",
         });
@@ -112,29 +116,25 @@ describe("P10 settings save boundaries", () => {
     });
     it("requires a completed authenticated account before accessing data", async () => {
         mocks.session.id = undefined;
-        expect(
-            (await saveSettingsProfile(settingsFormData(profile))).success
-        ).toBe(false);
-        expect(
-            (await saveSettingsPrivacy(settingsFormData(privacy))).success
-        ).toBe(false);
+        expect((await saveProfile()).success).toBe(false);
+        expect((await savePrivacy()).success).toBe(false);
         expect(mocks.findUser).not.toHaveBeenCalled();
         expect(mocks.updateUser).not.toHaveBeenCalled();
         mocks.session.id = 9;
         mocks.session.profileCompleted = false;
-        expect(
-            (await saveSettingsPrivacy(settingsFormData(privacy))).success
-        ).toBe(false);
+        expect((await savePrivacy()).success).toBe(false);
         expect(mocks.updateUser).not.toHaveBeenCalled();
     });
     it("preserves nickname spelling and only updates profile-owned fields", async () => {
-        const data = settingsFormData({
-            ...profile,
-            locale: "ko",
-            hideDiscordName: "false",
-            discordId: "another",
-        });
-        expect((await saveSettingsProfile(data)).success).toBe(true);
+        expect(
+            (
+                await saveProfile({
+                    locale: "ko",
+                    hideDiscordName: "false",
+                    discordId: "another",
+                })
+            ).success
+        ).toBe(true);
         expect(mocks.updateUser).toHaveBeenCalledWith({
             where: { id: 9, avatar: null },
             data: {
@@ -146,36 +146,25 @@ describe("P10 settings save boundaries", () => {
     });
     it("rejects unavailable new arcades but retains an unchanged inactive selection", async () => {
         mocks.findArcade.mockResolvedValue(null);
-        expect(
-            (
-                await saveSettingsProfile(
-                    settingsFormData({ ...profile, preferredArcadeId: "3" })
-                )
-            ).success
-        ).toBe(false);
+        expect((await saveProfile({ preferredArcadeId: "3" })).success).toBe(
+            false
+        );
         expect(mocks.updateUser).not.toHaveBeenCalled();
         mocks.findUser.mockResolvedValue({
             avatar: null,
             preferredArcadeId: 3,
         });
-        expect(
-            (
-                await saveSettingsProfile(
-                    settingsFormData({ ...profile, preferredArcadeId: "3" })
-                )
-            ).success
-        ).toBe(true);
+        expect((await saveProfile({ preferredArcadeId: "3" })).success).toBe(
+            true
+        );
         expect(mocks.findArcade).toHaveBeenCalledTimes(1);
     });
     it("rejects imprecise numeric IDs before database access", async () => {
         expect(
             (
-                await saveSettingsProfile(
-                    settingsFormData({
-                        ...profile,
-                        preferredArcadeId: "9007199254740993",
-                    })
-                )
+                await saveProfile({
+                    preferredArcadeId: "9007199254740993",
+                })
             ).success
         ).toBe(false);
         expect(mocks.findUser).not.toHaveBeenCalled();
@@ -184,12 +173,9 @@ describe("P10 settings save boundaries", () => {
         mocks.validateBlob.mockResolvedValue(false);
         expect(
             (
-                await saveSettingsProfile(
-                    settingsFormData({
-                        ...profile,
-                        avatar: "https://example.com/other.png",
-                    })
-                )
+                await saveProfile({
+                    avatar: "https://example.com/other.png",
+                })
             ).success
         ).toBe(false);
         expect(mocks.validateBlob).toHaveBeenCalledWith(
@@ -204,9 +190,7 @@ describe("P10 settings save boundaries", () => {
             avatar: "https://example.com/old.png",
             preferredArcadeId: null,
         });
-        expect(
-            (await saveSettingsProfile(settingsFormData(profile))).success
-        ).toBe(true);
+        expect((await saveProfile()).success).toBe(true);
         expect(mocks.updateUser).toHaveBeenCalledWith({
             where: { id: 9, avatar: "https://example.com/old.png" },
             data: {
@@ -230,12 +214,9 @@ describe("P10 settings save boundaries", () => {
             preferredArcadeId: null,
         });
         mocks.updateUser.mockRejectedValue({ code: "P2002" });
-        const result = await saveSettingsProfile(
-            settingsFormData({
-                ...profile,
-                avatar: "https://example.com/new.png",
-            })
-        );
+        const result = await saveProfile({
+            avatar: "https://example.com/new.png",
+        });
         expect(result).toMatchObject({
             success: false,
             fieldErrors: { username: ["settings.nicknameTaken"] },
@@ -245,13 +226,11 @@ describe("P10 settings save boundaries", () => {
     });
     describe("바뀐 값이 들어 있는 캐시만 비운다(2026-10-15 S4)", () => {
         it("닉네임 · 국가 · 아바타가 그대로면 본인 프로필만", async () => {
-            await saveSettingsProfile(settingsFormData(profile));
+            await saveProfile();
             expect(mocks.updateTag.mock.calls).toEqual([["user-profile-9"]]);
         });
         it("닉네임이 바뀌면 랭킹 · 악곡 랭킹도", async () => {
-            await saveSettingsProfile(
-                settingsFormData({ ...profile, username: "새이름" })
-            );
+            await saveProfile({ username: "새이름" });
             expect(mocks.updateTag.mock.calls).toEqual([
                 ["user-profile-9"],
                 ["user-rankings"],
@@ -259,9 +238,7 @@ describe("P10 settings save boundaries", () => {
             ]);
         });
         it("국가가 바뀌면 남의 국가 순위 숫자도(D8 · B6)", async () => {
-            await saveSettingsProfile(
-                settingsFormData({ ...profile, country: "ko-KR" })
-            );
+            await saveProfile({ country: "ko-KR" });
             expect(mocks.updateTag.mock.calls).toEqual([
                 ["user-profile-9"],
                 ["user-rankings"],
@@ -270,27 +247,24 @@ describe("P10 settings save boundaries", () => {
             ]);
         });
         it("선호 오락실이 바뀌면 오락실 정보도", async () => {
-            await saveSettingsProfile(
-                settingsFormData({ ...profile, preferredArcadeId: "3" })
-            );
+            await saveProfile({ preferredArcadeId: "3" });
             expect(mocks.updateTag.mock.calls).toEqual([
                 ["user-profile-9"],
                 ["arcades"],
             ]);
         });
         it("점수 비공개를 그대로 두고 다른 스위치만 바꾸면 본인 프로필만", async () => {
-            await saveSettingsPrivacy(settingsFormData(privacy));
+            await savePrivacy();
             expect(mocks.updateTag.mock.calls).toEqual([["user-profile-9"]]);
         });
         it("점수 비공개를 바꾸면 랭킹 · 악곡 랭킹 · 남의 순위 숫자도", async () => {
-            await saveSettingsPrivacy(
-                settingsFormData({ ...privacy, showPlayScores: true })
-            );
+            await savePrivacy({ showPlayScores: true });
             expect(mocks.updateTag.mock.calls).toEqual([
                 ["user-profile-9"],
                 ["user-rankings"],
                 ["chart-rankings"],
                 ["user-profiles"],
+                ["pattern-population"],
             ]);
         });
     });
@@ -305,13 +279,10 @@ describe("P10 settings save boundaries", () => {
     it("updates only the privacy fields on the authenticated account", async () => {
         expect(
             (
-                await saveSettingsPrivacy(
-                    settingsFormData({
-                        ...privacy,
-                        userId: "500",
-                        username: "changed",
-                    })
-                )
+                await savePrivacy({
+                    userId: "500",
+                    username: "changed",
+                })
             ).success
         ).toBe(true);
         expect(mocks.updateUser).toHaveBeenCalledWith({
@@ -333,19 +304,15 @@ describe("P10 settings save boundaries", () => {
         const dataOf = () => mocks.updateUser.mock.calls.at(-1)?.[0].data;
 
         mocks.findUser.mockResolvedValue({ translationConsentAt: null });
-        await saveSettingsPrivacy(
-            settingsFormData({ ...privacy, allowTranslation: true })
-        );
+        await savePrivacy({ allowTranslation: true });
         expect(dataOf().translationConsentAt).toBeInstanceOf(Date);
 
         mocks.findUser.mockResolvedValue({ translationConsentAt: consentedAt });
-        await saveSettingsPrivacy(
-            settingsFormData({ ...privacy, allowTranslation: true })
-        );
+        await savePrivacy({ allowTranslation: true });
         expect(dataOf().translationConsentAt).toBe(consentedAt);
         expect(mocks.clearOpinionTranslations).not.toHaveBeenCalled();
 
-        await saveSettingsPrivacy(settingsFormData(privacy));
+        await savePrivacy();
         expect(dataOf().translationConsentAt).toBeNull();
         expect(mocks.clearOpinionTranslations).toHaveBeenCalledWith(
             expect.objectContaining({ where: { userId: 9 } })
@@ -356,57 +323,47 @@ describe("P10 settings save boundaries", () => {
     });
     it("점수나 활동을 공개에서 비공개로 바꿀 때만 파트너 기록 무효화를 같은 트랜잭션에 넣는다", async () => {
         const open = { hidePlayScores: false, hidePlayActivity: false };
-        const save = (values: Partial<typeof privacy>) =>
-            saveSettingsPrivacy(settingsFormData({ ...privacy, ...values }));
-
         mocks.findUser.mockResolvedValue(open);
-        await save({ showPlayScores: false, showPlayActivity: true });
+        await savePrivacy({ showPlayScores: false, showPlayActivity: true });
         expect(mocks.invalidateRecords).toHaveBeenCalledTimes(1);
         expect(mocks.invalidateRecords.mock.calls[0]?.[1]).toBe(9);
 
         mocks.invalidateRecords.mockClear();
-        await save({ showPlayScores: true, showPlayActivity: false });
+        await savePrivacy({ showPlayScores: true, showPlayActivity: false });
         expect(mocks.invalidateRecords).toHaveBeenCalledTimes(1);
 
         mocks.invalidateRecords.mockClear();
-        await save({ showPlayScores: true, showPlayActivity: true });
+        await savePrivacy({ showPlayScores: true, showPlayActivity: true });
         mocks.findUser.mockResolvedValue({
             hidePlayScores: true,
             hidePlayActivity: true,
         });
-        await save({ showPlayScores: false, showPlayActivity: false });
-        await save({ showPlayScores: true, showPlayActivity: true });
+        await savePrivacy({ showPlayScores: false, showPlayActivity: false });
+        await savePrivacy({ showPlayScores: true, showPlayActivity: true });
         expect(mocks.invalidateRecords).not.toHaveBeenCalled();
     });
 
     describe("프로필 업적 진열(2026-09-25 D1)", () => {
         it("폼에 칸이 없으면 진열은 건드리지 않는다", async () => {
-            expect(
-                (await saveSettingsProfile(settingsFormData(profile))).success
-            ).toBe(true);
+            expect((await saveProfile()).success).toBe(true);
             expect(mocks.setShowcase).not.toHaveBeenCalled();
         });
         it("고른 키를 순서대로, 빈 값이면 자동(빈 목록)으로 저장한다", async () => {
-            await saveSettingsProfile(
-                settingsFormData({
-                    ...profile,
-                    achievementShowcase: "pianist,s-rank",
-                })
-            );
+            await saveProfile({
+                achievementShowcase: "pianist,s-rank",
+            });
             expect(mocks.setShowcase).toHaveBeenLastCalledWith(9, [
                 "pianist",
                 "s-rank",
             ]);
-            await saveSettingsProfile(
-                settingsFormData({ ...profile, achievementShowcase: "" })
-            );
+            await saveProfile({ achievementShowcase: "" });
             expect(mocks.setShowcase).toHaveBeenLastCalledWith(9, []);
         });
         it("4개 이상 · 형식이 틀리면 저장 전에 막는다", async () => {
             for (const value of ["a,b,c,d", "S-RANK", "a,,b"]) {
-                const result = await saveSettingsProfile(
-                    settingsFormData({ ...profile, achievementShowcase: value })
-                );
+                const result = await saveProfile({
+                    achievementShowcase: value,
+                });
                 expect(result.success).toBe(false);
             }
             expect(mocks.setShowcase).not.toHaveBeenCalled();
@@ -414,9 +371,9 @@ describe("P10 settings save boundaries", () => {
         });
         it("얻지 않은 업적이면 프로필도 저장하지 않는다", async () => {
             mocks.setShowcase.mockResolvedValueOnce({ status: "not-earned" });
-            const result = await saveSettingsProfile(
-                settingsFormData({ ...profile, achievementShowcase: "pianist" })
-            );
+            const result = await saveProfile({
+                achievementShowcase: "pianist",
+            });
             expect(result).toMatchObject({
                 success: false,
                 fieldErrors: {
@@ -428,55 +385,42 @@ describe("P10 settings save boundaries", () => {
     });
     describe("고정 기록(2026-09-26 S2)", () => {
         it("폼에 칸이 없으면 건드리지 않고, 있으면 고른 순서대로 · 빈 값은 자동으로 저장한다", async () => {
-            await saveSettingsProfile(settingsFormData(profile));
+            await saveProfile();
             expect(mocks.setPinned).not.toHaveBeenCalled();
-            await saveSettingsProfile(
-                settingsFormData({
-                    ...profile,
-                    pinnedRecordsBasic: JSON.stringify([
-                        { chartId: 5, comment: "첫 S" },
-                        { chartId: 2, comment: null },
-                    ]),
-                })
-            );
+            await saveProfile({
+                pinnedRecordsBasic: JSON.stringify([
+                    { chartId: 5, comment: "첫 S" },
+                    { chartId: 2, comment: null },
+                ]),
+            });
             expect(mocks.setPinned).toHaveBeenLastCalledWith(9, "basic", [
                 { chartId: 5, comment: "첫 S" },
                 { chartId: 2, comment: null },
             ]);
-            await saveSettingsProfile(
-                settingsFormData({ ...profile, pinnedRecordsBasic: "" })
-            );
+            await saveProfile({ pinnedRecordsBasic: "" });
             expect(mocks.setPinned).toHaveBeenLastCalledWith(9, "basic", []);
         });
         it("Recital 칸은 Recital 로만 저장한다", async () => {
-            await saveSettingsProfile(
-                settingsFormData({
-                    ...profile,
-                    pinnedRecordsRecital: JSON.stringify([
-                        { chartId: 4, comment: null },
-                    ]),
-                })
-            );
+            await saveProfile({
+                pinnedRecordsRecital: JSON.stringify([
+                    { chartId: 4, comment: null },
+                ]),
+            });
             expect(mocks.setPinned).toHaveBeenCalledTimes(1);
             expect(mocks.setPinned).toHaveBeenLastCalledWith(9, "recital", [
                 { chartId: 4, comment: null },
             ]);
         });
         it("형식이 틀리거나 점수가 없는 채보면 프로필도 저장하지 않는다", async () => {
-            const bad = await saveSettingsProfile(
-                settingsFormData({ ...profile, pinnedRecordsBasic: "[1,2" })
-            );
+            const bad = await saveProfile({ pinnedRecordsBasic: "[1,2" });
             expect(bad.success).toBe(false);
             expect(mocks.setPinned).not.toHaveBeenCalled();
             mocks.setPinned.mockResolvedValueOnce({ status: "not-played" });
-            const result = await saveSettingsProfile(
-                settingsFormData({
-                    ...profile,
-                    pinnedRecordsBasic: JSON.stringify([
-                        { chartId: 5, comment: null },
-                    ]),
-                })
-            );
+            const result = await saveProfile({
+                pinnedRecordsBasic: JSON.stringify([
+                    { chartId: 5, comment: null },
+                ]),
+            });
             expect(result).toMatchObject({
                 success: false,
                 fieldErrors: { pinnedRecordsBasic: ["profile.pinned.failed"] },

@@ -9,6 +9,9 @@ import {
 import { parseChartDifficulty } from "@/lib/music/difficulty";
 import { requireAdmin } from "@/lib/admin";
 
+// 자동 저장은 화면 캐시를 비우지 않아, 링크로 돌아올 때마다 최신 초안을 다시 받습니다.
+export const unstable_dynamicStaleTime = 0;
+
 export default async function AdminChartPatternEditorPage({
     params,
 }: {

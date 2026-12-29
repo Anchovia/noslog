@@ -48,6 +48,54 @@ import AdminDashboard from "@/features/admin/components/admin-dashboard";
 import AdminDashboardLoading from "@/features/admin/components/admin-dashboard-loading";
 import type { AdminDashboardData } from "@/features/admin/server/admin-dashboard-service";
 
+const data: AdminDashboardData = {
+    range: "7d",
+    metric: "visitors",
+    days: 7,
+    hourly: null,
+    audience: {
+        member: { visitors: 2, pageviews: 4 },
+        guest: { visitors: 3, pageviews: 6 },
+    },
+    funnel: [{ label: "가입", count: 5 }],
+    contributions: [{ key: "goalVotes", label: "서열 투표", count: 3 }],
+    comparison: { untilHour: null, visitsComparable: true },
+    newContributors: 1,
+    active: { week: 2, month: 4, ratio: 50 },
+    syncHealth: {
+        rows: [{ key: "completed", label: "완료", detail: "", count: 3 }],
+        reasons: [],
+    },
+    from: "2026-09-15",
+    to: "2026-09-21",
+    kpis: [
+        {
+            metric: "visitors",
+            label: "방문자",
+            value: 5,
+            previous: 4,
+            attempts: null,
+            failed: null,
+        },
+    ],
+    series: [
+        {
+            date: "2026-09-21",
+            label: "9/21",
+            values: {
+                visitors: 5,
+                pageviews: 10,
+                signups: 1,
+                syncs: 2,
+            },
+        },
+    ],
+    topPages: [{ key: "/", label: "홈", detail: "/", count: 5 }],
+    apiCalls: [],
+    externalCalls: [],
+    todo: [],
+};
+
 describe("관리자 대시보드 그래프 움직임", () => {
     it("추이 선은 Recharts 움직임을 끄고 공용 드러남 클래스를 쓴다", () => {
         const html = renderToStaticMarkup(
@@ -103,56 +151,6 @@ describe("관리자 대시보드 그래프 움직임", () => {
     });
 
     it("비율과 목록 막대는 공용 드러남·값 변경 클래스를 쓴다", () => {
-        const data: AdminDashboardData = {
-            range: "7d",
-            metric: "visitors",
-            days: 7,
-            hourly: null,
-            audience: {
-                member: { visitors: 2, pageviews: 4 },
-                guest: { visitors: 3, pageviews: 6 },
-            },
-            funnel: [{ label: "가입", count: 5 }],
-            contributions: [{ key: "goalVotes", label: "서열 투표", count: 3 }],
-            comparison: { untilHour: null, visitsComparable: true },
-            newContributors: 1,
-            active: { week: 2, month: 4, ratio: 50 },
-            syncHealth: {
-                rows: [
-                    { key: "completed", label: "완료", detail: "", count: 3 },
-                ],
-                reasons: [],
-            },
-            from: "2026-09-15",
-            to: "2026-09-21",
-            kpis: [
-                {
-                    metric: "visitors",
-                    label: "방문자",
-                    value: 5,
-                    previous: 4,
-                    attempts: null,
-                    failed: null,
-                },
-            ],
-            series: [
-                {
-                    date: "2026-09-21",
-                    label: "9/21",
-                    values: {
-                        visitors: 5,
-                        pageviews: 10,
-                        signups: 1,
-                        syncs: 2,
-                    },
-                },
-            ],
-            topPages: [{ key: "/", label: "홈", detail: "/", count: 5 }],
-            apiCalls: [],
-            externalCalls: [],
-            todo: [],
-        };
-
         const html = renderToStaticMarkup(
             createElement(AdminDashboard, { data })
         );
@@ -165,56 +163,6 @@ describe("관리자 대시보드 그래프 움직임", () => {
     });
 
     it("기간 로딩은 실제 대시보드 틀과 공용 스켈레톤만 쓴다", () => {
-        const data: AdminDashboardData = {
-            range: "7d",
-            metric: "visitors",
-            days: 7,
-            hourly: null,
-            audience: {
-                member: { visitors: 2, pageviews: 4 },
-                guest: { visitors: 3, pageviews: 6 },
-            },
-            funnel: [{ label: "가입", count: 5 }],
-            contributions: [{ key: "goalVotes", label: "서열 투표", count: 3 }],
-            comparison: { untilHour: null, visitsComparable: true },
-            newContributors: 1,
-            active: { week: 2, month: 4, ratio: 50 },
-            syncHealth: {
-                rows: [
-                    { key: "completed", label: "완료", detail: "", count: 3 },
-                ],
-                reasons: [],
-            },
-            from: "2026-09-15",
-            to: "2026-09-21",
-            kpis: [
-                {
-                    metric: "visitors",
-                    label: "방문자",
-                    value: 5,
-                    previous: 4,
-                    attempts: null,
-                    failed: null,
-                },
-            ],
-            series: [
-                {
-                    date: "2026-09-21",
-                    label: "9/21",
-                    values: {
-                        visitors: 5,
-                        pageviews: 10,
-                        signups: 1,
-                        syncs: 2,
-                    },
-                },
-            ],
-            topPages: [{ key: "/", label: "홈", detail: "/", count: 5 }],
-            apiCalls: [],
-            externalCalls: [],
-            todo: [],
-        };
-
         const html = renderToStaticMarkup(
             createElement(AdminDashboardLoading, { data })
         );

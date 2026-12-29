@@ -32,10 +32,7 @@ export async function GET(request: NextRequest) {
     }
 
     session.profileCompleted = true;
-    const returnTo = getAuthReturnPath(
-        session.onboardingReturnTo,
-        session.locale ?? "ko"
-    );
+    const returnTo = getAuthReturnPath(session.onboardingReturnTo, locale);
     delete session.onboardingReturnTo;
     await session.save();
     return NextResponse.redirect(new URL(returnTo, request.url));

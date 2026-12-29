@@ -117,9 +117,7 @@
     display: flex;
     gap: var(--nl-spacing-8);
     flex: none;
-}
-/* 검색칸 옆 아이콘 단추(이미지 저장, 링크 복사)는 검색칸과 같은 높이와 폭의 정사각형입니다. */
-.noslog-ui .nl-tier-actions {
+    /* 검색칸 옆 아이콘 단추(이미지 저장, 링크 복사)는 검색칸과 같은 높이와 폭의 정사각형입니다. */
     --nl-button-height: var(--nl-search-height);
     --nl-icon-button-size: var(--nl-search-height);
 }
@@ -134,9 +132,7 @@
     align-items: center;
     gap: var(--nl-spacing-8);
     min-width: 0;
-}
-/* 폰 결과 줄은 악곡 목록과 같은 규칙을 씁니다. 좁은 폭에서는 정렬 라벨이 말줄임되고 보기 전환은 줄지 않습니다. */
-.noslog-ui .nl-tier-scope {
+    /* 폰 결과 줄은 악곡 목록과 같은 규칙을 씁니다. 좁은 폭에서는 정렬 라벨이 말줄임되고 보기 전환은 줄지 않습니다. */
     min-height: var(--nl-control-height-xsmall);
 }
 .noslog-ui .nl-tier-scope > .nl-filter-trigger {
@@ -298,6 +294,7 @@
 }
 .noslog-ui .nl-tier-band__header .nl-section-title {
     color: inherit;
+    margin-right: auto;
 }
 .noslog-ui .nl-tier-band__header .nl-control {
     color: var(--nl-primary-on-primary);
@@ -333,9 +330,6 @@
     gap: var(--nl-spacing-8);
     margin-top: var(--nl-spacing-8);
 }
-.noslog-ui .nl-tier-band__header .nl-section-title {
-    margin-right: auto;
-}
 .noslog-ui .nl-tier-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -348,9 +342,6 @@
     min-width: 0;
     gap: var(--nl-spacing-4);
     border-radius: var(--nl-radius-control);
-}
-.noslog-ui .nl-tier-card > span {
-    overflow-wrap: anywhere;
 }
 .noslog-ui .nl-tier-card__jacket {
     position: relative;
@@ -393,12 +384,15 @@
 }
 /* 테두리는 이 표를 달성했을 때 그립니다. 달성하면 기준 색이고, 달성하고 FC까지 했으면 좌상단은 FC 초록, 우하단은 기준 색인 그라데이션입니다
    (가운데 절반인 25 부터 75% 에서 전환합니다). Pianist는 퍼펙트라서 FC여도 기준 색 하나만 쓰고, 달성하지 못한 FC는 테두리가 없습니다. */
+.noslog-ui .nl-tier-card__outline[data-achievement="goal"] {
+    box-shadow: inset 0 0 0 var(--nl-stroke-strong) var(--nl-tier-goal);
+}
 .noslog-ui
     .nl-tier-card[data-goal="pianist"]
-    .nl-tier-card__outline[data-achievement] {
+    .nl-tier-card__outline[data-achievement],
+.noslog-ui .nl-tier-card__outline[data-achievement="goal-fc"] {
     box-shadow: none;
     padding: var(--nl-stroke-strong);
-    background: var(--nl-score-goal-pianist);
     -webkit-mask:
         linear-gradient(#000 0 0) content-box,
         linear-gradient(#000 0 0);
@@ -407,24 +401,17 @@
         linear-gradient(#000 0 0) content-box exclude,
         linear-gradient(#000 0 0);
 }
-.noslog-ui .nl-tier-card__outline[data-achievement="goal"] {
-    box-shadow: inset 0 0 0 var(--nl-stroke-strong) var(--nl-tier-goal);
+.noslog-ui
+    .nl-tier-card[data-goal="pianist"]
+    .nl-tier-card__outline[data-achievement] {
+    background: var(--nl-score-goal-pianist);
 }
 .noslog-ui .nl-tier-card__outline[data-achievement="goal-fc"] {
-    box-shadow: none;
-    padding: var(--nl-stroke-strong);
     background: linear-gradient(
         135deg,
         var(--nl-achievement-full-combo) 25%,
         var(--nl-tier-goal) 75%
     );
-    -webkit-mask:
-        linear-gradient(#000 0 0) content-box,
-        linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask:
-        linear-gradient(#000 0 0) content-box exclude,
-        linear-gradient(#000 0 0);
 }
 /* 기본 보기에서 자켓 오른쪽 아래의 난이도 판은 자켓 카테고리 레이블과 같은 불투명 판입니다. 판 글자는 난이도 글자색을 그대로 쓰고
    (흰색 섞기를 없애 악곡 카드 판과 같게 했습니다) 여백 8은 2px 테두리와 떨어지게 하려는 값입니다. */

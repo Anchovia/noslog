@@ -93,31 +93,22 @@ export function buildPeerScoreComparison(
               }
             : null;
 
-    const noteRates = Object.fromEntries(
-        peerNoteRateKeys.map((key) => {
-            const values = records
-                .map((record) => record[key])
-                .filter(
-                    (value): value is number =>
-                        value !== null && Number.isFinite(value) && value >= 0
-                );
+    const averages = {} as Record<PeerNoteRateKey, number | null>;
+    const sampleCounts = {} as Record<PeerNoteRateKey, number>;
+    for (const key of peerNoteRateKeys) {
+        const values = records
+            .map((record) => record[key])
+            .filter(
+                (value): value is number =>
+                    value !== null && Number.isFinite(value) && value >= 0
+            );
 
-            return [
-                key,
-                {
-                    average:
-                        values.length >= MIN_PEER_SCORE_SAMPLE
-                            ? values.reduce((sum, value) => sum + value, 0) /
-                              values.length
-                            : null,
-                    sampleCount: values.length,
-                },
-            ];
-        })
-    ) as Record<
-        PeerNoteRateKey,
-        { average: number | null; sampleCount: number }
-    >;
+        averages[key] =
+            values.length >= MIN_PEER_SCORE_SAMPLE
+                ? values.reduce((sum, value) => sum + value, 0) / values.length
+                : null;
+        sampleCounts[key] = values.length;
+    }
 
     return {
         averageScore: Math.round(
@@ -127,13 +118,6 @@ export function buildPeerScoreComparison(
         sampleCount: records.length,
         gradeRange: PEER_GRADE_RANGE,
         judgement,
-        noteRates: {
-            averages: Object.fromEntries(
-                peerNoteRateKeys.map((key) => [key, noteRates[key].average])
-            ) as Record<PeerNoteRateKey, number | null>,
-            sampleCounts: Object.fromEntries(
-                peerNoteRateKeys.map((key) => [key, noteRates[key].sampleCount])
-            ) as Record<PeerNoteRateKey, number>,
-        },
+        noteRates: { averages, sampleCounts },
     };
 }

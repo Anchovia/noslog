@@ -22,9 +22,15 @@
 }
 .noslog-ui .nl-profile-identity__avatar {
     grid-area: avatar;
+    background: var(--nl-surface-control);
 }
 .noslog-ui .nl-profile-identity__name-stack {
     grid-area: identity;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-4);
 }
 .noslog-ui .nl-profile-identity__rule {
     grid-area: rule;
@@ -197,7 +203,6 @@
     align-items: center;
     gap: var(--nl-spacing-4);
     min-width: 0;
-    overflow-wrap: anywhere;
 }
 .noslog-ui .nl-profile-identity__line svg {
     flex-shrink: 0;
@@ -352,15 +357,7 @@
     display: flex;
     align-items: center;
 }
-.noslog-ui .nl-profile-identity__name-stack {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-4);
-}
 .noslog-ui .nl-profile-identity__name {
-    gap: var(--nl-spacing-8);
 }
 .noslog-ui .nl-profile-identity__name h1 {
     min-width: 0;
@@ -373,9 +370,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--nl-spacing-8);
-}
-.noslog-ui .nl-profile-identity__avatar {
-    background: var(--nl-surface-control);
 }
 /* 프로필 머리 사진(Avatar size=profile)과 불러오는 동안의 사진 자리는 같은 변수 크기를 씁니다. */
 .noslog-ui .nl-avatar--profile,
@@ -442,9 +436,6 @@
 }
 /* 태블릿에서는 성장 추이, 베스트, 최근 아래에 옆 열이 두 칸(레벨별 달성 | 업적과 기여)으로 놓입니다. */
 @media (min-width: 672px) {
-    .noslog-ui .nl-profile-progress {
-        order: 1;
-    }
     .noslog-ui .nl-profile-plays[data-kind="best"] {
         order: 2;
     }
@@ -455,7 +446,6 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         align-items: start;
-        gap: var(--nl-spacing-16);
         order: 4;
     }
     /* 폰 순서(order)는 672 이상 옆 열 안에서 풀어 코드 순서(레벨별 달성, 업적, 기여)대로 둡니다. */
@@ -481,7 +471,6 @@
     }
     .noslog-ui .nl-profile-body .nl-profile-progress {
         grid-column: 1 / 3;
-        order: 1;
     }
     .noslog-ui .nl-profile-body .nl-profile-levels {
         grid-column: 3;
@@ -621,10 +610,6 @@
 }
 .noslog-ui .nl-profile-play-row__title {
     grid-area: title;
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
 }
 .noslog-ui .nl-profile-play-row__meta {
     grid-area: meta;
@@ -661,13 +646,12 @@
 @container profile-section (min-width: 560px) {
     .noslog-ui .nl-profile-play-head,
     .noslog-ui .nl-profile-play-row {
-        grid-template-columns:
-            calc(var(--nl-spacing-32) + var(--nl-spacing-4)) minmax(0, 1fr)
-            calc(var(--nl-spacing-64) + var(--nl-spacing-8))
+        --nl-play-columns: calc(var(--nl-spacing-32) + var(--nl-spacing-4))
+            minmax(0, 1fr) calc(var(--nl-spacing-64) + var(--nl-spacing-8))
             calc(var(--nl-spacing-32) + var(--nl-spacing-20))
-            var(--nl-spacing-64) calc(
-                var(--nl-spacing-64) + var(--nl-spacing-32)
-            );
+            var(--nl-spacing-64)
+            calc(var(--nl-spacing-64) + var(--nl-spacing-32));
+        grid-template-columns: var(--nl-play-columns);
         grid-template-areas:
             "jacket title score grade new time"
             "jacket difficulty score grade new time";
@@ -681,12 +665,7 @@
         :is(.nl-profile-plays[data-kind="best"], .nl-profile-records)
         :is(.nl-profile-play-head, .nl-profile-play-row) {
         grid-template-columns:
-            calc(var(--nl-spacing-32) + var(--nl-spacing-4)) minmax(0, 1fr)
-            calc(var(--nl-spacing-64) + var(--nl-spacing-8))
-            calc(var(--nl-spacing-32) + var(--nl-spacing-20))
-            var(--nl-spacing-64) calc(
-                var(--nl-spacing-64) + var(--nl-spacing-32)
-            )
+            var(--nl-play-columns)
             calc(var(--nl-spacing-64) + var(--nl-spacing-32));
         grid-template-areas:
             "jacket title score grade chart time value"
@@ -697,12 +676,7 @@
         .nl-profile-plays[data-kind="recent"]
         :is(.nl-profile-play-head, .nl-profile-play-row) {
         grid-template-columns:
-            calc(var(--nl-spacing-32) + var(--nl-spacing-4)) minmax(0, 1fr)
-            calc(var(--nl-spacing-64) + var(--nl-spacing-8))
-            calc(var(--nl-spacing-32) + var(--nl-spacing-20))
-            var(--nl-spacing-64) calc(
-                var(--nl-spacing-64) + var(--nl-spacing-32)
-            )
+            var(--nl-play-columns)
             var(--nl-spacing-32);
     }
     .noslog-ui
@@ -714,11 +688,9 @@
         > .nl-profile-play-row__time {
         display: block;
     }
-    .noslog-ui :is(.nl-profile-play-row__chart, .nl-profile-play-row__time) {
-        justify-self: end;
-    }
     .noslog-ui .nl-profile-play-row__contribution {
         justify-self: center;
+        font-weight: var(--nl-type-weight-medium);
     }
     .noslog-ui .nl-profile-play-head {
         display: grid;
@@ -727,6 +699,7 @@
         min-height: var(--nl-spacing-32);
         border-bottom: var(--nl-stroke-default) solid var(--nl-border-divider);
         font-weight: var(--nl-type-weight-medium);
+        color: var(--nl-content-default);
     }
     /* 곡은 곡 이름 위에 둡니다(자켓 위가 아닙니다). */
     .noslog-ui .nl-profile-play-head__song {
@@ -754,23 +727,15 @@
     .noslog-ui .nl-profile-play-row__score {
         grid-area: score;
         text-align: end;
+        font-weight: var(--nl-type-weight-regular);
     }
     .noslog-ui .nl-profile-play-row__grade {
         grid-area: grade;
-    }
-    .noslog-ui .nl-profile-play-row__score {
-        font-weight: var(--nl-type-weight-regular);
-    }
-    .noslog-ui .nl-profile-play-row__contribution {
-        font-weight: var(--nl-type-weight-medium);
     }
     .noslog-ui .nl-profile-play-row__time {
         color: var(--nl-content-default);
         font-size: var(--nl-type-size-12);
         line-height: var(--nl-type-line-height-16);
-    }
-    .noslog-ui .nl-profile-play-head {
-        color: var(--nl-content-default);
     }
 }
 .noslog-ui .nl-profile-list-actions {
@@ -877,6 +842,7 @@
     width: var(--nl-spacing-8);
     height: var(--nl-spacing-8);
     border-radius: var(--nl-radius-full);
+    background: var(--judgement-color);
 }
 .noslog-ui [data-judgement="miss"] {
     --judgement-color: var(--nl-judgement-miss);
@@ -892,9 +858,6 @@
 }
 .noslog-ui [data-judgement="near"] {
     --judgement-color: var(--nl-judgement-near);
-}
-.noslog-ui .nl-judgement-marker i {
-    background: var(--judgement-color);
 }
 .noslog-ui .nl-profile-progress__content {
     display: flex;
@@ -934,14 +897,12 @@
 }
 .noslog-ui .nl-profile-progress__controls .nl-segments__item {
     flex: 0 0 auto;
-    white-space: nowrap;
 }
 .noslog-ui .nl-profile-progress__controls .nl-compact-select {
     flex-shrink: 0;
 }
 @media (min-width: 1056px) {
     .noslog-ui .nl-profile-progress__header {
-        flex-direction: row;
         align-items: flex-start;
         justify-content: space-between;
     }
@@ -1012,8 +973,6 @@
     height: var(--nl-control-height-medium);
     border-radius: var(--nl-radius-control);
     color: var(--nl-content-default);
-}
-.noslog-ui .nl-profile-achievements__more a {
     font-size: var(--nl-type-size-16);
     line-height: var(--nl-type-line-height-24);
     font-weight: var(--nl-type-weight-bold);
@@ -1082,7 +1041,6 @@
 }
 .noslog-ui .nl-profile-contribution__what {
     min-width: 0;
-    overflow-wrap: anywhere;
 }
 .noslog-ui .nl-profile-contribution__reason {
     color: var(--nl-feedback-destructive);
@@ -1101,9 +1059,6 @@
 /* 구역 안 보기 전환 세그먼트는 글자를 꺾지 않습니다. 칸이 내용 폭만큼만 차지합니다. */
 .noslog-ui .nl-profile-section .nl-segments__item {
     white-space: nowrap;
-}
-.noslog-ui .nl-profile-records {
-    gap: var(--nl-space-group);
 }
 .noslog-ui .nl-profile-records__toolbar {
     display: flex;
@@ -1492,6 +1447,11 @@
 .noslog-ui .nl-profile-pinned__toggle {
     position: relative;
     z-index: var(--nl-layer-above);
+    padding: 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: var(--nl-underline-offset);
+    cursor: pointer;
 }
 .noslog-ui .nl-profile-pinned__title:focus-visible {
     outline: none;
@@ -1559,14 +1519,6 @@
     max-width: 100%;
     margin: 0;
     color: var(--nl-content-strong);
-    overflow-wrap: anywhere;
-}
-.noslog-ui .nl-profile-pinned__toggle {
-    padding: 0;
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: var(--nl-underline-offset);
-    cursor: pointer;
 }
 /* 줄 수를 재는 숨은 사본은 자리를 차지하지 않습니다. */
 .noslog-ui .nl-profile-pinned__probe {

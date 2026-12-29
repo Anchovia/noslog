@@ -8,19 +8,10 @@ import {
 } from "@/components/i18n/locale-provider";
 import MusicJacket from "@/components/music/music-jacket";
 import IntentLink from "@/components/ui/intent-link";
-import { LoadingStatus, SkeletonText } from "@/components/ui/skeleton";
+import { MODES } from "@/features/exams/components/exam-list-skeleton";
 import { getExamStatus } from "@/features/exams/components/exam-status";
 import { getExamIdentity } from "@/features/exams/exam-identity";
-import type {
-    ExamDashboardItem,
-    ExamMode,
-} from "@/features/exams/types/exam-dashboard";
-
-const MODES: { mode: ExamMode; title: string }[] = [
-    { mode: "basic", title: "BASIC" },
-    { mode: "recital", title: "RECITAL" },
-    { mode: "event", title: "EVENT" },
-];
+import type { ExamDashboardItem } from "@/features/exams/types/exam-dashboard";
 
 export default function ExamList({
     exams,
@@ -81,7 +72,6 @@ export default function ExamList({
                                                         (index, order) => (
                                                             <MusicJacket
                                                                 key={`${order}-${index}`}
-                                                                appearance="foundation"
                                                                 index={index}
                                                                 background={
                                                                     null
@@ -100,7 +90,6 @@ export default function ExamList({
                                             ) : null}
                                             {cover ? (
                                                 <MusicJacket
-                                                    appearance="foundation"
                                                     index={cover}
                                                     background={null}
                                                     title={identity.title}
@@ -154,44 +143,6 @@ export default function ExamList({
                     </section>
                 );
             })}
-        </div>
-    );
-}
-
-// 구역마다 지금 열린 검정 수는 어림입니다. 실제도 마지막 줄이 덜 차므로 열 수의 배수로 맞추지 않습니다.
-const SKELETON_TILES: Record<ExamMode, number> = {
-    basic: 10,
-    recital: 10,
-    event: 8,
-};
-
-export function ExamListSkeleton() {
-    const t = useTranslations();
-    return (
-        <div className="nl-exam-list" aria-busy="true">
-            <LoadingStatus label={t("common.loading")} />
-            {MODES.map(({ mode, title }) => (
-                <section key={mode} className="nl-exam-list__group">
-                    <h2 className="nl-section-title">{title}</h2>
-                    <ul className="nl-exam-list__grid" aria-hidden="true">
-                        {Array.from(
-                            { length: SKELETON_TILES[mode] },
-                            (_, index) => (
-                                <li key={index}>
-                                    <div className="nl-exam-tile">
-                                        <span className="nl-exam-tile__head">
-                                            <SkeletonText
-                                                className="nl-entity-title"
-                                                width="l"
-                                            />
-                                        </span>
-                                    </div>
-                                </li>
-                            )
-                        )}
-                    </ul>
-                </section>
-            ))}
         </div>
     );
 }

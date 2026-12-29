@@ -14,6 +14,7 @@ vi.mock("@/lib/db", async () => {
     };
 });
 
+import { getProfileActivity } from "@/features/profile/server/profile-activity-service";
 import { getProfileStats } from "@/features/profile/server/profile-stats-service";
 import db from "@/lib/db";
 
@@ -85,6 +86,37 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             await db.user.deleteMany({ where: { id: userId } });
             await db.music.deleteMany({ where: { index: musicIndex } });
             await db.$disconnect();
+        });
+
+        it("groups play counts by the Seoul date on both sides of midnight", async () => {
+            const chart = await db.musicChart.findFirstOrThrow({
+                where: { musicIdx: musicIndex },
+            });
+            await db.chartPlayHistory.createMany({
+                // UTC로는 같은 날이고 한국 날짜는 24일 하나, 25일 둘입니다.
+                data: [
+                    "2026-09-24T23:59:59+09:00",
+                    "2026-09-25T00:00:00+09:00",
+                    "2026-09-25T00:10:00+09:00",
+                ].map((time) => ({
+                    userId,
+                    chartId: chart.id,
+                    score: 900_000,
+                    maxCombo: 100,
+                    rank: "A",
+                    gradeBasic: 0,
+                    playedAt: new Date(time),
+                })),
+            });
+            const activity = await getProfileActivity(
+                userId,
+                new Date("2026-09-25T12:00:00+09:00")
+            );
+            expect(activity.days.slice(-2)).toEqual([
+                { date: "2026-09-24", count: 1 },
+                { date: "2026-09-25", count: 2 },
+            ]);
+            expect(activity.summary.year).toBe(3);
         });
 
         it("counts one bar per chart and sums complete judgements only", async () => {

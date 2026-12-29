@@ -12,7 +12,7 @@ import { CHART_LANE_COUNT, CHART_TICKS_PER_QUARTER } from "./schema";
 import type { ChartNote, ChartNoteType, ChartTimingPoint } from "./schema";
 import { activeTimingPoint, beatTicksOf, sortTimingPoints } from "./timing";
 import type { Vid2bmapResult } from "./vid2bmapFile";
-import { FIRST_NOTE_EARLY_BEATS, median } from "./vid2bmapShared";
+import { FIRST_NOTE_EARLY_BEATS, mean, median } from "./vid2bmapShared";
 
 /** 같은 칸, 같은 종류가 이 프레임 이내로 겹치면 한 노트를 두 번 읽은 것으로 봅니다. */
 export const VID2BMAP_DUPLICATE_FRAMES = 3;
@@ -243,13 +243,31 @@ export function vid2bmapTickAt(
     const sorted = sortTimingPoints(timingPoints);
     let tick = firstBarTick;
     let remaining = beatPosition;
+    // 노트마다 박 수만큼 타이밍 포인트를 다시 찾지 않도록 박 길이가 같은 구간을 묶어 걷습니다. 소수 틱의 반올림이 달라지지 않게 더하기는 박마다 합니다.
     while (remaining >= 1) {
-        tick += beatTicksOf(activeTimingPoint(sorted, tick));
-        remaining -= 1;
+        const point = activeTimingPoint(sorted, tick);
+        const length = beatTicksOf(point);
+        const next = sorted.find(
+            (other) => other !== point && other.tick > tick
+        );
+        const beats = Math.min(
+            Math.floor(remaining),
+            next ? Math.ceil((next.tick - tick) / length) : Infinity
+        );
+        for (let beat = 0; beat < beats; beat += 1) tick += length;
+        remaining -= beats;
     }
     while (remaining < 0) {
-        tick -= beatTicksOf(activeTimingPoint(sorted, tick - 1));
-        remaining += 1;
+        const point = activeTimingPoint(sorted, tick - 1);
+        const length = beatTicksOf(point);
+        const beats = Math.min(
+            Math.ceil(-remaining),
+            point === sorted[0]
+                ? Infinity
+                : Math.floor((tick - 1 - point.tick) / length) + 1
+        );
+        for (let beat = 0; beat < beats; beat += 1) tick -= length;
+        remaining += beats;
     }
     return tick + remaining * beatTicksOf(activeTimingPoint(sorted, tick));
 }
@@ -286,11 +304,7 @@ export function suggestVid2bmapSnap(
             const scaled = fraction * divisor;
             return Math.abs(scaled - Math.round(scaled));
         });
-        const drift =
-            offsets.length === 0
-                ? 0
-                : offsets.reduce((sum, value) => sum + value, 0) /
-                  offsets.length;
+        const drift = offsets.length === 0 ? 0 : mean(offsets);
         return { divisor, drift };
     });
     const best = candidates.reduce((a, b) => (b.drift < a.drift ? b : a));

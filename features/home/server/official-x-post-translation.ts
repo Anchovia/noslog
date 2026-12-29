@@ -1,13 +1,13 @@
 import "server-only";
 
 import { ApiError, GoogleGenAI } from "@google/genai";
-import { z } from "zod";
 
 import {
     maskOfficialXPostLinks,
     type OfficialXPostLink,
     type OfficialXPostTranslations,
 } from "@/features/home/official-x-post-content";
+import { officialXTranslationSchema } from "@/features/home/schemas/official-x-post-schema";
 import { serverEnv } from "@/lib/env/server";
 
 // 무료 등급 Gemini Flash를 실측 기준으로 안정적인 순서로 둡니다. 무료 구간은 503으로 부하를 덜어 내므로
@@ -23,7 +23,6 @@ export const OFFICIAL_X_TRANSLATION_MODELS = [
     "gemini-3.7-flash",
     "gemini-3-flash-preview",
 ] as const;
-export const OFFICIAL_X_TRANSLATION_MODEL = OFFICIAL_X_TRANSLATION_MODELS[0];
 const TRANSLATION_TIMEOUT_MS = 20_000;
 // 리듬게임 공지 특유의 용어를 고정하고 링크, 해시태그, 고유명사는 손대지 않게 합니다.
 const OFFICIAL_X_TRANSLATION_INSTRUCTION = `You translate short Japanese posts from the official X account of NOSTALGIA, a Konami arcade rhythm game played on a piano-style keyboard, into Korean and English for a fan site.
@@ -37,11 +36,6 @@ Rules:
 - Korean uses polite formal style (합니다체). English is concise and natural.
 - Return only the JSON object.`;
 
-const translationSchema = z.object({
-    ko: z.string().trim().min(1),
-    en: z.string().trim().min(1),
-});
-
 const responseJsonSchema = {
     type: "object",
     properties: { ko: { type: "string" }, en: { type: "string" } },
@@ -54,7 +48,7 @@ function parseOfficialXPostTranslations(
 ): OfficialXPostTranslations | null {
     if (!raw) return null;
     try {
-        const parsed = translationSchema.safeParse(JSON.parse(raw));
+        const parsed = officialXTranslationSchema.safeParse(JSON.parse(raw));
         return parsed.success ? parsed.data : null;
     } catch {
         return null;

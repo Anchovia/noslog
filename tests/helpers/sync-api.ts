@@ -248,4 +248,5 @@ export function resetSyncMocks(mocks: SyncMocks) {
         applied: 0,
     });
     mocks.getMissingJacketIndexes.mockResolvedValue(["missing-a"]);
+    mocks.refreshUserPlayerRatings.mockResolvedValue({ basic: 100 });
 }

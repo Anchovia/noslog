@@ -1,6 +1,7 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 
 import { getNameLabels } from "@/features/contributions/server/contribution-point-service";
 import {
@@ -57,7 +58,6 @@ const getPublicRankingPopulation = unstable_cache(
             const users = await db.user.findMany({
                 where: { stats: { [gradeField]: { gt: 0 } } },
                 select: playerFields,
-                orderBy: [{ stats: { [gradeField]: "desc" } }, { id: "asc" }],
             });
             return {
                 status: "available",
@@ -209,7 +209,8 @@ export async function getGlobalRankingPage(
  * 순위는 점수를 공개한 다른 플레이어 중 반올림 레이팅이 나보다 높은 수에 1을 더한 값입니다(공동 순위는 랭킹 표와 같습니다).
  * 국가 순위는 같은 국가 코드끼리 셉니다. 집계에 없으면(레이팅 0이거나 기준표가 없으면) null입니다.
  */
-export async function getProfileRatingStanding(
+// 셸의 머리와 개요 탭이 같은 값을 부르므로 한 요청에서 한 번만 계산합니다.
+export const getProfileRatingStanding = cache(async function (
     userId: number,
     mode: GlobalRankingQuery["mode"],
     country: string | null
@@ -232,4 +233,4 @@ export async function getProfileRatingStanding(
             ? position(others.filter((row) => row.country === country))
             : null,
     };
-}
+});

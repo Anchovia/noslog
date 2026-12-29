@@ -39,12 +39,6 @@ export function resolveLocale(value: unknown): Locale {
         : DEFAULT_LOCALE;
 }
 
-export function localeFromCountry(country: string | null | undefined): Locale {
-    if (country === "ja-JP") return "ja";
-    if (country === "global") return "en";
-    return "ko";
-}
-
 export function localeFromAcceptLanguage(
     acceptLanguage: string | null | undefined
 ): Locale {

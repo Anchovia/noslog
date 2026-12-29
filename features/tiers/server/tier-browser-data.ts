@@ -28,66 +28,73 @@ import { isTierGoalAchieved } from "@/lib/tiers/tier-scope";
 
 import { getCachedTierBand } from "./public-tier-data";
 
-const getPublishedTierInventory = unstable_cache(
-    async (mode: TierMode, goal: TierBrowserQuery["goal"]) => {
-        return db.tierList.findFirst({
-            where: { mode, goal, status: "published" },
-            select: {
-                id: true,
-                slug: true,
-                description: true,
-                updatedAt: true,
-                bands: {
-                    orderBy: { position: "asc" },
-                    select: {
-                        id: true,
-                        value: true,
-                        position: true,
-                        entries: {
-                            select: {
-                                chartId: true,
-                                chart: {
-                                    select: {
-                                        difficulty: true,
-                                        level: true,
-                                        musicIdx: true,
+// 한 화면이 여러 번 부르므로 요청마다 캐시를 한 번만 읽습니다.
+const getPublishedTierInventory = cache(
+    unstable_cache(
+        async (mode: TierMode, goal: TierBrowserQuery["goal"]) => {
+            return db.tierList.findFirst({
+                where: { mode, goal, status: "published" },
+                select: {
+                    id: true,
+                    slug: true,
+                    description: true,
+                    updatedAt: true,
+                    bands: {
+                        orderBy: { position: "asc" },
+                        select: {
+                            id: true,
+                            value: true,
+                            position: true,
+                            entries: {
+                                select: {
+                                    chartId: true,
+                                    chart: {
+                                        select: {
+                                            difficulty: true,
+                                            level: true,
+                                            musicIdx: true,
+                                        },
                                     },
                                 },
                             },
                         },
                     },
                 },
-            },
-        });
-    },
-    ["tier-browser-inventory-v4"],
-    { revalidate: 3600, tags: [CACHE_TAGS.tierLists] }
+            });
+        },
+        ["tier-browser-inventory-v4"],
+        { revalidate: 3600, tags: [CACHE_TAGS.tierLists] }
+    )
 );
 
-export const getModePianistRatingBasis = unstable_cache(
-    async (mode: TierMode) => {
-        const list = await getPublishedTierInventory(mode, "pianist");
-        const entries =
-            list?.bands.flatMap((band) =>
-                band.entries.map((entry) => ({
-                    chartId: entry.chartId,
-                    value: band.value,
-                }))
-            ) ?? [];
-        const theoreticalMax =
-            entries.length >= BASIC_RATING_TOP_COUNT
-                ? calculateBasicRatingTheoreticalMax(
-                      entries.map((entry) => entry.value)
-                  )
-                : null;
-        return {
-            entries,
-            theoreticalMax:
-                theoreticalMax && theoreticalMax > 0 ? theoreticalMax : null,
-        };
-    },
-    ["tier-browser-pianist-rating-v2"],
-    { revalidate: 3600, tags: [CACHE_TAGS.tierLists] }
+export const getModePianistRatingBasis = cache(
+    unstable_cache(
+        async (mode: TierMode) => {
+            const list = await getPublishedTierInventory(mode, "pianist");
+            const entries =
+                list?.bands.flatMap((band) =>
+                    band.entries.map((entry) => ({
+                        chartId: entry.chartId,
+                        value: band.value,
+                    }))
+                ) ?? [];
+            const theoreticalMax =
+                entries.length >= BASIC_RATING_TOP_COUNT
+                    ? calculateBasicRatingTheoreticalMax(
+                          entries.map((entry) => entry.value)
+                      )
+                    : null;
+            return {
+                entries,
+                theoreticalMax:
+                    theoreticalMax && theoreticalMax > 0
+                        ? theoreticalMax
+                        : null,
+            };
+        },
+        ["tier-browser-pianist-rating-v2"],
+        { revalidate: 3600, tags: [CACHE_TAGS.tierLists] }
+    )
 );
 
 /**
@@ -132,6 +139,46 @@ function matchesChart(
     );
 }
 
+const tierBrowserRecordSelect = {
+    chartId: true,
+    score: true,
+    rank: true,
+    fcType: true,
+    gradeBasic: true,
+    gradeRecital: true,
+} as const;
+
+/**
+ * 조건에 맞는 채보의 내 기록입니다. 첫 화면의 구간별 수치와 첫 구간 카드가 같은 값을 써서 한 요청에서 한 번만 읽습니다.
+ * 사람마다 달라 요청 사이에는 캐시하지 않습니다.
+ */
+const readViewerTierRecords = cache(
+    async (
+        viewerId: number,
+        query: TierBrowserQuery,
+        // 부르는 쪽이 이미 읽은 서열표와 검색 결과를 받습니다. Route Handler에서 곡 검색을 다시 하지 않게 하기 위해서입니다.
+        list: Awaited<ReturnType<typeof getPublishedTierInventory>>,
+        music: Set<string> | null
+    ) => {
+        const chartIds =
+            list?.bands.flatMap((band) =>
+                band.entries
+                    .filter(
+                        (entry) =>
+                            matchesChart(entry.chart, query) &&
+                            (!music || music.has(entry.chart.musicIdx))
+                    )
+                    .map((entry) => entry.chartId)
+            ) ?? [];
+        return chartIds.length
+            ? db.playData.findMany({
+                  where: { userId: viewerId, chartId: { in: chartIds } },
+                  select: tierBrowserRecordSelect,
+              })
+            : [];
+    }
+);
+
 export async function getTierBrowserOverview(
     query: TierBrowserQuery,
     viewerId: number | null
@@ -147,23 +194,9 @@ export async function getTierBrowserOverview(
     }) =>
         matchesChart(entry.chart, query) &&
         (!music || music.has(entry.chart.musicIdx));
-    const chartIds =
-        list?.bands.flatMap((band) =>
-            band.entries.filter(matches).map((entry) => entry.chartId)
-        ) ?? [];
-    const records =
-        viewerId && chartIds.length
-            ? await db.playData.findMany({
-                  where: { userId: viewerId, chartId: { in: chartIds } },
-                  select: {
-                      chartId: true,
-                      score: true,
-                      rank: true,
-                      fcType: true,
-                      gradeRecital: true,
-                  },
-              })
-            : [];
+    const records = viewerId
+        ? await readViewerTierRecords(viewerId, query, list, music)
+        : [];
     const byChart = new Map(records.map((record) => [record.chartId, record]));
     return {
         viewerId,
@@ -209,30 +242,28 @@ export async function getTierBrowserOverview(
 type TierBrowserRecord = NonNullable<TierBrowserEntry["record"]>;
 
 // 구간 본문(공개)은 서열표, 레이팅 기준, 곡 검색으로 좁힌 구간입니다.
-async function loadTierBrowserBand(query: TierBrowserQuery, bandId: number) {
+const loadTierBrowserBand = cache(async function (
+    query: TierBrowserQuery,
+    bandId: number
+) {
     const [list, basis, music] = await Promise.all([
         getPublishedTierInventory(query.mode, query.goal),
         getModePianistRatingBasis(query.mode),
         findMatchingMusic(query.q),
     ]);
     if (!list?.bands.some((band) => band.id === bandId)) return null;
-    const cached = await getCachedTierBand(
-        list.slug,
-        bandId,
-        query.difficulties,
-        query.levels
-    );
+    const cached = await getCachedTierBand(list.slug, bandId);
     if (!cached) return null;
-    const band = music
-        ? {
-              ...cached,
-              entries: cached.entries.filter((entry) =>
-                  music.has(entry.chart.music.index)
-              ),
-          }
-        : cached;
-    return { band, basis };
-}
+    const band = {
+        ...cached,
+        entries: cached.entries.filter(
+            (entry) =>
+                matchesChart(entry.chart, query) &&
+                (!music || music.has(entry.chart.music.index))
+        ),
+    };
+    return { band, basis, list, music };
+});
 
 type CachedTierBand = NonNullable<
     Awaited<ReturnType<typeof getCachedTierBand>>
@@ -308,28 +339,25 @@ export async function getPublicTierBrowserList(
             .filter((band) =>
                 band.entries.some((entry) => matchesChart(entry.chart, query))
             )
-            .map((band) =>
-                getCachedTierBand(
-                    list.slug,
-                    band.id,
-                    query.difficulties,
-                    query.levels
-                )
-            )
+            .map((band) => getCachedTierBand(list.slug, band.id))
     );
     return bands.flatMap((band) =>
-        band ? [toPublicTierBrowserBand(band, locale, showLocalizedTitle)] : []
+        band
+            ? [
+                  toPublicTierBrowserBand(
+                      {
+                          ...band,
+                          entries: band.entries.filter((entry) =>
+                              matchesChart(entry.chart, query)
+                          ),
+                      },
+                      locale,
+                      showLocalizedTitle
+                  ),
+              ]
+            : []
     );
 }
-
-const tierBrowserRecordSelect = {
-    chartId: true,
-    score: true,
-    rank: true,
-    fcType: true,
-    gradeBasic: true,
-    gradeRecital: true,
-} as const;
 
 function toTierBrowserRecords(
     records: {
@@ -386,19 +414,16 @@ export async function getTierBrowserBandRecords(
 ): Promise<Record<number, TierBrowserRecord> | null> {
     const loaded = await loadTierBrowserBand(query, bandId);
     if (!loaded) return null;
-    const { band, basis } = loaded;
-    const records = band.entries.length
-        ? await db.playData.findMany({
-              where: {
-                  userId: viewerId,
-                  chartId: {
-                      in: band.entries.map((entry) => entry.chartId),
-                  },
-              },
-              select: tierBrowserRecordSelect,
-          })
+    const { band, basis, list, music } = loaded;
+    const chartIds = new Set(band.entries.map((entry) => entry.chartId));
+    const records = chartIds.size
+        ? await readViewerTierRecords(viewerId, query, list, music)
         : [];
-    return toTierBrowserRecords(records, query.mode, basis);
+    return toTierBrowserRecords(
+        records.filter((record) => chartIds.has(record.chartId)),
+        query.mode,
+        basis
+    );
 }
 
 /** 서열표 전체의 내 기록(채보 id, 기록)입니다. 공개 목록과 따로 한 번에 받고, 사람마다 달라 캐시하지 않습니다. */

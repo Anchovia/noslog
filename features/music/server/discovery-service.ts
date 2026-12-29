@@ -157,35 +157,53 @@ export async function getDiscoveryPage(
     display?: DiscoveryTitleDisplay
 ): Promise<DiscoveryPage> {
     const query = publicDiscoveryQuery(input, userId);
-    const page = await (userId === null && !query.q
+    const cached = userId === null && !query.q;
+    const page = await (cached
         ? getCachedPublicDiscoveryPage(
               query,
               Math.max(0, Math.min(100000, Math.floor(offset)))
           )
         : queryDiscoveryPage(query, offset, userId));
-    return display ? withLocalizedTitles(page, display) : page;
+    if (!display) return page;
+    return withLocalizedTitles(
+        page,
+        display,
+        // 캐시한 목록의 제목은 목록과 같은 태그로 캐시합니다. 검색과 로그인 목록은 키가 끝없이 달라 바로 읽습니다.
+        cached ? getCachedTitleSources : queryTitleSources
+    );
 }
 
-// 상세 머리와 같은 규칙(getLocalizedMusicTitle)을 씁니다. 승인된 번역을 쓰고 일본어는 읽기를 씁니다.
-async function withLocalizedTitles(
-    page: DiscoveryPage,
-    display: DiscoveryTitleDisplay
-): Promise<DiscoveryPage> {
-    if (!display.showLocalizedTitle || !page.items.length) return page;
-    const music = await db.music.findMany({
-        where: {
-            index: { in: [...new Set(page.items.map((item) => item.index))] },
-        },
+function queryTitleSources(indexes: string[], locale: Locale) {
+    return db.music.findMany({
+        where: { index: { in: indexes } },
         select: {
             index: true,
             title: true,
             titleKana: true,
             translations: {
-                where: { status: "approved", locale: display.locale },
+                where: { status: "approved", locale },
                 select: { locale: true, title: true, status: true },
             },
         },
     });
+}
+const getCachedTitleSources = unstable_cache(
+    queryTitleSources,
+    ["public-discovery-titles-v1"],
+    PUBLIC_DISCOVERY_CACHE
+);
+
+// 상세 머리와 같은 규칙(getLocalizedMusicTitle)을 씁니다. 승인된 번역을 쓰고 일본어는 읽기를 씁니다.
+async function withLocalizedTitles(
+    page: DiscoveryPage,
+    display: DiscoveryTitleDisplay,
+    readSources: typeof queryTitleSources
+): Promise<DiscoveryPage> {
+    if (!display.showLocalizedTitle || !page.items.length) return page;
+    const music = await readSources(
+        [...new Set(page.items.map((item) => item.index))],
+        display.locale
+    );
     const byIndex = new Map(music.map((item) => [item.index, item]));
     return {
         ...page,
@@ -237,14 +255,11 @@ async function queryDiscoveryPage(
                 : Prisma.sql`relevance`;
     const direction =
         getDiscoveryOrder(query) === "asc" ? Prisma.sql`ASC` : Prisma.sql`DESC`;
+    const order = Prisma.sql`ORDER BY ${sortColumn} ${direction} NULLS LAST, reading ASC, "index" ASC`;
     const catalog = Prisma.sql`
             SELECT music."index", music."title", music."artist", music."category_short", music."background",
                 NULL::text AS "localizedTitle",
                 COALESCE(NULLIF(TRIM(music."title_kana"), ''), music."title") AS reading,
-                (SELECT MAX(chart."level") FROM music_charts chart WHERE chart."music_idx" = music."index" AND chart."difficulty" = 'Normal') AS normal,
-                (SELECT MAX(chart."level") FROM music_charts chart WHERE chart."music_idx" = music."index" AND chart."difficulty" = 'Hard') AS hard,
-                (SELECT MAX(chart."level") FROM music_charts chart WHERE chart."music_idx" = music."index" AND chart."difficulty" = 'Expert') AS expert,
-                (SELECT MAX(chart."level") FROM music_charts chart WHERE chart."music_idx" = music."index" AND chart."difficulty" = 'Real') AS real,
                 (SELECT MAX(chart."level") FROM music_charts chart WHERE chart."music_idx" = music."index" AND chart."difficulty" = ${query.sortDifficulty ?? null}::chart_difficulty) AS sort_level,
                 MAX(eligible."published_at") AS published,
                 ${sort === "recent" ? Prisma.sql`(SELECT MAX(history."played_at") FROM chart_play_histories AS history JOIN eligible AS target ON target."id" = history."chart_id" WHERE history."user_id" = ${userId} AND target."music_idx" = music."index")` : Prisma.sql`NULL::timestamptz`} AS recent,
@@ -268,10 +283,18 @@ async function queryDiscoveryPage(
         }[]
     >(Prisma.sql`
         WITH eligible AS (${eligible}), catalog AS (${catalog}), page AS (
-            SELECT * FROM catalog ORDER BY ${sortColumn} ${direction} NULLS LAST, reading ASC, "index" ASC LIMIT 20 OFFSET ${safeOffset}
+            SELECT * FROM catalog ${order} LIMIT 20 OFFSET ${safeOffset}
+        ), leveled AS (
+            -- 난이도별 레벨은 고른 쪽의 곡만 읽습니다.
+            SELECT page.*,
+                (SELECT MAX(chart."level") FROM music_charts chart WHERE chart."music_idx" = page."index" AND chart."difficulty" = 'Normal') AS normal,
+                (SELECT MAX(chart."level") FROM music_charts chart WHERE chart."music_idx" = page."index" AND chart."difficulty" = 'Hard') AS hard,
+                (SELECT MAX(chart."level") FROM music_charts chart WHERE chart."music_idx" = page."index" AND chart."difficulty" = 'Expert') AS expert,
+                (SELECT MAX(chart."level") FROM music_charts chart WHERE chart."music_idx" = page."index" AND chart."difficulty" = 'Real') AS real
+            FROM page
         )
         SELECT COUNT(*)::int AS total, COALESCE(SUM(target_count), 0)::int AS "chartTotal",
-            COALESCE((SELECT jsonb_agg(to_jsonb(page)) FROM page), '[]'::jsonb) AS items FROM catalog
+            COALESCE((SELECT jsonb_agg(to_jsonb(leveled) ${order}) FROM leveled), '[]'::jsonb) AS items FROM catalog
     `);
     const row = rows[0] ?? { total: 0, chartTotal: 0, items: [] };
     return discoveryPageSchema.parse({

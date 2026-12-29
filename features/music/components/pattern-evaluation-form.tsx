@@ -26,7 +26,7 @@ type Ratings = typeof EMPTY_PATTERN_RATINGS;
 const percent = (part: number, total: number) =>
     total ? Math.round((part / total) * 100) : 0;
 
-const ratingsOf = (data: CommunityData): Ratings =>
+export const ratingsOf = (data: CommunityData): Ratings =>
     Object.fromEntries(
         PATTERN_AXES.map((axis) => [
             axis,

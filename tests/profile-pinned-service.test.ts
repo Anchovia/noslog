@@ -49,7 +49,6 @@ function play(chart: number) {
 
 describe("profile pinned records", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.user.mockResolvedValue({ hidePlayActivity: false });
         mocks.ranks.mockResolvedValue([]);
         mocks.transaction.mockResolvedValue([]);

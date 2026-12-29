@@ -45,7 +45,7 @@ import { formatProfileDate } from "@/features/profile/profile-utils";
 import type { ChartCommentItem } from "@/features/contributions/server/chart-comment-service";
 import { useViewerDefaults } from "@/components/chart-pattern/useViewerDefaults";
 import { getChartPlaybackDurationMs } from "@/lib/chart-pattern/playback";
-import { type ChartDocument } from "@/lib/chart-pattern/schema";
+import type { ChartDocument } from "@/lib/chart-pattern/schema";
 import type { UnlockStep } from "@/lib/music/unlock-condition";
 import {
     formatBpm,
@@ -389,7 +389,6 @@ export default function ChartSheetViewer({
                             index={jacket.index}
                             background={jacket.background}
                             title={title}
-                            appearance="foundation"
                             className="nl-chart-info__jacket"
                         />
                     ) : null}
@@ -585,7 +584,6 @@ export default function ChartSheetViewer({
                                 index={jacket.index}
                                 background={jacket.background}
                                 title={title}
-                                appearance="foundation"
                             />
                         </span>
                     ) : null}
@@ -599,7 +597,6 @@ export default function ChartSheetViewer({
                             index={jacket.index}
                             background={jacket.background}
                             title={title}
-                            appearance="foundation"
                             className="nl-chart-viewer__jacket"
                         />
                     ) : null}
@@ -635,7 +632,6 @@ export default function ChartSheetViewer({
                             index={jacket.index}
                             background={jacket.background}
                             title={title}
-                            appearance="foundation"
                             className="nl-chart-viewer__compact-jacket"
                         />
                     ) : null}

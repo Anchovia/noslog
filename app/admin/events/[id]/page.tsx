@@ -15,19 +15,10 @@ import { pickLocaleText } from "@/features/polls/schemas/poll-schema";
 import { getPollInput } from "@/features/polls/server/poll-service";
 import { SITE_URL } from "@/lib/metadata/site";
 import { requireAdmin } from "@/lib/admin";
-
-const LABELS = {
-    draft: "임시저장",
-    pending: "검토 대기",
-    changes_requested: "수정 요청",
-    approved: "공개",
-    rejected: "반려",
-} as const;
-const dateFormat = new Intl.DateTimeFormat("ko-KR", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Seoul",
-});
+import {
+    ADMIN_EVENT_STATUS_LABELS,
+    adminDateFormat,
+} from "@/lib/admin/display";
 
 // 이벤트 한 건을 검토합니다. 작성 중인 판을 공개 화면 렌더러로 그대로 보고, 아래에서 승인, 수정 요청, 반려를 합니다.
 export default async function AdminEventPage({
@@ -38,10 +29,12 @@ export default async function AdminEventPage({
     await requireAdmin();
     const id = Number((await params).id);
     if (!Number.isSafeInteger(id) || id < 1) notFound();
-    const event = await getAdminEvent(id);
-    if (!event) notFound();
     // 투표는 글의 작성판과 공개판과 따로 한 벌만 저장됩니다. 검토할 때 지금 저장된 투표를 함께 봅니다.
-    const poll = await getPollInput({ eventId: event.id });
+    const [event, poll] = await Promise.all([
+        getAdminEvent(id),
+        getPollInput({ eventId: id }),
+    ]);
+    if (!event) notFound();
     const editingPublished =
         event.publishedAt !== null && event.status !== "approved";
     return (
@@ -51,11 +44,11 @@ export default async function AdminEventPage({
             <PageHeading
                 title={event.title}
                 description={[
-                    LABELS[event.status],
+                    ADMIN_EVENT_STATUS_LABELS[event.status],
                     event.author.username ?? `#${event.author.id}`,
                     `기간 ${eventPeriod(event.startsAt.toISOString(), event.endsAt.toISOString(), "ko")}`,
                     event.submittedAt
-                        ? `요청 ${dateFormat.format(event.submittedAt)}`
+                        ? `요청 ${adminDateFormat.format(event.submittedAt)}`
                         : null,
                 ]
                     .filter(Boolean)

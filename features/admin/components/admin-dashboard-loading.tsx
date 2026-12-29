@@ -7,6 +7,9 @@ import { SkeletonText } from "@/components/ui/skeleton";
 import {
     DASHBOARD_RANGES,
     type DashboardRange,
+    orderTodo,
+    shortDate,
+    toDashboardRows,
 } from "@/features/admin/dashboard-params";
 import type {
     AdminDashboardData,
@@ -14,10 +17,6 @@ import type {
 } from "@/features/admin/server/admin-dashboard-service";
 
 import { AdminDashboardTrendLoading } from "./admin-dashboard-metric";
-
-function shortDate(key: string) {
-    return `${Number(key.slice(5, 7))}/${Number(key.slice(8, 10))}`;
-}
 
 /** 그래프 카드 제목의 기간입니다. 대시보드와 로딩이 함께 씁니다. */
 export function dashboardPeriod(data: AdminDashboardData) {
@@ -63,10 +62,7 @@ function CountListLoading({
 }
 
 function TodoLoading({ data }: { data: AdminDashboardData }) {
-    const rows = [
-        ...data.todo.filter((item) => item.count > 0),
-        ...data.todo.filter((item) => item.count === 0),
-    ];
+    const rows = orderTodo(data.todo);
 
     return (
         <AdminCard>
@@ -275,16 +271,8 @@ export default function AdminDashboardLoading({
     data: AdminDashboardData;
 }) {
     const rangeLabel = DASHBOARD_RANGES[data.range].label;
-    const funnelRows = data.funnel.map((row) => ({
-        key: row.label,
-        label: row.label,
-        detail: "",
-        count: row.count,
-    }));
-    const contributionRows = data.contributions.map((row) => ({
-        ...row,
-        detail: "",
-    }));
+    const funnelRows = toDashboardRows(data.funnel);
+    const contributionRows = toDashboardRows(data.contributions);
 
     return (
         <div className="nl-admin-stack">

@@ -3,6 +3,8 @@ import type { Graphics } from "pixi.js";
 import type { ChartNote } from "@/lib/chart-pattern/schema";
 import { EDITOR_COLORS, hexToNumber } from "@/lib/chart-pattern/stageColors";
 
+import { capPolygon } from "./pixiNoteDraw";
+
 /** 격자 밖 노트 표시 색은 경고 표시색입니다. 선택(노랑)과 충돌(빨강)과 구분되는 점선입니다. */
 const OFF_GRID_COLOR = hexToNumber(EDITOR_COLORS.warning);
 const DASH = 4;
@@ -54,19 +56,5 @@ export function drawOffGridMarker(
     const width = note.width * laneWidth + 4;
     const height = 19;
     const y = centerY - height / 2;
-    const bevel = Math.min(7, Math.max(2, height * 0.42, width * 0.05));
-    dashedPolygon(graphics, [
-        x,
-        y,
-        x + width,
-        y,
-        x + width + bevel,
-        y + height / 2,
-        x + width,
-        y + height,
-        x,
-        y + height,
-        x - bevel,
-        y + height / 2,
-    ]);
+    dashedPolygon(graphics, capPolygon(x, y, width, height));
 }

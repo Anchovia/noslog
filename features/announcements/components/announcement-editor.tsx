@@ -29,10 +29,8 @@ import AnnouncementBody from "@/features/announcements/components/announcement-b
 import AnnouncementDeleteButton from "@/features/announcements/components/announcement-delete-button";
 import TierChangeImageBuilder from "@/features/announcements/components/tier-change-image-builder";
 import TierRebalanceImageBuilder from "@/features/announcements/components/tier-rebalance-image-builder";
-import {
-    attachAnnouncementImage,
-    attachTierChangeImage,
-} from "@/features/announcements/lib/attach-tier-change-image";
+import { attachAnnouncementImage } from "@/features/announcements/lib/attach-tier-change-image";
+import { tierChangeImageAlt } from "@/features/announcements/lib/tier-change-image";
 import { tierRebalanceImageAlt } from "@/features/announcements/lib/tier-rebalance-image";
 import {
     ANNOUNCEMENT_BANNER_REQUIRED,
@@ -283,6 +281,23 @@ export default function AnnouncementEditor({
             shouldDirty: true,
             shouldValidate: true,
         });
+    }
+
+    // 첨부를 시작한 언어의 본문에 덧붙입니다. 올리는 사이에 탭을 바꿔도 대상은 그대로입니다.
+    async function attachImage(file: File, alt: string, done: string) {
+        const name = `translations.${locale}.content` as const;
+        await attachAnnouncementImage({
+            file,
+            alt,
+            upload: uploadAnnouncementImage,
+            getContent: () => getValues(name),
+            setContent: (content) =>
+                setValue(name, content, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                }),
+        });
+        toast.success(done);
     }
 
     const localeHasError = (item: Locale) =>
@@ -677,49 +692,26 @@ export default function AnnouncementEditor({
                 locale={locale}
                 disabled={pending !== null || summaryImageBusy || bannerBusy}
                 onBusyChange={setSongImageBusy}
-                onAttach={async (file, data) => {
-                    const targetLocale = locale;
-                    const name =
-                        `translations.${targetLocale}.content` as const;
-                    await attachTierChangeImage({
+                onAttach={(file, data) =>
+                    attachImage(
                         file,
-                        data,
-                        locale: targetLocale,
-                        upload: uploadAnnouncementImage,
-                        getContent: () => getValues(name),
-                        setContent: (content) =>
-                            setValue(name, content, {
-                                shouldDirty: true,
-                                shouldValidate: true,
-                            }),
-                    });
-                    toast.success("서열 변경 이미지를 본문에 첨부했습니다.");
-                }}
+                        tierChangeImageAlt(data, locale),
+                        "서열 변경 이미지를 본문에 첨부했습니다."
+                    )
+                }
             />
 
             <TierRebalanceImageBuilder
                 locale={locale}
                 disabled={pending !== null || songImageBusy || bannerBusy}
                 onBusyChange={setSummaryImageBusy}
-                onAttach={async (file, data) => {
-                    const targetLocale = locale;
-                    const name =
-                        `translations.${targetLocale}.content` as const;
-                    await attachAnnouncementImage({
+                onAttach={(file, data) =>
+                    attachImage(
                         file,
-                        alt: tierRebalanceImageAlt(data, targetLocale),
-                        upload: uploadAnnouncementImage,
-                        getContent: () => getValues(name),
-                        setContent: (content) =>
-                            setValue(name, content, {
-                                shouldDirty: true,
-                                shouldValidate: true,
-                            }),
-                    });
-                    toast.success(
+                        tierRebalanceImageAlt(data, locale),
                         "서열 전체 재배치 요약 이미지를 본문에 첨부했습니다."
-                    );
-                }}
+                    )
+                }
             />
 
             <PollFormSection

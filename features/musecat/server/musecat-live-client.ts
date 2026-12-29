@@ -3,6 +3,7 @@ import "server-only";
 import type { PublicArcade } from "@/features/arcades/schemas/public-arcade-schema";
 import {
     fromMusecatHours,
+    MUSECAT_DISRUPTIONS,
     type MusecatArcade,
     type MusecatDisruption,
     type MusecatFacility,
@@ -47,18 +48,13 @@ const localized = (value: unknown) => {
     return text(item.kr) ?? text(item.en) ?? text(item.jp);
 };
 
-const DISRUPTIONS: readonly MusecatDisruption[] = [
-    "unplayable",
-    "major",
-    "bearable",
-    "minor",
-];
-
 function toFlag(value: unknown): MusecatFlag | null {
     const flag = record(value);
     if (flag.solved === true || typeof flag.id !== "string") return null;
     const resolution = record(flag.resolution);
-    const disruption = DISRUPTIONS.find((item) => item === flag.disruption);
+    const disruption = MUSECAT_DISRUPTIONS.find(
+        (item) => item === flag.disruption
+    );
     return {
         id: flag.id,
         disruption: disruption ?? null,

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 
 import ActionButton from "@/components/ui/action-button";
 import Disclosure from "@/components/ui/disclosure";
 import { FormField, Input } from "@/components/ui/form-field";
 import { StatusMessage } from "@/components/ui/status-message";
+import { useGeneratedImage } from "@/features/announcements/components/tier-change-image-builder";
 import {
     createTierRebalanceImage,
     TIER_REBALANCE_2026_10_08,
@@ -57,72 +58,16 @@ export default function TierRebalanceImageBuilder({
 }) {
     const id = useId();
     const [input, setInput] = useState(() => draft(initialData));
-    const [preview, setPreview] = useState<{
-        file: File;
-        data: TierRebalanceImageData;
-        url: string;
-    } | null>(null);
-    const [error, setError] = useState<string | null>(null);
-    const [busy, setBusy] = useState<"generate" | "attach" | null>(null);
-    const previewUrl = useRef<string | null>(null);
-    const lock = useRef(false);
-    const mounted = useRef(true);
-    useEffect(() => {
-        mounted.current = true;
-        return () => {
-            mounted.current = false;
-            if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
-        };
-    }, []);
-    function invalidate() {
-        if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
-        previewUrl.current = null;
-        setPreview(null);
-        setError(null);
-    }
     const parsed = tierRebalanceImageSchema.safeParse(input);
     const totals = parsed.success ? tierRebalanceTotals(parsed.data) : null;
-    async function run(kind: "generate" | "attach") {
-        if (lock.current || disabled) return;
-        lock.current = true;
-        setBusy(kind);
-        onBusyChange?.(true);
-        setError(null);
-        try {
-            if (kind === "attach") {
-                if (preview) await onAttach(preview.file, preview.data);
-            } else {
-                if (!parsed.success) {
-                    setError(
-                        parsed.error.issues
-                            .map(
-                                (issue) =>
-                                    `${typeof issue.path[1] === "number" ? `${TIER_REBALANCE_LABELS[issue.path[1]]}: ` : ""}${issue.message}`
-                            )
-                            .join(" · ")
-                    );
-                    return;
-                }
-                const file = await createTierRebalanceImage(parsed.data);
-                if (!mounted.current) return;
-                if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
-                const url = URL.createObjectURL(file);
-                previewUrl.current = url;
-                setPreview({ file, data: parsed.data, url });
-            }
-        } catch (failure) {
-            if (mounted.current)
-                setError(
-                    failure instanceof Error
-                        ? failure.message
-                        : "이미지를 만들거나 첨부하지 못했습니다."
-                );
-        } finally {
-            lock.current = false;
-            if (mounted.current) setBusy(null);
-            onBusyChange?.(false);
-        }
-    }
+    const { preview, error, busy, invalidate, run } = useGeneratedImage({
+        parse: () => parsed,
+        rowLabel: (index) => TIER_REBALANCE_LABELS[index],
+        create: createTierRebalanceImage,
+        onAttach,
+        onBusyChange,
+        disabled,
+    });
     return (
         <Disclosure title="서열 전체 재배치 요약 이미지" className="nl-stack">
             <div className="nl-stack">

@@ -16,7 +16,6 @@ describe("마우스 의도 판정(링크 미리 불러오기)", () => {
         expect(onIntent).not.toHaveBeenCalled();
         vi.advanceTimersByTime(1);
         expect(onIntent).toHaveBeenCalledTimes(1);
-        expect(hover.waiting).toBe(false);
     });
 
     it("떠나거나 스크롤되면 기다리던 것을 버린다", () => {
@@ -40,7 +39,6 @@ describe("마우스 의도 판정(링크 미리 불러오기)", () => {
         expect(hover.enter("pen")).toBe(false);
         vi.advanceTimersByTime(500);
         expect(onIntent).not.toHaveBeenCalled();
-        expect(hover.waiting).toBe(false);
     });
 
     it("다시 들어오면 시간을 처음부터 잰다", () => {

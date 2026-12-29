@@ -9,7 +9,6 @@ const meta = {
     component: RadioGroup,
     args: {
         label: "공개 범위",
-        description: "프로필 표시 범위",
         value: "public",
         onValueChange: fn(),
         options: [
@@ -48,9 +47,6 @@ export const Default: Story = {
         await expect(
             canvas.getByRole("radio", { name: "비공개" })
         ).toBeChecked();
-        await expect(
-            canvas.getByRole("radio", { name: "비공개" })
-        ).toHaveAccessibleDescription("프로필 표시 범위");
     },
 };
 export const Disabled: Story = { args: { disabled: true } };

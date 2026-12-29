@@ -171,11 +171,7 @@ export function DiscoverySortMenu({
                                 ...query,
                                 sort: "level",
                                 sortDifficulty,
-                                order: pendingLevel
-                                    ? entries.find(
-                                          (entry) => entry.key === "level-desc"
-                                      )?.order
-                                    : query.order,
+                                order: pendingLevel ? "desc" : query.order,
                             });
                         }}
                         options={discoveryDifficulties.map((difficulty) => ({

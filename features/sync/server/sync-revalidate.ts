@@ -40,8 +40,10 @@ export function revalidateSyncCaches(
     // 모든 프로필은 각자의 Grd 순위와 업적 달성 인원입니다.
     if (gradeChanged || newAchievements.length > 0)
         revalidateTag(CACHE_TAGS.userProfiles, "max");
-    // 빙고와 악곡 정보는 곡 목록이 바뀐 경우에만 비웁니다.
+    // 서열표, 검정, 빙고, 악곡 정보는 곡 목록이 바뀐 경우에만 비웁니다.
     if (catalogUpdates.applied > 0) {
+        revalidateTag(CACHE_TAGS.tierLists, "max");
+        revalidateTag(CACHE_TAGS.exams, "max");
         revalidateTag(CACHE_TAGS.bingos, "max");
         revalidateTag(CACHE_TAGS.musicCatalog, "max");
         revalidateTag(CACHE_TAGS.musicDetails, "max");

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { getMessages } from "@/lib/i18n/messages";
+import { expectNoHorizontalOverflow } from "./helpers";
 
 for (const locale of ["ko", "ja", "en"] as const) {
     test(`P8 ${locale} guest explanation has no personal data and reflows with shared margins`, async ({
@@ -28,13 +29,7 @@ for (const locale of ["ko", "ja", "en"] as const) {
         ).toHaveAttribute("href", `/${locale}/login?returnTo=/bookmarklet`);
         for (const width of [320, 390, 520, 768, 1024, 1470]) {
             await page.setViewportSize({ width, height: 844 });
-            await expect
-                .poll(() =>
-                    page.evaluate(
-                        () => document.documentElement.scrollWidth <= innerWidth
-                    )
-                )
-                .toBe(true);
+            await expectNoHorizontalOverflow(page, 0, 10_000);
             const heading = await main
                 .getByRole("heading", { level: 1 })
                 .boundingBox();

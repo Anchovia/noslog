@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
+import type { z } from "zod";
 
 import ActionButton from "@/components/ui/action-button";
 import Disclosure from "@/components/ui/disclosure";
@@ -53,6 +54,92 @@ function chartChoices(music: MusicResult) {
             ? [{ value: difficulty, label: `${difficulty} Lv.${level}`, level }]
             : [];
     });
+}
+/** 서열 이미지 생성 칸의 미리보기, 첨부, 진행 중 잠금을 다룹니다. */
+export function useGeneratedImage<Data>({
+    parse,
+    rowLabel,
+    create,
+    onAttach,
+    onBusyChange,
+    disabled,
+}: {
+    parse: () => z.ZodSafeParseResult<Data>;
+    rowLabel: (index: number) => string;
+    create: (data: Data) => Promise<File>;
+    onAttach: (file: File, data: Data) => Promise<void>;
+    onBusyChange?: (busy: boolean) => void;
+    disabled: boolean;
+}) {
+    const [preview, setPreview] = useState<{
+        file: File;
+        data: Data;
+        url: string;
+    } | null>(null);
+    const previewUrl = useRef<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const [busy, setBusy] = useState<"generate" | "attach" | null>(null);
+    const lock = useRef(false);
+    const mounted = useRef(true);
+    useEffect(() => {
+        mounted.current = true;
+        return () => {
+            mounted.current = false;
+            if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
+        };
+    }, []);
+    function invalidate() {
+        if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
+        previewUrl.current = null;
+        setPreview(null);
+        setError(null);
+    }
+    async function run(kind: "generate" | "attach") {
+        if (lock.current || disabled) return;
+        lock.current = true;
+        setBusy(kind);
+        onBusyChange?.(true);
+        setError(null);
+        try {
+            if (kind === "attach") {
+                if (preview) await onAttach(preview.file, preview.data);
+            } else {
+                const parsed = parse();
+                if (!parsed.success) {
+                    setError(
+                        parsed.error.issues
+                            .map((issue) => {
+                                const position =
+                                    typeof issue.path[1] === "number"
+                                        ? `${rowLabel(issue.path[1])}: `
+                                        : "";
+                                return position + issue.message;
+                            })
+                            .join(" · ")
+                    );
+                    return;
+                }
+                const file = await create(parsed.data);
+                if (!mounted.current) return;
+                if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
+                const url = URL.createObjectURL(file);
+                previewUrl.current = url;
+                setPreview({ file, data: parsed.data, url });
+            }
+        } catch (failure) {
+            if (mounted.current)
+                setError(
+                    failure instanceof Error
+                        ? failure.message
+                        : "이미지를 만들거나 첨부하지 못했습니다."
+                );
+        } finally {
+            lock.current = false;
+            if (mounted.current) setBusy(null);
+            onBusyChange?.(false);
+        }
+    }
+    return { preview, error, setError, busy, invalidate, run };
 }
 /** 공지 편집기의 생성 칸입니다. 미리보기는 로컬이며 명시적인 첨부만 onAttach를 호출합니다. */
 export default function TierChangeImageBuilder({
@@ -116,29 +203,16 @@ export default function TierChangeImageBuilder({
             : {}),
         enabled: !!currentSearch,
     });
-    const [preview, setPreview] = useState<{
-        file: File;
-        data: TierChangeImageData;
-        url: string;
-    } | null>(null);
-    const previewUrl = useRef<string | null>(null);
-    const [error, setError] = useState<string | null>(null);
-    const [busy, setBusy] = useState<"generate" | "attach" | null>(null);
-    const lock = useRef(false);
-    const mounted = useRef(true);
-    useEffect(() => {
-        mounted.current = true;
-        return () => {
-            mounted.current = false;
-            if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
-        };
-    }, []);
-    function invalidate() {
-        if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
-        previewUrl.current = null;
-        setPreview(null);
-        setError(null);
-    }
+    const { preview, error, setError, busy, invalidate, run } =
+        useGeneratedImage({
+            parse: () =>
+                tierChangeImageSchema.safeParse({ mode, goal, date, rows }),
+            rowLabel: (index) => `곡 ${index + 1}`,
+            create: createTierChangeImage,
+            onAttach,
+            onBusyChange,
+            disabled,
+        });
     function editRow(rowId: number, patch: Partial<DraftRow>) {
         invalidate();
         setRows((current) =>
@@ -146,57 +220,6 @@ export default function TierChangeImageBuilder({
                 row.id === rowId ? { ...row, ...patch } : row
             )
         );
-    }
-    async function run(kind: "generate" | "attach") {
-        if (lock.current || disabled) return;
-        lock.current = true;
-        setBusy(kind);
-        onBusyChange?.(true);
-        setError(null);
-        try {
-            if (kind === "attach") {
-                if (!preview) return;
-                await onAttach(preview.file, preview.data);
-            } else {
-                const parsed = tierChangeImageSchema.safeParse({
-                    mode,
-                    goal,
-                    date,
-                    rows,
-                });
-                if (!parsed.success) {
-                    setError(
-                        parsed.error.issues
-                            .map((issue) => {
-                                const position =
-                                    typeof issue.path[1] === "number"
-                                        ? `곡 ${issue.path[1] + 1}: `
-                                        : "";
-                                return position + issue.message;
-                            })
-                            .join(" · ")
-                    );
-                    return;
-                }
-                const file = await createTierChangeImage(parsed.data);
-                if (!mounted.current) return;
-                if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
-                const url = URL.createObjectURL(file);
-                previewUrl.current = url;
-                setPreview({ file, data: parsed.data, url });
-            }
-        } catch (failure) {
-            if (mounted.current)
-                setError(
-                    failure instanceof Error
-                        ? failure.message
-                        : "이미지를 만들거나 첨부하지 못했습니다."
-                );
-        } finally {
-            lock.current = false;
-            if (mounted.current) setBusy(null);
-            onBusyChange?.(false);
-        }
     }
     return (
         <Disclosure title="서열 변경 이미지" className="nl-stack">

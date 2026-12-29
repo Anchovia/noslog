@@ -18,6 +18,11 @@
     line-height: var(--nl-type-line-height-ui);
     font-weight: var(--nl-type-weight-medium);
     text-decoration: none;
+    /* 누름 축소(당근 SEED action-button)는 누르는 동안 크기마다 정한 배율로 줄고 색은 정한 눌림 값으로 바뀝니다. 동작 줄이기면 배율 1입니다. */
+    transition:
+        background-color var(--nl-motion-duration-d3) var(--nl-ease-easing),
+        color var(--nl-motion-duration-d3) var(--nl-ease-easing),
+        scale var(--nl-motion-duration-d3) var(--nl-ease-enter);
 }
 /* 올림, 누름, 키 포커스는 같은 색을 씁니다(Spectrum 2 hover, down, key-focus 같은 단계). 올림만 포인터 장치에서 씁니다.
    바쁨은 다시 누를 수 없어 올림과 누름을 받지 않습니다(Spectrum 2 pending). */
@@ -38,13 +43,6 @@
         :focus-visible
     ) {
     background: var(--nl-primary-hover);
-}
-/* 누름 축소(당근 SEED action-button)는 누르는 동안 크기마다 정한 배율로 줄고 색은 정한 눌림 값으로 바뀝니다. 동작 줄이기면 배율 1입니다. */
-.noslog-ui .nl-button {
-    transition:
-        background-color var(--nl-motion-duration-d3) var(--nl-ease-easing),
-        color var(--nl-motion-duration-d3) var(--nl-ease-easing),
-        scale var(--nl-motion-duration-d3) var(--nl-ease-enter);
 }
 .noslog-ui
     .nl-button:not(

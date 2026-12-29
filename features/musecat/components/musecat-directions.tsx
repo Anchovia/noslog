@@ -79,14 +79,14 @@ export default function MusecatDirections({
                                         await navigator.clipboard.writeText(
                                             arcade.address!
                                         );
-                                        toast.success(t("musecat.copied"));
+                                        toast.success(t("common.copied"));
                                     } catch {
                                         toast.error(t("arcades.copyFailed"));
                                     }
                                 }}
                             >
                                 <Copy className="nl-icon-small" aria-hidden />
-                                {t("musecat.copy")}
+                                {t("common.copy")}
                             </Button>
                         </div>
                     ) : null}

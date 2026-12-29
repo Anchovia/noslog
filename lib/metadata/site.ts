@@ -5,6 +5,7 @@ import {
     getPathLocale,
     type Locale,
     localizePath,
+    stripLocaleFromPath,
     SUPPORTED_LOCALES,
 } from "@/lib/i18n/routing";
 
@@ -71,9 +72,7 @@ export function createPageMetadata({
     const locale = getPathLocale(path) ?? "ko";
     const localizedDescription = description ?? SITE_DESCRIPTIONS[locale];
     const localizedPath = getPathLocale(path);
-    const barePath = localizedPath
-        ? path.slice(localizedPath.length + 1) || "/"
-        : path;
+    const barePath = stripLocaleFromPath(path);
     // 언어가 맞지 않으면 언어 없는 주소로 보냅니다. 프록시가 브라우저 언어로 보내 줍니다(x-default)
     const languageAlternates = localizedPath
         ? {

@@ -60,6 +60,17 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             });
         }
 
+        const issue = async (code?: string) =>
+            exchangeAuthorizationCode({
+                clientId,
+                code: code ?? (await newCode()),
+                redirectUri,
+                codeVerifier: verifier,
+            });
+
+        const refresh = (refreshToken: string, scope: string | null = null) =>
+            refreshAccessToken({ clientId, refreshToken, scope });
+
         beforeAll(async () => {
             const user = await db.user.create({
                 data: { username: `oauth-test-${Date.now()}` },
@@ -92,12 +103,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
 
         it("exchanges a code once and serves bearer checks", async () => {
             const code = await newCode();
-            const first = await exchangeAuthorizationCode({
-                clientId,
-                code,
-                redirectUri,
-                codeVerifier: verifier,
-            });
+            const first = await issue(code);
             expect(first.ok).toBe(true);
             if (!first.ok) return;
             expect(first.body.scope).toBe("profile nostalgia:read");
@@ -113,12 +119,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             });
             if (auth.ok) expect(auth.subject.startsWith("nl_")).toBe(true);
             // 같은 code를 다시 쓰면 연결 전체를 폐기합니다.
-            const replay = await exchangeAuthorizationCode({
-                clientId,
-                code,
-                redirectUri,
-                codeVerifier: verifier,
-            });
+            const replay = await issue(code);
             expect(replay).toEqual({ ok: false, error: "invalid_grant" });
             expect(
                 await authenticateBearer(
@@ -146,27 +147,13 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
         });
 
         it("rotates refresh tokens, tolerates one lost response and revokes on replay", async () => {
-            const code = await newCode();
-            const issued = await exchangeAuthorizationCode({
-                clientId,
-                code,
-                redirectUri,
-                codeVerifier: verifier,
-            });
+            const issued = await issue();
             if (!issued.ok) throw new Error("exchange failed");
             const firstRefresh = issued.body.refresh_token;
-            const rotated = await refreshAccessToken({
-                clientId,
-                refreshToken: firstRefresh,
-                scope: null,
-            });
+            const rotated = await refresh(firstRefresh);
             expect(rotated.ok).toBe(true);
             // 응답을 놓친 재시도는 새 토큰이 아직 안 쓰였으니 한 번 더 받아 줍니다.
-            const retried = await refreshAccessToken({
-                clientId,
-                refreshToken: firstRefresh,
-                scope: null,
-            });
+            const retried = await refresh(firstRefresh);
             expect(retried.ok).toBe(true);
             if (!rotated.ok || !retried.ok) return;
             expect(
@@ -176,25 +163,14 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 )
             ).toEqual({ ok: false, error: "invalid_token" });
             // 재시도로 받은 토큰을 쓰고 그다음 토큰까지 쓰인 뒤 옛 토큰이 다시 오면 폐기합니다.
-            const next = await refreshAccessToken({
-                clientId,
-                refreshToken: retried.body.refresh_token,
-                scope: null,
-            });
+            const next = await refresh(retried.body.refresh_token);
             if (!next.ok) throw new Error("rotation failed");
-            const after = await refreshAccessToken({
-                clientId,
-                refreshToken: next.body.refresh_token,
-                scope: null,
-            });
+            const after = await refresh(next.body.refresh_token);
             expect(after.ok).toBe(true);
-            expect(
-                await refreshAccessToken({
-                    clientId,
-                    refreshToken: retried.body.refresh_token,
-                    scope: null,
-                })
-            ).toEqual({ ok: false, error: "invalid_grant" });
+            expect(await refresh(retried.body.refresh_token)).toEqual({
+                ok: false,
+                error: "invalid_grant",
+            });
             expect(await findActiveGrant(userId, clientId)).toBeNull();
         });
 
@@ -264,29 +240,18 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 redirectUri,
                 codeChallenge: challenge,
             });
-            const issued = await exchangeAuthorizationCode({
-                clientId,
-                code,
-                redirectUri,
-                codeVerifier: verifier,
-            });
+            const issued = await issue(code);
             if (!issued.ok) throw new Error("exchange failed");
             expect(
-                await refreshAccessToken({
-                    clientId,
-                    refreshToken: issued.body.refresh_token,
-                    scope: "profile nostalgia:read",
-                })
+                await refresh(
+                    issued.body.refresh_token,
+                    "profile nostalgia:read"
+                )
             ).toEqual({ ok: false, error: "invalid_scope" });
         });
 
         it("ends the connection when the partner revokes a refresh token", async () => {
-            const issued = await exchangeAuthorizationCode({
-                clientId,
-                code: await newCode(),
-                redirectUri,
-                codeVerifier: verifier,
-            });
+            const issued = await issue();
             if (!issued.ok) throw new Error("exchange failed");
             await revokeOAuthToken("someone-else", issued.body.refresh_token);
             expect(await findActiveGrant(userId, clientId)).not.toBeNull();
@@ -296,12 +261,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
         });
 
         it("queues invalidation when items shrink and revocation when the user disconnects", async () => {
-            await exchangeAuthorizationCode({
-                clientId,
-                code: await newCode(),
-                redirectUri,
-                codeVerifier: verifier,
-            });
+            await issue();
             expect(await updateSharedItems(userId, clientId, ["summary"])).toBe(
                 true
             );
@@ -338,12 +298,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
         });
 
         it("keeps the granted scopes when an existing connection is approved again with fewer", async () => {
-            await exchangeAuthorizationCode({
-                clientId,
-                code: await newCode(),
-                redirectUri,
-                codeVerifier: verifier,
-            });
+            await issue();
             const grant = await findActiveGrant(userId, clientId);
             if (!grant) throw new Error("grant missing");
             await approveAuthorization({
@@ -363,12 +318,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
         });
 
         it("stops issued access tokens once the client is disabled", async () => {
-            const issued = await exchangeAuthorizationCode({
-                clientId,
-                code: await newCode(),
-                redirectUri,
-                codeVerifier: verifier,
-            });
+            const issued = await issue();
             if (!issued.ok) throw new Error("exchange failed");
             const bearer = `Bearer ${issued.body.access_token}`;
             expect(await authenticateBearer(bearer, "profile")).toMatchObject({
@@ -393,27 +343,14 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
         });
 
         it("ends the connection when a revoked refresh token comes back", async () => {
-            const issued = await exchangeAuthorizationCode({
-                clientId,
-                code: await newCode(),
-                redirectUri,
-                codeVerifier: verifier,
-            });
+            const issued = await issue();
             if (!issued.ok) throw new Error("exchange failed");
             const grant = await findActiveGrant(userId, clientId);
             if (!grant) throw new Error("grant missing");
             const first = issued.body.refresh_token;
-            const lost = await refreshAccessToken({
-                clientId,
-                refreshToken: first,
-                scope: null,
-            });
+            const lost = await refresh(first);
             // 응답을 놓친 재시도에서는 먼저 낸 토큰을 거두고 새 토큰을 다시 냅니다.
-            const retried = await refreshAccessToken({
-                clientId,
-                refreshToken: first,
-                scope: null,
-            });
+            const retried = await refresh(first);
             if (!lost.ok || !retried.ok) throw new Error("rotation failed");
             // 다른 클라이언트가 내밀면 연결은 그대로 둡니다.
             expect(
@@ -424,13 +361,10 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 })
             ).toEqual({ ok: false, error: "invalid_grant" });
             expect(await findActiveGrant(userId, clientId)).not.toBeNull();
-            expect(
-                await refreshAccessToken({
-                    clientId,
-                    refreshToken: lost.body.refresh_token,
-                    scope: null,
-                })
-            ).toEqual({ ok: false, error: "invalid_grant" });
+            expect(await refresh(lost.body.refresh_token)).toEqual({
+                ok: false,
+                error: "invalid_grant",
+            });
             expect(await findActiveGrant(userId, clientId)).toBeNull();
             expect(
                 await db.oAuthGrant.findUnique({
@@ -452,12 +386,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
         });
 
         it("queues invalidation for record-reading connections when the user hides records", async () => {
-            await exchangeAuthorizationCode({
-                clientId,
-                code: await newCode(),
-                redirectUri,
-                codeVerifier: verifier,
-            });
+            await issue();
             const reader = await findActiveGrant(userId, clientId);
             if (!reader) throw new Error("grant missing");
             await db.$transaction((tx) =>

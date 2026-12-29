@@ -122,29 +122,7 @@ export default function ArcadeForm(props: ArcadeFormProps) {
     const formKey = `arcade-${arcade?.id ?? "new"}`;
     const formId = useId();
     const defaultValues = useMemo(
-        () =>
-            createArcadeFormDefaultValues(
-                arcade
-                    ? {
-                          name: arcade.name,
-                          region: arcade.region,
-                          address: arcade.address,
-                          latitude: arcade.latitude,
-                          longitude: arcade.longitude,
-                          playPrice: arcade.playPrice,
-                          coinCount: arcade.coinCount,
-                          businessHours: arcade.businessHours,
-                          hours: arcade.hours,
-                          phone: arcade.phone,
-                          website: arcade.website,
-                          creditLabel: arcade.creditLabel,
-                          facilities: arcade.facilities,
-                          cabinets: arcade.cabinets,
-                          notes: arcade.notes,
-                          isActive: arcade.isActive,
-                      }
-                    : undefined
-            ),
+        () => createArcadeFormDefaultValues(arcade),
         [arcade]
     );
     const savedCabinets = useMemo(

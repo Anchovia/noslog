@@ -24,9 +24,7 @@
     background: transparent;
     color: inherit;
     font: inherit;
-}
-/* 숫자 칸의 브라우저 기본 증감 화살표는 두지 않습니다. 단위 입력은 값 칸과 단위 글자뿐입니다. */
-.noslog-ui .nl-unit-input__field {
+    /* 숫자 칸의 브라우저 기본 증감 화살표는 두지 않습니다. 단위 입력은 값 칸과 단위 글자뿐입니다. */
     appearance: textfield;
 }
 .noslog-ui .nl-unit-input__field::-webkit-inner-spin-button,

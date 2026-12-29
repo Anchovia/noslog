@@ -45,13 +45,10 @@ export function playTier(play: {
     return "B";
 }
 
-/**
- * 통계 탭은 모드와 관계없는 기록 집계입니다. 레벨별 달성(난이도, 레벨마다 칸별 수, 분모는 수록 채보 전체)과
- * 판정 합계를 담습니다.
- */
-export async function getProfileStats(userId: number) {
-    // 한 사람의 기록 전부를 읽지 않고 DB에서 칸별 수와 판정 합계만 셉니다. 칸 규칙은 위 playTier와 같습니다.
-    const [charts, tierRows, [totals]] = await Promise.all([
+/** 레벨별 달성입니다(난이도, 레벨마다 칸별 수, 분모는 수록 채보 전체). 개요는 이것만 씁니다. */
+export async function getProfileLevels(userId: number) {
+    // 한 사람의 기록 전부를 읽지 않고 DB에서 칸별 수만 셉니다. 칸 규칙은 위 playTier와 같습니다.
+    const [charts, tierRows] = await Promise.all([
         getCachedChartLevelCounts(),
         db.$queryRaw<
             {
@@ -76,6 +73,42 @@ export async function getProfileStats(userId: number) {
             WHERE play.user_id = ${userId} AND play.score > 0
             GROUP BY 1, 2, 3
         `,
+    ]);
+    const levels = new Map(
+        charts.map((chart) => [
+            `${chart.difficulty.toLowerCase()}:${chart.level}`,
+            {
+                difficulty: chart.difficulty.toLowerCase(),
+                level: chart.level,
+                total: chart.count,
+                tiers: Object.fromEntries(
+                    PROFILE_TIER_KEYS.map((key) => [key, 0])
+                ) as Record<ProfileTierKey, number>,
+            },
+        ])
+    );
+    for (const row of tierRows) {
+        const level = levels.get(
+            `${row.difficulty.toLowerCase()}:${row.level}`
+        );
+        if (level) level.tiers[row.tier] += row.count;
+    }
+    return profileStatsSchema.shape.levels.parse(
+        [...levels.values()].sort(
+            (a, b) =>
+                Number(a.difficulty === "real") -
+                    Number(b.difficulty === "real") || a.level - b.level
+        )
+    );
+}
+
+/**
+ * 통계 탭은 모드와 관계없는 기록 집계입니다. 레벨별 달성(난이도, 레벨마다 칸별 수, 분모는 수록 채보 전체)과
+ * 판정 합계를 담습니다.
+ */
+export async function getProfileStats(userId: number) {
+    const [levels, [totals]] = await Promise.all([
+        getProfileLevels(userId),
         // 판정 다섯 칸이 모두 있고(0 이상) 하나라도 0보다 큰 기록만 판정 합계에 넣습니다.
         db.$queryRaw<
             {
@@ -108,31 +141,8 @@ export async function getProfileStats(userId: number) {
             ) play
         `,
     ]);
-    const levels = new Map(
-        charts.map((chart) => [
-            `${chart.difficulty.toLowerCase()}:${chart.level}`,
-            {
-                difficulty: chart.difficulty.toLowerCase(),
-                level: chart.level,
-                total: chart.count,
-                tiers: Object.fromEntries(
-                    PROFILE_TIER_KEYS.map((key) => [key, 0])
-                ) as Record<ProfileTierKey, number>,
-            },
-        ])
-    );
-    for (const row of tierRows) {
-        const level = levels.get(
-            `${row.difficulty.toLowerCase()}:${row.level}`
-        );
-        if (level) level.tiers[row.tier] += row.count;
-    }
     return profileStatsSchema.parse({
-        levels: [...levels.values()].sort(
-            (a, b) =>
-                Number(a.difficulty === "real") -
-                    Number(b.difficulty === "real") || a.level - b.level
-        ),
+        levels,
         judgement: {
             counts: {
                 sjust: totals.sjust,

@@ -79,6 +79,16 @@ function upsertPlayData(tx: Prisma.TransactionClient, rows: PlayDataRow[]) {
             "updated_at" = EXCLUDED."updated_at"`;
 }
 
+// 잠금 순서를 고정해 같은 줄을 다른 순서로 잡지 않도록 채보 순으로 넣습니다.
+export async function writeChangedPlayData(
+    tx: Prisma.TransactionClient,
+    rows: PlayDataRow[]
+) {
+    const sorted = [...rows].sort((a, b) => a.chartId - b.chartId);
+    for (let start = 0; start < sorted.length; start += UPSERT_CHUNK)
+        await upsertPlayData(tx, sorted.slice(start, start + UPSERT_CHUNK));
+}
+
 export async function updatePlayData(
     user_id: number,
     music: SyncMusicInput[],
@@ -219,33 +229,7 @@ export async function updatePlayData(
 
                 if (changed) {
                     changedPlayData.push(record);
-                    changedSnapshots.push({
-                        level: record.level,
-                        score: record.score,
-                        rank: record.rank,
-                        fcType: record.fcType,
-                        playCount: record.playCount,
-                        clearCount: record.clearCount,
-                        clearFlag: record.clearFlag,
-                        fullcomboCount: record.fullcomboCount,
-                        pianisticCount: record.pianisticCount,
-                        maxCombo: record.maxCombo,
-                        gradeBasic: record.gradeBasic,
-                        gradeRecital: record.gradeRecital,
-                        judgeSjust: record.judgeSjust,
-                        judgeJust: record.judgeJust,
-                        judgeGood: record.judgeGood,
-                        judgeMiss: record.judgeMiss,
-                        judgeNear: record.judgeNear,
-                        noteRateStandard: record.noteRateStandard,
-                        noteRateTenuto: record.noteRateTenuto,
-                        noteRateGlissando: record.noteRateGlissando,
-                        noteRateTrill: record.noteRateTrill,
-                        bestAt: record.bestAt,
-                        chartId: chart_id,
-                        userId: user_id,
-                        syncId: sync_id,
-                    });
+                    changedSnapshots.push({ ...record, syncId: sync_id });
                 }
             }
         }
@@ -273,17 +257,7 @@ export async function updatePlayData(
                         },
                     },
                 });
-                // 잠금 순서를 고정해 같은 줄을 다른 순서로 잡지 않도록 채보 순으로 넣습니다.
-                changedPlayData.sort((a, b) => a.chartId - b.chartId);
-                for (
-                    let start = 0;
-                    start < changedPlayData.length;
-                    start += UPSERT_CHUNK
-                )
-                    await upsertPlayData(
-                        tx,
-                        changedPlayData.slice(start, start + UPSERT_CHUNK)
-                    );
+                await writeChangedPlayData(tx, changedPlayData);
                 if (changedSnapshots.length) {
                     await tx.chartRecordSnapshot.createMany({
                         data: changedSnapshots,

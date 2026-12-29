@@ -17,7 +17,7 @@ import ContributionLabel from "@/features/contributions/components/contribution-
 import useCommunityMutation from "@/features/music/hooks/use-community-mutation";
 import useCommunityTranslation from "@/features/music/hooks/use-community-translation";
 import type { OpinionPage } from "@/features/music/schemas/community-schema";
-import { formatProfileDate } from "@/features/profile/profile-utils";
+import { formatSeoulMonthDay } from "@/features/profile/profile-utils";
 
 import DeleteContributionDialog from "./delete-contribution-dialog";
 import OpinionLike from "./opinion-like";
@@ -80,7 +80,7 @@ export default function CommunityOpinionRow({
                     <IntentLink
                         id={`${id}-name`}
                         href={href(`/profile/${item.user.id}`)}
-                        className="nl-opinion-row__name nl-metadata nl-metadata--bold"
+                        className="nl-opinion-row__name nl-truncate nl-metadata nl-metadata--bold"
                     >
                         {name}
                     </IntentLink>
@@ -90,18 +90,7 @@ export default function CommunityOpinionRow({
                             dateTime={item.updatedAt}
                             title={writtenAt.toLocaleString(locale)}
                         >
-                            {locale === "ko"
-                                ? formatProfileDate(
-                                      item.updatedAt,
-                                      "ko",
-                                      "",
-                                      "Asia/Seoul"
-                                  ).slice(5)
-                                : writtenAt.toLocaleDateString(locale, {
-                                      month: "numeric",
-                                      day: "numeric",
-                                      timeZone: "Asia/Seoul",
-                                  })}
+                            {formatSeoulMonthDay(item.updatedAt, locale)}
                         </time>
                         {item.edited ? ` · ${t("community.edited")}` : ""}
                     </span>

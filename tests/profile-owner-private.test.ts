@@ -25,7 +25,6 @@ const base = {
 
 describe("owner private fields (2026-09-26 P1)", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.last.mockResolvedValue({
             playedAt: new Date("2026-09-12T13:30:00Z"),
         });

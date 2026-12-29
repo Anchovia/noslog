@@ -29,10 +29,10 @@ import IntentLink from "@/components/ui/intent-link";
 import { overlayPosition } from "@/components/ui/overlay-position";
 import { StatusMessage } from "@/components/ui/status-message";
 import { contributionKeys } from "@/features/contributions/api/contribution-query-keys";
+import { CHART_COMMENT_MAX_LENGTH } from "@/features/contributions/chart-draft-constants";
 import ContributionLabel from "@/features/contributions/components/contribution-label";
-import { CHART_COMMENT_MAX_LENGTH } from "@/features/contributions/schemas/chart-draft-schema";
 import type { ChartCommentItem } from "@/features/contributions/server/chart-comment-service";
-import { formatProfileDate } from "@/features/profile/profile-utils";
+import { formatSeoulMonthDay } from "@/features/profile/profile-utils";
 import useMediaQuery from "@/lib/hooks/use-media-query";
 
 /** 뷰어(진행 막대 눈금)와 의견 구역이 같은 목록을 나눠 씁니다. */
@@ -194,10 +194,10 @@ export function ChartCommentBubble({
     const input = useRef<HTMLInputElement>(null);
     const [open, setOpen] = useState(false);
     const { body, setBody, error, mutation } = draft;
-    // 표시 단위(0.1초)가 바뀔 때만 다시 그립니다. 재생 중 60ms마다 그리지 않고 입력 칸 포커스도 그대로 둡니다.
+    // 창이 열려 있을 때만, 표시 단위(0.1초)가 바뀔 때 다시 그립니다. 재생 중 60ms마다 그리지 않고 입력 칸 포커스도 그대로 둡니다.
     const tenths = useSyncExternalStore(
         clock.subscribe,
-        () => Math.round(clock.get() / 100),
+        () => (open ? Math.round(clock.get() / 100) : 0),
         () => 0
     );
     const timeMs = tenths * 100;
@@ -400,7 +400,7 @@ function ChartCommentRow({
                 <IntentLink
                     id={`${id}-name`}
                     href={href(`/profile/${comment.user.id}`)}
-                    className="nl-opinion-row__name nl-metadata nl-metadata--bold"
+                    className="nl-opinion-row__name nl-truncate nl-metadata nl-metadata--bold"
                 >
                     {name}
                 </IntentLink>
@@ -410,18 +410,7 @@ function ChartCommentRow({
                         dateTime={comment.createdAt}
                         title={writtenAt.toLocaleString(locale)}
                     >
-                        {locale === "ko"
-                            ? formatProfileDate(
-                                  comment.createdAt,
-                                  "ko",
-                                  "",
-                                  "Asia/Seoul"
-                              ).slice(5)
-                            : writtenAt.toLocaleDateString(locale, {
-                                  month: "numeric",
-                                  day: "numeric",
-                                  timeZone: "Asia/Seoul",
-                              })}
+                        {formatSeoulMonthDay(comment.createdAt, locale)}
                     </time>
                 </span>
                 {actions.length ? (

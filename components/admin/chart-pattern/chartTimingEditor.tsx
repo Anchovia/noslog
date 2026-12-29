@@ -2,7 +2,6 @@
 
 import {
     ArrowLeft,
-    Check,
     Clock3,
     Download,
     Eye,
@@ -87,12 +86,14 @@ import NoteInspector from "./noteInspector";
 import PixiNoteEditor, { type NoteEditorTool } from "./pixiNoteEditor";
 import TimingInspector from "./timingInspector";
 import TimingRuler from "./timingRuler";
-import Vid2bmapImportPanel from "./vid2bmapImportPanel";
 import { useChartAudio } from "./useChartAudio";
 import WaveformTimeline from "./waveformTimeline";
 import ActionButton from "@/components/ui/action-button";
 import { foundationButtonClass } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import IconButton from "@/components/ui/icon-button";
 import { cn } from "@/lib/cn";
+import { useStoredValue } from "@/lib/hooks/use-stored-value";
 
 interface ChartEditorRevision {
     id: number;
@@ -158,27 +159,7 @@ const noteToolShortcuts: Record<ChartNoteType, number> = {
     trill: 5,
 };
 
-function subscribePianoVisibility(onStoreChange: () => void) {
-    window.addEventListener("storage", onStoreChange);
-    window.addEventListener(PIANO_VISIBILITY_CHANGE_EVENT, onStoreChange);
-    return () => {
-        window.removeEventListener("storage", onStoreChange);
-        window.removeEventListener(
-            PIANO_VISIBILITY_CHANGE_EVENT,
-            onStoreChange
-        );
-    };
-}
-
-function getPianoVisibilitySnapshot() {
-    return (
-        window.localStorage.getItem(PIANO_VISIBILITY_STORAGE_KEY) !== "false"
-    );
-}
-
-function getServerPianoVisibilitySnapshot() {
-    return true;
-}
+const parsePianoVisibility = (raw: string | null) => raw !== "false";
 
 function safeFileName(value: string) {
     return value
@@ -233,22 +214,23 @@ function EditorButton({
     onClick: () => void;
 }) {
     return (
-        <button
-            type="button"
-            aria-label={label}
+        <IconButton
+            label={label}
             title={label}
             disabled={disabled}
             onClick={onClick}
-            className={cn(
-                foundationButtonClass({
-                    variant: "secondary",
-                    size: "icon-sm",
-                }),
-                "shrink-0"
-            )}
+            variant="secondary"
+            size="compact"
+            className="shrink-0"
         >
             {children}
-        </button>
+        </IconButton>
+    );
+}
+
+function EditorClock() {
+    return formatEditorTime(
+        useChartEditorStore((state) => state.currentTimeMs)
     );
 }
 
@@ -273,7 +255,8 @@ function ChartTimingEditorWorkspace({
     const publishedRevision = useChartEditorStore(
         (state) => state.publishedRevision
     );
-    const currentTimeMs = useChartEditorStore((state) => state.currentTimeMs);
+    // 셸은 시각 값 자체를 구독하지 않습니다. 재생 중 프레임마다 바뀌어 화면 전체를 다시 그리기 때문입니다.
+    const atStart = useChartEditorStore((state) => state.currentTimeMs <= 0);
     const playbackRate = useChartEditorStore((state) => state.playbackRate);
     const snapDivisor = useChartEditorStore((state) => state.snapDivisor);
     const metronomeEnabled = useChartEditorStore(
@@ -319,6 +302,9 @@ function ChartTimingEditorWorkspace({
     const importMenuRef = useRef<HTMLDivElement | null>(null);
     const [importMenuOpen, setImportMenuOpen] = useState(false);
     const [vid2bmapFile, setVid2bmapFile] = useState<File | null>(null);
+    const [Vid2bmapImportPanel, setVid2bmapImportPanel] = useState<
+        typeof import("./vid2bmapImportPanel").default | null
+    >(null);
     const importTimingCount = useChartEditorStore(
         (state) => state.importPreview?.timingTicks.length ?? 0
     );
@@ -338,10 +324,10 @@ function ChartTimingEditorWorkspace({
     const [noteTool, setNoteTool] = useState<NoteEditorTool>("select");
     const [noteHand, setNoteHand] = useState<ChartHand>("left");
     const [noteWidth, setNoteWidth] = useState(2);
-    const pianoVisible = useSyncExternalStore(
-        subscribePianoVisibility,
-        getPianoVisibilitySnapshot,
-        getServerPianoVisibilitySnapshot
+    const [pianoVisible, updatePianoVisibility] = useStoredValue(
+        PIANO_VISIBILITY_STORAGE_KEY,
+        PIANO_VISIBILITY_CHANGE_EVENT,
+        parsePianoVisibility
     );
     const {
         fileName,
@@ -355,14 +341,6 @@ function ChartTimingEditorWorkspace({
     } = useChartAudio(metronomeVolume);
 
     const hasUnsavedChanges = changeSerial > persistedSerial;
-
-    const updatePianoVisibility = useCallback((visible: boolean) => {
-        window.localStorage.setItem(
-            PIANO_VISIBILITY_STORAGE_KEY,
-            String(visible)
-        );
-        window.dispatchEvent(new Event(PIANO_VISIBILITY_CHANGE_EVENT));
-    }, []);
 
     const validateCurrentDocument = useCallback(() => {
         const parsed = chartDocumentSchema.safeParse(store.getState().document);
@@ -656,6 +634,16 @@ function ChartTimingEditorWorkspace({
                 target instanceof HTMLInputElement ||
                 target instanceof HTMLTextAreaElement ||
                 target instanceof HTMLSelectElement;
+            // 되돌리기는 글 입력칸과, 아직 채보에 반영하지 않은 글자가 있는 숫자칸에서만 브라우저에 맡깁니다.
+            // 치는 대로 반영하는 칸은 저장된 값을 data-committed에 둡니다.
+            const typingText =
+                target instanceof HTMLTextAreaElement ||
+                (target instanceof HTMLInputElement &&
+                    (target.type === "text" ||
+                        (target.type === "number" &&
+                            target.value !==
+                                (target.dataset.committed ??
+                                    target.defaultValue))));
 
             if (
                 (event.ctrlKey || event.metaKey) &&
@@ -668,6 +656,7 @@ function ChartTimingEditorWorkspace({
                 return;
             }
             if (
+                !typingText &&
                 (event.ctrlKey || event.metaKey) &&
                 event.key.toLowerCase() === "z"
             ) {
@@ -677,6 +666,7 @@ function ChartTimingEditorWorkspace({
                 return;
             }
             if (
+                !typingText &&
                 (event.ctrlKey || event.metaKey) &&
                 event.key.toLowerCase() === "y"
             ) {
@@ -711,13 +701,35 @@ function ChartTimingEditorWorkspace({
         };
     }, [importMenuOpen]);
 
+    // 패널 코드를 받는 사이에 화면을 떠났는지 봅니다.
+    const mountedRef = useRef(true);
+    useEffect(() => {
+        mountedRef.current = true;
+        return () => {
+            mountedRef.current = false;
+        };
+    }, []);
+
     function handleVid2bmapFile(event: ChangeEvent<HTMLInputElement>) {
         const file = event.target.files?.[0];
         event.target.value = "";
         if (!file) return;
-        setVid2bmapFile(file);
-        // 미리보기는 노트 캔버스에만 그립니다.
-        setEditorMode("notes");
+        // 가져오기 패널은 파일을 고른 때만 받습니다. 받은 뒤에 열어 로딩 모양이 필요 없게 합니다.
+        void import("./vid2bmapImportPanel").then(
+            (module) => {
+                if (!mountedRef.current) return;
+                // 패널로 바꾸면 치던 칸이 사라지므로 칸을 떠날 때처럼 값을 먼저 넣습니다.
+                if (document.activeElement instanceof HTMLElement)
+                    document.activeElement.blur();
+                setVid2bmapImportPanel(() => module.default);
+                setVid2bmapFile(file);
+                // 미리보기는 노트 캔버스에만 그립니다.
+                setEditorMode("notes");
+            },
+            () => {
+                if (mountedRef.current) toast.error("처리하지 못했습니다.");
+            }
+        );
     }
 
     /** 넣은 직후 영상 추출 버전으로 남깁니다. 이 버전이 공개 채보 출처 표기의 근거입니다. */
@@ -1436,43 +1448,35 @@ function ChartTimingEditorWorkspace({
                             </dl>
                         ) : null}
                         <div className="nl-editor-floating absolute top-nl-12 left-nl-12 flex items-center gap-nl-4 rounded-nl-large bg-nl-elevated p-nl-4 shadow-nl-overlay">
-                            <button
-                                type="button"
+                            <IconButton
+                                size="compact"
                                 onClick={() =>
                                     setPixelsPerSecond((value) =>
                                         Math.max(60, value - 30)
                                     )
                                 }
-                                className={foundationButtonClass({
-                                    variant: "ghost",
-                                    size: "icon-sm",
-                                })}
-                                aria-label={t("editor.zoomOut")}
+                                label={t("editor.zoomOut")}
                             >
                                 −
-                            </button>
+                            </IconButton>
                             <span className="nl-metadata w-nl-64 text-center text-nl-subdued">
                                 {pixelsPerSecond}px/s
                             </span>
-                            <button
-                                type="button"
+                            <IconButton
+                                size="compact"
                                 onClick={() =>
                                     setPixelsPerSecond((value) =>
                                         Math.min(420, value + 30)
                                     )
                                 }
-                                className={foundationButtonClass({
-                                    variant: "ghost",
-                                    size: "icon-sm",
-                                })}
-                                aria-label={t("editor.zoomIn")}
+                                label={t("editor.zoomIn")}
                             >
                                 +
-                            </button>
+                            </IconButton>
                         </div>
                     </main>
 
-                    {vid2bmapFile ? (
+                    {vid2bmapFile && Vid2bmapImportPanel ? (
                         <Vid2bmapImportPanel
                             key={`${vid2bmapFile.name}-${vid2bmapFile.lastModified}`}
                             file={vid2bmapFile}
@@ -1550,13 +1554,13 @@ function ChartTimingEditorWorkspace({
                         </EditorButton>
                         <EditorButton
                             label={t("chart.restart")}
-                            disabled={currentTimeMs <= 0}
+                            disabled={atStart}
                             onClick={() => void seek(0)}
                         >
                             <RotateCcw className="nl-icon-small" />
                         </EditorButton>
                         <span className="nl-admin-number-input nl-metadata text-center font-nl-mono">
-                            {formatEditorTime(currentTimeMs)}
+                            <EditorClock />
                         </span>
 
                         <label className="nl-metadata ml-nl-4 flex items-center gap-nl-4 text-nl-subdued">
@@ -1597,19 +1601,14 @@ function ChartTimingEditorWorkspace({
                             </select>
                         </label>
 
-                        <label className="nl-check nl-control nl-hover-layer rounded-nl-control px-nl-8">
-                            <input
-                                type="checkbox"
-                                checked={metronomeEnabled}
-                                onChange={(event) =>
-                                    setMetronomeEnabled(event.target.checked)
-                                }
-                            />
-                            <span className="nl-check__box" aria-hidden="true">
-                                <Check />
-                            </span>
-                            {t("chart.metronome")}
-                        </label>
+                        <Checkbox
+                            className="nl-hover-layer rounded-nl-control px-nl-8"
+                            checked={metronomeEnabled}
+                            onChange={(event) =>
+                                setMetronomeEnabled(event.target.checked)
+                            }
+                            label={t("chart.metronome")}
+                        />
 
                         <label className="flex h-nl-32 items-center gap-nl-8 rounded-nl-control border-nl-stroke border-nl-divider px-nl-8">
                             <Volume2
@@ -1635,19 +1634,14 @@ function ChartTimingEditorWorkspace({
                             </span>
                         </label>
 
-                        <label className="nl-check nl-control nl-hover-layer rounded-nl-control px-nl-8">
-                            <input
-                                type="checkbox"
-                                checked={pianoVisible}
-                                onChange={(event) =>
-                                    updatePianoVisibility(event.target.checked)
-                                }
-                            />
-                            <span className="nl-check__box" aria-hidden="true">
-                                <Check />
-                            </span>
-                            {t("editor.piano")}
-                        </label>
+                        <Checkbox
+                            className="nl-hover-layer rounded-nl-control px-nl-8"
+                            checked={pianoVisible}
+                            onChange={(event) =>
+                                updatePianoVisibility(event.target.checked)
+                            }
+                            label={t("editor.piano")}
+                        />
 
                         {audioError ? (
                             <span className="nl-editor-error nl-metadata ml-auto truncate text-nl-error">

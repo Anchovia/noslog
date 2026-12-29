@@ -17,21 +17,19 @@
     background: var(--nl-surface-search);
     box-shadow: var(--nl-card-shadow);
 }
-/* 같은 줄에 놓여도 혼자 놓인 검색칸과 같은 40 입니다 */
-.noslog-ui .nl-search--inline {
-    --nl-search-height: var(--nl-control-height-medium);
-}
 /* 입력 아이콘(돋보기, 지우기)은 자리표시자와 같은 흐린 색을 씁니다 */
 .noslog-ui .nl-search__clear {
     color: var(--nl-content-tertiary);
+    display: flex;
+    width: calc(var(--nl-search-height) - var(--nl-spacing-4) * 2);
+    height: var(--nl-search-height);
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
 }
 .noslog-ui .nl-search__mark,
 .noslog-ui .nl-search__submit {
     color: var(--nl-content-strong);
-}
-/* 떠 있는 검색(지도 위)도 SearchField 라서 끝이 둥글고 그림자(card-shadow)는 검색칸 그대로입니다 */
-.noslog-ui .nl-search--floating {
-    box-shadow: var(--nl-card-shadow);
 }
 .noslog-ui .nl-search__divider {
     width: var(--nl-stroke-default);
@@ -74,14 +72,6 @@
 .noslog-ui .nl-search__submit {
     display: flex;
     width: calc(var(--nl-spacing-32) + var(--nl-spacing-2));
-    height: var(--nl-search-height);
-    flex-shrink: 0;
-    justify-content: center;
-    align-items: center;
-}
-.noslog-ui .nl-search__clear {
-    display: flex;
-    width: calc(var(--nl-search-height) - var(--nl-spacing-4) * 2);
     height: var(--nl-search-height);
     flex-shrink: 0;
     justify-content: center;

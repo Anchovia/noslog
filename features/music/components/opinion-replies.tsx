@@ -14,6 +14,7 @@ import ActionButton from "@/components/ui/action-button";
 import ActionMenu from "@/components/ui/action-menu";
 import Avatar from "@/components/ui/avatar";
 import IntentLink from "@/components/ui/intent-link";
+import LoadErrorMessage from "@/components/ui/load-error-message";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { StatusMessage } from "@/components/ui/status-message";
 import ContributionLabel from "@/features/contributions/components/contribution-label";
@@ -25,7 +26,7 @@ import {
     type OpinionPage,
     type OpinionReply,
 } from "@/features/music/schemas/community-schema";
-import { formatProfileDate } from "@/features/profile/profile-utils";
+import { formatSeoulMonthDay } from "@/features/profile/profile-utils";
 
 import DeleteContributionDialog from "./delete-contribution-dialog";
 import OpinionLike from "./opinion-like";
@@ -147,20 +148,9 @@ export default function OpinionReplies({
                             )
                             .map((index) => <ReplySkeleton key={index} />)
                     ) : replies.isError ? (
-                        <StatusMessage
-                            tone="quiet"
-                            severity="danger"
-                            role="alert"
+                        <LoadErrorMessage
                             title={t("community.loadError")}
-                            action={
-                                <ActionButton
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => void replies.refetch()}
-                                >
-                                    {t("common.retry")}
-                                </ActionButton>
-                            }
+                            onRetry={() => void replies.refetch()}
                         />
                     ) : (
                         replies.data.items.map((reply) => (
@@ -243,7 +233,7 @@ function ReplyRow({
                 <div className="nl-opinion-row__header">
                     <IntentLink
                         href={href(`/profile/${reply.user.id}`)}
-                        className="nl-opinion-row__name nl-metadata nl-metadata--bold"
+                        className="nl-opinion-row__name nl-truncate nl-metadata nl-metadata--bold"
                     >
                         {name}
                     </IntentLink>
@@ -253,18 +243,7 @@ function ReplyRow({
                             dateTime={reply.createdAt}
                             title={writtenAt.toLocaleString(locale)}
                         >
-                            {locale === "ko"
-                                ? formatProfileDate(
-                                      reply.createdAt,
-                                      "ko",
-                                      "",
-                                      "Asia/Seoul"
-                                  ).slice(5)
-                                : writtenAt.toLocaleDateString(locale, {
-                                      month: "numeric",
-                                      day: "numeric",
-                                      timeZone: "Asia/Seoul",
-                                  })}
+                            {formatSeoulMonthDay(reply.createdAt, locale)}
                         </time>
                         {reply.edited ? ` · ${t("community.edited")}` : ""}
                     </span>

@@ -8,8 +8,7 @@ import {
     countMyChartFieldProposals,
     countUnseenContributionResults,
     deleteMyChartDraft,
-    listMyChartDrafts,
-    listMyChartFieldProposals,
+    listMyContributions,
     markContributionResultsSeen,
 } from "@/app/(site)/profile/[id]/contribution-actions";
 import {
@@ -19,23 +18,23 @@ import {
 } from "@/components/i18n/locale-provider";
 import Button from "@/components/ui/button";
 import IntentLink from "@/components/ui/intent-link";
+import LoadErrorMessage from "@/components/ui/load-error-message";
 import ModalDialog from "@/components/ui/modal-dialog";
 import { SkeletonText } from "@/components/ui/skeleton";
 import StatStrip from "@/components/ui/stat-strip";
-import { StatusMessage } from "@/components/ui/status-message";
 import { contributionKeys } from "@/features/contributions/api/contribution-query-keys";
+import { EDITABLE_DRAFT_STATUSES } from "@/features/contributions/chart-draft-constants";
+import {
+    CHART_FIELD_PROPOSAL_STATUSES,
+    type ChartFieldProposalField,
+    formatProposalValue,
+} from "@/features/contributions/chart-field-proposal-values";
 import {
     CONTRIBUTION_KINDS,
     contributionLevel,
     contributionProgress,
     type ContributionTotals,
 } from "@/features/contributions/contribution-level";
-import { EDITABLE_DRAFT_STATUSES } from "@/features/contributions/schemas/chart-draft-schema";
-import {
-    CHART_FIELD_PROPOSAL_STATUSES,
-    type ChartFieldProposalField,
-    formatProposalValue,
-} from "@/features/contributions/schemas/chart-field-proposal-schema";
 import type { MyChartDraftItem } from "@/features/contributions/server/chart-draft-service";
 import type { MyChartFieldProposal } from "@/features/contributions/server/chart-field-proposal-service";
 import DeleteContributionDialog from "@/features/music/components/delete-contribution-dialog";
@@ -72,10 +71,7 @@ type MineItem =
 
 /** 곡 정보 제안과 채보 초안을 최근 순으로 한 목록에 담습니다. */
 async function loadMine(limit: number): Promise<MineItem[]> {
-    const [fields, drafts] = await Promise.all([
-        listMyChartFieldProposals(limit),
-        listMyChartDrafts(limit),
-    ]);
+    const { fields, drafts } = await listMyContributions(limit);
     return [
         ...fields.map((item) => ({
             kind: "field" as const,
@@ -360,20 +356,9 @@ function AllProposalsLink() {
             {all.isPending ? (
                 <ProposalListSkeleton count={6} />
             ) : all.isError ? (
-                <StatusMessage
-                    tone="quiet"
-                    severity="danger"
-                    role="alert"
+                <LoadErrorMessage
                     title={t("contribution.section.loadError")}
-                    action={
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => void all.refetch()}
-                        >
-                            {t("common.retry")}
-                        </Button>
-                    }
+                    onRetry={() => void all.refetch()}
                 />
             ) : (
                 <ProposalList items={all.data ?? []} />
@@ -395,20 +380,9 @@ function MyProposals() {
                 <ProposalListSkeleton count={RECENT_COUNT} />
             ) : recent.isError ? (
                 // 구역 불러오기에 실패하면 quiet 단추와 다시 시도를 둡니다(가이드 상태 메시지, 규칙 맞춤).
-                <StatusMessage
-                    tone="quiet"
-                    severity="danger"
-                    role="alert"
+                <LoadErrorMessage
                     title={t("contribution.section.loadError")}
-                    action={
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => void recent.refetch()}
-                        >
-                            {t("common.retry")}
-                        </Button>
-                    }
+                    onRetry={() => void recent.refetch()}
                 />
             ) : (
                 <ProposalList items={items.slice(0, RECENT_COUNT)} />

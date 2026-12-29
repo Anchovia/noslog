@@ -19,7 +19,6 @@ export async function listAdminExams(where: Prisma.ExamWhereInput, page = 1) {
                 mode: true,
                 grade: true,
                 status: true,
-                updatedAt: true,
                 _count: {
                     select: {
                         stages: true,

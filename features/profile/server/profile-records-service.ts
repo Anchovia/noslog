@@ -18,6 +18,47 @@ export function recordPlayedAt(bestAt: Date | null | undefined) {
     return formatKstMinute(bestAt);
 }
 
+/** 프로필의 베스트와 고정 기록 줄이 함께 읽는 칸입니다. */
+export const playSelect = {
+    id: true,
+    chartId: true,
+    level: true,
+    score: true,
+    rank: true,
+    fcType: true,
+    bestAt: true,
+    gradeBasic: true,
+    gradeRecital: true,
+    // 곡과 난이도는 채보 연결에서 가져옵니다.
+    chart: {
+        select: {
+            musicIdx: true,
+            difficulty: true,
+            music: { select: { title: true, background: true } },
+        },
+    },
+} as const;
+
+/** 기록 한 줄의 공통 칸입니다. 순위와 기여 값은 부르는 쪽이 더합니다. */
+export function toPlayItem(
+    play: Prisma.PlayDataGetPayload<{ select: typeof playSelect }>,
+    datesHidden: boolean
+) {
+    return {
+        // 기록 행 번호는 모든 사람이 함께 쓰는 순번이라 처음 기록한 때를 가늠하게 합니다. 줄을 가르는 값은 채보 번호로 줍니다.
+        id: play.chartId,
+        musicIndex: play.chart.musicIdx,
+        title: play.chart.music.title,
+        background: play.chart.music.background,
+        difficulty: play.chart.difficulty,
+        level: play.level,
+        score: play.score,
+        rank: play.rank,
+        fullCombo: hasFullComboLamp(play.fcType),
+        playedAt: datesHidden ? null : recordPlayedAt(play.bestAt),
+    };
+}
+
 /**
  * 기록마다 그 채보에서의 순위를 구합니다. 곡 상세 순위표와 같은 RANK로, 점수를 공개한 플레이어 중 나보다 높은 점수 수에 1 을 더합니다.
  * 비공개 플레이어 본인의 기록도 공개된 사람들 사이 내 자리로 셉니다.
@@ -107,25 +148,7 @@ export async function getPublicProfileRecords(
             orderBy,
             skip: query.offset,
             take: PROFILE_RECORDS_PAGE_SIZE,
-            select: {
-                id: true,
-                chartId: true,
-                level: true,
-                score: true,
-                rank: true,
-                fcType: true,
-                bestAt: true,
-                gradeBasic: true,
-                gradeRecital: true,
-                // 곡과 난이도는 채보 연결에서 가져옵니다.
-                chart: {
-                    select: {
-                        musicIdx: true,
-                        difficulty: true,
-                        music: { select: { title: true, background: true } },
-                    },
-                },
-            },
+            select: playSelect,
         }),
     ]);
     const ranks = await getChartRanks(plays.map((play) => play.id));
@@ -134,18 +157,8 @@ export async function getPublicProfileRecords(
         total,
         hasMore: query.offset + plays.length < total,
         items: plays.map((play) => ({
-            // 기록 행 번호는 모든 사람이 함께 쓰는 순번이라 처음 기록한 때를 가늠하게 합니다. 줄을 가르는 값은 채보 번호로 줍니다.
-            id: play.chartId,
-            musicIndex: play.chart.musicIdx,
-            title: play.chart.music.title,
-            background: play.chart.music.background,
-            difficulty: play.chart.difficulty,
-            level: play.level,
-            score: play.score,
-            rank: play.rank,
-            fullCombo: hasFullComboLamp(play.fcType),
+            ...toPlayItem(play, datesHidden),
             contribution: (play[field] ?? 0) > 0 ? play[field]! / 100 : null,
-            playedAt: datesHidden ? null : recordPlayedAt(play.bestAt),
             chartRank: ranks.get(play.id) ?? null,
             position: positions.get(play.id) ?? null,
         })),

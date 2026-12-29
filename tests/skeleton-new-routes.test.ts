@@ -102,8 +102,12 @@ describe("스켈레톤 격자 열 수", () => {
         expect(columns).toEqual([2, 3, 6, 6]);
         const text = source("features/exams/components/exam-list.tsx");
         expect(text).toContain('className="nl-exam-list__grid"');
+        const skeleton = source(
+            "features/exams/components/exam-list-skeleton.tsx"
+        );
+        expect(skeleton).toContain('className="nl-exam-list__grid"');
         const tiles = Object.fromEntries(
-            [...text.matchAll(/(\w+): (\d+),/g)]
+            [...skeleton.matchAll(/(\w+): (\d+),/g)]
                 .filter(([, name]) =>
                     ["basic", "recital", "event"].includes(name)
                 )

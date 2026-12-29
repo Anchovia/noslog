@@ -6,40 +6,11 @@ export const reviewThemes: readonly ("dark" | "light")[] =
         ? ["dark", "light"]
         : ["dark"];
 
-export const localeCopy = {
-    ko: {
-        openMenu: "전체 메뉴 열기",
-        openMore: "더 보기 메뉴 열기",
-        fullMenu: "전체 메뉴",
-        moreMenu: "더 보기 메뉴",
-    },
-    ja: {
-        openMenu: "全メニューを開く",
-        openMore: "その他のメニューを開く",
-        fullMenu: "全メニュー",
-        moreMenu: "その他のメニュー",
-    },
-    en: {
-        openMenu: "Open full menu",
-        openMore: "Open more menu",
-        fullMenu: "Full menu",
-        moreMenu: "More menu",
-    },
-} as const;
-
-export type TestLocale = keyof typeof localeCopy;
-
-// 1056 이상은 이동 메뉴가 헤더에 나와 있고 햄버거 메뉴는 더 보기(설정, 피드백)만 엽니다.
-export function headerMenuCopy(page: Page, locale: TestLocale) {
-    const wide = (page.viewportSize()?.width ?? 0) >= 1056;
-    return {
-        wide,
-        open: localeCopy[locale][wide ? "openMore" : "openMenu"],
-        menu: localeCopy[locale][wide ? "moreMenu" : "fullMenu"],
-    };
-}
-
-export async function expectNoHorizontalOverflow(page: Page) {
+export async function expectNoHorizontalOverflow(
+    page: Page,
+    tolerance = 1,
+    timeout = 1000
+) {
     // ResizeObserver로 그리는 차트는 뷰포트나 글꼴이 바뀐 뒤에 자리를 잡습니다.
     await expect
         .poll(
@@ -51,10 +22,10 @@ export async function expectNoHorizontalOverflow(page: Page) {
                 ),
             {
                 message: `Horizontal overflow at ${page.url()}`,
-                timeout: 1000,
+                timeout,
             }
         )
-        .toBeLessThanOrEqual(1);
+        .toBeLessThanOrEqual(tolerance);
 }
 
 export async function expectPageLoaded(page: Page) {

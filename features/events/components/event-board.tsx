@@ -90,7 +90,7 @@ export default async function EventBoard({
                     </div>
                 }
             />
-            {writer.userId && writer.eligible ? (
+            {EVENT_WRITING_OPEN && writer.userId && writer.eligible ? (
                 <IntentLink
                     href={newPath}
                     className="nl-events__fab"

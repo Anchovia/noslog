@@ -267,6 +267,18 @@ const queryPublicArcades = unstable_cache(
 
 export const getPublicArcades = cache(() => queryPublicArcades());
 
+// 상세 화면에는 지도 핀 값만 넘깁니다. 폰은 지도를 그리지 않아 전체 자료가 문서만 키웁니다.
+export async function getArcadeMapPins() {
+    const arcades = await getPublicArcades();
+    return arcades.map(({ id, slug, name, latitude, longitude }) => ({
+        id,
+        slug,
+        name,
+        latitude,
+        longitude,
+    }));
+}
+
 // slug는 요청 값이라 캐시 키로 쓰지 않습니다. 없는 주소마다 캐시 항목이 생기지 않게 캐시한 전체 목록에서 찾습니다.
 export const getPublicArcade = cache(async (slug: string) => {
     const arcades = await getPublicArcades();

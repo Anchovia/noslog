@@ -1,4 +1,7 @@
-// 서버 서비스, 카드 부품, 테스트가 함께 쓰는 순수 함수입니다.
+// 서버 서비스, 카드 부품, 테스트가 함께 쓰는 상수와 순수 함수입니다.
+
+export const OFFICIAL_X_USERNAME = "NOSTALGIA_573";
+export const OFFICIAL_X_URL = `https://x.com/${OFFICIAL_X_USERNAME}`;
 
 export type OfficialXPostLink = {
     /** 게시 글 본문에 나온 그대로의 t.co URL 입니다. */

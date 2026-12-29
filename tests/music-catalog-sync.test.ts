@@ -111,9 +111,21 @@ function storedMusic() {
     };
 }
 
+// 조회 조건의 첫 지문을 그대로 가진 후보 한 건이 이미 있게 합니다.
+function findCandidate(candidate: object) {
+    mocks.candidateFindMany.mockImplementation(
+        async ({ where }: { where: { OR: { fingerprint: string }[] } }) => [
+            {
+                musicIndex: "sasoribi",
+                fingerprint: where.OR[0].fingerprint,
+                ...candidate,
+            },
+        ]
+    );
+}
+
 describe("BEMANI 악곡 카탈로그 자동 감지", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.musicFindMany.mockResolvedValue([storedMusic()]);
         mocks.candidateFindUnique.mockResolvedValue(null);
         mocks.candidateCreate.mockResolvedValue({ id: 1 });
@@ -172,16 +184,7 @@ describe("BEMANI 악곡 카탈로그 자동 감지", () => {
     });
 
     it("다시 본 후보는 횟수만 더하고 반려된 후보는 상태를 그대로 둔다", async () => {
-        mocks.candidateFindMany.mockImplementation(
-            async ({ where }: { where: { OR: { fingerprint: string }[] } }) => [
-                {
-                    id: 5,
-                    musicIndex: "sasoribi",
-                    fingerprint: where.OR[0].fingerprint,
-                    status: "rejected",
-                },
-            ]
-        );
+        findCandidate({ id: 5, status: "rejected" });
         await processBemaniCatalogUpdates([bemaniMusic()], false, 7);
 
         expect(mocks.candidateCreateMany).not.toHaveBeenCalled();
@@ -194,23 +197,13 @@ describe("BEMANI 악곡 카탈로그 자동 감지", () => {
 
     it("내가 만든 후보와 이미 본 후보는 다시 보내도 횟수를 올리지 않는다", async () => {
         const seen = (overrides: object) =>
-            mocks.candidateFindMany.mockImplementation(
-                async ({
-                    where,
-                }: {
-                    where: { OR: { fingerprint: string }[] };
-                }) => [
-                    {
-                        id: 5,
-                        musicIndex: "sasoribi",
-                        fingerprint: where.OR[0].fingerprint,
-                        status: "pending",
-                        createdAt: new Date("2026-12-01T00:00:00Z"),
-                        submittedById: 3,
-                        ...overrides,
-                    },
-                ]
-            );
+            findCandidate({
+                id: 5,
+                status: "pending",
+                createdAt: new Date("2026-12-01T00:00:00Z"),
+                submittedById: 3,
+                ...overrides,
+            });
         const lastSeenOnly = {
             where: { id: { in: [5] } },
             data: { lastSeenAt: expect.any(Date) },
@@ -348,16 +341,7 @@ describe("BEMANI 악곡 카탈로그 자동 감지", () => {
 
     it("24시간 상한에 닿으면 새 후보는 만들지 않고 이미 있는 후보만 다시 본다", async () => {
         mocks.candidateCount.mockResolvedValue(100);
-        mocks.candidateFindMany.mockImplementation(
-            async ({ where }: { where: { OR: { fingerprint: string }[] } }) => [
-                {
-                    id: 9,
-                    musicIndex: "new-music-0",
-                    fingerprint: where.OR[0].fingerprint,
-                    status: "pending",
-                },
-            ]
-        );
+        findCandidate({ id: 9, musicIndex: "new-music-0", status: "pending" });
 
         const result = await processBemaniCatalogUpdates(newMusic(3), false, 7);
 

@@ -2,14 +2,14 @@
 
 import { Save } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState, useTransition } from "react";
-import { toast } from "sonner";
+import { type FormEvent, useState } from "react";
 
 import { moveTierEntryToBand } from "@/app/admin/tiers/actions";
 import MusicJacket from "@/components/music/music-jacket";
 import { foundationButtonClass } from "@/components/ui/button";
 import { createTierEntryMoveFormData } from "@/features/tiers/schemas/tier-admin-schema";
 import { cn } from "@/lib/cn";
+import useActionToast from "@/lib/hooks/use-action-toast";
 import { DIFFICULTY_TEXT_COLORS } from "@/lib/music/difficulty";
 import {
     formatOfficialChartLevel,
@@ -43,7 +43,7 @@ export default function TierPlacementEditor({
 }: TierPlacementEditorProps) {
     const router = useRouter();
     const [pendingEntryId, setPendingEntryId] = useState<number | null>(null);
-    const [isPending, startTransition] = useTransition();
+    const { isPending, run } = useActionToast();
 
     function handleSubmit(event: FormEvent<HTMLFormElement>, entryId: number) {
         event.preventDefault();
@@ -51,24 +51,16 @@ export default function TierPlacementEditor({
         const tierBandId = Number(formData.get("tierBandId"));
         setPendingEntryId(entryId);
 
-        startTransition(async () => {
-            try {
-                const result = await moveTierEntryToBand(
+        run(
+            () =>
+                moveTierEntryToBand(
                     createTierEntryMoveFormData({ entryId, tierBandId })
-                );
-                if (!result.success) {
-                    toast.error(result.message);
-                    return;
-                }
-
-                toast.success(result.message);
-                router.refresh();
-            } catch {
-                toast.error("채보의 서열 상수를 저장하지 못했습니다.");
-            } finally {
-                setPendingEntryId(null);
+                ),
+            {
+                errorMessage: "채보의 서열 상수를 저장하지 못했습니다.",
+                onSuccess: () => router.refresh(),
             }
-        });
+        );
     }
 
     return (
@@ -84,6 +76,7 @@ export default function TierPlacementEditor({
                         className={`flex min-h-nl-64 items-center gap-nl-8 p-nl-12 ${index > 0 ? "border-t-nl-stroke border-nl-divider" : ""}`}
                     >
                         <MusicJacket
+                            appearance="legacy"
                             index={entry.chart.music.index}
                             background={entry.chart.music.background}
                             title={entry.chart.music.title}
@@ -136,7 +129,7 @@ export default function TierPlacementEditor({
                         >
                             <Save className="nl-icon-small" aria-hidden />
                             <span className="sr-only">
-                                {pendingEntryId === entry.id
+                                {isPending && pendingEntryId === entry.id
                                     ? "저장 중"
                                     : "저장"}
                             </span>

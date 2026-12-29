@@ -7,8 +7,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "@/components/i18n/locale-provider";
 import ActionButton from "@/components/ui/action-button";
 import Disclosure from "@/components/ui/disclosure";
+import LoadErrorMessage from "@/components/ui/load-error-message";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { StatusMessage } from "@/components/ui/status-message";
 import { communityOpinionOptions } from "@/features/music/api/community";
 import type { OpinionPage } from "@/features/music/schemas/community-schema";
 
@@ -165,23 +165,12 @@ export default function CommunityOpinions({
                         </p>
                     ) : null}
                     {query.isError ? (
-                        <StatusMessage
-                            tone="quiet"
-                            severity="danger"
-                            role="alert"
+                        <LoadErrorMessage
                             title={t("community.loadError")}
-                            action={
-                                <ActionButton
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() =>
-                                        void (query.isFetchNextPageError
-                                            ? query.fetchNextPage()
-                                            : query.refetch())
-                                    }
-                                >
-                                    {t("common.retry")}
-                                </ActionButton>
+                            onRetry={() =>
+                                void (query.isFetchNextPageError
+                                    ? query.fetchNextPage()
+                                    : query.refetch())
                             }
                         />
                     ) : null}

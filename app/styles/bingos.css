@@ -364,14 +364,6 @@
 .noslog-ui .nl-bingo-selected > .nl-body {
     color: var(--nl-content-strong);
 }
-.noslog-ui .nl-bingo-cell-detail__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--nl-spacing-8);
-}
-.noslog-ui .nl-bingo-cell-detail__actions > .nl-button {
-    flex: 1 1 auto;
-}
 .noslog-ui .nl-bingo-missions__list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

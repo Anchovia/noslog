@@ -22,7 +22,7 @@ import {
     PROPOSAL_EVIDENCE_NOTE_MAX,
     PROPOSAL_EVIDENCE_URL_MAX,
     type ProposalEvidenceKind,
-} from "@/features/contributions/schemas/chart-field-proposal-schema";
+} from "@/features/contributions/chart-field-proposal-values";
 
 type FieldName = "value" | "evidenceUrl" | "evidenceNote";
 

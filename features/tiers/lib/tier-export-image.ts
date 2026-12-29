@@ -197,7 +197,6 @@ export async function drawTierImage(input: TierExportInput) {
             text: tokens.color("var(--nl-content-default)"),
             subdued: tokens.color("var(--nl-content-subdued)"),
             divider: tokens.color("var(--nl-border-divider)"),
-            emptySlot: tokens.color("var(--nl-border-divider)"),
             scrim: tokens.color("var(--nl-surface-media-scrim)"),
             onMedia: tokens.color("var(--nl-content-on-media)"),
             fullCombo: tokens.color("var(--nl-achievement-full-combo)"),
@@ -227,7 +226,6 @@ export async function drawTierImage(input: TierExportInput) {
         // 메타 줄 자간은 nl-metadata 자간 토큰(--nl-type-tracking-detail)을 읽습니다.
         const metaFont = font(size(12), weight("medium"));
         const metaTracking = `${(parseFloat(tokens.raw("--nl-type-tracking-detail")) || 0) * size(12)}px`;
-        const plateFont = metaFont;
 
         const canvas = document.createElement("canvas");
         const context = canvas.getContext("2d", { willReadFrequently: true })!;
@@ -450,7 +448,7 @@ export async function drawTierImage(input: TierExportInput) {
                 }
 
                 // 오른쪽 아래에 난이도 판을 그립니다.
-                setFont(plateFont);
+                setFont(metaFont);
                 // 칸이 폰 카드(375 이상)보다 커서 판은 약칭 없이 전체 이름을 씁니다.
                 const plateText = `${entry.chart.difficulty} ${entry.chart.level}`;
                 const plateWidth =
@@ -511,7 +509,7 @@ export async function drawTierImage(input: TierExportInput) {
                     );
                     context.stroke();
                 } else {
-                    context.strokeStyle = colors.emptySlot;
+                    context.strokeStyle = colors.divider;
                     context.lineWidth = hairline;
                     roundedRect(
                         context,

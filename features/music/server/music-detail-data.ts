@@ -21,7 +21,7 @@ import {
 } from "@/lib/profile/player-stats";
 
 // 곡 index는 요청 값이라 그대로 캐시 키에 넣으면 없는 곡마다 캐시 항목이 생기고 DB를 읽습니다. 있는 곡의 index만 캐시해 두고 먼저 봅니다.
-const getCachedMusicIndexes = unstable_cache(
+export const getCachedMusicIndexes = unstable_cache(
     async () =>
         (await db.music.findMany({ select: { index: true } })).map(
             (music) => music.index
@@ -33,11 +33,14 @@ const getCachedMusicIndexes = unstable_cache(
     }
 );
 
-export async function getCachedMusicDetail(index: string, difficulty: string) {
-    if (!(await getCachedMusicIndexes()).includes(index))
-        return { music: null, chart: null };
-    return getCachedKnownMusicDetail(index, difficulty);
-}
+// 화면의 메타데이터와 본문이 같은 값을 부르므로 한 요청에서 캐시를 한 번만 읽습니다.
+export const getCachedMusicDetail = cache(
+    async (index: string, difficulty: string) => {
+        if (!(await getCachedMusicIndexes()).includes(index))
+            return { music: null, chart: null };
+        return getCachedKnownMusicDetail(index, difficulty);
+    }
+);
 
 // 모든 탭에서 공통으로 사용하는 악곡과 채보 정보만 캐시합니다.
 const getCachedKnownMusicDetail = unstable_cache(
@@ -186,7 +189,6 @@ export async function getUserChartRecord(userId: number, chartId: number) {
             score: true,
             maxCombo: true,
             playCount: true,
-            clearCount: true,
             fullcomboCount: true,
             pianisticCount: true,
             judgeSjust: true,
@@ -219,7 +221,6 @@ export async function getUserChartRecord(userId: number, chartId: number) {
         score: record.score,
         max_combo: record.maxCombo,
         play_count: record.playCount,
-        clear_count: record.clearCount,
         fullcombo_count: record.fullcomboCount,
         pianistic_count: record.pianisticCount,
         judge_sjust: record.judgeSjust,
@@ -300,41 +301,45 @@ export async function getUserChartPeerScoreComparison(
 }
 
 // 기록 탭의 최근 4판과 판정 추이 30판과 점수 추이가 같은 최근 플레이를 씁니다. 한 요청에서 한 번만 읽습니다.
-const loadChartPlayHistory = cache(async (userId: number, chartId: number) =>
-    db.chartPlayHistory.findMany({
-        where: { userId, chartId },
-        select: {
-            id: true,
-            score: true,
-            bestScore: true,
-            maxCombo: true,
-            rank: true,
-            gradeBasic: true,
-            classBasic: true,
-            fastCount: true,
-            slowCount: true,
-            judgeSjust: true,
-            judgeJust: true,
-            judgeGood: true,
-            judgeMiss: true,
-            judgeNear: true,
-            playedAt: true,
-        },
-        orderBy: [{ playedAt: "desc" }, { id: "desc" }],
-    })
+export const loadChartPlayHistory = cache(
+    async (userId: number, chartId: number) =>
+        db.chartPlayHistory.findMany({
+            where: { userId, chartId },
+            select: {
+                id: true,
+                score: true,
+                maxCombo: true,
+                rank: true,
+                gradeBasic: true,
+                fastCount: true,
+                slowCount: true,
+                judgeSjust: true,
+                judgeJust: true,
+                judgeGood: true,
+                judgeMiss: true,
+                judgeNear: true,
+                playedAt: true,
+            },
+            orderBy: [{ playedAt: "desc" }, { id: "desc" }],
+        })
 );
 
-export async function getRecentUserChartPlays(userId: number, chartId: number) {
-    const plays = (await loadChartPlayHistory(userId, chartId)).slice(0, 4);
+// Route Handler에서는 React cache가 묶이지 않아, 여럿이 함께 쓸 때는 읽은 이력을 넘깁니다.
+type ChartPlayHistoryRead = ReturnType<typeof loadChartPlayHistory>;
+
+export async function getRecentUserChartPlays(
+    userId: number,
+    chartId: number,
+    history: ChartPlayHistoryRead = loadChartPlayHistory(userId, chartId)
+) {
+    const plays = (await history).slice(0, 4);
 
     return plays.reverse().map((play) => ({
         id: play.id,
         score: play.score,
-        best_score: play.bestScore,
         max_combo: play.maxCombo,
         rank: play.rank,
         grade_basic: play.gradeBasic,
-        class_basic: play.classBasic,
         fast_count: play.fastCount,
         slow_count: play.slowCount,
         judge_sjust: play.judgeSjust,
@@ -348,14 +353,14 @@ export async function getRecentUserChartPlays(userId: number, chartId: number) {
 
 export async function getUserChartPerformanceTrend(
     userId: number,
-    chartId: number
+    chartId: number,
+    history: ChartPlayHistoryRead = loadChartPlayHistory(userId, chartId)
 ) {
-    const plays = (await loadChartPlayHistory(userId, chartId)).slice(0, 30);
+    const plays = (await history).slice(0, 30);
 
     return plays.reverse().map((play) => ({
         id: play.id,
         score: play.score,
-        best_score: play.bestScore,
         fast_count: play.fastCount,
         slow_count: play.slowCount,
         judge_sjust: play.judgeSjust,
@@ -387,7 +392,8 @@ export async function getUserChartGradeTrend(userId: number, chartId: number) {
 export async function getUserChartScoreTrend(
     userId: number,
     chartId: number,
-    currentRecord: { score: number; rank: string; besttime: string } | null
+    currentRecord: { score: number; rank: string; besttime: string } | null,
+    playHistory: ChartPlayHistoryRead = loadChartPlayHistory(userId, chartId)
 ) {
     const [snapshots, history] = await Promise.all([
         db.chartRecordSnapshot.findMany({
@@ -401,9 +407,7 @@ export async function getUserChartScoreTrend(
             },
             orderBy: [{ createdAt: "asc" }, { id: "asc" }],
         }),
-        loadChartPlayHistory(userId, chartId).then((plays) =>
-            plays.filter((play) => play.score > 0)
-        ),
+        playHistory.then((plays) => plays.filter((play) => play.score > 0)),
     ]);
     const records = [
         ...snapshots.map((snapshot) => ({

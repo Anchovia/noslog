@@ -1,31 +1,9 @@
-import type { Prisma } from "@prisma/client";
 import { cache } from "react";
 
-import db from "./db";
-import getSession from "./session";
-
-// 요청마다 읽는 로그인 사용자입니다. 셸, 권한, 언어 판단에 쓰는 열만 읽습니다.
-// 예전에는 select 없이 User 43열을 모두 읽었습니다. 다른 열이 필요하면 그 화면의 data 함수가 따로 읽습니다.
-const SESSION_USER_SELECT = {
-    id: true,
-    username: true,
-    avatar: true,
-    role: true,
-    locale: true,
-    nostalgiaName: true,
-    showLocalizedMusicTitle: true,
-    preferredArcadeId: true,
-    syncTokenVersion: true,
-} satisfies Prisma.UserSelect;
+import { loadSession } from "./session";
 
 export const getSessionUser = cache(async () => {
-    const session = await getSession();
-    const user = session.id
-        ? await db.user.findUnique({
-              where: { id: session.id },
-              select: SESSION_USER_SELECT,
-          })
-        : null;
+    const { session, user } = await loadSession();
 
     if (user?.role === "admin" && session.discordMfaEnabled !== true) {
         return { session, user: { ...user, role: "user" as const } };

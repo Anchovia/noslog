@@ -1,5 +1,4 @@
-import type { PlaybackPathPoint, PlaybackTrillSegment } from "./playback";
-import type { ChartHand } from "./schema";
+import type { PlaybackPathPoint } from "./playback";
 
 export interface ProjectedRange {
     left: number;
@@ -13,7 +12,7 @@ function interpolate(start: number, end: number, progress: number) {
     return start + (end - start) * progress;
 }
 
-function interpolatePathPoint(
+export function interpolatePathPoint(
     first: PlaybackPathPoint,
     second: PlaybackPathPoint,
     timeMs: number
@@ -48,30 +47,6 @@ export function clipPathSegment(
     return {
         first: interpolatePathPoint(first, second, clippedStart),
         second: interpolatePathPoint(first, second, clippedEnd),
-    };
-}
-
-export function trillPointAt(
-    segment: PlaybackTrillSegment,
-    timeMs: number,
-    hand: ChartHand
-): PlaybackPathPoint {
-    const progress =
-        segment.endTimeMs === segment.startTimeMs
-            ? 0
-            : Math.min(
-                  1,
-                  Math.max(
-                      0,
-                      (timeMs - segment.startTimeMs) /
-                          (segment.endTimeMs - segment.startTimeMs)
-                  )
-              );
-    return {
-        lane: interpolate(segment.fromLane, segment.toLane, progress),
-        width: interpolate(segment.fromWidth, segment.toWidth, progress),
-        timeMs,
-        hand,
     };
 }
 

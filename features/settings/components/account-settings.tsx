@@ -73,13 +73,13 @@ export default function AccountSettings({
         );
         return () => window.clearTimeout(timer);
     }, [expiresAt]);
-    function finish(status: "deleted") {
+    function finish() {
         cache.clear();
         announceSessionEnded();
         // 새 문서로 이동하면 계정 정보가 든 Next 라우터와 컴포넌트 캐시도 버려집니다.
         window.location.assign(
             new URL(
-                `${href("/")}?accountStatus=${status}`,
+                `${href("/")}?accountStatus=deleted`,
                 window.location.origin
             ).href
         );
@@ -91,7 +91,7 @@ export default function AccountSettings({
         try {
             const response = await deleteAccount(values.confirmation, locale);
             if (response.success) {
-                finish("deleted");
+                finish();
                 return;
             }
             if (
@@ -208,7 +208,11 @@ export default function AccountSettings({
                                 {t("settings.deleteStepReauth")}
                             </h3>
                             <div className="nl-account-reauth">
-                                {!verified ? (
+                                {verified ? (
+                                    <p className="nl-control" role="status">
+                                        {t("settings.reauthenticated")}
+                                    </p>
+                                ) : (
                                     <ButtonLink
                                         // 로그인 화면과 같은 Discord 색 버튼입니다. 어디로 가는지 색이 먼저 말합니다.
                                         plain
@@ -218,12 +222,7 @@ export default function AccountSettings({
                                     >
                                         {t("settings.reauthenticate")}
                                     </ButtonLink>
-                                ) : null}
-                                {verified ? (
-                                    <p className="nl-control" role="status">
-                                        {t("settings.reauthenticated")}
-                                    </p>
-                                ) : null}
+                                )}
                             </div>
                         </section>
                         <form

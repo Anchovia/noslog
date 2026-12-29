@@ -25,96 +25,60 @@ export function classifySyncAttempt(
 }
 
 export async function getSyncStatus(userId: number, now = new Date()) {
-    const [attempts, played, judgement, timing] = await Promise.all([
-        db.dataSync.findMany({
-            where: { userId: userId },
-            orderBy: [{ startedAt: "desc" }, { id: "desc" }],
-            take: 5,
-            select: {
-                id: true,
-                status: true,
-                syncScope: true,
-                receivedPlays: true,
-                insertedPlays: true,
-                changedRecords: true,
-                errorMessage: true,
-                startedAt: true,
-                completedAt: true,
-            },
-        }),
-        db.musicChart.count({
-            where: {
-                OR: [
-                    {
-                        playData: {
-                            some: { userId: userId, playCount: { gt: 0 } },
-                        },
-                    },
-                    { playHistory: { some: { userId: userId } } },
-                ],
-            },
-        }),
-        db.musicChart.count({
-            where: {
-                OR: [
-                    {
-                        playData: {
-                            some: {
-                                userId: userId,
-                                playCount: { gt: 0 },
-                                judgeSjust: { not: null },
-                                judgeJust: { not: null },
-                                judgeGood: { not: null },
-                                judgeMiss: { not: null },
-                                judgeNear: { not: null },
-                            },
-                        },
-                    },
-                    {
-                        playHistory: {
-                            some: {
-                                userId: userId,
-                                judgeSjust: { not: null },
-                                judgeJust: { not: null },
-                                judgeGood: { not: null },
-                                judgeMiss: { not: null },
-                                judgeNear: { not: null },
-                            },
-                        },
-                    },
-                ],
-            },
-        }),
-        db.chartPlayHistory.groupBy({
-            by: ["chartId"],
+    const attempts = await db.dataSync.findMany({
+        where: { userId: userId },
+        orderBy: [{ startedAt: "desc" }, { id: "desc" }],
+        take: 5,
+        select: {
+            id: true,
+            status: true,
+            syncScope: true,
+            receivedPlays: true,
+            insertedPlays: true,
+            changedRecords: true,
+            errorMessage: true,
+            startedAt: true,
+            completedAt: true,
+        },
+    });
+    const latest = attempts[0];
+    const [recordCounts, newAchievements] = await Promise.all([
+        db.chartRecordSnapshot.groupBy({
+            by: ["syncId"],
             where: {
                 userId: userId,
-                fastCount: { not: null },
-                slowCount: { not: null },
+                syncId: {
+                    in: attempts
+                        .filter(
+                            (attempt) =>
+                                attempt.syncScope === "full" &&
+                                attempt.status === "completed"
+                        )
+                        .map((attempt) => attempt.id),
+                },
+                playCount: { gt: 0 },
             },
+            _count: { _all: true },
         }),
+        // 새 업적은 판정을 동기화 끝에서 하므로 그 시도의 시작과 완료 사이에 얻은 단계입니다.
+        latest?.status === "completed" && latest.completedAt
+            ? db.userAchievement.findMany({
+                  where: {
+                      userId: userId,
+                      achievedAt: {
+                          gte: latest.startedAt,
+                          lte: latest.completedAt,
+                      },
+                  },
+                  orderBy: [{ tier: "desc" }, { id: "asc" }],
+                  take: 100,
+                  select: { key: true, tier: true },
+              })
+            : [],
     ]);
-    const recordCounts = await db.chartRecordSnapshot.groupBy({
-        by: ["syncId"],
-        where: {
-            userId: userId,
-            syncId: {
-                in: attempts
-                    .filter(
-                        (attempt) =>
-                            attempt.syncScope === "full" &&
-                            attempt.status === "completed"
-                    )
-                    .map((attempt) => attempt.id),
-            },
-            playCount: { gt: 0 },
-        },
-        _count: { _all: true },
-    });
     const playedChanges = new Map(
         recordCounts.map((row) => [row.syncId, row._count._all])
     );
-    const latest = attempts[0];
     const full = latest?.syncScope === "full";
     const firstFullImport = Boolean(
         latest?.status === "completed" &&
@@ -159,22 +123,6 @@ export async function getSyncStatus(userId: number, now = new Date()) {
                     take: 3,
                     select: { score: true, chart },
                 });
-    // 새 업적은 판정을 동기화 끝에서 하므로 그 시도의 시작과 완료 사이에 얻은 단계입니다.
-    const newAchievements =
-        latest?.status === "completed" && latest.completedAt
-            ? await db.userAchievement.findMany({
-                  where: {
-                      userId: userId,
-                      achievedAt: {
-                          gte: latest.startedAt,
-                          lte: latest.completedAt,
-                      },
-                  },
-                  orderBy: [{ tier: "desc" }, { id: "asc" }],
-                  take: 100,
-                  select: { key: true, tier: true },
-              })
-            : [];
     return syncStatusSchema.parse({
         observedAt: now.toISOString(),
         attempts: attempts.map((sync) => {
@@ -198,7 +146,6 @@ export async function getSyncStatus(userId: number, now = new Date()) {
                 newAchievements: sync.id === latest?.id ? newAchievements : [],
             };
         }),
-        coverage: { played, judgement, timing: timing.length },
         firstFullImport,
         previews: changes.map(({ score, chart }) => ({
             score,

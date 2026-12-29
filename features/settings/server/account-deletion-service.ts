@@ -26,6 +26,8 @@ function invalidateDeletedAccount(userId: number) {
         CACHE_TAGS.tierLists,
         CACHE_TAGS.musicDetails,
         CACHE_TAGS.events,
+        CACHE_TAGS.patternPopulation,
+        CACHE_TAGS.arcades,
     ]) {
         revalidateTag(tag, { expire: 0 });
     }

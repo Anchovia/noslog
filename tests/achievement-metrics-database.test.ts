@@ -75,6 +75,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             const metrics = await collectAchievementMetrics(userId);
             expect(metrics).toMatchObject({
                 sRankCharts: { value: 2 },
+                // 1,000,000 하나만 99만 이상입니다.
+                score990kCharts: { value: 1 },
                 // NEAR 섞인 풀콤보(fc_type 1)는 FC로 세지 않습니다.
                 fullComboCharts: { value: 1 },
                 pianistCharts: { value: 1 },

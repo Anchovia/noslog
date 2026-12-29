@@ -4,6 +4,7 @@
  * 영상 추출은 박마다 격자를 골라 맞추고, 어느 격자에도 안 맞는 노트만 영상 위치 그대로 넣습니다. 그 노트가 여기 걸립니다.
  * 노트 시작만 봅니다(길이는 가져올 때 격자 단위로 맞춥니다)
  */
+import { CHART_EDITOR_SNAP_DIVISORS } from "./editor";
 import type { ChartDocument, ChartNote, ChartTimingPoint } from "./schema";
 import {
     activeTimingPoint,
@@ -11,9 +12,6 @@ import {
     sortTimingPoints,
     tickToMilliseconds,
 } from "./timing";
-
-/** 에디터 스냅 선택지와 같은 격자입니다. */
-const CHART_SNAP_CHECK_DIVISORS = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32] as const;
 
 interface OffGridNote {
     id: string;
@@ -34,7 +32,7 @@ function nearestGrid(
     const beatTicks = beatTicksOf(point, ticksPerQuarter);
     const offset = tick - point.tick;
     let best = { tick, divisor: 1, distance: Number.POSITIVE_INFINITY };
-    for (const divisor of CHART_SNAP_CHECK_DIVISORS) {
+    for (const divisor of CHART_EDITOR_SNAP_DIVISORS) {
         const step = beatTicks / divisor;
         const snapped = point.tick + Math.round(offset / step) * step;
         const distance = Math.abs(tick - snapped);

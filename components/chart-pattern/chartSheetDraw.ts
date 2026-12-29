@@ -17,9 +17,11 @@ import {
 import {
     CHART_LANE_COUNT,
     isChartLaneGroupBoundary,
-    type ChartDocument,
-    type ChartHand,
-    type ChartNote,
+} from "@/lib/chart-pattern/constants";
+import type {
+    ChartDocument,
+    ChartHand,
+    ChartNote,
 } from "@/lib/chart-pattern/schema";
 import {
     formatBpm,

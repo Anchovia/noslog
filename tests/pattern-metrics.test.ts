@@ -40,6 +40,13 @@ const four: ChartTimingPoint = {
     denominator: 4,
 };
 
+const at = (tick: number, bpm: number): ChartTimingPoint => ({
+    ...four,
+    id: `t${tick}`,
+    tick,
+    bpm,
+});
+
 const chart = (
     notes: ChartNote[],
     timingPoints: ChartTimingPoint[] = [four]
@@ -186,12 +193,6 @@ describe("pattern metrics", () => {
 
     it("grades BPM changes as meter changes", () => {
         const notes = range(40).map((i) => note(i * 480, 12));
-        const at = (tick: number, bpm: number): ChartTimingPoint => ({
-            ...four,
-            id: `t${tick}`,
-            tick,
-            bpm,
-        });
         const level = (points: ChartTimingPoint[]) =>
             computePatternMetrics(chart(notes, points), known).chords;
         expect(level([four, at(1920 * 8, 180)])).toBe(2);
@@ -204,12 +205,6 @@ describe("pattern metrics", () => {
 
     it("counts tempo changes between sections of a beat or longer", () => {
         const notes = range(40).map((i) => note(i * 480, 12));
-        const at = (tick: number, bpm: number): ChartTimingPoint => ({
-            ...four,
-            id: `t${tick}`,
-            tick,
-            bpm,
-        });
         const changes = (points: ChartTimingPoint[]) =>
             computePatternMetrics(chart(notes, points), known).tempoChanges;
         expect(changes([four])).toBe(0);

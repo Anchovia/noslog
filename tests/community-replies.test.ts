@@ -44,9 +44,26 @@ import {
 
 const ME = 7;
 
+/** 보이는 의견 5번을 두고 답글을 저장합니다. */
+function saveReply(input: { replyId?: number; body?: string } = {}) {
+    tx.communityChartEvaluation.findFirst.mockResolvedValue({
+        id: 5,
+        opinion: "후반 트릴",
+    });
+    return mutateChartCommunity(
+        {
+            action: "reply-save",
+            chartId: 3,
+            evaluationId: 5,
+            body: "동의해요",
+            ...input,
+        },
+        ME
+    );
+}
+
 describe("의견 답글", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         tx.playData.findFirst.mockResolvedValue({ id: 1 });
         tx.musicChart.findUnique.mockResolvedValue({ id: 3 });
         tx.communityOpinionReplyLike.count.mockResolvedValue(4);
@@ -97,40 +114,14 @@ describe("의견 답글", () => {
     });
 
     it("그 채보 기록이 있어야 답글을 쓴다", async () => {
-        tx.communityChartEvaluation.findFirst.mockResolvedValue({
-            id: 5,
-            opinion: "후반 트릴",
-        });
         tx.playData.findFirst.mockResolvedValue(null);
-        await expect(
-            mutateChartCommunity(
-                {
-                    action: "reply-save",
-                    chartId: 3,
-                    evaluationId: 5,
-                    body: "동의해요",
-                },
-                ME
-            )
-        ).rejects.toMatchObject({ code: "ineligible" });
+        await expect(saveReply()).rejects.toMatchObject({ code: "ineligible" });
         expect(tx.communityOpinionReply.create).not.toHaveBeenCalled();
     });
 
     it("보이는 의견에 답글을 새로 쓰고 번역할 글은 돌려주지 않는다", async () => {
-        tx.communityChartEvaluation.findFirst.mockResolvedValue({
-            id: 5,
-            opinion: "후반 트릴",
-        });
         tx.communityOpinionReply.create.mockResolvedValue({ id: 31 });
-        const result = await mutateChartCommunity(
-            {
-                action: "reply-save",
-                chartId: 3,
-                evaluationId: 5,
-                body: "  동의해요  ",
-            },
-            ME
-        );
+        const result = await saveReply({ body: "  동의해요  " });
         expect(tx.communityOpinionReply.create).toHaveBeenCalledWith({
             data: { evaluationId: 5, userId: ME, body: "동의해요" },
         });
@@ -140,21 +131,9 @@ describe("의견 답글", () => {
     it("새 답글은 사람마다 잠근 채 최근 24시간 답글을 센다", async () => {
         vi.useFakeTimers({ now: new Date("2026-10-29T12:00:00.000Z") });
         try {
-            tx.communityChartEvaluation.findFirst.mockResolvedValue({
-                id: 5,
-                opinion: "후반 트릴",
-            });
             tx.communityOpinionReply.count.mockResolvedValue(49);
             tx.communityOpinionReply.create.mockResolvedValue({ id: 32 });
-            await mutateChartCommunity(
-                {
-                    action: "reply-save",
-                    chartId: 3,
-                    evaluationId: 5,
-                    body: "동의해요",
-                },
-                ME
-            );
+            await saveReply();
             expect(tx.$executeRaw.mock.calls[0].slice(1)).toEqual([
                 `community-reply-daily:${ME}`,
             ]);
@@ -171,36 +150,13 @@ describe("의견 답글", () => {
     });
 
     it("하루 50건을 넘는 새 답글은 넣지 않고, 고치기는 한도와 따로다", async () => {
-        tx.communityChartEvaluation.findFirst.mockResolvedValue({
-            id: 5,
-            opinion: "후반 트릴",
-        });
         tx.communityOpinionReply.count.mockResolvedValue(50);
-        await expect(
-            mutateChartCommunity(
-                {
-                    action: "reply-save",
-                    chartId: 3,
-                    evaluationId: 5,
-                    body: "동의해요",
-                },
-                ME
-            )
-        ).rejects.toMatchObject({ code: "dailyLimit" });
+        await expect(saveReply()).rejects.toMatchObject({ code: "dailyLimit" });
         expect(tx.communityOpinionReply.create).not.toHaveBeenCalled();
 
         tx.communityOpinionReply.updateMany.mockResolvedValue({ count: 1 });
         await expect(
-            mutateChartCommunity(
-                {
-                    action: "reply-save",
-                    chartId: 3,
-                    evaluationId: 5,
-                    replyId: 31,
-                    body: "고친 답글",
-                },
-                ME
-            )
+            saveReply({ replyId: 31, body: "고친 답글" })
         ).resolves.toEqual({ chartId: 3, evaluationId: 5 });
         expect(tx.communityOpinionReply.updateMany).toHaveBeenCalledWith({
             where: { id: 31, evaluationId: 5, userId: ME, hidden: false },
@@ -209,36 +165,15 @@ describe("의견 답글", () => {
     });
 
     it("새 답글만 기본 격리로 센다 — 직렬화 격리에서는 잠금 뒤에도 앞 요청의 답글이 보이지 않는다", async () => {
-        tx.communityChartEvaluation.findFirst.mockResolvedValue({
-            id: 5,
-            opinion: "후반 트릴",
-        });
         tx.communityOpinionReply.create.mockResolvedValue({ id: 33 });
-        await mutateChartCommunity(
-            {
-                action: "reply-save",
-                chartId: 3,
-                evaluationId: 5,
-                body: "동의해요",
-            },
-            ME
-        );
+        await saveReply();
         expect(transaction).toHaveBeenLastCalledWith(
             expect.any(Function),
             undefined
         );
 
         tx.communityOpinionReply.updateMany.mockResolvedValue({ count: 1 });
-        await mutateChartCommunity(
-            {
-                action: "reply-save",
-                chartId: 3,
-                evaluationId: 5,
-                replyId: 33,
-                body: "고친 답글",
-            },
-            ME
-        );
+        await saveReply({ replyId: 33, body: "고친 답글" });
         expect(transaction).toHaveBeenLastCalledWith(expect.any(Function), {
             isolationLevel: "Serializable",
         });

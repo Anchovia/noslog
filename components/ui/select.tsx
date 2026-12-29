@@ -28,7 +28,6 @@ export function Select({
     value,
     onValueChange,
     options,
-    placeholder,
     disabled,
     invalid,
     onBlur,
@@ -44,7 +43,6 @@ export function Select({
     /** 선택한 외부 string 값을 전달합니다. 내부 sentinel은 노출하지 않습니다. */
     onValueChange: (value: string) => void;
     options: readonly SelectOption[];
-    placeholder?: string;
     disabled?: boolean;
     invalid?: boolean;
     onBlur?: () => void;
@@ -74,7 +72,7 @@ export function Select({
                     aria-invalid={invalid || undefined}
                     onBlur={onBlur}
                 >
-                    <SelectPrimitive.Value placeholder={placeholder} />
+                    <SelectPrimitive.Value />
                     <SelectPrimitive.Icon asChild>
                         <ChevronDown className="nl-icon-small" aria-hidden />
                     </SelectPrimitive.Icon>

@@ -46,9 +46,11 @@ function play(id: number) {
         },
     };
 }
+const loadPlays = (query: unknown = {}, options?: { owner: boolean }) =>
+    getPublicProfilePlays(7, profileListQuerySchema.parse(query), options);
+
 describe("profile incremental public plays", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.user.mockResolvedValue({ hidePlayActivity: false });
         mocks.stats.mockResolvedValue({ gradeRecital: 20000 });
         mocks.plays.mockResolvedValue([]);
@@ -60,10 +62,7 @@ describe("profile incremental public plays", () => {
         mocks.plays.mockResolvedValue(
             Array.from({ length: 6 }, (_, index) => play(index + 1))
         );
-        const result = await getPublicProfilePlays(
-            7,
-            profileListQuerySchema.parse({ mode: "recital" })
-        );
+        const result = await loadPlays({ mode: "recital" });
         expect(result?.items).toHaveLength(5);
         expect(result?.hasMore).toBe(true);
         expect(result?.items[0].contribution).toBe(200);
@@ -92,33 +91,20 @@ describe("profile incremental public plays", () => {
         mocks.plays.mockResolvedValue(
             Array.from({ length: 5 }, (_, index) => play(index + 46))
         );
-        const result = await getPublicProfilePlays(
-            7,
-            profileListQuerySchema.parse({ offset: 45 })
-        );
+        const result = await loadPlays({ offset: 45 });
         expect(result?.hasMore).toBe(false);
         expect(mocks.plays).toHaveBeenCalledWith(
             expect.objectContaining({ skip: 45, take: 5 })
         );
         mocks.plays.mockClear();
-        expect(
-            (
-                await getPublicProfilePlays(
-                    7,
-                    profileListQuerySchema.parse({ offset: 50 })
-                )
-            )?.items
-        ).toEqual([]);
+        expect((await loadPlays({ offset: 50 }))?.items).toEqual([]);
         expect(mocks.plays).not.toHaveBeenCalled();
     });
     it("distinguishes assisted clear from Full Combo in best-play rows", async () => {
         mocks.plays.mockResolvedValue(
             [1, 2, 3].map((fcType) => ({ ...play(fcType), fcType }))
         );
-        const result = await getPublicProfilePlays(
-            7,
-            profileListQuerySchema.parse({})
-        );
+        const result = await loadPlays();
         expect(result?.items.map((item) => item.fullCombo)).toEqual([
             false,
             true,
@@ -128,18 +114,11 @@ describe("profile incremental public plays", () => {
     it("플레이 활동을 숨긴 사람의 베스트 줄은 남에게 달성일 없이, 본인에게는 그대로", async () => {
         mocks.user.mockResolvedValue({ hidePlayActivity: true });
         mocks.plays.mockResolvedValue([play(1)]);
-        const other = await getPublicProfilePlays(
-            7,
-            profileListQuerySchema.parse({})
-        );
+        const other = await loadPlays();
         expect(other?.status).toBe("available");
         expect(other?.items[0].playedAt).toBeNull();
         expect(other?.items[0].score).toBe(940000);
-        const owner = await getPublicProfilePlays(
-            7,
-            profileListQuerySchema.parse({}),
-            { owner: true }
-        );
+        const owner = await loadPlays({}, { owner: true });
         expect(owner?.items[0].playedAt).toBe("2026-09-19 01:01");
     });
     it("플레이 활동을 숨긴 사람의 레이팅 기여 줄도 남에게 달성일 없이", async () => {
@@ -151,30 +130,20 @@ describe("profile incremental public plays", () => {
         mocks.plays
             .mockResolvedValueOnce([{ chartId: 1, score: 950000 }])
             .mockResolvedValueOnce([{ ...play(1), score: 950000 }]);
-        const result = await getPublicProfilePlays(
-            7,
-            profileListQuerySchema.parse({ metric: "rating", mode: "recital" })
-        );
+        const result = await loadPlays({ metric: "rating", mode: "recital" });
         expect(result?.items).toHaveLength(1);
         expect(result?.items[0].playedAt).toBeNull();
     });
     it("shows hidden recent plays only to the owner", async () => {
         mocks.user.mockResolvedValue({ hidePlayActivity: true });
         mocks.recent.mockResolvedValue([]);
-        const owner = await getPublicProfilePlays(
-            7,
-            profileListQuerySchema.parse({ kind: "recent" }),
-            { owner: true }
-        );
+        const owner = await loadPlays({ kind: "recent" }, { owner: true });
         expect(owner?.status).toBe("available");
         expect(mocks.recent).toHaveBeenCalled();
     });
     it("checks current privacy before any expanded history query", async () => {
         mocks.user.mockResolvedValue({ hidePlayActivity: true });
-        const result = await getPublicProfilePlays(
-            7,
-            profileListQuerySchema.parse({ kind: "recent", offset: 5 })
-        );
+        const result = await loadPlays({ kind: "recent", offset: 5 });
         expect(result?.status).toBe("hidden");
         expect(result?.items).toEqual([]);
         expect(result?.hasMore).toBe(false);
@@ -206,10 +175,7 @@ describe("profile incremental public plays", () => {
             recent(3, 900000, 0),
             recent(4, 900000, null),
         ]);
-        const result = await getPublicProfilePlays(
-            7,
-            profileListQuerySchema.parse({ kind: "recent", limit: 20 })
-        );
+        const result = await loadPlays({ kind: "recent", limit: 20 });
         expect(result?.items.map((item) => item.newBest)).toEqual([
             true,
             false,
@@ -225,10 +191,7 @@ describe("profile incremental public plays", () => {
         ).toBe(false);
     });
     it("reports unavailable rating source rather than a zero-valued list", async () => {
-        const result = await getPublicProfilePlays(
-            7,
-            profileListQuerySchema.parse({ metric: "rating" })
-        );
+        const result = await loadPlays({ metric: "rating" });
         expect(result?.status).toBe("unavailable");
         expect(mocks.plays).not.toHaveBeenCalled();
     });
@@ -253,10 +216,7 @@ describe("profile incremental public plays", () => {
                     score: 950000 + (id - 1) * 5000,
                 }))
             );
-        const result = await getPublicProfilePlays(
-            7,
-            profileListQuerySchema.parse({ metric: "rating", mode: "recital" })
-        );
+        const result = await loadPlays({ metric: "rating", mode: "recital" });
         expect(result?.items.map((item) => item.id)).toEqual([7, 6, 5, 4, 3]);
         expect(result?.hasMore).toBe(true);
         expect(mocks.plays.mock.calls[0][0].where).toEqual(
@@ -282,9 +242,7 @@ describe("profile incremental public plays", () => {
                 false
             );
         mocks.user.mockResolvedValue(null);
-        expect(
-            await getPublicProfilePlays(7, profileListQuerySchema.parse({}))
-        ).toBeNull();
+        expect(await loadPlays()).toBeNull();
         expect(mocks.plays).not.toHaveBeenCalled();
     });
 });

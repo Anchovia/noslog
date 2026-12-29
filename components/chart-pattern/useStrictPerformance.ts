@@ -1,45 +1,16 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useStoredValue } from "@/lib/hooks/use-stored-value";
 
 const STRICT_PERFORMANCE_STORAGE_KEY = "noslog-strict-performance-enabled";
 const STRICT_PERFORMANCE_CHANGE_EVENT = "noslog-strict-performance-change";
 
-function subscribe(onStoreChange: () => void) {
-    window.addEventListener("storage", onStoreChange);
-    window.addEventListener(STRICT_PERFORMANCE_CHANGE_EVENT, onStoreChange);
-    return () => {
-        window.removeEventListener("storage", onStoreChange);
-        window.removeEventListener(
-            STRICT_PERFORMANCE_CHANGE_EVENT,
-            onStoreChange
-        );
-    };
-}
-
-function getSnapshot() {
-    return (
-        window.localStorage.getItem(STRICT_PERFORMANCE_STORAGE_KEY) === "true"
-    );
-}
-
-function getServerSnapshot() {
-    return false;
-}
+const parseEnabled = (raw: string | null) => raw === "true";
 
 export function useStrictPerformance() {
-    const enabled = useSyncExternalStore(
-        subscribe,
-        getSnapshot,
-        getServerSnapshot
+    return useStoredValue(
+        STRICT_PERFORMANCE_STORAGE_KEY,
+        STRICT_PERFORMANCE_CHANGE_EVENT,
+        parseEnabled
     );
-    const setEnabled = useCallback((nextEnabled: boolean) => {
-        window.localStorage.setItem(
-            STRICT_PERFORMANCE_STORAGE_KEY,
-            String(nextEnabled)
-        );
-        window.dispatchEvent(new Event(STRICT_PERFORMANCE_CHANGE_EVENT));
-    }, []);
-
-    return [enabled, setEnabled] as const;
 }

@@ -29,19 +29,20 @@ export function FormField({
     children,
     className,
 }: FormFieldProps) {
+    const labelElement = (
+        <label htmlFor={id} className="nl-field__label">
+            {label}
+        </label>
+    );
     return (
         <div className={cn("nl-field", className)}>
             {labelHelp ? (
                 <div className="nl-field__label-row">
-                    <label htmlFor={id} className="nl-field__label">
-                        {label}
-                    </label>
+                    {labelElement}
                     {labelHelp}
                 </div>
             ) : (
-                <label htmlFor={id} className="nl-field__label">
-                    {label}
-                </label>
+                labelElement
             )}
             {children}
             {help ? (

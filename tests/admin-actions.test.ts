@@ -94,10 +94,10 @@ import {
     reviewExamSubmission,
 } from "@/app/admin/submissions/actions";
 import { listExamSubmissions } from "@/features/exams/server/exam-submission-admin-service";
+import { toFormData } from "./helpers/form-data";
 
 describe("관리자 액션", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1, role: "admin" });
         mocks.musicUpdate.mockResolvedValue({ id: 1 });
         mocks.musicChartUpdateMany.mockResolvedValue({ count: 4 });
@@ -121,8 +121,7 @@ describe("관리자 액션", () => {
 
     it("관리자 인증에 실패하면 DB를 수정하지 않는다", async () => {
         mocks.requireAdmin.mockRejectedValueOnce(new Error("forbidden"));
-        const formData = new FormData();
-        formData.set("musicIndex", "test-music");
+        const formData = toFormData({ musicIndex: "test-music" });
 
         await expect(saveMusicMetadata(formData)).rejects.toThrow("forbidden");
         expect(mocks.musicUpdate).not.toHaveBeenCalled();
@@ -154,9 +153,7 @@ describe("관리자 액션", () => {
     });
 
     it("잘못된 악곡 공통 정보는 DB에 저장하지 않는다", async () => {
-        const formData = new FormData();
-        formData.set("musicIndex", "test-music");
-        formData.set("bpmMin", "0");
+        const formData = toFormData({ musicIndex: "test-music", bpmMin: "0" });
 
         await expect(saveMusicMetadata(formData)).resolves.toMatchObject({
             success: false,
@@ -217,9 +214,7 @@ describe("관리자 액션", () => {
     });
 
     it("초안 번역을 승인하고 번역 캐시를 갱신한다", async () => {
-        const formData = new FormData();
-        formData.set("musicIndex", "test-music");
-        formData.set("locale", "en");
+        const formData = toFormData({ musicIndex: "test-music", locale: "en" });
 
         await expect(approveMusicTranslation(formData)).resolves.toEqual({
             success: true,
@@ -270,10 +265,7 @@ describe("관리자 액션", () => {
 
     it("진행 기록이 있는 빙고는 삭제하지 않는다", async () => {
         mocks.bingoProgressCount.mockResolvedValue(1);
-        const formData = new FormData();
-        formData.set("id", "40");
-
-        const result = await deleteBingo(formData);
+        const result = await deleteBingo(toFormData({ id: "40" }));
 
         expect(result).toEqual({
             success: false,
@@ -284,10 +276,7 @@ describe("관리자 액션", () => {
 
     it("진행 기록이 없는 빙고를 삭제하고 캐시를 갱신한다", async () => {
         mocks.bingoProgressCount.mockResolvedValue(0);
-        const formData = new FormData();
-        formData.set("id", "40");
-
-        const result = await deleteBingo(formData);
+        const result = await deleteBingo(toFormData({ id: "40" }));
 
         expect(result).toEqual({
             success: true,
@@ -299,9 +288,7 @@ describe("관리자 액션", () => {
 
     it("대기 상태가 아닌 검정 제출은 다시 심사하지 않는다", async () => {
         mocks.examSubmissionFindFirst.mockResolvedValue(null);
-        const formData = new FormData();
-        formData.set("submissionId", "50");
-        formData.set("status", "approved");
+        const formData = toFormData({ submissionId: "50", status: "approved" });
 
         await expect(reviewExamSubmission(formData)).resolves.toEqual({
             success: false,
@@ -344,9 +331,7 @@ describe("관리자 액션", () => {
     });
 
     it("지원하지 않는 검정 심사 결과를 필드 오류로 반환한다", async () => {
-        const formData = new FormData();
-        formData.set("submissionId", "50");
-        formData.set("status", "pending");
+        const formData = toFormData({ submissionId: "50", status: "pending" });
 
         await expect(reviewExamSubmission(formData)).resolves.toEqual({
             success: false,
@@ -365,9 +350,7 @@ describe("관리자 액션", () => {
             userId: 2,
             examId: 30,
         });
-        const formData = new FormData();
-        formData.set("submissionId", "50");
-        formData.set("status", "approved");
+        const formData = toFormData({ submissionId: "50", status: "approved" });
 
         await expect(reviewExamSubmission(formData)).resolves.toEqual({
             success: true,
@@ -393,9 +376,7 @@ describe("관리자 액션", () => {
             examId: 30,
         });
         mocks.examSubmissionUpdateMany.mockResolvedValue({ count: 0 });
-        const formData = new FormData();
-        formData.set("submissionId", "50");
-        formData.set("status", "approved");
+        const formData = toFormData({ submissionId: "50", status: "approved" });
 
         await expect(reviewExamSubmission(formData)).resolves.toEqual({
             success: false,
@@ -439,8 +420,7 @@ describe("관리자 액션", () => {
             proofImageUrl:
                 "https://store.public.blob.vercel-storage.com/proof.jpg",
         });
-        const formData = new FormData();
-        formData.set("submissionId", "50");
+        const formData = toFormData({ submissionId: "50" });
 
         await expect(deleteExamSubmission(formData)).resolves.toEqual({
             success: true,

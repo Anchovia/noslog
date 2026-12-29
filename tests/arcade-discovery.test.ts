@@ -60,6 +60,25 @@ const base: PublicArcade = {
     legacyHours: null,
     photos: [],
 };
+const cabinet = {
+    id: 1,
+    label: null,
+    position: 0,
+    availability: "available",
+    condition: "good",
+    note: null,
+    conditionNote: null,
+    tags: [],
+    features: { keyWeight: null, screenLag: null, soundVolume: null },
+    featureNote: null,
+    cameraNote: null,
+    verifiedAt: now.toISOString(),
+    stale: false,
+    lastCheckedAt: null,
+    checkCount: 0,
+    openReports: 0,
+    latestReportAt: null,
+};
 const values = arcadeDiscoverySchema.parse({});
 
 describe("public arcade truth and discovery", () => {
@@ -225,40 +244,26 @@ describe("public arcade truth and discovery", () => {
         }
     });
     it("requires a playable cabinet and explanation for condition grades", () => {
-        const cabinet = {
-            id: 1,
-            label: null,
-            position: 0,
-            availability: "available",
+        const caution = {
+            ...cabinet,
             condition: "caution",
-            note: null,
             conditionNote: "Key input misses",
-            tags: [],
-            features: { keyWeight: null, screenLag: null, soundVolume: null },
-            featureNote: null,
-            cameraNote: null,
-            verifiedAt: now.toISOString(),
-            stale: false,
-            lastCheckedAt: null,
-            checkCount: 0,
-            openReports: 0,
-            latestReportAt: null,
         };
-        expect(arcadeCabinetSchema.safeParse(cabinet).success).toBe(true);
+        expect(arcadeCabinetSchema.safeParse(caution).success).toBe(true);
         expect(
             arcadeCabinetSchema.safeParse({
-                ...cabinet,
+                ...caution,
                 availability: "unavailable",
             }).success
         ).toBe(false);
         expect(
-            arcadeCabinetSchema.safeParse({ ...cabinet, conditionNote: " " })
+            arcadeCabinetSchema.safeParse({ ...caution, conditionNote: " " })
                 .success
         ).toBe(false);
         // 메모를 나누기 전 기체는 이유가 위치 메모에만 있어도 공개 목록에서 빠지지 않습니다.
         expect(
             arcadeCabinetSchema.safeParse({
-                ...cabinet,
+                ...caution,
                 note: "Key input misses",
                 conditionNote: null,
             }).success
@@ -329,31 +334,7 @@ describe("public arcade truth and discovery", () => {
         ).toEqual([]);
         const available = {
             ...base,
-            cabinets: [
-                arcadeCabinetSchema.parse({
-                    id: 1,
-                    label: null,
-                    position: 0,
-                    availability: "available",
-                    condition: "good",
-                    note: null,
-                    conditionNote: null,
-                    tags: [],
-                    features: {
-                        keyWeight: null,
-                        screenLag: null,
-                        soundVolume: null,
-                    },
-                    featureNote: null,
-                    cameraNote: null,
-                    verifiedAt: now.toISOString(),
-                    stale: false,
-                    lastCheckedAt: null,
-                    checkCount: 0,
-                    openReports: 0,
-                    latestReportAt: null,
-                }),
-            ],
+            cabinets: [arcadeCabinetSchema.parse(cabinet)],
         };
         expect(
             selectArcades(

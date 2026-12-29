@@ -7,6 +7,13 @@ const sourceStatusSchema = z.object({
     status: z.number().int().optional(),
     fail_code: z.number().int().optional(),
 });
+const judgeCountsSchema = z.tuple([
+    z.number().int().min(0).max(1_000_000),
+    z.number().int().min(0).max(1_000_000),
+    z.number().int().min(0).max(1_000_000),
+    z.number().int().min(0).max(1_000_000),
+    z.number().int().min(0).max(1_000_000),
+]);
 const recentHistorySchema = z.object({
     artist: z.string().max(256),
     best_score: z.number().int().min(0).max(1_000_000),
@@ -14,13 +21,7 @@ const recentHistorySchema = z.object({
     difficulty: difficultySchema,
     fast_count: z.number().int().min(0).max(1_000_000),
     is_onehand: z.boolean(),
-    judge_count: z.tuple([
-        z.number().int().min(0).max(1_000_000),
-        z.number().int().min(0).max(1_000_000),
-        z.number().int().min(0).max(1_000_000),
-        z.number().int().min(0).max(1_000_000),
-        z.number().int().min(0).max(1_000_000),
-    ]),
+    judge_count: judgeCountsSchema,
     level: z.number().int().min(1).max(14),
     license: z.string().max(5_000),
     score: z.number().int().min(0).max(1_000_000),
@@ -46,13 +47,7 @@ const musicSheetSchema = z.object({
     max_combo: z.number().int().min(0).max(1_000_000),
     grade_basic: z.number().int().min(0).max(100_000_000),
     grade_recital: z.number().int().min(0).max(100_000_000),
-    judge: z.tuple([
-        z.number().int().min(0).max(1_000_000),
-        z.number().int().min(0).max(1_000_000),
-        z.number().int().min(0).max(1_000_000),
-        z.number().int().min(0).max(1_000_000),
-        z.number().int().min(0).max(1_000_000),
-    ]),
+    judge: judgeCountsSchema,
     note_success_rate: z.tuple([
         z.number().int().min(-1).max(10_000),
         z.number().int().min(-1).max(10_000),

@@ -224,7 +224,7 @@ export default function MusecatArcadeDetailPage({
     async function copy(value: string) {
         try {
             await navigator.clipboard.writeText(value);
-            toast.success(t("musecat.copied"));
+            toast.success(t("common.copied"));
         } catch {
             toast.error(t("arcades.copyFailed"));
         }
@@ -374,7 +374,7 @@ export default function MusecatArcadeDetailPage({
                                                     className="nl-icon-small"
                                                     aria-hidden
                                                 />
-                                                {t("musecat.copy")}
+                                                {t("common.copy")}
                                             </Button>
                                         ) : undefined
                                     }
@@ -485,7 +485,7 @@ export default function MusecatArcadeDetailPage({
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
-                                                aria-label={`${arcade.phone} · ${t("musecat.copy")}`}
+                                                aria-label={`${arcade.phone} · ${t("common.copy")}`}
                                                 onClick={() =>
                                                     copy(arcade.phone!)
                                                 }
@@ -494,7 +494,7 @@ export default function MusecatArcadeDetailPage({
                                                     className="nl-icon-small"
                                                     aria-hidden
                                                 />
-                                                {t("musecat.copy")}
+                                                {t("common.copy")}
                                             </Button>
                                         }
                                     >

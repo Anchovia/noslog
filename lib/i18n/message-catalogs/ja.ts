@@ -1,3 +1,5 @@
+import { jaAnnouncementMessages } from "@/lib/i18n/announcement-messages";
+
 import type { Messages } from "../message-types";
 
 export const jaMessages = {
@@ -227,7 +229,7 @@ export const jaMessages = {
     "common.unnamedUser": "名前のないユーザー",
     "common.profileImage": "{name}のプロフィール画像",
     "common.jacket": "{title}のジャケット",
-    "common.sectionLink": "{title}へのリンク",
+    ...jaAnnouncementMessages,
     "common.notifications": "通知",
     "common.notFoundTitle": "ページが見つかりません。",
     "terms.metaDescription":
@@ -242,20 +244,10 @@ export const jaMessages = {
     "upload.limitReached": "画像のアップロードは1時間に{count}回までです。",
     "common.tooManyRequests":
         "リクエストが多すぎます。しばらくしてからもう一度お試しください。",
-    "common.copy": "コピー",
-    "common.copyFailed": "コピーできませんでした。もう一度お試しください。",
-    "common.copied": "コピーしました",
     "maintenance.title": "メンテナンス中",
     "maintenance.heading": "メンテナンス中です。",
     "maintenance.description":
         "より安定したサービス提供のため、現在メンテナンスを実施しています。しばらくしてからご利用ください。",
-    "header.music": "楽曲",
-    "header.rankings": "ランキング",
-    "header.tiers": "難易度表",
-    "header.bingo": "ビンゴ",
-    "header.exams": "検定",
-    "header.arcades": "ゲームセンター",
-    "header.dataSync": "データ同期",
     "header.admin": "管理",
     "header.primaryNav": "メインメニュー",
     "header.openMenu": "全メニューを開く",
@@ -340,12 +332,6 @@ export const jaMessages = {
     "poll.error.maxChoices": "最大数を確認してください。",
     "poll.error.closesAt": "締め切りは今より後にしてください。",
     "shell.externalLink": "外部サイト",
-    "announcements.tierRebalance.imageAlt":
-        "難易度表の全体再配置: {date} · 計{total}件の配置 · 変更{changed}件 · 新規{added}件 · 維持{retained}件 · 各表{charts}譜面 · {bands}区分 · 0.1刻み · {rows}",
-    "announcements.tierRebalance.rowAlt":
-        "{label}: 変更{changed}件、新規{added}件、区分内の最大譜面数 {before} → {after}",
-    "announcements.tierChange.imageAlt":
-        "難易度表変更: {title} · {date} · {changes}",
     "announcements.empty": "お知らせはありません。",
     "announcements.pageLabel": "お知らせ {page}ページ",
     "announcements.published": "掲載日",
@@ -396,7 +382,6 @@ export const jaMessages = {
     "events.editor.empty": "プレビューする内容がありません。",
     "events.editor.back": "編集に戻る",
     "events.save.unsaved": "未保存の変更",
-    "events.save.saving": "保存中",
     "events.save.saved": "保存しました",
     "events.save.failed": "保存できません",
     "events.editor.heading": "大見出し",
@@ -476,14 +461,11 @@ export const jaMessages = {
     "discovery.chartSearch": "譜面検索",
     "discovery.musicPlaceholder": "曲名・アーティストを検索",
     "discovery.chartPlaceholder": "公開された譜面を検索",
-    "discovery.clear": "検索語を消去",
     "home.preview": "検索プレビュー",
     "home.previewLoading": "検索中",
     "home.previewEmpty": "一致する結果がありません。",
     "home.previewError": "検索結果を読み込めませんでした。",
     "home.allResults": "全{count}件の結果を見る",
-    "home.tileSync": "データ同期",
-    "home.tileFeedback": "ご意見・報告",
     "home.destinations": "主なサービス",
     "home.allAnnouncements": "すべてのお知らせ",
     "home.liveEvents": "開催中のイベント",
@@ -733,7 +715,6 @@ export const jaMessages = {
     "tiers.achieved": "達成 {count}/{total}",
     "tiers.goalAchieved": "達成",
     "tiers.songCount": "{count}曲",
-    "tiers.retry": "再試行",
     "tiers.loading": "難易度データを読み込んでいます。",
     "tiers.noCharts": "この条件に該当する譜面がありません。",
     "tiers.searchEmpty": "「{query}」に一致する曲はこの難易度表にありません。",
@@ -996,7 +977,6 @@ export const jaMessages = {
     "sync.drag": "このボタンをブックマークバーへドラッグしてください",
     "sync.desktopGuide": "PCで登録する方法",
     "sync.mobileGuide": "モバイルで登録する方法",
-    "sync.copied": "コピーしました",
     "sync.copyAddress": "ブックマークレットのアドレスをコピー",
     "sync.mobileAdd": "1. このページをブラウザのブックマークに追加します。",
     "sync.mobileEdit":
@@ -1429,7 +1409,6 @@ export const jaMessages = {
     "arcades.facilityAbsent.parking": "駐車不可",
     "arcades.facilityAbsent.smoking": "喫煙室なし",
     "arcades.facilityViewAll": "{count}件すべて見る",
-    "arcades.cabinetTags": "筐体タグ",
     "arcades.cabinetTag.broadcast": "配信台",
     "arcades.cabinetTag.headphone": "ヘッドホン端子",
     "arcades.cabinetTag.seat": "椅子あり",
@@ -1438,15 +1417,13 @@ export const jaMessages = {
     "arcades.feature.camera": "カメラ",
     "arcades.feature.keyWeight": "鍵盤の重さ",
     "arcades.feature.keyWeight.light": "軽い",
-    "arcades.feature.keyWeight.normal": "普通",
+    "arcades.feature.normal": "普通",
     "arcades.feature.keyWeight.heavy": "重い",
     "arcades.feature.screenLag": "画面の遅延",
     "arcades.feature.screenLag.low": "少ない",
-    "arcades.feature.screenLag.normal": "普通",
     "arcades.feature.screenLag.high": "大きい",
     "arcades.feature.soundVolume": "音量",
     "arcades.feature.soundVolume.low": "小さい",
-    "arcades.feature.soundVolume.normal": "普通",
     "arcades.feature.soundVolume.high": "大きい",
     "arcades.featureNote": "その他",
     "arcades.copyFailed":
@@ -2097,7 +2074,6 @@ export const jaMessages = {
         "この筐体は {version} にアップデートされましたか？",
     "musecat.campaign.visit": "Musecat で来店認証",
     "musecat.closedDirections.body": "それでも経路を開きますか？",
-    "musecat.copy": "コピー",
     "musecat.directions.naver": "NAVER 地図",
     "musecat.directions.kakao": "カカオマップ",
     "musecat.directions.google": "Google マップ",
@@ -2136,7 +2112,6 @@ export const jaMessages = {
         "筐体の特徴・確認は NosLog ユーザーが残した情報です。",
     "musecat.guest.title": "Musecat と連携するともっと見られます",
     "musecat.favorite": "Musecat お気に入り",
-    "musecat.copied": "コピーしました",
     "musecat.social.website": "ウェブサイト",
     "musecat.social.x": "X",
     "musecat.social.instagram": "Instagram",

@@ -121,7 +121,6 @@ function expectAnnouncementCacheRefresh() {
 describe("관리자 공지사항 액션", () => {
     beforeEach(() => {
         mocks.pollFindFirst.mockResolvedValue(null);
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1, role: "admin" });
         mocks.announcementCreate.mockResolvedValue({ id: 10 });
         mocks.announcementFindUnique.mockResolvedValue({

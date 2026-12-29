@@ -20,8 +20,6 @@ export default function SyncStatusHeader({
     const t = useTranslations();
     const active =
         attempt.status === "processing" || attempt.status === "delayed";
-    const completed =
-        attempt.status === "completed" || attempt.status === "partial";
     return (
         <div className="nl-sync-column">
             {attempt.status === "failed" || attempt.status === "timedOut" ? (
@@ -34,22 +32,20 @@ export default function SyncStatusHeader({
                 </p>
             ) : null}
             <section className="nl-sync-zone">
-                {!completed ? (
-                    <div
-                        className="nl-sync-pair nl-sync-status"
-                        aria-live="polite"
-                        aria-atomic="true"
-                    >
-                        <span className="nl-emphasis-label">
-                            {t(`sync.status.${attempt.status}`)}
-                        </span>
-                        <span className="nl-body-secondary nl-muted">
-                            {t("sync.startedAt", {
-                                date: syncDateLabel(attempt.startedAt),
-                            })}
-                        </span>
-                    </div>
-                ) : null}
+                <div
+                    className="nl-sync-pair nl-sync-status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                >
+                    <span className="nl-emphasis-label">
+                        {t(`sync.status.${attempt.status}`)}
+                    </span>
+                    <span className="nl-body-secondary nl-muted">
+                        {t("sync.startedAt", {
+                            date: syncDateLabel(attempt.startedAt),
+                        })}
+                    </span>
+                </div>
                 {!active ? (
                     retryAfter > 0 ? (
                         <>
@@ -69,11 +65,7 @@ export default function SyncStatusHeader({
                             plain
                             className="nl-sync-primary"
                         >
-                            {t(
-                                completed
-                                    ? "sync.openOfficial"
-                                    : "sync.tryAgain"
-                            )}
+                            {t("sync.tryAgain")}
                         </ButtonLink>
                     )
                 ) : null}

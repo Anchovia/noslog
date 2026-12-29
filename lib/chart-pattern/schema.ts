@@ -1,17 +1,20 @@
 import { z } from "zod";
 
+import {
+    CHART_LANE_COUNT,
+    CHART_TICKS_PER_QUARTER,
+} from "@/lib/chart-pattern/constants";
+
+export {
+    CHART_LANE_COUNT,
+    CHART_LANE_GROUP_BOUNDARIES,
+    CHART_TICKS_PER_QUARTER,
+    isChartLaneGroupBoundary,
+} from "@/lib/chart-pattern/constants";
+
 const CHART_FORMAT_VERSION = 1;
-export const CHART_LANE_COUNT = 28;
-export const CHART_LANE_GROUP_BOUNDARIES = [
-    0, 3, 6, 9, 12, 16, 19, 22, 25, 28,
-] as const;
-export const CHART_TICKS_PER_QUARTER = 480;
 /** 노트 하나의 길이 한도입니다. 트릴과 글리산도의 구간 수가 길이에 비례해 서버와 검토 화면을 멈추지 않게 합니다. */
 export const CHART_MAX_NOTE_DURATION_TICKS = 1_000_000;
-
-export function isChartLaneGroupBoundary(lane: number) {
-    return CHART_LANE_GROUP_BOUNDARIES.some((boundary) => boundary === lane);
-}
 
 const chartHandSchema = z.enum(["left", "right"]);
 const chartNoteTypeSchema = z.enum([
@@ -20,12 +23,7 @@ const chartNoteTypeSchema = z.enum([
     "glissando",
     "trill",
 ]);
-export const CHART_NOTE_TYPES: ChartNoteType[] = [
-    "standard",
-    "tenuto",
-    "glissando",
-    "trill",
-];
+export const CHART_NOTE_TYPES: ChartNoteType[] = chartNoteTypeSchema.options;
 
 export const timeSignatureDenominatorSchema = z.union([
     z.literal(1),

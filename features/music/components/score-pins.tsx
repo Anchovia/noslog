@@ -1,7 +1,6 @@
 "use client";
 
-import { useTranslations } from "@/components/i18n/locale-provider";
-import { useLocale } from "@/components/i18n/locale-provider";
+import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import Avatar from "@/components/ui/avatar";
 import type { ChartScorePlayer } from "@/features/music/schemas/chart-ranking-schema";
 

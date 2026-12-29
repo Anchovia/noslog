@@ -22,23 +22,6 @@ export function selectScoreImprovements<T extends ScoreRecord>(records: T[]) {
     });
 }
 
-// ISO와 기존 플레이 날짜 문자열을 화면용 날짜로 바꿉니다.
-export function formatScoreRecordDate(value: string) {
-    return value
-        .split("T")[0]
-        .split(" ")[0]
-        .replaceAll("-", ".")
-        .replaceAll("/", ".");
-}
-
-export function formatTrendTooltipDate(value: string) {
-    const normalized = value.replace("T", " ");
-    const [date, time] = normalized.split(" ");
-    const formattedDate = formatScoreRecordDate(date);
-
-    return time ? `${formattedDate} ${time.slice(0, 5)}` : formattedDate;
-}
-
 // 최근 판정 추이에서는 MISS를 셉니다. NEAR는 거의 켜지 않는 옵션이라 뺍니다.
 export function getMissCount(record: Pick<JudgementRecord, "judge_miss">) {
     return record.judge_miss;

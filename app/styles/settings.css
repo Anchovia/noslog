@@ -78,7 +78,6 @@
 .noslog-ui .nl-settings__arcade-row > p {
     flex: 1;
     min-width: 0;
-    overflow-wrap: anywhere;
 }
 .noslog-ui .nl-settings__actions {
     display: flex;
@@ -177,9 +176,6 @@
     display: none;
 }
 @media (min-width: 1056px) {
-    .noslog-ui .nl-settings__zone > .nl-button {
-        align-self: flex-start;
-    }
     .noslog-ui .nl-settings__navigation nav {
         display: flex;
         flex-direction: column;
@@ -235,9 +231,6 @@
         width: var(--nl-nav-indicator-width);
         border-radius: var(--nl-radius-full);
         background: var(--nl-primary-default);
-    }
-    .noslog-ui .nl-settings__save > .nl-button {
-        align-self: flex-start;
     }
 }
 
@@ -308,7 +301,6 @@
     flex-direction: column;
     gap: var(--nl-spacing-4);
     min-width: 0;
-    overflow-wrap: anywhere;
 }
 /* 제목과 안내는 4입니다. 닉네임과 값 + 버튼 줄(row-gap 4)과 같은 간격입니다 */
 .noslog-ui .nl-settings__row-copy > .nl-field {
@@ -520,8 +512,4 @@
     font-size: var(--nl-type-size-14);
     line-height: var(--nl-type-line-height-20);
     color: var(--nl-content-strong);
-}
-/* 촘촘한 설정 구역(뮤즈캣 상세)은 제목과 내용 사이를 8로 잡습니다 */
-.noslog-ui .nl-settings__zone--compact {
-    gap: var(--nl-spacing-8);
 }

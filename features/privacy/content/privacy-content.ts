@@ -8,6 +8,7 @@ import version20260926 from "@/features/privacy/content/versions/2026-09-26.json
 import version20261028 from "@/features/privacy/content/versions/2026-10-28.json";
 import version20261106 from "@/features/privacy/content/versions/2026-11-06.json";
 import version20261107 from "@/features/privacy/content/versions/2026-11-07.json";
+import version20261204 from "@/features/privacy/content/versions/2026-12-04.json";
 import { privacyCopySchema } from "@/features/privacy/schemas/privacy-copy-schema";
 import type { Locale } from "@/lib/i18n/routing";
 
@@ -19,6 +20,12 @@ export function getPrivacyCopy(locale: Locale) {
 // 이전 시행 버전은 새 시행 버전을 낼 때 직전 policyCopy.json을 versions/{시행일}.json으로 손대지 않고 보관하고
 // 여기 맨 앞에 한 줄 더합니다. until은 다음 버전 시행 전날(서울 기준)입니다. 지어낸 날짜나 지운 문서로 이력을 만들지 않습니다.
 export const PRIVACY_PREVIOUS_VERSIONS = [
+    {
+        id: "2026-12-04",
+        effective: "2026-12-04",
+        until: "2027-01-04",
+        copy: version20261204,
+    },
     {
         id: "2026-11-07",
         effective: "2026-11-07",

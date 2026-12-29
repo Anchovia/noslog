@@ -107,11 +107,9 @@ export default function SyncAttemptSummary({
                     t("sync.historyChanged", {
                         count: attempt.changedRecords.toLocaleString(locale),
                     }),
-                ]
-                    .filter(Boolean)
-                    .map((part, index) => (
-                        <span key={index}>{index ? `· ${part}` : part}</span>
-                    ))}
+                ].map((part, index) => (
+                    <span key={index}>{index ? `· ${part}` : part}</span>
+                ))}
             </p>
         );
     return (

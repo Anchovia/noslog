@@ -60,7 +60,6 @@ const commentInput = {
 };
 
 beforeEach(() => {
-    vi.clearAllMocks();
     mocks.session.id = 9;
     mocks.draftUpdateMany.mockResolvedValue({ count: 1 });
 });

@@ -10,7 +10,6 @@ import {
 import IntentLink from "@/components/ui/intent-link";
 import LegacyRouteError from "@/features/recovery/components/legacy-route-error";
 import { stripLocaleFromPath } from "@/lib/i18n/routing";
-import { recordClientError } from "@/lib/observability/client";
 
 export default function ErrorPage({
     error,
@@ -27,7 +26,6 @@ export default function ErrorPage({
         /^\/admin(?:\/|$)/.test(path) ||
         /^\/music\/[^/]+\/[^/]+\/pattern(?:\/|$)/.test(path);
     useEffect(() => {
-        recordClientError(error, "route-error-boundary");
         console.error(error);
     }, [error]);
 

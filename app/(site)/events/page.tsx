@@ -5,6 +5,7 @@ import { EventBoardLoading } from "@/features/announcements/components/news-load
 import EventBoard from "@/features/events/components/event-board";
 import { eventPhaseFromQuery } from "@/features/events/schemas/event-schema";
 import {
+    EVENT_WRITING_OPEN,
     getEventBoard,
     getEventWriter,
 } from "@/features/events/server/event-service";
@@ -39,7 +40,10 @@ async function EventsContent({ searchParams }: { searchParams: Search }) {
         redirect(localizePath("/events", locale));
     const [board, writer] = await Promise.all([
         getEventBoard(),
-        getEventWriter(),
+        // 글쓰기가 닫힌 동안에는 목록에 쓸 곳이 없어 자격을 조회하지 않습니다.
+        EVENT_WRITING_OPEN
+            ? getEventWriter()
+            : ({ userId: null, eligible: false } as const),
     ]);
     return (
         <EventBoard

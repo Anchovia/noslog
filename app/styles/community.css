@@ -404,10 +404,6 @@
     min-width: 0;
 }
 .noslog-ui .nl-opinion-row__name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     color: var(--nl-content-default);
 }
 .noslog-ui .nl-opinion-row__header > .nl-metadata {

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Grid3x3, LayoutGrid, List, Play } from "lucide-react";
+import { ChevronRight, Play } from "lucide-react";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
@@ -30,8 +30,10 @@ import AchievementHex from "@/features/achievements/components/achievement-hex";
 import AchievementInfoBadge, {
     formatAchievementDate,
 } from "@/features/achievements/components/achievement-info-badge";
+import { achievementViewOptions } from "@/features/achievements/components/achievement-view-options";
 import { useAchievementText } from "@/features/achievements/components/use-achievement-text";
 import { readTokenPixels } from "@/lib/design-tokens";
+import useDisclosurePresence from "@/lib/hooks/use-disclosure-presence";
 import useMediaQuery from "@/lib/hooks/use-media-query";
 import useWideLayout from "@/lib/hooks/use-wide-layout";
 import type { MessageKey } from "@/lib/i18n/message-types";
@@ -124,6 +126,9 @@ function AchievementLadder({
     const text = useAchievementText();
     const key = definition.key;
     const { showNumbers } = useAchievementLine(definition, records, metrics);
+    // 업적이 많아 닫힌 사다리는 그리지 않습니다. 닫는 움직임이 끝날 때까지는 남깁니다.
+    const presence = useDisclosurePresence(open);
+    if (!presence.mounted) return null;
     const achievedAt = (step: number) =>
         records.earned.find((item) => item.key === key && item.tier === step)
             ?.achievedAt;
@@ -133,7 +138,7 @@ function AchievementLadder({
         <ol
             id={id}
             className="nl-achievement-ladder nl-disclosure-panel"
-            hidden={!open}
+            {...presence.panelProps}
         >
             {steps.map(({ tier: step }) => {
                 const date = achievedAt(step);
@@ -553,38 +558,7 @@ export default function AchievementsPage({
                     className="nl-achievements-view"
                     iconOnly
                     size={wide ? undefined : "sm"}
-                    options={
-                        phone
-                            ? [
-                                  {
-                                      value: "small" as const,
-                                      label: t("discovery.list"),
-                                      icon: <List aria-hidden />,
-                                  },
-                                  {
-                                      value: "dense" as const,
-                                      label: t("discovery.denseGrid"),
-                                      icon: <Grid3x3 aria-hidden />,
-                                  },
-                              ]
-                            : [
-                                  {
-                                      value: "list" as const,
-                                      label: t("discovery.list"),
-                                      icon: <List aria-hidden />,
-                                  },
-                                  {
-                                      value: "small" as const,
-                                      label: t("discovery.grid"),
-                                      icon: <LayoutGrid aria-hidden />,
-                                  },
-                                  {
-                                      value: "dense" as const,
-                                      label: t("discovery.denseGrid"),
-                                      icon: <Grid3x3 aria-hidden />,
-                                  },
-                              ]
-                    }
+                    options={achievementViewOptions(phone, t)}
                 />
             </div>
             {view === "small" ? (

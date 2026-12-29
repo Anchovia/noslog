@@ -56,6 +56,22 @@ describe("검수 기록 Stop 게이트", () => {
         "1792852303-06a7",
         "Live"
     );
+    const gate = (
+        overrides: {
+            text?: string;
+            entries?: unknown[];
+            records?: unknown[];
+            depth?: number | null;
+            stopHookActive?: boolean;
+        } = {}
+    ) =>
+        judgeReviewGate({
+            text: report,
+            entries: read,
+            records: [],
+            depth: 0,
+            ...overrides,
+        });
 
     it("review 줄을 읽는다", () => {
         expect(record("1792852303-06a7", "local_a", "local_b")).toEqual([
@@ -70,34 +86,17 @@ describe("검수 기록 Stop 게이트", () => {
 
     it("지금 버전의 검수 기록이 있고 검수 ≠ 쓴 세션이면 통과", () => {
         expect(
-            judgeReviewGate({
-                text: report,
-                entries: read,
-                records: record("1792852303-06a7", "local_a", "local_b"),
-                depth: 0,
-            })
+            gate({ records: record("1792852303-06a7", "local_a", "local_b") })
         ).toBeNull();
     });
 
     it("검수 기록이 없으면 막는다", () => {
-        expect(
-            judgeReviewGate({
-                text: report,
-                entries: read,
-                records: [],
-                depth: 0,
-            })
-        ).toContain("검수 기록이 없습니다");
+        expect(gate()).toContain("검수 기록이 없습니다");
     });
 
     it("새 버전이 나오면 옛 버전 기록은 무효", () => {
         expect(
-            judgeReviewGate({
-                text: report,
-                entries: read,
-                records: record("1792850278-719f", "local_a", "local_b"),
-                depth: 0,
-            })
+            gate({ records: record("1792850278-719f", "local_a", "local_b") })
         ).toContain("1792852303-06a7");
     });
 
@@ -140,12 +139,7 @@ describe("검수 기록 Stop 게이트", () => {
         ) =>
             `review: ${slug} version=${v} 검수=${reviewer} 쓴=${writer}${verdict}`;
         const judge = (...lines: string[]) =>
-            judgeReviewGate({
-                text: report,
-                entries: read,
-                records: parseReviewRecords(lines.join("\n")),
-                depth: 0,
-            });
+            gate({ records: parseReviewRecords(lines.join("\n")) });
 
         it("통과나 불통과로 시작하는 줄 끝 말을 판정으로 읽고 다른 말은 판정이 아니다", () => {
             const verdicts = parseReviewRecords(
@@ -240,11 +234,8 @@ describe("검수 기록 Stop 게이트", () => {
 
         it("불통과여도 막힌 뒤 다시 멈추는 재시도는 통과", () => {
             expect(
-                judgeReviewGate({
-                    text: report,
-                    entries: read,
+                gate({
                     records: parseReviewRecords(line(" 불통과")),
-                    depth: 0,
                     stopHookActive: true,
                 })
             ).toBeNull();
@@ -253,24 +244,12 @@ describe("검수 기록 Stop 게이트", () => {
 
     it("검수 세션이 쓴 세션과 같으면 막는다", () => {
         expect(
-            judgeReviewGate({
-                text: report,
-                entries: read,
-                records: record("1792852303-06a7", "local_b", "local_b"),
-                depth: 0,
-            })
+            gate({ records: record("1792852303-06a7", "local_b", "local_b") })
         ).toContain("쓴 세션은 자기 결과를 통과시키지 못합니다");
     });
 
     it("지금 version id 를 기록에서 못 찾으면 확인하라고 막는다", () => {
-        expect(
-            judgeReviewGate({
-                text: report,
-                entries: [],
-                records: [],
-                depth: 0,
-            })
-        ).toContain("get_artifact");
+        expect(gate({ entries: [] })).toContain("get_artifact");
     });
 
     it("이 세션이 직접 게시한 버전 · 조사 층(깊이 2) · 세션 메타를 못 읽은 세션 · 아티팩트 없는 보고 · 재시도는 통과(교착 방지)", () => {
@@ -279,37 +258,12 @@ describe("검수 기록 Stop 게이트", () => {
             "1792852303-06a7",
             "Published"
         );
-        const base = { text: report, records: [] };
-        expect(judgeReviewGate({ ...base, entries: own, depth: 0 })).toBeNull();
-        expect(
-            judgeReviewGate({
-                ...base,
-                entries: read,
-                depth: 2,
-            })
-        ).toBeNull();
-        expect(
-            judgeReviewGate({ ...base, entries: read, depth: null })
-        ).toBeNull();
-        expect(judgeReviewGate({ ...base, entries: read, depth: 1 })).toContain(
-            "검수 기록이 없습니다"
-        );
-        expect(
-            judgeReviewGate({
-                text: "끝났습니다",
-                entries: read,
-                records: [],
-                depth: 0,
-            })
-        ).toBeNull();
-        expect(
-            judgeReviewGate({
-                ...base,
-                entries: read,
-                depth: 0,
-                stopHookActive: true,
-            })
-        ).toBeNull();
+        expect(gate({ entries: own })).toBeNull();
+        expect(gate({ depth: 2 })).toBeNull();
+        expect(gate({ depth: null })).toBeNull();
+        expect(gate({ depth: 1 })).toContain("검수 기록이 없습니다");
+        expect(gate({ text: "끝났습니다" })).toBeNull();
+        expect(gate({ stopHookActive: true })).toBeNull();
     });
 });
 

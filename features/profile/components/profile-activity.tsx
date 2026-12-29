@@ -34,15 +34,16 @@ export default function ProfileActivity({
     const locale = useLocale();
     const max = Math.max(0, ...activity.days.map((day) => day.count));
     const number = (value: number) => value.toLocaleString(locale);
+    const dayFormat = new Intl.DateTimeFormat(locale, {
+        timeZone: "UTC",
+        year: "numeric",
+        month: locale === "en" ? "short" : "numeric",
+        day: "numeric",
+    });
     const dateLabel = (date: string) =>
         locale === "ko"
             ? formatProfileDate(date, "ko", "", "UTC")
-            : new Intl.DateTimeFormat(locale, {
-                  timeZone: "UTC",
-                  year: "numeric",
-                  month: locale === "en" ? "short" : "numeric",
-                  day: "numeric",
-              }).format(new Date(`${date}T00:00:00Z`));
+            : dayFormat.format(new Date(`${date}T00:00:00Z`));
     const monthFormat = new Intl.DateTimeFormat(locale, {
         timeZone: "UTC",
         month: locale === "en" ? "short" : "long",

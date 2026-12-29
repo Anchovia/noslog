@@ -2,7 +2,6 @@
 
 import { ChevronDown, ChevronRight, Info } from "lucide-react";
 
-import type { MessageKey } from "@/components/i18n/locale-provider";
 import { useTranslations } from "@/components/i18n/locale-provider";
 import { BarListSkeleton } from "@/components/ui/bar-list";
 import Disclosure from "@/components/ui/disclosure";
@@ -14,21 +13,14 @@ import { PATTERN_AXES } from "@/features/music/schemas/community-schema";
 
 import ChartLeaderboard from "./chart-leaderboard";
 import { CommunityOpinionRowSkeleton } from "./community-opinion-row";
+import {
+    judgementLabels as detailJudgementLabels,
+    noteLabels,
+} from "./judgement-analysis";
 import { MusicRecordGuest } from "./music-record-panel";
 
 const noop = () => {};
-const judgements = [
-    ["judge_sjust", judgementLabels.sjust],
-    ["judge_just", judgementLabels.just],
-    ["judge_good", judgementLabels.good],
-    ["judge_miss", judgementLabels.miss],
-] as const;
-const noteLabels: MessageKey[] = [
-    "music.filter.standard",
-    "music.filter.tenuto",
-    "music.filter.glissando",
-    "music.filter.trill",
-];
+const judgements = Object.entries(detailJudgementLabels);
 const scopes = [
     { mode: "basic", goal: "s" },
     { mode: "basic", goal: "990k" },
@@ -200,7 +192,10 @@ function RecordLoading() {
                                         <dt>
                                             <span
                                                 className="nl-judgement-label"
-                                                data-judgement={key}
+                                                data-judgement={key.replace(
+                                                    "judge_",
+                                                    ""
+                                                )}
                                             >
                                                 {label}
                                             </span>
@@ -270,7 +265,10 @@ function RecordLoading() {
                                                 <dt>
                                                     <span
                                                         className="nl-judgement-label"
-                                                        data-judgement={key}
+                                                        data-judgement={key.replace(
+                                                            "judge_",
+                                                            ""
+                                                        )}
                                                     >
                                                         {label}
                                                     </span>

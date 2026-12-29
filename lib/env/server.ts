@@ -11,6 +11,18 @@ const postgresUrl = z.url().refine(
 
 const optionalSecret = z.string().trim().min(1).optional();
 
+const discordWebhookUrl = (name: string) =>
+    z
+        .url()
+        .refine(
+            (value) =>
+                /^https:\/\/(?:discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(
+                    value
+                ),
+            { message: `${name} must be a Discord webhook url` }
+        )
+        .optional();
+
 export const serverEnv = createEnv({
     server: {
         DATABASE_URL: postgresUrl,
@@ -41,30 +53,11 @@ export const serverEnv = createEnv({
         MUSECAT_REDIRECT_URI: z.url().optional(),
         MUSECAT_TOKEN_KEY: optionalSecret,
         // 공지, 이벤트, 공식 X 새 글을 자동으로 올릴 채널입니다. 비우면 그 채널에는 보내지 않습니다.
-        DISCORD_WEBHOOK_URL: z
-            .url()
-            .refine(
-                (value) =>
-                    /^https:\/\/(?:discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(
-                        value
-                    ),
-                { message: "DISCORD_WEBHOOK_URL must be a Discord webhook url" }
-            )
-            .optional(),
+        DISCORD_WEBHOOK_URL: discordWebhookUrl("DISCORD_WEBHOOK_URL"),
         // 운영자 전용 채널에 관리자가 처리할 일의 새 건을 알립니다. 형식은 위와 같고 비우면 보내지 않습니다.
-        DISCORD_ADMIN_WEBHOOK_URL: z
-            .url()
-            .refine(
-                (value) =>
-                    /^https:\/\/(?:discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(
-                        value
-                    ),
-                {
-                    message:
-                        "DISCORD_ADMIN_WEBHOOK_URL must be a Discord webhook url",
-                }
-            )
-            .optional(),
+        DISCORD_ADMIN_WEBHOOK_URL: discordWebhookUrl(
+            "DISCORD_ADMIN_WEBHOOK_URL"
+        ),
         X_CLIENT_ID: optionalSecret,
         X_CLIENT_SECRET: optionalSecret,
         X_TOKEN_KEY: optionalSecret,

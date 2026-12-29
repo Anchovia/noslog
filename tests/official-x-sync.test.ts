@@ -46,6 +46,12 @@ vi.mock("@/features/home/server/official-x-post-translation", () => ({
 }));
 import { syncOfficialXFeed } from "@/features/home/server/official-x-sync";
 
+const newPost = {
+    ...storedPost,
+    id: "2097492558306033740",
+    translations: null,
+};
+
 beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-09-19T00:17:00Z"));
@@ -117,12 +123,7 @@ describe("12-hour official news sync", () => {
         expect(translate).toHaveBeenCalledTimes(1);
     });
     it("saves the new raw post before translation, then persists translations", async () => {
-        const incoming = {
-            ...storedPost,
-            id: "2097492558306033740",
-            text: "new",
-            translations: null,
-        };
+        const incoming = { ...newPost, text: "new" };
         fetchLatest.mockResolvedValue(incoming);
         await expect(syncOfficialXFeed()).resolves.toEqual({
             status: "updated",
@@ -174,21 +175,13 @@ describe("12-hour official news sync", () => {
         expect(translate).not.toHaveBeenCalled();
     });
     it("does not translate or advance content after a raw DB write fails", async () => {
-        fetchLatest.mockResolvedValue({
-            ...storedPost,
-            id: "2097492558306033740",
-            translations: null,
-        });
+        fetchLatest.mockResolvedValue(newPost);
         updateMany.mockRejectedValue(new Error("DB unavailable"));
         await expect(syncOfficialXFeed()).rejects.toThrow("DB unavailable");
         expect(translate).not.toHaveBeenCalled();
     });
     it("rejects a stale worker whose claim is no longer current", async () => {
-        fetchLatest.mockResolvedValue({
-            ...storedPost,
-            id: "2097492558306033740",
-            translations: null,
-        });
+        fetchLatest.mockResolvedValue(newPost);
         updateMany.mockResolvedValue({ count: 0 });
         await expect(syncOfficialXFeed()).rejects.toThrow("ownership lost");
         expect(translate).not.toHaveBeenCalled();
@@ -203,11 +196,7 @@ describe("12-hour official news sync", () => {
     });
     it("can persist raw news with no Gemini key and translate in a later run", async () => {
         env.GEMINI_API_KEY = undefined;
-        fetchLatest.mockResolvedValue({
-            ...storedPost,
-            id: "2097492558306033740",
-            translations: null,
-        });
+        fetchLatest.mockResolvedValue(newPost);
         expect(await syncOfficialXFeed()).toEqual({ status: "updated" });
         expect(translate).not.toHaveBeenCalled();
         expect(updateMany).toHaveBeenCalledTimes(1);

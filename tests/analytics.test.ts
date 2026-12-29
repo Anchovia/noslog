@@ -96,6 +96,9 @@ describe("통계 경로 묶음", () => {
         expect(apiRouteFromPath("/api/profiles/7/plays")).toBe(
             "/api/profiles/[id]/plays"
         );
+        expect(apiRouteFromPath("/api/profiles/7/records")).toBe(
+            "/api/profiles/[id]/records"
+        );
         expect(apiRouteFromPath("/api/tiers/basic-s/bands/12")).toBe(
             "/api/tiers/[slug]/bands/[bandId]"
         );
@@ -128,7 +131,6 @@ describe("통계 경로 묶음", () => {
 
 describe("방문·API 기록", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         vi.stubEnv("ANALYTICS_FORCE", "true");
         mocks.executeRaw.mockResolvedValue(1);
         mocks.queryRaw.mockResolvedValue([{ salt: "day-salt" }]);

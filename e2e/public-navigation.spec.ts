@@ -1,10 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import {
-    expectNoHorizontalOverflow,
-    expectPageLoaded,
-    headerMenuCopy,
-} from "./helpers";
+import { expectNoHorizontalOverflow, expectPageLoaded } from "./helpers";
 
 const publicRoutes = [
     { label: "악곡", path: "/ko/music", heading: "악곡" },
@@ -24,13 +20,12 @@ test("헤더에서 주요 공개 페이지로 이동한다", async ({ page }) =>
 
     const banner = page.getByRole("banner");
     await expect(banner.getByRole("link", { name: "로그인" })).toBeVisible();
-    const copy = headerMenuCopy(page, "ko");
+    const openMenu = banner.getByRole("button", { name: "전체 메뉴 열기" });
     for (const route of publicRoutes) {
-        // 넓은 화면은 헤더에 주요 메뉴가 나란히 놓이고 그보다 좁은 폭은 햄버거 메뉴 안에 들어갑니다.
-        if (!copy.wide)
-            await banner.getByRole("button", { name: copy.open }).click();
+        // 좁은 폭이라 주요 메뉴가 햄버거 메뉴 안에 들어 있습니다.
+        await openMenu.click();
         const navigation = banner.getByRole("navigation", {
-            name: copy.wide ? "주요 메뉴" : copy.menu,
+            name: "전체 메뉴",
         });
         await expect(navigation).toBeVisible();
         await navigation
@@ -42,9 +37,7 @@ test("헤더에서 주요 공개 페이지로 이동한다", async ({ page }) =>
         ).toBeVisible();
         await expectPageLoaded(page);
         await expectNoHorizontalOverflow(page);
-        await expect(
-            banner.getByRole("button", { name: copy.open })
-        ).toBeVisible();
+        await expect(openMenu).toBeVisible();
     }
 });
 

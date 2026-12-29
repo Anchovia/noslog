@@ -48,8 +48,6 @@ export interface MyChartDraft {
     status: ChartDraftStatus;
     version: number;
     document: ChartDocument;
-    baseRevision: number | null;
-    submittedAt: string | null;
     updatedAt: string;
 }
 
@@ -59,8 +57,6 @@ export function toMyDraft(row: {
     status: string;
     version: number;
     content: Prisma.JsonValue;
-    baseRevision: number | null;
-    submittedAt: Date | null;
     updatedAt: Date;
 }): MyChartDraft | null {
     const document = userDraftDocumentSchema.safeParse(row.content);
@@ -71,8 +67,6 @@ export function toMyDraft(row: {
         status: row.status as ChartDraftStatus,
         version: row.version,
         document: document.data,
-        baseRevision: row.baseRevision,
-        submittedAt: row.submittedAt?.toISOString() ?? null,
         updatedAt: row.updatedAt.toISOString(),
     };
 }
@@ -85,8 +79,6 @@ export const draftSelect = {
     status: true,
     version: true,
     content: true,
-    baseRevision: true,
-    submittedAt: true,
     updatedAt: true,
 } as const;
 

@@ -1,5 +1,22 @@
 import type { Locale } from "@/lib/i18n/routing";
 
+// 날짜 형식기는 만드는 비용이 커서 옵션 조합마다 하나만 만듭니다. 시간대는 모두 서울입니다.
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+function seoulFormatter(locale: string, options: Intl.DateTimeFormatOptions) {
+    // 값이 undefined인 옵션은 JSON에서 빠지므로 연도를 뺀 형식은 따로 담깁니다.
+    const key = `${locale}:${JSON.stringify(options)}`;
+    let formatter = formatters.get(key);
+    if (!formatter) {
+        formatter = new Intl.DateTimeFormat(locale, {
+            timeZone: "Asia/Seoul",
+            ...options,
+        });
+        formatters.set(key, formatter);
+    }
+    return formatter;
+}
+
 export function formatProfilePlayTime(source: string | null, locale: Locale) {
     if (!source) return null;
     // 북마클릿이 가져온 최근 플레이는 YYYY/MM/DD HH:mm 꼴이라 빗금 날짜를 ISO로 바꿔야 읽힙니다.
@@ -16,8 +33,7 @@ export function formatProfilePlayTime(source: string | null, locale: Locale) {
     );
     if (!Number.isFinite(date.getTime()))
         return { label: source, dateTime: undefined };
-    const parts = new Intl.DateTimeFormat(locale, {
-        timeZone: "Asia/Seoul",
+    const parts = seoulFormatter(locale, {
         month: locale === "en" ? "short" : "numeric",
         day: "numeric",
         hour: "2-digit",
@@ -48,13 +64,9 @@ export function formatProfileRecordDate(
     if (!time?.dateTime) return time;
     const date = new Date(time.dateTime);
     const year = (value: Date) =>
-        new Intl.DateTimeFormat("en", {
-            timeZone: "Asia/Seoul",
-            year: "numeric",
-        }).format(value);
+        seoulFormatter("en", { year: "numeric" }).format(value);
     if (locale === "ko") {
-        const parts = new Intl.DateTimeFormat("ko-KR", {
-            timeZone: "Asia/Seoul",
+        const parts = seoulFormatter("ko-KR", {
             year: "numeric",
             month: "2-digit",
             day: "2-digit",
@@ -72,8 +84,7 @@ export function formatProfileRecordDate(
     }
     return {
         dateTime: time.dateTime,
-        label: new Intl.DateTimeFormat(locale, {
-            timeZone: "Asia/Seoul",
+        label: seoulFormatter(locale, {
             year: year(date) === year(now) ? undefined : "numeric",
             month: locale === "en" ? "short" : "numeric",
             day: "numeric",

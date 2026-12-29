@@ -184,15 +184,19 @@ export function buildPreviewNote({
     const lane = clampChartLane(firstLane, width);
     const endLane = clampChartLane(lastLane, width);
 
+    const base = {
+        id: "preview",
+        type: tool,
+        hand,
+        tick: startTick,
+        durationTicks,
+        lane,
+        width,
+    };
+
     if (tool === "trill") {
         return {
-            id: "preview",
-            type: tool,
-            hand,
-            tick: startTick,
-            durationTicks,
-            lane,
-            width,
+            ...base,
             pairLane:
                 endLane === lane
                     ? clampChartLane(lane + width, width)
@@ -204,13 +208,7 @@ export function buildPreviewNote({
     }
 
     return {
-        id: "preview",
-        type: tool,
-        hand,
-        tick: startTick,
-        durationTicks,
-        lane,
-        width,
+        ...base,
         glissandoSnapDivisor: tool === "glissando" ? snapDivisor : undefined,
         points:
             tool === "glissando" && endLane !== lane
@@ -285,12 +283,9 @@ export function buildResizedNote(
     return {
         ...note,
         durationTicks,
-        points: note.points
-            .filter((point) => point.tickOffset <= durationTicks)
-            .map((point) => ({
-                ...point,
-                tickOffset: Math.min(point.tickOffset, durationTicks),
-            })),
+        points: note.points.filter(
+            (point) => point.tickOffset <= durationTicks
+        ),
     };
 }
 

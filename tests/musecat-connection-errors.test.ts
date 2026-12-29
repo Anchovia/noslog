@@ -115,7 +115,6 @@ function activeRow(overrides: Record<string, unknown> = {}) {
 }
 
 beforeEach(() => {
-    vi.clearAllMocks();
     vi.unstubAllGlobals();
     mocks.session = { id: 9, save: vi.fn() };
     mocks.row = null;

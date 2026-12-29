@@ -24,23 +24,15 @@ import {
     DASHBOARD_RANGES,
     type DashboardMetric,
     type DashboardRange,
+    orderTodo,
+    shiftKey,
+    shortDate,
+    toDashboardRows,
 } from "@/features/admin/dashboard-params";
 import type {
     AdminDashboardData,
     DashboardRow,
 } from "@/features/admin/server/admin-dashboard-service";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-function shortDate(key: string) {
-    return `${Number(key.slice(5, 7))}/${Number(key.slice(8, 10))}`;
-}
-
-function shiftKey(key: string, days: number) {
-    return new Date(Date.parse(`${key}T00:00:00Z`) + days * DAY_MS)
-        .toISOString()
-        .slice(0, 10);
-}
 
 const UNITS: Record<DashboardMetric, string> = {
     visitors: "명",
@@ -201,10 +193,7 @@ function ActiveUsers({ active }: { active: AdminDashboardData["active"] }) {
 
 // 처리할 일(Nova)은 종류, 대기 건수, 점 세 개 메뉴로 이룹니다. 이름을 누르면 그 탭 목록으로 갑니다.
 function TodoTable({ todo }: { todo: AdminDashboardData["todo"] }) {
-    const rows = [
-        ...todo.filter((item) => item.count > 0),
-        ...todo.filter((item) => item.count === 0),
-    ];
+    const rows = orderTodo(todo);
     return (
         <AdminCard>
             <AdminCardHead level="h2" title="처리할 일" />
@@ -383,12 +372,7 @@ export default function AdminDashboard({ data }: { data: AdminDashboardData }) {
                                 </h2>
                             </div>
                             <CountList
-                                rows={data.funnel.map((step) => ({
-                                    key: step.label,
-                                    label: step.label,
-                                    detail: "",
-                                    count: step.count,
-                                }))}
+                                rows={toDashboardRows(data.funnel)}
                                 empty="기간에 가입한 사람이 없습니다."
                             />
                             <p className="nl-metadata nl-muted">
@@ -418,10 +402,7 @@ export default function AdminDashboard({ data }: { data: AdminDashboardData }) {
                                 </span>
                             </p>
                             <CountList
-                                rows={data.contributions.map((row) => ({
-                                    ...row,
-                                    detail: "",
-                                }))}
+                                rows={toDashboardRows(data.contributions)}
                                 empty="기록 없음"
                             />
                             <p className="nl-metadata nl-muted">

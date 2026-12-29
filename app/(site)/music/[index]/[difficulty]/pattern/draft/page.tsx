@@ -8,6 +8,9 @@ import { localizePath } from "@/lib/i18n/routing";
 import { getServerI18n } from "@/lib/i18n/server";
 import getSession from "@/lib/session";
 
+// 자동 저장은 화면 캐시를 비우지 않아, 링크로 돌아올 때마다 최신 초안을 다시 받습니다.
+export const unstable_dynamicStaleTime = 0;
+
 export async function generateMetadata() {
     const { t } = await getServerI18n();
     return {

@@ -27,9 +27,6 @@
     background: var(--nl-track);
     overflow: hidden;
 }
-.noslog-ui .nl-bar-list .nl-bar-list__track {
-    background: var(--nl-track);
-}
 .noslog-ui .nl-bar-list .nl-bar-list__track--steps {
     display: grid;
     grid-auto-flow: column;

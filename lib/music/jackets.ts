@@ -1,7 +1,9 @@
-import localJacketIndexes from "@/lib/generated/music-jacket-indexes.json";
+import localJacketKeys from "@/lib/generated/music-jacket-indexes.json";
 import { musicJacketFallbackUrls } from "@/lib/music/jacket-fallback-urls";
 
-const localJacketIndexSet = new Set<string>(localJacketIndexes);
+// 생성 목록은 곡 번호의 앞 8자만 담습니다. 겹치면 생성 스크립트가 실패합니다.
+const LOCAL_JACKET_KEY_LENGTH = 8;
+const localJacketKeySet = new Set<string>(localJacketKeys);
 
 function normalizeJacketUrl(url: string) {
     return url.replace(/^http:\/\//, "https://");
@@ -9,7 +11,9 @@ function normalizeJacketUrl(url: string) {
 
 export function getLocalJacketUrl(index: string) {
     // 로컬 자켓은 WebP(긴 변 512px)이며 scripts/convert-music-jackets.mjs가 만듭니다.
-    return localJacketIndexSet.has(index) ? `/bg/${index}.webp` : null;
+    return localJacketKeySet.has(index.slice(0, LOCAL_JACKET_KEY_LENGTH))
+        ? `/bg/${index}.webp`
+        : null;
 }
 
 /**

@@ -48,9 +48,17 @@ import {
     AdminDashboardTrend,
 } from "@/features/admin/components/admin-dashboard-metric";
 
+const hourly = [
+    {
+        hour: "00",
+        label: "0시",
+        values: { pageviews: 9, signups: 2, syncs: 5 },
+        future: false,
+    },
+];
+
 describe("dashboard metric navigation", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.params = new URLSearchParams("range=7d&metric=visitors");
     });
     afterEach(() => vi.unstubAllGlobals());
@@ -143,14 +151,6 @@ describe("dashboard metric navigation", () => {
     });
 
     it("draws today's hourly bars for the selected metric in its own color", () => {
-        const hourly = [
-            {
-                hour: "00",
-                label: "0시",
-                values: { pageviews: 9, signups: 2, syncs: 5 },
-                future: false,
-            },
-        ];
         for (const [metric, label] of [
             ["pageviews", "페이지뷰"],
             ["signups", "가입"],
@@ -180,14 +180,7 @@ describe("dashboard metric navigation", () => {
             createElement(AdminDashboardTrend, {
                 range: "today",
                 initialMetric: "visitors",
-                hourly: [
-                    {
-                        hour: "00",
-                        label: "0시",
-                        values: { pageviews: 9, signups: 2, syncs: 5 },
-                        future: false,
-                    },
-                ],
+                hourly,
                 series: [],
             })
         );

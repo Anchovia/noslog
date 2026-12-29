@@ -171,7 +171,7 @@ export default function PlayerRankingRow({
                     <CountryMarker country={row.country} />
                     <IntentLink
                         href={`${localizePath(`/profile/${row.id}`, locale)}?mode=${query.mode}`}
-                        className="nl-player-row__link nl-link nl-emphasis-label"
+                        className="nl-player-row__link nl-truncate nl-link nl-emphasis-label"
                         title={name}
                     >
                         {name}
@@ -214,7 +214,7 @@ export function PlayerRankingRowSkeleton() {
                         <span className="nl-skeleton" />
                     </span>
                     <SkeletonText
-                        className="nl-player-row__link nl-emphasis-label"
+                        className="nl-player-row__link nl-truncate nl-emphasis-label"
                         sample="NosLogUser"
                     />
                 </div>

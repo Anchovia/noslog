@@ -23,9 +23,9 @@ import { sendAnalytics } from "@/lib/analytics-client";
 import { readTokenPixels } from "@/lib/design-tokens";
 
 type KakaoApi = Awaited<ReturnType<typeof loadKakaoMaps>>;
-type MappedArcade = PublicArcade & { latitude: number; longitude: number };
+type MappedArcade = ArcadeMapPin & { latitude: number; longitude: number };
 
-function hasCoordinates(item: PublicArcade): item is MappedArcade {
+function hasCoordinates(item: ArcadeMapPin): item is MappedArcade {
     return item.latitude !== null && item.longitude !== null;
 }
 
@@ -35,8 +35,10 @@ import {
     clusterDiameter,
     groupMapPoints,
 } from "@/features/arcades/arcade-map-symbols";
-import type { PublicArcade } from "@/features/arcades/schemas/public-arcade-schema";
-import type { ArcadeBounds } from "@/features/arcades/types/arcade-geography";
+import type {
+    ArcadeBounds,
+    ArcadeMapPin,
+} from "@/features/arcades/types/arcade-geography";
 
 // 핀 하나의 SVG이며 lucide map-pin 기하(24 상자)를 씁니다. 채움 핀이라 아이콘 스트로크 규칙 밖입니다.
 const CLUSTER_LIST_LIMIT = 5;
@@ -65,14 +67,13 @@ export default function ArcadeDiscoveryMap({
     focusLevel = 5,
     focusRequest = null,
     wheelZoom = false,
-    onCenterChange,
     centerRequest = null,
     locate,
     labels = false,
     onBackgroundClick,
 }: {
     appKey: string;
-    arcades: PublicArcade[];
+    arcades: ArcadeMapPin[];
     selectedId: number | null;
     /** 목록 카드에 올리거나 키 포커스한 동안만 강조하는 핀입니다. 흰 핀과 이름 판을 맨 위에 두고 크기는 그대로 둡니다. */
     highlightedId?: number | null;
@@ -87,8 +88,6 @@ export default function ArcadeDiscoveryMap({
     focusRequest?: { id: number; seq: number } | null;
     /** 마우스 휠 확대와 축소를 켭니다. 지도 전용 영역(목록 페이지)에서만 켜고, 페이지 흐름에 끼인 지도는 스크롤이 걸려 끕니다. */
     wheelZoom?: boolean;
-    /** 지도 중심이 멈출 때마다 부릅니다(뮤즈캣 목록의 지도에서 고를 때 씁니다). */
-    onCenterChange?: (center: { latitude: number; longitude: number }) => void;
     /** 이 좌표로 옮기라는 요청입니다(주소 검색 결과). seq가 바뀔 때마다 한 번 처리합니다. */
     centerRequest?: { latitude: number; longitude: number; seq: number } | null;
     /**
@@ -117,11 +116,6 @@ export default function ArcadeDiscoveryMap({
     const renderRef = useRef<(() => void) | null>(null);
     const selectionRef = useRef<(() => void) | null>(null);
     const highlightRef = useRef<(() => void) | null>(null);
-    // 지도 중심이 멈출 때 알립니다(뮤즈캣 목록의 지도에서 고를 때). 지도 만드는 효과 안에서 부릅니다.
-    const centerChanged = useEffectEvent(
-        (center: { latitude: number; longitude: number }) =>
-            onCenterChange?.(center)
-    );
     const [state, setState] = useState<"loading" | "ready" | "error">(
         "loading"
     );
@@ -448,16 +442,8 @@ export default function ArcadeDiscoveryMap({
                 const settle = () => {
                     programmaticMove.current = false;
                 };
-                const reportCenter = () => {
-                    const center = map.getCenter();
-                    centerChanged({
-                        latitude: center.getLat(),
-                        longitude: center.getLng(),
-                    });
-                };
                 api.maps.event.addListener(map, "idle", render);
                 api.maps.event.addListener(map, "idle", settle);
-                api.maps.event.addListener(map, "idle", reportCenter);
                 api.maps.event.addListener(map, "dragend", markBounds);
                 api.maps.event.addListener(map, "click", backgroundClick);
                 api.maps.event.addListener(map, "zoom_changed", markBounds);
@@ -478,7 +464,6 @@ export default function ArcadeDiscoveryMap({
                     observer.disconnect();
                     api.maps.event.removeListener(map, "idle", render);
                     api.maps.event.removeListener(map, "idle", settle);
-                    api.maps.event.removeListener(map, "idle", reportCenter);
                     api.maps.event.removeListener(map, "dragend", markBounds);
                     api.maps.event.removeListener(
                         map,

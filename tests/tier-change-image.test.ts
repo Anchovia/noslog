@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { attachTierChangeImage } from "@/features/announcements/lib/attach-tier-change-image";
+import { attachAnnouncementImage } from "@/features/announcements/lib/attach-tier-change-image";
 import {
     appendTierChangeImage,
     layoutTierChangeImage,
@@ -153,10 +153,9 @@ describe("generated image attachment", () => {
                 })
         );
         const contents = { ko: "첫 본문", ja: "別の本文" };
-        const attach = attachTierChangeImage({
+        const attach = attachAnnouncementImage({
             file,
-            data,
-            locale: "ko",
+            alt: tierChangeImageAlt(data, "ko"),
             upload,
             getContent: () => contents.ko,
             setContent: (next) => {
@@ -174,10 +173,9 @@ describe("generated image attachment", () => {
         const setContent = vi.fn();
         const upload = vi.fn().mockRejectedValue(new Error("업로드 실패"));
         await expect(
-            attachTierChangeImage({
+            attachAnnouncementImage({
                 file,
-                data,
-                locale: "ko",
+                alt: tierChangeImageAlt(data, "ko"),
                 upload,
                 getContent: () => "본문",
                 setContent,
@@ -186,10 +184,9 @@ describe("generated image attachment", () => {
         expect(setContent).not.toHaveBeenCalled();
         upload.mockClear();
         await expect(
-            attachTierChangeImage({
+            attachAnnouncementImage({
                 file,
-                data,
-                locale: "ko",
+                alt: tierChangeImageAlt(data, "ko"),
                 upload,
                 getContent: () => "a".repeat(ANNOUNCEMENT_CONTENT_MAX_LENGTH),
                 setContent,

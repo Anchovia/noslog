@@ -67,7 +67,8 @@ async function addMessage(
     source: SocialSource,
     sourceId: string,
     planned: PlannedMessage,
-    postData: { deletedAt: Date | null } | null
+    // 생략하면 이미 있는 글의 deletedAt은 그대로 둡니다.
+    deletedAt?: Date | null
 ) {
     const post = await tx.socialPost.upsert({
         where: {
@@ -81,9 +82,9 @@ async function addMessage(
             source,
             sourceId,
             channel: planned.channel,
-            deletedAt: postData?.deletedAt ?? null,
+            deletedAt: deletedAt ?? null,
         },
-        update: postData ? { deletedAt: postData.deletedAt } : {},
+        update: { deletedAt },
         select: { id: true },
     });
     await tx.socialOutboxMessage.create({
@@ -113,39 +114,21 @@ export async function enqueueSocialPublish(
             },
             select: { deletedAt: true },
         });
+        let action: SocialAction;
         if (source === "official_x") {
             // 공식 X 새 글은 같은 글을 두 번 올리지 않습니다.
             if (existing) continue;
-            await addMessage(
-                tx,
-                source,
-                sourceId,
-                {
-                    channel,
-                    action: channel === "x" ? "repost" : "create",
-                    payload: content,
-                },
-                null
-            );
-            continue;
-        }
-        if (!existing || existing.deletedAt) {
-            await addMessage(
-                tx,
-                source,
-                sourceId,
-                { channel, action: "create", payload: content },
-                { deletedAt: null }
-            );
-        } else if (channel === "discord") {
-            await addMessage(
-                tx,
-                source,
-                sourceId,
-                { channel, action: "update", payload: content },
-                null
-            );
-        }
+            action = channel === "x" ? "repost" : "create";
+        } else if (!existing || existing.deletedAt) action = "create";
+        else if (channel === "discord") action = "update";
+        else continue;
+        await addMessage(
+            tx,
+            source,
+            sourceId,
+            { channel, action, payload: content },
+            action === "create" ? null : undefined
+        );
     }
 }
 
@@ -168,7 +151,7 @@ export async function enqueueSocialRemoval(
             source,
             sourceId,
             { channel, action: "delete", payload: {} },
-            { deletedAt: new Date() }
+            new Date()
         );
     }
 }

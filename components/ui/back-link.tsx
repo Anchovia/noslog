@@ -8,26 +8,14 @@ import IntentLink from "@/components/ui/intent-link";
 export default function BackLink({
     href,
     children,
-    plain = false,
 }: {
     href: string;
     children: ReactNode;
-    /** 클라이언트 라우팅 없이 전체 이동해야 할 때 씁니다(`<a>`). */
-    plain?: boolean;
 }) {
-    const props = {
-        href,
-        className: "nl-back-link nl-control nl-muted",
-    };
-    const content = (
-        <>
+    return (
+        <IntentLink href={href} className="nl-back-link nl-control nl-muted">
             <ChevronLeft aria-hidden />
             {children}
-        </>
-    );
-    return plain ? (
-        <a {...props}>{content}</a>
-    ) : (
-        <IntentLink {...props}>{content}</IntentLink>
+        </IntentLink>
     );
 }

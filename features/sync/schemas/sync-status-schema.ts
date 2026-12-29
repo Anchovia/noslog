@@ -33,11 +33,6 @@ const syncAttemptSchema = z.object({
 export const syncStatusSchema = z.object({
     observedAt: z.string().datetime(),
     attempts: z.array(syncAttemptSchema).max(5),
-    coverage: z.object({
-        played: z.number().int().nonnegative(),
-        judgement: z.number().int().nonnegative(),
-        timing: z.number().int().nonnegative(),
-    }),
     firstFullImport: z.boolean(),
     previews: z
         .array(

@@ -13,11 +13,7 @@ import type {
     BingoMission,
 } from "@/features/bingos/schemas/public-bingo-schema";
 
-export function useBingoProgress(
-    bingo: BingoDetail,
-    saveAction = setBingoCellCompletion,
-    resetAction = resetBingoProgress
-) {
+export function useBingoProgress(bingo: BingoDetail) {
     const locale = useLocale();
     const t = useTranslations();
     const [completed, setCompleted] = useState(
@@ -38,9 +34,6 @@ export function useBingoProgress(
     } | null>(null);
     const [message, setMessage] = useState("");
     const [selected, setSelected] = useState<number | null>(null);
-    const [filter, setFilter] = useState<
-        "all" | "incomplete" | "completed" | "chance"
-    >("all");
     const progress = useMemo(
         () =>
             getBingoProgress(
@@ -51,23 +44,10 @@ export function useBingoProgress(
             ),
         [bingo.cells, completed]
     );
-    const filtered = bingo.cells.filter(
-        (cell) =>
-            filter === "all" ||
-            (filter === "completed"
-                ? completed.has(cell.id)
-                : filter === "incomplete"
-                  ? !completed.has(cell.id)
-                  : progress.richPositions.has(cell.position))
-    );
 
     // 칸이나 행을 선택하면 제자리 상세 카드의 내용만 바꿉니다. 스크롤하지 않습니다.
     function select(cell: BingoMission) {
         setSelected(cell.id);
-    }
-    // 넓은 화면 오른쪽 상세의 닫기는 선택만 풉니다(체크는 바꾸지 않습니다)
-    function clearSelection() {
-        setSelected(null);
     }
     const linePositions = useMemo(
         () => new Set(progress.completedLinePositions.flat()),
@@ -93,10 +73,12 @@ export function useBingoProgress(
             else updated.delete(cellId);
             return updated;
         });
-        const result = await saveAction(cellId, next, locale).catch(() => ({
-            success: false as const,
-            message: t("bingo.saveError"),
-        }));
+        const result = await setBingoCellCompletion(cellId, next, locale).catch(
+            () => ({
+                success: false as const,
+                message: t("bingo.saveError"),
+            })
+        );
         pendingRef.current.delete(cellId);
         setPending(new Set(pendingRef.current));
         if (!result.success) {
@@ -122,10 +104,12 @@ export function useBingoProgress(
         resettingRef.current = true;
         setResetting(true);
         setResetError("");
-        const response = await resetAction(bingo.id, locale).catch(() => ({
-            success: false as const,
-            message: t("bingo.resetError"),
-        }));
+        const response = await resetBingoProgress(bingo.id, locale).catch(
+            () => ({
+                success: false as const,
+                message: t("bingo.resetError"),
+            })
+        );
         resettingRef.current = false;
         setResetting(false);
         if (!response.success) {
@@ -147,15 +131,10 @@ export function useBingoProgress(
         pending,
         failed,
         message,
-        selected,
         selectedCell: bingo.cells.find((cell) => cell.id === selected) ?? null,
-        filter,
-        filtered,
         progress,
         linePositions,
         select,
-        clearSelection,
         save,
-        setFilter,
     };
 }

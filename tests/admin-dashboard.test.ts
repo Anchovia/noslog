@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
     requireAdmin: vi.fn(),
     queryRaw: vi.fn(),
     userFindMany: vi.fn(),
+    userCount: vi.fn(),
     syncFindMany: vi.fn(),
     syncCount: vi.fn(),
     submissionCount: vi.fn(),
@@ -26,7 +27,7 @@ vi.mock("@/lib/admin", () => ({ requireAdmin: mocks.requireAdmin }));
 vi.mock("@/lib/db", () => ({
     default: {
         $queryRaw: mocks.queryRaw,
-        user: { findMany: mocks.userFindMany },
+        user: { findMany: mocks.userFindMany, count: mocks.userCount },
         communityChartEvaluation: {
             count: mocks.communityEvaluationCount,
             groupBy: mocks.evaluationGroupBy,
@@ -65,7 +66,6 @@ const NOW = new Date("2026-10-13T03:00:00Z");
 
 describe("관리자 대시보드", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1, role: "admin" });
         mocks.queryRaw.mockResolvedValue([
             { date: "2026-10-13", kind: "visitors", key: "", count: 5 },
@@ -93,16 +93,11 @@ describe("관리자 대시보드", () => {
                 {
                     id: 1,
                     profileCompletedAt: new Date("2026-10-12T01:10:00Z"),
-                    dataSyncs: [{ id: 1 }],
-                    playData: [{ id: 1 }],
                 },
-                {
-                    id: 2,
-                    profileCompletedAt: null,
-                    dataSyncs: [],
-                    playData: [],
-                },
+                { id: 2, profileCompletedAt: null },
             ]);
+        // 연동한 가입자와 기록이 있는 가입자 순서로 셉니다.
+        mocks.userCount.mockResolvedValueOnce(1).mockResolvedValueOnce(1);
         mocks.syncFindMany.mockResolvedValue([
             {
                 userId: 7,

@@ -4,7 +4,6 @@ import { timingSafeEqual } from "node:crypto";
 
 import type { OAuthScope } from "@/features/partner/server/oauth-authorize";
 import { getClientName } from "@/features/partner/server/oauth-client-service";
-import type { PartnerShareItemName } from "@/features/partner/server/partner-outbox";
 import db from "@/lib/db";
 import getSession from "@/lib/session";
 
@@ -25,7 +24,6 @@ type ConsentPageData =
           userName: string;
           userAvatar: string | null;
           wantsRecords: boolean;
-          initialItems: PartnerShareItemName[];
           scoresPrivate: boolean;
           activityPrivate: boolean;
       };
@@ -85,8 +83,6 @@ export async function getConsentPageData(
         wantsRecords: (pending.scopes as OAuthScope[]).includes(
             "nostalgia:read"
         ),
-        // 처음이든 다시 묻든 모두 해제합니다. 동의는 매번 직접 고른 것만 받습니다(법과 GDPR 기준)
-        initialItems: [],
         scoresPrivate: user.hidePlayScores,
         activityPrivate: user.hidePlayActivity,
     };

@@ -2,6 +2,7 @@ import "server-only";
 
 import { Prisma } from "@prisma/client";
 import { revalidatePath, unstable_cache, updateTag } from "next/cache";
+import { cache } from "react";
 
 import {
     adjacentEvents,
@@ -77,19 +78,30 @@ const queryPublished = unstable_cache(
                 publishedEndsAt: true,
                 publishedBannerUrl: true,
                 publishedAt: true,
+                authorId: true,
                 author: { select: { username: true } },
             },
         }),
-    ["community-events-v1"],
+    ["community-events-v2"],
     { tags: [CACHE_TAGS.events], revalidate: PUBLIC_DATA_REVALIDATE_SECONDS }
 );
+
+// 상세는 메타데이터, 본문, 작성자 확인이 같은 목록을 써서 한 요청에서 캐시를 한 번만 읽습니다.
+const readPublished = cache(() => queryPublished());
+
+/** 공개한 이벤트의 작성자인지 확인합니다. 작성자 번호는 화면에 내보내는 값에 싣지 않습니다. */
+export async function isPublishedEventAuthor(userId: number, id: number) {
+    return (await readPublished()).some(
+        (record) => record.id === id && record.authorId === userId
+    );
+}
 
 async function publishedEvents() {
     const now = new Date();
     // unstable_cache를 거치면 Date가 ISO 문자열로 돌아옵니다. 다시 Date로 바꿔 줍니다.
     const date = (value: Date | string | null) =>
         value === null ? null : new Date(value);
-    return (await queryPublished()).flatMap((record) => {
+    return (await readPublished()).flatMap((record) => {
         const event = publicEvent(
             {
                 ...record,
@@ -199,6 +211,18 @@ export async function getOwnEvent(userId: number, id: number) {
             submittedAt: true,
         },
     });
+}
+
+// 작성자 배너 폴더의 파일이고 where에 걸리는 글이 없을 때만 지웁니다.
+// deleteBlobIfOwned는 저장소 안 파일이면 무엇이든 지우므로 폴더를 먼저 확인합니다.
+async function deleteUnusedBanner(
+    url: string,
+    authorId: number,
+    where: Prisma.CommunityEventWhereInput
+) {
+    if (!(await isValidImageBlob(url, bannerPrefix(authorId)))) return;
+    if (!(await db.communityEvent.count({ where })))
+        await deleteBlobIfOwned(url);
 }
 
 function localeFrom(formData: FormData): Locale {
@@ -330,21 +354,11 @@ export async function saveEvent(
             if (failed) throw new PollSaveAbort(failed);
             return row;
         });
-        // 바꾼 배너의 옛 파일은 작성자 폴더의 파일이고 공개판이 쓰고 있지 않을 때만 지웁니다
-        // (deleteBlobIfOwned는 저장소 안 파일이면 무엇이든 지우므로 폴더를 먼저 확인합니다).
-        if (
-            existing?.bannerUrl &&
-            existing.bannerUrl !== bannerUrl &&
-            (await isValidImageBlob(
-                existing.bannerUrl,
-                bannerPrefix(writer.userId)
-            ))
-        ) {
-            const inUse = await db.communityEvent.count({
-                where: { publishedBannerUrl: existing.bannerUrl },
+        // 바꾼 배너의 옛 파일은 공개판이 쓰고 있지 않을 때만 지웁니다.
+        if (existing?.bannerUrl && existing.bannerUrl !== bannerUrl)
+            await deleteUnusedBanner(existing.bannerUrl, writer.userId, {
+                publishedBannerUrl: existing.bannerUrl,
             });
-            if (!inUse) await deleteBlobIfOwned(existing.bannerUrl);
-        }
         invalidateEvents();
         return {
             success: true,
@@ -436,11 +450,9 @@ export async function requestEventImageUpload(
 export async function discardEventBanner(url: string) {
     const writer = await getEventWriter();
     if (!writer.userId || !url) return;
-    if (!(await isValidImageBlob(url, bannerPrefix(writer.userId)))) return;
-    const inUse = await db.communityEvent.count({
-        where: { OR: [{ bannerUrl: url }, { publishedBannerUrl: url }] },
+    await deleteUnusedBanner(url, writer.userId, {
+        OR: [{ bannerUrl: url }, { publishedBannerUrl: url }],
     });
-    if (!inUse) await deleteBlobIfOwned(url);
 }
 
 // 작성자 삭제는 상태와 관계없이 자기 글을 지웁니다. 공개 중이면 목록과 홈에서도 바로 사라집니다.
@@ -468,16 +480,10 @@ export async function deleteOwnEvent(
         const files = [
             ...new Set([event.bannerUrl, event.publishedBannerUrl]),
         ].filter((url): url is string => Boolean(url));
-        for (const url of files) {
-            if (!(await isValidImageBlob(url, bannerPrefix(session.id))))
-                continue;
-            const inUse = await db.communityEvent.count({
-                where: {
-                    OR: [{ bannerUrl: url }, { publishedBannerUrl: url }],
-                },
+        for (const url of files)
+            await deleteUnusedBanner(url, session.id, {
+                OR: [{ bannerUrl: url }, { publishedBannerUrl: url }],
             });
-            if (!inUse) await deleteBlobIfOwned(url);
-        }
         invalidateEvents();
         dispatchSocialAfterResponse();
         return { success: true, message: t("events.delete.done") };

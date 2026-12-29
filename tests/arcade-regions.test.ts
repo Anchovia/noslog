@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-    getStoredArcadeRegion,
     inferLegacyArcadeRegion,
     isArcadeRegion,
 } from "@/features/arcades/arcade-regions";
@@ -12,12 +11,6 @@ describe("오락실 지역", () => {
         expect(isArcadeRegion("충남")).toBe(true);
         expect(isArcadeRegion("기타")).toBe(true);
         expect(isArcadeRegion("은평구")).toBe(false);
-    });
-
-    it("공개 화면은 주소가 아니라 저장된 지역만 사용한다", () => {
-        expect(getStoredArcadeRegion("경기")).toBe("경기");
-        expect(getStoredArcadeRegion("은평구")).toBe("기타");
-        expect(getStoredArcadeRegion(null)).toBe("기타");
     });
 
     it("기존 자유 입력값은 관리자 편집 시 주소로 고정 지역을 제안한다", () => {

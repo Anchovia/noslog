@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { Prisma } from "@prisma/client";
 import { getIronSession } from "iron-session";
 import { cookies } from "next/headers";
 import { cache } from "react";
@@ -108,10 +109,25 @@ export async function getUncheckedSession() {
     return session;
 }
 
-const readSessionVersion = cache((userId: number) =>
+// 요청마다 읽는 로그인 사용자입니다. 셸, 권한, 언어 판단에 쓰는 열만 읽습니다.
+// 예전에는 select 없이 User 43열을 모두 읽었습니다. 다른 열이 필요하면 그 화면의 data 함수가 따로 읽습니다.
+const SESSION_USER_SELECT = {
+    id: true,
+    username: true,
+    avatar: true,
+    role: true,
+    locale: true,
+    nostalgiaName: true,
+    showLocalizedMusicTitle: true,
+    preferredArcadeId: true,
+    syncTokenVersion: true,
+} satisfies Prisma.UserSelect;
+
+// 세션 버전 비교와 사용자 읽기가 같은 행을 씁니다.
+const readSessionUser = cache((userId: number) =>
     db.user.findUnique({
         where: { id: userId },
-        select: { sessionVersion: true },
+        select: { ...SESSION_USER_SELECT, sessionVersion: true },
     })
 );
 
@@ -121,19 +137,19 @@ interface GetSessionOptions {
 }
 
 /**
- * 로그인 판단의 공용 입구입니다. 서버 액션, Route Handler, 서버 컴포넌트가 모두 이것으로 세션을 읽습니다.
- * 가입을 마치지 않은 세션(Discord 인증만 됨)은 allowIncompleteProfile이 없으면 로그아웃 상태로 돌려줍니다.
+ * 세션과 그 세션을 확인하며 읽은 사용자 행을 함께 돌려줍니다. 로그아웃으로 친 세션에는 사용자를 주지 않습니다.
+ * 역할을 낮추기 전의 값이므로 lib/user의 getSessionUser만 씁니다.
  */
-export default async function getSession(options: GetSessionOptions = {}) {
+export async function loadSession(options: GetSessionOptions = {}) {
     const session = await getUncheckedSession();
-    if (!session.id) return session;
+    if (!session.id) return { session, user: null };
 
-    const user = await readSessionVersion(session.id);
+    const row = await readSessionUser(session.id);
     // 서버 컴포넌트에서는 쿠키를 지울 수 없어 이 요청에서만 로그아웃 상태로 돌려줍니다. 쿠키는 다음 저장이나 로그인이 덮어씁니다
     // 탈퇴로 사용자가 없어진 쿠키도 같이 끊습니다.
-    if (!user || (session.sessionVersion ?? 0) !== user.sessionVersion) {
+    if (!row || (session.sessionVersion ?? 0) !== row.sessionVersion) {
         clearLogin(session);
-        return session;
+        return { session, user: null };
     }
     if (session.profileCompleted === false && !options.allowIncompleteProfile) {
         delete session.id;
@@ -145,6 +161,20 @@ export default async function getSession(options: GetSessionOptions = {}) {
         delete session.oauthAuthorize;
         delete session.musecatConnect;
         delete session.musecatMock;
+        return { session, user: null };
     }
-    return session;
+    // 캐시한 행은 다른 호출도 쓰므로 복사본에서 버전을 뗍니다.
+    const user: Omit<typeof row, "sessionVersion"> & {
+        sessionVersion?: number;
+    } = { ...row };
+    delete user.sessionVersion;
+    return { session, user };
+}
+
+/**
+ * 로그인 판단의 공용 입구입니다. 서버 액션, Route Handler, 서버 컴포넌트가 모두 이것으로 세션을 읽습니다.
+ * 가입을 마치지 않은 세션(Discord 인증만 됨)은 allowIncompleteProfile이 없으면 로그아웃 상태로 돌려줍니다.
+ */
+export default async function getSession(options: GetSessionOptions = {}) {
+    return (await loadSession(options)).session;
 }

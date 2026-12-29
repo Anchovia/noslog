@@ -30,6 +30,7 @@ import type { Prisma } from "@prisma/client";
 import { foundationButtonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { requireAdmin } from "@/lib/admin";
+import { adminPageHref } from "@/lib/admin/page";
 
 interface EditTierListPageProps {
     params: Promise<{ id: string }>;
@@ -109,31 +110,23 @@ export default async function EditTierListPage({
             : {}),
     };
 
-    const [goalEntries, goalEntryCount, legacyTierList] = current
+    const [goalEntries, goalEntryCount] = current
         ? await Promise.all([
               listAdminTierEntries(tierListId, chartWhere, page, pageSize),
               countAdminTierEntries(tierListId, chartWhere),
-              Promise.resolve(null),
           ])
-        : await Promise.all([
-              Promise.resolve([]),
-              Promise.resolve(0),
-              tierList.goal
-                  ? Promise.resolve(null)
-                  : getLegacyTierListWithEntries(tierListId),
-          ]);
+        : [[], 0];
+    const legacyTierList =
+        current || tierList.goal
+            ? null
+            : await getLegacyTierListWithEntries(tierListId);
 
-    const filterParams = new URLSearchParams({
-        ...(keyword ? { q: keyword } : {}),
-        ...(difficulty ? { difficulty } : {}),
-        ...(level ? { level } : {}),
-        ...(category ? { category } : {}),
-    });
-    const pageHref = (nextPage: number) => {
-        const next = new URLSearchParams(filterParams);
-        if (nextPage > 1) next.set("page", String(nextPage));
-        return `/admin/tiers/${tierListId}${next.size > 0 ? `?${next}` : ""}`;
-    };
+    const pageHref = (nextPage: number) =>
+        adminPageHref(
+            `/admin/tiers/${tierListId}`,
+            { q: keyword, difficulty, level, category },
+            nextPage
+        );
     const pageCount = Math.max(1, Math.ceil(goalEntryCount / pageSize));
 
     return (

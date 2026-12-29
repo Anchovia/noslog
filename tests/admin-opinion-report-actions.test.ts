@@ -50,7 +50,6 @@ const chart = {
 
 describe("관리자 의견 신고 처리", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1, role: "admin" });
         mocks.reportFindMany.mockResolvedValue([]);
         mocks.reportUpdateMany.mockResolvedValue({ count: 1 });

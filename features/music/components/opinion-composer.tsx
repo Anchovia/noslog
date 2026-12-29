@@ -8,10 +8,8 @@ import Avatar from "@/components/ui/avatar";
 import { StatusMessage } from "@/components/ui/status-message";
 import useCommunityMutation from "@/features/music/hooks/use-community-mutation";
 import type { CommunityData } from "@/features/music/schemas/community-schema";
-import {
-    EMPTY_PATTERN_RATINGS,
-    PATTERN_AXES,
-} from "@/features/music/schemas/community-schema";
+
+import { ratingsOf } from "./pattern-evaluation-form";
 
 const LIMIT = 120;
 
@@ -82,16 +80,13 @@ export default function OpinionComposer({
                     chartId,
                 });
             } else {
-                const ratings = Object.fromEntries(
-                    PATTERN_AXES.map((axis) => [
-                        axis,
-                        data.currentEvaluation?.[axis] ??
-                            EMPTY_PATTERN_RATINGS[axis],
-                    ])
-                ) as typeof EMPTY_PATTERN_RATINGS;
                 await mutation.mutateAsync({
                     action: "save-evaluation",
-                    input: { chartId, ...ratings, opinion: trimmed },
+                    input: {
+                        chartId,
+                        ...ratingsOf(data),
+                        opinion: trimmed,
+                    },
                 });
             }
             setValue("");

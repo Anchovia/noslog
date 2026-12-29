@@ -3,7 +3,6 @@ import {
     opinionReplyQuerySchema,
 } from "@/features/music/schemas/community-schema";
 import {
-    getCachedCommunityPattern,
     getCommunityData,
     getCommunityOpinions,
     getOpinionReplies,
@@ -17,18 +16,20 @@ import getSession from "@/lib/session";
 
 const headers = { "Cache-Control": "private, no-store" };
 
+const invalidRequest = () =>
+    apiFailureResponse(
+        {
+            code: "COMMUNITY_INVALID_REQUEST",
+            message: "Invalid chart community request.",
+            status: 400,
+        },
+        headers
+    );
+
 export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     const parsed = opinionQuerySchema.safeParse(Object.fromEntries(params));
-    if (!parsed.success)
-        return apiFailureResponse(
-            {
-                code: "COMMUNITY_INVALID_REQUEST",
-                message: "Invalid chart community request.",
-                status: 400,
-            },
-            headers
-        );
+    if (!parsed.success) return invalidRequest();
     return withRouteErrorLog(
         {
             event: "music-community.fetch.failed",
@@ -43,30 +44,16 @@ export async function GET(request: Request) {
                 const replies = opinionReplyQuerySchema.safeParse(
                     Object.fromEntries(params)
                 );
-                if (!replies.success)
-                    return apiFailureResponse(
-                        {
-                            code: "COMMUNITY_INVALID_REQUEST",
-                            message: "Invalid chart community request.",
-                            status: 400,
-                        },
-                        headers
-                    );
+                if (!replies.success) return invalidRequest();
                 return apiSuccessResponse(
                     await getOpinionReplies(replies.data, session.id),
                     headers
                 );
             }
             const data =
-                params.get("area") === "pattern"
-                    ? {
-                          pattern: await getCachedCommunityPattern(
-                              parsed.data.chartId
-                          ),
-                      }
-                    : params.get("area") === "opinions"
-                      ? await getCommunityOpinions(parsed.data, session.id)
-                      : await getCommunityData(parsed.data.chartId, session.id);
+                params.get("area") === "opinions"
+                    ? await getCommunityOpinions(parsed.data, session.id)
+                    : await getCommunityData(parsed.data.chartId, session.id);
             return apiSuccessResponse(data, headers);
         },
         () =>

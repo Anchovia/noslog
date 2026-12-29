@@ -40,7 +40,6 @@ function statusForm(status: "open" | "resolved") {
 
 describe("관리자 피드백 처리", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1, role: "admin" });
         mocks.feedbackFindMany.mockResolvedValue([]);
         mocks.feedbackFindUnique.mockResolvedValue({ id: 7, status: "open" });

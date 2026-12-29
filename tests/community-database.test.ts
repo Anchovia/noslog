@@ -86,6 +86,23 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 },
             });
         });
+        const saveEvaluation = (
+            userId: number,
+            stairs: number,
+            opinion: string
+        ) =>
+            mutateChartCommunity(
+                {
+                    action: "save-evaluation",
+                    input: {
+                        ...EMPTY_PATTERN_RATINGS,
+                        chartId,
+                        stairs,
+                        opinion,
+                    },
+                },
+                userId
+            );
         afterAll(async () => {
             if (chartId) await db.tierEntry.deleteMany({ where: { chartId } });
             await db.user.deleteMany({ where: { id: { in: userIds } } });
@@ -138,42 +155,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
         });
 
         it("keeps optional axis zero and writes independent opinions", async () => {
-            await mutateChartCommunity(
-                {
-                    action: "save-evaluation",
-                    input: {
-                        ...EMPTY_PATTERN_RATINGS,
-                        chartId,
-                        stairs: 0,
-                        opinion: "",
-                    },
-                },
-                userIds[0]
-            );
-            await mutateChartCommunity(
-                {
-                    action: "save-evaluation",
-                    input: {
-                        ...EMPTY_PATTERN_RATINGS,
-                        chartId,
-                        stairs: 0,
-                        opinion: "Helpful chart advice",
-                    },
-                },
-                userIds[1]
-            );
-            await mutateChartCommunity(
-                {
-                    action: "save-evaluation",
-                    input: {
-                        ...EMPTY_PATTERN_RATINGS,
-                        chartId,
-                        stairs: 2,
-                        opinion: "",
-                    },
-                },
-                userIds[2]
-            );
+            await saveEvaluation(userIds[0], 0, "");
+            await saveEvaluation(userIds[1], 0, "Helpful chart advice");
+            await saveEvaluation(userIds[2], 2, "");
             const data = await getCommunityPattern(chartId);
             expect(data.stairs).toEqual({ count: 3, weak: 2, strong: 1 });
             expect(data.polyrhythm).toEqual({ count: 0, weak: 0, strong: 0 });
@@ -306,27 +290,12 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
 
         it("tracks opinion recency independently of pattern edits and retains private report evidence through deletion", async () => {
             const userId = userIds[3];
-            const input = {
-                ...EMPTY_PATTERN_RATINGS,
-                chartId,
-                stairs: 2,
-                opinion: "",
-            };
-            await mutateChartCommunity(
-                { action: "save-evaluation", input },
-                userId
-            );
+            await saveEvaluation(userId, 2, "");
             await db.communityChartEvaluation.update({
                 where: { chartId_userId: { chartId, userId } },
                 data: { createdAt: new Date("2025-01-01") },
             });
-            await mutateChartCommunity(
-                {
-                    action: "save-evaluation",
-                    input: { ...input, opinion: "First opinion" },
-                },
-                userId
-            );
+            await saveEvaluation(userId, 2, "First opinion");
             let published = (
                 await getCommunityOpinions(
                     { chartId, offset: 0, sort: "newest" },
@@ -339,13 +308,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             });
             expect(published.createdAt).toBe(published.updatedAt);
             const createdAt = published.createdAt;
-            await mutateChartCommunity(
-                {
-                    action: "save-evaluation",
-                    input: { ...input, opinion: "Revised opinion" },
-                },
-                userId
-            );
+            await saveEvaluation(userId, 2, "Revised opinion");
             published = (
                 await getCommunityOpinions(
                     { chartId, offset: 0, sort: "newest" },
@@ -358,13 +321,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 createdAt,
             });
             const updatedAt = published.updatedAt;
-            await mutateChartCommunity(
-                {
-                    action: "save-evaluation",
-                    input: { ...input, stairs: 1, opinion: "Revised opinion" },
-                },
-                userId
-            );
+            await saveEvaluation(userId, 1, "Revised opinion");
             expect(
                 (
                     await getCommunityOpinions({
@@ -406,13 +363,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                 evaluationId: null,
                 opinionSnapshot: "Revised opinion",
             });
-            await mutateChartCommunity(
-                {
-                    action: "save-evaluation",
-                    input: { ...input, opinion: "New opinion after deletion" },
-                },
-                userId
-            );
+            await saveEvaluation(userId, 2, "New opinion after deletion");
             const replacement = (
                 await getCommunityOpinions({
                     chartId,

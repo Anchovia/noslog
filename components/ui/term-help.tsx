@@ -5,10 +5,9 @@ import { CircleHelp } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { overlayPosition } from "@/components/ui/overlay-position";
+import { REOPEN_GUARD_MS } from "@/components/ui/use-select-open";
 import { cn } from "@/lib/cn";
 
-/** 닫은 직후 같은 손짓이 다시 여는 것을 무시하는 시간입니다. 셀렉트(useSelectOpen)와 같은 규칙입니다. */
-const REOPEN_GUARD_MS = 200;
 /** 지금 열린 도움말의 닫기 함수입니다. 한 번에 하나만 엽니다. */
 let closeOpenTerm: (() => void) | null = null;
 

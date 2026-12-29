@@ -73,7 +73,6 @@ async function redirectOf(run: () => Promise<unknown>) {
 
 describe("파트너 동의 action 은 화면에 보인 요청에만 답한다", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.redirect.mockImplementation((url: string) => {
             throw new RedirectSignal(url);
         });

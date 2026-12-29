@@ -40,7 +40,6 @@ function request(body: object) {
 
 describe("브라우저 통계 수집", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.getSession.mockResolvedValue({});
         mocks.userFindUnique.mockResolvedValue({ role: "user" });
         mocks.recordPageView.mockResolvedValue(true);

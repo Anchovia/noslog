@@ -1,7 +1,7 @@
 {
     "ko": {
         "title": "개인정보 처리방침",
-        "dates": "최종 수정 2026년 12월 4일 · 시행 2026년 12월 4일",
+        "dates": "최종 수정 2026년 12월 29일 · 시행 2027년 1월 5일",
         "contents": "이 페이지에서",
         "detailLabel": "자세히 보기",
         "settingsLogin": "로그인 후 설정에서 관리",
@@ -348,7 +348,7 @@
                     },
                     {
                         "kind": "paragraph",
-                        "text": "오락실 기체 확인을 남기면 오락실 상세의 「최근 확인」에 닉네임과 확인 시각이 보입니다(선호 오락실을 숨기면 이름은 빠집니다). 이벤트 글에는 작성자 닉네임이 보입니다."
+                        "text": "오락실 기체 확인을 남기면 기체 화면의 「최근 확인」에 확인 시각이 보이고, 기체 정보에는 마지막 확인 날짜와 확인한 인원 수가 보입니다. 닉네임은 보이지 않습니다. 이벤트 글에는 작성자 닉네임이 보입니다."
                     },
                     {
                         "kind": "paragraph",
@@ -558,64 +558,14 @@
                         "kind": "table",
                         "head": [
                             "항목",
-                            "개정 전(2026년 11월 7일 판)",
+                            "개정 전(2026년 12월 4일 판)",
                             "개정 후"
                         ],
                         "rows": [
                             [
-                                "Discord 프로필 사진",
-                                "Discord 사진 주소를 저장해 그대로 표시",
-                                "NosLog 저장소에 복사한 사본을 표시. 사진 주소에 Discord 식별자가 들어가지 않음"
-                            ],
-                            [
-                                "가입을 끝내지 않은 계정",
-                                "기한 없이 보관",
-                                "만든 지 7일 뒤 삭제"
-                            ],
-                            [
-                                "의견 · 답글 번역",
-                                "글을 쓰거나 고칠 때 Google로 전송",
-                                "다른 회원이 「번역 보기」를 처음 누를 때 전송"
-                            ],
-                            [
-                                "뮤즈캣 연결",
-                                "연결을 끊어도 뮤즈캣 계정 정보가 남음",
-                                "연결을 끊으면 뮤즈캣 계정 정보 · 연결 토큰 · 보낸 요청 기록 삭제"
-                            ],
-                            [
-                                "뮤즈캣에 보내는 갱신 시각",
-                                "플레이 활동을 숨기면 가입 시각을 보냄",
-                                "플레이 활동을 숨기면 보내지 않음"
-                            ],
-                            [
-                                "올린 사진",
-                                "증빙 · 문의 · 제보 · 고장 신고 사진을 원본 그대로 저장 · 전달",
-                                "제출할 때 촬영 정보를 지운 뒤 저장 · 전달"
-                            ],
-                            [
-                                "요청 횟수 · 신고 기록",
-                                "요청 횟수는 본인이 다시 요청할 때만 삭제, 신고는 마지막 변경 6개월 뒤 삭제",
-                                "요청 횟수는 누구의 요청에서든 삭제, 신고는 처리한 시각부터 6개월 뒤 삭제"
-                            ],
-                            [
-                                "권리 요청",
-                                "운영자 이메일로 요청",
-                                "로그인한 뒤 문의로 요청(이메일 병행)"
-                            ],
-                            [
-                                "제3자 제공",
-                                "동의한 경우만 적음",
-                                "법령에 따른 요청의 예외, 뮤즈캣 오락실 기능으로 보내는 정보, 뮤즈캣에 보내는 고정 식별자와 플레이 시각을 더해 적음"
-                            ],
-                            [
-                                "위치",
-                                "마지막 위치를 기기에 저장하고 접속 IP로 도시를 짐작한다고 적음",
-                                "좌표를 브라우저 안에서만 쓰고 저장하지 않는다고 고침(실제 동작에 맞춤)"
-                            ],
-                            [
-                                "처리 항목 · 공개 범위",
-                                "일부 항목이 빠져 있었음",
-                                "가입 시각 · 언어 · 플레이마다의 기록 · 서버 기록의 회원 번호, 운영자 열람, 오락실 「최근 확인」의 닉네임 등을 더해 적음"
+                                "오락실 「최근 확인」의 공개 범위",
+                                "확인한 회원의 닉네임과 확인 시각이 보인다고 적음",
+                                "닉네임 없이 확인 시각과 확인한 인원 수만 보인다고 고침(실제 화면에 맞춤)"
                             ]
                         ]
                     }
@@ -625,7 +575,7 @@
     },
     "ja": {
         "title": "プライバシーポリシー",
-        "dates": "最終更新 2026年12月4日 · 施行 2026年12月4日",
+        "dates": "最終更新 2026年12月29日 · 施行 2027年1月5日",
         "contents": "このページの内容",
         "detailLabel": "詳しく見る",
         "settingsLogin": "ログインして設定で管理",
@@ -972,7 +922,7 @@
                     },
                     {
                         "kind": "paragraph",
-                        "text": "ゲームセンターの筐体確認を残すと、ゲームセンター詳細の「最近の確認」にニックネームと確認日時が表示されます（よく行くゲームセンターを非表示にすると名前は表示されません）。イベント投稿には作成者のニックネームが表示されます。"
+                        "text": "ゲームセンターの筐体確認を残すと、筐体画面の「最近の確認」に確認日時が表示され、筐体情報には最後に確認された日と確認した人数が表示されます。ニックネームは表示されません。イベント投稿には作成者のニックネームが表示されます。"
                     },
                     {
                         "kind": "paragraph",
@@ -1183,62 +1133,12 @@
                     },
                     {
                         "kind": "table",
-                        "head": ["項目", "改定前（2026年11月7日版）", "改定後"],
+                        "head": ["項目", "改定前（2026年12月4日版）", "改定後"],
                         "rows": [
                             [
-                                "Discordのプロフィール画像",
-                                "Discordの画像アドレスを保存してそのまま表示",
-                                "NosLogのストレージに保存したコピーを表示。画像のアドレスにDiscordの識別子が含まれない"
-                            ],
-                            [
-                                "登録を終えていないアカウント",
-                                "期限なく保管",
-                                "作成から7日後に削除"
-                            ],
-                            [
-                                "意見・返信の翻訳",
-                                "投稿や編集のときにGoogleへ送信",
-                                "他の会員が「翻訳を見る」を初めて押したときに送信"
-                            ],
-                            [
-                                "ミューズキャット連携",
-                                "連携を解除してもミューズキャットのアカウント情報が残る",
-                                "連携を解除するとミューズキャットのアカウント情報・連携トークン・送ったリクエストの記録を削除"
-                            ],
-                            [
-                                "ミューズキャットに送る更新日時",
-                                "プレー活動を非表示にすると登録日時を送る",
-                                "プレー活動を非表示にすると送らない"
-                            ],
-                            [
-                                "アップロードした写真",
-                                "証明・お問い合わせ・報告・故障報告の写真を元のまま保存・送信",
-                                "提出時に撮影情報を消してから保存・送信"
-                            ],
-                            [
-                                "リクエスト回数・通報の記録",
-                                "リクエスト回数は本人が再びリクエストしたときだけ削除、通報は最後の変更から6か月後に削除",
-                                "リクエスト回数は誰のリクエストが届いたときでも削除、通報は処理した日時から6か月後に削除"
-                            ],
-                            [
-                                "権利の請求",
-                                "運営者のメールで請求",
-                                "ログインしてお問い合わせから請求（メールも併用）"
-                            ],
-                            [
-                                "第三者提供",
-                                "同意した場合のみ記載",
-                                "法令に基づく請求の例外、ミューズキャットのゲームセンター機能で送る情報、ミューズキャットに送る固定識別子とプレー日時を追記"
-                            ],
-                            [
-                                "位置",
-                                "最後の位置を端末に保存し、アクセスIPから都市を推定すると記載",
-                                "座標をブラウザ内でのみ使い、保存しないと修正（実際の動作に合わせた）"
-                            ],
-                            [
-                                "取扱い項目・公開範囲",
-                                "一部の項目が抜けていた",
-                                "登録日時・言語・プレーごとの記録・サーバー記録の会員番号、運営者による閲覧、ゲームセンター「最近の確認」のニックネームなどを追記"
+                                "ゲームセンター「最近の確認」の公開範囲",
+                                "確認した会員のニックネームと確認日時が表示されると記載",
+                                "ニックネームは表示せず、確認日時と確認した人数だけが表示されると修正（実際の画面に合わせた修正）"
                             ]
                         ]
                     }
@@ -1248,7 +1148,7 @@
     },
     "en": {
         "title": "Privacy Policy",
-        "dates": "Last updated December 4, 2026 · Effective December 4, 2026",
+        "dates": "Last updated December 29, 2026 · Effective January 5, 2027",
         "contents": "On this page",
         "detailLabel": "See details",
         "settingsLogin": "Manage in Settings after logging in",
@@ -1595,7 +1495,7 @@
                     },
                     {
                         "kind": "paragraph",
-                        "text": "When you leave a cabinet check at an arcade, your nickname and the check time appear under Recent checks on the arcade's detail page (your name is left out if you hide your preferred arcade). Event posts show the author's nickname."
+                        "text": "When you leave a cabinet check, its time appears under Recent checks on the cabinet's page, and the cabinet information shows when it was last checked and how many people have checked it. Your nickname is not shown. Event posts show the author's nickname."
                     },
                     {
                         "kind": "paragraph",
@@ -1816,64 +1716,14 @@
                         "kind": "table",
                         "head": [
                             "Item",
-                            "Before (November 7, 2026 version)",
+                            "Before (December 4, 2026 version)",
                             "After"
                         ],
                         "rows": [
                             [
-                                "Discord avatar",
-                                "Stored the Discord avatar URL and showed it as is",
-                                "Shows a copy saved to NosLog storage. The image URL does not contain the Discord ID"
-                            ],
-                            [
-                                "Accounts that never finished sign-up",
-                                "Kept with no time limit",
-                                "Deleted 7 days after they were created"
-                            ],
-                            [
-                                "Opinion and reply translation",
-                                "Sent to Google when you posted or edited",
-                                "Sent the first time another member selects See translation"
-                            ],
-                            [
-                                "Musecat connection",
-                                "Musecat account information stayed after you disconnected",
-                                "Disconnecting deletes Musecat account information, connection tokens and request records"
-                            ],
-                            [
-                                "Update time sent to Musecat",
-                                "Sent your sign-up time if you hid your play activity",
-                                "Not sent if you hide your play activity"
-                            ],
-                            [
-                                "Uploaded photos",
-                                "Proof, inquiry, report and fault report photos were stored and passed on unchanged",
-                                "Photo metadata is removed at submission before photos are stored or passed on"
-                            ],
-                            [
-                                "Request counts and report records",
-                                "Request counts were deleted only when the same person made another request; reports were deleted 6 months after their last change",
-                                "Request counts are deleted when anyone makes a request; reports are deleted 6 months after they are handled"
-                            ],
-                            [
-                                "Rights requests",
-                                "Sent to the operator's email",
-                                "Sent as an inquiry after logging in (email still accepted)"
-                            ],
-                            [
-                                "Sharing with third parties",
-                                "Listed only sharing with consent",
-                                "Adds the exception for requests made under the law, information sent through Musecat arcade features, and the fixed ID and play times sent to Musecat"
-                            ],
-                            [
-                                "Location",
-                                "Said the last location was stored on the device and the city was estimated from your IP",
-                                "Corrected to say coordinates are used only inside your browser and not stored (matching actual behavior)"
-                            ],
-                            [
-                                "Items processed and what is public",
-                                "Some items were missing",
-                                "Adds sign-up time, language, per-play records and member numbers in server records, what admins can see, nicknames under arcade Recent checks and more"
+                                "What is shown for arcade Recent checks",
+                                "Said your nickname and the check time are shown",
+                                "Corrected to say that only check times and the number of people are shown, without nicknames (matches the actual screens)"
                             ]
                         ]
                     }

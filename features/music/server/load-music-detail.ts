@@ -1,13 +1,9 @@
 import "server-only";
 
-import { unstable_cache } from "next/cache";
-
 import type {
     DetailTab,
     MusicDetailProps,
 } from "@/features/music/types/music-detail";
-import { PUBLIC_DATA_REVALIDATE_SECONDS } from "@/lib/cache-policy";
-import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
 import { getLocalizedMusicTitle } from "@/lib/i18n/music-title";
 import type { Locale } from "@/lib/i18n/routing";
@@ -15,14 +11,7 @@ import { isPianist } from "@/lib/music/clear-mark";
 import type { Difficulty } from "@/lib/music/difficulty";
 import { unlockStepsFor } from "@/lib/music/unlock-condition";
 import { logServerError } from "@/lib/observability/server";
-import {
-    isTierGoal,
-    isTierMode,
-    isTierModeGoal,
-    TIER_GOALS,
-    TIER_MODE_GOALS,
-    TIER_MODES,
-} from "@/lib/tiers/tier-scope";
+import { TIER_MODE_GOALS, TIER_MODES } from "@/lib/tiers/tier-scope";
 
 import {
     type ChartRankingMode,
@@ -31,6 +20,10 @@ import {
     getChartScorePlayers,
     MUSIC_RANKING_PAGE_SIZE,
 } from "./chart-ranking";
+import {
+    getCachedChartTierLists,
+    getCachedTierHistory,
+} from "./chart-tier-data";
 import { getCommunityData } from "./community-data";
 import {
     getCachedChartDetailStats,
@@ -42,34 +35,12 @@ import {
     getUserChartPerformanceTrend,
     getUserChartRecord,
     getUserChartScoreTrend,
+    loadChartPlayHistory,
 } from "./music-detail-data";
 import { getPatternTendency } from "./pattern-metrics";
 
 const MUSIC_DETAIL_TABS: DetailTab[] = ["record", "detail", "ranking", "tier"];
 const EMPTY_UNLOCK_NAMES: Record<string, string> = {};
-
-// 서열 값과 서열 이력은 모두에게 같습니다. 서열표 저장 때 비워지는 tierLists 태그로 캐시합니다.
-const getCachedChartTierLists = unstable_cache(
-    (chartId: number) =>
-        db.tierList.findMany({
-            where: {
-                mode: { in: [...TIER_MODES] },
-                goal: { in: [...TIER_GOALS] },
-                status: "published",
-            },
-            orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-            select: {
-                mode: true,
-                goal: true,
-                entries: {
-                    where: { chartId },
-                    select: { tierBand: { select: { value: true } } },
-                },
-            },
-        }),
-    ["music-detail-tier-values-v1"],
-    { tags: [CACHE_TAGS.tierLists], revalidate: PUBLIC_DATA_REVALIDATE_SECONDS }
-);
 
 const emptyDistribution = [
     { key: "950", label: "950k", count: 0 },
@@ -251,6 +222,11 @@ async function loadPersonalDetail(
     // 비공개인 본인이 볼 때만 자기 점수를 포함합니다.
     const includeSelf =
         userId && userPlayData?.user.hide_play_scores ? userId : 0;
+    // 기록 탭의 세 값이 같은 플레이 이력을 씁니다. 한 번만 읽어 넘깁니다.
+    const history =
+        userId && activeTab === "record"
+            ? loadChartPlayHistory(userId, chartId)
+            : undefined;
     const [
         recentChartPlays,
         scoreTrend,
@@ -262,15 +238,15 @@ async function loadPersonalDetail(
         recitalTotal,
     ] = await Promise.all([
         userId && activeTab === "record"
-            ? getRecentUserChartPlays(userId, chartId)
+            ? getRecentUserChartPlays(userId, chartId, history)
             : [],
         userId && activeTab === "record"
             ? gradeMode === "recital"
                 ? getUserChartGradeTrend(userId, chartId)
-                : getUserChartScoreTrend(userId, chartId, userPlayData)
+                : getUserChartScoreTrend(userId, chartId, userPlayData, history)
             : [],
         userId && activeTab === "record"
-            ? getUserChartPerformanceTrend(userId, chartId)
+            ? getUserChartPerformanceTrend(userId, chartId, history)
             : [],
         userId && activeTab === "record"
             ? getUserChartPeerScoreComparison(
@@ -444,15 +420,6 @@ export async function loadMusicDetail(
             : [];
     const tierValues = buildTierValues(tierLists);
 
-    const tier: MusicDetailProps["tier"] = {
-        currentConstant: null,
-        constantHistory: [],
-        community: { average: null, count: 0, distribution: [] },
-        currentEvaluation: null,
-        opinionCount: 0,
-        opinions: [],
-    };
-
     return {
         accountId: userId,
         music: musicWithLevels,
@@ -474,7 +441,6 @@ export async function loadMusicDetail(
             unlockSteps,
         },
         ranking,
-        tier,
         community,
         patternTendency,
     };
@@ -511,50 +477,4 @@ async function loadRanking(
         userRank: null,
         players: me ? [...players, me] : players,
     };
-}
-
-// 공개 서열표의 배치 변경 이력이며 communityData와 같은 계산(이전 값, 새 값)입니다.
-const getCachedTierHistory = unstable_cache(
-    (chartId: number) => loadTierHistory(chartId),
-    ["music-detail-tier-history-v1"],
-    { tags: [CACHE_TAGS.tierLists], revalidate: PUBLIC_DATA_REVALIDATE_SECONDS }
-);
-
-async function loadTierHistory(chartId: number) {
-    const history = await db.tierPlacementHistory.findMany({
-        where: { chartId, tierList: { status: "published" } },
-        orderBy: [{ effectiveAt: "asc" }, { id: "asc" }],
-        select: {
-            id: true,
-            bandValue: true,
-            effectiveAt: true,
-            tierList: { select: { mode: true, goal: true } },
-        },
-    });
-    const previous = new Map<string, number | null>();
-    return history
-        .flatMap((event) => {
-            const { mode, goal } = event.tierList;
-            if (
-                !isTierMode(mode) ||
-                !goal ||
-                !isTierGoal(goal) ||
-                !isTierModeGoal(mode, goal)
-            )
-                return [];
-            const key = `${mode}:${goal}`;
-            const previousValue = previous.get(key) ?? null;
-            previous.set(key, event.bandValue);
-            return [
-                {
-                    id: event.id,
-                    mode,
-                    goal,
-                    previousValue,
-                    value: event.bandValue,
-                    effectiveAt: event.effectiveAt.toISOString(),
-                },
-            ];
-        })
-        .reverse();
 }

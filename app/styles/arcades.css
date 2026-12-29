@@ -426,6 +426,7 @@
 }
 .noslog-ui .nl-arcade-marker--pin {
     align-items: flex-end;
+    position: relative;
 }
 .noslog-ui .nl-arcade-marker__pin {
     width: var(--nl-icon-large);
@@ -456,9 +457,6 @@
     outline-offset: var(--nl-stroke-strong);
 }
 /* 핀 이름 판은 핀 오른쪽 위에 뜨는 떠 있는 면이고 글자는 12 입니다. 누르는 자리는 핀 버튼 그대로입니다 */
-.noslog-ui .nl-arcade-marker--pin {
-    position: relative;
-}
 .noslog-ui .nl-arcade-marker__label {
     position: absolute;
     bottom: var(--nl-spacing-16);
@@ -946,7 +944,6 @@
     .noslog-ui .nl-arcades__map-region {
         position: absolute;
         inset: 0;
-        z-index: 0;
     }
     .noslog-ui .nl-arcade-map {
         height: 100%;
@@ -972,8 +969,6 @@
         white-space: nowrap;
     }
     .noslog-ui .nl-arcades__catalog {
-        position: relative;
-        z-index: var(--nl-layer-above);
         grid-column: 1;
         grid-row: 2;
         margin-top: 0;
@@ -1063,7 +1058,7 @@
 }
 
 /* 오락실 상세는 사진(없으면 자리표시자), 이름, 상태, 정보 행, 위치, 기체, 선호 플레이어 순으로 쌓습니다.
-   구역은 구분선으로 나눕니다. 액션은 1056 미만에서 하단 고정 바에 두고, 1056 이상에서는 본문과 레일(액션, 선호, 최근 확인)을 2:1 로 나눕니다 */
+   구역은 구분선으로 나눕니다. 액션은 1056 미만에서 하단 고정 바에 두고, 1056 이상에서는 본문과 액션 레일을 2:1 로 나눕니다 */
 .noslog-ui .nl-arcade-detail {
     padding-bottom: var(--nl-page-bottom);
     overflow-wrap: anywhere;
@@ -1118,20 +1113,6 @@
     gap: var(--nl-spacing-8);
 }
 /* 상태 라벨은 중립 글자로 두고 색은 앞의 상태 점(StatusDot)만 냅니다 */
-/* 기체 태그는 아이콘 16 과 흐린 metadata 글자로 이루어지고, 사이는 가로 12, 세로 4 입니다 */
-.noslog-ui .nl-arcade-cabinet__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--nl-spacing-4) var(--nl-spacing-12);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-.noslog-ui .nl-arcade-cabinet__tags > li {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--nl-spacing-4);
-}
 .noslog-ui .nl-arcade-detail__game {
     display: flex;
     flex-direction: column;
@@ -1208,6 +1189,7 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--nl-spacing-12) var(--nl-spacing-16);
+    gap: var(--nl-spacing-12);
 }
 .noslog-ui .nl-arcade-cabinet-screen .nl-arcade-cabinet__features {
     background: var(--nl-surface-surface);
@@ -1219,6 +1201,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--nl-spacing-8);
+    flex-shrink: 0;
 }
 .noslog-ui .nl-arcade-cabinet__feature > span:first-child > svg {
     flex-shrink: 0;
@@ -1235,12 +1218,6 @@
     min-width: 0;
     text-align: end;
     overflow-wrap: anywhere;
-}
-.noslog-ui .nl-arcade-cabinet__feature {
-    gap: var(--nl-spacing-12);
-}
-.noslog-ui .nl-arcade-cabinet__feature > span:first-child {
-    flex-shrink: 0;
 }
 .noslog-ui .nl-arcade-detail__map .nl-arcade-map {
     height: calc(var(--nl-spacing-64) * 2 + var(--nl-spacing-32));

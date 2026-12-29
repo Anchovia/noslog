@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
     queryRaw: vi.fn(),
@@ -18,10 +18,6 @@ vi.mock("@/lib/observability/server", () => ({
 import { GET } from "@/app/api/health/route";
 
 describe("GET /api/health", () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
-    });
-
     it("DB 연결이 정상이면 최소 상태 정보만 반환한다", async () => {
         mocks.queryRaw.mockResolvedValue([{ "?column?": 1 }]);
 

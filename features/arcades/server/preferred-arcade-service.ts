@@ -7,7 +7,7 @@ import type { ActionResult } from "@/lib/actions/result";
 import { CACHE_TAGS, getUserProfileTag } from "@/lib/cache-tags";
 import db from "@/lib/db";
 import { createTranslator, getMessages } from "@/lib/i18n/messages";
-import { type Locale, localizePath, resolveLocale } from "@/lib/i18n/routing";
+import { resolveLocale } from "@/lib/i18n/routing";
 import { logServerError } from "@/lib/observability/server";
 import getSession from "@/lib/session";
 import { claimUploadTokenQuota } from "@/lib/upload-rate-limit";
@@ -15,11 +15,10 @@ import { claimUploadTokenQuota } from "@/lib/upload-rate-limit";
 type PreferredArcadeActionResult = ActionResult;
 
 // 선호 오락실이 바뀌면 오락실 목록, 내 프로필, 설정이 함께 바뀝니다. 다른 사람 프로필에는 내 오락실이 없어 모든 프로필은 비우지 않습니다.
-function invalidatePreferredArcade(userId: number, locale: Locale) {
+function invalidatePreferredArcade(userId: number) {
     updateTag(CACHE_TAGS.arcades);
     updateTag(getUserProfileTag(userId));
     revalidatePath("/gamecenter");
-    revalidatePath(localizePath("/gamecenter", locale));
     revalidatePath(`/profile/${userId}`);
     revalidatePath("/profile/settings");
 }
@@ -72,7 +71,7 @@ export async function setPreferredArcade(
         return { success: false, message: t("settings.saveError") };
     }
 
-    invalidatePreferredArcade(session.id, locale);
+    invalidatePreferredArcade(session.id);
 
     return {
         success: true,
@@ -119,7 +118,7 @@ export async function clearPreferredArcade(
         return { success: false, message: t("arcades.unsetPreferredFailed") };
     }
 
-    invalidatePreferredArcade(session.id, locale);
+    invalidatePreferredArcade(session.id);
 
     return { success: true, message: t("arcades.preferredCleared") };
 }

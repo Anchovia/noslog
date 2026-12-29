@@ -14,29 +14,18 @@ import {
     getAdminEventList,
 } from "@/features/events/server/event-admin-service";
 import AdminLinkRow from "@/components/admin/admin-link-row";
-import type { EventStatus } from "@/features/events/schemas/event-schema";
 import { eventPeriod } from "@/features/events/components/event-parts";
 import { requireAdmin } from "@/lib/admin";
+import {
+    ADMIN_EVENT_STATUS_LABELS,
+    adminDateFormat,
+} from "@/lib/admin/display";
 import {
     ADMIN_PAGE_SIZE,
     adminPageArgs,
     adminPageHref,
     parseAdminPage,
 } from "@/lib/admin/page";
-
-const LABELS: Record<EventStatus, string> = {
-    draft: "임시저장",
-    pending: "검토 대기",
-    changes_requested: "수정 요청",
-    approved: "공개",
-    rejected: "반려",
-};
-// 관리자 화면의 시각은 한국 시간으로 보입니다.
-const dateFormat = new Intl.DateTimeFormat("ko-KR", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Seoul",
-});
 
 export default async function AdminEventsPage({
     searchParams,
@@ -60,7 +49,7 @@ export default async function AdminEventsPage({
                 label="상태"
                 options={ADMIN_EVENT_TABS.map((item) => ({
                     key: item,
-                    label: LABELS[item],
+                    label: ADMIN_EVENT_STATUS_LABELS[item],
                     count: counts[item] ?? 0,
                     href:
                         item === "pending"
@@ -73,7 +62,7 @@ export default async function AdminEventsPage({
                 <AdminCardHead title="이벤트" />
                 {items.length === 0 ? (
                     <AdminCardEmpty>
-                        {LABELS[status]} 글이 없습니다.
+                        {ADMIN_EVENT_STATUS_LABELS[status]} 글이 없습니다.
                     </AdminCardEmpty>
                 ) : (
                     <>
@@ -106,8 +95,8 @@ export default async function AdminEventsPage({
                                         </td>
                                         <td>
                                             {item.submittedAt
-                                                ? `요청 ${dateFormat.format(item.submittedAt)}`
-                                                : `수정 ${dateFormat.format(item.updatedAt)}`}
+                                                ? `요청 ${adminDateFormat.format(item.submittedAt)}`
+                                                : `수정 ${adminDateFormat.format(item.updatedAt)}`}
                                         </td>
                                         <td>
                                             {eventPeriod(

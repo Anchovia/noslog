@@ -9,11 +9,13 @@ import type {
     OfficialXPostContent,
     OfficialXPostLink,
 } from "@/features/home/official-x-post-content";
-import { buildOfficialXPostSegments } from "@/features/home/official-x-post-content";
+import {
+    buildOfficialXPostSegments,
+    OFFICIAL_X_URL,
+} from "@/features/home/official-x-post-content";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/i18n/routing";
 
-const OFFICIAL_X_URL = "https://x.com/NOSTALGIA_573";
 const AVATAR_SIZE = 50;
 
 function PostText({

@@ -1,10 +1,16 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronDown, ListFilter } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import {
+    type SyntheticEvent,
+    useCallback,
+    useEffect,
+    useEffectEvent,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 
 import {
     useLocale,
@@ -110,11 +116,11 @@ export default function ArcadeDiscoveryPage({
         const timer = window.setInterval(() => setNow(new Date()), 60_000);
         return () => window.clearInterval(timer);
     }, []);
-    const form = useForm({
-        resolver: zodResolver(arcadeDiscoverySchema),
-        defaultValues: values,
-    });
-    const draft = useWatch({ control: form.control });
+    // 필터 창에서 고치는 값입니다. 창을 열 때 주소의 값으로 다시 채웁니다.
+    const [draft, setDraft] = useState(values);
+    function changeDraft(next: Partial<ArcadeDiscoveryValues>) {
+        setDraft((current) => ({ ...current, ...next }));
+    }
     const result = useMemo(
         () => selectArcades(arcades, values, locale, origin, bounds, now),
         [arcades, values, locale, origin, bounds, now]
@@ -175,8 +181,15 @@ export default function ArcadeDiscoveryPage({
         onCommit: (q) => commit({ ...values, q }),
     });
     function setFilterLayer(open: boolean) {
-        if (open) form.reset(values);
+        if (open) setDraft(values);
         setFilterOpen(open);
+    }
+    function applyDraft(event: SyntheticEvent) {
+        event.preventDefault();
+        const parsed = arcadeDiscoverySchema.safeParse(draft);
+        if (!parsed.success) return;
+        commit(parsed.data);
+        setFilterOpen(false);
     }
     // 내 주변만 보기와 가까운 순은 위치 권한을 받아 origin을 잡고, 성공했을 때만 켭니다
     // URL로 들고 들어왔는데 위치가 없으면 한 번 요청합니다(실패하면 켜진 상태만 남고 거리 정렬은 빠집니다)
@@ -241,32 +254,45 @@ export default function ArcadeDiscoveryPage({
         );
     }
     // 카드를 누르면 펼치고 지도를 그 핀으로 옮깁니다(내린 시트면 올려서 펼친 칸이 보이게 합니다). 펼친 카드를 다시 누르면 접기만 합니다.
-    function toggleCard(id: number) {
-        if (expandedId === id) {
-            expand(null);
-            return;
-        }
-        select(id);
-        expand(id);
-        if (sheetLayout) setSheet("expanded");
-        setFocusRequest((current) => ({ id, seq: (current?.seq ?? 0) + 1 }));
-    }
+    // 카드가 다시 그려지지 않아도 지금 펼친 카드를 알도록 누를 때 저장소에서 읽습니다.
+    const toggleCard = useCallback(
+        (id: number) => {
+            if (useArcadeSession.getState().expandedId === id) {
+                expand(null);
+                return;
+            }
+            select(id);
+            expand(id);
+            if (sheetLayout) setSheet("expanded");
+            setFocusRequest((current) => ({
+                id,
+                seq: (current?.seq ?? 0) + 1,
+            }));
+        },
+        [sheetLayout, select, expand]
+    );
     // 1056 미만에서는 시트를 내려 지도를 보이고 그 핀으로 옮깁니다. 내린 시트에는 그 카드가 보이게 목록을 그 카드부터 보여 줍니다.
-    function showOnMap(id: number) {
-        select(id);
-        setSheet("collapsed");
-        setFocusRequest((current) => ({ id, seq: (current?.seq ?? 0) + 1 }));
-        requestAnimationFrame(() => {
-            const body = bodyRef.current;
-            const card = listRef.current?.querySelector<HTMLElement>(
-                `[data-arcade-id="${id}"]`
-            );
-            if (body && card)
-                body.scrollTop +=
-                    card.getBoundingClientRect().top -
-                    body.getBoundingClientRect().top;
-        });
-    }
+    const showOnMap = useCallback(
+        (id: number) => {
+            select(id);
+            setSheet("collapsed");
+            setFocusRequest((current) => ({
+                id,
+                seq: (current?.seq ?? 0) + 1,
+            }));
+            requestAnimationFrame(() => {
+                const body = bodyRef.current;
+                const card = listRef.current?.querySelector<HTMLElement>(
+                    `[data-arcade-id="${id}"]`
+                );
+                if (body && card)
+                    body.scrollTop +=
+                        card.getBoundingClientRect().top -
+                        body.getBoundingClientRect().top;
+            });
+        },
+        [select]
+    );
     function clearFilters() {
         return {
             ...values,
@@ -388,16 +414,13 @@ export default function ArcadeDiscoveryPage({
                                 )
                             }
                             onReset={() => {
-                                form.reset(clearFilters());
+                                setDraft(clearFilters());
                                 if (popover) commit(clearFilters());
                             }}
                             footer={
                                 <ActionButton
                                     className="nl-arcades__apply"
-                                    onClick={form.handleSubmit((next) => {
-                                        commit(next);
-                                        setFilterOpen(false);
-                                    })}
+                                    onClick={applyDraft}
                                 >
                                     {t("arcades.viewResults", {
                                         count: draftResult.length,
@@ -408,10 +431,7 @@ export default function ArcadeDiscoveryPage({
                             <form
                                 noValidate
                                 className="nl-arcades__filters"
-                                onSubmit={form.handleSubmit((next) => {
-                                    commit(next);
-                                    setFilterOpen(false);
-                                })}
+                                onSubmit={applyDraft}
                             >
                                 <FilterGroup label={t("arcades.status")}>
                                     <FilterChips
@@ -432,11 +452,7 @@ export default function ArcadeDiscoveryPage({
                                                         "available"
                                                     ),
                                             };
-                                            form.setValue("open", next.open);
-                                            form.setValue(
-                                                "available",
-                                                next.available
-                                            );
+                                            changeDraft(next);
                                             if (popover)
                                                 commit({ ...values, ...next });
                                         }}
@@ -456,41 +472,29 @@ export default function ArcadeDiscoveryPage({
                                 </FilterGroup>
                                 <FilterGroup label={t("arcades.region")}>
                                     <div className="nl-control nl-arcades__region">
-                                        <Controller
-                                            control={form.control}
-                                            name="region"
-                                            render={({ field }) => (
-                                                <Select
-                                                    aria-label={t(
-                                                        "arcades.region"
-                                                    )}
-                                                    value={field.value ?? ""}
-                                                    onValueChange={(region) => {
-                                                        field.onChange(region);
-                                                        if (popover)
-                                                            commit({
-                                                                ...values,
-                                                                region,
-                                                            });
-                                                    }}
-                                                    onBlur={field.onBlur}
-                                                    triggerRef={field.ref}
-                                                    options={[
-                                                        {
-                                                            value: "",
-                                                            label: t(
-                                                                "arcades.scope.nationwide"
-                                                            ),
-                                                        },
-                                                        ...regions.map(
-                                                            (region) => ({
-                                                                value: region,
-                                                                label: region,
-                                                            })
-                                                        ),
-                                                    ]}
-                                                />
-                                            )}
+                                        <Select
+                                            aria-label={t("arcades.region")}
+                                            value={draft.region}
+                                            onValueChange={(region) => {
+                                                changeDraft({ region });
+                                                if (popover)
+                                                    commit({
+                                                        ...values,
+                                                        region,
+                                                    });
+                                            }}
+                                            options={[
+                                                {
+                                                    value: "",
+                                                    label: t(
+                                                        "arcades.scope.nationwide"
+                                                    ),
+                                                },
+                                                ...regions.map((region) => ({
+                                                    value: region,
+                                                    label: region,
+                                                })),
+                                            ]}
                                         />
                                     </div>
                                     <FilterChips
@@ -502,7 +506,7 @@ export default function ArcadeDiscoveryPage({
                                             const near =
                                                 chosen.includes("near");
                                             const apply = () => {
-                                                form.setValue("near", near);
+                                                changeDraft({ near });
                                                 if (popover)
                                                     commit({ ...values, near });
                                             };

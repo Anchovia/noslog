@@ -14,14 +14,11 @@ import useActionToast from "@/lib/hooks/use-action-toast";
 interface MusicTranslationApproveButtonProps {
     locale: MusicTranslationLocale;
     musicIndex: string;
-    /** 승인 뒤에 목록이 클라이언트에서 불러온 쪽을 다시 받게 합니다(무한 스크롤). */
-    onApproved?: () => void;
 }
 
 export default function MusicTranslationApproveButton({
     locale,
     musicIndex,
-    onApproved,
 }: MusicTranslationApproveButtonProps) {
     const router = useRouter();
     const { isPending, run } = useActionToast();
@@ -34,10 +31,7 @@ export default function MusicTranslationApproveButton({
                 ),
             {
                 errorMessage: "악곡 번역을 승인하지 못했습니다.",
-                onSuccess: () => {
-                    onApproved?.();
-                    router.refresh();
-                },
+                onSuccess: () => router.refresh(),
             }
         );
     }

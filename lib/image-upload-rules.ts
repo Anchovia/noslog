@@ -41,3 +41,11 @@ export function detectImageContentType(
         return "image/webp";
     return null;
 }
+
+/** 올려 받는 세 형식에 GIF를 더해 봅니다. 공식 자켓과 프로필 사진에는 GIF도 있습니다. */
+export function detectImageOrGifContentType(bytes: Uint8Array) {
+    const isGif = [0x47, 0x49, 0x46, 0x38].every(
+        (byte, index) => bytes[index] === byte
+    );
+    return isGif ? "image/gif" : detectImageContentType(bytes);
+}

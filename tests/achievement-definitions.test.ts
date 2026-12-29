@@ -18,12 +18,18 @@ import {
     summarizeAchievements,
     visibleAchievementDefinitions,
     ACHIEVEMENT_SONG_SET_KEYS,
-    type AchievementChartRow,
     type AchievementRecords,
-    chartAchievementMetrics,
     songSetThresholds,
 } from "@/features/achievements/achievement-definitions";
-import { ACHIEVEMENT_SONG_SETS } from "@/features/achievements/achievement-song-sets";
+import { ACHIEVEMENT_SONG_SET_META } from "@/features/achievements/achievement-song-set-meta";
+import {
+    ACHIEVEMENT_SONG_SETS,
+    type AchievementSongSet,
+} from "@/features/achievements/achievement-song-sets";
+import {
+    type AchievementChartRow,
+    chartAchievementMetrics,
+} from "@/features/achievements/server/achievement-chart-metrics";
 
 const sRank = getAchievementDefinition("s-rank")!;
 const categoryBM = getAchievementDefinition("category-bm")!;
@@ -299,22 +305,22 @@ describe("머리 배지 도움말(2026-09-25)", () => {
     });
 });
 
-describe("곡 묶음 업적", () => {
-    const row = (
-        musicIndex: string,
-        difficulty: string,
-        level: number,
-        lamp: Partial<AchievementChartRow> = {}
-    ): AchievementChartRow => ({
-        musicIndex,
-        difficulty,
-        level,
-        sRank: false,
-        fullCombo: false,
-        pianist: false,
-        ...lamp,
-    });
+const row = (
+    musicIndex: string,
+    difficulty: string,
+    level: number,
+    lamp: Partial<AchievementChartRow> = {}
+): AchievementChartRow => ({
+    musicIndex,
+    difficulty,
+    level,
+    sRank: false,
+    fullCombo: false,
+    pianist: false,
+    ...lamp,
+});
 
+describe("곡 묶음 업적", () => {
     it("곡 수로 단계를 나눈다 — 10곡 이상 다섯 · 5–9곡 셋 · 2–4곡 금 하나 · 한 곡은 램프", () => {
         expect(songSetThresholds(21)).toEqual({
             1: 5,
@@ -404,35 +410,21 @@ describe("곡 묶음 업적", () => {
 });
 
 describe("조건을 정한 곡 묶음", () => {
-    const row = (
-        musicIndex: string,
-        difficulty: string,
-        lamp: Partial<AchievementChartRow> = {}
-    ): AchievementChartRow => ({
-        musicIndex,
-        difficulty,
-        level: 10,
-        sRank: false,
-        fullCombo: false,
-        pianist: false,
-        ...lamp,
-    });
-
     it("모든 난이도 묶음은 그 곡의 채보가 하나라도 모자라면 세지 않고, 단계는 금 하나다", () => {
         const [song] = ACHIEVEMENT_SONG_SETS["bad-apple"].songs;
         const s = { sRank: true };
         expect(
             chartAchievementMetrics([
-                row(song, "Normal", s),
-                row(song, "Hard", s),
-                row(song, "Expert"),
+                row(song, "Normal", 10, s),
+                row(song, "Hard", 10, s),
+                row(song, "Expert", 10),
             ])["songSet:bad-apple"]
         ).toEqual({ value: 0 });
         expect(
             chartAchievementMetrics([
-                row(song, "Normal", s),
-                row(song, "Hard", s),
-                row(song, "Expert", s),
+                row(song, "Normal", 10, s),
+                row(song, "Hard", 10, s),
+                row(song, "Expert", 10, s),
             ])["songSet:bad-apple"]
         ).toEqual({ value: 1 });
         const definition = getAchievementDefinition("bad-apple")!;
@@ -443,13 +435,13 @@ describe("조건을 정한 곡 묶음", () => {
     it("풀콤보 기준 묶음은 S 만으로는 세지 않는다", () => {
         const [song] = ACHIEVEMENT_SONG_SETS.bells.songs;
         expect(
-            chartAchievementMetrics([row(song, "Expert", { sRank: true })])[
+            chartAchievementMetrics([row(song, "Expert", 10, { sRank: true })])[
                 "songSet:bells"
             ]
         ).toEqual({ value: 0 });
         expect(
             chartAchievementMetrics([
-                row(song, "Expert", { sRank: true, fullCombo: true }),
+                row(song, "Expert", 10, { sRank: true, fullCombo: true }),
             ])["songSet:bells"]
         ).toEqual({ value: 1 });
     });
@@ -458,14 +450,26 @@ describe("조건을 정한 곡 묶음", () => {
         const [song] = ACHIEVEMENT_SONG_SETS["demon-kings"].songs;
         expect(
             chartAchievementMetrics([
-                row(song, "Hard", { sRank: true }),
-                row(song, "Expert", { sRank: true }),
+                row(song, "Hard", 10, { sRank: true }),
+                row(song, "Expert", 10, { sRank: true }),
             ])["songSet:demon-kings"]
         ).toEqual({ value: 1 });
         expect(
-            chartAchievementMetrics([row(song, "Hard", { sRank: true })])[
+            chartAchievementMetrics([row(song, "Hard", 10, { sRank: true })])[
                 "songSet:demon-kings"
             ]
         ).toEqual({ value: 0 });
+    });
+});
+
+describe("곡 묶음 요약", () => {
+    it("곡 목록 원본과 순서, 분류, 곡 수, 조건이 같다", () => {
+        const source = Object.entries<AchievementSongSet>(
+            ACHIEVEMENT_SONG_SETS
+        ).map(([key, { songs, difficulty: _, ...rest }]) => [
+            key,
+            { ...rest, count: songs.length },
+        ]);
+        expect(Object.entries(ACHIEVEMENT_SONG_SET_META)).toEqual(source);
     });
 });

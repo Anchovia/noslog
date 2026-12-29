@@ -23,7 +23,6 @@ import { GET } from "@/app/api/rankings/route";
 
 describe("GET /api/rankings", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.getUser.mockResolvedValue({ id: 1 });
         mocks.getGlobalRankingPage.mockResolvedValue({
             page: 1,

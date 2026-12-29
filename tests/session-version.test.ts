@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
     session: {} as Record<string, unknown>,
@@ -33,9 +33,11 @@ import { revokeUserSessions } from "@/features/users/server/user-session-service
 import getSession, { getUncheckedSession } from "@/lib/session";
 import { getSessionUser } from "@/lib/user";
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const NOW = new Date("2026-12-15T00:00:00Z").getTime();
+
 describe("세션 버전", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.session = { id: 1, profileCompleted: true };
         mocks.findUnique.mockResolvedValue({
             id: 1,
@@ -112,6 +114,32 @@ describe("세션 버전", () => {
         expect((await getSessionUser()).user?.role).toBe(role);
     });
 
+    it("세션과 사용자는 User 를 한 번만 읽고 버전은 돌려주지 않는다", async () => {
+        const { user } = await getSessionUser();
+        expect(user).toEqual({ id: 1, role: "user" });
+        expect(mocks.findUnique).toHaveBeenCalledTimes(1);
+        expect(mocks.findUnique.mock.calls[0][0].select).toMatchObject({
+            sessionVersion: true,
+            role: true,
+        });
+    });
+
+    it.each([
+        ["사용자가 없으면", null, { id: 1 }],
+        ["버전이 다르면", { id: 1, sessionVersion: 1 }, { id: 1 }],
+        [
+            "가입을 마치지 않았으면",
+            { id: 1, role: "admin", sessionVersion: 0 },
+            { id: 1, profileCompleted: false, discordMfaEnabled: true },
+        ],
+    ])("%s 읽은 사용자 행을 돌려주지 않는다", async (_, row, cookie) => {
+        mocks.session = { ...cookie };
+        mocks.findUnique.mockResolvedValue(row);
+        const { session, user } = await getSessionUser();
+        expect(user).toBeNull();
+        expect(session.id).toBeUndefined();
+    });
+
     it("끊는 함수는 버전을 올리고 기록을 남긴다", async () => {
         const log = vi.spyOn(console, "warn").mockImplementation(() => {});
         await revokeUserSessions(5);
@@ -125,5 +153,91 @@ describe("세션 버전", () => {
             targetUserId: 5,
         });
         log.mockRestore();
+    });
+});
+
+describe("세션 절대 수명", () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.setSystemTime(NOW);
+        mocks.session = { id: 1, profileCompleted: true };
+        mocks.findUnique.mockResolvedValue({ sessionVersion: 0 });
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it("로그인한 지 30일이 안 된 세션은 통과시킨다", async () => {
+        mocks.session.authenticatedAt = NOW - 30 * DAY_MS;
+        expect((await getSession()).id).toBe(1);
+    });
+
+    it("로그인한 지 30일이 넘은 세션은 DB 를 읽지 않고 로그아웃으로 돌려준다", async () => {
+        mocks.session.authenticatedAt = NOW - 30 * DAY_MS - 1;
+        mocks.session.adminVerification = { userId: 1 };
+        mocks.session.discordMfaEnabled = true;
+        const session = await getSession();
+        expect(session.id).toBeUndefined();
+        expect(session.adminVerification).toBeUndefined();
+        expect(session.discordMfaEnabled).toBeUndefined();
+        expect(mocks.findUnique).not.toHaveBeenCalled();
+    });
+
+    it("proxy 용 세션도 30일이 넘으면 로그아웃으로 돌려준다", async () => {
+        mocks.session.authenticatedAt = NOW - 31 * DAY_MS;
+        expect((await getUncheckedSession()).id).toBeUndefined();
+    });
+
+    it("다시 저장해 쿠키 수명이 늘어도 로그인한 때는 그대로다", async () => {
+        mocks.session.authenticatedAt = NOW - 29 * DAY_MS;
+        expect((await getSession()).authenticatedAt).toBe(NOW - 29 * DAY_MS);
+        vi.setSystemTime(NOW + 2 * DAY_MS);
+        expect((await getSession()).id).toBeUndefined();
+    });
+
+    it("로그인한 때가 없는 옛 쿠키는 통과시키고 지금부터 센다", async () => {
+        const session = await getSession();
+        expect(session.id).toBe(1);
+        expect(session.authenticatedAt).toBe(NOW);
+    });
+
+    it("로그인하지 않은 세션에는 로그인한 때를 넣지 않는다", async () => {
+        mocks.session = {};
+        expect((await getUncheckedSession()).authenticatedAt).toBeUndefined();
+    });
+});
+
+describe("가입 미완료 세션", () => {
+    beforeEach(() => {
+        mocks.findUnique.mockResolvedValue({
+            id: 1,
+            role: "user",
+            sessionVersion: 0,
+        });
+    });
+
+    it("공용 입구는 가입 미완료 세션을 로그아웃 상태로 돌려준다", async () => {
+        mocks.session = { id: 1, profileCompleted: false, role: "admin" };
+        const session = await getSession();
+        expect(session.id).toBeUndefined();
+        expect(session.role).toBeUndefined();
+    });
+
+    it("사용자 읽기도 가입 미완료 세션에는 사용자를 주지 않는다", async () => {
+        mocks.session = { id: 1, profileCompleted: false };
+        expect((await getSessionUser()).user).toBeNull();
+    });
+
+    it("가입 흐름이 허용을 켜면 가입 미완료 세션을 그대로 받는다", async () => {
+        mocks.session = { id: 1, profileCompleted: false };
+        expect((await getSession({ allowIncompleteProfile: true })).id).toBe(1);
+    });
+
+    it("가입을 마친 세션과 값이 없는 옛 세션은 그대로 통과한다", async () => {
+        mocks.session = { id: 1, profileCompleted: true };
+        expect((await getSession()).id).toBe(1);
+        mocks.session = { id: 1 };
+        expect((await getSession()).id).toBe(1);
     });
 });

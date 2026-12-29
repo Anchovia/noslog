@@ -126,7 +126,6 @@ const savedCabinet = {
 
 describe("관리자 오락실 액션", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1, role: "admin" });
         mocks.arcadeCreate.mockResolvedValue({ id: 10 });
         mocks.arcadeUpdate.mockResolvedValue({ id: 10 });

@@ -59,54 +59,32 @@ function colorForHand(hand: ChartHand) {
     return hand === "left" ? colors.left : colors.right;
 }
 
+const SNAP_STYLES: Record<
+    number,
+    { color: number; width: number; alpha: number }
+> = {
+    // 흰색은 박자표의 마디 첫 박자에만 사용합니다. 1/1 스냅까지
+    // 흰색이면 3/4처럼 한 마디가 온음표와 다른 박자에서 두 기준선이
+    // 섞여 보이므로 온음표 스냅은 강한 중립색으로 한 단계 낮춥니다.
+    1: { color: colors.snapGrayStrong, width: 1.1, alpha: 0.72 },
+    2: { color: colors.snapRed, width: 1.05, alpha: 0.8 },
+    3: { color: colors.snapPurpleStrong, width: 0.95, alpha: 0.72 },
+    4: { color: colors.snapBlue, width: 0.85, alpha: 0.64 },
+    6: { color: colors.snapPurpleWeak, width: 0.75, alpha: 0.56 },
+    8: { color: colors.snapYellow, width: 0.65, alpha: 0.5 },
+    12: { color: colors.snapGrayStrong, width: 0.58, alpha: 0.44 },
+    16: { color: colors.snapGray, width: 0.52, alpha: 0.38 },
+    24: { color: colors.snapGrayWeak, width: 0.46, alpha: 0.32 },
+};
+
 export function styleForSnapSubdivision(subdivision: number) {
-    if (subdivision === 1) {
-        // 흰색은 박자표의 마디 첫 박자에만 사용합니다. 1/1 스냅까지
-        // 흰색이면 3/4처럼 한 마디가 온음표와 다른 박자에서 두 기준선이
-        // 섞여 보이므로 온음표 스냅은 강한 중립색으로 한 단계 낮춥니다.
-        return { color: colors.snapGrayStrong, width: 1.1, alpha: 0.72 };
-    }
-    if (subdivision === 2) {
-        return { color: colors.snapRed, width: 1.05, alpha: 0.8 };
-    }
-    if (subdivision === 3) {
-        return {
-            color: colors.snapPurpleStrong,
-            width: 0.95,
-            alpha: 0.72,
-        };
-    }
-    if (subdivision === 4) {
-        return { color: colors.snapBlue, width: 0.85, alpha: 0.64 };
-    }
-    if (subdivision === 6) {
-        return {
-            color: colors.snapPurpleWeak,
-            width: 0.75,
-            alpha: 0.56,
-        };
-    }
-    if (subdivision === 8) {
-        return { color: colors.snapYellow, width: 0.65, alpha: 0.5 };
-    }
-    if (subdivision === 12) {
-        return {
-            color: colors.snapGrayStrong,
-            width: 0.58,
-            alpha: 0.44,
-        };
-    }
-    if (subdivision === 16) {
-        return { color: colors.snapGray, width: 0.52, alpha: 0.38 };
-    }
-    if (subdivision === 24) {
-        return {
+    return (
+        SNAP_STYLES[subdivision] ?? {
             color: colors.snapGrayWeak,
-            width: 0.46,
-            alpha: 0.32,
-        };
-    }
-    return { color: colors.snapGrayWeak, width: 0.42, alpha: 0.27 };
+            width: 0.42,
+            alpha: 0.27,
+        }
+    );
 }
 
 export function drawEditorPiano(
@@ -320,7 +298,12 @@ export function drawImportFocus(
         .fill({ color: colors.snapWhite, alpha: 0.95 });
 }
 
-function capPolygon(x: number, y: number, width: number, height: number) {
+export function capPolygon(
+    x: number,
+    y: number,
+    width: number,
+    height: number
+) {
     const bevel = Math.min(7, Math.max(2, height * 0.42, width * 0.05));
     return [
         x,
@@ -382,29 +365,25 @@ function drawCap({
         .moveTo(x + 5, centerY + 1)
         .lineTo(x + width - 5, centerY + 1)
         .stroke({ color: handColor, width: 1, alpha: alpha * 0.34 });
+    const outline = capPolygon(
+        x,
+        centerY - height / 2 - 2.5,
+        width,
+        height + 5
+    );
     if (conflicted) {
-        graphics
-            .poly(
-                capPolygon(x, centerY - height / 2 - 2.5, width, height + 5),
-                true
-            )
-            .stroke({
-                color: colors.conflict,
-                width: 3.2,
-                alpha: 0.95,
-            });
+        graphics.poly(outline, true).stroke({
+            color: colors.conflict,
+            width: 3.2,
+            alpha: 0.95,
+        });
     }
     if (selected) {
-        graphics
-            .poly(
-                capPolygon(x, centerY - height / 2 - 2.5, width, height + 5),
-                true
-            )
-            .stroke({
-                color: colors.selection,
-                width: 1.8,
-                alpha: 0.95,
-            });
+        graphics.poly(outline, true).stroke({
+            color: colors.selection,
+            width: 1.8,
+            alpha: 0.95,
+        });
     }
 }
 

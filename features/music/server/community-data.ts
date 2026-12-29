@@ -21,6 +21,10 @@ import {
     patternSummarySchema,
 } from "@/features/music/schemas/community-schema";
 import {
+    getCachedChartTierLists,
+    getCachedTierHistory,
+} from "@/features/music/server/chart-tier-data";
+import {
     communityTranslationsSchema,
     isCommunityTranslationEnabled,
 } from "@/features/music/server/community-translation";
@@ -28,14 +32,7 @@ import { PUBLIC_DATA_REVALIDATE_SECONDS } from "@/lib/cache-policy";
 import { CACHE_TAGS, getChartEvaluationTag } from "@/lib/cache-tags";
 import db from "@/lib/db";
 import { detectTextLanguage } from "@/lib/i18n/text-language";
-import {
-    isTierGoal,
-    isTierMode,
-    isTierModeGoal,
-    TIER_GOALS,
-    TIER_MODE_GOALS,
-    TIER_MODES,
-} from "@/lib/tiers/tier-scope";
+import { TIER_MODE_GOALS, TIER_MODES } from "@/lib/tiers/tier-scope";
 
 export async function getCommunityPattern(chartId: number) {
     const evaluations = await db.communityChartEvaluation.findMany({
@@ -174,86 +171,23 @@ export async function getCommunityOpinions(
     });
 }
 
-/*
- * 모두에게 같은 부분은 서열 값, 목표 투표, 서열 이력입니다. 서열표 저장(tierLists)과 그 채보의 목표 투표 저장(채보 태그) 때 비웁니다.
- * 투표 행의 userId는 내 투표를 고르는 데만 쓰고 응답에는 싣지 않습니다.
- */
-const getCachedCommunityPublic = (chartId: number) =>
+// 목표 투표 행은 모두에게 같습니다. 그 채보의 목표 투표를 저장하거나 정리할 때 채보 태그로 비웁니다.
+// 투표 행의 userId는 내 투표를 고르는 데만 쓰고 응답에는 싣지 않습니다.
+const getCachedGoalVotes = (chartId: number) =>
     unstable_cache(
-        async () => {
-            const [lists, votes, history] = await Promise.all([
-                db.tierList.findMany({
-                    where: {
-                        mode: { in: [...TIER_MODES] },
-                        goal: { in: [...TIER_GOALS] },
-                        status: "published",
-                    },
-                    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-                    select: {
-                        id: true,
-                        mode: true,
-                        goal: true,
-                        entries: {
-                            where: { chartId },
-                            select: { tierBand: { select: { value: true } } },
-                        },
-                    },
-                }),
-                db.chartGoalVote.findMany({
-                    where: { chartId, excluded: false },
-                    select: {
-                        mode: true,
-                        goal: true,
-                        value: true,
-                        userId: true,
-                    },
-                }),
-                db.tierPlacementHistory.findMany({
-                    where: { chartId, tierList: { status: "published" } },
-                    orderBy: [{ effectiveAt: "asc" }, { id: "asc" }],
-                    select: {
-                        id: true,
-                        bandValue: true,
-                        effectiveAt: true,
-                        tierList: { select: { mode: true, goal: true } },
-                    },
-                }),
-            ]);
-            const previous = new Map<string, number | null>();
-            const events = history
-                .flatMap((event) => {
-                    const { mode, goal } = event.tierList;
-                    if (
-                        !isTierMode(mode) ||
-                        !goal ||
-                        !isTierGoal(goal) ||
-                        !isTierModeGoal(mode, goal)
-                    )
-                        return [];
-                    const key = `${mode}:${goal}`;
-                    const previousValue = previous.get(key) ?? null;
-                    previous.set(key, event.bandValue);
-                    return [
-                        {
-                            id: event.id,
-                            mode,
-                            goal,
-                            previousValue,
-                            value: event.bandValue,
-                            effectiveAt: event.effectiveAt.toISOString(),
-                        },
-                    ];
-                })
-                .reverse();
-            return { lists, votes, events };
-        },
-        ["community-public-v2", String(chartId)],
+        () =>
+            db.chartGoalVote.findMany({
+                where: { chartId, excluded: false },
+                select: {
+                    mode: true,
+                    goal: true,
+                    value: true,
+                    userId: true,
+                },
+            }),
+        ["community-goal-votes-v1", String(chartId)],
         {
-            tags: [
-                CACHE_TAGS.tierLists,
-                CACHE_TAGS.chartEvaluations,
-                getChartEvaluationTag(chartId),
-            ],
+            tags: [CACHE_TAGS.chartEvaluations, getChartEvaluationTag(chartId)],
             revalidate: PUBLIC_DATA_REVALIDATE_SECONDS,
         }
     )();
@@ -271,10 +205,13 @@ export async function getCommunityData(
     userId?: number,
     viewerRecord?: CommunityViewerRecord | null
 ): Promise<CommunityData> {
-    const [pattern, { lists, votes, events }, record, evaluation, opinions] =
+    // 서열 값과 이력은 곡 상세와 같은 캐시를 씁니다.
+    const [pattern, lists, votes, events, record, evaluation, opinions] =
         await Promise.all([
             getCachedCommunityPattern(chartId),
-            getCachedCommunityPublic(chartId),
+            getCachedChartTierLists(chartId),
+            getCachedGoalVotes(chartId),
+            getCachedTierHistory(chartId),
             viewerRecord !== undefined
                 ? viewerRecord
                 : userId

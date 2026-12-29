@@ -48,7 +48,6 @@ function translationForm(title: string, status = "draft") {
 
 describe("관리자 악곡 번역 액션", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1, role: "admin" });
         mocks.musicFindMany.mockResolvedValue([
             { index: "music-1", title: "Original title" },
@@ -90,6 +89,8 @@ describe("관리자 악곡 번역 액션", () => {
         });
         expect(mocks.updateTag).toHaveBeenCalledWith("music-catalog");
         expect(mocks.updateTag).toHaveBeenCalledWith("music-details");
+        for (const tag of ["tier-lists", "exams", "bingos"])
+            expect(mocks.updateTag).toHaveBeenCalledWith(tag);
     });
 
     it("빈 번역 제목은 해당 언어 번역을 삭제한다", async () => {

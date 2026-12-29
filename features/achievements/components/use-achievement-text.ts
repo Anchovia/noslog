@@ -7,9 +7,8 @@ import {
     examGradeFromScore,
     getAchievementDefinition,
 } from "@/features/achievements/achievement-definitions";
+import { TIER_NUMERALS } from "@/features/achievements/components/achievement-hex";
 import type { MessageKey } from "@/lib/i18n/message-types";
-
-const ROMAN = ["", "I", "II", "III", "IV", "V"] as const;
 
 /** 카테고리 업적의 조건 글에 넣는 이름입니다(고유명사라 번역하지 않습니다). */
 const CATEGORY_NAMES: Record<string, string> = {
@@ -24,7 +23,7 @@ export function useAchievementText() {
     const t = useTranslations();
     const locale = useLocale();
     const name = (key: string) => t(`achievement.name.${key}` as MessageKey);
-    const roman = (tier: number) => ROMAN[tier] ?? "";
+    const roman = (tier: number) => TIER_NUMERALS[tier] ?? "";
     /** 예를 들어 피아니스트 III을 만듭니다. */
     const titled = (key: string, tier: number) =>
         tier ? `${name(key)} ${roman(tier)}` : name(key);

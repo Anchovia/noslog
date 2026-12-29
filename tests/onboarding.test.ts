@@ -59,9 +59,26 @@ function onboardingForm(
     return formData;
 }
 
+// 공개 설정을 바꾸지 않고 가입하면 저장되는 값입니다.
+const savedProfile = (username: string) => ({
+    where: { id: 9, profileCompletedAt: null },
+    data: {
+        username,
+        country: "ko-KR",
+        locale: "ko",
+        hideNostalgiaName: false,
+        hideDiscordName: false,
+        hidePreferredArcade: false,
+        hidePlayCount: false,
+        hidePlayActivity: false,
+        hidePlayScores: false,
+        profileCompletedAt: expect.any(Date),
+        termsAcceptedAt: expect.any(Date),
+    },
+});
+
 describe("최초 프로필 설정", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.session.id = 9;
         mocks.session.profileCompleted = false;
         mocks.session.locale = undefined;
@@ -94,22 +111,7 @@ describe("최초 프로필 설정", () => {
     it("닉네임과 국가를 저장하고 온보딩을 완료한다", async () => {
         await completeOnboarding(onboardingForm());
 
-        expect(mocks.userUpdate).toHaveBeenCalledWith({
-            where: { id: 9, profileCompletedAt: null },
-            data: {
-                username: "carol",
-                country: "ko-KR",
-                locale: "ko",
-                hideNostalgiaName: false,
-                hideDiscordName: false,
-                hidePreferredArcade: false,
-                hidePlayCount: false,
-                hidePlayActivity: false,
-                hidePlayScores: false,
-                profileCompletedAt: expect.any(Date),
-                termsAcceptedAt: expect.any(Date),
-            },
-        });
+        expect(mocks.userUpdate).toHaveBeenCalledWith(savedProfile("carol"));
         expect(mocks.session.profileCompleted).toBe(true);
         expect(mocks.session.save).toHaveBeenCalledOnce();
         expect(mocks.redirect).toHaveBeenCalledWith("/ko");
@@ -141,22 +143,7 @@ describe("최초 프로필 설정", () => {
     it("한 글자 닉네임을 허용한다", async () => {
         await completeOnboarding(onboardingForm("n"));
 
-        expect(mocks.userUpdate).toHaveBeenCalledWith({
-            where: { id: 9, profileCompletedAt: null },
-            data: {
-                username: "n",
-                country: "ko-KR",
-                locale: "ko",
-                hideNostalgiaName: false,
-                hideDiscordName: false,
-                hidePreferredArcade: false,
-                hidePlayCount: false,
-                hidePlayActivity: false,
-                hidePlayScores: false,
-                profileCompletedAt: expect.any(Date),
-                termsAcceptedAt: expect.any(Date),
-            },
-        });
+        expect(mocks.userUpdate).toHaveBeenCalledWith(savedProfile("n"));
     });
 
     it("일본 지역을 선택해도 영어 표시와 원래 목적지를 유지한다", async () => {

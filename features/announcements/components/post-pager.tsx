@@ -44,7 +44,7 @@ export default function PostPager({
                     >
                         <Icon className="nl-icon" aria-hidden />
                         <span className="nl-metadata nl-muted">{name}</span>
-                        <span className="nl-body-secondary nl-announcements__adjacent-title">
+                        <span className="nl-body-secondary nl-announcements__adjacent-title nl-truncate">
                             {item.title}
                         </span>
                         <time

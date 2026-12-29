@@ -5,8 +5,7 @@ import { updateTag } from "next/cache";
 
 import {
     CABINET_CHECK_MAX_POINTS,
-    CONTRIBUTION_KINDS,
-    type ContributionKind,
+    CONTRIBUTION_POINTS,
     type ContributionTotals,
     type NameLabel,
     nameLabelFor,
@@ -17,9 +16,8 @@ import { logServerError } from "@/lib/observability/server";
 
 interface ContributionAward {
     userId: number;
-    kind: ContributionKind;
+    kind: keyof typeof CONTRIBUTION_POINTS;
     sourceKey: string;
-    points?: number;
 }
 
 /** 적립 한 줄입니다. 트랜잭션에 넣을 때 쓰고(대화형 트랜잭션이면 그 tx를 넘깁니다) 같은 기여는 한 번만 적립합니다(유일 키). */
@@ -32,7 +30,7 @@ export function contributionAwardQuery(
             userId: award.userId,
             kind: award.kind,
             sourceKey: award.sourceKey,
-            points: award.points ?? 1,
+            points: CONTRIBUTION_POINTS[award.kind],
         })),
         skipDuplicates: true,
     });
@@ -95,9 +93,7 @@ async function getContributionTotals(
             row.kind === "cabinet_check"
                 ? Math.min(points, CABINET_CHECK_MAX_POINTS)
                 : points;
-        if (CONTRIBUTION_KINDS.includes(row.kind)) {
-            current[row.kind] += row._count._all;
-        }
+        current[row.kind] += row._count._all;
         totals.set(row.userId, current);
     }
     return totals;
@@ -109,7 +105,7 @@ export async function getContributionTotal(userId: number) {
 
 /**
  * 이름 옆 라벨을 여러 사람 몫으로 한 번에 구합니다. minLevel 이상의 기여 Lv.N이 대상입니다.
- * 라벨이 없는 사람은 Map에 null로 넣습니다.
+ * 넘기는 쪽이 이미 읽은 사용자 id라 사용자가 있는지 다시 읽지 않습니다. 라벨이 없는 사람은 Map에 null로 넣습니다.
  */
 export async function getNameLabels(
     userIds: readonly number[],
@@ -120,18 +116,8 @@ export async function getNameLabels(
     );
     const labels = new Map<number, NameLabel | null>();
     if (!ids.length) return labels;
-    const [users, totals] = await Promise.all([
-        db.user.findMany({
-            where: { id: { in: ids } },
-            select: { id: true },
-        }),
-        getContributionTotals(ids),
-    ]);
-    for (const user of users) {
-        labels.set(
-            user.id,
-            nameLabelFor(totals.get(user.id)?.points ?? 0, minLevel)
-        );
-    }
+    const totals = await getContributionTotals(ids);
+    for (const id of ids)
+        labels.set(id, nameLabelFor(totals.get(id)?.points ?? 0, minLevel));
     return labels;
 }

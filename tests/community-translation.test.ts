@@ -44,6 +44,19 @@ import {
     getCommunityTranslation,
 } from "@/features/music/server/community-translation";
 
+/** 로그인한 7번이 의견 1번의 영어 번역을 요청합니다. */
+function request(
+    overrides: Partial<Parameters<typeof getCommunityTranslation>[0]> = {}
+) {
+    return getCommunityTranslation({
+        kind: "opinion",
+        id: 1,
+        locale: "en",
+        userId: 7,
+        ...overrides,
+    });
+}
+
 describe("의견 글 언어 판별", () => {
     it("글자 종류로 가린다", () => {
         expect(detectTextLanguage("후반 트릴이 어려워요")).toBe("ko");
@@ -61,7 +74,6 @@ describe("의견 글 언어 판별", () => {
 
 describe("의견 번역 — 「번역 보기」 를 누를 때 한 번 번역해 저장", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.env.GEMINI_API_KEY = "key";
         mocks.claim.mockResolvedValue({ allowed: true, grantId: 1 });
         mocks.opinionFind.mockResolvedValue({
@@ -104,28 +116,14 @@ describe("의견 번역 — 「번역 보기」 를 누를 때 한 번 번역해
             opinion: "後半のトリルが重い",
             opinionTranslations: { ko: "저장된 번역", en: "Stored" },
         });
-        await expect(
-            getCommunityTranslation({
-                kind: "opinion",
-                id: 1,
-                locale: "ko",
-                userId: 7,
-            })
-        ).resolves.toBe("저장된 번역");
+        await expect(request({ locale: "ko" })).resolves.toBe("저장된 번역");
         await fillCommunityTranslations("opinion", 1, 7);
         expect(mocks.generate).not.toHaveBeenCalled();
         expect(mocks.claim).not.toHaveBeenCalled();
     });
 
     it("번역이 없던 글은 「번역 보기」 때 한 번 만들어 쓴다", async () => {
-        await expect(
-            getCommunityTranslation({
-                kind: "opinion",
-                id: 1,
-                locale: "en",
-                userId: 7,
-            })
-        ).resolves.toBe("The late trills are heavy");
+        await expect(request()).resolves.toBe("The late trills are heavy");
         expect(mocks.generate).toHaveBeenCalledTimes(1);
     });
 
@@ -163,21 +161,15 @@ describe("의견 번역 — 「번역 보기」 를 누를 때 한 번 번역해
         await expect(
             fillCommunityTranslations("reply", 2, 7)
         ).resolves.toBeNull();
-        await expect(
-            getCommunityTranslation({
-                kind: "reply",
-                id: 2,
-                locale: "en",
-                userId: 7,
-            })
-        ).rejects.toMatchObject({ code: "unavailable" });
+        await expect(request({ kind: "reply", id: 2 })).rejects.toMatchObject({
+            code: "unavailable",
+        });
         expect(mocks.generate).not.toHaveBeenCalled();
     });
 });
 
 describe("번역 생성 — 손님은 저장된 번역만, 로그인 사용자는 시간당 한도", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.env.GEMINI_API_KEY = "key";
         mocks.claim.mockResolvedValue({ allowed: true, grantId: 1 });
         mocks.opinionFind.mockResolvedValue({
@@ -193,55 +185,31 @@ describe("번역 생성 — 손님은 저장된 번역만, 로그인 사용자�
     });
 
     it("gives a guest the stored translation without calling the model", async () => {
-        await expect(
-            getCommunityTranslation({
-                kind: "opinion",
-                id: 1,
-                locale: "ko",
-                userId: null,
-            })
-        ).resolves.toBe("저장된 번역");
+        await expect(request({ locale: "ko", userId: null })).resolves.toBe(
+            "저장된 번역"
+        );
         expect(mocks.claim).not.toHaveBeenCalled();
         expect(mocks.generate).not.toHaveBeenCalled();
     });
 
     it("refuses to create a missing translation for a guest", async () => {
-        await expect(
-            getCommunityTranslation({
-                kind: "opinion",
-                id: 1,
-                locale: "en",
-                userId: null,
-            })
-        ).rejects.toMatchObject({ code: "login" });
+        await expect(request({ userId: null })).rejects.toMatchObject({
+            code: "login",
+        });
         expect(mocks.claim).not.toHaveBeenCalled();
         expect(mocks.generate).not.toHaveBeenCalled();
         expect(mocks.opinionUpdate).not.toHaveBeenCalled();
     });
 
     it("spends one of the signed-in person's hourly translations per model call", async () => {
-        await expect(
-            getCommunityTranslation({
-                kind: "opinion",
-                id: 1,
-                locale: "en",
-                userId: 7,
-            })
-        ).resolves.toBe("The late trills are heavy");
+        await expect(request()).resolves.toBe("The late trills are heavy");
         expect(mocks.claim).toHaveBeenCalledTimes(1);
         expect(mocks.claim).toHaveBeenCalledWith(7, "community-translation");
     });
 
     it("stops before the model when the hourly limit is used up", async () => {
         mocks.claim.mockResolvedValue({ allowed: false, grantId: null });
-        await expect(
-            getCommunityTranslation({
-                kind: "opinion",
-                id: 1,
-                locale: "en",
-                userId: 7,
-            })
-        ).rejects.toMatchObject({ code: "dailyLimit" });
+        await expect(request()).rejects.toMatchObject({ code: "dailyLimit" });
         await expect(
             fillCommunityTranslations("opinion", 1, 7)
         ).rejects.toMatchObject({ code: "dailyLimit" });
@@ -263,7 +231,6 @@ describe("번역 생성 — 막힌 모델은 홈과 같은 판정으로 다음 �
         mocks.generate.mock.calls.map((call) => call[0].model);
 
     beforeEach(() => {
-        vi.clearAllMocks();
         vi.spyOn(console, "error").mockImplementation(() => {});
         mocks.env.GEMINI_API_KEY = "key";
         mocks.claim.mockResolvedValue({ allowed: true, grantId: 1 });
@@ -300,14 +267,7 @@ describe("번역 생성 — 막힌 모델은 홈과 같은 판정으로 다음 �
                 )
             )
             .mockResolvedValueOnce({ text: JSON.stringify(translated) });
-        await expect(
-            getCommunityTranslation({
-                kind: "opinion",
-                id: 1,
-                locale: "en",
-                userId: 7,
-            })
-        ).resolves.toBe("The late trills are heavy");
+        await expect(request()).resolves.toBe("The late trills are heavy");
         expect(calledModels()).toEqual(
             OFFICIAL_X_TRANSLATION_MODELS.slice(0, 2)
         );
@@ -319,14 +279,7 @@ describe("번역 생성 — 막힌 모델은 홈과 같은 판정으로 다음 �
             mocks.generate
                 .mockRejectedValueOnce(geminiError(status))
                 .mockResolvedValueOnce({ text: JSON.stringify(translated) });
-            await expect(
-                getCommunityTranslation({
-                    kind: "opinion",
-                    id: 1,
-                    locale: "en",
-                    userId: 7,
-                })
-            ).rejects.toMatchObject({ code: "failed" });
+            await expect(request()).rejects.toMatchObject({ code: "failed" });
             expect(mocks.generate).toHaveBeenCalledTimes(1);
             expect(mocks.opinionUpdate).not.toHaveBeenCalled();
         }
@@ -349,14 +302,7 @@ describe("번역 생성 — 막힌 모델은 홈과 같은 판정으로 다음 �
 
     it("fails the same way once every model is blocked", async () => {
         mocks.generate.mockRejectedValue(geminiError(404));
-        await expect(
-            getCommunityTranslation({
-                kind: "opinion",
-                id: 1,
-                locale: "en",
-                userId: 7,
-            })
-        ).rejects.toMatchObject({ code: "failed" });
+        await expect(request()).rejects.toMatchObject({ code: "failed" });
         expect(calledModels()).toEqual([...OFFICIAL_X_TRANSLATION_MODELS]);
         expect(mocks.opinionUpdate).not.toHaveBeenCalled();
     });

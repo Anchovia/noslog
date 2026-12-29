@@ -20,6 +20,10 @@ import { profileProgressQuerySchema } from "@/features/profile/schemas/public-pr
 
 describe("profile progress sources", () => {
     const now = new Date("2026-09-07T12:00:00Z");
+    const loadProgress = (query: unknown = {}) =>
+        getPublicProfileProgress(1, profileProgressQuerySchema.parse(query), {
+            now,
+        });
     beforeEach(() => {
         vi.resetAllMocks();
         mocks.user.mockResolvedValue({
@@ -30,11 +34,7 @@ describe("profile progress sources", () => {
         mocks.rating.mockResolvedValue(null);
     });
     it("keeps current value separate when no historical observation exists", async () => {
-        const result = await getPublicProfileProgress(
-            1,
-            profileProgressQuerySchema.parse({}),
-            { now }
-        );
+        const result = await loadProgress();
         expect(result).toMatchObject({ current: 5683, points: [] });
     });
     it("filters the selected period in Korean calendar time and excludes absent modes and invalid dates", async () => {
@@ -56,38 +56,19 @@ describe("profile progress sources", () => {
                 gradeRecital: 0,
             },
         ]);
-        const query = profileProgressQuerySchema.parse({ range: "30" });
+        expect((await loadProgress({ range: "30" }))?.points).toEqual([
+            { date: "2026-08-19T15:00:00.000Z", value: 5683.01 },
+        ]);
         expect(
-            (await getPublicProfileProgress(1, query, { now }))?.points
-        ).toEqual([{ date: "2026-08-19T15:00:00.000Z", value: 5683.01 }]);
-        expect(
-            (
-                await getPublicProfileProgress(
-                    1,
-                    { ...query, mode: "recital" },
-                    { now }
-                )
-            )?.points
+            (await loadProgress({ range: "30", mode: "recital" }))?.points
         ).toEqual([]);
-        expect(
-            (
-                await getPublicProfileProgress(
-                    1,
-                    { ...query, range: "all" },
-                    { now }
-                )
-            )?.points
-        ).toHaveLength(2);
+        expect((await loadProgress({ range: "all" }))?.points).toHaveLength(2);
     });
     it("queries only completed rating observations and never turns unavailable basis into zero", async () => {
-        const result = await getPublicProfileProgress(
-            1,
-            profileProgressQuerySchema.parse({
-                metric: "rating",
-                range: "year",
-            }),
-            { now }
-        );
+        const result = await loadProgress({
+            metric: "rating",
+            range: "year",
+        });
         expect(result).toMatchObject({
             status: "unavailable",
             current: null,
@@ -112,11 +93,7 @@ describe("profile progress sources", () => {
         mocks.history.mockResolvedValue([
             { observedAt: new Date("2026-09-01T01:23:00Z"), rating: 2900.5 },
         ]);
-        const result = await getPublicProfileProgress(
-            1,
-            profileProgressQuerySchema.parse({ metric: "rating" }),
-            { now }
-        );
+        const result = await loadProgress({ metric: "rating" });
         expect(result).toMatchObject({
             current: 3000.25,
             points: [{ date: "2026-09-01T01:23:00.000Z", value: 2900.5 }],
@@ -131,11 +108,7 @@ describe("profile progress sources", () => {
             { observedAt: new Date("2026-09-03T10:00:00Z"), rating: 2000 },
             { observedAt: new Date("2026-09-04T10:00:00Z"), rating: 2100 },
         ]);
-        const result = await getPublicProfileProgress(
-            1,
-            profileProgressQuerySchema.parse({ metric: "rating" }),
-            { now }
-        );
+        const result = await loadProgress({ metric: "rating" });
         expect(result?.points).toEqual([
             { date: "2026-09-01T10:00:00.000Z", value: 2000 },
             { date: "2026-09-03T10:00:00.000Z", value: 2000 },
@@ -147,13 +120,7 @@ describe("profile progress sources", () => {
             profileProgressQuerySchema.safeParse({ range: "7" }).success
         ).toBe(false);
         mocks.user.mockResolvedValue(null);
-        expect(
-            await getPublicProfileProgress(
-                1,
-                profileProgressQuerySchema.parse({}),
-                { now }
-            )
-        ).toBeNull();
+        expect(await loadProgress()).toBeNull();
         expect(mocks.grades).not.toHaveBeenCalled();
     });
 });

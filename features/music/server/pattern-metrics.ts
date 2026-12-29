@@ -3,7 +3,10 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 
-import { buildPatternTendency } from "@/features/music/lib/pattern-tendency";
+import {
+    buildPatternReferences,
+    buildPatternTendency,
+} from "@/features/music/lib/pattern-tendency";
 import { PUBLIC_DATA_REVALIDATE_SECONDS } from "@/lib/cache-policy";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { songMeterLevel } from "@/lib/chart-pattern/meterRecord";
@@ -65,15 +68,24 @@ async function getPatternMetricRows() {
 }
 
 // 원점수 표는 모두에게 같고 100% 기준이 공개 채보 전체에 걸립니다. 채보를 공개할 때 태그로 통째로 비웁니다.
-export const getCachedPatternMetricRows = unstable_cache(
-    getPatternMetricRows,
-    [`pattern-metrics-v${PATTERN_METRICS_VERSION}`],
+// 기준은 표를 읽을 때 한 번 정해 함께 담습니다. 곡 상세가 열 때마다 전체를 정렬하지 않게 하기 위해서입니다.
+const getCachedPatternMetrics = unstable_cache(
+    async () => {
+        const rows = await getPatternMetricRows();
+        return { rows, references: buildPatternReferences(rows) };
+    },
+    [`pattern-metrics-with-references-v${PATTERN_METRICS_VERSION}`],
     {
         tags: [CACHE_TAGS.patternMetrics],
         revalidate: PUBLIC_DATA_REVALIDATE_SECONDS,
     }
 );
 
+export async function getCachedPatternMetricRows() {
+    return (await getCachedPatternMetrics()).rows;
+}
+
 export async function getPatternTendency(chartId: number) {
-    return buildPatternTendency(await getCachedPatternMetricRows(), chartId);
+    const { rows, references } = await getCachedPatternMetrics();
+    return buildPatternTendency(rows, chartId, references);
 }

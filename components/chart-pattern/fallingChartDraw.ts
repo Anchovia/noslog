@@ -22,14 +22,13 @@ import {
 import {
     clipPathSegment,
     sampleProjectedSegment,
-    trillPointAt,
     type ProjectedRange,
 } from "@/lib/chart-pattern/playbackPath";
 import {
     CHART_LANE_COUNT,
     CHART_LANE_GROUP_BOUNDARIES,
-    type ChartHand,
-} from "@/lib/chart-pattern/schema";
+} from "@/lib/chart-pattern/constants";
+import type { ChartHand } from "@/lib/chart-pattern/schema";
 
 // 손 색과 무대 검정은 토큰(`--nl-hand-*`, `--nl-stage-canvas`)과 같은 값입니다.
 const colors = {
@@ -550,53 +549,13 @@ function drawPreparedNote({
         return;
     }
 
-    if (note.type === "trill" && note.trillShape) {
+    if (note.trillShape) {
         drawTrillShape(graphics, note, note.trillShape, {
             currentTimeMs,
             visibleEnd,
             project,
             visualScale,
         });
-        return;
-    }
-
-    if (note.type === "trill") {
-        for (
-            let index = note.trillSegments.length - 1;
-            index >= 0;
-            index -= 1
-        ) {
-            const segment = note.trillSegments[index];
-            const startTimeMs = Math.max(segment.startTimeMs, currentTimeMs);
-            const endTimeMs = Math.min(segment.endTimeMs, visibleEnd);
-            if (startTimeMs > endTimeMs) continue;
-            const first = trillPointAt(segment, startTimeMs, note.hand);
-            const second = trillPointAt(segment, endTimeMs, note.hand);
-            drawRibbon(
-                graphics,
-                sampleProjectedSegment(first, second, project),
-                note.hand,
-                visualScale,
-                0.74
-            );
-        }
-        for (const point of [...note.pathPoints].reverse()) {
-            if (
-                point.timeMs < currentTimeMs - 90 ||
-                point.timeMs > visibleEnd
-            ) {
-                continue;
-            }
-            const projected = project(point);
-            drawHitGlow(
-                graphics,
-                projected,
-                point.hand,
-                point.timeMs - currentTimeMs,
-                visualScale
-            );
-            drawPlaybackCap(graphics, projected, point.hand, 0.98, visualScale);
-        }
         return;
     }
 

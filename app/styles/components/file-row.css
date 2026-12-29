@@ -19,10 +19,6 @@
 }
 .noslog-ui .nl-file-row__name {
     flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 /* 지우기(아이콘 버튼은 36 정사각)를 (36 - 20) / 2 만큼 당겨서 잉크가 안쪽 12 에 서게 합니다 */
 .noslog-ui .nl-file-row > .nl-button--icon {

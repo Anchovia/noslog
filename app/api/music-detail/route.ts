@@ -7,11 +7,10 @@ import {
     apiSuccessResponse,
     withRouteErrorLog,
 } from "@/lib/api/route-response";
-import { getMusicTitleDisplayPreference } from "@/lib/i18n/music-title";
 import { isLocale } from "@/lib/i18n/routing";
 import { getRequestLocale } from "@/lib/i18n/server";
 import { parseChartDifficulty } from "@/lib/music/difficulty";
-import getSession from "@/lib/session";
+import { getSessionUser } from "@/lib/user";
 
 const PRIVATE_NO_STORE_HEADERS = {
     "Cache-Control": "private, no-store",
@@ -52,15 +51,13 @@ export async function GET(request: Request) {
                 );
             }
 
-            const [session, requestLocale] = await Promise.all([
-                getSession(),
+            const [{ session, user }, requestLocale] = await Promise.all([
+                getSessionUser(),
                 getRequestLocale(),
             ]);
             const localeParam = params.get("locale");
             const locale = isLocale(localeParam) ? localeParam : requestLocale;
-            const showLocalizedTitle = await getMusicTitleDisplayPreference(
-                session.id
-            );
+            const showLocalizedTitle = user?.showLocalizedMusicTitle ?? true;
             const data = await loadMusicDetail(
                 index,
                 difficulty,

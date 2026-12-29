@@ -57,7 +57,6 @@ function createBingoFormData() {
 
 describe("관리자 빙고 저장 액션", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1, role: "admin" });
         mocks.musicCount.mockResolvedValue(1);
         mocks.bingoCreate.mockResolvedValue({ id: 40 });

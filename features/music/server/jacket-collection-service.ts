@@ -6,6 +6,7 @@ import { revalidateTag } from "next/cache";
 import { deleteBlobIfOwned } from "@/lib/blob";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import db from "@/lib/db";
+import { detectImageOrGifContentType } from "@/lib/image-upload-rules";
 import { musicJacketFallbackUrls } from "@/lib/music/jacket-fallback-urls";
 import { getLocalJacketUrl } from "@/lib/music/jackets";
 
@@ -17,21 +18,10 @@ type JacketFormat = { contentType: string; extension: string };
 
 // 확장자나 Content-Type이 아니라 파일 머리 바이트로 형식을 판별합니다.
 export function detectJacketFormat(bytes: Uint8Array): JacketFormat | null {
-    const startsWith = (signature: number[], offset = 0) =>
-        bytes.length >= offset + signature.length &&
-        signature.every((byte, position) => bytes[offset + position] === byte);
-    if (startsWith([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
-        return { contentType: "image/png", extension: "png" };
-    if (startsWith([0xff, 0xd8, 0xff]))
-        return { contentType: "image/jpeg", extension: "jpg" };
-    if (
-        startsWith([0x52, 0x49, 0x46, 0x46]) &&
-        startsWith([0x57, 0x45, 0x42, 0x50], 8)
-    )
-        return { contentType: "image/webp", extension: "webp" };
-    if (startsWith([0x47, 0x49, 0x46, 0x38]))
-        return { contentType: "image/gif", extension: "gif" };
-    return null;
+    const contentType = detectImageOrGifContentType(bytes);
+    if (!contentType) return null;
+    const extension = contentType.slice("image/".length);
+    return { contentType, extension: extension.replace("jpeg", "jpg") };
 }
 
 // 로컬 파일, DB 자켓, 기존 매핑이 모두 없는 곡이 대상입니다. 관리자 동기화 때 북마클릿이 이 곡들만 공식 사이트에서 받아 옵니다.

@@ -55,7 +55,6 @@ export default function PartnerConsentForm({
     clientName,
     host,
     wantsRecords,
-    initialItems,
     scoresPrivate,
     activityPrivate,
     approve,
@@ -65,7 +64,6 @@ export default function PartnerConsentForm({
     clientName: string;
     host: string;
     wantsRecords: boolean;
-    initialItems: string[];
     scoresPrivate: boolean;
     activityPrivate: boolean;
     approve: (formData: FormData) => Promise<void>;
@@ -73,9 +71,8 @@ export default function PartnerConsentForm({
 }) {
     const t = useTranslations();
     const available = ITEMS.filter((item) => !UNAVAILABLE.includes(item));
-    const [selected, setSelected] = useState<Item[]>(() =>
-        available.filter((item) => initialItems.includes(item))
-    );
+    // 처음이든 다시 묻든 모두 해제합니다. 동의는 매번 직접 고른 것만 받습니다(법과 GDPR 기준).
+    const [selected, setSelected] = useState<Item[]>([]);
     const allSelected = available.every((item) => selected.includes(item));
     const toggle = (item: Item, checked: boolean) =>
         setSelected((current) =>

@@ -41,7 +41,6 @@ function reviewForm(decision: "approve" | "reject") {
 
 describe("관리자 악곡 업데이트 검토", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.requireAdmin.mockResolvedValue({ id: 1, role: "admin" });
         mocks.candidateFindUnique.mockResolvedValue({
             id: 7,
@@ -113,6 +112,9 @@ describe("관리자 악곡 업데이트 검토", () => {
             "music-details",
             "chart-rankings",
             "user-rankings",
+            "tier-lists",
+            "exams",
+            "bingos",
         ]) {
             expect(mocks.updateTag).toHaveBeenCalledWith(tag);
         }

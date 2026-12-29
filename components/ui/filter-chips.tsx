@@ -33,6 +33,13 @@ export interface FilterChipOption<Value extends string> {
     tone?: ChoiceTone;
 }
 
+/** 값이 있으면 빼고 없으면 뒤에 넣습니다. */
+export function toggleValue<Value>(values: readonly Value[], item: Value) {
+    return values.includes(item)
+        ? values.filter((value) => value !== item)
+        : [...values, item];
+}
+
 /**
  * 짧은 열거를 고르는 토글 칩입니다(Material 3 filter chip 형태).
  * 작은 컨트롤 높이이고 선택은 고른 면(surface/control)에 선이 없으며 체크 16, bold입니다.
@@ -79,13 +86,7 @@ export default function FilterChips<Value extends string>({
                         data-tone={option.tone}
                         onClick={() => {
                             if (multiple)
-                                onValueChange(
-                                    selected
-                                        ? value.filter(
-                                              (item) => item !== option.value
-                                          )
-                                        : [...value, option.value]
-                                );
+                                onValueChange(toggleValue(value, option.value));
                             else if (!selected) onValueChange([option.value]);
                         }}
                     >

@@ -10,11 +10,7 @@ import { AppProviders } from "@/components/providers/app-providers";
 import AppToaster from "@/components/ui/app-toaster";
 import { serverEnv } from "@/lib/env/server";
 import { getMessages } from "@/lib/i18n/messages";
-import {
-    DEFAULT_LOCALE,
-    isLocale,
-    LOCALE_REQUEST_HEADER,
-} from "@/lib/i18n/routing";
+import { getRequestLocale } from "@/lib/i18n/server";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/metadata/site";
 
 import AccountResultNotice from "./account-result-notice";
@@ -94,8 +90,7 @@ export default async function RootLayout({
     children: React.ReactNode;
 }>) {
     const requestHeaders = await headers();
-    const requestLocale = requestHeaders.get(LOCALE_REQUEST_HEADER);
-    const locale = isLocale(requestLocale) ? requestLocale : DEFAULT_LOCALE;
+    const locale = await getRequestLocale();
 
     return (
         <html lang={locale} data-theme="dark" suppressHydrationWarning>

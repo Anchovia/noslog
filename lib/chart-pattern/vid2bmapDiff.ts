@@ -69,17 +69,24 @@ export function diffChartNotes(
         diff.changed.push({ current: match, incoming: note, fields });
     }
     // 남은 것끼리는 같은 칸과 폭과 종류가 가까운 박에 있으면 박 위치만 옮겨진 것으로 봅니다(가장 가까운 짝부터 맺습니다).
+    // 첫 박 맞추기가 이 비교를 수십 번 부릅니다. 노트마다 초안 전체를 훑지 않도록 칸, 폭, 종류로 먼저 나눕니다.
+    const shapeOf = (note: ChartNote) =>
+        `${note.lane}:${note.width}:${note.type}`;
+    const unmatched = new Map<string, ChartNote[]>();
+    for (const note of current) {
+        if (used.has(note.id)) continue;
+        const shape = shapeOf(note);
+        const bucket = unmatched.get(shape);
+        if (bucket) bucket.push(note);
+        else unmatched.set(shape, [note]);
+    }
     const pairs = diff.onlyIncoming
         .flatMap((note) =>
-            current
+            (unmatched.get(shapeOf(note)) ?? [])
                 .filter(
                     (candidate) =>
-                        !used.has(candidate.id) &&
-                        candidate.lane === note.lane &&
-                        candidate.width === note.width &&
-                        candidate.type === note.type &&
                         Math.abs(candidate.tick - note.tick) <=
-                            VID2BMAP_NEARBY_TICKS
+                        VID2BMAP_NEARBY_TICKS
                 )
                 .map((candidate) => ({ candidate, note }))
         )

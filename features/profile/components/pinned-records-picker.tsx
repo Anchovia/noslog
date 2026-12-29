@@ -3,7 +3,7 @@
 import "@/lib/input-modality";
 
 import { Check, X } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider";
 import Button from "@/components/ui/button";
@@ -63,12 +63,18 @@ export default function PinnedRecordsPicker({
     const commentId = useId();
     const changeButton = useRef<HTMLButtonElement>(null);
     const input = useRef<HTMLInputElement>(null);
-    const byChart = new Map(records.map((record) => [record.chartId, record]));
-    const selected = parse(value).filter((item) => byChart.has(item.chartId));
-    const needle = query.normalize("NFKC").trim().toLocaleLowerCase();
-    const matches = records.filter((record) =>
-        record.title.normalize("NFKC").toLocaleLowerCase().includes(needle)
+    const byChart = useMemo(
+        () => new Map(records.map((record) => [record.chartId, record])),
+        [records]
     );
+    const selected = parse(value).filter((item) => byChart.has(item.chartId));
+    // 기록이 많아 검색어와 기록이 같으면 다시 거르지 않습니다.
+    const matches = useMemo(() => {
+        const needle = query.normalize("NFKC").trim().toLocaleLowerCase();
+        return records.filter((record) =>
+            record.title.normalize("NFKC").toLocaleLowerCase().includes(needle)
+        );
+    }, [records, query]);
     const full = draft.length >= PINNED_RECORD_LIMIT;
 
     function add(record: PinnableRecord) {
@@ -308,7 +314,7 @@ export default function PinnedRecordsPicker({
                         }
                         placeholder={t("profile.pinned.search")}
                         value={query}
-                        clearLabel={t("discovery.clear")}
+                        clearLabel={t("discovery.clearQuery")}
                         onClear={() => {
                             setQuery("");
                             setActive(0);

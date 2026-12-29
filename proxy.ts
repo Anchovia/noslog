@@ -21,10 +21,6 @@ import {
     getSafeAuthReturnPath,
 } from "./lib/auth-return-path";
 
-interface Routes {
-    [key: string]: boolean;
-}
-
 const CSP_REPORT_PATH = "/api/csp-report";
 
 // 요청마다 새 nonce를 요청 헤더의 CSP에 넣으면 Next가 읽어 프레임워크와 페이지 스크립트에 붙입니다.
@@ -57,15 +53,7 @@ function nextWithScriptPolicy(request: NextRequest) {
     return response;
 }
 
-// public, private route 설정
-const routes: {
-    privateOnly: Routes;
-} = {
-    privateOnly: {
-        "/onboarding": true,
-        "/profile/settings": true,
-    },
-} as const;
+const PRIVATE_ONLY_PATHS = new Set(["/onboarding", "/profile/settings"]);
 
 const SESSION_COOKIE_NAME = "user_session_cookie";
 
@@ -254,7 +242,7 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
     }
     // 비로그인 상태에서 private route에 접근하는 경우입니다.
     else {
-        if (routes.privateOnly[pathname]) {
+        if (PRIVATE_ONLY_PATHS.has(pathname)) {
             return NextResponse.redirect(
                 new URL(localizePath("/login", locale), request.url)
             );

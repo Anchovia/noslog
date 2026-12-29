@@ -27,7 +27,7 @@ export default function MusicJacket({
     className,
     children,
     fallback,
-    appearance = "legacy",
+    appearance = "foundation",
 }: MusicJacketProps) {
     const t = useTranslations();
     const jacketCandidates = getJacketCandidates(index, background);

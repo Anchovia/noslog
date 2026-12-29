@@ -2,6 +2,8 @@ import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+    BLOB_ORIGIN,
+    PNG_BYTES,
     bindMockDiscordSuccess,
     jsonResponse,
     request,
@@ -54,8 +56,11 @@ vi.mock("next/cache", () => ({ revalidateTag: mocks.revalidateTag }));
 
 import { GET as completeDiscordOAuth } from "@/app/(auth)/discord/complete/route";
 import { GET as startDiscordOAuth } from "@/app/(auth)/discord/start/route";
+import { MAX_IMAGE_SIZE } from "@/lib/image-upload-rules";
 
 const mockDiscordSuccess = bindMockDiscordSuccess(mocks);
+const completeOAuth = (query = "code=code&state=state") =>
+    completeDiscordOAuth(request(`/discord/complete?${query}`));
 
 describe("Discord OAuth", () => {
     beforeEach(() => {
@@ -84,9 +89,7 @@ describe("Discord OAuth", () => {
             sessionVersion: 0,
         });
         mockDiscordSuccess();
-        const response = await completeDiscordOAuth(
-            request(`/discord/complete?code=code&state=${state}`)
-        );
+        const response = await completeOAuth(`code=code&state=${state}`);
         expect(mocks.session.deletionVerification).toEqual({
             userId: 7,
             discordId: "discord-1",
@@ -121,10 +124,8 @@ describe("Discord OAuth", () => {
             mockDiscordSuccess({
                 id: mismatch === "identity" ? "other" : "discord-1",
             });
-            await completeDiscordOAuth(
-                request(
-                    `/discord/complete?code=code&state=${mismatch === "state" ? "bad" : state}`
-                )
+            await completeOAuth(
+                `code=code&state=${mismatch === "state" ? "bad" : state}`
             );
             expect(mocks.session.deletionVerification).toBeUndefined();
             expect(mocks.userUpdate).not.toHaveBeenCalled();
@@ -184,9 +185,7 @@ describe("Discord OAuth", () => {
     it("state가 다르면 Discord API를 호출하지 않고 거부한다", async () => {
         mocks.session.discordOAuthState = "expected-state";
 
-        const response = await completeDiscordOAuth(
-            request("/discord/complete?code=code&state=wrong-state")
-        );
+        const response = await completeOAuth("code=code&state=wrong-state");
         const location = new URL(response.headers.get("location")!);
 
         expect(location.pathname).toBe("/login");
@@ -201,9 +200,7 @@ describe("Discord OAuth", () => {
         mocks.session.discordOAuthState = "state";
         mocks.session.discordOAuthReturnTo = "/ja/bookmarklet";
         mocks.session.locale = "ja";
-        const response = await completeDiscordOAuth(
-            request("/discord/complete?error=access_denied&state=state")
-        );
+        const response = await completeOAuth("error=access_denied&state=state");
         const url = new URL(response.headers.get("location")!);
         expect(url.pathname).toBe("/ja/login");
         expect(url.searchParams.get("error")).toBe("cancelled");
@@ -219,9 +216,7 @@ describe("Discord OAuth", () => {
         mockDiscordSuccess({ id: "new-discord" });
         mocks.userFindUnique.mockResolvedValueOnce(null);
         mocks.userCreate.mockResolvedValueOnce({ id: 7 });
-        const response = await completeDiscordOAuth(
-            request("/discord/complete?code=code&state=state")
-        );
+        const response = await completeOAuth();
         expect(mocks.session.onboardingReturnTo).toBe("/en/bookmarklet");
         expect(new URL(response.headers.get("location")!).pathname).toBe(
             "/en/onboarding"
@@ -232,9 +227,7 @@ describe("Discord OAuth", () => {
         mocks.session.discordOAuthState = "state";
         mocks.fetch.mockResolvedValueOnce(jsonResponse({}, 401));
 
-        const response = await completeDiscordOAuth(
-            request("/discord/complete?code=code&state=state")
-        );
+        const response = await completeOAuth();
         const location = new URL(response.headers.get("location")!);
 
         expect(location.pathname).toBe("/login");
@@ -253,9 +246,7 @@ describe("Discord OAuth", () => {
                 profileCompletedAt: new Date(),
             });
 
-        const response = await completeDiscordOAuth(
-            request("/discord/complete?code=code&state=state")
-        );
+        const response = await completeOAuth();
         const location = new URL(response.headers.get("location")!);
 
         expect(location.pathname).toBe("/profile/settings");
@@ -280,9 +271,7 @@ describe("Discord OAuth", () => {
             })
             .mockResolvedValueOnce(null);
 
-        const response = await completeDiscordOAuth(
-            request("/discord/complete?code=code&state=state")
-        );
+        const response = await completeOAuth();
 
         expect(mocks.userUpdate).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -308,9 +297,7 @@ describe("Discord OAuth", () => {
                 sessionVersion: 0,
             })
             .mockResolvedValueOnce(null);
-        await completeDiscordOAuth(
-            request("/discord/complete?code=code&state=state")
-        );
+        await completeOAuth();
         expect(mocks.userUpdate).toHaveBeenCalledWith(
             expect.objectContaining({
                 where: { id: 1 },
@@ -335,9 +322,7 @@ describe("Discord OAuth", () => {
                 sessionVersion: 0,
             })
             .mockResolvedValueOnce({ id: 1 });
-        await completeDiscordOAuth(
-            request("/discord/complete?code=code&state=state")
-        );
+        await completeOAuth();
         expect(mocks.userUpdate.mock.calls[0][0].data).toEqual({
             discordName: expect.any(String),
             discordUsername: expect.any(String),
@@ -360,9 +345,7 @@ describe("Discord OAuth", () => {
             avatar: null,
             sessionVersion: 0,
         });
-        const response = await completeDiscordOAuth(
-            request("/discord/complete?code=code&state=state")
-        );
+        const response = await completeOAuth();
         const target = new URL(response.headers.get("location")!);
         expect(target.pathname).toBe("/ja/settings");
         expect(target.searchParams.get("category")).toBe("connections");
@@ -385,9 +368,7 @@ describe("Discord OAuth", () => {
             avatar: null,
             sessionVersion: 0,
         });
-        const response = await completeDiscordOAuth(
-            request("/discord/complete?code=code&state=state")
-        );
+        const response = await completeOAuth();
         expect(
             new URL(response.headers.get("location")!).searchParams.get(
                 "discordError"
@@ -415,9 +396,7 @@ describe("Discord OAuth", () => {
         mocks.userFindUnique.mockResolvedValueOnce(null);
         mocks.userCreate.mockResolvedValueOnce({ id: 7 });
 
-        const response = await completeDiscordOAuth(
-            request("/discord/complete?code=code&state=state")
-        );
+        const response = await completeOAuth();
 
         expect(mocks.userCreate).toHaveBeenCalledWith({
             data: expect.objectContaining({
@@ -451,9 +430,7 @@ describe("Discord OAuth", () => {
         mocks.userUpdate.mockResolvedValueOnce({ id: 3 });
         const before = Date.now();
 
-        await completeDiscordOAuth(
-            request("/discord/complete?code=code&state=state")
-        );
+        await completeOAuth();
 
         expect(mocks.session.id).toBe(3);
         expect(mocks.session.authenticatedAt).toBeGreaterThanOrEqual(before);
@@ -477,9 +454,7 @@ describe("Discord OAuth", () => {
             })
             .mockResolvedValueOnce({ id: 1 });
 
-        await completeDiscordOAuth(
-            request("/discord/complete?code=code&state=state")
-        );
+        await completeOAuth();
 
         expect(mocks.session.authenticatedAt).toBe(1000);
     });
@@ -495,9 +470,7 @@ describe("Discord OAuth", () => {
             .mockResolvedValueOnce(null);
         mocks.userCreate.mockResolvedValueOnce({ id: 7, locale: null });
 
-        const response = await completeDiscordOAuth(
-            request("/discord/complete?code=code&state=state")
-        );
+        const response = await completeOAuth();
 
         expect(mocks.userCreate).toHaveBeenCalledOnce();
         expect(mocks.session.id).toBe(7);
@@ -519,9 +492,7 @@ describe("Discord OAuth", () => {
         });
         mocks.userUpdate.mockResolvedValueOnce({ id: 3 });
 
-        const response = await completeDiscordOAuth(
-            request("/discord/complete?code=code&state=state")
-        );
+        const response = await completeOAuth();
 
         expect(mocks.session.profileCompleted).toBe(true);
         expect(new URL(response.headers.get("location")!).pathname).toBe(
@@ -542,9 +513,7 @@ describe("Discord OAuth", () => {
             locale: "ko",
         });
 
-        await completeDiscordOAuth(
-            request("/discord/complete?code=code&state=state")
-        );
+        await completeOAuth();
 
         expect(mocks.userUpdate).not.toHaveBeenCalled();
         expect(mocks.revalidateTag).not.toHaveBeenCalled();
@@ -554,9 +523,7 @@ describe("Discord OAuth", () => {
     it("실패를 사유와 함께 남기고 받은 code 는 남기지 않는다", async () => {
         const log = vi.spyOn(console, "warn").mockImplementation(() => {});
         mocks.session.discordOAuthState = "expected-state";
-        await completeDiscordOAuth(
-            request("/discord/complete?code=secret-code&state=wrong")
-        );
+        await completeOAuth("code=secret-code&state=wrong");
         const line = log.mock.calls[0][0] as string;
         expect(JSON.parse(line)).toMatchObject({
             event: "auth.discord.failed",
@@ -564,5 +531,383 @@ describe("Discord OAuth", () => {
         });
         expect(line).not.toContain("secret-code");
         log.mockRestore();
+    });
+
+    function loginAs(linkedUser: {
+        avatar: string | null;
+        avatarUserManaged?: boolean;
+    }) {
+        mocks.session.id = undefined;
+        mocks.session.discordOAuthState = "state";
+        mocks.session.discordOAuthReturnTo = "/music";
+        mocks.userUpdate.mockResolvedValue({ id: 3 });
+        mocks.userFindUnique.mockResolvedValueOnce({
+            id: 3,
+            discordName: "Discord User",
+            discordUsername: "discord-user",
+            profileCompletedAt: new Date("2026-07-19"),
+            locale: "ko",
+            ...linkedUser,
+        });
+        return completeOAuth();
+    }
+
+    function escapeRegExp(value: string) {
+        return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+    const previousCopy = `${BLOB_ORIGIN}/avatars/3/discord-${"0".repeat(32)}.png`;
+    const copiedAvatar = (userId: number) =>
+        new RegExp(
+            `^${escapeRegExp(BLOB_ORIGIN)}/avatars/${userId}/discord-[0-9a-f]{32}\\.png$`
+        );
+
+    it("새 계정은 Discord 사진을 NosLog 저장소에 복사한 주소로 저장한다", async () => {
+        mocks.session.discordOAuthState = "state";
+        mockDiscordSuccess({ id: "new-discord" });
+        mocks.userFindUnique.mockResolvedValueOnce(null);
+        mocks.userCreate.mockResolvedValueOnce({ id: 7 });
+
+        await completeOAuth();
+
+        expect(mocks.fetch).toHaveBeenLastCalledWith(
+            "https://cdn.discordapp.com/avatars/new-discord/avatar-hash.png?size=256",
+            expect.objectContaining({ signal: expect.any(AbortSignal) })
+        );
+        const [pathname, body, options] = mocks.blobPut.mock.calls[0];
+        expect(pathname).toMatch(/^avatars\/7\/discord-[0-9a-f]{32}\.png$/);
+        expect(pathname).not.toContain("new-discord");
+        expect(pathname).not.toContain("avatar-hash");
+        expect(new Uint8Array(body)).toEqual(PNG_BYTES);
+        expect(options).toMatchObject({
+            access: "public",
+            contentType: "image/png",
+        });
+        expect(mocks.userCreate.mock.calls[0][0].data).not.toHaveProperty(
+            "avatar"
+        );
+        expect(mocks.userUpdate).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: { id: 7 },
+                data: { avatar: `${BLOB_ORIGIN}/${pathname}` },
+            })
+        );
+    });
+
+    it("Discord 주소로 저장돼 있던 사진은 다시 로그인할 때 복사본으로 바뀐다", async () => {
+        mockDiscordSuccess();
+        await loginAs({
+            avatar: "https://cdn.discordapp.com/avatars/discord-1/avatar-hash.png?size=256",
+        });
+
+        expect(mocks.userUpdate.mock.calls[0][0].data.avatar).toMatch(
+            copiedAvatar(3)
+        );
+        expect(mocks.blobDel).not.toHaveBeenCalled();
+        expect(mocks.revalidateTag).toHaveBeenCalledWith(
+            "user-rankings",
+            "max"
+        );
+    });
+
+    it("Discord 사진이 그대로면 다시 받지 않는다", async () => {
+        mockDiscordSuccess();
+        await loginAs({ avatar: null });
+        const copied = mocks.userUpdate.mock.calls[0][0].data.avatar;
+        expect(copied).toMatch(copiedAvatar(3));
+        mocks.revalidateTag.mockClear();
+
+        mockDiscordSuccess();
+        await loginAs({ avatar: copied });
+
+        expect(mocks.fetch).toHaveBeenCalledTimes(5);
+        expect(mocks.blobPut).toHaveBeenCalledOnce();
+        expect(mocks.userUpdate).toHaveBeenCalledOnce();
+        expect(mocks.blobDel).not.toHaveBeenCalled();
+        expect(mocks.revalidateTag).not.toHaveBeenCalled();
+    });
+
+    it("Discord 사진이 바뀌면 새로 복사하고 이전 복사본을 지운다", async () => {
+        mockDiscordSuccess({ avatar: "new-hash" });
+        await loginAs({ avatar: previousCopy });
+
+        const saved = mocks.userUpdate.mock.calls[0][0].data.avatar;
+        expect(saved).toMatch(copiedAvatar(3));
+        expect(saved).not.toBe(previousCopy);
+        expect(mocks.blobDel).toHaveBeenCalledExactlyOnceWith(previousCopy);
+    });
+
+    it.each(["download", "format", "size", "upload"])(
+        "사진 복사 실패(%s)는 기본 사진으로 두고 로그인을 막지 않는다",
+        async (failure) => {
+            const log = vi.spyOn(console, "error").mockImplementation(() => {});
+            mockDiscordSuccess({ avatar: "new-hash" });
+            if (failure === "download")
+                mocks.fetch.mockResolvedValueOnce(
+                    new Response(null, { status: 404 })
+                );
+            if (failure === "format")
+                mocks.fetch.mockResolvedValueOnce(
+                    new Response("<html></html>")
+                );
+            if (failure === "size")
+                mocks.fetch.mockResolvedValueOnce(
+                    new Response(new Uint8Array(MAX_IMAGE_SIZE + 1))
+                );
+            if (failure === "upload")
+                mocks.blobPut.mockRejectedValueOnce(new Error("blob down"));
+
+            const response = await loginAs({ avatar: previousCopy });
+
+            expect(mocks.blobPut).toHaveBeenCalledTimes(
+                failure === "upload" ? 1 : 0
+            );
+            expect(mocks.userUpdate.mock.calls[0][0].data.avatar).toBeNull();
+            expect(mocks.blobDel).toHaveBeenCalledExactlyOnceWith(previousCopy);
+            expect(mocks.session.id).toBe(3);
+            expect(new URL(response.headers.get("location")!).pathname).toBe(
+                "/music"
+            );
+            const line = log.mock.calls[0][0] as string;
+            expect(JSON.parse(line).event).toBe(
+                "auth.discord.avatar-copy.failed"
+            );
+            expect(line).not.toContain("discord-1");
+            log.mockRestore();
+        }
+    );
+
+    it("Discord 사진이 없으면 기본 사진으로 두고 복사본을 지운다", async () => {
+        mockDiscordSuccess({ avatar: null });
+        await loginAs({ avatar: previousCopy });
+
+        expect(mocks.fetch).toHaveBeenCalledTimes(2);
+        expect(mocks.userUpdate.mock.calls[0][0].data.avatar).toBeNull();
+        expect(mocks.blobDel).toHaveBeenCalledExactlyOnceWith(previousCopy);
+    });
+
+    it.each([true, false])(
+        "직접 올린 사진은 받지도 바꾸지도 지우지도 않는다(avatarUserManaged %s)",
+        async (avatarUserManaged) => {
+            mockDiscordSuccess();
+            await loginAs({
+                avatar: `${BLOB_ORIGIN}/avatars/3/profile-uuid.webp`,
+                avatarUserManaged,
+            });
+
+            expect(mocks.fetch).toHaveBeenCalledTimes(2);
+            expect(mocks.blobPut).not.toHaveBeenCalled();
+            expect(mocks.blobDel).not.toHaveBeenCalled();
+            expect(mocks.userUpdate).not.toHaveBeenCalled();
+        }
+    );
+
+    it("Discord 연결에서도 사진을 복사하고 이전 복사본을 지운다", async () => {
+        const previous = `${BLOB_ORIGIN}/avatars/1/discord-${"0".repeat(32)}.png`;
+        mocks.session.id = 1;
+        mocks.session.discordOAuthState = "state";
+        mocks.session.discordOAuthReturnTo = "/profile/settings";
+        mockDiscordSuccess();
+        mocks.userFindUnique
+            .mockResolvedValueOnce({
+                id: 1,
+                avatar: previous,
+                avatarUserManaged: false,
+                sessionVersion: 0,
+            })
+            .mockResolvedValueOnce(null);
+
+        await completeOAuth();
+
+        const saved = mocks.userUpdate.mock.calls[0][0].data.avatar;
+        expect(saved).toMatch(copiedAvatar(1));
+        expect(saved).not.toBe(previous);
+        expect(mocks.blobDel).toHaveBeenCalledExactlyOnceWith(previous);
+    });
+
+    it("2단계 인증이 꺼진 관리자는 로그인만 되고 연결 설정에서 안내를 본다", async () => {
+        const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+        mocks.session.discordOAuthState = "state";
+        mockDiscordSuccess({ mfa: false });
+        mocks.userFindUnique.mockResolvedValueOnce({
+            id: 3,
+            avatar: null,
+            role: "admin",
+            sessionVersion: 2,
+            profileCompletedAt: new Date("2026-07-19"),
+        });
+        mocks.userUpdate.mockResolvedValueOnce({
+            id: 3,
+            role: "admin",
+            sessionVersion: 2,
+        });
+        const response = await completeOAuth();
+        const target = new URL(response.headers.get("location")!);
+        expect(mocks.session.id).toBe(3);
+        expect(mocks.session.sessionVersion).toBe(2);
+        expect(mocks.session.discordMfaEnabled).toBe(false);
+        expect(target.pathname).toBe("/profile/settings");
+        expect(target.searchParams.get("discordError")).toBe(
+            "admin_mfa_required"
+        );
+        expect(log.mock.calls.map(([line]) => JSON.parse(line).event)).toEqual([
+            "auth.discord.succeeded",
+            "auth.discord.admin-mfa-denied",
+        ]);
+        log.mockRestore();
+    });
+
+    function startAdminReauth() {
+        mocks.session.id = 1;
+        mocks.session.discordOAuthState = "state";
+        mocks.session.discordOAuthMode = "admin";
+        mocks.session.discordOAuthUserId = 1;
+        mocks.userFindUnique.mockResolvedValueOnce({
+            id: 1,
+            discordId: "discord-1",
+            avatar: null,
+            role: "admin",
+            sessionVersion: 0,
+        });
+    }
+
+    it("관리자 재확인은 2단계 인증이 켜진 같은 Discord 만 통과한다", async () => {
+        startAdminReauth();
+        mockDiscordSuccess({ mfa: true });
+        const response = await completeOAuth();
+        expect(mocks.session.adminVerification).toEqual({
+            userId: 1,
+            discordId: "discord-1",
+            verifiedAt: expect.any(Number),
+        });
+        expect(mocks.session.deletionVerification).toBeUndefined();
+        expect(new URL(response.headers.get("location")!).pathname).toBe(
+            "/admin/users"
+        );
+    });
+
+    it("관리자 재확인에서 2단계 인증이 꺼져 있으면 통과시키지 않는다", async () => {
+        startAdminReauth();
+        mockDiscordSuccess({ mfa: false });
+        const response = await completeOAuth();
+        const target = new URL(response.headers.get("location")!);
+        expect(mocks.session.adminVerification).toBeUndefined();
+        expect(mocks.session.discordMfaEnabled).toBe(false);
+        expect(target.pathname).toBe("/profile/settings");
+        expect(target.searchParams.get("discordError")).toBe(
+            "admin_mfa_required"
+        );
+    });
+
+    it("관리자 재확인에서 다른 Discord 계정이면 통과시키지 않는다", async () => {
+        startAdminReauth();
+        mockDiscordSuccess({ id: "other", mfa: true });
+        await completeOAuth();
+        expect(mocks.session.adminVerification).toBeUndefined();
+    });
+
+    it("관리자 계정은 연결된 Discord 계정을 바꾸지 못한다", async () => {
+        mocks.session.id = 1;
+        mocks.session.discordOAuthState = "state";
+        mocks.session.discordOAuthMode = "change";
+        mocks.session.discordOAuthUserId = 1;
+        mockDiscordSuccess({ id: "attacker", mfa: true });
+        mocks.userFindUnique
+            .mockResolvedValueOnce({
+                id: 1,
+                discordId: "discord-1",
+                avatar: null,
+                role: "admin",
+                sessionVersion: 0,
+            })
+            .mockResolvedValueOnce(null);
+        await completeOAuth();
+        expect(mocks.userUpdate).not.toHaveBeenCalled();
+    });
+
+    it("로그인 계정 변경은 지금 연결된 Discord 로 재확인한 뒤에만 된다", async () => {
+        const user = {
+            id: 1,
+            discordId: "discord-1",
+            avatar: null,
+            role: "user",
+            sessionVersion: 0,
+        };
+        const complete = async (discordId: string) => {
+            mocks.session.id = 1;
+            mocks.session.discordOAuthState = "state";
+            mocks.session.discordOAuthReturnTo = "/profile/settings";
+            mocks.session.discordOAuthMode = "change";
+            mocks.session.discordOAuthUserId = 1;
+            mockDiscordSuccess({ id: discordId });
+            mocks.userFindUnique
+                .mockResolvedValueOnce(user)
+                .mockResolvedValueOnce(
+                    discordId === user.discordId ? user : null
+                );
+            const response = await completeOAuth();
+            return new URL(response.headers.get("location")!).searchParams;
+        };
+
+        // 훔친 쿠키만으로는 다른 계정을 연결하지 못합니다.
+        expect((await complete("other")).get("discordError")).toBe(
+            "change_verification_required"
+        );
+        expect(mocks.userUpdate).not.toHaveBeenCalled();
+
+        expect((await complete("discord-1")).get("discordResult")).toBe(
+            "change_verified"
+        );
+        expect(mocks.session.discordChangeVerification).toMatchObject({
+            userId: 1,
+            discordId: "discord-1",
+        });
+
+        // 변경을 다시 시작해도 재확인은 남고 다른 인증을 시작하면 지워집니다.
+        mocks.session.profileCompleted = true;
+        await startDiscordOAuth(request("/discord/start?mode=change"));
+        expect(mocks.session.discordChangeVerification).toBeDefined();
+
+        expect((await complete("other")).get("discordResult")).toBe("change");
+        expect(mocks.userUpdate).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                where: { id: 1 },
+                data: expect.objectContaining({ discordId: "other" }),
+            })
+        );
+        expect(mocks.session.discordChangeVerification).toBeUndefined();
+
+        mocks.session.discordChangeVerification = {
+            userId: 1,
+            discordId: "discord-1",
+            verifiedAt: Date.now(),
+        };
+        await startDiscordOAuth(request("/discord/start?mode=refresh"));
+        expect(mocks.session.discordChangeVerification).toBeUndefined();
+    });
+
+    it("연결을 거절한 다른 Discord 계정의 2단계 값은 세션에 남기지 않는다", async () => {
+        const user = {
+            id: 1,
+            discordId: "discord-1",
+            avatar: null,
+            role: "user",
+            sessionVersion: 0,
+        };
+        mocks.session.id = 1;
+        mocks.session.discordOAuthState = "state";
+        mocks.session.discordOAuthReturnTo = "/profile/settings";
+        mockDiscordSuccess({ id: "other", mfa: true });
+        mocks.userFindUnique
+            .mockResolvedValueOnce(user)
+            .mockResolvedValueOnce(null);
+
+        const response = await completeOAuth();
+
+        expect(
+            new URL(response.headers.get("location")!).searchParams.get(
+                "discordError"
+            )
+        ).toBe("change_verification_required");
+        expect(mocks.session.discordMfaEnabled).toBeUndefined();
     });
 });

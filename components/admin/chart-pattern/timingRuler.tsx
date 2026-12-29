@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef } from "react";
 
 import {
     CHART_LANE_COUNT,
@@ -85,6 +85,8 @@ export default function TimingRuler({
 }) {
     const t = useTranslations();
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    /** 마지막으로 그린 캔버스의 화면 크기와 배율입니다. */
+    const drawnSizeRef = useRef("");
     const currentTimeMs = useChartEditorStore((state) => state.currentTimeMs);
     const chartDocument = useChartEditorStore((state) => state.document);
     const durationMs = getChartEditorNavigationDurationMs(chartDocument);
@@ -109,6 +111,7 @@ export default function TimingRuler({
 
         const context = canvas.getContext("2d");
         if (!context) return;
+        drawnSizeRef.current = `${bounds.width}:${bounds.height}:${ratio}`;
         context.setTransform(ratio, 0, 0, ratio, 0, 0);
         const viewWidth = bounds.width;
         const viewHeight = bounds.height;
@@ -208,12 +211,26 @@ export default function TimingRuler({
 
     useEffect(() => {
         draw();
+    }, [draw]);
+
+    // 관찰자는 한 번만 붙입니다. 그릴 때마다 새로 붙이면 첫 알림이 같은 그림을 한 번 더 그립니다.
+    const redrawIfResized = useEffectEvent(() => {
+        const bounds = canvasRef.current?.getBoundingClientRect();
+        if (!bounds) return;
+        const ratio = window.devicePixelRatio || 1;
+        if (
+            drawnSizeRef.current !== `${bounds.width}:${bounds.height}:${ratio}`
+        ) {
+            draw();
+        }
+    });
+    useEffect(() => {
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const observer = new ResizeObserver(draw);
+        const observer = new ResizeObserver(() => redrawIfResized());
         observer.observe(canvas);
         return () => observer.disconnect();
-    }, [draw]);
+    }, []);
 
     function seekFromY(clientY: number) {
         const canvas = canvasRef.current;

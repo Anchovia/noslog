@@ -2,23 +2,24 @@ import "server-only";
 
 import type { ProfileProgressQuery } from "@/features/profile/schemas/public-profile-schema";
 import { profileProgressPayloadSchema } from "@/features/profile/schemas/public-profile-schema";
+import {
+    type ProfileVisibility,
+    readProfileVisibility,
+} from "@/features/profile/server/score-visibility";
 import db from "@/lib/db";
-import { STATS_GRADE_SELECT, statsGrade } from "@/lib/profile/player-stats";
+import { statsGrade } from "@/lib/profile/player-stats";
 
 export async function getPublicProfileProgress(
     userId: number,
     query: ProfileProgressQuery,
     /** 본인이 자기 프로필을 볼 때 숨긴 플레이 활동도 본인에게는 보입니다. */
-    { owner = false, now = new Date() }: { owner?: boolean; now?: Date } = {}
+    {
+        owner = false,
+        now = new Date(),
+        visibility,
+    }: { owner?: boolean; now?: Date; visibility?: ProfileVisibility } = {}
 ) {
-    const user = await db.user.findUnique({
-        where: { id: userId },
-        // 지금 Grd는 player_stats에서 읽습니다.
-        select: {
-            hidePlayActivity: true,
-            stats: { select: STATS_GRADE_SELECT },
-        },
-    });
+    const user = visibility ?? (await readProfileVisibility(userId));
     if (!user) return null;
     // 플레이 활동이 비공개이면 날짜별 이력은 언제 플레이했는지를 드러내므로 남에게는 지금 값만 줍니다.
     const activityHidden = user.hidePlayActivity && !owner;

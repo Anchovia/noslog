@@ -10,7 +10,10 @@ import type {
     SyncPlayerProfile,
     SyncRecentHistoryItem,
 } from "@/features/sync/schemas/sync-request-schema";
-import { loadChartIds } from "@/features/sync/server/chart-ids";
+import {
+    type ChartIdMap,
+    loadChartIds,
+} from "@/features/sync/server/chart-ids";
 import {
     type ChartLimitMap,
     selectKeptChartIds,
@@ -69,16 +72,27 @@ export async function runSync({
             return null;
         }
         const result = await updateGrade(userId);
-        await recordProfileRatings(userId, syncId);
-        // 랭킹용 저장 레이팅은 이 사람만 다시 셉니다.
-        await refreshUserPlayerRatings(userId);
+        // 랭킹용 저장 레이팅은 이 사람만 다시 세고 그 값을 이력에도 씁니다.
+        // 랭킹 저장이 실패해도 이력은 남깁니다.
+        let ratings;
+        try {
+            ratings = await refreshUserPlayerRatings(userId);
+        } catch (error) {
+            await recordProfileRatings(userId, syncId);
+            throw error;
+        }
+        await recordProfileRatings(userId, syncId, ratings);
         return result;
     };
 
     await updatePlayerProfile(userId, player);
 
+    // 라우트가 값 검사용으로 읽은 채보를 저장에도 씁니다.
+    let chartIds: ChartIdMap = new Map(
+        [...chartLimits].map(([key, { id }]) => [key, id])
+    );
     const { insertedPlays, skippedCharts: skippedRecentCharts } =
-        await updateRecentPlay(userId, historyInRange, syncId);
+        await updateRecentPlay(userId, historyInRange, syncId, chartIds);
     let changedRecords = 0;
     let changedChartIds: number[] = [];
     let grades: Awaited<ReturnType<typeof updateGrade>> | null = null;
@@ -94,8 +108,8 @@ export async function runSync({
                 syncId,
                 candidates: overLimit,
             });
-        // 곡 목록 반영 뒤 채보 지도를 한 번 읽어서 확인과 저장이 같이 씁니다(예전에는 두 번 더 읽었습니다).
-        const chartIds = await loadChartIds();
+        // 곡 목록 반영으로 채보가 바뀌었을 수 있을 때만 다시 읽습니다.
+        if (catalogUpdates.applied > 0) chartIds = await loadChartIds();
         const { knownMusic: registeredMusic, skippedCharts } = filterKnownMusic(
             music,
             chartIds

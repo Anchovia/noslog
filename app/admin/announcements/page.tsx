@@ -21,18 +21,12 @@ import {
     selectHomeAnnouncements,
 } from "@/features/announcements/schemas/public-announcement-schema";
 import { requireAdmin } from "@/lib/admin";
+import { adminDateFormat } from "@/lib/admin/display";
 import {
     ADMIN_PAGE_SIZE,
     adminPageHref,
     parseAdminPage,
 } from "@/lib/admin/page";
-
-// 관리자 화면의 시각은 서버 시간대와 무관하게 한국 시간으로 보입니다.
-const dateFormat = new Intl.DateTimeFormat("ko-KR", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Seoul",
-});
 
 export default async function AdminAnnouncementsPage({
     searchParams,
@@ -157,8 +151,8 @@ export default async function AdminAnnouncementsPage({
                                     </td>
                                     <td>
                                         {announcement.publishedAt
-                                            ? `공개 ${dateFormat.format(announcement.publishedAt)}`
-                                            : `작성 ${dateFormat.format(announcement.createdAt)}`}
+                                            ? `공개 ${adminDateFormat.format(announcement.publishedAt)}`
+                                            : `작성 ${adminDateFormat.format(announcement.createdAt)}`}
                                     </td>
                                     <td lang="en">
                                         {announcement.publicSlug

@@ -9,13 +9,9 @@ const userRoleSchema = z.enum(USER_ROLES, {
     error: "사용자 권한을 확인해주세요.",
 });
 
-const userAdminStateSchema = z.enum(USER_ADMIN_STATES, {
-    error: "사용자 조회 상태를 확인해주세요.",
-});
-
 const userAdminFilterSchema = z.object({
     q: z.string().trim(),
-    state: userAdminStateSchema,
+    state: z.enum(USER_ADMIN_STATES).catch("all"),
 });
 
 const userIdSchema = positiveIntId("잘못된 사용자입니다.");
@@ -36,11 +32,7 @@ export function normalizeUserAdminFilters(
     q: string | undefined,
     state: string | undefined
 ): UserAdminFilters {
-    const result = userAdminFilterSchema.safeParse({
-        q: q ?? "",
-        state: state ?? "all",
-    });
-    return result.success ? result.data : { q: (q ?? "").trim(), state: "all" };
+    return userAdminFilterSchema.parse({ q: q ?? "", state });
 }
 
 export function userRoleUpdateInputFromFormData(formData: FormData) {

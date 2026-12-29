@@ -73,7 +73,7 @@ export default function HomeDestinations({
                     const Icon = item.icon;
                     const label =
                         destination === "/bookmarklet"
-                            ? t("home.tileSync")
+                            ? t("shell.dataSync")
                             : t(item.labelKey);
                     return (
                         <li key={destination}>
@@ -102,7 +102,7 @@ export default function HomeDestinations({
                     >
                         <MessageSquare className="nl-icon" aria-hidden />
                         <span className="nl-home-tile__label">
-                            {t("home.tileFeedback")}
+                            {t("shell.feedback")}
                         </span>
                     </button>
                     <LazyFeedbackDialog

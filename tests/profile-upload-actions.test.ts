@@ -38,7 +38,6 @@ import { requestProfileAvatarUpload } from "@/app/(site)/profile/settings/action
 
 describe("프로필 이미지 업로드 토큰", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.session.id = 2;
         mocks.session.profileCompleted = true;
         mocks.session.locale = "ko";

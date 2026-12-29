@@ -36,7 +36,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
  * 오락실 시설, 기체 태그, 기체 특징을 보여 줍니다.
  * 있다 / 없다는 아이콘 + 글자(시설, 태그)로, 정도는 정해진 보기 키-값(특징)으로 보여 줍니다. 입력한 것만 보여 주고, 없으면 자리도 없습니다.
  */
-const FACILITY_ICONS: Record<
+export const FACILITY_ICON_MAP: Record<
     PublicArcade["facilities"][number],
     ComponentType<{ className?: string; "aria-hidden"?: boolean }>
 > = {
@@ -65,22 +65,20 @@ const FEATURE_ICONS = {
 } as const satisfies Record<keyof ArcadeCabinet["features"], LucideIcon>;
 
 // 특징 보기의 번역 키는 항목마다 보기가 달라 조합 대신 표로 둡니다(없는 조합을 타입으로 막습니다).
-export const FACILITY_ICON_MAP = FACILITY_ICONS;
-
 export const FEATURE_VALUE_KEYS = {
     keyWeight: {
         light: "arcades.feature.keyWeight.light",
-        normal: "arcades.feature.keyWeight.normal",
+        normal: "arcades.feature.normal",
         heavy: "arcades.feature.keyWeight.heavy",
     },
     screenLag: {
         low: "arcades.feature.screenLag.low",
-        normal: "arcades.feature.screenLag.normal",
+        normal: "arcades.feature.normal",
         high: "arcades.feature.screenLag.high",
     },
     soundVolume: {
         low: "arcades.feature.soundVolume.low",
-        normal: "arcades.feature.soundVolume.normal",
+        normal: "arcades.feature.normal",
         high: "arcades.feature.soundVolume.high",
     },
 } as const satisfies {

@@ -56,21 +56,18 @@ export function ProfileRankDistribution({
         user.score_f === null && user.score_p === null
             ? null
             : (user.score_f ?? 0) + (user.score_p ?? 0);
-    const shown = [
-        { rank: "FC", value: fullCombo },
-        ...(expanded ? rows : rows.slice(0, 4)),
-    ];
     const maximum = Math.max(
         1,
         fullCombo ?? 0,
         ...rows.map((row) => row.value ?? 0)
     );
-    const countWidth = `${Math.max(...shown.map((row) => (row.value?.toLocaleString(locale) ?? "—").length))}ch`;
     // 5번째부터는 늘 그려 두고 접습니다. 펼칠 때 높이와 불투명도가 펼침과 같이 바뀝니다.
     const listed = [
         { rank: "FC", value: fullCombo, folded: false },
         ...rows.map((row, index) => ({ ...row, folded: index >= 4 })),
     ];
+    const shown = listed.filter((row) => expanded || !row.folded);
+    const countWidth = `${Math.max(...shown.map((row) => (row.value?.toLocaleString(locale) ?? "—").length))}ch`;
     return (
         <section
             className="nl-profile-section nl-profile-ranks"

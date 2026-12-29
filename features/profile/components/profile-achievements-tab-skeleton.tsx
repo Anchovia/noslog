@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronRight, Grid3x3, LayoutGrid, List } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 
 import { useTranslations } from "@/components/i18n/locale-provider";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -9,6 +9,7 @@ import {
     ACHIEVEMENT_CATEGORIES,
     ACHIEVEMENT_DEFINITIONS,
 } from "@/features/achievements/achievement-definitions";
+import { achievementViewOptions } from "@/features/achievements/components/achievement-view-options";
 import useMediaQuery from "@/lib/hooks/use-media-query";
 import useWideLayout from "@/lib/hooks/use-wide-layout";
 
@@ -71,38 +72,7 @@ export function ProfileAchievementsTabSkeleton() {
                     className="nl-achievements-view"
                     iconOnly
                     size={wide ? undefined : "sm"}
-                    options={
-                        phone
-                            ? [
-                                  {
-                                      value: "small" as const,
-                                      label: t("discovery.list"),
-                                      icon: <List aria-hidden />,
-                                  },
-                                  {
-                                      value: "dense" as const,
-                                      label: t("discovery.denseGrid"),
-                                      icon: <Grid3x3 aria-hidden />,
-                                  },
-                              ]
-                            : [
-                                  {
-                                      value: "list" as const,
-                                      label: t("discovery.list"),
-                                      icon: <List aria-hidden />,
-                                  },
-                                  {
-                                      value: "small" as const,
-                                      label: t("discovery.grid"),
-                                      icon: <LayoutGrid aria-hidden />,
-                                  },
-                                  {
-                                      value: "dense" as const,
-                                      label: t("discovery.denseGrid"),
-                                      icon: <Grid3x3 aria-hidden />,
-                                  },
-                              ]
-                    }
+                    options={achievementViewOptions(phone, t)}
                 />
             </div>
             <ul className="nl-achievement-grid" aria-hidden="true">

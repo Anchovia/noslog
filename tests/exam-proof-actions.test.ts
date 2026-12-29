@@ -85,7 +85,6 @@ function createSubmissionFormData(
 
 describe("검정 증빙 업로드 액션", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.getSession.mockResolvedValue({ id: 2 });
         mocks.isValidPrivateImageBlob.mockResolvedValue(true);
         mocks.examFindFirst.mockResolvedValue({

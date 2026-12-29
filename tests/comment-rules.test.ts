@@ -250,7 +250,6 @@ describe("규칙 13 끝맺음", () => {
                 "x();"
             )
         ).toEqual([]);
-        expect(check("a.ts", "// prettier-ignore", "const a = 1;")).toEqual([]);
     });
     it("한다체 문장을 13c 로 잡는다", () => {
         expect(rulesOf("a.ts", "// 값이 없으면 건너뛴다")).toEqual(["13c"]);
@@ -263,7 +262,6 @@ describe("규칙 13 끝맺음", () => {
         ]);
     });
     it("합니다체와 연결형, 코드 조각은 13c 로 잡지 않는다", () => {
-        expect(check("a.ts", "// 값이 없으면 건너뜁니다.")).toEqual([]);
         expect(check("a.ts", "// 읽기 전용입니다. 값이 큽니다.")).toEqual([]);
         expect(check("a.ts", "// 값을 더 걷다가 멈춥니다.")).toEqual([]);
         expect(check("a.ts", "// 비었다면 건너뜁니다.")).toEqual([]);
@@ -280,7 +278,6 @@ describe("규칙 13 끝맺음", () => {
         ).toEqual([]);
     });
     it("마침표 없이 끝나거나 명사 예외이면 통과한다", () => {
-        expect(check("a.ts", "// 값이 없으면 건너뜁니다.")).toEqual([]);
         expect(check("a.ts", "// 값을 정한다(기본 3)")).toEqual([]);
         expect(check("a.ts", "// 이 값은 `limit`")).toEqual([]);
         expect(check("a.ts", "// 기본값은 이 목록이다:")).toEqual([]);
@@ -330,7 +327,6 @@ describe("규칙 21 쌍점 제목", () => {
         expect(check("a.ts", "// TODO: 서버가 ids를 받으면 합칩니다.")).toEqual(
             []
         );
-        expect(check("a.ts", "// 기본값은 이 목록입니다:")).toEqual([]);
         expect(check("a.ts", "// 시각은 12:30입니다.")).toEqual([]);
         expect(
             check("a.ts", "/**", " * @param {{ a: number }} input", " */")

@@ -33,13 +33,13 @@ import DirectionsIcon from "@/components/ui/directions-icon";
 import Disclosure from "@/components/ui/disclosure";
 import { normalizeArcadeBusinessHours } from "@/features/arcades/arcade-details";
 import {
-    arcadeCabinetSummary,
     arcadeDirections,
     arcadeOpenState,
     arcadeScheduleHint,
     formatArcadePrice,
 } from "@/features/arcades/arcade-discovery";
 import type { PublicArcade } from "@/features/arcades/schemas/public-arcade-schema";
+import type { ArcadeMapPin } from "@/features/arcades/types/arcade-geography";
 
 import ArcadeCabinetTile from "./arcade-cabinet-tile";
 import {
@@ -62,7 +62,7 @@ export default function ArcadeDetailPage({
     preferredArcadeId,
     all,
 }: {
-    all: PublicArcade[];
+    all: ArcadeMapPin[];
     arcade: PublicArcade;
     appKey: string;
     isAuthenticated: boolean;
@@ -84,7 +84,6 @@ export default function ArcadeDetailPage({
     const directions = arcadeDirections(arcade);
     const open = arcadeOpenState(arcade, now);
     const hint = arcadeScheduleHint(arcade, now);
-    const summary = arcadeCabinetSummary(arcade);
     const loginHref = `${href("/login")}?returnTo=${encodeURIComponent(href(`/gamecenter/${arcade.slug}`))}`;
     const price = formatArcadePrice(arcade, locale, (count) =>
         t("arcades.coins", { count })
@@ -368,7 +367,7 @@ export default function ArcadeDetailPage({
             {t("arcades.noCabinetInfo")} · {t("arcades.reportInfo")}
         </p>
     );
-    const cabinetBlock = summary.total ? (
+    const cabinetBlock = arcade.cabinets.length ? (
         <>
             <div className="nl-arcade-detail__game">
                 <h2 className="nl-entity-title">NOSTALGIA</h2>
@@ -378,7 +377,7 @@ export default function ArcadeDetailPage({
     ) : (
         noCabinetInfo
     );
-    const cabinetGroups = summary.total ? (
+    const cabinetGroups = arcade.cabinets.length ? (
         <Disclosure title={gameHead} open>
             {cabinetTiles}
         </Disclosure>
@@ -463,14 +462,12 @@ export default function ArcadeDetailPage({
                             ) : null}
                         </>
                     ) : tab === "cabinets" ? (
-                        <>
-                            <div className="nl-arcade-panel__section">
-                                <h2 className="nl-section-title">
-                                    {t("arcades.cabinetStatus")}
-                                </h2>
-                                {cabinetGroups}
-                            </div>
-                        </>
+                        <div className="nl-arcade-panel__section">
+                            <h2 className="nl-section-title">
+                                {t("arcades.cabinetStatus")}
+                            </h2>
+                            {cabinetGroups}
+                        </div>
                     ) : (
                         <ArcadeFacilityTab
                             facilities={arcade.facilities}

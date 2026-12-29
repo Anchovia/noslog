@@ -101,6 +101,7 @@
 }
 .noslog-ui .nl-player-row {
     height: var(--nl-control-height-large);
+    position: relative;
 }
 .noslog-ui .nl-player-row__rank {
     white-space: nowrap;
@@ -123,8 +124,6 @@
     width: var(--nl-spacing-32);
     height: var(--nl-spacing-32);
     flex-shrink: 0;
-}
-.noslog-ui .nl-player-row .nl-avatar {
     margin-right: calc(var(--nl-spacing-8) - var(--nl-spacing-24));
 }
 .noslog-ui .nl-player-row__link {
@@ -136,9 +135,7 @@
     align-items: center;
     gap: var(--nl-spacing-8);
     min-width: 0;
-}
-/* 이름 칸이 남는 폭을 모두 가져야 그 폭이 곧 명판과 닉네임이 쓸 수 있는 폭이 됩니다. */
-.noslog-ui .nl-player-row__identity {
+    /* 이름 칸이 남는 폭을 모두 가져야 그 폭이 곧 명판과 닉네임이 쓸 수 있는 폭이 됩니다. */
     flex: 1 1 auto;
 }
 .noslog-ui .nl-player-row__name .nl-country-marker,
@@ -149,6 +146,8 @@
    이름과 명판(B, R)까지 넣고 남는 자리가 없으면 라벨을 숨깁니다. 폭은 계속 재도록 보이지 않게 겹쳐 둡니다. */
 .noslog-ui .nl-player-row__identity > .nl-term {
     flex-shrink: 0;
+    position: relative;
+    z-index: var(--nl-layer-above);
 }
 .noslog-ui .nl-player-row__identity[data-contribution="hidden"] > .nl-term {
     position: absolute;
@@ -171,19 +170,12 @@
 }
 /* 줄 전체가 프로필 링크이며 이름 링크의 누르는 자리를 줄 전체로 넓힙니다.
    기여 라벨 도움말만 그 위에서 따로 눌립니다. 올림은 줄 전체 면입니다(가이드 올림은 줄 전체). */
-.noslog-ui .nl-player-row {
-    position: relative;
-}
 .noslog-ui .nl-player-row__link::after {
     content: "";
     position: absolute;
     inset: 0;
 }
 .noslog-ui .nl-player-row__rank > a {
-    position: relative;
-    z-index: var(--nl-layer-above);
-}
-.noslog-ui .nl-player-row__identity > .nl-term {
     position: relative;
     z-index: var(--nl-layer-above);
 }
@@ -222,12 +214,6 @@
         .nl-player-row__link:is(:active, :focus-visible)
     ) {
     background: var(--nl-surface-control-hover);
-}
-.noslog-ui .nl-player-row__link {
-    min-width: 0;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
 }
 .noslog-ui .nl-player-row__value {
     margin-left: auto;

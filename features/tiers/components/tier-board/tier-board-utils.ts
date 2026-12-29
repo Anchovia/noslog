@@ -1,10 +1,10 @@
+import type { TierEntryPlacement } from "@/features/tiers/schemas/tier-admin-schema";
 import { DIFFICULTY_TEXT_COLORS } from "@/lib/music/difficulty";
 
 import type {
     TierBandData,
     TierDropData,
     TierDropTarget,
-    TierEntryPlacement,
 } from "./tier-board-types";
 
 const DIFFICULTY_BORDERS: Record<string, string> = {

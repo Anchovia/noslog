@@ -6,7 +6,6 @@ const mocks = vi.hoisted(() => ({
     recent: vi.fn(),
     create: vi.fn(),
     lock: vi.fn(),
-    list: vi.fn(),
     revalidate: vi.fn(),
     tag: vi.fn(),
     claim: vi.fn(),
@@ -15,7 +14,6 @@ vi.mock("@/lib/session", () => ({ default: async () => mocks.session }));
 vi.mock("@/lib/db", () => ({
     default: {
         arcadeCabinet: { findFirst: mocks.cabinet },
-        arcadeCabinetCheck: { findMany: mocks.list },
         $transaction: (run: (tx: unknown) => unknown) =>
             run({
                 $executeRaw: mocks.lock,
@@ -35,10 +33,7 @@ vi.mock("@/lib/upload-rate-limit", () => ({
     claimUploadTokenQuota: mocks.claim,
 }));
 
-import {
-    confirmCabinetRunning,
-    getRecentCabinetChecks,
-} from "@/features/arcades/server/cabinet-check-service";
+import { confirmCabinetRunning } from "@/features/arcades/server/cabinet-check-service";
 
 describe("cabinet running check", () => {
     beforeEach(() => {
@@ -92,13 +87,8 @@ describe("cabinet running check", () => {
         );
         expect(mocks.tag).toHaveBeenCalledWith("arcades");
         const paths = mocks.revalidate.mock.calls.map((call) => call[0]);
-        expect(paths).toEqual(
-            expect.arrayContaining([
-                "/gamecenter",
-                "/gamecenter/round1",
-                "/en/gamecenter/round1",
-            ])
-        );
+        // 언어 경로는 언어 없는 경로로 넘겨지므로 그 경로만 비웁니다.
+        expect(paths).toEqual(["/gamecenter", "/gamecenter/round1"]);
     });
     it("does not write a second check within a day for the same person", async () => {
         mocks.recent.mockResolvedValue({
@@ -112,60 +102,5 @@ describe("cabinet running check", () => {
         expect(mocks.create).not.toHaveBeenCalled();
         expect(mocks.tag).not.toHaveBeenCalled();
         expect(mocks.revalidate).not.toHaveBeenCalled();
-    });
-});
-
-describe("오락실 최근 확인 목록", () => {
-    beforeEach(() => {
-        vi.resetAllMocks();
-    });
-    const row = (
-        userId: number,
-        checkedAt: string,
-        user: { username: string | null; hidePreferredArcade: boolean }
-    ) => ({
-        userId,
-        checkedAt: new Date(checkedAt),
-        user,
-        cabinet: { position: 0, label: null },
-    });
-    it("선호 오락실을 숨긴 사람은 이름 · id 없이 날짜 · 기체만 내보낸다", async () => {
-        mocks.list.mockResolvedValue([
-            row(31, "2026-09-12T03:00:00Z", {
-                username: "hidden-player",
-                hidePreferredArcade: true,
-            }),
-            row(32, "2026-09-11T03:00:00Z", {
-                username: "public-player",
-                hidePreferredArcade: false,
-            }),
-            row(31, "2026-09-10T03:00:00Z", {
-                username: "hidden-player",
-                hidePreferredArcade: true,
-            }),
-        ]);
-        const checks = await getRecentCabinetChecks(2);
-        expect(mocks.list.mock.calls[0][0].select.user).toEqual({
-            select: { username: true, hidePreferredArcade: true },
-        });
-        expect(checks).toEqual([
-            {
-                username: null,
-                userId: null,
-                cabinetPosition: 0,
-                cabinetLabel: null,
-                checkedAt: "2026-09-12T03:00:00.000Z",
-            },
-            {
-                username: "public-player",
-                userId: 32,
-                cabinetPosition: 0,
-                cabinetLabel: null,
-                checkedAt: "2026-09-11T03:00:00.000Z",
-            },
-        ]);
-        const payload = JSON.stringify(checks);
-        expect(payload).not.toContain("hidden-player");
-        expect(payload).not.toContain("31");
     });
 });

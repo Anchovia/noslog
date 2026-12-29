@@ -6,7 +6,7 @@ import { syncTokenRequestSchema } from "@/features/settings/schemas/sync-token-s
 import type { ActionResult } from "@/lib/actions/result";
 import db from "@/lib/db";
 import { createTranslator, getMessages } from "@/lib/i18n/messages";
-import { type Locale, localizePath } from "@/lib/i18n/routing";
+import { type Locale } from "@/lib/i18n/routing";
 import { logServerError } from "@/lib/observability/server";
 import getSession from "@/lib/session";
 import { claimUploadTokenQuota } from "@/lib/upload-rate-limit";
@@ -34,7 +34,8 @@ export async function regenerateSyncToken(
             data: { syncTokenVersion: { increment: 1 } },
         });
 
-        revalidatePath(localizePath("/bookmarklet", locale));
+        // proxy가 언어 경로를 언어 없는 경로로 바꿔 넘기므로 그 경로를 비웁니다.
+        revalidatePath("/bookmarklet");
         return {
             success: true,
             message: t("sync.regenerateSuccess"),

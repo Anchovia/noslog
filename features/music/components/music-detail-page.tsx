@@ -15,8 +15,8 @@ import {
 import PageContainer from "@/components/layout/page-container";
 import ActionButton from "@/components/ui/action-button";
 import AreaTabs from "@/components/ui/area-tabs";
+import LoadErrorMessage from "@/components/ui/load-error-message";
 import ResultState from "@/components/ui/result-state";
-import { StatusMessage } from "@/components/ui/status-message";
 import {
     musicDetailQueryOptions,
     musicDetailQueryRootKey,
@@ -198,20 +198,9 @@ export default function MusicDetailPage({
                         )}
                     </span>
                     {data && query.isError ? (
-                        <StatusMessage
-                            tone="quiet"
-                            severity="danger"
-                            role="alert"
+                        <LoadErrorMessage
                             title={t("detail.error")}
-                            action={
-                                <ActionButton
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => void query.refetch()}
-                                >
-                                    {t("common.retry")}
-                                </ActionButton>
-                            }
+                            onRetry={() => void query.refetch()}
                         />
                     ) : null}
                     {!data ? (

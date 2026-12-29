@@ -18,6 +18,7 @@ import {
 
 import { useTranslations } from "@/components/i18n/locale-provider";
 
+import BlurNumberInput from "./blurNumberInput";
 import { useChartEditorStore } from "./chartEditorStore";
 import Button, { foundationButtonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -226,13 +227,11 @@ export default function TimingInspector() {
                             ? t("editor.timing.offset")
                             : t("editor.timing.audioTime")}
                         <div className="relative">
-                            <input
+                            <BlurNumberInput
                                 key={`${selected.id}-time-${selected.timeMs}`}
-                                type="number"
                                 step="0.001"
                                 defaultValue={selected.timeMs}
-                                onBlur={(event) => {
-                                    const value = Number(event.target.value);
+                                onCommit={(value) => {
                                     if (Number.isFinite(value)) {
                                         updateSelected({ timeMs: value });
                                     }
@@ -260,15 +259,13 @@ export default function TimingInspector() {
 
                     <label className="nl-metadata col-span-2 flex flex-col gap-nl-4 text-nl-subdued">
                         BPM
-                        <input
+                        <BlurNumberInput
                             key={`${selected.id}-bpm-${selected.bpm}`}
-                            type="number"
                             min="1"
                             max="1000"
                             step="0.001"
                             defaultValue={selected.bpm}
-                            onBlur={(event) => {
-                                const value = Number(event.target.value);
+                            onCommit={(value) => {
                                 if (
                                     Number.isFinite(value) &&
                                     value >= 1 &&
@@ -279,7 +276,6 @@ export default function TimingInspector() {
                                     });
                                 }
                             }}
-                            className={inputClass}
                         />
                     </label>
 
@@ -355,9 +351,8 @@ export default function TimingInspector() {
                                 <div className="nl-admin-ratio-row items-center gap-nl-8">
                                     <label className="nl-metadata flex flex-col gap-nl-4 text-nl-subdued">
                                         {t("editor.timing.numerator")}
-                                        <input
+                                        <BlurNumberInput
                                             key={`${selected.id}-numerator-${selected.numerator}`}
-                                            type="number"
                                             min="1"
                                             max="64"
                                             step="1"
@@ -367,10 +362,7 @@ export default function TimingInspector() {
                                                     selected.id
                                                 )
                                             }
-                                            onBlur={(event) => {
-                                                const value = Number(
-                                                    event.target.value
-                                                );
+                                            onCommit={(value) => {
                                                 if (
                                                     Number.isInteger(value) &&
                                                     value >= 1 &&
@@ -381,7 +373,6 @@ export default function TimingInspector() {
                                                     });
                                                 }
                                             }}
-                                            className={inputClass}
                                         />
                                     </label>
                                     <span className="nl-emphasis-label mt-nl-24">
@@ -432,18 +423,15 @@ export default function TimingInspector() {
 
                     <label className="nl-metadata col-span-2 flex flex-col gap-nl-4 text-nl-subdued">
                         {t("editor.timing.tick")}
-                        <input
+                        <BlurNumberInput
                             key={`${selected.id}-tick-${selected.tick}`}
-                            type="number"
                             step="1"
                             defaultValue={selected.tick}
-                            onBlur={(event) => {
-                                const value = Number(event.target.value);
+                            onCommit={(value) => {
                                 if (Number.isInteger(value)) {
                                     updateSelected({ tick: value });
                                 }
                             }}
-                            className={inputClass}
                         />
                     </label>
                 </div>

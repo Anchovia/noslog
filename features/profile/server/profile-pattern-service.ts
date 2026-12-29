@@ -72,7 +72,8 @@ const getCachedPopulation = unstable_cache(
     loadPopulation,
     ["profile-pattern-population-v2"],
     {
-        tags: [CACHE_TAGS.patternMetrics],
+        // 점수 비공개 전환과 계정 삭제는 비교 대상만 바꿔 patternPopulation만 비웁니다.
+        tags: [CACHE_TAGS.patternMetrics, CACHE_TAGS.patternPopulation],
         revalidate: PUBLIC_DATA_REVALIDATE_SECONDS,
     }
 );
@@ -87,8 +88,8 @@ export async function getProfilePatternSkill(userId: number) {
     ]);
     const grade = own?.gradeBasic ?? 0;
     if (grade <= 0) return null;
-    const plays: PatternPlay[] = (
-        await db.playData.findMany({
+    const [rows, metrics] = await Promise.all([
+        db.playData.findMany({
             where: { userId, gradeBasic: { gt: 0 } },
             select: {
                 chartId: true,
@@ -106,8 +107,10 @@ export async function getProfilePatternSkill(userId: number) {
                     },
                 },
             },
-        })
-    ).map((play) => {
+        }),
+        getCachedPatternMetricRows(),
+    ]);
+    const plays: PatternPlay[] = rows.map((play) => {
         const judges = [
             play.judgeSjust,
             play.judgeJust,
@@ -127,7 +130,7 @@ export async function getProfilePatternSkill(userId: number) {
             difficulty: play.chart.difficulty,
         };
     });
-    const strengths = chartStrengths(await getCachedPatternMetricRows());
+    const strengths = chartStrengths(metrics);
     const mine: PatternPerson = {
         grade,
         axes: personAxisValues(plays, strengths),

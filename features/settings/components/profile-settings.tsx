@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { requestProfileAvatarUpload } from "@/app/(site)/profile/settings/actions";
@@ -102,10 +102,6 @@ export default function ProfileSettings({
         change: Partial<SettingsProfileFormValues>;
     } | null>(null);
     const [crop, setCrop] = useState<File | null>(null);
-    const [staged, setStaged] = useState<{ file: File; url: string } | null>(
-        null
-    );
-    const uploaded = useRef<{ file: File; url: string } | null>(null);
     const [arcadeOpen, setArcadeOpen] = useState(false);
     const [country, setCountry] = useState<
         SettingsProfileValues["country"] | null
@@ -124,12 +120,6 @@ export default function ProfileSettings({
         (String(user.preferredArcade?.id) === arcadeId
             ? user.preferredArcade
             : null);
-    useEffect(
-        () => () => {
-            if (staged) URL.revokeObjectURL(staged.url);
-        },
-        [staged]
-    );
     function chooseFile(file?: File) {
         clearErrors("avatar");
         if (!file) return;
@@ -243,32 +233,22 @@ export default function ProfileSettings({
             return;
         }
         const preview = URL.createObjectURL(file);
-        setStaged({ file, url: preview });
         setValue("avatar", preview);
         setBusy(true);
         try {
-            if (uploaded.current?.file !== file) {
-                const grant = await requestProfileAvatarUpload(
-                    file.type,
-                    locale
-                );
-                if (!grant.success) {
-                    setValue("avatar", savedProfile.avatar);
-                    setError("avatar", { message: grant.message });
-                    return;
-                }
-                uploaded.current = {
-                    file,
-                    url: await uploadGrantedImage(file, grant, "public"),
-                };
+            const grant = await requestProfileAvatarUpload(file.type, locale);
+            if (!grant.success) {
+                setValue("avatar", savedProfile.avatar);
+                setError("avatar", { message: grant.message });
+                return;
             }
-            if (await commit("avatar", { avatar: uploaded.current.url }))
-                uploaded.current = null;
+            const url = await uploadGrantedImage(file, grant, "public");
+            await commit("avatar", { avatar: url });
         } catch {
             setValue("avatar", savedProfile.avatar);
             setError("avatar", { message: t("settings.saveError") });
         } finally {
-            setStaged(null);
+            URL.revokeObjectURL(preview);
             setBusy(false);
         }
     }
@@ -660,8 +640,6 @@ export default function ProfileSettings({
                         <Button
                             variant="danger"
                             onClick={() => {
-                                setStaged(null);
-                                uploaded.current = null;
                                 change("avatar", "");
                                 setRemoveOpen(false);
                             }}

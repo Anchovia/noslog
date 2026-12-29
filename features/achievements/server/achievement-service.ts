@@ -7,17 +7,20 @@ import {
     ACHIEVEMENT_DEFINITIONS,
     ACHIEVEMENT_MUSIC_CATEGORIES,
     ACHIEVEMENT_SHOWCASE_SIZE,
-    type AchievementChartRow,
     type AchievementMetrics,
     type AchievementRecords,
     type AchievementTier,
-    chartAchievementMetrics,
     examGradeScore,
     getAchievementDefinition,
+    highestAchievementTiers,
     newAchievementTiers,
     recipientKey,
     staleAchievementRows,
 } from "@/features/achievements/achievement-definitions";
+import {
+    type AchievementChartRow,
+    chartAchievementMetrics,
+} from "@/features/achievements/server/achievement-chart-metrics";
 import {
     examAchievementGradeSelect,
     getBestExamGrade,
@@ -29,13 +32,8 @@ import db from "@/lib/db";
 // S 이상은 등급 S와 P(1,000,000)입니다. 풀콤보는 fc_type 2 이상 또는 1,000,000입니다(순위표 FC 표시와 같은 기준)
 const S_RANKS = ["S", "P"];
 
-interface PlayCounts {
-    s_rank: number;
-    score_990k: number;
-    full_combo: number;
-    pianist: number;
-    real_s_rank: number;
-}
+// 채보 줄 하나에서 곡 묶음 판정과 채보 수 업적이 함께 씁니다.
+type ChartLampRow = AchievementChartRow & { score990k: boolean };
 
 /** 판정에 쓰는 값을 한 번에 모읍니다. 동기화 뒤와 업적 화면에서 같은 값을 씁니다. */
 export async function collectAchievementMetrics(
@@ -44,7 +42,6 @@ export async function collectAchievementMetrics(
     const categoryCodes = Object.values(ACHIEVEMENT_MUSIC_CATEGORIES);
     const sRank = Prisma.join(S_RANKS);
     const [
-        [plays],
         categories,
         stats,
         exams,
@@ -54,17 +51,6 @@ export async function collectAchievementMetrics(
         charts,
         [revived],
     ] = await Promise.all([
-        db.$queryRaw<PlayCounts[]>`
-            SELECT
-                count(*) FILTER (WHERE play.rank IN (${sRank}))::int AS s_rank,
-                count(*) FILTER (WHERE play.score >= 990000)::int AS score_990k,
-                count(*) FILTER (WHERE play.fc_type >= 2 OR play.score >= 1000000)::int AS full_combo,
-                count(*) FILTER (WHERE play.fc_type = 3 OR play.score >= 1000000)::int AS pianist,
-                count(*) FILTER (WHERE chart.difficulty = 'Real' AND play.rank IN (${Prisma.join(S_RANKS)}))::int AS real_s_rank
-            FROM play_data play
-            -- 난이도는 채보에서(2026-10-16 P5-2 에서 PlayData 의 난이도 사본을 지웠다)
-            JOIN music_charts chart ON chart.id = play.chart_id
-            WHERE play.user_id = ${userId}`,
         db.$queryRaw<{ category: string; got: number; total: number }[]>`
             SELECT m.category_short AS category,
                 count(DISTINCT m.index) FILTER (WHERE p.id IS NOT NULL)::int AS got,
@@ -112,11 +98,12 @@ export async function collectAchievementMetrics(
             },
         }),
         // 곡 묶음, 한 곡 완주, 레벨 사다리를 판정하려고 모든 채보에 그 사람의 기록을 붙입니다(기록 없는 채보도 모든 난이도 판정에 필요합니다)
-        db.$queryRaw<AchievementChartRow[]>`
+        db.$queryRaw<ChartLampRow[]>`
             SELECT chart.music_idx AS "musicIndex",
                 chart.difficulty::text AS difficulty,
                 chart.level,
                 coalesce(play.rank IN (${sRank}), false) AS "sRank",
+                coalesce(play.score >= 990000, false) AS "score990k",
                 coalesce(play.fc_type >= 2 OR play.score >= 1000000, false) AS "fullCombo",
                 coalesce(play.fc_type = 3 OR play.score >= 1000000, false) AS pianist
             FROM music_charts chart
@@ -153,12 +140,18 @@ export async function collectAchievementMetrics(
         return { value: row?.got ?? 0, total: row?.total ?? 0 };
     };
 
+    const chartCount = (passes: (row: ChartLampRow) => boolean) => ({
+        value: charts.filter(passes).length,
+    });
+
     return {
-        sRankCharts: { value: plays?.s_rank ?? 0 },
-        score990kCharts: { value: plays?.score_990k ?? 0 },
-        fullComboCharts: { value: plays?.full_combo ?? 0 },
-        pianistCharts: { value: plays?.pianist ?? 0 },
-        realSRankCharts: { value: plays?.real_s_rank ?? 0 },
+        sRankCharts: chartCount((row) => row.sRank),
+        score990kCharts: chartCount((row) => row.score990k),
+        fullComboCharts: chartCount((row) => row.fullCombo),
+        pianistCharts: chartCount((row) => row.pianist),
+        realSRankCharts: chartCount(
+            (row) => row.difficulty === "Real" && row.sRank
+        ),
         // User.grade_basic은 100배 정수입니다(화면에는 100으로 나눠 보여 줍니다)
         basicGrade: { value: Math.floor((stats?.gradeBasic ?? 0) / 100) },
         examBasic: {
@@ -229,9 +222,7 @@ async function judgeUserAchievements(
             kept = earnedRows.filter((row) => !staleIds.has(row.id));
         }
     }
-    const earned = new Map<string, number>();
-    for (const row of kept)
-        earned.set(row.key, Math.max(earned.get(row.key) ?? 0, row.tier));
+    const earned = highestAchievementTiers(kept);
     const awarded: NewAchievement[] = ACHIEVEMENT_DEFINITIONS.flatMap(
         (definition) =>
             newAchievementTiers(

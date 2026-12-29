@@ -143,8 +143,6 @@ export async function submitChartFieldProposal(
             };
         }
         if (saved === "created") notifyAdminTodo("proposal");
-        revalidatePath("/admin");
-        revalidatePath("/admin/contributions");
         return {
             success: true,
             message: t("contribution.proposal.submitted"),
@@ -189,14 +187,11 @@ export interface AdminChartFieldProposal {
     evidenceKind: string;
     evidenceUrl: string | null;
     evidenceNote: string | null;
-    status: string;
     rejectReason: string | null;
     createdAt: Date;
     updatedAt: Date;
-    reviewedAt: Date | null;
     user: { id: number; username: string | null };
     chart: {
-        id: number;
         difficulty: string;
         level: number;
         musicIndex: string;
@@ -261,14 +256,11 @@ export async function listChartFieldProposals(
                       evidenceKind: row.evidenceKind,
                       evidenceUrl: row.evidenceUrl,
                       evidenceNote: row.evidenceNote,
-                      status: row.status,
                       rejectReason: row.reviewNote,
                       createdAt: row.createdAt,
                       updatedAt: row.updatedAt,
-                      reviewedAt: row.reviewedAt,
                       user: row.user,
                       chart: {
-                          id: row.chart.id,
                           difficulty: row.chart.difficulty,
                           level: row.chart.level,
                           musicIndex: row.chart.musicIdx,
@@ -379,27 +371,12 @@ export async function reviewChartFieldProposals(
     const now = new Date();
 
     try {
-        const proposals = await db.chartFieldProposal.findMany({
-            where: {
-                id: {
-                    in:
-                        review.decision === "apply"
-                            ? [...seenVersions.keys()]
-                            : review.ids,
-                },
-                status: "pending",
-            },
-            include: {
-                chart: { select: { difficulty: true, musicIdx: true } },
-            },
-        });
-
         // 처리한 건만 셉니다. 같은 제안을 두 운영자가 동시에 처리하면 늦은 쪽은 건너뜁니다.
         let processed = 0;
         if (review.decision === "reject") {
             const rejected = await db.chartFieldProposal.updateMany({
                 where: {
-                    id: { in: proposals.map((item) => item.id) },
+                    id: { in: review.ids },
                     status: "pending",
                 },
                 data: {
@@ -414,6 +391,15 @@ export async function reviewChartFieldProposals(
             });
             processed = rejected.count;
         } else {
+            const proposals = await db.chartFieldProposal.findMany({
+                where: {
+                    id: { in: [...seenVersions.keys()] },
+                    status: "pending",
+                },
+                include: {
+                    chart: { select: { difficulty: true, musicIdx: true } },
+                },
+            });
             // 고쳐서 반영하는 것은 한 건만 고를 때뿐입니다. 여러 건을 한 값으로 덮어쓰지 않습니다.
             const edited =
                 proposals.length === 1 && review.value ? review.value : null;

@@ -4,6 +4,7 @@ export const CACHE_TAGS = {
     chartRankings: "chart-rankings",
     chartEvaluations: "chart-evaluations",
     patternMetrics: "pattern-metrics",
+    patternPopulation: "pattern-population",
     tierLists: "tier-lists",
     userRankings: "user-rankings",
     exams: "exams",

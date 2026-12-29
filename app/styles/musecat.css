@@ -3,7 +3,6 @@
 .noslog-ui .nl-musecat-head {
     display: flex;
     flex-direction: column;
-    gap: var(--nl-spacing-16);
     min-width: 0;
 }
 .noslog-ui .nl-musecat-head {
@@ -340,12 +339,6 @@
 /* 1056 이상에서는 지도가 헤더 아래 화면을 좌우 끝까지 채우고(모서리 0) 왼쪽에 패널이 떠 있습니다(Google 지도, 네이버 지도 웹).
    머리(검색, 요약)는 고정이고 목록만 스크롤합니다. 줄 면은 패널 폭 가득(줄 안쪽 16)이며 지도 화면에는 사이트 푸터를 두지 않습니다(지도 앱 실측). */
 @media (min-width: 1056px) {
-    .noslog-ui:has(.nl-musecat-arcades) .nl-main {
-        max-width: none;
-    }
-    .noslog-ui:has(.nl-musecat-arcades) .nl-main__content {
-        padding-inline: 0;
-    }
     .noslog-ui:has(.nl-musecat-arcades) .nl-footer {
         display: none;
     }
@@ -358,15 +351,6 @@
         display: block;
         position: relative;
         height: 100%;
-    }
-    .noslog-ui .nl-musecat-arcades .nl-arcades__map-region {
-        position: absolute;
-        inset: 0;
-    }
-    .noslog-ui .nl-musecat-arcades .nl-arcade-map {
-        height: 100%;
-        min-height: 0;
-        border-radius: 0;
     }
     /* 이 지역에서 검색은 패널을 뺀 지도 가운데에 둡니다. */
     .noslog-ui .nl-musecat-arcades .nl-arcade-map__area {

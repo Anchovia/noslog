@@ -40,6 +40,8 @@
 .noslog-ui .nl-dashboard__ranges .nl-segments__item {
     color: var(--nl-content-subdued);
     text-decoration: none;
+    /* 홈 기간 고르기에서 좁은 폭일 때 28일이 두 줄로 꺾이지 않게 합니다. */
+    white-space: nowrap;
 }
 /* 링크로 만든 세그먼트에서 고른 칸은 공용 [aria-checked=true] 규칙(components/segments.css)과 같은 값을 씁니다. 공용 값이 바뀌면 함께 맞춥니다. */
 .noslog-ui .nl-dashboard__ranges .nl-segments__item[aria-current="true"] {
@@ -94,10 +96,6 @@
     align-items: baseline;
     gap: var(--nl-spacing-8);
 }
-/* 홈 기간 고르기에서 좁은 폭일 때 28일이 두 줄로 꺾이지 않게 합니다. */
-.noslog-ui .nl-dashboard__ranges .nl-segments__item {
-    white-space: nowrap;
-}
 /* 홈 패널은 관리자 카드 꼴입니다. 머리 줄(제목, 아래 선)과 줄 목록으로 이뤄지고 좌우는 24입니다. */
 .noslog-ui .nl-dashboard__panel {
     display: flex;
@@ -151,7 +149,6 @@
 }
 .noslog-ui .nl-dashboard__kpi[aria-current="true"] {
     border-color: var(--nl-border-input);
-    background: var(--nl-surface-surface);
 }
 /* 면 있는 이동 칸은 한 단계 위 면과 강한 글자를 씁니다. 고른 칸 규칙보다 뒤에 두어 고른 칸도 반응합니다. */
 @media (hover: hover) {
@@ -631,14 +628,16 @@
     background: var(--nl-surface-canvas);
     box-shadow: var(--nl-overlay-shadow);
 }
-.noslog-ui .nl-admin-menu-drawer[data-state="open"] {
+.noslog-ui :is(.nl-admin-menu-drawer, .nl-admin-drawer)[data-state="open"] {
     animation: nl-fade-in var(--nl-motion-duration-d4) var(--nl-ease-enter);
 }
-.noslog-ui .nl-admin-menu-drawer[data-state="closed"] {
+.noslog-ui :is(.nl-admin-menu-drawer, .nl-admin-drawer)[data-state="closed"] {
     animation: nl-fade-out var(--nl-motion-duration-d2) var(--nl-ease-exit)
         forwards;
 }
-.noslog-ui:has(> .nl-admin-menu-drawer[data-state="closed"]) {
+.noslog-ui:has(
+    > :is(.nl-admin-menu-drawer, .nl-admin-drawer)[data-state="closed"]
+) {
     animation: nl-hold var(--nl-motion-duration-d2);
 }
 .noslog-ui .nl-admin-menu-drawer__head {
@@ -907,16 +906,6 @@
     overflow: hidden;
     border-radius: var(--nl-radius-large);
     background: var(--nl-surface-elevated);
-}
-.noslog-ui .nl-admin-drawer[data-state="open"] {
-    animation: nl-fade-in var(--nl-motion-duration-d4) var(--nl-ease-enter);
-}
-.noslog-ui .nl-admin-drawer[data-state="closed"] {
-    animation: nl-fade-out var(--nl-motion-duration-d2) var(--nl-ease-exit)
-        forwards;
-}
-.noslog-ui:has(> .nl-admin-drawer[data-state="closed"]) {
-    animation: nl-hold var(--nl-motion-duration-d2);
 }
 .noslog-ui .nl-admin-drawer__head {
     display: flex;

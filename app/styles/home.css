@@ -1,6 +1,5 @@
 .noslog-ui .nl-home {
     --nl-home-search-width: var(--nl-container-reading);
-    gap: var(--nl-space-section);
 }
 /* 검색과 타일은 어디로 갈지 찾는 한 묶음이라 구역 사이(40)보다 좁은 16을 씁니다. */
 .noslog-ui .nl-home > .nl-home-navigation {
@@ -345,9 +344,6 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--nl-space-box-gap);
-}
-.noslog-ui .nl-home-events__list .nl-event-card__caption {
-    padding-inline: var(--nl-spacing-16);
 }
 /* 진행 중인 이벤트가 없을 때는 빈 상자 대신 안내 한 줄을 보여 줍니다. */
 .noslog-ui .nl-home-events__empty {

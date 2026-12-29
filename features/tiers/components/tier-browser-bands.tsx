@@ -2,9 +2,9 @@
 
 import { Play } from "lucide-react";
 import {
+    memo,
     startTransition,
     useCallback,
-    useEffect,
     useMemo,
     useRef,
     useState,
@@ -20,6 +20,7 @@ import type {
     TierBrowserQuery,
     TierBrowserSort,
 } from "@/features/tiers/schemas/tier-browser-schema";
+import useNearViewport from "@/lib/hooks/use-near-viewport";
 import {
     tierValueColor,
     tierValueTextColor,
@@ -107,21 +108,15 @@ function TierBrowserBandSection({
     const [announcement, setAnnouncement] = useState("");
     // 받아 둔 구간도 화면 가까이 왔을 때 그립니다. 첫 화면(SSR)이 준 첫 구간만 바로 그립니다.
     const data = visible || eager ? band : undefined;
-    useEffect(() => {
-        if (!ref.current || visible) return;
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    seenBands.add(seenKey);
-                    setVisible(true);
-                    observer.disconnect();
-                }
-            },
-            { rootMargin: "240px 0px" }
-        );
-        observer.observe(ref.current);
-        return () => observer.disconnect();
-    }, [visible, seenKey]);
+    useNearViewport(
+        ref,
+        !visible,
+        () => {
+            seenBands.add(seenKey);
+            setVisible(true);
+        },
+        seenKey
+    );
     const list = query.view === "list";
     const signedIn = overview.viewerId !== null;
     // 점수 순은 로그인했을 때만 씁니다. 주소에 남아 있어도 로그아웃이면 서열표 순으로 보여 줍니다.
@@ -145,20 +140,7 @@ function TierBrowserBandSection({
             );
         });
     }, [t, total, visibleCount]);
-    useEffect(() => {
-        const target = progress.current;
-        if (!autoLoad || !target) return;
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (!entry.isIntersecting) return;
-                observer.disconnect();
-                appendNext();
-            },
-            { rootMargin: "240px 0px" }
-        );
-        observer.observe(target);
-        return () => observer.disconnect();
-    }, [appendNext, autoLoad]);
+    useNearViewport(progress, autoLoad, appendNext, appendNext);
     return (
         <section
             ref={ref}
@@ -268,7 +250,7 @@ function TierBrowserBandSection({
     );
 }
 
-export default function TierBrowserBands({
+function TierBrowserBands({
     query,
     overview,
     content,
@@ -311,3 +293,5 @@ export default function TierBrowserBands({
         </div>
     );
 }
+
+export default memo(TierBrowserBands);

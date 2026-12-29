@@ -124,11 +124,7 @@ export default function TierBrowserCard({
                 if (pending) event.preventDefault();
             }}
         >
-            <MusicJacket
-                appearance="foundation"
-                {...chart.music}
-                className="nl-tier-card__jacket"
-            >
+            <MusicJacket {...chart.music} className="nl-tier-card__jacket">
                 {strip ? (
                     <span
                         className="nl-tier-card__strip nl-metadata"
@@ -201,24 +197,18 @@ export function TierBrowserRow({
         link,
         label,
     } = useTierEntry(entry, query, signedIn);
-    const contribution =
-        record?.grade !== null && record?.grade !== undefined
-            ? `${t("rankings.metric.grade")} +${record.grade.toLocaleString(
-                  locale,
-                  {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                  }
-              )}`
-            : record?.rating !== null && record?.rating !== undefined
-              ? `${t("rankings.metric.rating")} +${record.rating.toLocaleString(
-                    locale,
-                    {
-                        minimumFractionDigits: 1,
-                        maximumFractionDigits: 1,
-                    }
-                )}`
-              : null;
+    const grade = tierStripValue(record, locale);
+    const contribution = grade
+        ? `${t("rankings.metric.grade")} ${grade}`
+        : record?.rating !== null && record?.rating !== undefined
+          ? `${t("rankings.metric.rating")} +${record.rating.toLocaleString(
+                locale,
+                {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                }
+            )}`
+          : null;
     return (
         <IntentLink
             className="nl-tier-row nl-bleed-row"
@@ -232,11 +222,7 @@ export function TierBrowserRow({
                 if (pending) event.preventDefault();
             }}
         >
-            <MusicJacket
-                appearance="foundation"
-                {...chart.music}
-                className="nl-tier-row__jacket"
-            >
+            <MusicJacket {...chart.music} className="nl-tier-row__jacket">
                 <span
                     className="nl-tier-card__outline"
                     data-achievement={achievement}

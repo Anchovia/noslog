@@ -11,6 +11,35 @@ import type {
     ArcadeOrigin,
 } from "@/features/arcades/types/arcade-geography";
 
+// 날짜 형식기는 만드는 비용이 커서 시간대마다 하나만 만듭니다. 잘못된 시간대는 만들 때 예외가 나서 담기지 않습니다.
+function zoneFormatter(options: Intl.DateTimeFormatOptions) {
+    const formatters = new Map<string, Intl.DateTimeFormat>();
+    return (timeZone: string) => {
+        let formatter = formatters.get(timeZone);
+        if (!formatter) {
+            formatter = new Intl.DateTimeFormat("en-CA", {
+                ...options,
+                timeZone,
+            });
+            formatters.set(timeZone, formatter);
+        }
+        return formatter;
+    };
+}
+const zoneDate = zoneFormatter({
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+});
+const zoneDateTime = zoneFormatter({
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+});
+
 export function arcadeOpenState(
     arcade: PublicArcade,
     now: Date
@@ -18,15 +47,7 @@ export function arcadeOpenState(
     // 입력된 영업시간을 그대로 믿습니다. 확인 날짜와 유효 기한은 보지 않습니다(틀리면 이용자 제보로 고칩니다)
     if (!arcade.hours) return "unknown";
     try {
-        const parts = new Intl.DateTimeFormat("en-CA", {
-            timeZone: arcade.timeZone,
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-            hourCycle: "h23",
-        }).formatToParts(now);
+        const parts = zoneDateTime(arcade.timeZone).formatToParts(now);
         const values = Object.fromEntries(
             parts.map(({ type, value }) => [type, value])
         );
@@ -80,12 +101,7 @@ export function arcadeDistance(
 export function arcadeTodayHours(arcade: PublicArcade, now: Date) {
     if (!arcade.hours || arcadeOpenState(arcade, now) === "unknown")
         return undefined;
-    const parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: arcade.timeZone,
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-    }).formatToParts(now);
+    const parts = zoneDate(arcade.timeZone).formatToParts(now);
     const values = Object.fromEntries(
         parts.map(({ type, value }) => [type, value])
     );
@@ -102,23 +118,6 @@ export function daysAgo(iso: string | null, now: Date) {
     const at = new Date(iso).getTime();
     if (!Number.isFinite(at)) return null;
     return Math.max(0, Math.floor((now.getTime() - at) / 86_400_000));
-}
-
-export function arcadeCabinetSummary(arcade: PublicArcade) {
-    const known = arcade.cabinets.filter(
-        (cabinet) => cabinet.availability !== "unknown" && !cabinet.stale
-    );
-    return {
-        total: arcade.cabinets.length,
-        known: known.length,
-        available: known.filter(
-            (cabinet) => cabinet.availability === "available"
-        ).length,
-        caution: known.filter((cabinet) => cabinet.condition === "caution")
-            .length,
-        reported: arcade.cabinets.filter((cabinet) => cabinet.openReports > 0)
-            .length,
-    };
 }
 
 /** 오늘 영업의 끝입니다(영업 중이면 마감, 아니면 다음 개점). 예를 들면 23:00까지, 10:00 개점입니다. */
@@ -188,12 +187,7 @@ export function arcadeWeekHours(
     if (!arcade.hours && !legacy) return null;
     let start: string;
     try {
-        const parts = new Intl.DateTimeFormat("en-CA", {
-            timeZone: arcade.timeZone,
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-        }).formatToParts(now);
+        const parts = zoneDate(arcade.timeZone).formatToParts(now);
         const values = Object.fromEntries(
             parts.map(({ type, value }) => [type, value])
         );
@@ -253,10 +247,10 @@ export function selectArcades(
     const query = normalized(values.q);
     const relevance = (arcade: PublicArcade) => {
         if (!query) return 0;
-        const names = [normalized(arcade.name)];
-        if (names.some((name) => name === query)) return 3;
-        if (names.some((name) => name.startsWith(query))) return 2;
-        return [...names, arcade.region, arcade.locality, arcade.address].some(
+        const name = normalized(arcade.name);
+        if (name === query) return 3;
+        if (name.startsWith(query)) return 2;
+        return [name, arcade.region, arcade.locality, arcade.address].some(
             (value) => value && normalized(value).includes(query)
         )
             ? 1
@@ -315,24 +309,7 @@ export function selectArcades(
             // 검색어가 있으면 일치도가 먼저입니다.
             const byRelevance = relevance(b) - relevance(a);
             if (byRelevance) return byRelevance;
-            if (values.near && origin) {
-                const distance =
-                    (arcadeDistance(a, origin) ?? Infinity) -
-                    (arcadeDistance(b, origin) ?? Infinity);
-                if (Number.isFinite(distance) && distance !== 0)
-                    return distance;
-                if (
-                    arcadeDistance(a, origin) === null &&
-                    arcadeDistance(b, origin) !== null
-                )
-                    return 1;
-                if (
-                    arcadeDistance(b, origin) === null &&
-                    arcadeDistance(a, origin) !== null
-                )
-                    return -1;
-            }
-            return chosen;
+            return (values.near && byDistance()) || chosen;
         });
 }
 

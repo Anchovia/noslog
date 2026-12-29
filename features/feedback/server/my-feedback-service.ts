@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+
 import db from "@/lib/db";
 import getSession from "@/lib/session";
 
@@ -58,8 +60,9 @@ export async function listMyFeedback(): Promise<MyFeedbackItem[] | null> {
 }
 
 // 헤더 메뉴의 새 답변 점은 읽지 않은 답변 수로 정합니다.
-export async function countUnreadFeedbackReplies(userId: number) {
-    return db.feedbackReport.count({
+// 루트 not-found가 셸을 한 벌 더 그려, 한 요청에서 한 번만 셉니다.
+export const countUnreadFeedbackReplies = cache(async (userId: number) =>
+    db.feedbackReport.count({
         where: { userId, reply: { not: null }, authorSeenAt: null },
-    });
-}
+    })
+);

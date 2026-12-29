@@ -296,15 +296,15 @@ export default function LineChart({
                                     event.clientX -
                                     event.currentTarget.getBoundingClientRect()
                                         .left;
-                                setActive(
-                                    nearestPointIndex(
-                                        points.length,
-                                        x,
-                                        width,
-                                        points[0]?.coordinate !== undefined,
-                                        (index) => position(index).x
-                                    )
+                                const nearest = nearestPointIndex(
+                                    points.length,
+                                    x,
+                                    width,
+                                    points[0]?.coordinate !== undefined,
+                                    (index) => position(index).x
                                 );
+                                if (nearest === null) setActive(null);
+                                else show(nearest, event.currentTarget);
                             }}
                             onPointerLeave={() => {
                                 if (

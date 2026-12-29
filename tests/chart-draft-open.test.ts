@@ -60,7 +60,6 @@ function row(status: string) {
 
 describe("초안 화면 GET 은 DB 에 쓰지 않는다", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.session.id = 9;
     });
 
@@ -96,7 +95,6 @@ describe("초안 화면 GET 은 DB 에 쓰지 않는다", () => {
 
 describe("공개 전 초안 수 한도", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.session.id = 9;
         mocks.findChart.mockResolvedValue({
             id: 5,
@@ -144,7 +142,6 @@ describe("공개 전 초안 수 한도", () => {
 
 describe("초안 삭제", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         mocks.session.id = 9;
     });
 

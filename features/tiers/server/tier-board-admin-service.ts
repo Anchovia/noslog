@@ -111,24 +111,23 @@ export async function applyTierBoardLayout(
                     tierBandId: placement.tierBandId,
                 }))
             ),
-            ...changedPlacements.flatMap((placement) => {
-                const entry = entriesById.get(placement.id);
-                if (!entry || entry.tierBandId === placement.tierBandId) {
-                    return [];
-                }
-
-                return [
-                    db.tierPlacementHistory.create({
-                        data: {
-                            tierListId: input.tierListId,
-                            chartId: entry.chartId,
-                            bandValue:
-                                bandValues.get(placement.tierBandId) ?? null,
-                        },
-                    }),
-                ];
-            }),
         ];
+
+        const history = changedPlacements.flatMap((placement) => {
+            const entry = entriesById.get(placement.id);
+            if (!entry || entry.tierBandId === placement.tierBandId) return [];
+            return [
+                {
+                    tierListId: input.tierListId,
+                    chartId: entry.chartId,
+                    bandValue: bandValues.get(placement.tierBandId) ?? null,
+                },
+            ];
+        });
+        if (history.length)
+            operations.push(
+                db.tierPlacementHistory.createMany({ data: history })
+            );
 
         await db.$transaction([...operations, touchTierList(input.tierListId)]);
         revalidateTierList(input.tierListId);

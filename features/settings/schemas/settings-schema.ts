@@ -89,15 +89,9 @@ export function settingsProfileInput(formData: FormData) {
         country: formData.get("country"),
         avatar: formData.get("avatar"),
         preferredArcadeId: formData.get("preferredArcadeId"),
-        achievementShowcase: formData.has("achievementShowcase")
-            ? formData.get("achievementShowcase")
-            : undefined,
-        pinnedRecordsBasic: formData.has("pinnedRecordsBasic")
-            ? formData.get("pinnedRecordsBasic")
-            : undefined,
-        pinnedRecordsRecital: formData.has("pinnedRecordsRecital")
-            ? formData.get("pinnedRecordsRecital")
-            : undefined,
+        achievementShowcase: formData.get("achievementShowcase") ?? undefined,
+        pinnedRecordsBasic: formData.get("pinnedRecordsBasic") ?? undefined,
+        pinnedRecordsRecital: formData.get("pinnedRecordsRecital") ?? undefined,
     };
 }
 

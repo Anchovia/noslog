@@ -8,6 +8,8 @@ import { createUserRoleUpdateFormData } from "@/features/users/schemas/user-admi
 import { cn } from "@/lib/cn";
 import useActionToast from "@/lib/hooks/use-action-toast";
 
+import redirectIfReauthenticationRequired from "./redirect-if-reauthentication-required";
+
 interface UserRoleToggleButtonProps {
     isAdmin: boolean;
     userId: number;
@@ -32,15 +34,7 @@ export default function UserRoleToggleButton({
         // 액션의 revalidatePath가 같은 응답에 목록을 다시 그려 보냅니다. 여기서 router.refresh를 또 부르면 목록 조회가 두 번 일어납니다.
         run(() => updateUserRole(createUserRoleUpdateFormData(userId, role)), {
             errorMessage: "사용자 권한을 변경하지 못했습니다.",
-            onFailure: (result) => {
-                if ("reauthenticationRequired" in result)
-                    window.location.assign(
-                        new URL(
-                            "/discord/start?mode=admin",
-                            window.location.origin
-                        ).href
-                    );
-            },
+            onFailure: redirectIfReauthenticationRequired,
         });
     }
 
