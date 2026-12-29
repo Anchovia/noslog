@@ -6,6 +6,8 @@
     display: flex;
     min-width: 0;
     flex-shrink: 0;
+    --nl-tabs-indicator-x: 0px;
+    --nl-tabs-indicator-width: 0px;
 }
 /* 1단 탭 줄은 운영 NosLog 방식으로 줄 아래 1px 구분선을 둡니다. 고른 표시선이 이 선 위에 겹칩니다. */
 .noslog-ui .nl-tabs--primary {
@@ -103,10 +105,6 @@
 }
 /* 움직임 표 6번 탭 밑줄입니다. 고른 탭을 재는 탭 줄(useTabIndicator)은 표시선을 줄 하나로 그려 고른 탭 자리로 옮겨 갑니다(당근 SEED 탭).
    재기 전이나 재지 않는 탭 줄은 위 항목 표시선 그대로 씁니다. */
-.noslog-ui .nl-tabs {
-    --nl-tabs-indicator-x: 0px;
-    --nl-tabs-indicator-width: 0px;
-}
 .noslog-ui
     .nl-tabs[data-indicator]
     > .nl-tabs__item:is(

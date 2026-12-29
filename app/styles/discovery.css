@@ -38,8 +38,6 @@
     padding: var(--nl-spacing-16);
     padding-bottom: max(var(--nl-spacing-16), env(safe-area-inset-bottom));
     border-top: var(--nl-stroke-default) solid var(--nl-border-divider);
-}
-.noslog-ui .nl-full-dialog__footer {
     display: flex;
     align-items: center;
     gap: var(--nl-spacing-8);

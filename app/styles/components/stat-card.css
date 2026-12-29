@@ -9,8 +9,6 @@
     /* 바깥 둘레 1px은 칸 위에 안쪽으로 그려 상자 크기를 바꾸지 않습니다 */
     outline: var(--nl-stroke-default) solid var(--nl-border-input);
     outline-offset: calc(var(--nl-stroke-default) * -1);
-}
-.noslog-ui .nl-stat-card {
     container-type: inline-size;
 }
 /* 다섯 칸이 한 줄(칸 최소 64, 사이 1 = 324)에 못 들어가면 위 줄은 첫 칸 전폭, 아래 줄은 나머지 네 칸 같은 폭으로 놓습니다 */

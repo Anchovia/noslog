@@ -237,6 +237,13 @@
     flex-direction: column;
     gap: var(--nl-space-box-gap);
     min-width: 0;
+    /* 패턴 경향 단계 색은 기존 토큰 별칭이라 새 색이 없습니다. 테마마다 가리키는 값이 따라 바뀌도록 개요 안에서 정의합니다.
+       기준 창(포털)의 단계 목록도 같은 색 네모를 쓰므로 그 목록에서도 정의합니다. */
+    --nl-pattern-level-0: var(--nl-content-tertiary);
+    --nl-pattern-level-1: var(--nl-difficulty-normal);
+    --nl-pattern-level-2: var(--nl-difficulty-hard);
+    --nl-pattern-level-3: var(--nl-difficulty-expert);
+    --nl-pattern-level-4: var(--nl-difficulty-real);
 }
 .noslog-ui .nl-overview__section {
     display: flex;
@@ -650,16 +657,6 @@
     --nl-series-fast: var(--nl-judgement-near);
 }
 
-/* 패턴 경향 단계 색은 기존 토큰 별칭이라 새 색이 없습니다. 테마마다 가리키는 값이 따라 바뀌도록 개요 안에서 정의합니다.
-   기준 창(포털)의 단계 목록도 같은 색 네모를 쓰므로 그 목록에서도 정의합니다. */
-.noslog-ui .nl-overview {
-    --nl-pattern-level-0: var(--nl-content-tertiary);
-    --nl-pattern-level-1: var(--nl-difficulty-normal);
-    --nl-pattern-level-2: var(--nl-difficulty-hard);
-    --nl-pattern-level-3: var(--nl-difficulty-expert);
-    --nl-pattern-level-4: var(--nl-difficulty-real);
-}
-
 .noslog-ui .nl-facts-bands {
     display: flex;
     flex-direction: column;
@@ -689,6 +686,7 @@
     align-items: center;
     gap: var(--nl-spacing-4);
     color: var(--nl-content-default);
+    white-space: nowrap;
 }
 .noslog-ui .nl-facts-band__cell dt > svg,
 .noslog-ui .nl-facts dt > svg {
@@ -710,9 +708,6 @@
 .noslog-ui .nl-facts-band__cell dd {
     margin: 0;
     font-weight: var(--nl-type-weight-bold);
-}
-.noslog-ui .nl-facts-band__cell dt {
-    white-space: nowrap;
 }
 .noslog-ui .nl-facts-band__cell .nl-facts__value {
     justify-content: flex-start;

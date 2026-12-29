@@ -130,11 +130,9 @@
     border-radius: var(--nl-radius-control);
     overflow: hidden;
     border: var(--nl-stroke-default) solid var(--nl-border-divider);
-}
-/* 그림만 있는 누르는 칸은 올림이 겹침(interaction/row)이고 안쪽 그림이 확대됩니다(움직임 17번) */
-.noslog-ui .nl-sync-media {
     position: relative;
 }
+/* 그림만 있는 누르는 칸은 올림이 겹침(interaction/row)이고 안쪽 그림이 확대됩니다(움직임 17번) */
 .noslog-ui .nl-sync-media::after {
     content: "";
     position: absolute;

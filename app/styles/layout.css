@@ -1,6 +1,24 @@
 /* 메뉴 창(세 줄 단추로 여는 떠 있는 메뉴)은 열 때 페이드와 .95에서 커지고(원점은 단추 쪽), 닫을 때 페이드와 .95로 줄어듭니다. 폰 뒤 어둠은 페이드만 씁니다 */
 .noslog-ui .nl-destinations {
     transform-origin: top right;
+    position: absolute;
+    top: var(--nl-header-height);
+    left: var(--nl-spacing-16);
+    right: var(--nl-spacing-16);
+    z-index: var(--nl-layer-above);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--nl-spacing-4);
+    padding: var(--nl-spacing-8);
+    /* 폰은 헤더 바로 아래에 붙으므로 위 모서리와 위 선이 없습니다 */
+    border-radius: 0 0 var(--nl-radius-large) var(--nl-radius-large);
+    background: var(--nl-surface-elevated);
+    box-shadow: var(--nl-overlay-shadow);
+    /* 고대비 모드는 그림자 둘레를 지우므로 그때만 보이는 투명 둘레를 둡니다(대화상자와 같습니다) */
+    outline: var(--nl-stroke-default) solid transparent;
+    outline-offset: calc(var(--nl-stroke-default) * -1);
+    max-height: calc(100dvh - var(--nl-header-height) - var(--nl-spacing-16));
+    overflow-y: auto;
 }
 .noslog-ui .nl-destinations[data-state="open"] {
     animation: nl-pop-in var(--nl-motion-duration-d3) var(--nl-ease-enter);
@@ -200,26 +218,6 @@ html:has(.noslog-ui .nl-header) {
     position: fixed;
     inset: var(--nl-header-height) 0 0;
     background: var(--nl-surface-nav-scrim);
-}
-.noslog-ui .nl-destinations {
-    position: absolute;
-    top: var(--nl-header-height);
-    left: var(--nl-spacing-16);
-    right: var(--nl-spacing-16);
-    z-index: var(--nl-layer-above);
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--nl-spacing-4);
-    padding: var(--nl-spacing-8);
-    /* 폰은 헤더 바로 아래에 붙으므로 위 모서리와 위 선이 없습니다 */
-    border-radius: 0 0 var(--nl-radius-large) var(--nl-radius-large);
-    background: var(--nl-surface-elevated);
-    box-shadow: var(--nl-overlay-shadow);
-    /* 고대비 모드는 그림자 둘레를 지우므로 그때만 보이는 투명 둘레를 둡니다(대화상자와 같습니다) */
-    outline: var(--nl-stroke-default) solid transparent;
-    outline-offset: calc(var(--nl-stroke-default) * -1);
-    max-height: calc(100dvh - var(--nl-header-height) - var(--nl-spacing-16));
-    overflow-y: auto;
 }
 .noslog-ui .nl-destination {
     display: flex;

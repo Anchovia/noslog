@@ -426,6 +426,7 @@
 }
 .noslog-ui .nl-arcade-marker--pin {
     align-items: flex-end;
+    position: relative;
 }
 .noslog-ui .nl-arcade-marker__pin {
     width: var(--nl-icon-large);
@@ -456,9 +457,6 @@
     outline-offset: var(--nl-stroke-strong);
 }
 /* 핀 이름 판은 핀 오른쪽 위에 뜨는 떠 있는 면이고 글자는 12 입니다. 누르는 자리는 핀 버튼 그대로입니다 */
-.noslog-ui .nl-arcade-marker--pin {
-    position: relative;
-}
 .noslog-ui .nl-arcade-marker__label {
     position: absolute;
     bottom: var(--nl-spacing-16);
@@ -1191,6 +1189,7 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--nl-spacing-12) var(--nl-spacing-16);
+    gap: var(--nl-spacing-12);
 }
 .noslog-ui .nl-arcade-cabinet-screen .nl-arcade-cabinet__features {
     background: var(--nl-surface-surface);
@@ -1202,6 +1201,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--nl-spacing-8);
+    flex-shrink: 0;
 }
 .noslog-ui .nl-arcade-cabinet__feature > span:first-child > svg {
     flex-shrink: 0;
@@ -1218,12 +1218,6 @@
     min-width: 0;
     text-align: end;
     overflow-wrap: anywhere;
-}
-.noslog-ui .nl-arcade-cabinet__feature {
-    gap: var(--nl-spacing-12);
-}
-.noslog-ui .nl-arcade-cabinet__feature > span:first-child {
-    flex-shrink: 0;
 }
 .noslog-ui .nl-arcade-detail__map .nl-arcade-map {
     height: calc(var(--nl-spacing-64) * 2 + var(--nl-spacing-32));

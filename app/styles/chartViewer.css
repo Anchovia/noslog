@@ -216,6 +216,7 @@
     border-radius: var(--nl-radius-control);
     background: var(--nl-surface-surface);
     margin: 0;
+    position: relative;
 }
 
 .noslog-ui .nl-chart-stage {
@@ -232,6 +233,9 @@
     aspect-ratio: 16 / 9;
     overflow: hidden;
     background: var(--nl-stage-canvas);
+    /* 무대를 누르면 재생하거나 일시정지하고, 폰에서는 두 번 두드려 한 마디 앞뒤로 갑니다. 그래서 두 번 두드리기 확대를 끕니다. */
+    cursor: pointer;
+    touch-action: manipulation;
 }
 /* 전체화면에서는 무대만 화면에 나오고 16:9를 지켜 가운데에 놓입니다(남는 곳은 무대 바탕색입니다).
    조작 줄은 아래에 겹쳐 뜨고, 재생 중 가만히 있으면 즉시 숨습니다(움직임은 없습니다). */
@@ -254,11 +258,6 @@
 }
 .noslog-ui .nl-chart-stage__screen[data-fullscreen] .nl-chart-stage__canvas {
     width: min(100%, calc(100dvh * 16 / 9));
-}
-/* 무대를 누르면 재생하거나 일시정지하고, 폰에서는 두 번 두드려 한 마디 앞뒤로 갑니다. 그래서 두 번 두드리기 확대를 끕니다. */
-.noslog-ui .nl-chart-stage__canvas {
-    cursor: pointer;
-    touch-action: manipulation;
 }
 .noslog-ui .nl-chart-stage__screen[data-idle],
 .noslog-ui .nl-chart-stage__screen[data-idle] .nl-chart-stage__canvas {
@@ -628,6 +627,8 @@
 }
 .noslog-ui .nl-chart-strip__mini-column {
     opacity: 0.25;
+    display: flex;
+    justify-content: center;
 }
 .noslog-ui .nl-chart-strip__mini::-webkit-scrollbar {
     display: none;
@@ -652,10 +653,6 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-}
-.noslog-ui .nl-chart-strip__mini-column {
-    display: flex;
-    justify-content: center;
 }
 .noslog-ui .nl-chart-strip__viewport {
     position: absolute;
@@ -723,9 +720,6 @@
     .noslog-ui .nl-chart-stage__corner .nl-segments {
         margin-inline-start: auto;
     }
-}
-.noslog-ui .nl-chart-viewer__placeholder {
-    position: relative;
 }
 .noslog-ui .nl-chart-stage__corner .nl-segments__item,
 .noslog-ui .nl-chart-strip__tools .nl-segments__item {

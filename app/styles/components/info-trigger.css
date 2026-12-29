@@ -9,6 +9,7 @@
     flex-shrink: 0;
     border-radius: var(--nl-radius-full);
     cursor: pointer;
+    isolation: isolate;
 }
 .noslog-ui .nl-info-trigger::before {
     content: "";
@@ -16,9 +17,6 @@
     inset: calc((var(--nl-icon-small) - var(--nl-control-height-small)) / 2);
 }
 /* 올림, 누름, 키 포커스에서는 아이콘 둘레에 원 24 면이 깔립니다(Spectrum 2 ContextualHelp). 면은 자리를 차지하지 않습니다 */
-.noslog-ui .nl-info-trigger {
-    isolation: isolate;
-}
 .noslog-ui .nl-info-trigger::after {
     content: "";
     position: absolute;

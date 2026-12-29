@@ -20,6 +20,12 @@
 /* 입력 아이콘(돋보기, 지우기)은 자리표시자와 같은 흐린 색을 씁니다 */
 .noslog-ui .nl-search__clear {
     color: var(--nl-content-tertiary);
+    display: flex;
+    width: calc(var(--nl-search-height) - var(--nl-spacing-4) * 2);
+    height: var(--nl-search-height);
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
 }
 .noslog-ui .nl-search__mark,
 .noslog-ui .nl-search__submit {
@@ -66,14 +72,6 @@
 .noslog-ui .nl-search__submit {
     display: flex;
     width: calc(var(--nl-spacing-32) + var(--nl-spacing-2));
-    height: var(--nl-search-height);
-    flex-shrink: 0;
-    justify-content: center;
-    align-items: center;
-}
-.noslog-ui .nl-search__clear {
-    display: flex;
-    width: calc(var(--nl-search-height) - var(--nl-spacing-4) * 2);
     height: var(--nl-search-height);
     flex-shrink: 0;
     justify-content: center;

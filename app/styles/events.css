@@ -218,10 +218,6 @@
         grid-column: 2;
         grid-row: 2;
     }
-    .noslog-ui .nl-event-editor__rail {
-        grid-column: 1;
-        grid-row: 1 / span 2;
-    }
 }
 .noslog-ui .nl-event-editor__edit {
     display: flex;
@@ -380,6 +376,8 @@
 @media (min-width: 1056px) {
     .noslog-ui .nl-event-editor__rail {
         border-top: 0;
+        grid-column: 1;
+        grid-row: 1 / span 2;
     }
 }
 .noslog-ui .nl-event-editor__rail-title {

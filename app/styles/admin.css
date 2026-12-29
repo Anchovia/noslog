@@ -40,6 +40,8 @@
 .noslog-ui .nl-dashboard__ranges .nl-segments__item {
     color: var(--nl-content-subdued);
     text-decoration: none;
+    /* 홈 기간 고르기에서 좁은 폭일 때 28일이 두 줄로 꺾이지 않게 합니다. */
+    white-space: nowrap;
 }
 /* 링크로 만든 세그먼트에서 고른 칸은 공용 [aria-checked=true] 규칙(components/segments.css)과 같은 값을 씁니다. 공용 값이 바뀌면 함께 맞춥니다. */
 .noslog-ui .nl-dashboard__ranges .nl-segments__item[aria-current="true"] {
@@ -93,10 +95,6 @@
     display: flex;
     align-items: baseline;
     gap: var(--nl-spacing-8);
-}
-/* 홈 기간 고르기에서 좁은 폭일 때 28일이 두 줄로 꺾이지 않게 합니다. */
-.noslog-ui .nl-dashboard__ranges .nl-segments__item {
-    white-space: nowrap;
 }
 /* 홈 패널은 관리자 카드 꼴입니다. 머리 줄(제목, 아래 선)과 줄 목록으로 이뤄지고 좌우는 24입니다. */
 .noslog-ui .nl-dashboard__panel {

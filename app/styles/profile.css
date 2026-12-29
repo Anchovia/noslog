@@ -22,9 +22,15 @@
 }
 .noslog-ui .nl-profile-identity__avatar {
     grid-area: avatar;
+    background: var(--nl-surface-control);
 }
 .noslog-ui .nl-profile-identity__name-stack {
     grid-area: identity;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--nl-spacing-4);
 }
 .noslog-ui .nl-profile-identity__rule {
     grid-area: rule;
@@ -351,13 +357,6 @@
     display: flex;
     align-items: center;
 }
-.noslog-ui .nl-profile-identity__name-stack {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--nl-spacing-4);
-}
 .noslog-ui .nl-profile-identity__name {
 }
 .noslog-ui .nl-profile-identity__name h1 {
@@ -371,9 +370,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--nl-spacing-8);
-}
-.noslog-ui .nl-profile-identity__avatar {
-    background: var(--nl-surface-control);
 }
 /* 프로필 머리 사진(Avatar size=profile)과 불러오는 동안의 사진 자리는 같은 변수 크기를 씁니다. */
 .noslog-ui .nl-avatar--profile,
@@ -709,6 +705,7 @@
     }
     .noslog-ui .nl-profile-play-row__contribution {
         justify-self: center;
+        font-weight: var(--nl-type-weight-medium);
     }
     .noslog-ui .nl-profile-play-head {
         display: grid;
@@ -717,6 +714,7 @@
         min-height: var(--nl-spacing-32);
         border-bottom: var(--nl-stroke-default) solid var(--nl-border-divider);
         font-weight: var(--nl-type-weight-medium);
+        color: var(--nl-content-default);
     }
     /* 곡은 곡 이름 위에 둡니다(자켓 위가 아닙니다). */
     .noslog-ui .nl-profile-play-head__song {
@@ -744,23 +742,15 @@
     .noslog-ui .nl-profile-play-row__score {
         grid-area: score;
         text-align: end;
+        font-weight: var(--nl-type-weight-regular);
     }
     .noslog-ui .nl-profile-play-row__grade {
         grid-area: grade;
-    }
-    .noslog-ui .nl-profile-play-row__score {
-        font-weight: var(--nl-type-weight-regular);
-    }
-    .noslog-ui .nl-profile-play-row__contribution {
-        font-weight: var(--nl-type-weight-medium);
     }
     .noslog-ui .nl-profile-play-row__time {
         color: var(--nl-content-default);
         font-size: var(--nl-type-size-12);
         line-height: var(--nl-type-line-height-16);
-    }
-    .noslog-ui .nl-profile-play-head {
-        color: var(--nl-content-default);
     }
 }
 .noslog-ui .nl-profile-list-actions {
@@ -867,6 +857,7 @@
     width: var(--nl-spacing-8);
     height: var(--nl-spacing-8);
     border-radius: var(--nl-radius-full);
+    background: var(--judgement-color);
 }
 .noslog-ui [data-judgement="miss"] {
     --judgement-color: var(--nl-judgement-miss);
@@ -882,9 +873,6 @@
 }
 .noslog-ui [data-judgement="near"] {
     --judgement-color: var(--nl-judgement-near);
-}
-.noslog-ui .nl-judgement-marker i {
-    background: var(--judgement-color);
 }
 .noslog-ui .nl-profile-progress__content {
     display: flex;
@@ -1000,8 +988,6 @@
     height: var(--nl-control-height-medium);
     border-radius: var(--nl-radius-control);
     color: var(--nl-content-default);
-}
-.noslog-ui .nl-profile-achievements__more a {
     font-size: var(--nl-type-size-16);
     line-height: var(--nl-type-line-height-24);
     font-weight: var(--nl-type-weight-bold);
@@ -1476,6 +1462,11 @@
 .noslog-ui .nl-profile-pinned__toggle {
     position: relative;
     z-index: var(--nl-layer-above);
+    padding: 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: var(--nl-underline-offset);
+    cursor: pointer;
 }
 .noslog-ui .nl-profile-pinned__title:focus-visible {
     outline: none;
@@ -1543,13 +1534,6 @@
     max-width: 100%;
     margin: 0;
     color: var(--nl-content-strong);
-}
-.noslog-ui .nl-profile-pinned__toggle {
-    padding: 0;
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: var(--nl-underline-offset);
-    cursor: pointer;
 }
 /* 줄 수를 재는 숨은 사본은 자리를 차지하지 않습니다. */
 .noslog-ui .nl-profile-pinned__probe {

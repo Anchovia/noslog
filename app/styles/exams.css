@@ -241,14 +241,12 @@
     display: flex;
     flex-direction: column;
     padding: var(--nl-spacing-8) var(--nl-spacing-12);
+    justify-content: center;
+    padding-block: 0;
 }
 .noslog-ui .nl-exam-stage__label {
     display: none;
     align-self: flex-start;
-}
-.noslog-ui .nl-exam-stage__identity {
-    justify-content: center;
-    padding-block: 0;
 }
 /* 난이도 칩(우상단) 왼쪽 8에서 제목 상자가 끝나 칩과 겹치는 만큼만 끝이 흐려집니다 */
 .noslog-ui
@@ -671,6 +669,8 @@
     border-radius: var(--nl-box-radius);
     background: var(--nl-surface-surface);
     box-shadow: var(--nl-box-shadow);
+    transition: background-color var(--nl-motion-duration-d3)
+        var(--nl-ease-easing);
 }
 .noslog-ui .nl-exam-tile__head {
     position: relative;
@@ -731,10 +731,6 @@
         var(--nl-surface-media-scrim) 0 62%,
         transparent
     );
-}
-.noslog-ui .nl-exam-tile {
-    transition: background-color var(--nl-motion-duration-d3)
-        var(--nl-ease-easing);
 }
 .noslog-ui
     .nl-exam-tile:is([data-event], [data-split])
