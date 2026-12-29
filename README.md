@@ -182,7 +182,7 @@ GitHub Actions `CI`는 `dev`·`main` 푸시마다 다음 잡을 나란히 실행
 | `lint`      | ESLint · 타입 검사 · Prettier · Prisma 스키마 · prisma-lint · Squawk                       |
 | `unit`      | 마이그레이션 적용 뒤 스키마와 차이 없는지 확인, Vitest 단위 + PostgreSQL 16 DB 통합 테스트 |
 | `storybook` | 공용 UI 동작·접근성·폭 계약 검사와 Storybook 빌드                                          |
-| `e2e`       | 프로덕션 빌드(전체 타입 검사) 뒤 Playwright 핵심 흐름 스모크(PostgreSQL 16, 모바일 한 폭)  |
+| `e2e`       | `vercel-build`(전체 타입 검사) 뒤 Playwright 핵심 흐름 스모크(PostgreSQL 16, 모바일 한 폭) |
 
 의존성 보안 검사 워크플로와 버전 갱신 PR(Dependabot)은 쓰지 않습니다.
 
