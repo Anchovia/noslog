@@ -20,9 +20,8 @@ const CHECK_DEDUPE_MS = 24 * 60 * 60 * 1000;
 type CabinetCheckActionResult = ActionResult<{ checkedAt: string }>;
 
 /**
- * 가동 확인을 한 번 누르는 동작입니다. 로그인 이용자가 기체가 지금 돌아간다고 남기는 기록이며,
- * 공개 데이터에서는 기체별 마지막 확인 시각과 확인 인원으로 드러나고 상세 레일의 최근 확인 영역(날짜, 기체, 확인한 사람 이름)에도 나옵니다.
- * 선호 오락실을 숨긴 사람은 최근 확인 영역에 이름과 프로필 링크 없이 나옵니다.
+ * 가동 확인을 한 번 누르는 동작입니다. 로그인 이용자가 기체가 지금 돌아간다고 남기는 기록입니다.
+ * 공개 데이터에는 기체별 마지막 확인 시각, 확인 인원, 확인 시각 목록만 나오고 확인한 사람의 이름은 나오지 않습니다.
  */
 export async function confirmCabinetRunning(
     cabinetId: number,
@@ -135,53 +134,6 @@ export async function getUserCheckedCabinetIds(
         distinct: ["cabinetId"],
     });
     return rows.map((row) => row.cabinetId);
-}
-
-type RecentCabinetCheck = {
-    username: string | null;
-    /** 선호 오락실을 숨긴 사람은 null이며 이름과 id를 내보내지 않습니다. */
-    userId: number | null;
-    cabinetPosition: number;
-    cabinetLabel: string | null;
-    checkedAt: string;
-};
-
-/** 오락실의 최근 확인 기록(레일의 최근 확인 영역)입니다. 최근 30일 안에서 사람마다 가장 최근 것 하나만 둡니다. */
-export async function getRecentCabinetChecks(
-    arcadeId: number,
-    limit = 5
-): Promise<RecentCabinetCheck[]> {
-    const rows = await db.arcadeCabinetCheck.findMany({
-        where: {
-            cabinet: { arcadeId, isActive: true },
-            checkedAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
-        },
-        orderBy: { checkedAt: "desc" },
-        take: limit * 4,
-        select: {
-            userId: true,
-            checkedAt: true,
-            user: { select: { username: true, hidePreferredArcade: true } },
-            cabinet: { select: { position: true, label: true } },
-        },
-    });
-    const seen = new Set<number>();
-    const result: RecentCabinetCheck[] = [];
-    for (const row of rows) {
-        if (seen.has(row.userId)) continue;
-        seen.add(row.userId);
-        // 어느 오락실에 다니는지 드러나므로 선호 오락실 공개 설정을 따릅니다.
-        const hidden = row.user.hidePreferredArcade;
-        result.push({
-            username: hidden ? null : row.user.username,
-            userId: hidden ? null : row.userId,
-            cabinetPosition: row.cabinet.position,
-            cabinetLabel: row.cabinet.label,
-            checkedAt: row.checkedAt.toISOString(),
-        });
-        if (result.length >= limit) break;
-    }
-    return result;
 }
 
 export type CabinetCheckHistory = {
