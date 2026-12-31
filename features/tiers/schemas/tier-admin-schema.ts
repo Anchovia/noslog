@@ -131,13 +131,6 @@ export function tierIdInputFromFormData(formData: FormData) {
     return { id: formData.get("id") };
 }
 
-export function tierBandCreateInputFromFormData(formData: FormData) {
-    return {
-        tierListId: formData.get("tierListId"),
-        value: formData.get("value"),
-    };
-}
-
 export function tierBandUpdateInputFromFormData(formData: FormData) {
     return {
         id: formData.get("id"),

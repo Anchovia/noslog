@@ -7,7 +7,7 @@
 
 [서비스 바로가기](https://noslog.app/ko) · [이슈 제보](https://github.com/Anchovia/noslog/issues) · [최신 Release](https://github.com/Anchovia/noslog/releases/latest)
 
-NosLog는 NOSTALGIA 플레이 데이터를 한곳에서 확인하고 기록을 돌아볼 수 있도록 만든 웹 서비스입니다. 한국어·일본어·영어 화면을 제공하며, 현재 서비스 버전은 **v3.0.4**입니다.
+NosLog는 NOSTALGIA 플레이 데이터를 한곳에서 확인하고 기록을 돌아볼 수 있도록 만든 웹 서비스입니다. 한국어·일본어·영어 화면을 제공하며, 현재 서비스 버전은 **v3.0.5**입니다.
 
 > NosLog는 KONAMI 및 공식 NOSTALGIA 서비스와 관련이 없습니다.
 
@@ -182,7 +182,7 @@ GitHub Actions `CI`는 `dev`·`main` 푸시마다 다음 잡을 나란히 실행
 | `lint`      | ESLint · 타입 검사 · Prettier · Prisma 스키마 · prisma-lint · Squawk                       |
 | `unit`      | 마이그레이션 적용 뒤 스키마와 차이 없는지 확인, Vitest 단위 + PostgreSQL 16 DB 통합 테스트 |
 | `storybook` | 공용 UI 동작·접근성·폭 계약 검사와 Storybook 빌드                                          |
-| `e2e`       | 프로덕션 빌드(전체 타입 검사) 뒤 Playwright 핵심 흐름 스모크(PostgreSQL 16, 모바일 한 폭)  |
+| `e2e`       | `vercel-build`(전체 타입 검사) 뒤 Playwright 핵심 흐름 스모크(PostgreSQL 16, 모바일 한 폭) |
 
 의존성 보안 검사 워크플로와 버전 갱신 PR(Dependabot)은 쓰지 않습니다.
 

@@ -15,6 +15,10 @@ import {
     normalizeMusicTranslationStatus,
 } from "@/features/music/schemas/music-translation-admin-schema";
 import type { AdminMusicDetail } from "@/features/music/types/music-admin";
+import {
+    addChartsToCurrentTierLists,
+    refreshTierListsAfterAutoEntry,
+} from "@/features/tiers/server/tier-auto-entry";
 import type { ActionResult } from "@/lib/actions/result";
 import { actionValidationFailure } from "@/lib/actions/validation";
 import { requireAdmin } from "@/lib/admin";
@@ -235,7 +239,7 @@ export async function saveChartMetadata(
             };
         }
 
-        await db.$transaction(async (transaction) => {
+        const tierListIds = await db.$transaction(async (transaction) => {
             await transaction.musicChart.update({
                 where: { id: input.chartId },
                 data: {
@@ -259,8 +263,19 @@ export async function saveChartMetadata(
                     },
                 });
             }
+
+            // 비어 있던 상수를 처음 채울 때만 서열표에 넣습니다. 이미 있던 상수를 바꿔도 자리는 옮기지 않습니다.
+            return current.levelConstant === null
+                ? addChartsToCurrentTierLists(transaction, [
+                      {
+                          id: input.chartId,
+                          levelConstant: input.levelConstant,
+                      },
+                  ])
+                : [];
         });
 
+        refreshTierListsAfterAutoEntry(tierListIds);
         refreshMusicMetadata(input.musicIndex, current.difficulty);
     } catch (error) {
         logMusicAdminError(

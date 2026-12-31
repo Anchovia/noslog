@@ -24,6 +24,8 @@ const mocks = vi.hoisted(() => ({
     revalidatePath: vi.fn(),
     redirect: vi.fn(),
     deleteBlobIfOwned: vi.fn(),
+    addToTierLists: vi.fn(),
+    refreshTierLists: vi.fn(),
 }));
 
 const transactionClient = {
@@ -67,6 +69,11 @@ vi.mock("@/lib/db", () => ({
             delete: mocks.examSubmissionDelete,
         },
     },
+}));
+
+vi.mock("@/features/tiers/server/tier-auto-entry", () => ({
+    addChartsToCurrentTierLists: mocks.addToTierLists,
+    refreshTierListsAfterAutoEntry: mocks.refreshTierLists,
 }));
 
 vi.mock("@/lib/blob", () => ({
@@ -194,6 +201,30 @@ describe("관리자 액션", () => {
         expect(mocks.constantHistoryCreate).toHaveBeenCalledWith({
             data: { chartId: 10, value: 11.2 },
         });
+        // 이미 있던 상수를 바꾸면 서열표 자리를 건드리지 않습니다.
+        expect(mocks.addToTierLists).not.toHaveBeenCalled();
+    });
+
+    it("비어 있던 상수를 처음 채우면 서열표에 넣는다", async () => {
+        mocks.musicChartFindUnique.mockResolvedValue({
+            levelConstant: null,
+            difficulty: "Real",
+            musicIdx: "test-music",
+        });
+        mocks.addToTierLists.mockResolvedValue([1, 6]);
+
+        await saveChartMetadata(
+            toFormData({
+                chartId: "10",
+                musicIndex: "test-music",
+                levelConstant: "13.2",
+            })
+        );
+
+        expect(mocks.addToTierLists).toHaveBeenCalledWith(transactionClient, [
+            { id: 10, levelConstant: 13.2 },
+        ]);
+        expect(mocks.refreshTierLists).toHaveBeenCalledWith([1, 6]);
     });
 
     it("다른 악곡의 채보는 수정하지 않는다", async () => {

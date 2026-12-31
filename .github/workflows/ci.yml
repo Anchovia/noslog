@@ -149,7 +149,8 @@ jobs:
             - name: Drop restored data cache
               run: rm -rf .next/cache/fetch-cache
             # next build가 프로젝트 전체(tests, e2e 포함) 타입 검사를 합니다. 따로 tsc를 돌리지 않습니다.
-            - run: npm run build
+            # Vercel과 같은 명령으로 빌드해 배포 때만 도는 스크립트의 실패를 여기서 막습니다.
+            - run: npm run vercel-build
             - name: Playwright
               run: npm run test:e2e
             - name: Upload Playwright report

@@ -21,10 +21,7 @@ vi.mock("@/features/rankings/server/player-rating-service", () => ({
 }));
 
 import db from "@/lib/db";
-import {
-    addTierBand,
-    deleteTierBand,
-} from "@/features/tiers/server/tier-band-admin-service";
+import { deleteTierBand } from "@/features/tiers/server/tier-band-admin-service";
 import { applyTierBoardLayout } from "@/features/tiers/server/tier-board-admin-service";
 import {
     deleteTierEntry,
@@ -102,9 +99,12 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
                     data: { tierListId, value: 12.5, position: 1 },
                 })
             ).id;
+            await db.tierBand.create({
+                data: { tierListId, value: 12.3, position: 2 },
+            });
             low = (
                 await db.tierBand.create({
-                    data: { tierListId, value: 12.0, position: 2 },
+                    data: { tierListId, value: 12.0, position: 3 },
                 })
             ).id;
             for (const [index, chart] of charts.entries())
@@ -128,17 +128,6 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
             await db.tierList.delete({ where: { id: tierListId } });
             await db.music.delete({ where: { index: musicIndex } });
             await db.$disconnect();
-        });
-
-        it("inserts a band between others and shifts the rest", async () => {
-            expect(
-                (await addTierBand(form({ tierListId, value: 12.3 }))).success
-            ).toBe(true);
-            expect(await bandPositions()).toEqual([
-                [12.5, 1],
-                [12.3, 2],
-                [12.0, 3],
-            ]);
         });
 
         it("moves an entry to another band and closes the gap", async () => {

@@ -3,8 +3,6 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 
 import {
-    tierBandCreateInputFromFormData,
-    tierBandCreateSchema,
     tierBandDeleteSchema,
     tierBandUpdateInputFromFormData,
     tierBandUpdateSchema,
@@ -23,59 +21,6 @@ import {
 } from "@/features/tiers/server/tier-admin-shared";
 import { requireAdmin } from "@/lib/admin";
 import db from "@/lib/db";
-
-export async function addTierBand(
-    formData: FormData
-): Promise<TierMutationActionResult> {
-    await requireAdmin();
-    const result = tierBandCreateSchema.safeParse(
-        tierBandCreateInputFromFormData(formData)
-    );
-    if (!result.success) return invalidTierMutation(result.error);
-    const { tierListId, value } = result.data;
-
-    try {
-        if (!(await isEditableTierList(tierListId))) return ARCHIVED_TIER_LIST;
-        const bands = await db.tierBand.findMany({
-            where: { tierListId },
-            select: { id: true, value: true },
-            orderBy: { value: "desc" },
-        });
-        if (bands.some((band) => band.value === value)) {
-            return {
-                success: false,
-                message: "같은 서열 상수 구간이 이미 있습니다.",
-            };
-        }
-
-        const insertionIndex = bands.findIndex((band) => band.value < value);
-        const position =
-            insertionIndex === -1 ? bands.length + 1 : insertionIndex + 1;
-        const operations: Prisma.PrismaPromise<unknown>[] = [
-            ...parkPositions(
-                "TierBand",
-                bands.map((band) => band.id)
-            ),
-            db.tierBand.create({
-                data: { tierListId, value, position },
-            }),
-            ...placePositions(
-                "TierBand",
-                bands.map((band, index) => ({
-                    id: band.id,
-                    position: index + 1 + (index >= position - 1 ? 1 : 0),
-                }))
-            ),
-        ];
-
-        await db.$transaction([...operations, touchTierList(tierListId)]);
-        revalidateTierList(tierListId);
-        return { success: true, message: "서열 상수 구간을 추가했습니다." };
-    } catch (error) {
-        logTierActionError(error, "admin.tier-band.create.failed");
-        return { success: false, message: "구간을 추가하지 못했습니다." };
-    }
-}
 
 export async function updateTierBand(
     formData: FormData

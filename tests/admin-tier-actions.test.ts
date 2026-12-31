@@ -16,7 +16,6 @@ const mocks = vi.hoisted(() => ({
     bandFindUnique: vi.fn(),
     bandFindMany: vi.fn(),
     bandCount: vi.fn(),
-    bandCreate: vi.fn(),
     bandUpdate: vi.fn(),
     entryCount: vi.fn(),
     entryFindFirst: vi.fn(),
@@ -30,6 +29,7 @@ const mocks = vi.hoisted(() => ({
     txEntryUpdate: vi.fn(),
     txHistoryCreate: vi.fn(),
     updateTag: vi.fn(),
+    revalidateTag: vi.fn(),
     revalidatePath: vi.fn(),
     redirect: vi.fn(),
 }));
@@ -68,7 +68,6 @@ vi.mock("@/lib/db", () => ({
             findUnique: mocks.bandFindUnique,
             findMany: mocks.bandFindMany,
             count: mocks.bandCount,
-            create: mocks.bandCreate,
             update: mocks.bandUpdate,
         },
         tierEntry: {
@@ -87,19 +86,21 @@ vi.mock("@/lib/db", () => ({
 }));
 vi.mock("next/cache", () => ({
     updateTag: mocks.updateTag,
+    revalidateTag: mocks.revalidateTag,
     revalidatePath: mocks.revalidatePath,
 }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
 
 import {
-    addTierBand,
     addTierEntry,
     applyTierBoardLayout,
     createTierList,
     moveTierEntryToBand,
     searchTierCharts,
+    updateTierBand,
     updateTierList,
 } from "@/app/admin/tiers/actions";
+import { refreshTierListsAfterAutoEntry } from "@/features/tiers/server/tier-auto-entry";
 import { toFormData } from "./helpers/form-data";
 
 // 순번 다시 매기기는 문장 두 개(음수로 비키기, 한 번에 제자리로)이므로 보낸 SQL과 값을 꺼내 봅니다.
@@ -144,7 +145,6 @@ describe("관리자 서열표 액션", () => {
         });
         mocks.bandFindMany.mockResolvedValue([]);
         mocks.bandCount.mockResolvedValue(0);
-        mocks.bandCreate.mockResolvedValue({ id: 10 });
         mocks.bandUpdate.mockResolvedValue({ id: 10 });
         mocks.entryCount.mockResolvedValue(0);
         mocks.entryFindFirst.mockResolvedValue({ position: 2 });
@@ -317,51 +317,19 @@ describe("관리자 서열표 액션", () => {
 
     it("보관 서열표(옛 Recital FC)는 구간 · 채보를 고치지 않는다", async () => {
         mocks.listFindUnique.mockResolvedValue({ mode: "recital", goal: "fc" });
-        const formData = toFormData({ tierListId: "5", value: "12.3" });
+        mocks.bandFindUnique.mockResolvedValue({
+            value: 12.0,
+            tierListId: 5,
+            entries: [],
+        });
+        const formData = toFormData({ id: "10", value: "12.3" });
 
-        await expect(addTierBand(formData)).resolves.toEqual({
+        await expect(updateTierBand(formData)).resolves.toEqual({
             success: false,
             message: "보관된 서열표는 고칠 수 없습니다.",
         });
         expect(mocks.bandFindMany).not.toHaveBeenCalled();
         expect(mocks.transaction).not.toHaveBeenCalled();
-    });
-
-    it("같은 서열 상수 구간을 중복 추가하지 않는다", async () => {
-        mocks.bandFindMany.mockResolvedValue([{ id: 10, value: 12.3 }]);
-        const formData = toFormData({ tierListId: "5", value: "12.3" });
-
-        await expect(addTierBand(formData)).resolves.toEqual({
-            success: false,
-            message: "같은 서열 상수 구간이 이미 있습니다.",
-        });
-
-        expect(mocks.bandCreate).not.toHaveBeenCalled();
-        expect(mocks.transaction).not.toHaveBeenCalled();
-    });
-
-    it("서열 상수 구간을 콜백형 트랜잭션 없이 일괄 추가한다", async () => {
-        mocks.bandFindMany.mockResolvedValue([
-            { id: 10, value: 12.0 },
-            { id: 11, value: 11.3 },
-        ]);
-        const formData = toFormData({ tierListId: "5", value: "11.4" });
-
-        await expect(addTierBand(formData)).resolves.toEqual({
-            success: true,
-            message: "서열 상수 구간을 추가했습니다.",
-        });
-
-        expect(mocks.bandCreate).toHaveBeenCalledWith({
-            data: { tierListId: 5, value: 11.4, position: 2 },
-        });
-        expect(parked()).toEqual([10, 11]);
-        expect(placed()).toEqual([
-            { id: 10, position: 1, band: null },
-            { id: 11, position: 3, band: null },
-        ]);
-        expect(rawStatements()).toHaveLength(2);
-        expect(Array.isArray(mocks.transaction.mock.calls[0]?.[0])).toBe(true);
     });
 
     it("이미 서열표에 포함된 채보는 다른 구간에도 추가하지 않는다", async () => {
@@ -456,5 +424,28 @@ describe("관리자 서열표 액션", () => {
             data: { tierListId: 5, chartId: 20, bandValue: 12.4 },
         });
         expect(mocks.updateTag).toHaveBeenCalledWith("tier-lists");
+    });
+});
+
+describe("새 채보 자동 배치 뒤의 캐시", () => {
+    it("넣은 서열표가 있을 때만 태그와 경로를 비운다", () => {
+        refreshTierListsAfterAutoEntry([]);
+        expect(mocks.revalidateTag).not.toHaveBeenCalled();
+        expect(mocks.revalidatePath).not.toHaveBeenCalled();
+
+        refreshTierListsAfterAutoEntry([1, 6]);
+
+        expect(mocks.revalidateTag).toHaveBeenCalledExactlyOnceWith(
+            "tier-lists",
+            { expire: 0 }
+        );
+        expect(mocks.revalidatePath.mock.calls.map(([path]) => path)).toEqual([
+            "/admin",
+            "/admin/tiers",
+            "/tiers",
+            "/admin/tiers/1",
+            "/admin/tiers/6",
+        ]);
+        expect(mocks.after).toHaveBeenCalledTimes(1);
     });
 });

@@ -6,7 +6,6 @@ import {
     MIN_TIER_VALUE,
     TIER_BAND_VALUES,
     formatTierValue,
-    getTierRecommendation,
     isTierGoalAchieved,
     formatOfficialChartLevel,
 } from "@/lib/tiers/tier-scope";
@@ -68,32 +67,6 @@ describe("getJacketUrl", () => {
 
     it("저장된 자켓이 없으면 null을 반환한다 — 공식 jacket.html은 로그인이 필요해 후보가 아니다", () => {
         expect(getJacketUrl("unknown-music", null)).toBeNull();
-    });
-});
-
-describe("getTierRecommendation", () => {
-    it.each([
-        [450000, 11, 10.8, 11.2],
-        [500000, 11.5, 11.3, 11.7],
-        [550000, 12, 11.8, 12.2],
-        [600000, 12.5, 12.3, 12.7],
-        [650000, 13, 12.8, 13.2],
-        [700000, 13.5, 13.3, 13.7],
-    ])("Grd 원본 %i를 중심 %f 범위로 변환한다", (raw, target, min, max) => {
-        expect(getTierRecommendation(raw)).toMatchObject({ target, min, max });
-    });
-
-    it("기록이 없으면 추천 구간을 반환하지 않는다", () => {
-        expect(getTierRecommendation(null)).toBeNull();
-        expect(getTierRecommendation(0)).toBeNull();
-    });
-
-    it("추천 범위를 1~14.5 안으로 제한한다", () => {
-        expect(getTierRecommendation(1)?.min).toBe(6.3);
-        expect(getTierRecommendation(9999999)).toMatchObject({
-            target: 14.5,
-            max: 14.5,
-        });
     });
 });
 

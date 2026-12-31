@@ -59,6 +59,7 @@
 | 2026-12-21 | [AI 코드 리뷰 도구 Sourcery 를 도입한다](./2026-12-21-github-sourcery-adopt.md)                                                                             | 구조        |
 | 2026-12-24 | [Discord 포럼 피드백은 손으로 이슈에 옮긴다](./2026-12-24-discord-feedback-manual.md)                                                                       | 구조        |
 | 2026-12-26 | [의존성 보안 경고를 판 올림과 overrides 로 닫는다](./2026-12-26-dependency-alert-updates.md)                                                                | 구조        |
+| 2026-12-29 | [CI e2e 잡은 배포 명령 `vercel-build` 로 빌드한다](./2026-12-29-ci-vercel-build.md)                                                                         | 구조        |
 
 ## 대체됨
 

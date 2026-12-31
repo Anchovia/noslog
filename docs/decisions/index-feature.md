@@ -73,3 +73,5 @@
 | 2026-12-22 | [점수 비공개 전환과 탈퇴는 패턴 비교 집단 캐시를 바로 비운다](./2026-12-22-pattern-population-invalidate.md)                                                                   | 기능                   |
 | 2026-12-26 | [동기화 상태 coverage 와 제안 뒤 화면 캐시 비우기를 뺌](./2026-12-26-server-optimization-removals.md)                                                                          | 기능                   |
 | 2026-12-29 | [오락실 최근 확인은 이름 없이 확인 시각과 인원 수만](./2026-12-29-cabinet-check-no-names.md)                                                                                   | 기능                   |
+| 2026-12-30 | [새 채보는 상수가 정해지면 지금 쓰는 서열표에 자동으로 넣는다](./2026-12-30-tier-new-chart-auto-entry.md)                                                                      | 기능                   |
+| 2026-12-30 | [부르는 곳이 없어진 세 기능의 남은 코드를 지운다](./2026-12-30-remove-disconnected-features.md)                                                                                | 기능                   |

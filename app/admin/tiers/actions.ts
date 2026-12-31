@@ -2,7 +2,6 @@
 
 import type { TierEntryPlacement } from "@/features/tiers/schemas/tier-admin-schema";
 import {
-    addTierBand as addTierBandService,
     deleteTierBand as deleteTierBandService,
     updateTierBand as updateTierBandService,
 } from "@/features/tiers/server/tier-band-admin-service";
@@ -33,10 +32,6 @@ export async function updateTierList(formData: FormData) {
 
 export async function deleteTierList(formData: FormData) {
     return deleteTierListService(formData);
-}
-
-export async function addTierBand(formData: FormData) {
-    return addTierBandService(formData);
 }
 
 export async function updateTierBand(formData: FormData) {

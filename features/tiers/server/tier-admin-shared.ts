@@ -74,10 +74,16 @@ export function revalidateTierList(id: number) {
 export function revalidateTierListIndex() {
     // 랭킹 레이팅 캐시도 tierLists 태그를 달고 있어 함께 비워집니다(userRankings는 따로 비우지 않습니다)
     updateTag(CACHE_TAGS.tierLists);
+    revalidateTierListPaths([]);
+}
+
+// 태그를 비운 뒤에 부릅니다. 서열표가 여럿이어도 레이팅은 한 번만 다시 셉니다.
+export function revalidateTierListPaths(tierListIds: number[]) {
     rebuildRatingsAfterResponse();
     revalidatePath("/admin");
     revalidatePath("/admin/tiers");
     revalidatePath("/tiers");
+    for (const id of tierListIds) revalidatePath(`/admin/tiers/${id}`);
 }
 
 type TierPositionTable = "TierBand" | "TierEntry";
